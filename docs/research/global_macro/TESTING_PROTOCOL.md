@@ -621,6 +621,11 @@ gm/CHANGES.md "Holdout run (one time)":
 4. Consequences as 7.9 item 5 (expected Sharpe as computed in the entry's item 4 and addendum 2: selection inflation over the "book" rows only, +0.26, so 1.18 on PASS, min(1.18, holdout) on FAIL, floored at 0), with "Core book" read as "the
    A2-final book"; no redesign from holdout data; no pod verdict (no Core part exists); every pod, part and card rule
    descriptive; the card rule layers stay Incubator (live record only, 7.10 item 4).
+4a. Departure from 7.8 item 2 (gm/CHANGES.md holdout addendum 2): for the expected Sharpe of this run only, the selection
+   inflation is computed over the family "book" rows; 7.8 item 2 ("book" and "pod" rows) stays for every other use.
+4b. Inputs that end or switch inside the window (Japan's CPI from 2021-06, Mexico, South Africa, Sweden, Norway,
+   Switzerland CPI; cm_copper -> CPER and cm_wheat -> WEAT; GB / euro 3-month rates) are listed in the entry's
+   addendum 3 before the run and used as coded. Expected window: 2011-01..2026-09 (189 months, 63 quarters).
 5. One time only: freeze record docs/research/registration/FREEZE_2026-11-28.json (sha256 e0a9c597...), marker file on
    the PC; a rerun only if the job stops before the marker (no holdout statistic printed), logged. This is the only
    holdout run of the programme (WORKFLOW rule 4).
