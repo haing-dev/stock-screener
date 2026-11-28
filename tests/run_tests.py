@@ -1079,6 +1079,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_recall smoke", _r.returncode == 0 and "RECALL SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# History scorecard v1 (tools/equity/wrds/eq_score.py, seal-exempt job 10 `history_scorecard`; V04_REGISTRATION A14):
+# first flags, placebo cells, Holm; planted pod passes W1, random pod does not; 2026 rows never read; no identifiers
+print("\nHistory scorecard (eq_score 1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq_score_smoke.py")],
+                    capture_output=True, text=True)
+check("eq_score smoke", _r.returncode == 0 and "SCORE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}")
 sys.exit(1 if failures else 0)
