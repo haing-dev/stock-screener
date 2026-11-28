@@ -839,3 +839,9 @@ Stage 0's job), module tools/equity/wrds/eq_score.py 1.0.0, code sha256 120556a7
     S2 not implemented; check C uses 13F quarter-end holdings without the filing lag (a robustness cut, not a signal).
     The second implementation of the engine and scorecard (plan step 5c) has not been done; a bug found by it is a
     logged rerun under R6.
+13a. **(A14) Review fixes eq_score 1.0.1 (2026-11-28, after the independent review SCORE_CODE_REVIEW_1.0.0_2026-11-28.md,
+    before any result).** S1: "beyond the reference book" (W2) is its own label (p <= 0.05, >= 100 flags, era rule), not
+    conditional on W1, as A10. S3: Kantesaria's "at most 3 new names in any 12 months" counts refills of slots emptied by
+    S1/S2 as well as S3 swaps (the recipe's reading; was unregistered); printed in the C2 line. S4: Holm sorts a
+    missing p-value last. S2: the A10 item 4 reported line (stated sell rule vs never selling vs the R4 rank rule) is NOT
+    RUN in v1 and printed as such. Notes N1-N13 of the review stand as limits. Code 4dc86983...; job eq_score_v1 unchanged.

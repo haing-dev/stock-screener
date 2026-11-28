@@ -38,7 +38,7 @@ CFG = json.loads("{\"y0\": 2007, \"y1\": 2025, \"form0\": 200901, \"form1\": 202
 PODS = json.loads("{\"T002\": {\"name\": \"reference book v1 (pass set = top tenth by book score, A8 2b)\", \"kind\": \"book\", \"set\": \"house\", \"step\": 1, \"flag0\": 201001, \"src\": [], \"batch\": \"T002\", \"labels\": [\"the bar every pod is shown against; plumbing test of the scorecard; no verdict (A10 item 13)\"], \"thesis\": null, \"curve_cap\": \"2.5/N\", \"filler\": \"ew\", \"trim\": \"spread\"}, \"T003\": {\"name\": \"kantesaria_v2 paper screen\", \"kind\": \"screen\", \"recipe\": \"kantesaria_v2\", \"set\": \"house\", \"step\": 3, \"flag0\": 201012, \"src\": [14460], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: recall passed after revision, not independent (kantesaria_v2)\", \"held-out failed\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202112, \"thesis_txt\": \"2021-10-22 (K065, cited by decisive B2 and B3)\", \"N\": 10, \"entry\": 0.1, \"cap\": 0.32, \"cap_src\": \"eq_prof_v1: 90th percentile of the largest 13F weight (32%); the recipe states no maximum\", \"filler\": \"vw\", \"trim\": \"spread\", \"max_new\": 3, \"size_src\": \"recipe SIZE Z1 N = 10, Z2 1/N at entry, no rebalancing, Z3 empty slots in the value-weighted eligible universe\"}, \"T004\": {\"name\": \"nygren_v1 paper screen\", \"kind\": \"screen\", \"recipe\": \"nygren_v1\", \"set\": \"all\", \"step\": 3, \"flag0\": 201012, \"src\": [43485], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: thin, 13F firm-wide (nygren_v1)\", \"house exclusions do not apply (recipe section 3)\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202506, \"thesis_txt\": \"2025-06-21 (NYG1, the only document cited by decisive B1 and B2)\", \"N\": 50, \"entry\": 0.02, \"cap\": 0.04, \"cap_src\": \"recipe S3: trim above 4% (2 x the 2% entry weight)\", \"filler\": \"cash\", \"trim\": \"cash\", \"max_new\": null, \"size_src\": \"recipe SIZE Z1 N = 50, Z2 2% at entry, empty slots in cash; S3 trim to 4%, proceeds to cash\"}}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_score-1.0.0"
+VERSION = "eq_score-1.0.1"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 MEASURES = ["ey", "bp", "mom", "roe", "acc", "pio", "rev"]
 GROUPS = {"value": ["ey", "bp"], "momentum": ["mom"], "quality": ["roe", "acc", "pio"], "expectations": ["rev"]}
@@ -1548,12 +1548,14 @@ def c2_block(E, rets, spec, dates, secm_bench, out, res, pod):
     if spec["kind"] == "screen":
         N, entry, cap = spec["N"], spec["entry"], spec["cap"]
         out("\n### C2 investor form: %s; cap %s (%s)" % (spec["size_src"], pct(cap, 0), spec["cap_src"]))
-        sells = ("KAN S1 (loss year B2, capex B6, excluded GICS A1-A4), S2 (acquisitions A5), S3 quality swap (at most 3 "
-                 "new names in 12 months), S4 never on price; ranking K1 (quality thirds, then P1 gap)"
+        sells = ("KAN S1 (loss year B2, capex B6, excluded GICS A1-A4), S2 (acquisitions A5), S3 quality swap; at most 3 "
+                 "new names in any 12 months, counting refills of slots S1/S2 emptied too (1.0.1, A14 item 13a), S4 never "
+                 "on price; ranking K1 (quality thirds, then P1 gap)"
                  if spec["recipe"] == "kantesaria_v2" else
                  "NYG S1 (PV >= 0.90), S3 trim at 4%; S2 (EPS shortfall re-test) NOT IMPLEMENTED (needs the consensus of a "
                  "tracked fiscal year); ranking ascending PV, tie higher V10 + g")
         out("sell and rank rules run: " + sells)
+        out("NOT RUN (A14 item 13a, review S2): the A10 item 4 line 'stated sell rule vs never selling vs the R4 rank rule'")
         rr = sim_inv(rets, spec, dates, I, N, entry, cap)
         st = path_stats(rr)
         out("ranked run: ann %s, worst fall %s, end wealth %.2f vs sector-matched universe of the broad form %.2f (ann "
@@ -1651,7 +1653,7 @@ def run_pod(load, save, out, pod="T002"):
 
 def _holm(ps):
     """Holm step-down at HOLM: {key: rejected}"""
-    items = sorted(ps.items(), key=lambda kv: kv[1])
+    items = sorted(ps.items(), key=lambda kv: kv[1] if np.isfinite(kv[1]) else np.inf)  # 1.0.1 (review S4)
     m = len(items)
     rej, go = {}, True
     for i, (k, p) in enumerate(items):
@@ -1694,7 +1696,8 @@ def summary(load, save, out):
             lab = []
             if W1:
                 lab.append("W1")
-            if W1 and v.get("w2_p", 1) <= 0.05 and v.get("w2_eras_ok", 0) == 1.0:
+            if (v.get("w2_p", 1) <= 0.05 and v.get("w2_n", v.get("w1_n", 0)) >= MIN_FLAGS
+                    and v.get("w2_eras_ok", 0) == 1.0):  # 1.0.1 (review S1): own label, as A10
                 lab.append("beyond the reference book")
             if v.get("early_p", 1) <= 0.05 and v.get("early_n", 0) >= MIN_FLAGS and v.get("early_eras_ok", 0) == 1.0:
                 lab.append("finds them early")

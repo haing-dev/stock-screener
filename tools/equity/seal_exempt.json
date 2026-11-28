@@ -282,8 +282,8 @@
   {
    "registered_job": "history_scorecard",
    "module": "eq_score",
-   "code_sha256": "120556a738b45c3c8231c80d4dfe26af0170d53b5b337ea205ea1fc481fdc795",
-   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A14 (history scorecard v1; plan v0.5 section 7, A10 items 2-7 and 13); TRIAL_LOG.md T002, T003, T004",
+   "code_sha256": "4dc86983b8c9e73b8cdf1f4bf28889fcac078acad2d99098d5ccef57a3464e88",
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A14 (history scorecard v1; plan v0.5 section 7, A10 items 2-7 and 13); TRIAL_LOG.md T002, T003, T004; A14 item 13a (1.0.1 review fixes)",
    "output": "eq_score.run_pod: per pod (T002 reference book, T003 kantesaria_v2 paper screen, T004 nygren_v1 paper screen) counts of first flags, shares, net hit rates against matched placebos, p-values, era lines, R1, R3, C1 tests 1-4 and check C, C2 draws and the concentration curve (counts, shares, rates, p-values, intervals only; no company, ticker, permno, gvkey, CUSIP or row); eq_score.summary: Holm across the pods of each batch, labels and classes. Reads only stored data sets (ref_*, rc_pass_kantesaria_v2, rc_pass_nygren_v1, rc_funda, rc_fqx, rc_fqx2, rc_t10, rc_ibes2, rc_ibes2u, eq_conv_panel), every one cut at 2025-12-31 on load; stores hs_res_<pod>, hs_flags_<pod>, hs_series_<pod>, hs_summary on WRDS",
    "names": [
     {
@@ -292,6 +292,13 @@
       "run_pod": "load, save, out, pod=\"T00[234]\"",
       "summary": "load, save, out"
      }
+    }
+   ],
+   "code_history": [
+    {
+     "code_sha256": "120556a738b45c3c8231c80d4dfe26af0170d53b5b337ea205ea1fc481fdc795",
+     "version": "eq_score-1.0.0",
+     "note": "reviewed (SCORE_CODE_REVIEW_1.0.0), not run"
     }
    ]
   }
