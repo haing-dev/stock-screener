@@ -589,6 +589,20 @@ Recorded corrections: agent C's notes (a) 6 and 10 are wrong for the code (no pr
 the register's D11 note on card 1 R4-B carries the start dates of the free panel (CHECK_3.2_C s4 item 15).
 What changes this section: only a new numbered sub-section, dated and committed before the run it affects (7 intro).
 
+
+### 7.12 Post-B2 second look: sizing overlay on the B2 card rules (added 2026-11-28, after the B2 results, before its run)
+
+Reason: the user asked whether B2's fixed size (0.10 / 0.40 per unit of rule risk) misrepresents the investors, whose
+stated method is to size up when right and cut when wrong (cards 1 and 5; no card gives a level). Rule, as gm/CHANGES.md
+"Post-B2: replication check (R) and sizing re-test (S)":
+1. Departure from 7.7 ("Shelved: the rest; logged, never re-run with tweaks"): each of the ten B2-judged card rules is
+   re-tested once with a registered sizing overlay (cut at a loss, add at a gain; a grid of four cells averaged, every
+   number a tuned knob). This is the only re-run; no further overlay or sizing variant of these rules is registered.
+2. Each overlay item is a new item, labelled "second look": hindsight-flagged (rule 5 and the B2 results), Incubator
+   at best (7.7 verdict mapping, against the empty Core book), never Core. The B2 label of every plain rule stands.
+3. Every overlay version is a row of gm/trials.csv (7.8 item 1), so the selection inflation counts them.
+4. The replication check of the same entry is a zero-slot description (as 7.5) and changes nothing in this section.
+
 ---
 
 _Section 7 was drafted by an Opus 5.5 agent (effort high) and checked by a fresh Opus agent (APPROVED WITH CORRECTIONS, 32 corrections applied by script); full record in docs/research/registration/ (REGISTRATION_3.4.md with the item table and the gm/CHANGES.md entries, CHECK_3.4.md, SUMMARY_FOR_USER.md). Committed 2026-11-23 before any run._

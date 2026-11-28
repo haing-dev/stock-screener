@@ -4,6 +4,190 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Post-B2: replication check (R) and sizing re-test (S) (registered 2026-11-28, AFTER the B2 results were seen and BEFORE the post-B2 code and run): TESTING_PROTOCOL 7.12
+Registered run entry (no rule, weight, threshold, gate, cost or market change of any existing pod, rule or book; no gm/
+code change, so no feature version; the B2 verdicts and every earlier verdict stand unchanged). Why: after B2 the user
+asked "why do these investors outperform if their rules don't make money; we are replicating them, something is
+amiss", and asked for two things: (R) how much of real macro-fund returns our book explains, 1980-2010; (S) a re-test of
+the ten B2-judged card rules with the investors' own sizing method ("size up when right, cut fast when wrong") instead
+of B2's fixed size. Both run in one PC job (tools/bbgq/jobs/gm_postb2_v1.py, library tools/bbgq/lib/postb2.py), because
+the Bloomberg store, the LSEG store and the A1 panel exist only on the PC. The builder read the B2 report (gm_b2_v1.txt,
+already public in the repo) and the card notes; no statistic of part R or of the overlay has been computed on any data.
+1. Status of each part.
+   a. R is descriptive, zero-slot (as a 7.5 diagnostic): it adopts, drops or resizes nothing and has no gate. It answers
+      one question: what share of each fund index's mean excess return 1980-2010 a linear combination of our existing
+      series explains.
+   b. S is a SECOND LOOK after the B2 results were seen. Every overlay number below is fixed before any overlay result,
+      but the decision to re-test the rules with a sizing overlay, and which rules, were made after seeing B2. So: each
+      overlay item is a NEW item ("card n Rk + sizing overlay"), hindsight-flagged twice (rule 5: card rule layers are
+      never Core, 7.2 item 3; and "second look after B2 results"), Incubator at best (shadow), never Core. The B2 label
+      of the plain rule is not reopened: a SHELVED rule stays Shelved and an Incubator rule stays Incubator whatever
+      its overlay item shows.
+   c. Departure, registered as TESTING_PROTOCOL 7.12 (same commit): 7.7 says "Shelved: the rest; logged, never re-run
+      with tweaks". The sizing overlay is a re-run of six Shelved rules with a new sizing layer. It is allowed only as a
+      separately labelled second-look item under item 1b, counted in the trial log (item 16), at the user's request.
+2. R targets (Bloomberg LOCK_v2 d85a46cb..., file 4 sheet Benchmarks2, field PX_LAST, monthly), as named in the pull
+   request builder (docs/data_requests/bloomberg_v5/bloomberg_v5_tickers.csv; the "?" there means the ticker was not
+   confirmed by a name field when requested, so the identity of each index is the request's, unverified):
+   | Ticker | Requested as | Expected months (bbg_check_v2 metadata) |
+   |---|---|---|
+   | HEDGGLMA Index | Credit Suisse Hedge Fund Index, Global Macro (discretionary macro funds) | 1993-12..2010-12 |
+   | BARCSYST Index | Barclay Systematic Traders Index | 1980-01..2010-12 |
+   | BARCBTOP Index | Barclay BTOP50 Index | 1986-12..2010-12 |
+   | EHFI251 Index | Eurekahedge CTA / managed futures | 1999-11..2010-12 |
+   | EHFI253 Index | Eurekahedge macro | 1999-11..2010-12 |
+   Read only through bbgdata (bbgdata-1.2.0, Panel(work) with the design part only; the sealed part is never loaded):
+   series id "<ticker>|PX_LAST", per "M", as known on 2010-12-31 (Panel.asof("2010-12-31").series). A target is used only
+   if its catalog row has status "ok" and an empty duplicate_of (else listed as "not used" with its status; the job
+   STOPs if none is usable). Consequence, stated now: Benchmarks2 has a registered live delay of 20 days
+   (tools/bbgq/live_sources.csv), so the December 2010 values are not known on 2010-12-31 and every index window ends
+   at 2010-11; the as-of read is kept, not bypassed.
+3. R returns and cash. Index return of month t = PX(t) / PX(t-1) - 1 (consecutive month-end observations only). Excess
+   of cash = minus TB3MS(t-1) / 1200, i.e. the 3-month T-bill rate known at the start of month t (gm/panel.py's
+   convention for equity excess returns: "rate known at the start of the month"). TB3MS comes from the free inputs
+   (gm_free_inputs.zip, panel.F("TB3MS") under the 2010-12-31 cut, exactly the series the B2 job read for card 3 R4):
+   LOCK_CARD_v1 holds no TB3MS file, so the request's "TB3MS from LOCK_CARD_v1" is read as the free series (correction,
+   no choice). A month enters when the index return and TB3MS(t-1) exist.
+4. R explanatory sets (all net of costs, 1975-01..2010-12 as run, k = 1 unless named; all from the registered engine
+   paths, nothing re-fitted):
+   - a1: the A2-final book (gm-2.0.4-candidate-x1, 77374d7bef; diag_a2.as_run, the k = 1 book, net).
+   - a2: its four pods, each alone at 10% (diag_a2.pod_book, masks trend / carry / econ / value), jointly. Value starts
+     about 1982-04 (345 months): a pod month without a return enters as 0 (the pod held nothing), counted.
+   - b: a2 + eq_us_spx's k = 1 excess return (b2_batch inputs R1["eq_us_spx"]).
+   - c: b + the four B2 Incubator rule layers (card 2 R1, card 3 R2, card 4 R1, card 4 R5) at their held size
+     (b2_batch.rule_run net, k = 1 or card 4 daily windows), 0 outside their windows.
+   - d (context): b + all ten B2-judged rule layers at their held size.
+   - a1 at k = 0 (context line): the same book on the engine's same-close path (book.run) with eq_us_spx's k = 0 return,
+     because index months run month-end to month-end while k = 1 months start one trading day later (a one-day offset
+     that can only lower the k = 1 fit).
+5. R statistics, per index and set, on the common months: months; the index's mean excess return %/yr (x 1200) and
+   Sharpe (gm.stats.sharpe); correlation of the index with the a1 book and with eq_us_spx (Pearson); OLS of the index's
+   excess return on the set with intercept: R2 and adjusted R2, alpha %/yr (intercept x 1200) with its Newey-West t
+   (Bartlett, 6 lags: the protocol's registered reported line, 7.1 table), every beta; share of the index's mean excess
+   return the set explains = 1 - alpha / mean (printed only when the mean is above 0, else "n/a (mean <= 0)"). Eras
+   1975-89 / 1990-2010 (the registered ERAS) for each set: months, alpha, NW t, R2, share; an era with fewer than 60
+   months prints count and sign only (BTOP50 1987-89, every index starting later has no 1975-89 cell). No bootstrap,
+   no test, no threshold.
+6. R known limits, stated in the report and the note: (a) index returns are net of fees, ours are before fees (net of
+   costs only): a fee of 2 and 20 lowers a fund's excess return by roughly 3-4 %/yr, so alpha and share explained are
+   biased against the funds' gross skill, not toward it; (b) hedge-fund database indexes carry self-selection, backfill
+   and survivorship biases (funds report when they wish, and dead funds leave); (c) the Credit Suisse index is
+   asset-weighted (large funds dominate); the Barclay and Eurekahedge indexes are averages of reporting programmes
+   (provider descriptions, not checked here); (d) ticker identities unverified (item 2); (e) the book is a 61-market
+   futures book at a 10% target with registered costs; funds hold other instruments (options, credit, single stocks) and
+   use leverage freely; (f) MANAGER-LEVEL RECORDS ARE NOT AVAILABLE: month-by-month returns of Duquesne, Quantum, Tudor,
+   Bridgewater, Elliott, Graham, Andurand's funds and Karsan's fund are not free; only approximate annual figures exist
+   (press, book charts), so no manager is fitted; Karsan's fund and Andurand's 2011+ years fall in the sealed holdout in
+   any case (7.3 item 5), so even with data they could not be read now.
+7. S numbers from the cards: none. The cards and the claim quotes they cite (macro-vault pipeline/card_1.4_*/pack/
+   CLAIMS.json) give no loss level, gain level or add multiple. Card 1: "No price stop: they give no level" (s6);
+   "adding if the p&l is good" (Bessent, MT141-C11-1), "when I'm hot, I'm supposed to turn the dial way up"
+   (Druckenmiller, MT148-C08-3), "if I was down I had not earned the right to play big" (MT153-C11-4), "a third of a
+   position and then ... I go" (MT153-C10-3: already B2's entry version E3); against a price stop: "if the reason I
+   bought a stock is no longer the case I don't care what I paid for it" (MT151-C07-2), and Bessent as an allocator
+   adds "when they are in a slump" (MT141-C12-1). Card 2: "When to cut, stops: they do not say". Card 3: "Dropped: no
+   stop level in any quote"; "never add as it loses" is the card reader's, in no quote. Card 5: "I want to to reduce my
+   positions" when he does not understand the market (MT125-C08-7), "No exact trigger"; the card's analyst bar (one
+   monthly standard deviation against the view) is the reader's. So every number in item 8 is a registered grid value
+   or a convention, each a tuned knob (item 12).
+8. S overlay, per rule, on its B2 positions (b2_batch-1.0.1, unchanged: versions, E3, fixed sizes, held size, costs).
+   a. Trade group = the units of one version that share one direction array: card 1 R5 = (version, currency) with its
+      stock leg and, in the stocks-and-bond form, its bond leg; every other monthly rule = the version (card 1 R1, R2:
+      both legs; card 3 R2, card 4 R5: the 2s10s pair; card 2, card 3 R4: one leg); card 4 R1, R3 = (version, window).
+   b. Episode = a maximal run of decision months in which the group's direction is the same non-zero value (card 4:
+      the window's held days). First month t0 of a monthly episode: the first decision month of the run.
+   c. Trigger P&L, known at the decision close: C(s) = sum over months t = t0+1..s of sum over the group's markets of
+      b(t-1) x R(t), b = the group's B2 position in rule units (before the overlay and before averaging), R = the panel's
+      month-end excess return (k = 0; a missing R counts 0): the same measure as E3's "moved the trade's way" (B2 item
+      5c), so the trigger reads nothing after the close of month-end s. Card 4 R1, R3 (daily, their native frequency): C(d)
+      = sum over held days d' <= d of b x the ^GSPC price return of d' (close to close); E14's carry part is spread over
+      the month from the month's panel return, so it is NOT known inside the month and is left out of the trigger (the
+      earned return stays E14's e(d)).
+   d. Unit of loss and gain: s0 = 0.40 / sqrt(12), the monthly volatility the B2 sizing gives one full unit of rule risk
+      (card specs s5: notional 0.40 / annual volatility; every B2 form sums to 0.40 per version at entry). Constant,
+      known in advance, no estimate. Because C is measured on the B2 position actually held, an E3 version that holds a
+      third must move three times as far before its trigger: the levels are on money, not on price.
+   e. Overlay factor f per group and decision month (card 4: per day): f = 1 at t0. Cut: the first month s > t0 with C(s)
+      < -L x s0 sets f = 0 from s to the end of the episode (flat until the group's next new on-run; a cut cannot be
+      undone inside its episode). Add (cells with add on): the first month s > t0 with C(s) > G x s0 sets f = 2 from s on;
+      it stays 2 until the episode ends or a cut sets 0 (a cut is checked first in the same month). Card 4: the state
+      after the close of day d sets f for days d+1 onwards (held days entry < day <= exit, as B2).
+   f. Position = f x the B2 position of the group, both legs of a pair scaled by the same factor (the hedge ratio is
+      kept, as E11's one-factor joint caps keep a vector's shape). Caps: the B2 card rule layers carry no position cap
+      (b2_batch items 5d-5g: 0.40 / volatility, held size 0.25, no rescaling; E11 joint caps belong to Strip reversion and
+      Curve carry), so none is added or removed; while added, a group holds two units of rule risk (20% volatility at
+      held size), stated, not capped.
+   g. Timing and costs unchanged: monthly rules earn at k = 1 (the position decided at s earns month s + 1), costs on the
+      averaged position (b2_batch monthly_returns, book.run conventions, so a cut or an add pays its trade); card 4
+      R1, R3: the B2 day accounting (entry / exit one-way on each change of the daily position, roll pro rata).
+9. S grid and averaging (E7: versions averaged, no picking). Overlay cells (L, add): (1, off), (2, off), (1, on with G =
+   1), (2, on with G = 2). Each rule's overlay position = the mean over its B2 versions and the four cells of f x the
+   version's position (an off version counts 0). Versions per rule = B2 versions x 4: card 1 R1 64, R2 64, R5 32, card 2
+   R1 8, R2 8, card 3 R2 16, R4 16, card 4 R1 24, R3 8, R5 8 = 248 (62 x 4).
+10. S tests and verdicts per rule (as B2, Core book v1 EMPTY): F0 on the overlay positions (held months from the rule's
+   first decision month to 2010-11 and episodes, diag_preb.f0; card 4 R1, R3 on held months 1975-2010); T1 alpha against
+   the empty Core book (= mean) with the whole-month bootstrap (gm.stats.alpha_boot, 10,000 resamples, block 6, seed
+   20261101), raw p (no Holm count: nothing Core-eligible); T2 alpha at twice the costs (printed); T3 1,000 placebos,
+   seed 20261101, the B2 date maps and moved windows exactly (b2_batch.rule_placebo's order), with the overlay RE-RUN on
+   each placebo's positions and the destination month's returns (monthly rules: every unit's direction array moved
+   jointly, legs re-sized by the destination's volatility, E3 and fixed sizes re-applied, a market without volatility
+   holds nothing = the b2_batch 1.0.1 mask; card 4: moved windows, gates re-read, the trigger on the moved days); T4 not
+   applicable. Verdict: F0 met and T1 alpha > 0 and T3 pass -> "INCUBATOR (second look)"; else "SHELVED (second look)";
+   F0 not met -> "not judgeable (second look)". The B2 verdict of the plain rule is printed beside, unchanged.
+11. S payoff shape (the direct test of "size up when right, cut fast when wrong"): per rule, on its B2 window, d(t) =
+   overlay net minus the B2 fixed-size net. Printed: Sharpe difference (gm.stats.paired_sr_test: paired stationary
+   bootstrap, 10,000, block 6, seed 20261101; dSR, one-sided 95% lower bound, p) and the mean difference %/yr with its
+   one-sided 95% lower bound (b2_batch.alpha_lb on d). Reported, no gate: the overlay item's verdict is item 10's.
+12. S reported lines per rule: OVERLAY counts (episodes, and per cell the episodes cut and the episodes added, counts);
+   ERAS; POD line (Sharpe, mean, achieved volatility, max drawdown, skew, Lo-adjusted Sharpe); each cell alone (all B2
+   versions, one cell): Sharpe, mean, dSR against fixed size with its lower bound; "cells with dSR > 0: k of 4"; TUNED
+   KNOBS = B2's count + 3 (the L grid {1, 2}, G = L, the 2x add multiple), "hindsight-flagged; second look after B2
+   results". Then the selection inflation of 7.8 item 2 twice: over the shipped trial log's book / pod rows, and with
+   this run's 50 pod rows added.
+13. Identity and as-run checks, before any statistic (STOP on a difference): (a) b2_batch.identity with diag_preb on the
+   same inputs (as the B2 job); (b) the overlay with every factor 1 (cell "off") gives each rule's B2 net series exactly
+   (b2_batch.rule_run / card4_run on the same inputs: max absolute difference 0 on every month of the net series, and the same
+   positions); (c) F0 on the B2 positions = the B2 report's F0 lines (held months, episodes) and each rule's B2 POD
+   Sharpe recomputed = the report's POD line to 2 decimals (the B2 positions as run); (d) the B2 report carries "B2 JOB
+   DONE" and the registered "B2 SUMMARY" line (four INCUBATOR, seven SHELVED as recorded); (e) the A2-final book as run
+   (diag_a2.as_run against the A2 report), as every job since A2.
+14. Seal and truncation: all inputs cut at 2010-12-31 (gm.seal), outputs checked by gm.seal.check_output; the Bloomberg
+   reader is opened on its design part (no holdout key). Overlay truncation gate at the 8 cut dates of
+   gm_engine.CUT_DATES: every B2 rule stage (b2_batch.rule_stages) plus, per rule, the overlay trigger P&L per group,
+   the overlay factors, the overlay rule position (or daily position), gross and net, rebuilt with every input dated
+   after T removed and compared for months (days) <= T ('T-1' stages, which need month t+1's first trading day, for
+   months <= T - 1); 0 differing cells = PASS. Control: a trigger that reads next month's panel return (card 4: the next
+   day's price return) must FAIL. Part R's explanatory series are the registered engine paths already truncation-gated
+   (A2, Core v1, B2 jobs); its index series are read as of 2010-12-31.
+15. Printing (as B2 item 11): Sharpe ratios, means, alphas, t-statistics, R2, betas, shares, p-values and correlations
+   only over at least 60 months, else count and sign; worst-month levels not printed; ids, counts, dates of first and
+   last index months, PASS / FAIL; no Bloomberg or LSEG value (an index level or return is never printed).
+16. Trial count (7.8 item 1): 55 TRIAL ROW lines, appended to gm/trials.csv by the coordinator: 10 "pod" rows (each rule
+   + overlay, all four cells averaged; sr_9010, t_9010, maxdd_9010, sr_7589, turnover as B2, empty under 60 months), 40
+   "pod" rows (each rule with each overlay cell alone: the new versions this look adds, counted so that the selection
+   inflation sees every one), 5 "diag" rows (the replication check per index used; a target not used gives no row).
+   Placebos and paired differences are report lines of their trial.
+17. Job (tools/bbgq/jobs/gm_postb2_v1.py, the gm_b2_v1 pattern): STOP before any Bloomberg or LSEG value is read unless
+   the gm .py files equal engine_ref.json's code block; sha256(lib\engine_ref.json) = cebd4932...c955e39; ENGINE_VERSION
+   gm-2.2.1 and the four config hashes; lib postb2.py, b2_batch.py (1.0.1, b16b68a4...), diag_preb.py, card_inputs.py,
+   diag_a2.py, a2_batch.py, a1_panel.py, gm_engine.py, bbg_panel.py, bbgdata.py, lsegdata.py, lseg_rules.py and the
+   five LSEG config lists = LIB_SHA (the lists also = the store manifest); the book / pod rows of lib\gm\trials.csv =
+   the digest of gm/trials.csv at the registration commit (53 rows, bf660c0e9c9b235d8a648c1eb14504e139822ff3d27edaf0ef8a92f99ae272fe);
+   results\gm_a2_v1.txt (A2 facts), gm_core_v1.txt (CORE BOOK V1 EMPTY), gm_b2_v1.txt (item 13d) and, by sha256, the
+   repo copy of gm_b2_v1.txt; Bloomberg LOCK_v2; LSEG LOCK_LSEG_v5; gm_card_inputs.zip = LOCK_CARD_v1 file by file; the
+   free inputs = the reference; then the A1 panel rebuilt (id e7f98d44...), the A2-final book as run, the identity
+   checks (item 13), the truncation gate (item 14), part R, part S, the trial rows, "POSTB2 JOB DONE". Only the forward
+   EPS is read from LSEG (card 3 R4); no strip contract. Nothing is written to lib\, the stores or work\a1\.
+18. Cloud: no statistic of part R or of the overlay on Bloomberg, LSEG, A1 or free data. Cloud work = the code,
+   tests/postb2_smoke.py in tests/run_tests.py (mocks: the overlay by hand on small cases, identity with the overlay off,
+   cut / add timing and persistence, pairs scaled together, card 4 daily trigger on the price return, placebo re-run,
+   paired difference, part R on invented index series with a known answer, the as-of read ending at 2010-11 on a mock
+   reader, truncation with its failing control, printing, trial rows, job STOP paths), the shipped trial log
+   tests/data/trials_postb2_shipped.csv (= gm/trials.csv at the registration commit), build_engine and the build note
+   docs/research/batches/POSTB2_BUILD_2026-11-28.md (sha256 table and queue).
+19. After the run (an "outcomes" paragraph under this entry): part R's shares explained per index and set; part S's
+   second-look verdicts and payoff-shape lines; nothing else in the specs, the register or 7.x changes from this run.
+
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature
 version: the pod and the rule-layer engine are new code under their specs in tools/bbgq/lib, and BASE / CANDIDATE at
