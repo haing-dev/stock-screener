@@ -50,7 +50,9 @@ library tools/bbgq/lib/holdout.py), because the A1 panel exists only on the PC. 
    return of eq_us_spx at t (criterion C3); (3) a k = 1 net return of the judged book at t; (4) panel returns at t for at
    least 90% of the markets that have a panel return in 2010-12. As-of delays are the engine's (7.3 item 4; official
    statistics at their registered release lags, signals read only what is known at the decision close). STOP before
-   any statistic if a month 2011-01..E lacks a k = 1 net book return, or if the window has fewer than 120 months.
+   any statistic if a month 2011-01..E lacks a k = 1 net book return, if the window has fewer than 120 months, or if it
+   does not contain all of 2022 (E before 2022-12: criterion C4 could not be evaluated; addendum, second registration
+   commit, before any code).
    Continuity: the positions decided at month-end 2010-12 (from data up to 2010-12, the design warm-up carried over) are
    the first holdout positions, traded at the close of the first NYSE day of 2011 (k = 1); the move from the
    2010-12-31 close to that close belongs to the holding decided at month-end 2010-11, which the design run cut at
@@ -156,6 +158,7 @@ library tools/bbgq/lib/holdout.py), because the A1 panel exists only on the PC. 
    printed, no value. Then the window (item 3).
 10. Trial row: one row, family "holdout" (not "book" or "pod", so the trial-log digest of item 7 and the selection
    inflation are unchanged), config = the judged book's hash, the freeze sha256, the window and the verdict.
+Addendum (second registration commit, 2026-11-28, before any code): the 2022 STOP of item 3. Closed readings for the code, fixed here: a 'losing quarter' (item 5) is a complete quarter with a return below 0; 'held months' of a card rule = window months whose earning position is not zero (card 4 R1: months with a non-zero daily position); era '2021-E' is printed as 2021-01..E; the k = 1 flagged share is printed for the years 2011..E's year (gm.execution.flag_share_by_year).
 Code and gates: not written yet (registration only).
 
 ## Post-B2: replication check (R) and sizing re-test (S) (registered 2026-11-28, AFTER the B2 results were seen and BEFORE the post-B2 code and run): TESTING_PROTOCOL 7.12
