@@ -384,11 +384,18 @@ def _run(check, tmp):
     tm = "\n".join(lm)
     pod_ok = all(resm["pods"][p]["all"]["n"] == 71 for p in HO.PODS)
     x2_lower = resm["variants"][2][1]["value"]["C1"] < resm["crit"]["value"]["C1"]
+    ex_ = resm["expected"]
+    want_ex = 1.439 - ex_["book_only"]["inflation"]
+    want_ex = max(0.0, want_ex if ex_["passed"] else min(want_ex, resm["crit"]["value"]["C1"]))
+    exp_ok = abs(ex_["expected"] - want_ex) < 1e-12 and not ex_["passed"] and ex_["expected"] == 0.0
     check("holdout compute on the mock: pods alone over 71 months, D5 at 5 delays, costs x2 below costs x1, P4 and "
-          "flags present, expected Sharpe 0 with the frozen trial log (inflation about 1.78), report lines formed",
+          "flags present, expected Sharpe from the frozen trial log's 'book' rows (+0.26 -> design minus it; all rows +1.78 as "
+          "context), report lines formed",
           pod_ok and len(resm["d5"]) == 5 and x2_lower and resm["p4"]["n"] == 71 and set(resm["flags"]) <= set(
               range(2011, 2017)) and abs(resm["expected"]["si"]["inflation"] - 1.785) < 0.01 and
-          resm["expected"]["expected"] == 0.0 and abs(resm["expected"]["book_only"]["inflation"] - 0.256) < 0.01 and
+          abs(resm["expected"]["book_only"]["inflation"] - 0.256) < 0.01 and resm["expected"]["book_only"]["n"] == 40 and
+          exp_ok and
+          "over the 'book' rows (40 rows" in tm and "context, not used: all 102 book / pod rows, inflation +1.78" in tm and
           "POD | econ alone" in tm and "D5 | Economic trend" in tm and "| 2016-20 n 11, sign" in tm and
           sum(1 for z in lm if z.startswith("CARD | ")) == 4 and not re.search(r"\d\.\d{5,}", tm),
           (pod_ok, x2_lower, resm["p4"], resm["expected"]["expected"]))
@@ -486,13 +493,15 @@ def _run(check, tmp):
     check("holdout quarterly view: rolling 4-quarter share and the longest losing run",
           qv["losing_run"] == 3 and qv["r4_n"] == 3 and abs(qv["r4_share"] - 1 / 3) < 1e-12, qv)
     si = {"n": 102, "mean": 0.656, "sd": 0.703, "z": 2.54, "inflation": 1.78}
-    bo = {"n": 40, "inflation": 0.26}
+    bo = {"n": 40, "mean": 1.482, "sd": 0.117, "z": 2.19, "inflation": 0.26}
     e1 = HO.expected_sharpe(1.439, si, bo, 0.8, True)
-    e2 = HO.expected_sharpe(1.439, dict(si, inflation=0.26), bo, 0.5, False)
-    e3 = HO.expected_sharpe(1.439, dict(si, inflation=0.26), bo, 1.5, True)
-    check("holdout expected Sharpe: floored at 0 (registered inflation 1.78); FAIL takes the lower; PASS design minus "
-          "inflation", e1["expected"] == 0.0 and abs(e2["expected"] - 0.5) < 1e-12 and
-          abs(e3["expected"] - (1.439 - 0.26)) < 1e-12)
+    e2 = HO.expected_sharpe(1.439, si, bo, 0.5, False)
+    e3 = HO.expected_sharpe(1.439, si, bo, 1.5, False)
+    e4 = HO.expected_sharpe(1.439, si, dict(bo, inflation=1.6), -0.2, False)
+    check("holdout expected Sharpe (addendum 2): the 'book' rows' inflation decides, not the all-rows one: PASS design "
+          "minus 0.26; FAIL the lower of that and the holdout; floored at 0",
+          abs(e1["expected"] - (1.439 - 0.26)) < 1e-12 and abs(e2["expected"] - 0.5) < 1e-12 and
+          abs(e3["expected"] - (1.439 - 0.26)) < 1e-12 and e4["expected"] == 0.0, (e1, e2, e3, e4))
 
     # ---- printing
     res = {"window": {"E": P("2023-10"), "n": len(gx), "cover": 60, "base": 61, "early": [("bd_x", "2023-07")]},

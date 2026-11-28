@@ -48,7 +48,7 @@ LIB = os.path.join(os.getcwd(), "lib")
 print("=== gm_holdout_v1 ===")
 
 # the registered build of holdout.py (HOLDOUT_BUILD hash table); the other lib files are pinned by the freeze record
-LIB_SHA = {"holdout.py": "2e37384dad0dc67c1ff641a840cdd2aa518e4060320922cdc5f9c02f55a26e43"}
+LIB_SHA = {"holdout.py": "ed71289080cd005e447893c1b693bad0ee7b026cd61a54cc2fddc946debe3e0b"}
 CARD_ZIP = os.path.join(FREE, "gm_card_inputs.zip")      # LOCK_CARD_v1
 REPORTS = ("gm_a2_v1.txt", "gm_core_v1.txt", "gm_b2_v1.txt", "gm_postb2_v1.txt")
 TEST_CUTS = os.environ.get("HOLDOUT_TEST_CUTS")          # tests only: fewer truncation dates ("" = none); not registered

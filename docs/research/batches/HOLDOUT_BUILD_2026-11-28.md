@@ -13,16 +13,24 @@ C1 net Sharpe >= 0.3, C2 worst fall > -25%, C3 correlation with the S&P <= 0.3, 
 positive >= 50%, Q2 worst complete quarter > -12.5%. Pass = all six. Synthetic power (190 months, true Sharpe 0 / 0.4 /
 0.8 / 1.2): four criteria 0.054 / 0.314 / 0.587 / 0.753, six 0.042 / 0.253 / 0.476 / 0.624 (tools/power/holdout_q_power.py,
 docs/research/power/csv/holdout_q.csv). Expected Sharpe under the registered formula: 0.00 whatever the result (design
-1.439 minus selection inflation +1.78 over the 102 book / pod rows; context, not used: book rows only +0.26).
+SUPERSEDED by addendum 2 below).
+
+**UPDATED for holdout 1.0.1** (gm/CHANGES.md "Holdout run (one time)" addendum 2, 8b62682, registered BEFORE the 1.0.1
+code, session lead's decision): the expected Sharpe uses the selection inflation over the family "book" rows only (40
+rows, +0.26): PASS -> 1.439 - 0.26 = 1.18; FAIL -> min(1.18, holdout net Sharpe); floored at 0. The all-rows figure
+(+1.78 over 102 book / pod rows) is printed as context only. The freeze record pins no formula, so it and its sha256
+are unchanged. New sha256 of holdout.py and of the job (its LIB_SHA) in the table; smoke check of the new formula added;
+truncation mock rerun (tools/bbgq/results/holdout_trunc_mock_2026-11-28b.txt, same outcome), build_engine rebuilt,
+run_tests rerun (tools/bbgq/results/run_tests_gm_2026-11-28i_holdout.txt).
 
 ## Files (sha256) to copy to the PC (Documents\WRDS results\local\)
 
 | PC path | repo source | sha256 |
 |---|---|---|
-| lib\holdout.py | tools/bbgq/lib/holdout.py | 2e37384dad0dc67c1ff641a840cdd2aa518e4060320922cdc5f9c02f55a26e43 |
+| lib\holdout.py | tools/bbgq/lib/holdout.py | ed71289080cd005e447893c1b693bad0ee7b026cd61a54cc2fddc946debe3e0b |
 | lib\FREEZE_2026-11-28.json | docs/research/registration/FREEZE_2026-11-28.json | e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e |
 | lib\gm\trials.csv | gm/trials.csv (with the 55 post-B2 rows: 103 book / pod rows, digest 6c3d104e...) | 25d57e763296d2ec8f1b7a1abe142bca02f18e2e9f999c85e215b2263bde63f1 |
-| jobs\gm_holdout_v1.py (then into local\jobs to queue) | tools/bbgq/jobs/gm_holdout_v1.py | b59bd3f2a2825c2364c9cb32c01ed35ff7a34754702842f7f8f7abac8dfb94a4 |
+| jobs\gm_holdout_v1.py (then into local\jobs to queue) | tools/bbgq/jobs/gm_holdout_v1.py | 66bb2738e202343c3c518fac97307fcb68da03598ef14b4e22181f21eacc76e4 |
 
 Already on the PC and pinned by the freeze record (unchanged since the post-B2 run; the job STOPs if any differs):
 gm_engine.py ac43a33c..., a1_panel.py eb9ef3f7..., a2_batch.py 35339f67..., diag_a2.py 3264a538..., b2_batch.py b16b68a4...,
@@ -54,7 +62,7 @@ cebd4932...; work\bbg (LOCK_v2), work\free\gm_free_inputs.zip (original digest 3
    | differing: none | PASS` and `PASS HOLDOUT truncation`; `PASS window rule | E found | months n`.
 5. `statistics formed ... (not printed yet)`, `MARKER written work\holdout_done_e0a9c597....txt | report lines sha256 ...`,
    then the report: `--- HOLDOUT RUN`, `WINDOW`, six `CRITERION`, `CRITERIA NOTES`, `HOLDOUT VERDICT PASS (6 of 6
-   criteria)` or `HOLDOUT VERDICT FAIL (k of 6 criteria; failed: ...)`, `EXPECTED SHARPE`, `CONSEQUENCE`, the `QUARTER`
+   criteria)` or `HOLDOUT VERDICT FAIL (k of 6 criteria; failed: ...)`, `EXPECTED SHARPE` (book-row inflation decides; all-rows figure as context), `CONSEQUENCE`, the `QUARTER`
    table (book and BASE), two `QUARTERLY VIEW` lines, five `BOOK` variant lines (k = 0, one-month delay, costs x2, BASE k1,
    BASE k0), three `ERA`, four `POD`, `D5`, `P4`, `K1 FLAGGED SHARE`, four `CARD`, `CONTEXT (register C19 ...)`, `RULE 5`,
    one `TRIAL ROW` (family holdout), `HOLDOUT JOB DONE`.
@@ -73,5 +81,5 @@ returns as numbers (entry item 6); market names and months only for markets that
   criteria by hand, verdict words, expected Sharpe, printing rule, trial row, marker exclusive, job STOP paths, no .pyc.
 - Truncation on the mock at all 11 registered dates: PASS; control (econ signal reads next month) FAILS at every date
   inside the mock's data: tools/bbgq/results/holdout_trunc_mock_2026-11-28.txt (tools/bbgq/holdout_trunc_mock.py).
-- run_tests: ALL TESTS PASSED (tools/bbgq/results/run_tests_gm_2026-11-28h_holdout.txt); build_engine.py rebuilt
+- run_tests: ALL TESTS PASSED (1.0.0: tools/bbgq/results/run_tests_gm_2026-11-28h_holdout.txt; 1.0.1: run_tests_gm_2026-11-28i_holdout.txt); build_engine.py rebuilt
   tools/bbgq/engine_pkg with holdout.py, the freeze record and the job (hashes as in the table).

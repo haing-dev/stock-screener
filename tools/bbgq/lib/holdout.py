@@ -35,7 +35,7 @@ import os
 import numpy as np
 import pandas as pd
 
-VERSION = "holdout-1.0.0"
+VERSION = "holdout-1.0.1"   # 1.0.1 (CHANGES addendum 2): expected Sharpe from the "book" rows' inflation
 FREEZE_SHA = "e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e"   # FREEZE_2026-11-28.json
 FREEZE_NAME = "FREEZE_2026-11-28.json"
 FINAL_NAME, FINAL_HASH = "gm-2.0.4-candidate-x1", "77374d7bef"
@@ -590,9 +590,10 @@ def quarter_view(qc):
 
 
 def expected_sharpe(design, si, book_only, holdout_sr, passed):
-    """7.9 item 5 as the entry's item 4 reads it: PASS -> design minus inflation; FAIL -> the lower of that and the
-    holdout net Sharpe; floored at 0 in both cases."""
-    base = design - si["inflation"]
+    """7.9 item 5 as the entry's item 4 and addendum 2 read it: inflation = the selection inflation over the family
+    "book" rows (book_only); PASS -> design minus that inflation; FAIL -> the lower of that and the holdout net Sharpe;
+    floored at 0 in both cases. si (all book / pod rows) is printed as context only."""
+    base = design - book_only["inflation"]
     x = base if passed else min(base, holdout_sr)
     return {"design": design, "si": si, "book_only": book_only, "passed": bool(passed), "expected": max(0.0, x)}
 
@@ -723,14 +724,15 @@ def report(res):
                  cr["corr_n"], len(cr["quarters"]), ", ".join(str(p) for p in cr["partial"].index) or "none"))
     L.append(verdict(cr["pass"]))
     ex = res["expected"]
-    L.append("EXPECTED SHARPE (7.9 item 5, entry item 4) | design net Sharpe k = 1 %.3f | selection inflation (7.8 item "
-             "2: %d book / pod rows with a 1990-2010 Sharpe, mean %.3f, sd %.3f, z %.2f) %+.2f | design minus inflation "
-             "%+.2f | holdout net Sharpe %.2f | expected Sharpe %.2f (%s; floored at 0) | context, not used: book rows "
-             "only (%d) inflation %+.2f -> design minus inflation %+.2f" % (
-                 ex["design"], ex["si"]["n"], ex["si"]["mean"], ex["si"]["sd"], ex["si"]["z"], ex["si"]["inflation"],
-                 ex["design"] - ex["si"]["inflation"], cr["value"]["C1"], ex["expected"],
+    bo, sa = ex["book_only"], ex["si"]
+    L.append("EXPECTED SHARPE (7.9 item 5, entry item 4 and addendum 2) | design net Sharpe k = 1 %.3f | selection "
+             "inflation over the 'book' rows (%d rows with a 1990-2010 Sharpe, mean %.3f, sd %.3f, z %.2f) %+.2f | design "
+             "minus inflation %+.2f | holdout net Sharpe %.2f | expected Sharpe %.2f (%s; floored at 0) | context, not "
+             "used: all %d book / pod rows, inflation %+.2f -> design minus inflation %+.2f" % (
+                 ex["design"], bo["n"], bo["mean"], bo["sd"], bo["z"], bo["inflation"], ex["design"] - bo["inflation"],
+                 cr["value"]["C1"], ex["expected"],
                  "PASS: design minus inflation" if ex["passed"] else "FAIL: lower of design minus inflation and holdout",
-                 ex["book_only"]["n"], ex["book_only"]["inflation"], ex["design"] - ex["book_only"]["inflation"]))
+                 sa["n"], sa["inflation"], ex["design"] - sa["inflation"]))
     L.append("CONSEQUENCE | %s" % (
         "the A2-final book may start the live paper record as the main candidate; BASE stays the paper book of record "
         "until a registered step changes that; no redesign from holdout data" if all(cr["pass"].values()) else
