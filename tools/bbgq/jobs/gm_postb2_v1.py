@@ -46,7 +46,7 @@ LIB = os.path.join(os.getcwd(), "lib")
 print("=== gm_postb2_v1 ===")
 
 # the registered build of the lib files (POSTB2_BUILD hash table; gm/CHANGES.md "Post-B2" item 17)
-LIB_SHA = {"postb2.py": "fe29bd4de4f3cc479c1ce7144e9808c3361e5fb8d3be165dd132fe7787adf236",
+LIB_SHA = {"postb2.py": "ecfa54ce28e6809c3ad2d5a6139050dde93709bf7b3016bc3070beac538e27f6",
            "b2_batch.py": "b16b68a44295b59a483e6cc323fa2e2cebfdd3f8f07c363df2d36c8bb211d0d9",
            "diag_preb.py": "2e9cadd9d41250b8009ca159e23fc69f5c73d44bc79dd9cca51cc8aa4a4ee102",
            "card_inputs.py": "4091f84bcbb11f43061bcc0330520a4a5580cb775895148a38849c0fbcab7b80",
@@ -336,14 +336,15 @@ try:
     targets = {}
     for tk, label in PS.TARGETS:
         lv, why = PS.index_series(panel, tk)
-        targets[tk] = (label, PS.index_excess(lv, tb3) if lv is not None else None, why)
+        sinfo = {}
+        targets[tk] = (label, PS.index_excess(lv, tb3, sinfo) if lv is not None else None, why, sinfo or None)
     if not any(v[1] is not None and len(v[1]) for v in targets.values()):
         stop("no fund index is usable (catalog status)")
     sets_k1 = {k: v for k, v in sets.items() if k != "a1k0"}
     res_r = PS.replication(targets, sets_k1, print, corr_with={"the A2-final book (k = 1)": bk["net"],
                                                                "eq_us_spx (k = 1)": inp["R1"]["eq_us_spx"]})
-    ctx = {tk: v for tk, v in targets.items() if v[1] is not None}
-    for tk, (label, y, _w) in ctx.items():
+    ctx = {tk: v for tk, v in targets.items() if v[1] is not None and len(v[1])}
+    for tk, (label, y, _w, _s) in ctx.items():
         PS.context_k0(tk, y, sets["a1k0"]["book k0"], R["eq_us_spx"], print)
     del panel
     print("part R %.0fs" % (time.time() - t))

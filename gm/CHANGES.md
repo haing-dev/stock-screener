@@ -233,6 +233,14 @@ probes ran on mocks only; M2 was found from metadata, bbg_check_v2's STALE(1) fl
   overlay cuts versions separately and can break the form A / form C netting that made B2's episodes, so a "not
   judgeable" there would come from netting and the episode rule, not from the overlay's effect); C8 (7.12 item 3 "every
   overlay version is a row" is met as item 16 writes it: 50 pod rows, the four cells alone and the average, not 248).
+Code 1.0.1 and cloud gates (2026-11-28; corrections 7b064c0 before the code; NOT RUN): tools/bbgq/lib/postb2.py 1.0.1
+(sha256 ecfa54ce28e6809c3ad2d5a6139050dde93709bf7b3016bc3070beac538e27f6; replaces 1.0.0 fe29bd4d...), job
+gm_postb2_v1.py (sha256 26032c936108b7ed427de2562a23394e3288c8120dbb37bde72db2fa385c079d; LIB_SHA updated; R TARGET
+carries the stale clause), tests/postb2_smoke.py 50 checks (+4: M2 6-level run dropped and dated / 5-level run kept, C3,
+C5, C9; the 1.0.0 count was 46, not the 51 written above). Gates: overlay truncation 8 of 8, 308 stages, controls FAIL
+(tools/bbgq/results/postb2_trunc_mock_2026-11-28b.txt); run_tests ALL TESTS PASSED
+(results/run_tests_gm_2026-11-28g_postb2.txt); build_engine: packaged postb2.py and gm_postb2_v1.py byte-identical; gm/
+unchanged. NOT RUN: queue in docs/research/batches/POSTB2_BUILD_2026-11-28.md.
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature

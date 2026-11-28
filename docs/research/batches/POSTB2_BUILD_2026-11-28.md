@@ -17,6 +17,23 @@ sizing overlay ("size up when right, cut fast when wrong"), a SECOND LOOK after 
 Incubator at best, never Core; the B2 verdicts stand). No card quote gives a cut level, a gain level or an add multiple
 (entry item 7), so every overlay number is a registered grid value and a tuned knob.
 
+**UPDATED for postb2 1.0.1** (independent check CHECK_POSTB2, APPROVED WITH CORRECTIONS; corrections registered in
+gm/CHANGES.md at 7b064c0 BEFORE the 1.0.1 code; record of pushed ids at 91e5961, M1):
+- M2: a month inside a run of 6 or more equal index levels (5+ zero changes, bbg_check STALE) has no return; dropped,
+  counted and dated on the R TARGET line ("zero-change months n | stale runs (>= 6 equal levels) k: first..last |
+  months dropped m"). bbg_check_v2 flags one such run in BARCSYST (STALE(1)): its 1975-89 cell is read with that line.
+- C2: R ERAS cells use their own regression months; C3: an empty target is NOT USED; C5: a not-judgeable overlay item
+  also prints ERAS, POD and TUNED KNOBS; C9: the OVERLAY line states "an added group holds 2 units of rule risk (20%
+  volatility at held size)".
+- For the outcomes paragraph (no code change): C1, F0 of card 4 R1 / R3 is counted on the averaged position, and the
+  overlay cuts versions separately, so it can break the form A / form C netting that made B2's 6 episodes; a "not
+  judgeable" there comes from netting and the episode rule, not from the overlay's effect (PAYOFF SHAPE and CELL lines
+  still print). C8, 7.12 item 3 is met as entry item 16 writes it: 50 pod rows (the average and the four cells alone),
+  not 248.
+- Smoke 50 checks (1.0.0 had 46; "51" in the first version of this note was a miscount). Truncation mock 8 of 8, controls
+  FAIL: tools/bbgq/results/postb2_trunc_mock_2026-11-28b.txt. run_tests ALL TESTS PASSED:
+  tools/bbgq/results/run_tests_gm_2026-11-28g_postb2.txt.
+
 ## What the job prints (tools/bbgq/jobs/gm_postb2_v1.py on the PC)
 
 1. Checks, STOP before any Bloomberg or LSEG value on a FAIL: gm code = engine_ref.json; `PASS lib engine_ref.json`;
@@ -30,7 +47,7 @@ Incubator at best, never Core; the B2 verdicts stand). No card quote gives a cut
    OVERLAY OFF = B2 | <rule> | max abs difference net 0, positions 0`; ten `PASS B2 AS RUN | <rule> | held months |
    episodes | Sharpe (months) | B2 report ...` (else STOP); `POSTB2 TRUNC <date> | stages N | differing: none | PASS` x 8
    and `PASS POSTB2 truncation` (else STOP).
-5. Part R: `R SETS` (pod months entered as 0), `--- PART R ...`, per index `R TARGET` (used / NOT USED with status),
+5. Part R: `R SETS` (pod months entered as 0), `--- PART R ...`, per index `R TARGET` (used / NOT USED with status; 1.0.1: zero-change months, stale runs with dates, months dropped),
    `R INDEX` (months, mean excess, Sharpe, correlations with the k = 1 book and S&P), `R FIT` x 5 sets (a1 book, a2 four
    pods, b + S&P, c + four Incubator rules, d + ten rules: months, R2, adj R2, alpha %/yr, NW t, betas, share
    explained), `R ERAS` x 5, `R SUMMARY`; `R LIMITS` x 3, `R NOT AVAILABLE`; then per used index `R FIT ... set a1 at
@@ -61,7 +78,7 @@ Printing: values only over at least 60 months (else count and sign); no index le
   and missing rows not used, seal, truncation at 2 dates + both controls, every report line, verdict words, printing,
   55 trial rows, B2 report facts and the line-normalised sha, job STOP paths (no reports, wrong B2 report, real B2 report
   passes, no Bloomberg store, changed postb2.py), no .pyc.
-- run_tests: ALL TESTS PASSED (tools/bbgq/results/run_tests_gm_2026-11-28f_postb2.txt).
+- run_tests: ALL TESTS PASSED (1.0.0: tools/bbgq/results/run_tests_gm_2026-11-28f_postb2.txt; 1.0.1: run_tests_gm_2026-11-28g_postb2.txt).
 - `python3 tools/bbgq/build_engine.py`: engine_pkg/ rebuilt; packaged postb2.py and gm_postb2_v1.py byte-identical.
 
 Known, stated: k = 1 months start one trading day after the index month-end (the a1 at k = 0 context line shows the
@@ -84,8 +101,8 @@ biases (entry item 6).
 
 | File (PC destination under local\) | Status | sha256 |
 |---|---|---|
-| jobs\gm_postb2_v1.py | new | 54fcaf38101c18cb7e2da3266c05d27dd8b3834c9a6af79648a0569855e77de1 |
-| lib\postb2.py (1.0.0) | new | fe29bd4de4f3cc479c1ce7144e9808c3361e5fb8d3be165dd132fe7787adf236 |
+| jobs\gm_postb2_v1.py (1.0.1 pins) | new | 26032c936108b7ed427de2562a23394e3288c8120dbb37bde72db2fa385c079d |
+| lib\postb2.py (1.0.1; replaces 1.0.0 fe29bd4d...) | new | ecfa54ce28e6809c3ad2d5a6139050dde93709bf7b3016bc3070beac538e27f6 |
 | lib\gm\trials.csv (90 lines: + the 13 B2 rows; book / pod digest bf660c0e..., N 53) | changed | 9ef5e75d3700b650ad382986fb8a56c8ba8c3fadb7350e487f030a872580a0d9 |
 | lib\gm\CHANGES.md (documentation, not checked) | changed | the repo version at the build-note commit |
 | lib\b2_batch.py (1.0.1) | unchanged (verify) | b16b68a44295b59a483e6cc323fa2e2cebfdd3f8f07c363df2d36c8bb211d0d9 |

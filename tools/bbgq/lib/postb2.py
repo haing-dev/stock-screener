@@ -39,7 +39,7 @@ import pandas as pd
 import b2_batch as B2
 import diag_preb as DP
 
-VERSION = "postb2-1.0.0"
+VERSION = "postb2-1.0.1"   # 1.0.1 (CHECK_POSTB2): M2 stale levels dropped, C2 era n, C3, C5, C9
 B2_VERSION = "b2_batch-1.0.1"
 ENGINE = B2.ENGINE
 REF_SHA = B2.REF_SHA
@@ -175,15 +175,39 @@ def index_series(panel, ticker, asof=SEAL):
     return s.astype(float), "ok"
 
 
-def index_excess(level, tb3):
-    """Entry 3: r(t) = PX(t) / PX(t-1) - 1 on consecutive months, minus TB3MS(t-1) / 1200."""
+STALE_ZERO = 5                               # 1.0.1 M2: 5 zero changes = 6 equal levels (bbg_check STALE runs)
+
+
+def index_excess(level, tb3, info=None):
+    """Entry 3: r(t) = PX(t) / PX(t-1) - 1 on consecutive months, minus TB3MS(t-1) / 1200. 1.0.1 M2: a month inside a
+    run of 6 or more equal month-end levels (5+ consecutive zero changes) has no return; info (a dict) receives the
+    zero-change count, the stale runs (first..last month of each run of zero changes) and the months dropped."""
     lv = level.sort_index()
     o = np.array([p.ordinal for p in lv.index])
     consec = np.r_[False, np.diff(o) == 1]
     r = (lv / lv.shift(1) - 1).where(pd.Series(consec, index=lv.index))
+    same = pd.Series(np.r_[False, np.diff(lv.to_numpy(dtype=float)) == 0] & consec, index=lv.index)
+    run = same.groupby((~same).cumsum()).transform("sum")       # length of the zero-change run each month is in
+    stale = same & (run >= STALE_ZERO)
+    r = r.where(~stale)
+    if info is not None:
+        runs = []
+        grp = (~same).cumsum()
+        for _g, s in stale[stale].groupby(grp[stale]):
+            runs.append((s.index[0], s.index[-1]))
+        info.update(zero=int(same.sum()), runs=runs, dropped=int(stale.sum()))
     cash = (tb3.reindex(lv.index - 1).to_numpy(dtype=float)) / 1200.0
     x = pd.Series(r.to_numpy(dtype=float) - cash, index=lv.index)
     return x.dropna()
+
+
+def stale_txt(info):
+    """1.0.1 M2: the R TARGET clause (counts and dates only)."""
+    if not info:
+        return "stale check n/a"
+    return "zero-change months %d | stale runs (>= 6 equal levels) %d%s | months dropped %d" % (
+        info["zero"], len(info["runs"]), (": " + ", ".join("%s..%s" % ab for ab in info["runs"])) if info["runs"] else "",
+        info["dropped"])
 
 
 def ols_nw(y, X, lags=NW_LAGS):
@@ -236,12 +260,17 @@ def replication(targets, sets, out=print, corr_with=None):
     out("--- PART R: REPLICATION CHECK (gm/CHANGES.md \"Post-B2\" items 2-6; descriptive, zero-slot, nothing adopted): "
         "fund index excess returns (as known on 2010-12-31, so to 2010-11) on our series; OLS, Newey-West %d lags; share "
         "explained = 1 - alpha / mean; values over fewer than 60 months as count and sign" % NW_LAGS)
-    for t, (label, y, why) in targets.items():
+    for t, tv in targets.items():
+        label, y, why = tv[:3]
+        sinfo = tv[3] if len(tv) > 3 else None
+        if y is not None and len(y) == 0:                     # 1.0.1 C3
+            y, why = None, "no index return"
         if y is None:
-            out("R TARGET | %s | %s (requested; identity unverified) | NOT USED: %s" % (t, label, why))
+            out("R TARGET | %s | %s (requested; identity unverified) | NOT USED: %s%s" % (
+                t, label, why, (" | " + stale_txt(sinfo)) if sinfo else ""))
             continue
-        out("R TARGET | %s | %s (requested; identity unverified) | used | months %d | %s..%s" % (
-            t, label, len(y), y.index[0], y.index[-1]))
+        out("R TARGET | %s | %s (requested; identity unverified) | used | months %d | %s..%s | %s" % (
+            t, label, len(y), y.index[0], y.index[-1], stale_txt(sinfo)))
         n = len(y)
         mean = float(y.mean() * 12)
         cw = []
@@ -264,12 +293,15 @@ def replication(targets, sets, out=print, corr_with=None):
                 if ne == 0:
                     parts.append("%s no months" % e)
                     continue
-                fe = ols_nw(ye, Xy.reindex(ye.index))
-                me = float(ye.mean() * 12)
+                Xe = Xy.reindex(ye.index)
+                fe = ols_nw(ye, Xe)
+                ne = fe["n"]                                  # 1.0.1 C2: the regression's own months
+                yr = ye[Xe.notna().all(axis=1)]
+                me = float(yr.mean() * 12) if len(yr) else float("nan")
                 r["eras"][(sname, e)] = (fe, me)
                 parts.append("%s months %d, alpha %s %%/yr, NW t %s, R2 %s, share %s" % (
                     e, ne, cell(fe["alpha"] * 1200, ne), cell(fe["t"], ne), cell(fe["r2"], ne, "%.3f"),
-                    cell(_share(fe["alpha"], me), ne, "%.3f") if me > 0 else "n/a (mean <= 0)"))
+                    cell(_share(fe["alpha"], me), ne, "%.3f") if me == me and me > 0 else "n/a (mean <= 0)"))
             out("R ERAS | %s | set %s | %s" % (t, SET_NAMES.get(sname, sname), " | ".join(parts)))
         out("R SUMMARY | %s | share of the mean excess return explained: %s" % (t, ", ".join(
             "%s %s" % (s, cell(_share(r["fits"][s]["alpha"], mean), r["fits"][s]["n"], "%.3f") if mean > 0 else "n/a")
@@ -672,7 +704,7 @@ def report_rule_s(name, ru, inp, spx, out, n_placebo=NPLACEBO):
     info = r["info"]
     nv = len(ru["versions"]) * len(CELLS)
     out("OVERLAY | %s | versions %d (B2 %d x cells %d: %s) | s0 %.4f | episodes %d | cut episodes by cell %s | added "
-        "episodes by cell %s" % (
+        "episodes by cell %s | an added group holds 2 units of rule risk (20%% volatility at held size)" % (
             lab, nv, len(ru["versions"]), len(CELLS), ", ".join(c[0] for c in CELLS), S0, info["episodes"],
             ", ".join("%s %d" % (c, v) for c, v in info["cut"].items()),
             ", ".join("%s %d" % (c, v) for c, v in info["added"].items())))
@@ -688,6 +720,11 @@ def report_rule_s(name, ru, inp, spx, out, n_placebo=NPLACEBO):
         out("SECOND-LOOK VERDICT | %s | F0 not met: not judgeable (second look) | B2 verdict of %s unchanged: %s" % (
             lab, name, B2_STATUS[name].upper()))
         _shape_and_cells(name, ru, inp, lab, base, win, res, out)
+        B2._eras(win, out, lab)                               # 1.0.1 C5
+        res["stats"] = B2._stat_line("POD | %s | net, %s, costs x1, held size 0.10 / 0.40 x overlay" % (
+            lab, "daily windows (E14)" if ru["kind"] == "daily" else "k = 1"), win, out)
+        out("TUNED KNOBS | %s | %d (B2's %s + the L grid {1, 2}, G = L, the 2x add multiple); hindsight-flagged; "
+            "second look after B2 results" % (lab, _knobs(name), B2.KNOBS[name]))
         res["trial"] = B2._trial(win, r["turnover"])
         return res, r
     t1 = B2.alpha_zero(win)

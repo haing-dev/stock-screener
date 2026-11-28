@@ -204,6 +204,23 @@ def _run(check, tmp):
     want = [101 / 100 - 1 - tb3[P("1990-01")] / 1200, 103 / 101 - 1 - tb3[P("1990-02")] / 1200]
     check("index excess: PX(t) / PX(t-1) - 1 - TB3MS(t-1) / 1200 on consecutive months only (a gap month gives none)",
           list(xe.index) == [P("1990-02"), P("1990-03")] and np.allclose(xe.to_numpy(), want))
+    # 1.0.1 M2: a 6-level flat run drops its 5 zero-change months (dates printed); a 5-level run is kept
+    ixs = pd.period_range("1981-01", periods=24, freq="M")
+    vals = np.r_[np.linspace(100, 110, 6), [110.0] * 5, np.linspace(111, 118, 4), [118.0] * 4, np.linspace(119, 123, 5)]
+    lvs = pd.Series(vals, index=ixs)
+    sinfo = {}
+    xs = PS.index_excess(lvs, tb3, sinfo)
+    drop = [p_ for p_ in ixs[1:] if p_ not in xs.index]
+    check("M2 (1.0.1): 6 equal levels (5 zero changes) drop 5 months, dated; 5 equal levels (4 zero changes) kept",
+          sinfo["dropped"] == 5 and sinfo["zero"] == 9 and sinfo["runs"] == [(P("1981-07"), P("1981-11"))] and
+          drop == list(pd.period_range("1981-07", "1981-11", freq="M")) and len(xs) == 23 - 5 and
+          PS.stale_txt(sinfo) == "zero-change months 9 | stale runs (>= 6 equal levels) 1: 1981-07..1981-11 | months "
+                                 "dropped 5", (sinfo, PS.stale_txt(sinfo)))
+    Lc = []
+    PS.replication({"E Index": ("empty", xs.iloc[0:0], "ok", sinfo)}, {"a1": pd.DataFrame({"x": xs * 0})}, Lc.append)
+    check("C3 (1.0.1): an empty target series is NOT USED (no crash), with its stale clause",
+          any(x_.startswith("R TARGET | E Index | empty (requested; identity unverified) | NOT USED: no index return | "
+                            "zero-change months 9") for x_ in Lc), Lc[:3])
     rng = np.random.default_rng(8)
     yi = pd.Series(rng.normal(0, 0.03, 300), index=pd.period_range("1985-01", periods=300, freq="M"))
     xi = pd.Series(rng.normal(0, 0.03, 300), index=yi.index) + 0.3 * yi
@@ -298,6 +315,11 @@ def _run(check, tmp):
     nvs = [int(z) for z in re.findall(r"^OVERLAY \| .*? \| versions (\d+) ", ts, re.M)]
     check("versions: B2 versions x 4 cells averaged (OVERLAY lines sum to 62 x 4 = 248)", sum(nvs) == 248 and
           len(nvs) == 10, nvs)
+    nj = [n for n, v in res_s["items"].items() if "not judgeable" in v["status"]]
+    check("C5 (1.0.1): a not-judgeable item also prints ERAS, POD and TUNED KNOBS (%d on the mock)" % len(nj),
+          all(all(("%s | %s + sizing overlay" % (k, n)) in ts for k in ("ERAS", "POD", "TUNED KNOBS")) for n in nj))
+    check("C9 (1.0.1): every OVERLAY line states 2 units of rule risk while added",
+          ts.count("an added group holds 2 units of rule risk (20% volatility at held size)") == 10)
     check("part S verdict words: '(second look)' only; the B2 verdict printed beside",
           all(v["status"] in ("Incubator (second look)", "Shelved (second look)", "not judgeable (second look)")
               for v in res_s["items"].values()) and ts.count("B2 verdict of") == 10)
