@@ -1,0 +1,265 @@
+﻿=== WRDSQ REPORT v1.0.7 | job eq_score_v1b | 2026-11-28 12:55 | metadata and results only ===
+
+## 1. python
+eq_score-1.0.2  history scorecard v1 (plan v0.5 section 7; V04_REGISTRATION A10, A14): T002 reference book v1 (pass set = top tenth by book score, A8 2b)
+labels: the bar every pod is shown against; plumbing test of the scorecard; no verdict (A10 item 13)
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202511
+panel built 32 s
+
+## W. Winners early (A10 item 3)
+first flags (A10 2c; look-back 12 month-ends, 36-month spacing): 2886 counted from 201001; with a 36-month outcome (flags to 202212): 2377; 12-month (to 202412): 2717; 60-month (to 202012): 2103
+pass set: median 117 names per evaluation date (min 110, max 123); eligible: median 1190
+counted first flags by year: 2010 250, 2011 221, 2012 197, 2013 166, 2014 167, 2015 160, 2016 201, 2017 187, 2018 168, 2019 190, 2020 196, 2021 138, 2022 136, 2023 184, 2024 156, 2025 169
+placebo cells: month x sector x size third 2377 flags, month x sector 0, month 0 (fallbacks when the cell holds no other stock)
+
+### W1 (decisive): 36-month outcome, ranked inside sector and month; matched placebo, 5000 sets, seed 20261128
+W1 all first flags                 n  2377  net hit 0.7%  (winners 20.4%, losers 19.7%)  placebo mean -0.3% sd 1.3%  p 0.2248
+   era 2010-14: n 1001  net hit 4.1%  placebo mean -0.8% sd 2.0%  not below (ok)
+   era 2015-19: n  906  net hit -4.3%  placebo mean -0.1% sd 2.1%  BELOW by more than 1 sd
+   era 2020-22: n  470  net hit 3.0%  placebo mean 0.4% sd 2.9%  not below (ok)
+W1 conditions: counted flags >= 100: yes; no era below: NO; p (Holm across the batch in the summary step): 0.2248
+shares: big winners 11.1% (placebo 10.8%), big losers 9.3% (placebo 10.4%), permanent loss <= -50% 6.8% (placebo 8.0%), doubles 17.1% (placebo 16.6%)
+
+W2: not applicable (the pass set is the reference book's own top tenth)
+
+### Early (label 'finds them early'): flags whose 36-month past return was not in the sector's top fifth (1937 of 2377; early placebo draws early stocks only)
+early flags                        n  1937  net hit 1.6%  (winners 20.5%, losers 18.9%)  placebo mean 0.4% sd 1.4%  p 0.2062
+
+### Reported horizons (same placebo rule)
+H = 12 months                      n  2717  net hit 1.8%  (winners 21.6%, losers 19.7%)  placebo mean -0.0% sd 1.2%  p 0.0680
+H = 60 months                      n  2103  net hit -0.6%  (winners 20.1%, losers 20.7%)  placebo mean -0.7% sd 1.4%  p 0.4689
+
+time to recognition: winners caught 484; share of their 36-month excess over the sector earned in months 13-36: 75.1% of the summed excess (median per flag 76.6%)
+business winners (top fifth inside sector and month of the change in TTM operating income after depreciation from t to t+36 over total assets at t; Compustat as restated, NOT first-reported, A8 item 4): flags with the measure 2141 of 2377; business winners 21.5%, business losers 18.1%, business net hit 3.5%; business winners that were price winners 43.4% (all eligible stocks: 42.1%)
+
+### Checks
+check B: not applicable (the reference book has no source investor)
+check C: not applicable (no source investor)
+
+## R. Risk (A10 item 4)
+R1: big-loser share (bottom tenth inside sector and month, 36 months) 9.3% against the placebo's 10.4%; one-sided p 0.0362 -> PASS (p <= 0.05)
+permanent loss (36-month return <= -50%): 6.8% against the placebo's 8.0% (p 0.0100, reported)
+R2: not applicable (no avoid-rule pod in this batch)
+R3 tail: pointer to T001 (BATCH0_REFERENCE_BOOK_2026-11-22.md: the book's own worst fall and worst month against its sector-matched universe); nothing recomputed
+
+## C. Construction
+C1 for the book itself = T001 (already logged; BATCH0_REFERENCE_BOOK_2026-11-22.md); nothing recomputed
+
+### C2 curve of the reference book's pass set (A10 item 13; descriptive): quarterly reviews, entry 1/N, sold when the inside-sector book percentile is below 0.8 or the stock is not ranked (A8 2b), cap 2.5/N, empty slots in the equal-weight eligible universe; benchmark = T001's sector-matched universe
+concentration curve (1000 draws per N; annual return and worst fall: median [10th, 90th percentile]); N is set by the recipe, never from this curve:
+   N =  5: ann 13.1% [8.4%, 18.8%]  worst fall -42.3% [-55.7%, -32.1%]
+   N = 10: ann 13.7% [10.1%, 17.6%]  worst fall -38.3% [-48.7%, -29.8%]
+   N = 20: ann 14.0% [11.7%, 16.8%]  worst fall -37.1% [-44.4%, -29.9%]
+   N = 40: ann 14.4% [12.7%, 15.9%]  worst fall -35.7% [-39.9%, -30.6%]
+   all passers = the reference book itself (T001)
+C2 describes what holding few names of this list did; it is not extra evidence of skill. Holding fewer names widens the range of results and raises the expected result only if the choice inside the list is better than chance; that choice is the investor's judgement, which only the live analyst record can test.
+
+stored on WRDS: hs_res_T002 (the decision numbers), hs_flags_T002
+done 115 s
+
+## 2. python
+eq_score-1.0.2  history scorecard v1 (plan v0.5 section 7; V04_REGISTRATION A10, A14): T003 kantesaria_v2 paper screen
+labels: Incubator paper screen: recall passed after revision, not independent (kantesaria_v2); held-out failed; no class above Incubator on history (plan v0.5 section 7)
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202511
+panel built 35 s
+stored pass panel rc_pass_kantesaria_v2: 75658 eligible stock-quarters (75658 joined to the panel), 64 quarter-ends; decisive passes 2266
+ranking measures (K1) recomputed: agreement of the recomputed decisive flags with the stored recall flags: B3 100.00%, B5 100.00%, B6 100.00%, P1 100.00%
+
+## W. Winners early (A10 item 3)
+first flags (A10 2c; look-back 4 quarter-ends, 36-month spacing): 326 counted from 201012; with a 36-month outcome (flags to 202212): 275; 12-month (to 202412): 306; 60-month (to 202012): 223
+pass set: median 37 names per evaluation date (min 22, max 48); eligible: median 1189
+counted first flags by year: 2010 2, 2011 23, 2012 31, 2013 21, 2014 28, 2015 26, 2016 27, 2017 13, 2018 12, 2019 22, 2020 18, 2021 24, 2022 28, 2023 17, 2024 14, 2025 20
+placebo cells: month x sector x size third 275 flags, month x sector 0, month 0 (fallbacks when the cell holds no other stock)
+
+### W1 (decisive): 36-month outcome, ranked inside sector and month; matched placebo, 5000 sets, seed 20261128
+W1 all first flags                 n   275  net hit 7.3%  (winners 22.2%, losers 14.9%)  placebo mean 2.3% sd 3.7%  p 0.0972
+   era 2010-14: n  105  net hit -4.8%  placebo mean 2.6% sd 5.9%  BELOW by more than 1 sd
+   era 2015-19: n  100  net hit 11.0%  placebo mean 2.3% sd 6.2%  not below (ok)
+   era 2020-22: n   70  net hit 20.0%  placebo mean 2.0% sd 7.4%  not below (ok)
+W1 conditions: counted flags >= 100: yes; no era below: NO; p (Holm across the batch in the summary step): 0.0972
+shares: big winners 13.1% (placebo 10.4%), big losers 6.9% (placebo 8.6%), permanent loss <= -50% 3.6% (placebo 5.7%), doubles 18.5% (placebo 17.8%)
+
+### W2 (label 'beyond the reference book'): placebo also matched on the reference-book score fifth inside sector and month (no score = own group)
+cells used: full 239, size third dropped 36, sector-month 0, month 0
+W2 factor-matched                  n   275  net hit 7.3%  (winners 22.2%, losers 14.9%)  placebo mean 3.1% sd 3.6%  p 0.1320
+   era 2010-14: n  105  net hit -4.8%  placebo mean 2.8%  BELOW
+   era 2015-19: n  100  net hit 11.0%  placebo mean 0.7%  ok
+   era 2020-22: n   70  net hit 20.0%  placebo mean 7.0%  ok
+
+### Early (label 'finds them early'): flags whose 36-month past return was not in the sector's top fifth (197 of 275; early placebo draws early stocks only)
+early flags                        n   197  net hit 8.6%  (winners 20.8%, losers 12.2%)  placebo mean 2.3% sd 4.3%  p 0.0774
+
+### Reported horizons (same placebo rule)
+H = 12 months                      n   306  net hit 7.2%  (winners 21.6%, losers 14.4%)  placebo mean 1.4% sd 3.6%  p 0.0616
+H = 60 months                      n   223  net hit 4.0%  (winners 22.0%, losers 17.9%)  placebo mean 2.8% sd 4.2%  p 0.4075
+
+time to recognition: winners caught 61; share of their 36-month excess over the sector earned in months 13-36: 77.9% of the summed excess (median per flag 76.4%)
+business winners (top fifth inside sector and month of the change in TTM operating income after depreciation from t to t+36 over total assets at t; Compustat as restated, NOT first-reported, A8 item 4): flags with the measure 264 of 275; business winners 29.5%, business losers 14.4%, business net hit 15.2%; business winners that were price winners 46.2% (all eligible stocks: 41.9%)
+flags after the thesis date        n    30  net hit 23.3%  (winners 33.3%, losers 10.0%)  placebo mean 2.2% sd 11.3%  p 0.0416
+
+### Checks
+check B: not applicable to a fixed screen (screens are not investor-specific; no control pods)
+check C: flags left out where the source investor held the stock at >= 1% at any quarter-end from t-12 to t+36: 11 of 275; excess over placebo without them 4.6% (all flags 4.9%): keeps sign and half: yes
+
+## R. Risk (A10 item 4)
+R1: big-loser share (bottom tenth inside sector and month, 36 months) 6.9% against the placebo's 8.6%; one-sided p 0.1848 -> not passed
+permanent loss (36-month return <= -50%): 3.6% against the placebo's 5.7% (p 0.0708, reported)
+R2: not applicable (no avoid-rule pod in this batch)
+
+## C. Construction (A10 item 5)
+### C1 broad form: all passers, equal weight min(1/n, 2.5%) at each quarter-end (rest in the names' sector baskets), drifting between quarter-ends; eq_ref costs; 201001..202512
+pod net                      ann 15.2%  vol 18.4%  worst fall -23.0%  worst month -17.0%
+pod gross                    ann 15.6%  vol 18.4%  worst fall -23.0%  worst month -17.0%
+sector-matched universe      ann 12.7%  vol 19.0%  worst fall -31.1%  worst month -22.0%
+reference book (T001)        ann 13.3%  vol 18.2%  worst fall -29.8%  worst month -21.9%
+pod net minus sector-matched mean 2.1% a year (NW se 1.3%)
+   era 2010-14: mean -2.3% a year
+   era 2015-19: mean 0.8% a year
+   era 2020-25: mean 6.8% a year
+pod net minus reference book mean 1.7% a year (NW se 1.4%)
+   era 2010-14: mean -0.4% a year
+   era 2015-19: mean 2.2% a year
+   era 2020-25: mean 3.1% a year
+added return (R5: intercept + residual of the regression on the reference book and the sector-matched universe; betas 0.06, 0.88): 2.9% a year
+test 1: alpha > 0, centred stationary bootstrap of whole months (mean block 6, 10000 resamples, seed 20261128): p 0.0136 (Holm across the batch in the summary step)
+test 2 era 2010-14: added -1.1% a year, NW se 1.4% -> ok
+test 2 era 2015-19: added 1.5% a year, NW se 1.2% -> ok
+test 2 era 2020-25: added 7.4% a year, NW se 1.9% -> ok
+test 3: added return at doubled costs 2.5% a year -> ok
+test 4: 1000 random portfolios (each name replaced by a random eligible stock of its sector, kept for the name's spell; same costs): their added return median 0.1%, 95th percentile 1.8% a year; pod 2.9% -> ok
+check B: not applicable to a fixed screen
+check C: source investor's holdings of >= 1% removed at the quarter-ends held: added 2.7% a year (all 2.9%) -> keeps sign and half: yes
+R3 tail (broad form, net): book + pod at equal risk (pod weight 0.50): worst fall -26.5% vs book -29.8%, worst month -19.4% vs -21.9% -> PASS
+paper portfolio vs the sector-matched universe (brief item 4): worst fall -23.0% vs -31.1%, worst month -17.0% vs -22.0%
+
+### C2 investor form: recipe SIZE Z1 N = 10, Z2 1/N at entry, no rebalancing, Z3 empty slots in the value-weighted eligible universe; cap 32% (eq_prof_v1: 90th percentile of the largest 13F weight (32%); the recipe states no maximum)
+sell and rank rules run: KAN S1 (loss year B2, capex B6, excluded GICS A1-A4), S2 (acquisitions A5), S3 quality swap; at most 3 new names in any 12 months, counting refills of slots S1/S2 emptied too (1.0.1, A14 item 13a), S4 never on price; ranking K1 (quality thirds, then P1 gap)
+NOT RUN (A14 item 13a, review S2): the A10 item 4 line 'stated sell rule vs never selling vs the R4 rank rule'
+ranked run: ann 15.9%, worst fall -34.9%, end wealth 10.55 vs sector-matched universe of the broad form 6.80 (ann 12.7%, worst fall -31.1%)
+1000 draws (each purchase drawn at random from the passers not held; same sell rules): ahead of the sector-matched universe at 2025-12 93.6% (bar 60%), worst fall more than 15 points deeper 0.0% (bar 10%) -> 'concentration sound at N = 10': yes
+ranked run end wealth 10.55 vs the draws' 95th percentile 13.74 (median 9.71) -> 'the ranking helps': no
+concentration curve (1000 draws per N; annual return and worst fall: median [10th, 90th percentile]); N is set by the recipe, never from this curve:
+   N =  5: ann 15.5% [12.3%, 18.5%]  worst fall -32.4% [-39.5%, -26.2%]
+   N = 10: ann 15.2% [13.1%, 17.3%]  worst fall -26.2% [-31.1%, -21.7%]
+   N = 20: ann 13.7% [12.3%, 14.9%]  worst fall -25.6% [-29.0%, -22.6%]
+   N = 40: ann 13.7% [13.0%, 14.3%]  worst fall -25.2% [-27.4%, -23.0%]
+   all passers = the broad form (C1)
+C2 describes what holding few names of this list did; it is not extra evidence of skill. Holding fewer names widens the range of results and raises the expected result only if the choice inside the list is better than chance; that choice is the investor's judgement, which only the live analyst record can test.
+
+stored on WRDS: hs_res_T003 (the decision numbers), hs_flags_T003, hs_series_T003
+done 105 s
+
+## 3. python
+eq_score-1.0.2  history scorecard v1 (plan v0.5 section 7; V04_REGISTRATION A10, A14): T004 nygren_v1 paper screen
+labels: Incubator paper screen: thin, 13F firm-wide (nygren_v1); house exclusions do not apply (recipe section 3); no class above Incubator on history (plan v0.5 section 7)
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202511
+panel built 34 s
+stored pass panel rc_pass_nygren_v1: 93455 eligible stock-quarters (93455 joined to the panel), 64 quarter-ends; decisive passes 6153
+ranking measures (PV) recomputed on the unadjusted I/B/E/S basis: agreement of the recomputed decisive flags with the stored recall flags: P4 100.00%, B2 99.99%
+
+## W. Winners early (A10 item 3)
+first flags (A10 2c; look-back 4 quarter-ends, 36-month spacing): 641 counted from 201012; with a 36-month outcome (flags to 202212): 549; 12-month (to 202412): 613; 60-month (to 202012): 433
+pass set: median 87 names per evaluation date (min 46, max 206); eligible: median 1464
+counted first flags by year: 2010 8, 2011 83, 2012 34, 2013 21, 2014 23, 2015 52, 2016 26, 2017 26, 2018 90, 2019 23, 2020 47, 2021 53, 2022 63, 2023 32, 2024 32, 2025 28
+placebo cells: month x sector x size third 549 flags, month x sector 0, month 0 (fallbacks when the cell holds no other stock)
+
+### W1 (decisive): 36-month outcome, ranked inside sector and month; matched placebo, 5000 sets, seed 20261128
+W1 all first flags                 n   549  net hit 10.2%  (winners 25.1%, losers 14.9%)  placebo mean 5.0% sd 2.5%  p 0.0198
+   era 2010-14: n  169  net hit 10.7%  placebo mean 3.9% sd 4.5%  not below (ok)
+   era 2015-19: n  217  net hit 3.2%  placebo mean 6.2% sd 3.9%  not below (ok)
+   era 2020-22: n  163  net hit 19.0%  placebo mean 4.5% sd 4.7%  not below (ok)
+W1 conditions: counted flags >= 100: yes; no era below: yes; p (Holm across the batch in the summary step): 0.0198
+shares: big winners 13.1% (placebo 9.3%), big losers 6.9% (placebo 6.7%), permanent loss <= -50% 3.6% (placebo 4.3%), doubles 22.4% (placebo 18.1%)
+
+### W2 (label 'beyond the reference book'): placebo also matched on the reference-book score fifth inside sector and month (no score = own group)
+cells used: full 471, size third dropped 78, sector-month 0, month 0
+W2 factor-matched                  n   549  net hit 10.2%  (winners 25.1%, losers 14.9%)  placebo mean 4.6% sd 2.4%  p 0.0130
+   era 2010-14: n  169  net hit 10.7%  placebo mean 3.3%  ok
+   era 2015-19: n  217  net hit 3.2%  placebo mean 5.3%  ok
+   era 2020-22: n  163  net hit 19.0%  placebo mean 5.0%  ok
+
+### Early (label 'finds them early'): flags whose 36-month past return was not in the sector's top fifth (480 of 549; early placebo draws early stocks only)
+early flags                        n   480  net hit 10.6%  (winners 25.0%, losers 14.4%)  placebo mean 6.0% sd 2.6%  p 0.0424
+
+### Reported horizons (same placebo rule)
+H = 12 months                      n   613  net hit 4.1%  (winners 20.7%, losers 16.6%)  placebo mean 2.4% sd 2.4%  p 0.2601
+H = 60 months                      n   433  net hit 5.8%  (winners 21.2%, losers 15.5%)  placebo mean 6.2% sd 2.8%  p 0.5817
+
+time to recognition: winners caught 138; share of their 36-month excess over the sector earned in months 13-36: 78.3% of the summed excess (median per flag 81.9%)
+business winners (top fifth inside sector and month of the change in TTM operating income after depreciation from t to t+36 over total assets at t; Compustat as restated, NOT first-reported, A8 item 4): flags with the measure 504 of 549; business winners 13.9%, business losers 18.5%, business net hit -4.6%; business winners that were price winners 54.3% (all eligible stocks: 40.4%)
+after the thesis date 2025-06-21 (NYG1, the only document cited by decisive B1 and B2): 0 flags with a 36-month outcome (fewer than 30: W1 not computed on them)
+
+### Checks
+check B: not applicable to a fixed screen (screens are not investor-specific; no control pods)
+check C: flags left out where the source investor held the stock at >= 1% at any quarter-end from t-12 to t+36: 81 of 549; excess over placebo without them 4.4% (all flags 5.2%): keeps sign and half: yes
+
+## R. Risk (A10 item 4)
+R1: big-loser share (bottom tenth inside sector and month, 36 months) 6.9% against the placebo's 6.7%; one-sided p 0.6229 -> not passed
+permanent loss (36-month return <= -50%): 3.6% against the placebo's 4.3% (p 0.2408, reported)
+R2: not applicable (no avoid-rule pod in this batch)
+
+## C. Construction (A10 item 5)
+### C1 broad form: all passers, equal weight min(1/n, 2.5%) at each quarter-end (rest in the names' sector baskets), drifting between quarter-ends; eq_ref costs; 201001..202512
+pod net                      ann 13.1%  vol 19.4%  worst fall -40.1%  worst month -28.0%
+pod gross                    ann 13.5%  vol 19.5%  worst fall -40.0%  worst month -28.0%
+sector-matched universe      ann 12.4%  vol 18.1%  worst fall -31.4%  worst month -22.7%
+reference book (T001)        ann 13.3%  vol 18.2%  worst fall -29.8%  worst month -21.9%
+pod net minus sector-matched mean 0.9% a year (NW se 1.6%)
+   era 2010-14: mean 0.7% a year
+   era 2015-19: mean -1.1% a year
+   era 2020-25: mean 2.8% a year
+pod net minus reference book mean 0.1% a year (NW se 1.8%)
+   era 2010-14: mean 0.8% a year
+   era 2015-19: mean 1.0% a year
+   era 2020-25: mean -1.2% a year
+added return (R5: intercept + residual of the regression on the reference book and the sector-matched universe; betas -0.01, 1.03): 0.6% a year
+test 1: alpha > 0, centred stationary bootstrap of whole months (mean block 6, 10000 resamples, seed 20261128): p 0.3724 (Holm across the batch in the summary step)
+test 2 era 2010-14: added 0.3% a year, NW se 1.9% -> ok
+test 2 era 2015-19: added -1.3% a year, NW se 2.0% -> ok
+test 2 era 2020-25: added 2.5% a year, NW se 3.6% -> ok
+test 3: added return at doubled costs 0.3% a year -> ok
+test 4: 1000 random portfolios (each name replaced by a random eligible stock of its sector, kept for the name's spell; same costs): their added return median -0.0%, 95th percentile 1.4% a year; pod 0.6% -> FAIL
+check B: not applicable to a fixed screen
+check C: source investor's holdings of >= 1% removed at the quarter-ends held: added 0.7% a year (all 0.6%) -> keeps sign and half: yes
+R3 tail (broad form, net): book + pod at equal risk (pod weight 0.48): worst fall -34.9% vs book -29.8%, worst month -24.8% vs -21.9% -> FAIL
+paper portfolio vs the sector-matched universe (brief item 4): worst fall -40.1% vs -31.4%, worst month -28.0% vs -22.7%
+
+### C2 investor form: recipe SIZE Z1 N = 50, Z2 2% at entry, empty slots in cash; S3 trim to 4%, proceeds to cash; cap 4% (recipe S3: trim above 4% (2 x the 2% entry weight))
+sell and rank rules run: NYG S1 (PV >= 0.90), S3 trim at 4%; S2 (EPS shortfall re-test) NOT IMPLEMENTED (needs the consensus of a tracked fiscal year); ranking ascending PV, tie higher V10 + g
+NOT RUN (A14 item 13a, review S2): the A10 item 4 line 'stated sell rule vs never selling vs the R4 rank rule'
+ranked run: ann 13.0%, worst fall -39.5%, end wealth 7.04 vs sector-matched universe of the broad form 6.48 (ann 12.4%, worst fall -31.4%)
+1000 draws (each purchase drawn at random from the passers not held; same sell rules): ahead of the sector-matched universe at 2025-12 90.5% (bar 60%), worst fall more than 15 points deeper 0.0% (bar 10%) -> 'concentration sound at N = 50': yes
+ranked run end wealth 7.04 vs the draws' 95th percentile 8.43 (median 7.28) -> 'the ranking helps': no
+concentration curve (1000 draws per N; annual return and worst fall: median [10th, 90th percentile]); N is set by the recipe, never from this curve:
+   N =  5: ann 12.8% [9.5%, 16.2%]  worst fall -36.9% [-46.6%, -28.9%]
+   N = 10: ann 13.1% [10.7%, 15.3%]  worst fall -35.8% [-42.4%, -29.9%]
+   N = 20: ann 13.3% [11.7%, 14.9%]  worst fall -35.2% [-39.2%, -31.3%]
+   N = 40: ann 13.3% [12.3%, 14.3%]  worst fall -35.1% [-37.7%, -32.7%]
+   all passers = the broad form (C1)
+C2 describes what holding few names of this list did; it is not extra evidence of skill. Holding fewer names widens the range of results and raises the expected result only if the choice inside the list is better than chance; that choice is the investor's judgement, which only the live analyst record can test.
+
+stored on WRDS: hs_res_T004 (the decision numbers), hs_flags_T004, hs_series_T004
+done 139 s
+
+## 4. python
+eq_score-1.0.2  history scorecard v1: summary (Holm 0.025 across the pods of each batch; A14)
+
+batch T002 (1 pod; Holm thresholds 0.0250)
+T002: W1 p 0.2248 (n 2377, eras NO) -> not passed; C1 test 1 p -, tests 2 / 3 / 4 - / - / - -> not run; R1 p 0.0362; R3 -; check C on W -, on C1 -
+   T002: no verdict, no class (the bar every pod is shown against); labels it would carry: R1
+
+batch screens (2 pods; Holm thresholds 0.0125, 0.0250)
+T003: W1 p 0.0972 (n 275, eras NO) -> not passed; C1 test 1 p 0.0136, tests 2 / 3 / 4 ok / ok / ok -> not passed; R1 p 0.1848; R3 ok; check C on W ok, on C1 ok
+   T003 labels earned on history: none. Winner list and Portfolio need check B (not applicable to a fixed screen: fewer than 20 control pods) -> capped; class: Incubator (Incubator = W1 placebo p <= 0.05 unadjusted or C1 test 4 passed; plan v0.5 section 7: no class above Incubator on history)
+T004: W1 p 0.0198 (n 549, eras ok) -> not passed; C1 test 1 p 0.3724, tests 2 / 3 / 4 ok / ok / FAIL -> not passed; R1 p 0.6229; R3 FAIL; check C on W ok, on C1 ok
+   T004 labels earned on history: beyond the reference book, finds them early. Winner list and Portfolio need check B (not applicable to a fixed screen: fewer than 20 control pods) -> capped; class: Incubator (Incubator = W1 placebo p <= 0.05 unadjusted or C1 test 4 passed; plan v0.5 section 7: no class above Incubator on history)
+
+stored on WRDS: hs_summary
+
+=== END (362 s) ===
