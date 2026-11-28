@@ -100,3 +100,4 @@ conviction holdings job (R2) will be the fourth, with its code hash entered befo
 - 2026-11-28: eq_recall 1.2.0 code (9babac6e..., registered in A13 item 24 before it; 1.1.2 to code_history). Jobs eq_recall_pull_v3 then eq_recall_v3 (run_part part=3 only; not queued). No v2-recipe number yet.
 - 2026-11-28: A13 item 25: eq_recall 1.2.1 (code eea7ef1b..., review fixes S1-S3; pull unchanged). eq_recall_pull_v3 queued; eq_recall_v3 after the pull.
 - 2026-11-28: eq_recall_pull_v3 (1.2.0 pull, identical in 1.2.1) ALL PULLS COMPLETE: rc_msf0 193,675 rows; rc_s34sec 2009-2025 (2009 and 2025 partial years, as rc_idx). eq_recall_v3 queued (run_part part=3, 1.2.1).
+- 2026-11-28: eq_recall_v3 RAN (1.2.1; A13 item 26): all five v2 recipes FAIL, every lift lower than v1. KILL CRITERION MET (1 of 3 pilot investors pass): no more recipes.

@@ -727,3 +727,10 @@ as such. Replaces R1.1 (record); R1.2 (material) and R1.3 (screenability) stay.
     security list with no matched index-manager holding (a held stock with CRSP shares missing at t-3 stays missing);
     S3 zlatev_v2 carries the split-basis label if the unadjusted I/B/E/S table is unreadable. pull() unchanged, so
     eq_recall_pull_v3 is valid under either version. Code eea7ef1b.... Run job eq_recall_v3 (run_part part=3).
+26. **Recall v3 result and kill criterion (2026-11-28).** eq_recall_v3 (1.2.1; report pilot/recall/eq_recall_v3_report.txt;
+    note pilot/recall/RECALL_RESULTS_v3.md): druckenmiller_v2, stahl_v2, hohn_v2, zlatev_v2, pilecki_v2 all FAIL; every
+    lift fell from v1 (recall and base rate rose together); control lifts 0.92-1.10. Kill criterion (A10 item 9, pilot A13
+    item 23): 1 of 3 pilot investors pass after their round (Kantesaria v2, not independent) -> MET: no more recipes are
+    written; no further revision rounds. What stays: the two recipes that passed (kantesaria_v2, not independent;
+    nygren_v1, thin and firm-wide) may go on only as Incubator-labelled paper screens (live record decides); the
+    reference book, the scorecard and the 13F conviction-purchase records continue; investor work becomes analyst-led.

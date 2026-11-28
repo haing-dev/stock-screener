@@ -1,0 +1,512 @@
+﻿=== WRDSQ REPORT v1.0.7 | job eq_recall_v3 | 2026-11-28 07:11 | metadata and results only ===
+
+## 1. python
+eq_recall-1.2.1  recall test (RECALL_SPEC_v1; V04_REGISTRATION A10 item 9, A13 items 13 and 21)
+recipes in order: druckenmiller_v2, stahl_v2, hohn_v2, zlatev_v2, pilecki_v2
+inputs: msf 1059615, link 33324, fq 1024698, gics 46011, ibes 1032932, names 82395, dv 996695, funda 340638, fqx 1011232, t10 211, fqx2 1011232, funda2 340638, ibes2 2536240, idx 319543, ibes2u 2045470, msf0 193675, s34sec 814666, cf_last 11516
+account join: 302495 of 306000 universe line-months have a gvkey; 30007 keys in the quarterly table, 3650 shared
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202509
+eligible stock-quarters: 75658 at 64 quarter-ends (median 1189 per quarter-end)
+with the house-excluded industries (recipes for which the house exclusions do not apply): 93455
+10-year Treasury source public.fred.dgs10 (scale /100); quarter-ends with a value: 64 of 64
+1.1.0 measures: FY1 found 99%, FY2 99%, long-term growth 69% (median 0.114), index-fund ownership 98% (median 0.183), Greenblatt return on capital 70%, S04* 80%, dividend yield 99% of eligible stock-quarters
+index managers found per 13F quarter-end: median 4 (min 3, max 8) over 65 quarter-ends
+I/B/E/S basis of price / estimate criteria (ZLA P1, NYG P4): unadjusted
+1.2.0 measures: stahl_v2 O05 present 98% of eligible stock-quarters (positive 98%, zero = listed with no index-manager holding 0.2%)
+pilecki_v2 own-history ranks: V02 15296, V07 15329 of 17081 sector-40 / 45102020 stock-quarters
+panel built 104 s
+
+# Stan Druckenmiller: recipe druckenmiller_v2 (eligible stock-quarters 75658)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+
+## 1. Eligible universe, measure coverage and decisive pass rate (Q4 quarter-ends; last = 2025-09)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+t        elig  pass  rate%  ref%  rq_gr3    e04    p02 rq_ni_
+200912   1210   536   44.3  20.1      95     90     99    100
+201012   1215   388   31.9  20.0      95     94     99    100
+201112   1221   129   10.6  20.1      95     95     99    100
+201212   1201   316   26.3  20.3      94     95     99    100
+201312   1203   371   30.8  19.8      93     95     98     99
+201412   1180   209   17.7  20.0      92     95     99     99
+201512   1144   207   18.1  20.2      93     94     99    100
+201612   1154   277   24.0  20.0      94     91     99    100
+201712   1150   280   24.3  20.3      94     93     99    100
+201812   1141   144   12.6  20.1      94     94     99    100
+201912   1137   199   17.5  19.9      93     92     99    100
+202012   1159   415   35.8  19.5      89     82     97     99
+202112   1195   229   19.2  19.2      88     87     98     99
+202212   1187   319   26.9  20.5      92     90    100    100
+202312   1200   261   21.8  20.3      95     93    100    100
+202412   1195   316   26.4  20.1      94     92     99     99
+202509   1192   294   24.7  20.1      94     92     99    100
+coverage = % of eligible stocks with the measure (fy_run: with any run); rate = decisive pass rate; ref = reference-book top fifth inside sector
+
+## 2. Stan Druckenmiller: conviction purchases 2010-2025 evaluated at the quarter-end before purchase
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+purchases: either 726 (version a 136, b 726); in the eligible universe at t: either 563 (a 109, b 563); in the universe but in a house-excluded industry (A8 2a, not counted): 82; not in the universe: 81
+quarters with a counted purchase: 60; bootstrap: 2000 draws of quarters, seed 20261127
+DECISIVE (average of versions a and b)       recall  35.3%  base  24.3%  lift   1.45  90% [  1.24,   1.68]
+   per version: a: n 109, recall  37.6%, base  24.5%, lift   1.54; b: n 563, recall  33.0%, base  24.1%, lift   1.37
+decisive on 'either version' (reported)      recall  33.0%  base  24.1%  lift   1.37  90% [  1.24,   1.50]
+FULL FORM: not implemented: the recipe does not state how its eleven grid lines combine (as v1)
+
+## 3. Baselines
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+(1) recipe on pooled control purchases       recall  24.9%  base  23.4%  lift   1.06  90% [  0.85,   1.32]
+   per version: a: n 102, recall  24.5%, base  22.8%, lift   1.08; b: n 476, recall  25.2%, base  24.0%, lift   1.05
+(2) reference-book top fifth on this investor recall  22.7%  base  20.1%  lift   1.13  90% [  0.88,   1.40]
+   per version: a: n 109, recall  23.9%, base  20.0%, lift   1.19; b: n 563, recall  21.5%, base  20.2%, lift   1.06
+   counted purchases without a reference-book score:   0.5%
+
+## 4. Gate (A10 item 9): decisive form
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+no PRICE criterion in the decisive form: the recipe is tested as written
+lift >= 2.00: NO; interval lower end > 1.25: NO; recall >= 25%: yes; lift above control baseline: yes; lift above reference-book baseline: yes
+RECALL GATE: FAIL  (labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive))
+
+## 5. Per criterion: share of the counted purchases it rejects (average of versions a and b)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+criterion  rejects  of which measure missing  | universe rejects  | description
+B1          69.9%     2.1%                   |  85.3%           | revenue growth 3y (TTM vs 12 quarters before) >= 20%
+B6          61.5%     6.7%                   |  74.2%           | forward EPS growth FY2 / FY1 >= 20%
+B1|B6       51.0%     0.0%                   |  65.5%           | either growth measure
+B3          28.0%     0.8%                   |  36.3%           | momentum 6-1 > 0
+G           67.4%     0.0%                   |  78.4%           | branch G: (B1 or B6) and B3
+B4          54.3%     0.0%                   |  51.1%           | cyclical sector 10, 15, 20, 25
+B5          95.5%     0.0%                   |  96.8%           | industry net income TTM sum < 0 (>= 3 members)
+C           96.1%     0.0%                   |  97.7%           | branch C: B4 and B5
+G|C         64.7%     0.0%                   |  76.8%           | either branch
+(universe rejects = share of all eligible stock-quarters failing it; context only)
+
+## 6. Cross table: decisive recipe druckenmiller_v2 on every roster and control investor (lift, average of a and b; masked ids as in the say-do tables)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; 13F = equity longs only; recipe covers 4 of 11 buy rules (decisive)
+M01  roster   lift   1.73
+M02  roster   lift   0.23
+M03  roster   lift   1.26
+M04  roster   lift   1.83
+M05  roster   lift   0.97
+M06  roster   lift   1.45
+M07  roster   lift   1.00
+M08  roster   lift   0.83
+M09  roster   lift   1.20
+M10  control  lift   1.02
+M12  control  lift   0.52
+M13  control  lift   1.08
+M14  control  lift   0.77
+M15  roster   lift n < 20
+M16  roster   lift   0.65
+M17  roster   lift n < 20
+M18  roster   lift   1.31
+M19  roster   lift   0.71
+M21  roster   lift   0.87
+M22  roster   lift   1.03
+M23  roster   lift   0.46
+M24  control  lift   0.99
+M25  roster   lift   1.64
+M26  control  lift   1.64
+M27  roster   lift   0.59
+M29  roster   lift   1.51
+ROSTER pooled   lift   1.07
+CONTROL pooled  lift   1.06
+(druckenmiller_v2 done 108 s)
+
+# Murray Stahl: recipe stahl_v2 (eligible stock-quarters 93455; house exclusions do not apply)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+
+## 1. Eligible universe, measure coverage and decisive pass rate (Q4 quarter-ends; last = 2025-09)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+t        elig  pass  rate%  ref%  rq_fcf    b04 rq_c04   o05z     n1
+200912   1420   348   24.5  20.0      98    100     94     99     99
+201012   1436   367   25.6  19.9      97    100     95     98     99
+201112   1453   305   21.0  20.1      97    100     94     99     99
+201212   1442   320   22.2  20.2      97    100     93     99     99
+201312   1458   328   22.5  19.8      96    100     91     98     99
+201412   1464   311   21.2  19.8      96    100     89     98     99
+201512   1460   366   25.1  20.0      97    100     90     99     99
+201612   1464   424   29.0  20.1      97    100     92     98     99
+201712   1459   424   29.1  20.2      97    100     93     99     99
+201812   1459   393   26.9  20.0      97    100     93     94     99
+201912   1466   388   26.5  19.9      96    100     92     97     99
+202012   1464   335   22.9  19.4      93     99     88     96     99
+202112   1472   334   22.7  19.3      93    100     87     98     99
+202212   1468   376   25.6  20.4      98    100     91    100     99
+202312   1465   440   30.0  20.3      98    100     92    100     99
+202412   1477   475   32.2  20.1      96    100     95     99     99
+202509   1473   461   31.3  20.1      96    100     95     99     99
+coverage = % of eligible stocks with the measure (fy_run: with any run); rate = decisive pass rate; ref = reference-book top fifth inside sector
+
+## 2. Murray Stahl: conviction purchases 2010-2025 evaluated at the quarter-end before purchase
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+purchases: either 118 (version a 33, b 112); in the eligible universe at t: either 81 (a 20, b 76); in the universe but in a house-excluded industry (A8 2a, not counted): 0; not in the universe: 37
+13F filer is firm-wide (Horizon Kinetics; A6): purchases are the firm's, not only this investor's
+quarters with a counted purchase: 28; bootstrap: 2000 draws of quarters, seed 20261127
+DECISIVE (average of versions a and b)       recall  29.6%  base  24.1%  lift   1.22  90% [  0.85,   1.57]
+   per version: a: n 20, recall  25.0%, base  22.9%, lift   1.09; b: n 76, recall  34.2%, base  25.2%, lift   1.36
+decisive on 'either version' (reported)      recall  32.1%  base  24.9%  lift   1.29  90% [  0.95,   1.59]
+FULL FORM, 4 versions averaged (reported)    recall  28.1%  base  19.6%  lift   1.46  90% [  1.02,   1.88]
+decisive on the house set (reported)         recall  36.1%  base  27.3%  lift   1.32  90% [  0.97,   1.66]
+diagnostic (counts; 23933 decisive passes, 26 counted purchases that pass): through B3 with O05 = 0 (listed, held by no index manager): passes 18, purchases 0; through B3 with O05 > 0: passes 14717, purchases 23; through B4 only: passes 9198, purchases 3
+
+## 3. Baselines
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+(1) recipe on pooled control purchases       recall  28.3%  base  28.7%  lift   0.99  90% [  0.84,   1.13]
+   per version: a: n 111, recall  28.8%, base  29.4%, lift   0.98; b: n 511, recall  27.8%, base  28.0%, lift   0.99
+(2) reference-book top fifth on this investor recall   9.7%  base  20.4%  lift   0.49  90% [  0.24,   0.85]
+   per version: a: n 20, recall   5.0%, base  21.0%, lift   0.24; b: n 76, recall  14.5%, base  19.7%, lift   0.73
+   counted purchases without a reference-book score:  11.1%
+
+## 4. Gate (A10 item 9): decisive form
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+no PRICE criterion in the decisive form: the recipe is tested as written
+lift >= 2.00: NO; interval lower end > 1.25: NO; recall >= 25%: yes; lift above control baseline: yes; lift above reference-book baseline: yes
+RECALL GATE: FAIL  (labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24))
+
+## 5. Per criterion: share of the counted purchases it rejects (average of versions a and b)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+criterion  rejects  of which measure missing  | universe rejects  | description
+B1          35.1%    11.4%                   |  13.4%           | FCF margin TTM > 0 or net cash >= 0
+B2          58.2%    13.4%                   |  58.4%           | common shares not up over 12 quarters
+B3          64.7%    14.1%                   |  82.9%           | index-fund ownership (0 if listed, unheld) below the sector median and shares down
+B4          32.9%     0.0%                   |  50.1%           | FY1 analyst count below the sector median (none = 0)
+B3|B4       24.5%     0.0%                   |  39.6%           | one of the two neglect tests
+B3g_33      69.9%     0.0%                   |  90.3%           | B3 below the sector 33rd percentile (full form)
+B4g_33      52.6%     0.0%                   |  66.9%           | B4 below the 33rd percentile (full form)
+(universe rejects = share of all eligible stock-quarters failing it; context only)
+
+## 6. Cross table: decisive recipe stahl_v2 on every roster and control investor (lift, average of a and b; masked ids as in the say-do tables)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; held-out failed; recipe covers 3 of 6 buy rules (decisive), stand-ins only; 13F filer firm-wide (A6: Horizon Kinetics, firm, not person); house exclusions do not apply (recipe A0; A13 item 24)
+M01  roster   lift   0.43
+M02  roster   lift   1.03
+M03  roster   lift   2.05
+M04  roster   lift   0.82
+M05  roster   lift   0.95
+M06  roster   lift   0.98
+M07  roster   lift   0.70
+M08  roster   lift   0.78
+M09  roster   lift   1.38
+M10  control  lift   0.93
+M12  control  lift   1.83
+M13  control  lift   0.84
+M14  control  lift   1.10
+M15  roster   lift   0.99
+M16  roster   lift   1.39
+M17  roster   lift n < 20
+M18  roster   lift   0.81
+M19  roster   lift   1.71
+M21  roster   lift   1.22
+M22  roster   lift   0.92
+M23  roster   lift   2.02
+M24  control  lift   1.34
+M25  roster   lift   1.13
+M26  control  lift   0.89
+M27  roster   lift   1.04
+M29  roster   lift   1.25
+ROSTER pooled   lift   0.94
+CONTROL pooled  lift   0.99
+(stahl_v2 done 113 s)
+
+# Chris Hohn: recipe hohn_v2 (eligible stock-quarters 75658)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+
+## 1. Eligible universe, measure coverage and decisive pass rate (Q4 quarter-ends; last = 2025-09)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+t        elig  pass  rate%  ref%  q01_me    s01    v04    s02    s03
+200912   1210   185   15.3  20.1      84     83     98     83     83
+201012   1215   177   14.6  20.0      83     82     98     82     82
+201112   1221   220   18.0  20.1      82     82     97     82     82
+201212   1201   220   18.3  20.3      82     82     98     82     82
+201312   1203   192   16.0  19.8      82     81     96     81     81
+201412   1180   210   17.8  20.0      81     80     97     80     80
+201512   1144   230   20.1  20.2      82     81     98     81     81
+201612   1154   224   19.4  20.0      82     81     98     81     81
+201712   1150   209   18.2  20.3      80     79     99     78     78
+201812   1141   195   17.1  20.1      79     78     97     77     77
+201912   1137   213   18.7  19.9      78     77     97     76     76
+202012   1159   219   18.9  19.5      74     73     94     73     73
+202112   1195   194   16.2  19.2      72     72     93     71     71
+202212   1187   100    8.4  20.5      77     76     99     76     76
+202312   1200   102    8.5  20.3      78     78     99     77     77
+202412   1195    80    6.7  20.1      79     78     98     78     78
+202509   1192   106    8.9  20.1      79     78     98     78     78
+coverage = % of eligible stocks with the measure (fy_run: with any run); rate = decisive pass rate; ref = reference-book top fifth inside sector
+
+## 2. Chris Hohn: conviction purchases 2010-2025 evaluated at the quarter-end before purchase
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+purchases: either 107 (version a 68, b 102); in the eligible universe at t: either 85 (a 54, b 80); in the universe but in a house-excluded industry (A8 2a, not counted): 1; not in the universe: 21
+quarters with a counted purchase: 44; bootstrap: 2000 draws of quarters, seed 20261127
+DECISIVE (average of versions a and b)       recall  38.5%  base  23.5%  lift   1.64  90% [  1.32,   1.96]
+   per version: a: n 54, recall  37.0%, base  22.5%, lift   1.64; b: n 80, recall  40.0%, base  24.5%, lift   1.63
+decisive on 'either version' (reported)      recall  41.2%  base  24.8%  lift   1.66  90% [  1.33,   2.01]
+FULL FORM, 3 versions averaged (reported)    recall  14.5%  base   7.7%  lift   1.87  90% [  1.18,   2.68]
+diagnostic (counts; 11990 decisive passes, 35 counted purchases that pass): pre-2018 media (group 2540 in sector 25): passes 217, purchases 1
+
+## 3. Baselines
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+(1) recipe on pooled control purchases       recall  20.3%  base  21.1%  lift   0.96  90% [  0.77,   1.16]
+   per version: a: n 102, recall  20.6%, base  22.2%, lift   0.93; b: n 476, recall  20.0%, base  20.0%, lift   1.00
+(2) reference-book top fifth on this investor recall  24.9%  base  19.7%  lift   1.26  90% [  0.88,   1.65]
+   per version: a: n 54, recall  22.2%, base  19.9%, lift   1.12; b: n 80, recall  27.5%, base  19.6%, lift   1.40
+   counted purchases without a reference-book score:   1.2%
+
+## 4. Gate (A10 item 9): decisive form
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+lift >= 2.00: NO; interval lower end > 1.25: yes; recall >= 25%: yes; lift above control baseline: yes; lift above reference-book baseline: yes
+RECALL GATE: FAIL  (labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive))
+
+## 5. Per criterion: share of the counted purchases it rejects (average of versions a and b)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+criterion  rejects  of which measure missing  | universe rejects  | description
+A1           0.6%     0.0%                   |  15.6%           | consumer discretionary (sector 25) except group 2540 media
+A2           0.0%     0.0%                   |  23.9%           | banks, autos, retail, insurance, energy, materials, tobacco, asset managers
+B1          55.6%     9.6%                   |  69.4%           | 10-year median of Q01 > 15%
+B1i        100.0%     9.6%                   | 100.0%           | airports / toll roads with no loss year in 10
+B1|B1i      55.6%     9.6%                   |  69.4%           | barrier route
+P1          12.4%     1.6%                   |  36.8%           | FCF yield TTM minus the 10y Treasury >= 0
+B2          54.7%     0.0%                   |  60.3%           | operating-margin s.d. 10y in the stable half of the sector (full form)
+B4          35.7%     0.0%                   |  60.3%           | revenue-growth s.d. 10y in the stable half of the sector (full form)
+A3          33.8%     0.0%                   |   3.5%           | airlines, wireless, media (incl. group 2540) (full form)
+P1g_1       25.8%     0.0%                   |  45.7%           | FCF yield gap >= 1 point (full form)
+P1g_2       45.4%     0.0%                   |  55.5%           | FCF yield gap >= 2 points (full form)
+(universe rejects = share of all eligible stock-quarters failing it; context only)
+
+## 6. Cross table: decisive recipe hohn_v2 on every roster and control investor (lift, average of a and b; masked ids as in the say-do tables)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; recipe covers 4 of 14 buy rules (decisive)
+M01  roster   lift   0.12
+M02  roster   lift   0.32
+M03  roster   lift   1.72
+M04  roster   lift   0.76
+M05  roster   lift   1.27
+M06  roster   lift   0.94
+M07  roster   lift   0.18
+M08  roster   lift   1.05
+M09  roster   lift   1.16
+M10  control  lift   0.78
+M12  control  lift   1.97
+M13  control  lift   0.31
+M14  control  lift   1.02
+M15  roster   lift n < 20
+M16  roster   lift   1.47
+M17  roster   lift n < 20
+M18  roster   lift   0.85
+M19  roster   lift   1.16
+M21  roster   lift   0.58
+M22  roster   lift   0.88
+M23  roster   lift   1.64
+M24  control  lift   1.87
+M25  roster   lift   0.44
+M26  control  lift   0.84
+M27  roster   lift   1.14
+M29  roster   lift   2.20
+ROSTER pooled   lift   0.89
+CONTROL pooled  lift   0.96
+(hohn_v2 done 117 s)
+
+# Val Zlatev: recipe zlatev_v2 (eligible stock-quarters 75658)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+
+## 1. Eligible universe, measure coverage and decisive pass rate (Q4 quarter-ends; last = 2025-09)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+t        elig  pass  rate%  ref%   rq_gm    b01 rq_fcf   fy1b   fy2b   pfy2
+200912   1210    48    4.0  20.1      99     90     98    100     99     96
+201012   1215    50    4.1  20.0      99     95     97     99     99     96
+201112   1221    49    4.0  20.1      99     95     97     99     99     96
+201212   1201    42    3.5  20.3      98     94     97     99     99     97
+201312   1203    42    3.5  19.8      98     93     96     99     99     97
+201412   1180    42    3.6  20.0      99     94     96     99     99     97
+201512   1144    41    3.6  20.2      99     92     98    100    100     95
+201612   1154    33    2.9  20.0     100     93     98     99     99     95
+201712   1150    27    2.3  20.3      99     94     98     99     99     96
+201812   1141    33    2.9  20.1      99     91     97     99     99     95
+201912   1137    23    2.0  19.9      99     90     97     99     99     94
+202012   1159    19    1.6  19.5      98     84     94     99     99     89
+202112   1195    18    1.5  19.2      98     85     93     99     99     91
+202212   1187    25    2.1  20.5      99     89     99     99     99     93
+202312   1200    19    1.6  20.3      99     89     98    100    100     95
+202412   1195    21    1.8  20.1      99     90     97     99     99     94
+202509   1192    17    1.4  20.1      99     90     98     98     98     93
+coverage = % of eligible stocks with the measure (fy_run: with any run); rate = decisive pass rate; ref = reference-book top fifth inside sector
+
+## 2. Val Zlatev: conviction purchases 2010-2025 evaluated at the quarter-end before purchase
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+purchases: either 136 (version a 30, b 136); in the eligible universe at t: either 104 (a 28, b 104); in the universe but in a house-excluded industry (A8 2a, not counted): 0; not in the universe: 32
+quarters with a counted purchase: 20; bootstrap: 2000 draws of quarters, seed 20261127
+DECISIVE (average of versions a and b)       recall  19.4%  base  10.2%  lift   1.89  90% [  1.29,   2.48]
+   per version: a: n 28, recall  21.4%, base  10.5%, lift   2.04; b: n 104, recall  17.3%, base   9.9%, lift   1.74
+decisive on 'either version' (reported)      recall  17.3%  base   9.9%  lift   1.74  90% [  1.20,   2.37]
+FULL FORM, 48 versions averaged (reported)   recall   6.6%  base   2.6%  lift   2.76  90% [  0.87,   5.65]  (interval on 1981 of 2000 draws: the others have a cell set with no passer)
+diagnostic (counts; 2203 decisive passes, 18 counted purchases that pass): need the year-3 EPS leg (price / FY2 not <= 20): passes 315, purchases 4
+
+## 3. Baselines
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+(1) recipe on pooled control purchases       recall   4.8%  base   4.2%  lift   1.10  90% [  0.65,   1.61]
+   per version: a: n 102, recall   6.9%, base   4.6%, lift   1.48; b: n 476, recall   2.7%, base   3.8%, lift   0.71
+(2) reference-book top fifth on this investor recall  39.1%  base  21.1%  lift   1.84  90% [  1.49,   2.21]
+   per version: a: n 28, recall  46.4%, base  21.8%, lift   2.13; b: n 104, recall  31.7%, base  20.5%, lift   1.55
+   counted purchases without a reference-book score:   1.0%
+
+## 4. Gate (A10 item 9): decisive form
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+lift >= 2.00: NO; interval lower end > 1.25: yes; recall >= 25%: NO; lift above control baseline: yes; lift above reference-book baseline: yes
+RECALL GATE: FAIL  (labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive))
+
+## 5. Per criterion: share of the counted purchases it rejects (average of versions a and b)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+criterion  rejects  of which measure missing  | universe rejects  | description
+B1           7.9%     0.0%                   |  91.1%           | GICS groups 4520 tech hardware and 4530 semiconductors
+B3a         47.3%     0.0%                   |  49.0%           | gross margin TTM >= median of same-sub-industry peers
+B4a         21.6%     1.0%                   |  45.8%           | net debt / EBITDA TTM < 2
+B4b          3.4%     0.5%                   |  19.0%           | FCF margin TTM > 0
+P1          41.9%     0.0%                   |  26.8%           | price / year-3 EPS estimate <= 20
+A1           6.5%     0.0%                   |  13.2%           | software, IT services, internet
+B1n         12.6%     0.0%                   |  93.7%           | B1 on the v1 industries (full form)
+B3a_3       64.4%     0.0%                   |  64.8%           | gross margin in the peers' top third (full form)
+B3b         46.2%     0.0%                   |  46.3%           | gross margin TTM not below a year ago (full form)
+B4a_1       28.6%     0.0%                   |  61.8%           | net debt / EBITDA < 1 (full form)
+B4a_3       13.7%     0.0%                   |  32.8%           | net debt / EBITDA < 3 (full form)
+P1fy2_20    59.3%     0.0%                   |  35.7%           | price / FY2 EPS <= 20 (v1 reading) (full form)
+P1y3_15     72.6%     0.0%                   |  47.4%           | price / year-3 EPS <= 15 (full form)
+A2           6.0%     0.0%                   |  13.7%           | FY2 / FY1 EPS growth >= 0 (full form)
+(universe rejects = share of all eligible stock-quarters failing it; context only)
+
+## 6. Cross table: decisive recipe zlatev_v2 on every roster and control investor (lift, average of a and b; masked ids as in the say-do tables)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; long/short, longs only tested; recipe covers 3 of 5 buy rules (decisive)
+M01  roster   lift   0.00
+M02  roster   lift   1.70
+M03  roster   lift   0.00
+M04  roster   lift   0.88
+M05  roster   lift   0.06
+M06  roster   lift   0.54
+M07  roster   lift   0.36
+M08  roster   lift   1.51
+M09  roster   lift   1.23
+M10  control  lift   0.67
+M12  control  lift   1.95
+M13  control  lift   1.25
+M14  control  lift   1.97
+M15  roster   lift n < 20
+M16  roster   lift   0.00
+M17  roster   lift n < 20
+M18  roster   lift   1.89
+M19  roster   lift   0.70
+M21  roster   lift   0.00
+M22  roster   lift   0.93
+M23  roster   lift   0.00
+M24  control  lift   0.00
+M25  roster   lift   0.00
+M26  control  lift   0.00
+M27  roster   lift   1.24
+M29  roster   lift   0.00
+ROSTER pooled   lift   0.87
+CONTROL pooled  lift   1.10
+(zlatev_v2 done 172 s)
+
+# Derek Pilecki: recipe pilecki_v2 (eligible stock-quarters 93455; house exclusions do not apply)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+
+## 1. Eligible universe, measure coverage and decisive pass rate (Q4 quarter-ends; last = 2025-09)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+t        elig  pass  rate%  ref%     roe rq_tbg    p02    v02    v07 v02_ow v07_ow low12n
+200912   1420    46    3.2  20.0      96     78     99     99     99     16     16     98
+201012   1436    45    3.1  19.9      95     77     99    100     99     17     17     98
+201112   1453     9    0.6  20.1      95     76     99    100     99     18     18     98
+201212   1442    34    2.4  20.2      96     74     99    100     99     18     18     98
+201312   1458    37    2.5  19.8      94     72     98     99     99     19     19     97
+201412   1464    29    2.0  19.8      94     70     99     99     99     19     19     97
+201512   1460    16    1.1  20.0      96     70    100    100     99     20     21     98
+201612   1464    56    3.8  20.1      95     72     99    100     99     16     16     98
+201712   1459    57    3.9  20.2      95     70     99    100     99     15     15     99
+201812   1459    21    1.4  20.0      94     68     99    100     99     16     16     98
+201912   1466    62    4.2  19.9      94     64     99    100    100     16     16     98
+202012   1464    65    4.4  19.4      91     61     97     99     99     14     14     96
+202112   1472    43    2.9  19.3      89     60     99     99     99     14     14     96
+202212   1468    62    4.2  20.4      95     63    100    100    100     15     15     99
+202312   1465    53    3.6  20.3      94     65    100    100     99     14     14     99
+202412   1477    64    4.3  20.1      93     68     99    100    100     15     15     99
+202509   1473    61    4.1  20.1      94     65     99    100     99     16     16     98
+coverage = % of eligible stocks with the measure (fy_run: with any run); rate = decisive pass rate; ref = reference-book top fifth inside sector
+comparison-group fallback (group with fewer than 10 eligible financials at t; ranked among all eligible financials): 0 of 13980 financial stock-quarters
+
+## 2. Derek Pilecki: conviction purchases 2010-2025 evaluated at the quarter-end before purchase
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+purchases: either 83 (version a 17, b 82); in the eligible universe at t: either 44 (a 8, b 43); in the universe but in a house-excluded industry (A8 2a, not counted): 0; not in the universe: 39
+quarters with a counted purchase: 21; bootstrap: 2000 draws of quarters, seed 20261127
+DECISIVE (average of versions a and b)       recall  30.2%  base  17.4%  lift   1.74  90% [  1.02,   2.54]
+   NOTE: decisive = one version only (a not measurable: fewer than 20 purchases)
+   per version: a: n 8, recall    -  , base    -  , lift    -  ; b: n 43, recall  30.2%, base  17.4%, lift   1.74
+decisive on 'either version' (reported)      recall  29.5%  base  17.6%  lift   1.68  90% [  1.00,   2.45]
+FULL FORM, 2 versions averaged (reported)    recall  26.7%  base  14.6%  lift   1.85  90% [  1.07,   2.79]
+diagnostic (counts; 2544 decisive passes, 13 counted purchases that pass): only through the own-history leg: passes 565, purchases 2; of those in the dearer half of their group: passes 286, purchases 0
+
+## 3. Baselines
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+(1) recipe on pooled control purchases       recall   1.9%  base   2.0%  lift   0.92  90% [  0.22,   1.56]
+   per version: a: n 111, recall   2.7%, base   2.3%, lift   1.15; b: n 511, recall   1.2%, base   1.7%, lift   0.70
+(2) reference-book top fifth on this investor recall  25.6%  base  19.8%  lift   1.29  90% [  0.80,   1.82]
+   per version: a: n 8, recall    -  , base    -  , lift    -  ; b: n 43, recall  25.6%, base  19.8%, lift   1.29
+   counted purchases without a reference-book score:   2.3%
+
+## 4. Gate (A10 item 9): decisive form
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+NOT IMPLEMENTED in the decisive form: B4 (evaluated without; label 'decisive minus')
+lift >= 2.00: NO; interval lower end > 1.25: NO; recall >= 25%: yes; lift above control baseline: yes; lift above reference-book baseline: yes
+RECALL GATE: FAIL  (labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4)
+
+## 5. Per criterion: share of the counted purchases it rejects (average of versions a and b)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+criterion  rejects  of which measure missing  | universe rejects  | description
+A1           2.3%     0.0%                   |  85.0%           | financials (GICS 2023 groups 4010, 4020, 4030)
+B1          38.5%     2.3%                   |  89.8%           | ROE TTM above the comparison group's lowest 30%
+B2           2.3%     1.2%                   |   1.4%           | tangible book per share + dividends up over 12 quarters (banks, insurers)
+B3          19.8%     1.2%                   |  36.1%           | momentum 6-1 > 0
+P1g         42.0%     0.0%                   |  95.5%           | value score in the cheapest 30% of the comparison group
+P1h         65.4%    13.2%                   |  96.2%           | value score in the cheapest 30% of its own last 60 month-ends
+P1          32.7%     0.0%                   |  93.5%           | either value leg
+A2          15.1%     2.3%                   |  12.2%           | a new 12-month low (excluded)
+B1_50       59.2%     0.0%                   |  92.7%           | ROE rank > 0.5 (v1 reading) (full form)
+(universe rejects = share of all eligible stock-quarters failing it; context only)
+
+## 6. Cross table: decisive recipe pilecki_v2 on every roster and control investor (lift, average of a and b; masked ids as in the say-do tables)
+labels: revision after seeing recall v1: same purchases, not independent evidence; thin; financials only; recipe covers 2 of 7 buy rules fully (decisive); house exclusions do not apply (recipe section 0); decisive minus B4
+M01  roster   lift   0.00
+M02  roster   lift   1.02
+M03  roster   lift   0.83
+M04  roster   lift   0.17
+M05  roster   lift   1.73
+M06  roster   lift   0.95
+M07  roster   lift   0.00
+M08  roster   lift   0.60
+M09  roster   lift   1.56
+M10  control  lift   1.94
+M12  control  lift   3.91
+M13  control  lift   0.00
+M14  control  lift   0.00
+M15  roster   lift   1.74
+M16  roster   lift   0.00
+M17  roster   lift n < 20
+M18  roster   lift   0.00
+M19  roster   lift   1.03
+M21  roster   lift   0.47
+M22  roster   lift   0.96
+M23  roster   lift   0.23
+M24  control  lift   0.00
+M25  roster   lift   0.00
+M26  control  lift   0.00
+M27  roster   lift   0.55
+M29  roster   lift   0.00
+ROSTER pooled   lift   0.99
+CONTROL pooled  lift   0.92
+(pilecki_v2 done 176 s)
+
+# Summary: decisive form, average of versions a and b (labels in each block above)
+investor                     recipe            n               recall    base    lift  90% interval      gate
+Stan Druckenmiller           druckenmiller_v2  a 109, b 563     35.3%   24.3%    1.45  [  1.24,   1.68]  FAIL
+Murray Stahl                 stahl_v2          a 20, b 76       29.6%   24.1%    1.22  [  0.85,   1.57]  FAIL
+Chris Hohn                   hohn_v2           a 54, b 80       38.5%   23.5%    1.64  [  1.32,   1.96]  FAIL
+Val Zlatev                   zlatev_v2         a 28, b 104      19.4%   10.2%    1.89  [  1.29,   2.48]  FAIL
+Derek Pilecki                pilecki_v2        a 8, b 43        30.2%   17.4%    1.74  [  1.02,   2.54]  FAIL
+
+stored on WRDS: rc_pass_<recipe> (pass flags per eligible stock-quarter), rc_recall_summary_v11_p3 (the numbers above); eq_recall_v1's rc_pass_panel and rc_recall_summary are kept
+done 176 s
+
+=== END (178 s) ===
