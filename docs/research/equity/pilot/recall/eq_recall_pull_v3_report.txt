@@ -1,0 +1,26 @@
+﻿=== WRDSQ REPORT v1.0.7 | job eq_recall_pull_v3 | 2026-11-28 06:31 | metadata and results only ===
+
+## 1. python
+eq_recall-1.2.0 pull
+reused eq_ref data sets: 24 (ref_msf, ref_dv_2008, ref_dv_2009, ref_dv_2010, ref_dv_2011, ref_dv_2012, ref_dv_2013, ref_dv_2014 ...)
+rc_msf0        rows    193675  cols  7     12 s
+rc_s34sec_2009 rows     30809  cols  3     14 s
+rc_s34sec_2010 rows     41630  cols  3     17 s
+rc_s34sec_2011 rows     41017  cols  3     21 s
+rc_s34sec_2012 rows     39927  cols  3     24 s
+rc_s34sec_2013 rows     40472  cols  3     28 s
+rc_s34sec_2014 rows     43537  cols  3     32 s
+rc_s34sec_2015 rows     44076  cols  3     36 s
+rc_s34sec_2016 rows     42415  cols  3     41 s
+rc_s34sec_2017 rows     44383  cols  3     45 s
+rc_s34sec_2018 rows     51674  cols  3     51 s
+rc_s34sec_2019 rows     53507  cols  3     57 s
+rc_s34sec_2020 rows     53126  cols  3     63 s
+rc_s34sec_2021 rows     60577  cols  3     71 s
+rc_s34sec_2022 rows     65993  cols  3     79 s
+rc_s34sec_2023 rows     64758  cols  3     86 s
+rc_s34sec_2024 rows     64178  cols  3     94 s
+rc_s34sec_2025 rows     32587  cols  3     97 s
+ALL PULLS COMPLETE
+
+=== END (108 s) ===
