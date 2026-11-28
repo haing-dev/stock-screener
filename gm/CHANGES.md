@@ -187,6 +187,24 @@ already public in the repo) and the card notes; no statistic of part R or of the
    docs/research/batches/POSTB2_BUILD_2026-11-28.md (sha256 table and queue).
 19. After the run (an "outcomes" paragraph under this entry): part R's shares explained per index and set; part S's
    second-look verdicts and payoff-shape lines; nothing else in the specs, the register or 7.x changes from this run.
+Readings closed while writing the code (2026-11-28, registered BEFORE the code commit and any run; no data read; none
+changes a rule or a number of items 1-16; items above are not rewritten):
+(1) Item 14's card 4 control: a trigger that reads the next day's return sets day k + 1 from day k + 1's own return, a
+read dated on the position's day, which no cut at a day's close can see. The daily control therefore reads day k + 2's
+return (dated after the position's day); the cloud mock gate checks it at 1984-12-31, inside a card 4 R1 window, where
+a card 4 stage must differ. The monthly control stays next month's panel return.
+(2) Item 17's "by sha256, the repo copy of gm_b2_v1.txt": the sha256 of the report's lines with line endings normalised
+("\n".join of its lines; the PC writes CRLF), aac264a0d236816f689432d97bf659f350b181c612fb9927c1b6984e4f61b5d4, so a
+copy that differs only in line endings passes and any changed character fails.
+(3) Item 4's "a1 at k = 0 ... with eq_us_spx's k = 0 return": a1 holds no S&P term, so the context fit is the k = 0
+book alone ("R FIT | <index> | set a1 at k = 0 (context)"), and the k = 0 S&P return enters an "R INDEX K0" line
+(correlations of the index with the k = 0 book and the k = 0 eq_us_spx return).
+(4) Items 11-12 and 16: the PAYOFF SHAPE, FIXED SIZE, CELL and CELLS lines print for every rule, also one whose overlay
+item is not judgeable under F0 (T1-T4 are then not computed), so the 40 cell rows always exist.
+(5) Item 13c also compares each rule's window length (months) with the B2 report's POD line.
+(6) Item 4's sets: the a1 regressor is the k = 1 book's net series as returned by diag_a2.as_run (the run that is
+checked against the A2 report); the pods are recomputed by diag_a2.pod_book on the same inputs (as_run checks the same
+four pods to 2 decimals).
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature
