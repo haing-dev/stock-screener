@@ -603,6 +603,30 @@ stated method is to size up when right and cut when wrong (cards 1 and 5; no car
 3. Every overlay version is a row of gm/trials.csv (7.8 item 1), so the selection inflation counts them.
 4. The replication check of the same entry is a zero-slot description (as 7.5) and changes nothing in this section.
 
+
+### 7.13 One-time holdout run on the A2-final book (added 2026-11-28, before the holdout code and run; nothing after 2010 seen)
+
+Reason: Core book v1 is empty (gm/CHANGES.md CORE BOOK V1 RUN), so 7.6 step 6 reads "there is no holdout run". The user
+decided (2026-11-28, chat, on Claude's recommendation) to run the sealed months ONCE on the book that exists. Rule, as
+gm/CHANGES.md "Holdout run (one time)":
+1. Departure from 7.6 step 6 ("there is no holdout run") and 7.9 item 2 ("the frozen Core book"): the one holdout run
+   judges the A2-final book gm-2.0.4-candidate-x1 (config 77374d7bef) at k = 1, on the A2 sources and the A1 panel
+   extended past 2010 by the registered readers only; k = 0, the one-month delay, BASE, the pods, the eras, costs x2,
+   P4 and the four B2 Incubator card rules are reported, descriptive.
+2. Window 2011-01 to E, E fixed by the entry's item 3 rule (last month complete in every decisive input).
+3. Criteria: the four of 7.9 item 3 (definitions there; worst fall counts the starting level as a peak) plus two added
+   before the run at the user's request (quarterly view): Q1 share of complete calendar quarters with a positive net
+   return >= 50%; Q2 worst complete calendar quarter > -12.5%. Pass = all six. Power (synthetic, 190 months, true
+   Sharpe 0 / 0.4 / 0.8 / 1.2): four criteria 0.054 / 0.314 / 0.587 / 0.753, six criteria 0.042 / 0.253 / 0.476 / 0.624.
+4. Consequences as 7.9 item 5 (expected Sharpe as computed in the entry's item 4), with "Core book" read as "the
+   A2-final book"; no redesign from holdout data; no pod verdict (no Core part exists); every pod, part and card rule
+   descriptive; the card rule layers stay Incubator (live record only, 7.10 item 4).
+5. One time only: freeze record docs/research/registration/FREEZE_2026-11-28.json (sha256 e0a9c597...), marker file on
+   the PC; a rerun only if the job stops before the marker (no holdout statistic printed), logged. This is the only
+   holdout run of the programme (WORKFLOW rule 4).
+6. Print rule: 7.7's 60-month rule for pods, rules and markets; the whole book's 2022 return and calendar-quarter
+   returns print as numbers (entry item 6 gives the reason).
+
 ---
 
 _Section 7 was drafted by an Opus 5.5 agent (effort high) and checked by a fresh Opus agent (APPROVED WITH CORRECTIONS, 32 corrections applied by script); full record in docs/research/registration/ (REGISTRATION_3.4.md with the item table and the gm/CHANGES.md entries, CHECK_3.4.md, SUMMARY_FOR_USER.md). Committed 2026-11-23 before any run._

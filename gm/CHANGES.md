@@ -4,6 +4,160 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Holdout run (one time) (registered 2026-11-28, BEFORE the holdout code and run): TESTING_PROTOCOL 7.9, 7.13
+Registered run entry (no rule, weight, threshold, gate, cost, market or data source change; no gm/ code change, so no
+engine version; every earlier verdict stands). Nothing dated after 2010-12 has been read, printed or computed by
+anyone for this programme: the holdout months are unseen. The run is one PC job (tools/bbgq/jobs/gm_holdout_v1.py,
+library tools/bbgq/lib/holdout.py), because the A1 panel exists only on the PC. gm/holdout.py (an old stub of
+2026-11-01: BASE, k = 0, free panel) is NOT the registered path and is not run.
+0. Decision and departure. USER DECISION (2026-11-28, chat, on Claude's recommendation): run the sealed 2011+ period
+   ONCE on the book we actually have, although Core book v1 is empty. Registered departure, TESTING_PROTOCOL 7.13 (same
+   commit): 7.6 step 6 says "If no Core part passes, Core book v1 is empty: ... there is no holdout run (BASE continues,
+   labelled 'no Core book')", and 7.9 item 2 runs the holdout on "the frozen Core book". Here the holdout runs once on the
+   A2-final book instead. Nothing is redesigned after the result, whatever it shows: no rule, weight, parameter, market,
+   pod, version or label of any item is changed on holdout data; no further holdout run exists for this book or any
+   other (WORKFLOW rule 4: "one holdout run").
+1. Book judged (a). The A2-final book gm-2.0.4-candidate-x1 = gm/config.py A1_INCUMBENT, config hash 77374d7bef (A2 RUN:
+   "A2-final book = the incumbent, unchanged"), engine gm-2.2.1, gm code = tools/bbgq/engine_ref.json's code block
+   (engine_ref.json sha256 cebd4932e8643f14c541258abe68809a4e3c119f0c384beaa3d656b44c955e39; reference gm commit
+   0dadb20f3f10d2d4e0fb46caeea64fa390958d55). Timing k = 1 decisive (7.3 item 1, gm.execution.run_k1); k = 0 and the
+   one-month delay reported. Equal family shares are NOT used: the book is the A2-final book at its CANDIDATE shares
+   (45 / 25 / 15 / 15 incl. Economic trend and every Value and Carry leg), as A2 judged it; 7.1 F8's equal-risk Core book
+   does not exist.
+2. Data (a). The same registered sources and panel as A2: the free inputs (original-file digest
+   378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414, 239 files, file list and sizes = engine_ref.json);
+   the A1 panel A1 PANEL ID e7f98d4439fccf91f3451bc4b9e78079e3bc2cc2452931363b28520460b6cb43 (Bloomberg LOCK_v2
+   d85a46cb2853646b24796f294f3ccab1d1507188c402e978fd59f5196ea41fc9, read as of 2010-12-31 only: the A1 rule admits
+   backward extensions only, so every admitted Bloomberg cell is dated before its market's free start and before 2011;
+   the sealed Bloomberg tables are never opened); the card inputs LOCK_CARD_v1
+   6c154f7d736cefd141fac2252a71536811e7440724d8e3cb4d4eacfecb8e3110 (descriptive card lines only, item 6). LSEG
+   (LOCK_LSEG_v5 90322681...) is NOT read: no item of this run uses an LSEG series. The holdout panel = the free panel
+   built by the same gm loaders WITHOUT the 2010-12-31 cut, plus the A1 extension cells copied unchanged (block 1 panel
+   returns; the signals recomputed on that panel as a1_panel.build does; block 2 / 3 signal cells copied). Its months
+   1975-01..2010-12 must equal the A1 panel (R and every signal; tolerance 1e-12, missing pattern identical) or the job
+   STOPs. No new data source, market or series; no parameter re-fitted: every volatility estimator, scaler, expanding
+   or trailing window runs forward as coded (point in time).
+   Inputs known to end early, used as registered: the OECD GB and euro-area 3-month rates end 2026-01 and are carried
+   forward at most 12 months (gm/panel.py rate3m, ffill limit 12), so from 2026-02 the excess returns of fx_gbp,
+   fx_eur, bd_gb_10y, st_gb_5y, bd_de_10y, st_de_2y (and the local cash rate of eq_gb_ftse, eq_eu_stoxx50) use the
+   carried 2026-01 rate. The Ken French country files can be up to 12 months stale; E4's 12-month dividend lag makes
+   Value read the same lag in design and holdout. Any other input that ends before the window end: the engine as coded
+   (no return in a month = no contribution to that month's book return; no value = no signal, no volatility, no
+   position); the job lists each market whose last panel return is before the window end, by name and month (dates
+   only). No missing month is filled.
+3. Window (b). 2011-01 .. E, E = the latest month t >= 2011-01 with all of: (1) a ^GSPC close in the free inputs on an
+   NYSE weekday of month t+1 (month t is complete and its k = 1 return has its first-trading-day term); (2) a panel
+   return of eq_us_spx at t (criterion C3); (3) a k = 1 net return of the judged book at t; (4) panel returns at t for at
+   least 90% of the markets that have a panel return in 2010-12. As-of delays are the engine's (7.3 item 4; official
+   statistics at their registered release lags, signals read only what is known at the decision close). STOP before
+   any statistic if a month 2011-01..E lacks a k = 1 net book return, or if the window has fewer than 120 months.
+   Continuity: the positions decided at month-end 2010-12 (from data up to 2010-12, the design warm-up carried over) are
+   the first holdout positions, traded at the close of the first NYSE day of 2011 (k = 1); the move from the
+   2010-12-31 close to that close belongs to the holding decided at month-end 2010-11, which the design run cut at
+   2010-12-31 (7.3 item 5): that one day is in neither window. The expected end: 2026-10 (190 months) if the free
+   inputs reach November 2026; the rule decides, whatever the end.
+4. Decisive criteria (c), registered 2026-11-01 (white paper; 7.9 item 3) plus Q1, Q2 (added before the run, item 5),
+   all on the judged book's monthly k = 1 net returns 2011-01..E:
+   | # | Criterion | Definition | PASS |
+   |---|---|---|---|
+   | C1 | Net Sharpe | mean / sd (ddof 1) x sqrt 12 | >= 0.3 |
+   | C2 | Worst fall | min over t of I(t) / max(I up to t) - 1, I = compounded net index, I = 1 at the 2010-12 close counted as a peak | > -25% |
+   | C3 | Correlation with the S&P | Pearson, against the panel's eq_us_spx monthly excess return (k = 0 monthly) | <= 0.3 |
+   | C4 | 2022 | prod(1 + net) over 2022-01..2022-12 - 1 | > 0 |
+   | Q1 | Quarters positive | share of complete calendar quarters inside the window with prod(1 + net over its 3 months) - 1 > 0 | >= 50% |
+   | Q2 | Worst quarter | the lowest complete-calendar-quarter return (same definition) | > -12.5% |
+   PASS = all six. Verdict words, fixed: "HOLDOUT VERDICT PASS (6 of 6 criteria)" or "HOLDOUT VERDICT FAIL (k of 6
+   criteria; failed: <ids>)". A partial last quarter (E not a quarter end) is not a complete quarter: it is excluded
+   from Q1 and Q2 and printed as a partial row.
+   Consequence, fixed now (7.9 item 5, WORKFLOW s6, registration 3.4): no redesign from holdout data either way.
+   PASS: the book may start the live paper record as the main candidate; BASE stays the live paper book of record until
+   a registered step changes that. FAIL: it still runs on paper, labelled "holdout failed", no real-money step before
+   the live checkpoints. Expected Sharpe (the centre of the W5 live bands) = design net Sharpe at k = 1 (1.439, A2
+   report) minus the selection inflation of 7.8 item 2, and on FAIL the lower of that and the holdout net Sharpe,
+   floored at 0. Computed now from the frozen trial log (103 book / pod rows, 102 with a 1990-2010 Sharpe; mean 0.656, sd
+   0.703, z 2.54): inflation +1.78, so design minus inflation = -0.35 and the expected Sharpe is 0.00 under BOTH
+   outcomes (floored at 0 also on PASS, because a negative band centre is not a usable expectation; recorded reading).
+   Plainly: once every logged book and pod trial is counted as 7.8 item 2 is written, the design record by itself
+   supports no positive expected Sharpe; the holdout can lower nothing further and raise nothing. Reported beside,
+   context only and NOT used: the same formula over the 40 "book" rows alone gives +0.26 (design minus inflation 1.18).
+   Closed choice, why the written figure decides: 7.8 item 2 names the "book" and "pod" rows; taking the smaller,
+   book-only figure now, knowing it is smaller, would be a choice made in sight of its effect.
+   Power of the criteria (synthetic books only, tools/power/holdout_q_power.py = power_3_3 part holdout's generators
+   and seeds scheme, 20,000 books per cell, 190 months = 63 complete quarters; GARCH-t5 calibrated generator, true S&P
+   correlation 0 / 0.2 in brackets; csv docs/research/power/csv/holdout_q.csv):
+   | true Sharpe | four (C1-C4) | six (C1-C4, Q1, Q2) | six / four | Q1 alone | Q2 alone |
+   |---|---|---|---|---|---|
+   | 0.0 | 0.054 (0.046) | 0.042 (0.037) | 0.79 | 0.47 | 0.50 |
+   | 0.4 | 0.314 (0.293) | 0.253 (0.240) | 0.81 | 0.90 | 0.60 |
+   | 0.8 | 0.587 (0.547) | 0.476 (0.446) | 0.81 | 0.99 | 0.67 |
+   | 1.2 | 0.753 (0.704) | 0.624 (0.589) | 0.83 | 1.00 | 0.73 |
+   Gaussian iid control: six / four 0.86-0.97 (Q2 alone 0.74-0.96). Reading: the six-criterion set passes a true book
+   about 0.8 times as often as the four-criterion set (about 11-13 points less at Sharpe 0.4-1.2); Q2 (worst quarter)
+   carries nearly all of it, Q1 adds little above Sharpe 0.4 (at true Sharpe 0.3 a quarter is positive with chance
+   Phi(0.15) = 0.56, so the 50% bar is consistent with C1). The false-pass rate of a book with no edge falls from 0.054
+   to 0.042. 189 months (power s3.8) gives the same figures within 0.005.
+5. Quarterly view (user, 2026-11-28, chat: "it should also be judged on a quarterly view as well, since macro can change
+   a lot in a year"). Q1 and Q2 are added as decisive criteria BEFORE any code and before anything after 2010 has been
+   seen; adding criteria at this point is legitimate because no holdout number exists to be fitted. Reported, not
+   decisive: every complete quarter's whole-book net return as a table (and the partial last quarter, marked); the share
+   of rolling 4-quarter windows (consecutive complete quarters) with a positive compounded return; the longest run of
+   consecutive losing quarters; the same table and lines for BASE.
+6. Reported, not decisive (d), each over 2011-01..E unless stated: per pod alone (trend, carry, econ, value; one-part
+   equal-risk book at k = 1, as the A2 POD lines); eras 2011-15, 2016-20, 2021-E for the book and each pod; k = 0 and
+   the one-month delay; BASE gm-1.2.4 (f1d682c384) on the same holdout panel at k = 1 and k = 0 (context; its own
+   criterion values); costs x2; P4 (S&P-hedged Sharpe: w = r - b x m, b by least squares with intercept over every month
+   from 1975-01 to the month before, first value 1978-01, m = panel eq_us_spx; diagnostics M1: S&P alone); k = 1
+   flagged share by year; Economic trend's D5 delay readings (k = 1, delays 0 / 1 / 3 / 6 / 12, 7.9 item 6); the
+   register C19 statement (policy starved macro playbooks for much of the window: context, never an excuse); the
+   expected-Sharpe line of item 4. The four B2 Incubator card rules (card 2 R1, card 3 R2, card 4 R1, card 4 R5) at their
+   B2 fixed held size (0.10 / 0.40 per unit of rule risk, versions averaged, B2 positions code b2_batch 1.0.1; card 4 R1
+   windows for every year whose entry date is inside the data, same dates and gates): DESCRIPTIVE ONLY, no verdict, they
+   stay Incubator; the live record is their only route (7.10 item 4). Under WORKFLOW rule 5 the holdout is evidence only
+   for parts documented before 2011 (7.2: Trend, ranked currency carry, energy carry, equity value); the book verdict
+   is on the whole book as one registered object; no part gets a pod verdict (no Core part exists, 7.9 item 4).
+   Print rule: registered statistics only. Pod, card-rule and market results: values only over >= 60 months, shorter as
+   count and sign. Exception (whole book only = the judged book at any timing or cost, and BASE): the 2022 calendar
+   return and the calendar-quarter returns print as numbers. Why: the 2022 criterion is decisive and the quarterly
+   table already contains 2022's four quarters, so printing only a sign would hide nothing; a whole-book return is an
+   aggregate over 61 markets after signals, scalers, caps and costs, from which no single vendor series can be
+   recovered, and no Bloomberg or LSEG value is dated in the holdout months at all (item 2). No market-level number and
+   no input value is printed; dates and counts are metadata.
+7. Freeze record (e): docs/research/registration/FREEZE_2026-11-28.json, sha256
+   e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e (line-normalised 7819ef7523b0a354...): config hashes
+   (BASE f1d682c384, CANDIDATE 438a092b53, A1_INCUMBENT 77374d7bef, A2_CHALLENGER 1faa343535), engine gm-2.2.1 and the gm
+   file hashes of engine_ref.json, the sha256 of the lib files already on the PC that the run imports (gm_engine,
+   a1_panel, a2_batch, diag_a2, b2_batch, diag_preb, card_inputs, bbg_panel, bbgdata, postb2; lsegdata, lseg_rules
+   imported, not read), the free-input digest, the A1 panel id, LOCK_v2, LOCK_CARD_v1, LOCK_LSEG_v5 (not read), the
+   trial-log digest (103 book / pod rows, 6c3d104ee2c7e3a29fb664ba6e775dfded0f8ff3a5456b0993cb7c134a341f48 by
+   diag_a2.trial_rows_digest), the line-normalised sha256 of the reports gm_a2_v1, gm_core_v1, gm_b2_v1, gm_postb2_v1,
+   the window rule and the six criteria. The job pins this sha256 and STOPs before the seal opens if the file, or any
+   item in it, differs from what the job finds (gm code, configs, lib files, locks, panel id, trial log, reports). The
+   code of the holdout job itself is pinned in the job (LIB_SHA) and in the build note, not in the freeze record (it is
+   written after it).
+8. One time only (f). The seal opens only inside the job, through an explicit, logged unlock in holdout.py tied to the
+   freeze sha256 (holdout.Unlock: the freeze file's sha256 = the registered one and no marker): gm/seal.py, gm_engine,
+   a1_panel, card_inputs and b2_batch are unchanged and stay sealed for every other caller (tested). The job writes
+   local\work\holdout_done_<freeze sha256>.txt after every gate has passed and every report line has been formed, and
+   immediately before the first holdout statistic is printed; it STOPs at its start if that file exists. A second run is
+   not allowed. A rerun is allowed only if the job stopped before writing the marker (no holdout statistic printed);
+   it is logged in this file with the reason. If the job fails after the marker, there is no rerun: the failure is
+   recorded and the FAIL consequence of item 4 applies.
+9. Gates before any holdout statistic (STOP on a FAIL, nothing after 2010 printed): every pin of item 7; the A2 report
+   facts (diag_a2.a2_facts), CORE BOOK V1 EMPTY (b2_batch.core_facts), the B2 report facts; the A1 panel rebuilt with its
+   registered id; the A2-final book as run = the A2 report (diag_a2.as_run, sealed, as every job since A2); the holdout
+   panel = the A1 panel on 1975-01..2010-12 (item 2); the unsealed run = the sealed run on the design months: positions
+   and the k = 0 net return 1975-01..2010-12, and the k = 1 net return 1975-01..2010-11 (2010-12 differs by the holding
+   cut of 7.3 item 5 by construction, not compared), tolerance 1e-12, for the judged book and for BASE; the four card
+   rules' unsealed nets = their sealed B2 nets 1975-01..2010-11 and the sealed card nets = the B2 report (held months,
+   episodes, Sharpe); truncation: the holdout builder with every loader cut at T (gm_engine.Cut; card inputs cut at T)
+   against the full holdout build, at the 8 registered design dates (gm_engine.CUT_DATES) and at 2014-12-31,
+   2018-12-31, 2022-12-31; stages panel returns, signals E / C / V, the judged book's positions (months <= T) and k = 1
+   net (months before T's month), the four card nets (months before T's month); tolerance 1e-12; PASS or FAIL and counts
+   printed, no value. Then the window (item 3).
+10. Trial row: one row, family "holdout" (not "book" or "pod", so the trial-log digest of item 7 and the selection
+   inflation are unchanged), config = the judged book's hash, the freeze sha256, the window and the verdict.
+Code and gates: not written yet (registration only).
+
 ## Post-B2: replication check (R) and sizing re-test (S) (registered 2026-11-28, AFTER the B2 results were seen and BEFORE the post-B2 code and run): TESTING_PROTOCOL 7.12
 Registered run entry (no rule, weight, threshold, gate, cost or market change of any existing pod, rule or book; no gm/
 code change, so no feature version; the B2 verdicts and every earlier verdict stand unchanged). Why: after B2 the user
