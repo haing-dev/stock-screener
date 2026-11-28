@@ -1,0 +1,27 @@
+HOLDOUT UNLOCK | holdout-1.0.2 | freeze sha256 e0a9c597fe0b0140 = registered | marker holdout_done_e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e.txt absent | the 2010-12-31 seal is opened for this job only (gm/seal.py and every other caller unchanged)
+--- mock loaders
+HOLDOUT TRUNC 1980-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1984-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1989-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1993-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1998-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2002-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2007-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2010-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2014-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2018-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2022-12-31 | stages 10 | differing: none | PASS
+PASS holdout truncation (mock loaders)
+--- CONTROL: econ signal reads next month
+HOLDOUT TRUNC 1980-06-30 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 1984-12-31 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 1989-06-30 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 1993-12-31 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 1998-06-30 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 2002-12-31 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 2007-06-30 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 2010-12-31 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 2014-12-31 | stages 10 | differing: signal E (missing pattern differs); positions (judged book) (values differ) | FAIL
+HOLDOUT TRUNC 2018-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2022-12-31 | stages 10 | differing: none | PASS
+FAIL holdout truncation (CONTROL: econ signal reads next month)

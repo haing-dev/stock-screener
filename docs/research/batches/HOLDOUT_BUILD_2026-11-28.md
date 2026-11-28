@@ -23,14 +23,33 @@ are unchanged. New sha256 of holdout.py and of the job (its LIB_SHA) in the tabl
 truncation mock rerun (tools/bbgq/results/holdout_trunc_mock_2026-11-28b.txt, same outcome), build_engine rebuilt,
 run_tests rerun (tools/bbgq/results/run_tests_gm_2026-11-28i_holdout.txt).
 
+**UPDATED for holdout 1.0.2** (independent check CHECK_HOLDOUT, APPROVED WITH CORRECTIONS; docs-only addendum 3
+a6635f1 BEFORE the run):
+- M1: the marker work\holdout_done_<freeze sha256>.txt holds a header (freeze sha256, report lines sha256, line count)
+  and then EVERY report line, written in the same exclusive create, before the first line is printed: the durable copy
+  of the result (the runner truncates results\gm_holdout_v1.txt on any re-queue). Keep the marker file.
+- M2: the test hook is gone; the job STOPs at its start if HOLDOUT_TEST_CUTS is set at all (nothing read).
+- M3: addendum 3 lists every input that ends or switches inside the window (JP CPI from 2021-06 and its Economic trend /
+  Value effects, MX / ZA / SE / NO / CH CPI, cm_copper -> CPER 2011-11, cm_wheat -> WEAT 2011-09, GB / euro and JP 3m
+  rates, French files, NB*BIS, card inputs), used as coded; expected window 2011-01..2026-09 (189 months, 63 quarters;
+  ^GSPC ends 2026-10-30).
+- M4: CRITERION lines and the trial-row note print C1 / C3 to 4 decimals and C2, C4, Q1, Q2 to 3 decimals of a percent.
+- Can-wait folded in: C1 (addendum 2 named a departure from 7.8 item 2, TESTING_PROTOCOL 7.13 item 4a); C2 holdout.same
+  compares on the union of months and columns; C3 a flat cell prints 'flat (n)'; C4 noted in addendum 3 item 6; C5 the
+  job also checks lib\gm\data against engine_ref.json; C6 a truncation FAIL line names stages only ('values differ' /
+  'missing pattern differs'), no value; C7 labels. C8: expected run 50-70 minutes, under the runner's 150-minute limit.
+- Gates: smoke (new checks for M1, M2, M4, C2, C3, C6), truncation mock 11 of 11 PASS with the control FAILING
+  (tools/bbgq/results/holdout_trunc_mock_2026-11-28c.txt), build_engine rebuilt, run_tests ALL TESTS PASSED
+  (run_tests_gm_2026-11-28j_holdout.txt). Freeze record unchanged.
+
 ## Files (sha256) to copy to the PC (Documents\WRDS results\local\)
 
 | PC path | repo source | sha256 |
 |---|---|---|
-| lib\holdout.py | tools/bbgq/lib/holdout.py | ed71289080cd005e447893c1b693bad0ee7b026cd61a54cc2fddc946debe3e0b |
+| lib\holdout.py | tools/bbgq/lib/holdout.py | c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d1cd768bae8 |
 | lib\FREEZE_2026-11-28.json | docs/research/registration/FREEZE_2026-11-28.json | e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e |
 | lib\gm\trials.csv | gm/trials.csv (with the 55 post-B2 rows: 103 book / pod rows, digest 6c3d104e...) | 25d57e763296d2ec8f1b7a1abe142bca02f18e2e9f999c85e215b2263bde63f1 |
-| jobs\gm_holdout_v1.py (then into local\jobs to queue) | tools/bbgq/jobs/gm_holdout_v1.py | 66bb2738e202343c3c518fac97307fcb68da03598ef14b4e22181f21eacc76e4 |
+| jobs\gm_holdout_v1.py (then into local\jobs to queue) | tools/bbgq/jobs/gm_holdout_v1.py | b14c1cbe67375b7894002227f0e3192efa4493c7732318fd55956ad4ae3cea53 |
 
 Already on the PC and pinned by the freeze record (unchanged since the post-B2 run; the job STOPs if any differs):
 gm_engine.py ac43a33c..., a1_panel.py eb9ef3f7..., a2_batch.py 35339f67..., diag_a2.py 3264a538..., b2_batch.py b16b68a4...,
@@ -45,7 +64,8 @@ cebd4932...; work\bbg (LOCK_v2), work\free\gm_free_inputs.zip (original digest 3
 1. Copy the four files above; READ THEM BACK and compare the sha256 with this table (lesson of eq_ref v1b).
 2. Put gm_holdout_v1.py into local\jobs. The runner's next pass (every 10 minutes) runs it once; expected run time about
    30-60 minutes (12 holdout builds: the full one + 11 truncation dates; 4 pods, 4 econ delays, 6 book variants).
-3. Read local\results\gm_holdout_v1.txt. If it ends with a STOP before the 'MARKER written' line, nothing after 2010
+3. Read local\results\gm_holdout_v1.txt; the marker work\holdout_done_<freeze sha256>.txt holds the same report lines
+   (the durable copy: keep it). If it ends with a STOP before the 'MARKER written' line, nothing after 2010
    was printed: fix the cause, log the rerun in gm/CHANGES.md, re-queue (allowed). If the marker line is there, the
    holdout is spent: no rerun, whatever follows.
 
@@ -57,7 +77,7 @@ cebd4932...; work\bbg (LOCK_v2), work\free\gm_free_inputs.zip (original digest 3
    Bloomberg lock, card lock, free digest); any FAIL -> STOP before anything after 2010 is read.
 3. Sealed design part: free arm vs reference, `PASS A1 PANEL ID e7f98d44... | freeze record ...`, `PASS A2-final book as
    run (A2 report)`, four `PASS B2 AS RUN | card ...`, `PASS holdout.card4_r1 on the sealed view = b2_batch card 4 R1`.
-4. `HOLDOUT UNLOCK | holdout-1.0.0 | freeze sha256 e0a9c597...`; six `PASS HOLDOUT PANEL = A1 PANEL`; ten `PASS UNSEALED =
+4. `HOLDOUT UNLOCK | holdout-1.0.2 | freeze sha256 e0a9c597...`; six `PASS HOLDOUT PANEL = A1 PANEL`; ten `PASS UNSEALED =
    SEALED (design months)` (judged book and BASE: positions, k0, k1; four cards); eleven `HOLDOUT TRUNC <date> | stages 10
    | differing: none | PASS` and `PASS HOLDOUT truncation`; `PASS window rule | E found | months n`.
 5. `statistics formed ... (not printed yet)`, `MARKER written work\holdout_done_e0a9c597....txt | report lines sha256 ...`,
@@ -81,5 +101,5 @@ returns as numbers (entry item 6); market names and months only for markets that
   criteria by hand, verdict words, expected Sharpe, printing rule, trial row, marker exclusive, job STOP paths, no .pyc.
 - Truncation on the mock at all 11 registered dates: PASS; control (econ signal reads next month) FAILS at every date
   inside the mock's data: tools/bbgq/results/holdout_trunc_mock_2026-11-28.txt (tools/bbgq/holdout_trunc_mock.py).
-- run_tests: ALL TESTS PASSED (1.0.0: tools/bbgq/results/run_tests_gm_2026-11-28h_holdout.txt; 1.0.1: run_tests_gm_2026-11-28i_holdout.txt); build_engine.py rebuilt
+- run_tests: ALL TESTS PASSED (1.0.0: tools/bbgq/results/run_tests_gm_2026-11-28h_holdout.txt; 1.0.1: run_tests_gm_2026-11-28i_holdout.txt; 1.0.2: run_tests_gm_2026-11-28j_holdout.txt); build_engine.py rebuilt
   tools/bbgq/engine_pkg with holdout.py, the freeze record and the job (hashes as in the table).

@@ -418,6 +418,8 @@ def _run(check, tmp):
         okc = HO.truncation(Mla, a1, files, tok, hla, bla, cla, ("2013-12-31",), out2.append)
     check("holdout truncation control: a signal that reads next month FAILS (signal E and what depends on it)",
           not okc and "signal E" in out2[0] and out2[0].endswith("FAIL"), out2)
+    check("holdout truncation FAIL line prints no value (stage names and 'values differ' only; CHECK_HOLDOUT C6)",
+          "values differ" in out2[0] and not re.search(r"\d\.\d+e[+-]\d|\d\.\d{3,}", out2[0]), out2)
 
     # ---- window
     wm = HO.window_end(h, hb["judged"]["net_k1"])
@@ -529,8 +531,31 @@ def _run(check, tmp):
     check("holdout trial row: family holdout (not book / pod), freeze sha and verdict in the note",
           tr["family"] == "holdout" and HO.FREEZE_SHA[:16] in tr["note"] and "HOLDOUT VERDICT" in tr["note"])
 
+    # ---- precise decisive values (CHECK_HOLDOUT M4), two-sided comparison (C2), flat cells (C3)
+    vv = dict(cr["value"], C1=0.2996, C3=0.30004, Q2=-0.12504, Q1=0.5, C2=-0.2499, C4=0.0001)
+    cr_b = dict(cr, value=vv)
+    cr_b["pass"] = {"C1": False, "C2": True, "C3": False, "C4": True, "Q1": True, "Q2": False}
+    lb = HO.report(dict(res, crit=cr_b))
+    cl = {z.split(" | ")[0]: z for z in lb if z.startswith("CRITERION ")}
+    trb = HO.trial_row(dict(res, crit=cr_b), CF.ENGINE_VERSION)
+    check("holdout criterion lines print C1 / C3 to 4 decimals and percentages to 3, so a value near its bar never "
+          "reads as the other side; the trial-row note too",
+          "| 0.2996 | bar >= 0.3 | FAIL" in cl["CRITERION C1"] and "| 0.3000 | bar <= 0.3 | FAIL" in cl["CRITERION C3"]
+          and "| -12.504% | bar > -12.5% | FAIL" in cl["CRITERION Q2"] and "| 50.000% |" in cl["CRITERION Q1"] and
+          "| -24.990% |" in cl["CRITERION C2"] and "| +0.010% |" in cl["CRITERION C4"] and "C1 0.2996" in trb["note"]
+          and "Q2 -12.504%" in trb["note"], list(cl.values()))
+    sa = pd.DataFrame({"a": [1.0, 2.0]}, index=pd.period_range("2001-01", "2001-02", freq="M"))
+    sb = sa.assign(b=[1.0, 1.0])
+    sc = pd.concat([sa, pd.DataFrame({"a": [3.0]}, index=pd.period_range("2001-03", "2001-03", freq="M"))])
+    check("holdout same() compares on the union: a column or a month in one frame only is a mismatch",
+          HO.same(sa, sa, P("2001-12"))[0] and not HO.same(sa, sb, P("2001-12"))[0] and
+          not HO.same(sa, sc, P("2001-12"))[0] and HO.same(sa, sc, P("2001-02"))[0])
+    fl = HO.stat_block(pd.Series(0.0, index=pd.period_range("2011-01", "2015-12", freq="M")))
+    check("holdout a flat cell over >= 13 months prints 'flat (n)', not a Sharpe", HO.sr_cell(fl) == "flat (60)",
+          HO.sr_cell(fl))
+
     # ---- marker
-    mp = tok.mark(HO.lines_sha(lines))
+    mp = tok.mark(lines)
     try:
         tok.mark("again")
         twice = False
@@ -541,9 +566,12 @@ def _run(check, tmp):
         after = False
     except HO.MarkerExists:
         after = True
-    check("holdout marker: written once (exclusive), names the freeze sha256; a second unlock refuses (MarkerExists)",
+    body = open(mp, encoding="utf-8").read().splitlines()
+    check("holdout marker: written once (exclusive), names the freeze sha256 and holds every report line after its "
+          "header (lines_sha of the body = the recorded sha; CHECK_HOLDOUT M1); a second unlock refuses (MarkerExists)",
           os.path.basename(mp) == "holdout_done_%s.txt" % HO.FREEZE_SHA and twice and after and
-          HO.FREEZE_SHA in open(mp).read())
+          HO.FREEZE_SHA in body[0] and body[1:] == lines and HO.lines_sha(body[1:]) in body[0] and
+          ("lines %d" % len(lines)) in body[0])
 
     # ---- job STOP paths
     job = os.path.join(REPO, "tools", "bbgq", "jobs", "gm_holdout_v1.py")
@@ -562,8 +590,8 @@ def _run(check, tmp):
     shutil.copy(os.path.join(REPO, "tools", "bbgq", "engine_ref.json"), lib)
     os.makedirs(os.path.join(pc, "work"))
 
-    def job_run():
-        env = dict(os.environ, BBG_WORK=os.path.join(pc, "work"), RESULTS_DIR=os.path.join(pc, "results"))
+    def job_run(**extra):
+        env = dict(os.environ, BBG_WORK=os.path.join(pc, "work"), RESULTS_DIR=os.path.join(pc, "results"), **extra)
         env.pop("PYTHONPATH", None)
         r = subprocess.run([sys.executable, job], cwd=pc, capture_output=True, text=True, env=env, timeout=600)
         return r.stdout + r.stderr
@@ -579,6 +607,12 @@ def _run(check, tmp):
     hp = os.path.join(lib, "holdout.py")
     open(hp, "a").write("\n# changed\n")
     o5 = job_run()
+    shutil.copy(os.path.join(REPO, "tools", "bbgq", "lib", "holdout.py"), hp)
+    o6 = job_run(HOLDOUT_TEST_CUTS="")
+    o7 = job_run(HOLDOUT_TEST_CUTS="2005-12-31")
+    check("holdout job: the test hook HOLDOUT_TEST_CUTS (set, even empty) STOPs before anything is read "
+          "(CHECK_HOLDOUT M2)", all("STOP: test hook HOLDOUT_TEST_CUTS is set" in o and "PASS freeze record" not in o
+                                    for o in (o6, o7)), [o6[-200:], o7[-200:]])
     check("holdout job STOPs: no freeze record; a changed one (nothing read); marker present ('a second run is not "
           "allowed'); the registered holdout.py passes its pin and the job stops at the reports; a changed holdout.py "
           "stops at its pin",

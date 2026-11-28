@@ -1078,7 +1078,7 @@ postb2_smoke.run(check)
 # TESTING_PROTOCOL 7.13): unlock tied to the freeze sha256, marker, every other caller still sealed, holdout panel =
 # A1 panel on the design months, unsealed = sealed, card rules, truncation and its control, window rule, the six
 # criteria by hand, report printing, job STOP paths; synthetic panels and invented card inputs only
-print("\nHoldout run (holdout 1.0.0, synthetic panels, invented card inputs)")
+print("\nHoldout run (holdout 1.0.2, synthetic panels, invented card inputs)")
 import holdout_smoke  # noqa: E402
 holdout_smoke.run(check)
 

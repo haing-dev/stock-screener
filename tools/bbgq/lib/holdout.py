@@ -35,7 +35,9 @@ import os
 import numpy as np
 import pandas as pd
 
-VERSION = "holdout-1.0.1"   # 1.0.1 (CHANGES addendum 2): expected Sharpe from the "book" rows' inflation
+VERSION = "holdout-1.0.2"   # 1.0.1 (CHANGES addendum 2): expected Sharpe from the "book" rows' inflation;
+#                              1.0.2 (CHECK_HOLDOUT M1, M4, C2, C3, C6): report lines in the marker, precise criterion
+#                              values, two-sided comparison, flat cells, no value on a truncation FAIL
 FREEZE_SHA = "e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e"   # FREEZE_2026-11-28.json
 FREEZE_NAME = "FREEZE_2026-11-28.json"
 FINAL_NAME, FINAL_HASH = "gm-2.0.4-candidate-x1", "77374d7bef"
@@ -107,13 +109,18 @@ class Unlock:
         out("HOLDOUT UNLOCK | %s | freeze sha256 %s = registered | marker %s absent | the 2010-12-31 seal is opened for "
             "this job only (gm/seal.py and every other caller unchanged)" % (VERSION, got[:16], os.path.basename(mp)))
 
-    def mark(self, report_sha, job="gm_holdout_v1"):
-        """Write the marker (exclusive create: a second writer fails). Called after every gate and every report line,
-        immediately before the first holdout statistic is printed."""
+    def mark(self, lines, job="gm_holdout_v1"):
+        """Write the marker (exclusive create: a second writer fails): one header line with the report lines' sha256,
+        then EVERY report line (CHECK_HOLDOUT M1: the durable copy of the result; a re-queue that truncates the runner's
+        results file cannot remove it). Called after every gate and every report line, immediately before the first
+        holdout statistic is printed. -> the marker path."""
         os.makedirs(self.work, exist_ok=True)
         with open(self.marker, "x", encoding="utf-8") as f:
-            f.write("holdout run (one time) | job %s | %s | freeze sha256 %s | report lines sha256 %s | written %s\n" % (
-                job, VERSION, self.freeze_sha, report_sha, pd.Timestamp.utcnow().strftime("%Y-%m-%d %H:%M UTC")))
+            f.write("holdout run (one time) | job %s | %s | freeze sha256 %s | report lines sha256 %s | lines %d | "
+                    "written %s\n" % (job, VERSION, self.freeze_sha, lines_sha(lines), len(lines),
+                                      pd.Timestamp.utcnow().strftime("%Y-%m-%d %H:%M UTC")))
+            for x in lines:
+                f.write(x + "\n")
         self.marked = True
         return self.marker
 
@@ -233,14 +240,22 @@ def run(h, cfg, tok, timing="k1", cost_mult=1.0, parts=None, delay=0):
 # comparisons
 # =====================================================================================================================
 def same(a, b, last, first=None):
-    """a (holdout run) vs b (sealed run / A1 panel) on months <= last (and >= first): -> (ok, cells, max abs diff,
+    """a (holdout run) vs b (sealed run / A1 panel) on months <= last (and >= first), on the UNION of both frames'
+    months and columns (a cell present in one only is a missing-pattern mismatch): -> (ok, cells, max abs diff,
     missing-pattern mismatches)."""
     if isinstance(a, pd.Series):
-        a, b = a.to_frame("x"), (b.to_frame("x") if isinstance(b, pd.Series) else b)
-    a = a.loc[a.index <= last]
-    if first is not None:
-        a = a.loc[a.index >= first]
-    b = b.reindex(index=a.index, columns=a.columns)
+        a = a.to_frame("x")
+    if isinstance(b, pd.Series):
+        b = b.to_frame("x")
+
+    def win(f):
+        f = f.loc[f.index <= last]
+        return f.loc[f.index >= first] if first is not None else f
+    a, b = win(a), win(b)
+    idx = a.index.union(b.index)
+    cols = a.columns.union(b.columns, sort=False)
+    a = a.reindex(index=idx, columns=cols)
+    b = b.reindex(index=idx, columns=cols)
     x, y = a.to_numpy(dtype="float64"), b.to_numpy(dtype="float64")
     na, nb = np.isnan(x), np.isnan(y)
     d = np.where(~na & ~nb, np.abs(x - y), 0.0)
@@ -473,7 +488,7 @@ def truncation(M, a1, files, tok, full_h, full_bk, full_cn, dates, out):
         for name, (x, back) in full.items():
             ok, cells, mx, nm = same(x, cut[name][0], Tp - back)
             if not ok:
-                bad.append("%s (max abs diff %.1e, missing-pattern %d)" % (name, mx, nm))
+                bad.append("%s (%s)" % (name, "values differ" if mx > TOL else "missing pattern differs"))
         okT = not bad
         ok_all = ok_all and okT
         out("HOLDOUT TRUNC %s | stages %d | differing: %s | %s" % (T, len(full), "; ".join(bad) or "none",
@@ -598,12 +613,15 @@ def expected_sharpe(design, si, book_only, holdout_sr, passed):
     return {"design": design, "si": si, "book_only": book_only, "passed": bool(passed), "expected": max(0.0, x)}
 
 
-def fmt_crit(k, v):
+def fmt_crit(k, v, precise=False):
+    """precise (CRITERION lines and the trial-row note, CHECK_HOLDOUT M4): C1, C3 to 4 decimals, percentages to 3."""
     if v != v:
         return "n/a"
     if k in ("C1", "C3"):
-        return "%.2f" % v
-    return "%+.1f%%" % (100 * v) if k != "Q1" else "%.1f%%" % (100 * v)
+        return ("%.4f" if precise else "%.2f") % v
+    if k == "Q1":
+        return ("%.3f%%" if precise else "%.1f%%") % (100 * v)
+    return ("%+.3f%%" if precise else "%+.1f%%") % (100 * v)
 
 
 def cell(v, n, fmt="%.2f"):
@@ -617,6 +635,8 @@ def cell(v, n, fmt="%.2f"):
 
 def sr_cell(b):
     """A block's Sharpe under the print rule; under 13 months (no Sharpe) the sign is the mean's."""
+    if b["sr"] != b["sr"] and b["n"] > 12:
+        return "flat (%d)" % b["n"]                       # no variation over >= 13 months (CHECK_HOLDOUT C3)
     v = b["sr"] if b["sr"] == b["sr"] else b["mean"]
     return cell(v, b["n"])
 
@@ -717,7 +737,7 @@ def report(res):
                  ", ".join("%s %s" % z for z in w["early"]) or "none"))
     cr = res["crit"]
     for k, lab, bar in CRIT:
-        L.append("CRITERION %s | %s | %s | bar %s | %s" % (k, lab, fmt_crit(k, cr["value"][k]), bar,
+        L.append("CRITERION %s | %s | %s | bar %s | %s" % (k, lab, fmt_crit(k, cr["value"][k], precise=True), bar,
                                                           "PASS" if cr["pass"][k] else "FAIL"))
     L.append("CRITERIA NOTES | C3 over %d common months (panel eq_us_spx monthly excess return) | C2 counts the "
              "2010-12 close as a peak | Q1, Q2 over %d complete quarters (partial: %s)" % (
@@ -800,5 +820,6 @@ def trial_row(res, engine_version):
     return {"trial": "Holdout run (one time): A2-final book %s, 2011-01..%s (k = 1)" % (FINAL_NAME, res["window"]["E"]),
             "family": "holdout", "hash": CF.cfg_hash(c),
             "note": "gm/CHANGES.md 'Holdout run (one time)', TESTING_PROTOCOL 7.13; engine %s; %s; freeze %s; %s; holdout "
-                    "net Sharpe %.2f" % (engine_version, VERSION, FREEZE_SHA[:16], verdict(res["crit"]["pass"]), v["C1"]),
+                    "criteria %s" % (engine_version, VERSION, FREEZE_SHA[:16], verdict(res["crit"]["pass"]),
+                                     ", ".join("%s %s" % (k, fmt_crit(k, v[k], precise=True)) for k, _l, _b in CRIT)),
             "config": json.dumps(c, sort_keys=True)}

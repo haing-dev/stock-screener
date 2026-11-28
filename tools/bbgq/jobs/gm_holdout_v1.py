@@ -16,8 +16,10 @@
 4. HOLDOUT UNLOCK (holdout.Unlock, tied to the freeze sha256). Gates, STOP on a FAIL (PASS / FAIL and counts only): the
    holdout panel = the A1 panel on 1975-01..2010-12; the unsealed runs = the sealed runs on the design months (judged
    book and BASE: positions and k = 0 net to 2010-12, k = 1 net to 2010-11); the four card nets = their sealed nets to
-   2010-11; truncation at the 8 design dates and 2014-12-31, 2018-12-31, 2022-12-31; the window rule.
-5. Every statistic computed, every report line formed, then the marker written, then the lines printed: WINDOW,
+   2010-11; truncation at the 8 design dates and 2014-12-31, 2018-12-31, 2022-12-31 (no switch shortens it: the job
+   STOPs if HOLDOUT_TEST_CUTS is set); the window rule.
+5. Every statistic computed, every report line formed, then the marker written WITH every report line (the durable
+   copy), then the lines printed: WINDOW,
    CRITERION x 6, CRITERIA NOTES, HOLDOUT VERDICT, EXPECTED SHARPE, CONSEQUENCE, QUARTER table, QUARTERLY VIEW, BOOK
    variants, ERA, POD, D5, P4, K1 FLAGGED SHARE, CARD x 4, CONTEXT, RULE 5, TRIAL ROW, HOLDOUT JOB DONE.
 Nothing is written to lib\\, to the Bloomberg store or to work\\a1\\ (only the marker in work\\);
@@ -48,10 +50,9 @@ LIB = os.path.join(os.getcwd(), "lib")
 print("=== gm_holdout_v1 ===")
 
 # the registered build of holdout.py (HOLDOUT_BUILD hash table); the other lib files are pinned by the freeze record
-LIB_SHA = {"holdout.py": "ed71289080cd005e447893c1b693bad0ee7b026cd61a54cc2fddc946debe3e0b"}
+LIB_SHA = {"holdout.py": "c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d1cd768bae8"}
 CARD_ZIP = os.path.join(FREE, "gm_card_inputs.zip")      # LOCK_CARD_v1
 REPORTS = ("gm_a2_v1.txt", "gm_core_v1.txt", "gm_b2_v1.txt", "gm_postb2_v1.txt")
-TEST_CUTS = os.environ.get("HOLDOUT_TEST_CUTS")          # tests only: fewer truncation dates ("" = none); not registered
 
 
 def frames(e):
@@ -74,7 +75,9 @@ def sha(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-# ---- 1. freeze record and marker, before anything else
+# ---- 1. freeze record and marker, before anything else (CHECK_HOLDOUT M2: no switch can shorten a registered gate)
+if "HOLDOUT_TEST_CUTS" in os.environ:
+    stop("test hook HOLDOUT_TEST_CUTS is set: not the registered run (nothing read)")
 try:
     import holdout as HO
     FREEZE = os.path.join(LIB, HO.FREEZE_NAME)
@@ -129,6 +132,11 @@ try:
                                                                             ", ".join(bad) or "none"))
     if bad:
         stop("the gm code on the PC is not the registered engine")
+    gdh = GE.gm_data_hashes(gm_dir)
+    okd = gdh == ref["code"].get("gm_data_sha256", {})
+    print("%s gm\\data vs reference | %d files" % ("PASS" if okd else "FAIL", len(gdh)))
+    if not okd:
+        stop("lib\\gm\\data differs from the registered reference")
     found["gm_files"] = here
     found["engine_ref_sha"] = sha(os.path.join(LIB, "engine_ref.json"))
     found["engine"] = CF.ENGINE_VERSION
@@ -303,9 +311,6 @@ try:
     print("holdout build and identities %.0fs" % (time.time() - t))
     t = time.time()
     dates = tuple(GE.CUT_DATES) + tuple(HO.HOLDOUT_CUTS)
-    if TEST_CUTS is not None:
-        dates = tuple(x for x in TEST_CUTS.split(",") if x)
-        print("NOTE truncation dates %s (test run, not the registered run)" % (", ".join(dates) or "none"))
     okt = HO.truncation(M, a1, card_files, tok, h, bk["k1"], cn, dates, print)
     print("%s HOLDOUT truncation | %d cut dates | %.0fs" % ("PASS" if okt else "FAIL", len(dates), time.time() - t))
     if not okt:
@@ -333,8 +338,9 @@ except Exception as e:  # noqa: BLE001
 
 # ---- 6. marker, then the lines
 try:
-    mp = tok.mark(HO.lines_sha(lines))
-    print("MARKER written work\\%s | report lines sha256 %s" % (os.path.basename(mp), HO.lines_sha(lines)[:16]))
+    mp = tok.mark(lines)
+    print("MARKER written work\\%s | report lines sha256 %s | the marker holds every report line (the durable copy)" % (
+        os.path.basename(mp), HO.lines_sha(lines)[:16]))
 except Exception as e:  # noqa: BLE001
     stop("marker could not be written: %s (no holdout statistic printed)" % frames(e))
 for x in lines:
