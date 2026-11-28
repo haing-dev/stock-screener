@@ -26,7 +26,7 @@ import requests
 
 from congress import jurisdiction as J
 
-VERSION = "congress-1.0.0"
+VERSION = "congress-1.0.1"
 BASE = "https://www.bargo.ai/free-apis/congress/v1"
 CL = "https://raw.githubusercontent.com/unitedstates/congress-legislators/main/"
 ROOT = os.environ.get("CONGRESS_DIR", "cache/congress")
@@ -135,7 +135,7 @@ def refs():
 
 
 def sic_lookup():
-    ua = os.environ.get("SEC_USER_AGENT", "").strip()
+    ua = " ".join(os.environ.get("SEC_USER_AGENT", "").split())  # 1.0.1: secret may hold a line break
     if not ua:
         log("refs: SEC_USER_AGENT not set; industries skipped")
         return
@@ -309,8 +309,10 @@ def main(step):
         if step in ("all", "report"):
             report()
         status = "OK"
-    except Exception as e:  # keep the log
-        log("ERROR: %r" % e)
+    except Exception as e:  # 1.0.1: never print an exception's text (it can carry a secret); type and place only
+        import traceback
+        tb = traceback.extract_tb(e.__traceback__)[-1]
+        log("ERROR: %s in %s line %d (message withheld)" % (type(e).__name__, os.path.basename(tb.filename), tb.lineno))
         status = "FAILED"
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "status.md"), "w", encoding="utf-8") as f:
