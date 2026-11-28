@@ -217,6 +217,22 @@ stages, mock inputs, control FAILS monthly (2007-06-30) and on a card 4 stage (1
 Commit ids as pushed (rebased before the push; content identical): registration 1ea0650 (was 2195a0f), readings
 16e7938 (was ab536d9), code 2055cf0 (was 1edbb85). The ids in this paragraph, in postb2.py's comment and in the code
 commit message are the pre-rebase ones (CHECK_POSTB2 M1; postb2.py not edited for this).
+Corrections after the independent check (CHECK_POSTB2, APPROVED WITH CORRECTIONS, 2026-11-28; registered BEFORE the
+postb2-1.0.1 code and BEFORE any run; items above are not rewritten; no result was read for any of them; the checker's
+probes ran on mocks only; M2 was found from metadata, bbg_check_v2's STALE(1) flag on BARCSYST, no value read):
+- M2 (item 3): a month inside a run of 6 or more equal month-end levels (bbg_check STALE definition: 5 or more
+  consecutive zero changes) has no index return; such months are counted, dated and left out of every fit. The R TARGET
+  line prints "zero-change months n | stale runs (>= 6 equal levels) k: first..last, ... | months dropped m" (counts and
+  dates only, item 15). A run of 5 equal levels (4 zero changes) is kept.
+- C2 (item 5): an R ERAS cell prints with the months of its own regression and its share uses the index mean over
+  those months (identical on the registered inputs, where no regressor month is missing).
+- C3 (item 2): a target whose excess series is empty after item 3 is "NOT USED: no index return" (no crash; part S runs).
+- C5 (item 12 with reading 4): a rule whose overlay item is not judgeable also prints its ERAS, POD and TUNED KNOBS lines.
+- C9 (item 8f): the OVERLAY line states "an added group holds 2 units of rule risk (20% volatility at held size)".
+- Noted for the outcomes paragraph, no code change: C1 (F0 of card 4 R1 / R3 is counted on the averaged position; the
+  overlay cuts versions separately and can break the form A / form C netting that made B2's episodes, so a "not
+  judgeable" there would come from netting and the episode rule, not from the overlay's effect); C8 (7.12 item 3 "every
+  overlay version is a row" is met as item 16 writes it: 50 pod rows, the four cells alone and the average, not 248).
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature
