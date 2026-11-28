@@ -205,6 +205,15 @@ item is not judgeable under F0 (T1-T4 are then not computed), so the 40 cell row
 (6) Item 4's sets: the a1 regressor is the k = 1 book's net series as returned by diag_a2.as_run (the run that is
 checked against the A2 report); the pods are recomputed by diag_a2.pod_book on the same inputs (as_run checks the same
 four pods to 2 decimals).
+Code and cloud gates (2026-11-28; entry 2195a0f and readings ab536d9 before the code; NOT RUN; no post-B2 statistic
+computed in the cloud): tools/bbgq/lib/postb2.py 1.0.0 (sha256 fe29bd4de4f3cc479c1ce7144e9808c3361e5fb8d3be165dd132fe7787adf236),
+PC job tools/bbgq/jobs/gm_postb2_v1.py (sha256 54fcaf38101c18cb7e2da3266c05d27dd8b3834c9a6af79648a0569855e77de1),
+tests/postb2_smoke.py (51 checks, in tests/run_tests.py), tests/data/trials_postb2_shipped.csv (= gm/trials.csv at
+2195a0f), tools/bbgq/postb2_trunc_mock.py; build_engine ships the lib and the job. gm/ unchanged (code = engine_ref.json,
+0 differing), so the 2026-11-28d k = 0 reproduction and engine truncation stand. Gates: overlay truncation 8 of 8, 308
+stages, mock inputs, control FAILS monthly (2007-06-30) and on a card 4 stage (1984-12-31)
+(tools/bbgq/results/postb2_trunc_mock_2026-11-28.txt); run_tests ALL TESTS PASSED
+(results/run_tests_gm_2026-11-28f_postb2.txt). NOT RUN: queue in docs/research/batches/POSTB2_BUILD_2026-11-28.md.
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature

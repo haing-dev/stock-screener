@@ -1066,6 +1066,14 @@ print("\nBatch B2 (b2_batch 1.0.0, mock LSEG strips)")
 import b2_batch_smoke  # noqa: E402
 b2_batch_smoke.run(check)
 
+# Post-B2 (tools/bbgq/lib/postb2.py, job gm_postb2_v1; gm/CHANGES.md "Post-B2: replication check (R) and sizing
+# re-test (S)", TESTING_PROTOCOL 7.12): the overlay by hand, identity with B2 (overlay off), pairs, card 4 trigger,
+# placebo re-run, paired difference, part R on invented index series and a mock as-of reader, seal, truncation and its
+# control, report lines and printing, 55 trial rows, B2 report facts, job stops
+print("\nPost-B2 replication check and sizing re-test (postb2 1.0.0, synthetic panels, invented indexes)")
+import postb2_smoke  # noqa: E402
+postb2_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
