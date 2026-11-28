@@ -618,7 +618,7 @@ gm/CHANGES.md "Holdout run (one time)":
    before the run at the user's request (quarterly view): Q1 share of complete calendar quarters with a positive net
    return >= 50%; Q2 worst complete calendar quarter > -12.5%. Pass = all six. Power (synthetic, 190 months, true
    Sharpe 0 / 0.4 / 0.8 / 1.2): four criteria 0.054 / 0.314 / 0.587 / 0.753, six criteria 0.042 / 0.253 / 0.476 / 0.624.
-4. Consequences as 7.9 item 5 (expected Sharpe as computed in the entry's item 4), with "Core book" read as "the
+4. Consequences as 7.9 item 5 (expected Sharpe as computed in the entry's item 4 and addendum 2: selection inflation over the "book" rows only, +0.26, so 1.18 on PASS, min(1.18, holdout) on FAIL, floored at 0), with "Core book" read as "the
    A2-final book"; no redesign from holdout data; no pod verdict (no Core part exists); every pod, part and card rule
    descriptive; the card rule layers stay Incubator (live record only, 7.10 item 4).
 5. One time only: freeze record docs/research/registration/FREEZE_2026-11-28.json (sha256 e0a9c597...), marker file on
