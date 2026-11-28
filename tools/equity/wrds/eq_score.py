@@ -38,7 +38,7 @@ CFG = json.loads("{\"y0\": 2007, \"y1\": 2025, \"form0\": 200901, \"form1\": 202
 PODS = json.loads("{\"T002\": {\"name\": \"reference book v1 (pass set = top tenth by book score, A8 2b)\", \"kind\": \"book\", \"set\": \"house\", \"step\": 1, \"flag0\": 201001, \"src\": [], \"batch\": \"T002\", \"labels\": [\"the bar every pod is shown against; plumbing test of the scorecard; no verdict (A10 item 13)\"], \"thesis\": null, \"curve_cap\": \"2.5/N\", \"filler\": \"ew\", \"trim\": \"spread\"}, \"T003\": {\"name\": \"kantesaria_v2 paper screen\", \"kind\": \"screen\", \"recipe\": \"kantesaria_v2\", \"set\": \"house\", \"step\": 3, \"flag0\": 201012, \"src\": [14460], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: recall passed after revision, not independent (kantesaria_v2)\", \"held-out failed\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202112, \"thesis_txt\": \"2021-10-22 (K065, cited by decisive B2 and B3)\", \"N\": 10, \"entry\": 0.1, \"cap\": 0.32, \"cap_src\": \"eq_prof_v1: 90th percentile of the largest 13F weight (32%); the recipe states no maximum\", \"filler\": \"vw\", \"trim\": \"spread\", \"max_new\": 3, \"size_src\": \"recipe SIZE Z1 N = 10, Z2 1/N at entry, no rebalancing, Z3 empty slots in the value-weighted eligible universe\"}, \"T004\": {\"name\": \"nygren_v1 paper screen\", \"kind\": \"screen\", \"recipe\": \"nygren_v1\", \"set\": \"all\", \"step\": 3, \"flag0\": 201012, \"src\": [43485], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: thin, 13F firm-wide (nygren_v1)\", \"house exclusions do not apply (recipe section 3)\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202506, \"thesis_txt\": \"2025-06-21 (NYG1, the only document cited by decisive B1 and B2)\", \"N\": 50, \"entry\": 0.02, \"cap\": 0.04, \"cap_src\": \"recipe S3: trim above 4% (2 x the 2% entry weight)\", \"filler\": \"cash\", \"trim\": \"cash\", \"max_new\": null, \"size_src\": \"recipe SIZE Z1 N = 50, Z2 2% at entry, empty slots in cash; S3 trim to 4%, proceeds to cash\"}}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_score-1.0.1"
+VERSION = "eq_score-1.0.2"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 MEASURES = ["ey", "bp", "mom", "roe", "acc", "pio", "rev"]
 GROUPS = {"value": ["ey", "bp"], "momentum": ["mom"], "quality": ["roe", "acc", "pio"], "expectations": ["rev"]}
@@ -911,7 +911,7 @@ def wtest(codes, plac, eras_of=None, eras=ERAS_W):
             c = codes[mk]
             v = float(((c & w) > 0).mean() - ((c & l_) > 0).mean())
             pe = ((plac[:, mk] & w) > 0).mean(axis=1) - ((plac[:, mk] & l_) > 0).mean(axis=1)
-            ok = (v >= pe.mean() - pe.std()) if ne >= MIN_ERA else None
+            ok = bool(v >= pe.mean() - pe.std()) if ne >= MIN_ERA else None  # 1.0.2: plain bool (np.False_ is not False)
             if ok is False:
                 res["eras_ok"] = False
             res["eras"].append((nm, ne, v, float(pe.mean()), float(pe.std()), ok))

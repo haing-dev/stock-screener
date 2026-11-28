@@ -103,3 +103,4 @@ conviction holdings job (R2) will be the fourth, with its code hash entered befo
 - 2026-11-28: eq_recall_v3 RAN (1.2.1; A13 item 26): all five v2 recipes FAIL, every lift lower than v1. KILL CRITERION MET (1 of 3 pilot investors pass): no more recipes.
 - 2026-11-28: A14: seal-exempt job 10 `history_scorecard` registered (eq_score 1.0.0, code 120556a7..., input 44f3d012..., lock 5bbb04bc...; TRIAL_LOG T002-T004). Job eq_score_v1 (4 steps; no pull; every input cut at 2025-12-31 on load). Not queued; no result yet.
 - 2026-11-28: A14 item 13a: eq_score 1.0.1 (code 4dc86983..., review fixes S1, S3, S4; S2 printed as not run). eq_score_v1 queued (T002, T003, T004, summary).
+- 2026-11-28: eq_score_v1 RAN (1.0.1; T002-T004 + summary; report scorecard_v1/eq_score_v1_report.txt). Era-rule bug found in the report -> A14 item 13b: eq_score 1.0.2 (code 3124cf2f...), rerun eq_score_v1b queued.

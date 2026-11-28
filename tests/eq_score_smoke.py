@@ -286,4 +286,15 @@ for pod in ("T002", "T003", "T004"):
     assert ta == tb, pod
 assert re.search(r"\((\d+) rows dated later dropped unread\)", texts["T003"]).group(1) != "0"
 print("seal: rows dated 2026 cut on load; results identical without them: OK")
+# 1.0.2: an era clearly below its placebo must fail the era rule (1.0.1 missed it: np.False_ is not False)
+rng_ = np.random.default_rng(7)
+n_ = 120
+codes_ = np.zeros(n_, dtype=np.int64)
+codes_[:60] = S.BITS["win"]                      # first era: all winners or nothing
+codes_[60:] = S.BITS["lose"]                     # second era: all losers
+plac_ = rng_.choice(np.array([0, S.BITS["win"], S.BITS["lose"]], dtype=np.int64), size=(500, n_))
+eras_ = np.array([201201] * 60 + [201701] * 60)
+r_ = S.wtest(codes_, plac_, eras_)
+assert r_["eras_ok"] is False and any(e[5] is False for e in r_["eras"]), r_["eras"]
+print("1.0.2: an era below its placebo fails the era rule: OK")
 print("SCORE SMOKE OK")

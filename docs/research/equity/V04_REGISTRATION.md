@@ -845,3 +845,9 @@ Stage 0's job), module tools/equity/wrds/eq_score.py 1.0.0, code sha256 120556a7
     S1/S2 as well as S3 swaps (the recipe's reading; was unregistered); printed in the C2 line. S4: Holm sorts a
     missing p-value last. S2: the A10 item 4 reported line (stated sell rule vs never selling vs the R4 rank rule) is NOT
     RUN in v1 and printed as such. Notes N1-N13 of the review stand as limits. Code 4dc86983...; job eq_score_v1 unchanged.
+13b. **(A14) Bug fix eq_score 1.0.2 after eq_score_v1 (2026-11-28; found by reading the v1 report, logged as a fix after
+    seeing results).** The era rule (no era with >= 30 flags more than one placebo sd below the era placebo mean) never
+    failed: the test compared a numpy boolean with `is False`, so an era below was printed "fewer than 30 flags: not
+    judged" and counted as passing (seen in v1: T002 era 2015-19, T003 era 2010-14). Fix: plain bool; smoke test added.
+    Nothing else changes; seeds and data identical. Rerun all four steps as eq_score_v1b; both reports kept
+    (scorecard_v1/eq_score_v1_report.txt and _v1b_report.txt); v1b is the result. Code 3124cf2f....
