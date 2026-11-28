@@ -1,0 +1,67 @@
+name: Congress
+# Congress trades tracker (congress/): disclosed trades (Bargo free API, last ~3 months, appended every run), current
+# committee seats (congress-legislators), company industry (SEC). Weekdays (user's go 2026-11-28), on a push to main
+# that changes congress/, or by hand. Branches: 'congress-data' (private store incl. raw trades, NOT published;
+# force-pushed), 'congress-status' (status.md, report.md, report.json; force-pushed).
+# Secrets: BARGO_API_KEY (optional free key; without it 100 rows/day), SEC_USER_AGENT.
+on:
+  schedule:
+    - cron: "37 13 * * 1-5"
+  push:
+    branches: [main]
+    paths: ["congress/**", ".github/workflows/congress.yml"]
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "all (default), fetch, refs, report"
+        default: "all"
+
+concurrency:
+  group: congress
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  congress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BARGO_API_KEY: ${{ secrets.BARGO_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pyyaml
+      - name: Previous store (branch 'congress-data')
+        run: |
+          mkdir -p cache/congress/store
+          git clone -q --depth 1 --branch congress-data "$REPO_URL" prev 2>/dev/null || exit 0
+          cp -r prev/store/. cache/congress/store/ 2>/dev/null || true
+          rm -rf prev
+      - name: Run
+        run: python -m congress.run "${{ inputs.step || 'all' }}" 2>&1 | tee congress_run.log
+      - name: Store (branch 'congress-data', private)
+        if: always()
+        run: |
+          [ -d cache/congress/store ] || exit 0
+          mkdir -p o && cp -r cache/congress/store o/store && cd o
+          git init -q -b congress-data
+          git -c user.name=congress-bot -c user.email=congress-bot@users.noreply.github.com add -A
+          git -c user.name=congress-bot -c user.email=congress-bot@users.noreply.github.com commit -q -m "congress store $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "$REPO_URL" congress-data
+      - name: Status and report (branch 'congress-status')
+        if: always()
+        run: |
+          mkdir -p s && cp cache/congress/out/* s/ 2>/dev/null || true
+          cp congress_run.log s/ 2>/dev/null || true
+          cd s
+          git init -q -b congress-status
+          git -c user.name=congress-bot -c user.email=congress-bot@users.noreply.github.com add -A
+          git -c user.name=congress-bot -c user.email=congress-bot@users.noreply.github.com commit -q -m "congress status $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "$REPO_URL" congress-status
