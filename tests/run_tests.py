@@ -1074,6 +1074,14 @@ print("\nPost-B2 replication check and sizing re-test (postb2 1.0.0, synthetic p
 import postb2_smoke  # noqa: E402
 postb2_smoke.run(check)
 
+# One-time holdout run (tools/bbgq/lib/holdout.py, job gm_holdout_v1; gm/CHANGES.md "Holdout run (one time)",
+# TESTING_PROTOCOL 7.13): unlock tied to the freeze sha256, marker, every other caller still sealed, holdout panel =
+# A1 panel on the design months, unsealed = sealed, card rules, truncation and its control, window rule, the six
+# criteria by hand, report printing, job STOP paths; synthetic panels and invented card inputs only
+print("\nHoldout run (holdout 1.0.0, synthetic panels, invented card inputs)")
+import holdout_smoke  # noqa: E402
+holdout_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
