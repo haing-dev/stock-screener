@@ -241,6 +241,39 @@ C5, C9; the 1.0.0 count was 46, not the 51 written above). Gates: overlay trunca
 (tools/bbgq/results/postb2_trunc_mock_2026-11-28b.txt); run_tests ALL TESTS PASSED
 (results/run_tests_gm_2026-11-28g_postb2.txt); build_engine: packaged postb2.py and gm_postb2_v1.py byte-identical; gm/
 unchanged. NOT RUN: queue in docs/research/batches/POSTB2_BUILD_2026-11-28.md.
+POST-B2 RUN (2026-11-28, PC job gm_postb2_v1, postb2-1.0.1; report tools/bbgq/results/gm_postb2_v1.txt; files read back
+from the PC and matched the build-note sha256 before queuing; every pin, the overlay-off = B2 identity (10 of 10, diff
+0), B2 as run and the 8-date truncation PASS; check CHECK_POSTB2 APPROVED WITH CORRECTIONS, M1-M2 + C2, C3, C5, C9 applied).
+ERRATUM (found when reading the report; no rerun): the printed "share explained" divides a MONTHLY alpha by an ANNUAL
+mean (postb2.py _share: alpha is beta[0] per month, mean = y.mean() * 12), so every printed share is about
+1 - (1 - true share) / 12. The correct value under the registered formula 1 - alpha / mean, from the printed alpha and
+mean (both %/yr, >= 132 months), is given below; R2, alphas, t values and betas are unaffected. Fix in a later version.
+Outcomes part R (descriptive; to 2010-11; index identities unverified; index net of fees, ours before fees):
+- HEDGGLMA (Credit Suisse Global Macro, 1994-01..2010-11, 203 months; mean excess 8.87 %/yr, Sharpe 0.89; correlation
+  with the book 0.38, with the S&P 0.19): R2 0.15 (book) -> 0.17 (four pods) -> 0.21 (+ S&P) -> 0.22 (+ four Incubator
+  rules) -> 0.28 (+ all ten rules); alpha 3.12 -> 2.53 -> 2.06 -> 1.91 -> 1.49 %/yr, NW t 1.34 -> 0.68 (never
+  significant); corrected share of the mean explained 0.65 / 0.71 / 0.77 / 0.78 / 0.83.
+- BARCSYST (Barclay Systematic Traders, 1987-01..2010-11, 287 months after 83 stale months 1980-02..1986-12 dropped;
+  mean 5.86, Sharpe 0.42) and BARCBTOP (BTOP50, 287 months; mean 5.60, Sharpe 0.54): fully explained, mostly by Trend
+  (betas 0.65 / 0.54; R2 0.25 / 0.33 with four pods, 0.39-0.40 in 1990-2010); alpha about 0 (-0.2 %/yr) on four pods,
+  negative in 1990-2010 (-3.3 / -2.7 %/yr). Corrected shares four pods 1.04 / 1.04.
+- EHFI251 / EHFI253 (Eurekahedge, 1999-12..2010-11, 132 months; Sharpe 1.55 / 1.89): little explained (corrected shares
+  four pods 0.24 / 0.36; alpha 6.4 / 5.4 %/yr, NW t 2.9 / 3.7). EHFI251's correlation 0.60 with the S&P and 0.09 with
+  the book does not fit a CTA index: its identity ('Eurekahedge CTA ?') is doubtful; both read as unreliable.
+Outcomes part S (second look, hindsight-flagged twice, never Core; B2 verdicts stand):
+- Payoff shape (overlay minus fixed size, dSR, one-sided lb95): card 1 R1 -0.13 (-0.30), card 1 R2 +0.14 (-0.01), card 1
+  R5 -0.10 (-0.19), card 2 R1 0.00, card 2 R2 +0.06, card 3 R2 -0.20 (-0.41), card 3 R4 +0.11 (-0.07), card 4 R1 -0.03,
+  card 4 R3 +0.04 (+0.01; a rule that loses money), card 4 R5 -0.04. The overlay does not lift any rule that earns.
+- Second-look verdicts: INCUBATOR card 2 R1, card 4 R1 (as in B2); SHELVED card 1 R1, R2, R5, card 2 R2, card 3 R2
+  (B2 Incubator), card 4 R3, card 4 R5 (B2 Incubator); NOT JUDGEABLE card 3 R4 (F0 not met with the overlay).
+- 55 trial rows appended (50 pod: 10 rule-with-overlay + 40 cell-alone; 5 diag); selection inflation with them +1.78 (C8:
+  one row per cell, as 7.8 item 1).
+REVIEW: (1) Trend followers are replicated: our book explains the CTA indexes in full. (2) Discretionary macro funds
+earn 8.9 %/yr over cash net of fees; our exposures account for about two thirds to four fifths of that average, but
+only about a fifth of their month-to-month moves (R2 0.15-0.28): the funds do largely different things month by month,
+and what is left (1.5-3 %/yr net, more gross of fees) is not significant over 203 months. (3) Size-up / cut-fast does
+not rescue the card rules; it hurts the steady ones. The gap is in discretionary choices and instruments the rules do
+not see, not in sizing. The four B2 Incubator rules stay on the live watch list as registered (B2 verdicts stand).
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature

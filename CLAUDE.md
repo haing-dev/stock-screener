@@ -584,6 +584,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Core): card 2 R1 (almost all pre-1990), card 3 R2 + card 4 R5 (same US 2y/10y steepener), card 4 R1 (year-end window,
   Sharpe 0.59, both eras); 6 SHELVED. Batch review written. NEXT: 7.6 step 11 book (Core empty -> no holdout run, BASE
   'no Core book') + freeze record (7.9 item 1), then the live Incubator record (7.10).
+  2026-11-28 POST-B2 RAN (gm_postb2_v1, postb2 1.0.1; user asked why investors win if their rules don't): R = fund
+  indexes (Bloomberg LOCK_v2, to 2010-11): CTA indexes (Barclay Systematic, BTOP50) fully explained by our Trend; Credit
+  Suisse Global Macro (8.9 %/yr net, 1994-2010): our exposures ~2/3-4/5 of the average but R2 only 0.15-0.28, leftover
+  alpha 1.5-3 %/yr not significant; Eurekahedge tickers doubtful. Printed 'share explained' has a unit bug (monthly alpha
+  / annual mean; ERRATUM with corrected values in gm/CHANGES.md). S = size-up / cut-fast overlay (second look): helps no
+  earning rule, hurts steady ones; B2 verdicts stand (watch list = card 2 R1, card 3 R2, card 4 R1, card 4 R5).
+  Manager-level records (Druckenmiller, Soros, Tudor, Bridgewater...) not available free. NEXT: live watch list (7.10).
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
