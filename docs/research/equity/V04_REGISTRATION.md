@@ -734,3 +734,108 @@ as such. Replaces R1.1 (record); R1.2 (material) and R1.3 (screenability) stay.
     written; no further revision rounds. What stays: the two recipes that passed (kantesaria_v2, not independent;
     nygren_v1, thin and firm-wide) may go on only as Incubator-labelled paper screens (live record decides); the
     reference book, the scorecard and the 13F conviction-purchase records continue; investor work becomes analyst-led.
+
+## Addendum A14 (2026-11-28): history scorecard v1 (T002-T004)
+Registered before any first flag, hit rate or paper-portfolio return of these pods exists; after T001 (the book's
+returns), the say-do tables and the recall results (A13 items 20-26), so the two screens are chosen with sight of their
+recall results (that is why they are labelled). Plan v0.5 section 7 and A10 items 2-7 and 13 stay in force; below is
+every choice they left open, fixed here. Code: seal-exempt job 10 `history_scorecard` (registered name; `scorecard` is
+Stage 0's job), module tools/equity/wrds/eq_score.py 1.0.0, code sha256 120556a738b4...c481fdc795, input sha256
+44f3d0129399...4046a61d5d5, job `eq_score_v1` (four steps). TRIAL_LOG T002, T003, T004.
+1. **Pods, pass sets, eligible sets.** T002 = reference book v1: pass set at each month-end 2009-01 .. 2025-11 = the top
+   tenth of all ranked stocks by book score (A8 2b), recomputed with eq_ref 1.1.0's code (copied) from the stored ref_*
+   sets; eligible = A10 2a house set (R3 universe, price, liquidity, GICS sector, A8 2a industries out). T003 =
+   kantesaria_v2 and T004 = nygren_v1 paper screens: pass set = the decisive flag `dec` of the stored rc_pass_<recipe>
+   (eq_recall 1.1.1 / 1.1.2 runs, quarter-ends 2009-12 .. 2025-09); eligible = that panel's rows (the recipe's own set:
+   house for kantesaria_v2, all industries for nygren_v1); size cells = the stored cell (quarter-end x sector x size
+   third). Labels: T003 "Incubator paper screen: recall passed after revision, not independent (kantesaria_v2)" +
+   "held-out failed"; T004 "Incubator paper screen: thin, 13F firm-wide (nygren_v1)".
+2. **First flags.** Monthly pass sets: in none of the 12 month-ends before; quarterly pass sets: in none of the 4
+   quarter-ends before (not eligible there = outside). Counted from 2010-01 (T002) and 2010-12 (screens: the first
+   quarter-end with 4 stored quarter-ends before it; 2010-03 .. 2010-09 are not counted). A flag earlier than 36 months
+   after a counted flag of the same stock is not counted (exactly 36 months later is).
+3. **Outcomes.** Total return of months t+1 .. t+H from CRSP msf_v2 mthret (delisting returns included); a month without
+   the stock's own return takes the equal-weight return of that month of the pod-set eligible stocks of its GICS sector
+   at t (eligible at the month-end before). Ranked inside sector and month among the pod's eligible stocks at t (average
+   rank / n): winner > 0.8, big winner > 0.9, loser <= 0.2, big loser <= 0.1; permanent loss <= -50%, double >= +100%.
+   Seal limits: H = 36 flags to 2022-12, H = 12 to 2024-12, H = 60 to 2020-12.
+4. **Placebo.** 5,000 sets; per flag one other stock drawn at random from its cell; a cell with no other stock falls
+   back to sector x month, then month (counts printed). Seeds 20261128 (W1), +2 (W2), +3 (early), +12 / +60 (H). One-
+   sided p = (1 + sets >= pod) / 5,001. W1's era rule as A10 item 3 (eras of flag months 2010-14, 2015-19, 2020-22; an
+   era with >= 30 flags fails when its net hit rate is below its placebo mean by more than one placebo sd); this
+   replaces the shorter "not below the placebo mean" of the build brief. W2 cell = cell x reference-book fifth (inside-
+   sector book percentile on the pod's set, eq_ref's rank; ceil(5p); no book score = its own group); fewer than 5 other
+   stocks: size third dropped. Early: 36-month past own return (months t-35 .. t, all 36 present, else early) not above
+   the 0.8 percentile inside sector and month; the early placebo draws early stocks only.
+5. **Batches and Holm.** W1 and C1 test 1 are each Holm at 0.025 across the pods of a batch (A10 item 6): batch T002
+   alone (level 0.025; reported, no verdict); batch "screens" = T003 + T004 (0.0125, then 0.025). The summary step
+   applies Holm to the stored p-values. W2, early, R1 labels at 0.05 unadjusted (A10). W1 needs >= 100 counted flags.
+6. **Reported W lines.** H = 12 and 60 against the same placebo rule. Time to recognition: for winners caught at H = 36,
+   excess_h = return_h minus the sector's compounded equal-weight return over the same months; share earned after month
+   12 = sum(excess_36 - excess_12) / sum(excess_36) over winners with excess_36 > 0 (median per flag also printed).
+   Business winners: (TTM oiadp at t+36 minus TTM oiadp at t) / total assets at t, each as known at the month-end
+   (eq_ref as-of rule, at most 270 days old); Compustat as restated, NOT first-reported (A8 item 4; printed so); top /
+   bottom fifth inside sector and month; printed: shares, business net hit, share of business winners that were price
+   winners (and the same among all eligible stocks). Thesis dates (earliest document cited by a decisive buy rule):
+   kantesaria_v2 2021-10-22 (K065) -> flags from 2021-12; nygren_v1 2025-06-21 (NYG1) -> no flag with an outcome.
+   W1 on post-thesis flags only with >= 30.
+7. **Checks.** Check B: not applicable (screens are not investor-specific; the book has no source investor); printed so.
+   Check C on W (A10 item 6, which decides over the brief's "held at t"): flags dropped when the source investor (13F
+   14460 for kantesaria_v2; 43485 for nygren_v1, firm-wide) held the stock at >= 1% at any 13F quarter-end from t-12 to
+   t+36; the excess over the placebo (same draws, remaining flags) keeps its sign and at least half its size. Check C on
+   C1 (R5's form): pass names removed at the quarter-ends where the source investor held them at >= 1%; added return
+   keeps sign and half.
+8. **R.** R1: big-loser share below the placebo, one-sided p = (1 + sets <= pod) / 5,001 <= 0.05; permanent-loss share
+   reported the same way. R2: not applicable (no avoid-rule pod). R3 = R5 test 5 on the broad form: T001's book
+   (ref_series, net) plus the pod at equal risk (weights proportional to 1 / full-period volatility, monthly), worst fall
+   not worse than the book's by more than 2 points, worst month by more than 1 point; the broad form against its
+   sector-matched universe is also printed. T002: pointer to T001.
+9. **C1 broad form** (the stored pass panels are quarterly, so A10's "under R4" monthly tranches cannot be run; this
+   form replaces it for these screens): at each quarter-end the passers at min(1/n, 2.5%) each, the rest in the names'
+   sector baskets in proportion to names per sector (no passer: the equal-weight eligible universe), bought at the
+   month-end close, drifting to the next quarter-end; costs as A8 2d (10 bp per side for the 500 largest lines of the
+   pod's set at t, else 25; baskets 10). Sector-matched universe as A8 2f. 2010-01 .. 2025-12. Added return = intercept
+   + residual of the OLS of the pod's net return on T001's book and the sector-matched universe. Test 1: centred
+   stationary bootstrap of whole months (gm/stats alpha_boot form with two regressors; mean block 6; 10,000; seed
+   20261128; p = share with alpha_b - alpha >= alpha). Test 2: per era 2010-14 / 2015-19 / 2020-25 the mean added return
+   >= minus one NW se (6 lags). Test 3: intercept at doubled costs > 0. Test 4: 1,000 random portfolios: each pass name
+   is replaced at the start of its spell by a random eligible stock of its sector, kept while the name stays in the
+   pass set and the substitute stays eligible in that sector (else redrawn); same weights and costs; pod intercept above
+   their 95th percentile. T002: pointer to T001, nothing recomputed.
+10. **C2 investor form** (from each recipe's decisive SIZE and SELL parts; brief item 6). kantesaria_v2: N 10, 1/N at
+    entry funded from the filler first, then pro rata from the holdings; empty slots in the value-weighted eligible
+    universe (Z3); no rebalancing; cap 32% (eq_prof_v1 90th percentile of the largest weight; the recipe states none),
+    excess spread pro rata (A10 5d); sells S1 (stored f_B2, f_B6, f_A1-A4 false), S2 (f_A5 false), S3 (when N are held,
+    the lowest-quality holding is swapped for the highest-quality passer not held if its quality is higher; at most 3 new
+    names in any 12 months after the first formation; quality missing = 0), S4 (no sale on price); ranking K1. nygren_v1:
+    N 50, 2% at entry, empty slots in cash (FF risk-free rate), S1 PV >= 0.90, S3 trim above 4% with the proceeds in
+    cash; S2 (EPS shortfall re-test) NOT IMPLEMENTED (needs the consensus of a tracked fiscal year; printed); ranking
+    ascending PV, tie higher V10 + g; held names are not re-screened. K1 and PV are recomputed with eq_recall 1.2.1's
+    formulas (copied) from the stored rc_* sets; the agreement of the recomputed decisive flags (B3, B5, B6, P1; P4, B2)
+    with the stored ones is printed. A holding that is not eligible at a review is kept (no rule can be read) unless it
+    leaves the data (no CRSP return in the review month), when it is sold to the filler. A10 5b's revealed-profile weight
+    version and 5c's four-failing-quarters keep rule are not run where the recipe states its own size and sell parts
+    (both do). C2 draws: 1,000; every purchase drawn at random from the passers not held; sell rules unchanged (S3's
+    trigger and sold name as the recipe, the bought name random). "Concentration sound at N": >= 60% of draws end
+    2025-12 above the broad form's sector-matched universe and <= 10% have a worst fall more than 15 points deeper than
+    it. "The ranking helps": the ranked run's end wealth above the draws' 95th percentile. Curve N = 5, 10, 20, 40 (1,000
+    draws each, entry 1/N; cap 32% kantesaria_v2, 2/N nygren_v1, 2.5/N T002); "all" = the broad form (screens) or T001
+    (book). T002 curve (A10 item 13): quarterly reviews on the month-end pass set, sold when the inside-sector book
+    percentile is below 0.8 or the stock is not ranked (A8 2b), empty slots in the equal-weight eligible universe,
+    against T001's sector-matched universe. Printed with the plan's warning that C2 is not extra evidence of skill.
+11. **Classes.** T002: no verdict, no class (the bar). Screens: Winner list and Portfolio need check B, which cannot be
+    run (fewer than 20 control pods: R5 caps the class at Incubator); plan v0.5 section 7: no class above Incubator on
+    history. Incubator = W1 placebo p <= 0.05 unadjusted or C1 test 4 passed (A10 item 6); otherwise Shelved. Labels
+    earned (W1, beyond the reference book, finds them early, R1) are printed beside the class. Counted as one
+    descriptive run each (no B slot: the kill criterion is met, A13 item 26).
+12. **Data and seal.** No new pull: reads ref_* (msf 2007-2025, dv, link, fq, gics, ibes, names, ff, series = T001),
+    rc_pass_kantesaria_v2, rc_pass_nygren_v1, rc_funda, rc_fqx, rc_fqx2, rc_t10, rc_ibes2, rc_ibes2u, eq_conv_panel.
+    Every input is cut at 2025-12-31 right after loading (yyyymm / ym <= 202512; datadate, statpers, date <= 2025-12-31;
+    quarters known after 2025-12-31 dropped); the count of dropped rows is printed. Stores hs_res_<pod>, hs_flags_<pod>,
+    hs_series_<pod>, hs_summary on WRDS. Output: counts, shares, rates, p-values, intervals only; one job step per pod
+    (runner limit 60,000 characters per step).
+13. **Limits (printed with the result).** Compustat as restated; quarterly rebalancing instead of R4's monthly tranches;
+    kantesaria_v2 was revised after seeing recall on the same purchases; nygren_v1's 13F is firm-wide and its file thin;
+    S2 not implemented; check C uses 13F quarter-end holdings without the filing lag (a robustness cut, not a signal).
+    The second implementation of the engine and scorecard (plan step 5c) has not been done; a bug found by it is a
+    logged rerun under R6.

@@ -1,5 +1,5 @@
 {
- "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) and the recall test (RECALL_SPEC_v1) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256).",
+ "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1) and the history scorecard (plan v0.5 section 7) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256).",
  "jobs": [
   {
    "registered_job": "scorecard",
@@ -276,6 +276,22 @@
      "code_sha256": "9babac6eebab5c7be898d21da71a941839c31d65e7a8876360e204919d7febb8",
      "version": "eq_recall-1.2.0",
      "note": "reviewed (RECALL_CODE_REVIEW_1.2.0), not run; pull identical in 1.2.1"
+    }
+   ]
+  },
+  {
+   "registered_job": "history_scorecard",
+   "module": "eq_score",
+   "code_sha256": "120556a738b45c3c8231c80d4dfe26af0170d53b5b337ea205ea1fc481fdc795",
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A14 (history scorecard v1; plan v0.5 section 7, A10 items 2-7 and 13); TRIAL_LOG.md T002, T003, T004",
+   "output": "eq_score.run_pod: per pod (T002 reference book, T003 kantesaria_v2 paper screen, T004 nygren_v1 paper screen) counts of first flags, shares, net hit rates against matched placebos, p-values, era lines, R1, R3, C1 tests 1-4 and check C, C2 draws and the concentration curve (counts, shares, rates, p-values, intervals only; no company, ticker, permno, gvkey, CUSIP or row); eq_score.summary: Holm across the pods of each batch, labels and classes. Reads only stored data sets (ref_*, rc_pass_kantesaria_v2, rc_pass_nygren_v1, rc_funda, rc_fqx, rc_fqx2, rc_t10, rc_ibes2, rc_ibes2u, eq_conv_panel), every one cut at 2025-12-31 on load; stores hs_res_<pod>, hs_flags_<pod>, hs_series_<pod>, hs_summary on WRDS",
+   "names": [
+    {
+     "pattern": "eq_score_v\\d+[a-z]?",
+     "functions": {
+      "run_pod": "load, save, out, pod=\"T00[234]\"",
+      "summary": "load, save, out"
+     }
     }
    ]
   }
