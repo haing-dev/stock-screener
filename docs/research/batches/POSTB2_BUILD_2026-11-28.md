@@ -1,5 +1,9 @@
 # Post-B2 build (2026-11-28): replication check (R) and second-look sizing re-test (S), the PC job
 
+Commit ids as pushed (rebased before the push; content identical): registration 1ea0650 (was 2195a0f), readings
+16e7938 (was ab536d9), code 2055cf0 (was 1edbb85). The ids in this paragraph, in postb2.py's comment and in the code
+commit message are the pre-rebase ones (CHECK_POSTB2 M1; postb2.py not edited for this).
+
 Registered in gm/CHANGES.md "Post-B2: replication check (R) and sizing re-test (S)" and TESTING_PROTOCOL 7.12 (2195a0f),
 readings closed while writing the code (ab536d9), both BEFORE the code commit. NOT RUN: no statistic of part R or of
 the overlay was computed in the cloud on Bloomberg, LSEG, A1 or free data; every cloud test ran on the synthetic panel,

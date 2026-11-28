@@ -214,6 +214,9 @@ tests/postb2_smoke.py (51 checks, in tests/run_tests.py), tests/data/trials_post
 stages, mock inputs, control FAILS monthly (2007-06-30) and on a card 4 stage (1984-12-31)
 (tools/bbgq/results/postb2_trunc_mock_2026-11-28.txt); run_tests ALL TESTS PASSED
 (results/run_tests_gm_2026-11-28f_postb2.txt). NOT RUN: queue in docs/research/batches/POSTB2_BUILD_2026-11-28.md.
+Commit ids as pushed (rebased before the push; content identical): registration 1ea0650 (was 2195a0f), readings
+16e7938 (was ab536d9), code 2055cf0 (was 1edbb85). The ids in this paragraph, in postb2.py's comment and in the code
+commit message are the pre-rebase ones (CHECK_POSTB2 M1; postb2.py not edited for this).
 
 ## Batch B2: Strip reversion and ten card rule layers (registered 2026-11-28, BEFORE the B2 code and run): TESTING_PROTOCOL 7.6 step 9, 7.7, 7.8, register T11, T13-T32
 Registered run entry (no rule, weight, threshold, gate, cost or market change; no gm/ code change, so no feature
