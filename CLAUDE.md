@@ -591,6 +591,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   / annual mean; ERRATUM with corrected values in gm/CHANGES.md). S = size-up / cut-fast overlay (second look): helps no
   earning rule, hurts steady ones; B2 verdicts stand (watch list = card 2 R1, card 3 R2, card 4 R1, card 4 R5).
   Manager-level records (Druckenmiller, Soros, Tudor, Bridgewater...) not available free. NEXT: live watch list (7.10).
+  2026-11-29 HOLDOUT RUN DONE (one time, SPENT; gm_holdout_v1, holdout 1.0.2, freeze e0a9c597): A2-final book 2011-01..2026-09
+  PASS 6 of 6 (Sharpe 0.373, worst fall -16.1%, corr S&P -0.28, 2022 +10.1%, quarters positive 35/63, worst quarter -7.2%).
+  But Sharpe ~1/4 of design (1.44); 2016-20 flat; costs x2 / one-month delay -> 0.20 / 0.22; pods alone weak (trend 0.08,
+  carry 0.22, econ -0.09, value -0.20); registered expected Sharpe 1.18, planning reading 0.3-0.4. Card 4 R1 year-end window
+  0.73 in holdout (descriptive). NEXT: live paper record (book = main candidate, BASE book of record, 4 watch-list rules).
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

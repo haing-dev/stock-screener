@@ -1,0 +1,186 @@
+=== gm_holdout_v1 ===
+PASS freeze record lib\FREEZE_2026-11-28.json | sha256 e0a9c597fe0b0140 | registered e0a9c597fe0b0140
+PASS one-time marker work\holdout_done_e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e.txt absent
+holdout-1.0.2 | postb2-1.0.1 | b2_batch-1.0.1 | diag_preb-1.1.1 | card_inputs-1.0.0 | diag_a2-1.0.1 | a2_batch-1.1.1 | a1_panel-1.1.0 | bbgdata-1.2.0 | bbg_panel-1.0.0 | gm_engine-1.3.0 | lsegdata-1.0.0 | lseg_rules-1.1.0 | engine gm-2.2.1 | python 3.15.0, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1, openpyxl 3.1.5, xlrd missing
+PASS gm code vs reference | 21 files | differing or missing: none
+PASS gm\data vs reference | 1 files
+PASS lib holdout.py | sha256 c5c9e6bccbb87ed9 | registered c5c9e6bccbb87ed9
+PASS A2 report gm_a2_v1.txt: ok
+PASS report gm_core_v1.txt: ok
+PASS report gm_b2_v1.txt: ok
+PASS free inputs | 239 files | not matching the manifest 0 | file list and sizes match the reference | digest 378d65b09c23d234
+PASS freeze item bbg_lock
+PASS freeze item card_lock
+PASS freeze item cfg
+PASS freeze item engine
+PASS freeze item engine_ref_sha
+PASS freeze item free_digest
+PASS freeze item gm_files
+PASS freeze item judged
+PASS freeze item lib:a1_panel.py
+PASS freeze item lib:a2_batch.py
+PASS freeze item lib:b2_batch.py
+PASS freeze item lib:bbg_panel.py
+PASS freeze item lib:bbgdata.py
+PASS freeze item lib:card_inputs.py
+PASS freeze item lib:diag_a2.py
+PASS freeze item lib:diag_preb.py
+PASS freeze item lib:gm_engine.py
+PASS freeze item lib:lseg_rules.py
+PASS freeze item lib:lsegdata.py
+PASS freeze item lib:postb2.py
+PASS freeze item report:gm_a2_v1.txt
+PASS freeze item report:gm_b2_v1.txt
+PASS freeze item report:gm_core_v1.txt
+PASS freeze item report:gm_postb2_v1.txt
+PASS freeze item trial_digest
+PASS freeze item trial_rows
+PASS free arm vs reference | signal E (per-market sum of |signal|) | n 62 | missing 0 | max abs diff 0.0e+00
+PASS free arm vs reference | signal C (per-market sum of |signal|) | n 39 | missing 0 | max abs diff 0.0e+00
+PASS free arm vs reference | signal V (per-market sum of |signal|) | n 31 | missing 0 | max abs diff 0.0e+00
+PASS free arm vs reference | market months with a return | n 65 | missing 0 | max abs diff 0.0e+00
+PASS A1 PANEL ID e7f98d4439fccf91f3451bc4b9e78079e3bc2cc2452931363b28520460b6cb43 | freeze record e7f98d4439fccf91f3451bc4b9e78079e3bc2cc2452931363b28520460b6cb43 | extension cells 3 groups
+PASS A1 panel file work\a1\a1_panel_e7f98d4439fc.pkl: same
+PASS A2-final book as run (A2 report): book d1 1.064, k0 1.481, k1 1.439 | pods trend 1.19 (432), econ 0.53 (432), carry 1.07 (432), value 0.15 (345) | P4 book 1.39 specific 1.34 (396) | registered book d1 1.064, k0 1.481, k1 1.439 | pods trend 1.19 (432), econ 0.53 (432), carry 1.07 (432), value 0.15 (345) | P4 1.39 / 1.34 (396)
+PASS B2 AS RUN | card 2 R1 | held months 127 | episodes 3 | Sharpe 0.24 (431) | B2 report 127 / 3, 0.24 (431)
+PASS B2 AS RUN | card 3 R2 | held months 241 | episodes 5 | Sharpe 0.33 (414) | B2 report 241 / 5, 0.33 (414)
+PASS B2 AS RUN | card 4 R1 | held months 84 | episodes 6 | Sharpe 0.59 (432) | B2 report 84 / 6, 0.59 (432)
+PASS B2 AS RUN | card 4 R5 | held months 231 | episodes 7 | Sharpe 0.29 (414) | B2 report 231 / 7, 0.29 (414)
+PASS holdout.card4_r1 on the sealed view = b2_batch card 4 R1 | months 432 | max abs diff 0.0e+00 | missing-pattern 0
+sealed design part 184s
+HOLDOUT UNLOCK | holdout-1.0.2 | freeze sha256 e0a9c597fe0b0140 = registered | marker holdout_done_e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e.txt absent | the 2010-12-31 seal is opened for this job only (gm/seal.py and every other caller unchanged)
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | panel returns | cells 18260 | max abs diff 0.0e+00 | missing-pattern 0
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | signal C | cells 14367 | max abs diff 0.0e+00 | missing-pattern 0
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | signal E | cells 33051 | max abs diff 0.0e+00 | missing-pattern 0
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | signal E_sign | cells 33051 | max abs diff 0.0e+00 | missing-pattern 0
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | signal V | cells 9744 | max abs diff 0.0e+00 | missing-pattern 0
+PASS HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | signal V2 | cells 8392 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | judged book positions (<= 2010-12) | cells 35815 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | judged book net k = 0 (<= 2010-12) | cells 550 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | judged book net k = 1 (<= 2010-11; 2010-12 holding cut) | cells 549 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | BASE positions (<= 2010-12) | cells 35815 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | BASE net k = 0 (<= 2010-12) | cells 550 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | BASE net k = 1 (<= 2010-11; 2010-12 holding cut) | cells 549 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | card 2 R1 net (<= 2010-11) | cells 430 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | card 3 R2 net (<= 2010-11) | cells 413 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | card 4 R1 net (<= 2010-11) | cells 431 | max abs diff 0.0e+00 | missing-pattern 0
+PASS UNSEALED = SEALED (design months) | card 4 R5 net (<= 2010-11) | cells 413 | max abs diff 0.0e+00 | missing-pattern 0
+holdout build and identities 125s
+HOLDOUT TRUNC 1980-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1984-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1989-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1993-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 1998-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2002-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2007-06-30 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2010-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2014-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2018-12-31 | stages 10 | differing: none | PASS
+HOLDOUT TRUNC 2022-12-31 | stages 10 | differing: none | PASS
+PASS HOLDOUT truncation | 11 cut dates | 1347s
+PASS window rule | E found | months 189 | no missing book month
+statistics formed 6s (not printed yet)
+MARKER written work\holdout_done_e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e.txt | report lines sha256 4f6e71dc86d6ceb0 | the marker holds every report line (the durable copy)
+--- HOLDOUT RUN (one time; gm/CHANGES.md 'Holdout run (one time)', TESTING_PROTOCOL 7.13): the A2-final book gm-2.0.4-candidate-x1 (77374d7bef) at k = 1, net, 2011-01..2026-09; Core book v1 EMPTY (departure 7.13); nothing redesigned from this result
+WINDOW | 2011-01..2026-09 | months 189 | complete quarters 63 | markets with a return at 2026-09: 64 of the 64 with a return in 2010-12 (rule >= 90%) | markets whose last return is before 2026-09: none
+CRITERION C1 | net Sharpe | 0.3734 | bar >= 0.3 | PASS
+CRITERION C2 | worst fall | -16.085% | bar > -25% | PASS
+CRITERION C3 | correlation with the S&P | -0.2780 | bar <= 0.3 | PASS
+CRITERION C4 | calendar 2022 | +10.064% | bar > 0 | PASS
+CRITERION Q1 | complete quarters positive | 55.556% | bar >= 50% | PASS
+CRITERION Q2 | worst complete quarter | -7.175% | bar > -12.5% | PASS
+CRITERIA NOTES | C3 over 189 common months (panel eq_us_spx monthly excess return) | C2 counts the 2010-12 close as a peak | Q1, Q2 over 63 complete quarters (partial: none)
+HOLDOUT VERDICT PASS (6 of 6 criteria)
+EXPECTED SHARPE (7.9 item 5, entry item 4 and addendum 2) | design net Sharpe k = 1 1.439 | selection inflation over the 'book' rows (40 rows with a 1990-2010 Sharpe, mean 1.482, sd 0.117, z 2.19) +0.26 | design minus inflation +1.18 | holdout net Sharpe 0.37 | expected Sharpe 1.18 (PASS: design minus inflation; floored at 0) | context, not used: all 102 book / pod rows, inflation +1.78 -> design minus inflation -0.35
+CONSEQUENCE | the A2-final book may start the live paper record as the main candidate; BASE stays the paper book of record until a registered step changes that; no redesign from holdout data
+--- QUARTERS (whole-book net returns, k = 1; print exception of entry item 6)
+QUARTER | 2011Q1 | book +5.48% | BASE +3.60%
+QUARTER | 2011Q2 | book +1.73% | BASE +0.97%
+QUARTER | 2011Q3 | book +3.95% | BASE +1.11%
+QUARTER | 2011Q4 | book -0.77% | BASE +0.27%
+QUARTER | 2012Q1 | book +1.07% | BASE -0.95%
+QUARTER | 2012Q2 | book -1.30% | BASE -1.02%
+QUARTER | 2012Q3 | book +1.66% | BASE +1.72%
+QUARTER | 2012Q4 | book +2.83% | BASE +1.75%
+QUARTER | 2013Q1 | book -0.87% | BASE -0.24%
+QUARTER | 2013Q2 | book +0.37% | BASE +0.54%
+QUARTER | 2013Q3 | book -0.99% | BASE -0.47%
+QUARTER | 2013Q4 | book +1.07% | BASE +1.47%
+QUARTER | 2014Q1 | book -2.59% | BASE -0.60%
+QUARTER | 2014Q2 | book +0.74% | BASE +0.17%
+QUARTER | 2014Q3 | book -1.68% | BASE -1.66%
+QUARTER | 2014Q4 | book +10.75% | BASE +3.98%
+QUARTER | 2015Q1 | book +7.78% | BASE +4.60%
+QUARTER | 2015Q2 | book -7.18% | BASE -5.34%
+QUARTER | 2015Q3 | book +1.11% | BASE +0.81%
+QUARTER | 2015Q4 | book -1.52% | BASE -0.60%
+QUARTER | 2016Q1 | book -0.31% | BASE +0.72%
+QUARTER | 2016Q2 | book +0.96% | BASE +1.94%
+QUARTER | 2016Q3 | book +1.13% | BASE +1.32%
+QUARTER | 2016Q4 | book -1.14% | BASE -0.86%
+QUARTER | 2017Q1 | book +0.18% | BASE +0.06%
+QUARTER | 2017Q2 | book +1.17% | BASE +0.75%
+QUARTER | 2017Q3 | book -0.37% | BASE -0.25%
+QUARTER | 2017Q4 | book -0.08% | BASE +0.36%
+QUARTER | 2018Q1 | book -1.55% | BASE -0.76%
+QUARTER | 2018Q2 | book +0.45% | BASE +0.45%
+QUARTER | 2018Q3 | book -0.07% | BASE -0.10%
+QUARTER | 2018Q4 | book +1.40% | BASE -0.84%
+QUARTER | 2019Q1 | book -2.35% | BASE -5.35%
+QUARTER | 2019Q2 | book -0.24% | BASE +0.40%
+QUARTER | 2019Q3 | book +1.40% | BASE +3.05%
+QUARTER | 2019Q4 | book +1.33% | BASE +2.38%
+QUARTER | 2020Q1 | book +2.45% | BASE -8.37%
+QUARTER | 2020Q2 | book -6.08% | BASE -8.13%
+QUARTER | 2020Q3 | book +0.17% | BASE +0.42%
+QUARTER | 2020Q4 | book +1.47% | BASE +0.66%
+QUARTER | 2021Q1 | book +1.39% | BASE -0.94%
+QUARTER | 2021Q2 | book +1.20% | BASE +0.77%
+QUARTER | 2021Q3 | book +1.03% | BASE +0.91%
+QUARTER | 2021Q4 | book -0.55% | BASE +0.52%
+QUARTER | 2022Q1 | book +8.95% | BASE +11.78%
+QUARTER | 2022Q2 | book +6.37% | BASE +11.93%
+QUARTER | 2022Q3 | book -0.07% | BASE +3.46%
+QUARTER | 2022Q4 | book -4.96% | BASE -5.04%
+QUARTER | 2023Q1 | book -4.92% | BASE -3.50%
+QUARTER | 2023Q2 | book +1.50% | BASE +1.39%
+QUARTER | 2023Q3 | book +1.27% | BASE -0.44%
+QUARTER | 2023Q4 | book -5.85% | BASE -2.34%
+QUARTER | 2024Q1 | book +3.10% | BASE +1.43%
+QUARTER | 2024Q2 | book -1.90% | BASE -1.46%
+QUARTER | 2024Q3 | book -0.78% | BASE -0.07%
+QUARTER | 2024Q4 | book -1.46% | BASE -0.54%
+QUARTER | 2025Q1 | book -0.91% | BASE -0.61%
+QUARTER | 2025Q2 | book -0.58% | BASE -0.73%
+QUARTER | 2025Q3 | book +7.80% | BASE +6.35%
+QUARTER | 2025Q4 | book +6.31% | BASE +7.41%
+QUARTER | 2026Q1 | book -0.02% | BASE -1.39%
+QUARTER | 2026Q2 | book +1.53% | BASE +3.03%
+QUARTER | 2026Q3 | book +1.81% | BASE +3.95%
+QUARTERLY VIEW | book | quarters positive 35 of 63 | rolling 4 quarters positive 56.7% (60 windows) | longest run of losing quarters 5
+QUARTERLY VIEW | BASE | quarters positive 36 of 63 | rolling 4 quarters positive 56.7% (60 windows) | longest run of losing quarters 5
+--- REPORTED, NOT DECISIVE (entry item 6)
+BOOK | A2-final k = 0 | months 189 | Sharpe 0.41 | worst fall -15.6% | corr S&P -0.27 | 2022 +13.0% | quarters positive 60.3% | worst quarter -7.7% | criteria passed 6 of 6
+BOOK | A2-final one-month delay (k = 0 path) | months 189 | Sharpe 0.22 | worst fall -20.6% | corr S&P -0.14 | 2022 +15.3% | quarters positive 52.4% | worst quarter -7.4% | criteria passed 5 of 6
+BOOK | A2-final costs x2 (k = 1) | months 189 | Sharpe 0.20 | worst fall -19.1% | corr S&P -0.28 | 2022 +8.9% | quarters positive 52.4% | worst quarter -7.5% | criteria passed 5 of 6
+BOOK | BASE gm-1.2.4 k = 1 | months 189 | Sharpe 0.31 | worst fall -18.5% | corr S&P -0.22 | 2022 +22.9% | quarters positive 57.1% | worst quarter -8.4% | criteria passed 6 of 6
+BOOK | BASE gm-1.2.4 k = 0 | months 189 | Sharpe 0.30 | worst fall -18.5% | corr S&P -0.22 | 2022 +24.8% | quarters positive 57.1% | worst quarter -8.4% | criteria passed 6 of 6
+ERA | book k = 1 | 2011-15 | months 60 | Sharpe 0.53 | mean +4.37 %/yr | vol 8.27 %/yr | worst fall -11.1%
+ERA | book k = 1 | 2016-20 | months 60 | Sharpe 0.01 | mean +0.08 %/yr | vol 5.71 %/yr | worst fall -6.8%
+ERA | book k = 1 | 2021-01..2026-09 | months 69 | Sharpe 0.47 | mean +3.52 %/yr | vol 7.46 %/yr | worst fall -16.1%
+POD | trend alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe 0.08 | mean +0.62 %/yr | vol 8.14 %/yr | worst fall -23.3% | eras 2011-15 0.17 (60) | 2016-20 -0.12 (60) | 2021-01..2026-09 0.18 (69)
+POD | carry alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe 0.22 | mean +1.16 %/yr | vol 5.19 %/yr | worst fall -18.2% | eras 2011-15 0.67 (60) | 2016-20 -0.00 (60) | 2021-01..2026-09 0.13 (69)
+POD | econ alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe -0.09 | mean -0.96 %/yr | vol 11.08 %/yr | worst fall -47.2% | eras 2011-15 -0.09 (60) | 2016-20 -0.44 (60) | 2021-01..2026-09 0.90 (69)
+POD | value alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe -0.20 | mean -1.32 %/yr | vol 6.68 %/yr | worst fall -30.9% | eras 2011-15 -0.20 (60) | 2016-20 0.13 (60) | 2021-01..2026-09 -0.48 (69)
+D5 | Economic trend alone, net, k = 1 | delay 0: -0.09 (189) | delay 1: -0.02 (189) | delay 3: 0.32 (189) | delay 6: 0.18 (189) | delay 12: 0.21 (189)
+P4 | book 0.37 (189) | S&P-hedged (expanding slope from 1975-01, first 1978-01; M1: S&P alone) 0.35 (189)
+K1 FLAGGED SHARE | share of gross position in market-months on the k = 0 fallback, by year | 2011 14.8% | 2012 11.2% | 2013 12.8% | 2014 16.3% | 2015 4.3% | 2016 8.5% | 2017 11.4% | 2018 13.3% | 2019 17.5% | 2020 11.6% | 2021 15.3% | 2022 13.2% | 2023 12.3% | 2024 16.6% | 2025 13.5% | 2026 9.1%
+CARD | card 2 R1 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.00 | mean -0.00 %/yr | vol 7.36 %/yr | worst fall -31.3% | held months 170 | eras 2011-15 -0.56 (60) | 2016-20 -0.59 (60) | 2021-01..2026-09 0.57 (69)
+CARD | card 3 R2 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.08 | mean -0.53 %/yr | vol 6.35 %/yr | worst fall -26.9% | held months 108 | eras 2011-15 flat (60) | 2016-20 0.06 (60) | 2021-01..2026-09 -0.18 (69)
+CARD | card 4 R1 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe 0.73 | mean +1.92 %/yr | vol 2.64 %/yr | worst fall -5.2% | held months 43 | eras 2011-15 0.79 (60) | 2016-20 0.87 (60) | 2021-01..2026-09 0.53 (69)
+CARD | card 4 R5 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.05 | mean -0.19 %/yr | vol 3.95 %/yr | worst fall -12.9% | held months 99 | eras 2011-15 0.15 (60) | 2016-20 -0.06 (60) | 2021-01..2026-09 -0.16 (69)
+CONTEXT (register C19, never an excuse): cards 1-3 say guided or zero-rate policy starved macro playbooks for much of the window ('Macro has been dead for 10 or 15 years', MT069-C03-2); Tropin expects rules to decay (MT089-C06-3)
+RULE 5 | the holdout counts as evidence only for parts documented before 2011 (Trend, ranked currency carry, energy carry, equity value); the verdict is on the whole book; no pod verdict (no Core part)
+TRIAL ROW {"config": "{\"book\": \"77374d7bef\", \"freeze\": \"e0a9c597fe0b0140\", \"timing\": \"k1\", \"version\": \"holdout-1.0.2\", \"window\": [\"2011-01\", \"2026-09\"]}", "family": "holdout", "hash": "e08745460a", "note": "gm/CHANGES.md 'Holdout run (one time)', TESTING_PROTOCOL 7.13; engine gm-2.2.1; holdout-1.0.2; freeze e0a9c597fe0b0140; HOLDOUT VERDICT PASS (6 of 6 criteria); holdout criteria C1 0.3734, C2 -16.085%, C3 -0.2780, C4 +10.064%, Q1 55.556%, Q2 -7.175%", "trial": "Holdout run (one time): A2-final book gm-2.0.4-candidate-x1, 2011-01..2026-09 (k = 1)"}
+HOLDOUT JOB DONE
+=== END === 1663s
