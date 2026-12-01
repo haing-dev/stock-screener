@@ -37,3 +37,5 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
   ON CONTINUE: record each auditor's findings.csv sha256 here, re-save the store, then launch the verifier (Opus high):
   check every finding against the real repo files, score the ten plants with key/KEY.md (sha256 3c07c581...), merge
   both lists, report overlap and catch rate, write the two-page plain summary.
+- Auditor 2 (Opus max) phase 2 done (finished during the pause): findings.csv 24 rows, sha256
+  203ca72afc426084520e59f689d557b32d3cc95896bf395c4a4457ca28a97177; about 0.45M tokens in total.
