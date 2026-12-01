@@ -604,6 +604,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   the 45 set-aside markets; investors' data first; no new ideas on history). Part C = changes for the five known limits
   (confidence figure, three-way labels, change procedure with referee, outside anchors). Part D = order, cost, user's
   decisions. User rule 2026-11-30: the Fable check is ONE-OFF and only detects weaknesses in the current workflow.
+  2026-11-30 WEAKNESS CHECK RUNNING THEN PAUSED (user: "let's run it", then "save everything and pause until i say
+  continue"): record docs/research/weakness_check/PLAN.md (roles, bar, hashes); planter done (key sha 3c07c581...);
+  phase 1 done (Fable 37 rows, Opus 23 rows; hashes in PLAN.md); phase 2 was running at the pause. CLAUDE.md is loaded
+  into every agent, so the auditors saw result summaries (recorded limit). Working files on branch weakness-check-store.
+  ON CONTINUE: follow the last item of PLAN.md (verifier). Parts B-D of the draft wait for the findings.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

@@ -31,3 +31,9 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
   script-checked, 0 mismatches), but its choice and ranking may be influenced. Recorded as a limit of this check.
 - Auditor 1 (Fable max) phase 1 saved 2026-11-30: 37 rows, phase1.csv sha256
   201f6552c901b6c7a439b02fcbe177b90ccce2f30d74dc543e3db7d8bcfec98d (same CLAUDE.md exposure applies).
+- PAUSED 2026-11-30 by the user ("save everything and pause until i say continue"). Both auditors were in phase 2 when
+  paused; they finish their current run and save findings.csv in their folders, but nothing new starts (no verifier).
+  Working files saved to branch `weakness-check-store` (weak_check_store.tgz; restore into the session scratchpad).
+  ON CONTINUE: record each auditor's findings.csv sha256 here, re-save the store, then launch the verifier (Opus high):
+  check every finding against the real repo files, score the ten plants with key/KEY.md (sha256 3c07c581...), merge
+  both lists, report overlap and catch rate, write the two-page plain summary.
