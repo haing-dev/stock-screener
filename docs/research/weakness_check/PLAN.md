@@ -29,3 +29,5 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
   repository's CLAUDE.md, which summarises the results the pack withholds, is loaded into every agent's context
   automatically. The auditor states it opened nothing outside pack/phase1 and quoted only the pack (101 quotes,
   script-checked, 0 mismatches), but its choice and ranking may be influenced. Recorded as a limit of this check.
+- Auditor 1 (Fable max) phase 1 saved 2026-11-30: 37 rows, phase1.csv sha256
+  201f6552c901b6c7a439b02fcbe177b90ccce2f30d74dc543e3db7d8bcfec98d (same CLAUDE.md exposure applies).
