@@ -596,6 +596,14 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   But Sharpe ~1/4 of design (1.44); 2016-20 flat; costs x2 / one-month delay -> 0.20 / 0.22; pods alone weak (trend 0.08,
   carry 0.22, econ -0.09, value -0.20); registered expected Sharpe 1.18, planning reading 0.3-0.4. Card 4 R1 year-end window
   0.73 in holdout (descriptive). NEXT: live paper record (book = main candidate, BASE book of record, 4 watch-list rules).
+  2026-11-30 ROBUSTNESS UPGRADE DRAFT v0.1 (DESIGN ONLY, nothing registered / built / run; awaiting the user's review):
+  docs/research/ROBUSTNESS_UPGRADE_DRAFT_2026-11-30.md (project doc claude/robustness_upgrade_draft_2026-11-30.md).
+  Part A = ONE-OFF weakness check of the current workflow (Fable max + blind Opus max auditors, planted weaknesses,
+  Opus verifier; detect only, no fixes, no standing Fable role; auditor brief word for word). Part B = five next steps
+  (live monthly record with second engine + data repairs; judgment layer with a no-playbook control analyst; one run on
+  the 45 set-aside markets; investors' data first; no new ideas on history). Part C = changes for the five known limits
+  (confidence figure, three-way labels, change procedure with referee, outside anchors). Part D = order, cost, user's
+  decisions. User rule 2026-11-30: the Fable check is ONE-OFF and only detects weaknesses in the current workflow.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
