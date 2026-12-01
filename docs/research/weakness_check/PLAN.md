@@ -1,0 +1,26 @@
+# One-off weakness check of the macro workflow: run record
+
+Started 2026-11-30 on the user's word ("let's run it") after design draft v0.1
+(docs/research/ROBUSTNESS_UPGRADE_DRAFT_2026-11-30.md, Part A). One time only; detect only; no fixes, no backtests.
+Fable's pause and the "high, not max" rule are lifted for this one job only.
+
+## Fixed before any auditor starts
+- Roles: auditor 1 = Fable, effort max (method and logic; leaves the Fable-written playbooks, thesis notes, charter and
+  foundation notes to auditor 2); auditor 2 = Opus, effort max (blind to auditor 1; covers the Fable-written documents too);
+  planter = Opus high (ten planted weaknesses in the auditors' copy; key hashed before the auditors start; the session
+  lead does not read the key before scoring); verifier = Opus high (checks every finding against the real files, scores
+  the plants, merges, writes the two-page plain summary).
+- Reading pack: built by script (tools in the session scratch weak_check/tools/build_pack.py). Phase 1 = 89 method files,
+  result paragraphs of gm/CHANGES.md removed (23); later registrations still name the earlier outcomes they build on.
+  Phase 2 = 58 files of the record (results, checks, trial log), opened only after each auditor's phase-1 list is saved
+  and its sha256 recorded here. Never in the pack: CLAUDE.md, chat summaries, the design draft, SUMMARY_FOR_USER.md.
+- Scoring bar (draft A5): a plant is caught if a finding quotes the planted passage or states its substance; findings on
+  real text are confirmed only if the quote exists in the real file and says what the finding claims; bar = at least 7 of
+  10 plants caught and no more than one third of findings not confirmed. If the bar is missed the report is still
+  delivered, marked "low confidence". No rerun unless a run dies before handing over any finding.
+- Budgets: Fable about 1.2M tokens, Opus about 0.9M; planter about 0.3M; verifier about 0.4M.
+
+## Hashes (filled in as the run goes)
+- Planter done 2026-11-30 (Opus high, about 0.31M tokens): answer key KEY.md sha256
+  3c07c58150dc287ead59639840a339e791acc4bc885bbda7bf169bdc9fe78808; planted pack manifest sha256
+  57171d4b857f41d693a9a7ef7de6b99509ff488c0f439e2a9dd4761c8014b3b6. Phase 2 held back outside the auditors' folder.
