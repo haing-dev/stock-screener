@@ -24,3 +24,8 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
 - Planter done 2026-11-30 (Opus high, about 0.31M tokens): answer key KEY.md sha256
   3c07c58150dc287ead59639840a339e791acc4bc885bbda7bf169bdc9fe78808; planted pack manifest sha256
   57171d4b857f41d693a9a7ef7de6b99509ff488c0f439e2a9dd4761c8014b3b6. Phase 2 held back outside the auditors' folder.
+- Auditor 2 (Opus max) phase 1 saved 2026-11-30: 23 rows, phase1.csv sha256
+  683d06e9c10ec3ddfe04781c3dfc98b26cd53f8a14b82866b8790508d1c59ec0. BLINDNESS BREACH (reported by the auditor): the
+  repository's CLAUDE.md, which summarises the results the pack withholds, is loaded into every agent's context
+  automatically. The auditor states it opened nothing outside pack/phase1 and quoted only the pack (101 quotes,
+  script-checked, 0 mismatches), but its choice and ranking may be influenced. Recorded as a limit of this check.
