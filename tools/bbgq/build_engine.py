@@ -4,7 +4,8 @@ tools/bbgq/engine_pkg/ (git-ignored build output), laid out like Documents\\WRDS
 python3 tools/bbgq/build_engine.py        (run tools/bbgq/engine_ref.py first: it names the input files)
 
 engine_pkg/
-  lib/gm/                    the gm package, copied unchanged (all .py files, data/, trials.csv; no __pycache__)
+  lib/gm/                    the gm package, copied unchanged (all .py files, data/, trials.csv; no __pycache__, no
+                             site_data/: the site's series and register stay in the cloud)
   lib/gm_engine.py           engine runner: path shim, fingerprint, comparison, truncation test
   lib/bbg_panel.py           Bloomberg adapter (serves gm.bloomberg from the locked research tables)
   lib/bbgdata.py, live_sources.csv, untouched_markets.csv     the Bloomberg reader (1.2.0) and its two lists
@@ -18,6 +19,7 @@ engine_pkg/
   lib/b1_curve.py            Batch B1 = Curve carry (gm-2.2.1, gm/CHANGES.md "Batch B1: Curve carry")
   lib/b2_batch.py            Batch B2 = Strip reversion + ten card rule layers (gm-2.2.1, gm/CHANGES.md "Batch B2")
   lib/postb2.py              post-B2 replication check + second-look sizing re-test (gm/CHANGES.md "Post-B2")
+  lib/site_export.py         the descriptive site export after the spent holdout (gm/CHANGES.md "Site export")
   lib/holdout.py, lib/FREEZE_2026-11-28.json   the one-time holdout run and its freeze record (gm/CHANGES.md "Holdout
                              run (one time)"; the record copied unchanged from docs/research/registration/)
   lib/lsegdata.py, lseg_rules.py, lseg_*.csv   the LSEG reader (= LOCK_LSEG_v5 code hash), its rules and config lists,
@@ -25,7 +27,8 @@ engine_pkg/
   lib/rebuild_s4.py          the independent S4 rebuild (separate agent; docs/research/batches/S4_INTERFACE.md), copied
                              unchanged and only if present (OPTIONAL_LIBS); never opened by this script beyond the copy
   jobs/gm_repro_v1.py, gm_trunc_v1.py, gm_bbg_map_v1.py, bbg_build_v2.py, bbg_check_v2.py, gm_a1_v1.py, gm_a1_v2.py,
-  gm_a2_v1.py, gm_diag_v1.py, gm_core_v1.py, gm_diag_preb_v1.py, gm_b1_v1.py, gm_b2_v1.py, gm_postb2_v1.py, gm_holdout_v1.py
+  gm_a2_v1.py, gm_diag_v1.py, gm_core_v1.py, gm_diag_preb_v1.py, gm_b1_v1.py, gm_b2_v1.py, gm_postb2_v1.py, gm_holdout_v1.py,
+  gm_site_export_v1.py
   work/free/gm_free_inputs.zip   the free input files the engine opens (research/..., raw/...) + inputs_manifest.json
   work/free/gm_card_inputs.zip   the card inputs (FRED / ALFRED, macro-data 264d0a2), LOCK_CARD_v1
                                  (tools/bbgq/build_card_inputs.py; not an engine input)
@@ -54,10 +57,11 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 PKG = os.path.join(HERE, "engine_pkg")
 REF = os.path.join(HERE, "engine_ref.json")
 JOBS = ["gm_repro_v1", "gm_trunc_v1", "gm_bbg_map_v1", "bbg_build_v2", "bbg_check_v2", "gm_a1_v1", "gm_a1_v2", "gm_a2_v1",
-        "gm_diag_v1", "gm_core_v1", "gm_diag_preb_v1", "gm_b1_v1", "gm_b2_v1", "gm_postb2_v1", "gm_holdout_v1"]
+        "gm_diag_v1", "gm_core_v1", "gm_diag_preb_v1", "gm_b1_v1", "gm_b2_v1", "gm_postb2_v1", "gm_holdout_v1",
+        "gm_site_export_v1"]
 LIBS = ["lib/gm_engine.py", "lib/bbg_panel.py", "lib/bbgdata.py", "lib/a1_panel.py", "lib/a2_batch.py", "lib/diag_a2.py",
         "lib/core_v1.py", "lib/diag_preb.py", "lib/card_inputs.py", "lib/b1_curve.py", "lib/b2_batch.py", "lib/postb2.py",
-        "lib/holdout.py",
+        "lib/holdout.py", "lib/site_export.py",
         "live_sources.csv",
         "untouched_markets.csv", "engine_ref.json"]
 OPTIONAL_LIBS = ["lib/rebuild_s4.py"]       # copied if present (written by a separate agent; not opened here)
@@ -138,7 +142,8 @@ def main():
     os.makedirs(os.path.join(PKG, "work", "free"))
     # gm package, unchanged
     gm_src = os.path.join(REPO, "gm")
-    shutil.copytree(gm_src, os.path.join(PKG, "lib", "gm"), ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(gm_src, os.path.join(PKG, "lib", "gm"), ignore=shutil.ignore_patterns("__pycache__", "*.pyc",
+                                                                                         "site_data"))
     for d, subs, files in os.walk(os.path.join(PKG, "lib", "gm"), topdown=False):
         if not subs and not files:
             os.rmdir(d)

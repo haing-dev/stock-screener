@@ -1082,6 +1082,15 @@ print("\nHoldout run (holdout 1.0.2, synthetic panels, invented card inputs)")
 import holdout_smoke  # noqa: E402
 holdout_smoke.run(check)
 
+# Site export (tools/bbgq/lib/site_export.py, job gm_site_export_v1; gm/CHANGES.md "Site export"): SiteUnlock needs the
+# holdout marker, every other caller still sealed, splice, 8-decimal lines, report / design gates, vendor gate, job STOPs;
+# and the macro book site (gm_site): encryption, payload, statistics by hand, refuse-unencrypted, register, report->csv
+print("\nSite export (site_export 1.0.0, synthetic panels) and macro book site (gm_site 1.0.0, invented series)")
+import site_export_smoke  # noqa: E402
+site_export_smoke.run(check)
+import gm_site_smoke  # noqa: E402
+gm_site_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],

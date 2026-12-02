@@ -1,0 +1,76 @@
+name: Macro book site
+# Password-protected, descriptive site of the gm/ macro book (gm/CHANGES.md "Site export (descriptive, after the spent
+# holdout)"): python -m gm_site builds macro_book_site/ from gm/site_data/series.csv + strategies.json, encrypted with the
+# repository secret MACRO_BOOK_PASSWORD (PBKDF2-SHA256 + AES-256-GCM; the browser decrypts). Output: branch 'gm-site'
+# (one commit, force-pushed) and, when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set, the Cloudflare Worker
+# "macro-book" (static assets, wrangler.jsonc written by gm_site). Separate from the stock-screener and macro-compass sites.
+on:
+  push:
+    branches: [main]
+    paths: ["gm/site_data/**", "gm_site/**", ".github/workflows/gm_site.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: gm-site
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MACRO_BOOK_PASSWORD: ${{ secrets.MACRO_BOOK_PASSWORD }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Password set?
+        id: pw
+        run: |
+          if [ -z "$MACRO_BOOK_PASSWORD" ]; then echo "MACRO_BOOK_PASSWORD not set - nothing published"; echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ ! -f gm/site_data/series.csv ]; then echo "gm/site_data/series.csv not found - nothing published"; echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
+          echo "go=yes" >> $GITHUB_OUTPUT
+
+      - uses: actions/setup-python@v5
+        if: steps.pw.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        if: steps.pw.outputs.go == 'yes'
+        run: pip install -r requirements.txt
+
+      - name: Build (encrypted)
+        if: steps.pw.outputs.go == 'yes'
+        run: |
+          python -m gm_site
+          [ -f macro_book_site/data/data.bin ] || { echo "no site built"; exit 1; }
+          python - <<'EOF'
+          import json
+          info = json.load(open("macro_book_site/data/keyinfo.json"))
+          assert info.get("plain") is False and info.get("cipher") == "AES-256-GCM", "refusing: data not encrypted"
+          print("encrypted:", info["kdf"], info["iter"])
+          EOF
+
+      - name: Publish (branch 'gm-site', one commit, force-pushed)
+        if: steps.pw.outputs.go == 'yes'
+        run: |
+          cd macro_book_site
+          git init -q -b gm-site
+          git -c user.name=gm-site-bot -c user.email=gm-site-bot@users.noreply.github.com add -A
+          git -c user.name=gm-site-bot -c user.email=gm-site-bot@users.noreply.github.com commit -q -m "macro book site $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "$REPO_URL" gm-site && echo "Published to branch gm-site"
+
+      - name: Deploy to Cloudflare Worker "macro-book" (needs secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+        if: steps.pw.outputs.go == 'yes'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare secrets not set - skipped deploy"; exit 0; fi
+          cd macro_book_site && rm -rf .git
+          npx --yes wrangler@4 deploy 2>&1 | tail -n 15

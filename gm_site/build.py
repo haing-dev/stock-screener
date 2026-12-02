@@ -1,0 +1,323 @@
+"""Build the macro book site (gm/CHANGES.md "Site export (descriptive, after the spent holdout)", item 5).
+
+Reads gm/site_data/series.csv (monthly net returns in excess of cash, k = 1; from the PC job gm_site_export_v1 via
+tools/bbgq/site_series_from_report.py) and gm/site_data/strategies.json (the strategy register), computes the page's
+descriptive statistics, and writes macro_book_site/:
+  index.html             the page (inline CSS and JS, hand-made SVG charts; no external script)
+  data/data.bin          gzip + AES-256-GCM of the payload, key = PBKDF2-SHA256(password, salt, 250,000) (qs.portal.Sealer)
+  data/keyinfo.json      salt, iterations, and an encrypted {"ok": true} check blob
+  wrangler.jsonc         Cloudflare Worker "macro-book" (static assets), .assetsignore, _headers, robots.txt
+Refuses to write unencrypted data unless preview=True (local preview only; never published).
+
+Statistics (closed in the entry, item 5): Sharpe = mean / sd (ddof 1) x sqrt 12; annual return = mean x 12; volatility =
+sd x sqrt 12; worst fall = compounded index from 1 at the period start, the start counted as a peak; alpha vs S&P = 12 x
+the OLS intercept of the strategy's monthly excess return on the S&P's (eq_us_spx), t = Newey-West (Bartlett, 6 lags);
+beta = the OLS slope; correlation = Pearson; rolling = 36-month windows with all 36 months present. Descriptive only.
+"""
+import base64
+import csv
+import hashlib
+import json
+import math
+import os
+import shutil
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+SERIES = os.path.join(REPO, "gm", "site_data", "series.csv")
+STRATEGIES = os.path.join(REPO, "gm", "site_data", "strategies.json")
+SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
+TEMPLATE = os.path.join(HERE, "web", "index.html")
+OUT = os.path.join(REPO, "macro_book_site")
+VERSION = "gm_site-1.0.0"
+COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
+SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
+DESIGN_END = "2010-12"
+ROLL = 36
+NW_LAGS = 6
+MIN_STATS = 12            # fewer months: n only
+MIN_ALPHA_T = 36          # fewer months: no t value
+WRANGLER = {"name": "macro-book", "compatibility_date": "2026-10-01",
+            "assets": {"directory": "./", "not_found_handling": "single-page-application"}}
+HEADERS = """/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-cache
+"""
+
+
+class RefuseUnencrypted(SystemExit):
+    pass
+
+
+class SeriesError(ValueError):
+    pass
+
+
+# =====================================================================================================================
+# series
+# =====================================================================================================================
+def _next(m):
+    y, mo = int(m[:4]), int(m[5:7])
+    return "%04d-%02d" % (y + (mo == 12), 1 if mo == 12 else mo + 1)
+
+
+def load_series(path=SERIES):
+    """-> {"months": [...], "period": [...], col: [float or None, ...]}. Checks: the header, contiguous months, period
+    labels in order (design <= 2010-12, then holdout, then live)."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    if not rows or tuple(rows[0]) != ("month", "period") + COLS:
+        raise SeriesError("series.csv header is not month,period," + ",".join(COLS))
+    out = {"months": [], "period": []}
+    for c in COLS:
+        out[c] = []
+    order = {"design": 0, "holdout": 1, "live": 2}
+    last = -1
+    for r in rows[1:]:
+        if not r:
+            continue
+        if len(r) != 2 + len(COLS):
+            raise SeriesError("a row has %d fields" % len(r))
+        m, p = r[0], r[1]
+        if out["months"] and m != _next(out["months"][-1]):
+            raise SeriesError("months not contiguous at %s" % m)
+        if p not in order or (p == "design") != (m <= DESIGN_END) or order[p] < last:
+            raise SeriesError("period label %s at %s" % (p, m))
+        last = order[p]
+        out["months"].append(m)
+        out["period"].append(p)
+        for c, v in zip(COLS, r[2:]):
+            out[c].append(float(v) if v.strip() != "" else None)
+    if not out["months"]:
+        raise SeriesError("no rows")
+    return out
+
+
+# =====================================================================================================================
+# statistics (pure Python, so the page's numbers are checked by hand in tests/gm_site_smoke.py)
+# =====================================================================================================================
+def _mean(v):
+    return sum(v) / len(v)
+
+
+def _sd(v):
+    m = _mean(v)
+    return math.sqrt(sum((x - m) ** 2 for x in v) / (len(v) - 1))
+
+
+def worst_fall(v):
+    """Compounded index from 1 (counted as a peak): the lowest index / running peak - 1."""
+    lvl, peak, worst = 1.0, 1.0, 0.0
+    for x in v:
+        lvl *= 1 + x
+        peak = max(peak, lvl)
+        worst = min(worst, lvl / peak - 1)
+    return worst
+
+
+def ols(y, x):
+    """-> (alpha, beta, Newey-West t of alpha with NW_LAGS Bartlett lags) of y = a + b x."""
+    n = len(y)
+    mx, my = _mean(x), _mean(y)
+    sxx = sum((a - mx) ** 2 for a in x)
+    if sxx == 0:
+        return None, None, None
+    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx
+    a = my - b * mx
+    if n < MIN_ALPHA_T:
+        return a, b, None
+    u = [c - a - b * d for c, d in zip(y, x)]
+    # sandwich (X'X)^-1 S (X'X)^-1, X = [1, x]
+    s00 = sum(e * e for e in u)
+    s01 = sum(e * e * d for e, d in zip(u, x))
+    s11 = sum(e * e * d * d for e, d in zip(u, x))
+    for L in range(1, NW_LAGS + 1):
+        w = 1 - L / (NW_LAGS + 1)
+        g00 = g01 = g10 = g11 = 0.0
+        for t in range(L, n):
+            ut, us, xt, xs = u[t], u[t - L], x[t], x[t - L]
+            g00 += ut * us
+            g01 += ut * us * xs
+            g10 += ut * us * xt
+            g11 += ut * us * xt * xs
+        s00 += w * 2 * g00
+        s01 += w * (g01 + g10)
+        s11 += w * 2 * g11
+    sx = sum(x)
+    sxx2 = sum(d * d for d in x)
+    det = n * sxx2 - sx * sx
+    i00, i01, i11 = sxx2 / det, -sx / det, n / det
+    v00 = i00 * (i00 * s00 + i01 * s01) + i01 * (i00 * s01 + i01 * s11)
+    t = a / math.sqrt(v00) if v00 > 0 else None
+    return a, b, t
+
+
+def corr(x, y):
+    mx, my = _mean(x), _mean(y)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    sxx = sum((a - mx) ** 2 for a in x)
+    syy = sum((b - my) ** 2 for b in y)
+    return sxy / math.sqrt(sxx * syy) if sxx > 0 and syy > 0 else None
+
+
+def block(xs, ms):
+    """Statistics of one strategy over one period: xs, ms = monthly values (None = missing) of the strategy and the
+    S&P. Months where the strategy is missing are left out; alpha / beta / correlation use months with both."""
+    v = [x for x in xs if x is not None]
+    n = len(v)
+    out = {"n": n}
+    if n < MIN_STATS:
+        return out
+    sd = _sd(v)
+    out.update(ann=_mean(v) * 12, vol=sd * math.sqrt(12), sharpe=(_mean(v) / sd * math.sqrt(12)) if sd > 0 else None,
+               maxdd=worst_fall(v))
+    pairs = [(x, m) for x, m in zip(xs, ms) if x is not None and m is not None]
+    if len(pairs) >= MIN_STATS:
+        y, x = [p[0] for p in pairs], [p[1] for p in pairs]
+        a, b, t = ols(y, x)
+        out.update(alpha=a * 12 if a is not None else None, alpha_t=t, beta=b, corr=corr(x, y), n_ab=len(pairs))
+    return out
+
+
+def rolling(xs, ms, w=ROLL):
+    """36-month rolling alpha (annualised) and beta, at each month whose last 36 months all have both values."""
+    al, be = [], []
+    for i in range(len(xs)):
+        if i + 1 < w:
+            al.append(None)
+            be.append(None)
+            continue
+        y, x = xs[i + 1 - w:i + 1], ms[i + 1 - w:i + 1]
+        if any(v is None for v in y) or any(v is None for v in x):
+            al.append(None)
+            be.append(None)
+            continue
+        a, b, _t = _ab(y, x)
+        al.append(a * 12 if a is not None else None)
+        be.append(b)
+    return al, be
+
+
+def _ab(y, x):
+    mx, my = _mean(x), _mean(y)
+    sxx = sum((a - mx) ** 2 for a in x)
+    if sxx == 0:
+        return None, None, None
+    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx
+    return my - b * mx, b, None
+
+
+def periods(s):
+    """[(key, label, first, last)]: design, holdout, live (if any), then the eras."""
+    M, P = s["months"], s["period"]
+    out = []
+    for key, lab in (("design", "Design 1975-2010"), ("holdout", "Holdout 2011-%s"), ("live", "Live")):
+        ix = [i for i, p in enumerate(P) if p == key]
+        if not ix:
+            continue
+        a, b = M[ix[0]], M[ix[-1]]
+        if key == "holdout":
+            lab = "Holdout %s-%s" % (a[:4], b[:4])
+        if key == "live":
+            lab = "Live %s..%s" % (a, b)
+        out.append((key, lab, a, b))
+    last_h = max([M[i] for i, p in enumerate(P) if p == "holdout"] or [M[-1]])
+    eras = [("1975-89", "1975-01", "1989-12"), ("1990-2010", "1990-01", "2010-12"), ("2011-15", "2011-01", "2015-12"),
+            ("2016-20", "2016-01", "2020-12"), ("2021-%s" % last_h[2:4], "2021-01", last_h)]
+    for lab, a, b in eras:
+        if a <= M[-1] and b >= M[0]:
+            out.append(("era " + lab, lab, max(a, M[0]), min(b, M[-1])))
+    return out
+
+
+def quarters(s, cols=("book", "base", "spx")):
+    """Calendar quarters of the holdout and live months: compounded returns; complete = 3 months with values."""
+    M, P = s["months"], s["period"]
+    q = {}
+    for i, m in enumerate(M):
+        if P[i] == "design":
+            continue
+        key = "%sQ%d" % (m[:4], (int(m[5:7]) - 1) // 3 + 1)
+        q.setdefault(key, []).append(i)
+    out = []
+    for key in sorted(q):
+        ix = q[key]
+        row = {"q": key, "complete": len(ix) == 3, "period": s["period"][ix[-1]]}
+        for c in cols:
+            v = [s[c][i] for i in ix]
+            row[c] = (math.prod(1 + x for x in v) - 1) if all(x is not None for x in v) else None
+        out.append(row)
+    return out
+
+
+def payload(s, strategies, built=None):
+    M = s["months"]
+    per = periods(s)
+    stats = {}
+    for c in SHOWN:
+        stats[c] = {}
+        for key, _lab, a, b in per:
+            ix = [i for i, m in enumerate(M) if a <= m <= b]
+            stats[c][key] = block([s[c][i] for i in ix], [s["spx"][i] for i in ix])
+    roll = {}
+    for c in SHOWN:
+        al, be = rolling(s[c], s["spx"])
+        roll[c] = {"alpha": al, "beta": be}
+    src = hashlib.sha256(open(SERIES, "rb").read()).hexdigest() if os.path.exists(SERIES) else None
+    return {"meta": {"version": VERSION, "built": built or time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
+                     "first": M[0], "last": M[-1], "months": len(M), "series_sha256": src,
+                     "holdout_end": max([m for m, p in zip(M, s["period"]) if p == "holdout"] or [None]),
+                     "live_months": s["period"].count("live")},
+            "months": M, "period": s["period"], "series": {c: s[c] for c in COLS},
+            "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
+            "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"]}
+
+
+# =====================================================================================================================
+# writing
+# =====================================================================================================================
+def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES, salt_path=SALT_PATH,
+          preview=False, log=print, built=None):
+    """Writes the site into out_dir. Without a password: RefuseUnencrypted unless preview=True."""
+    if not password and not preview:
+        raise RefuseUnencrypted("MACRO_BOOK_PASSWORD not set - refusing to publish unencrypted data")
+    from qs.portal import Sealer
+    s = load_series(series_path)
+    with open(strategies_path, encoding="utf-8") as f:
+        strat = json.load(f)
+    data = payload(s, strat, built)
+    if os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(os.path.join(out_dir, "data"))
+    sealer = Sealer(password if password else None, salt_path)
+    with open(os.path.join(out_dir, "data", "data.bin"), "wb") as f:
+        f.write(sealer.seal(data))
+    info = dict(sealer.info, check=base64.b64encode(sealer.seal({"ok": True})).decode())
+    with open(os.path.join(out_dir, "data", "keyinfo.json"), "w", encoding="utf-8") as f:
+        json.dump(info, f)
+    html = open(TEMPLATE, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    with open(os.path.join(out_dir, "wrangler.jsonc"), "w", encoding="utf-8") as f:
+        f.write("// Cloudflare Worker (static assets) - macro book site, published by .github/workflows/gm_site.yml\n")
+        json.dump(WRANGLER, f, indent=2)
+    with open(os.path.join(out_dir, ".assetsignore"), "w", encoding="utf-8") as f:
+        f.write("wrangler.jsonc\n.assetsignore\n.git\n.wrangler\n")
+    with open(os.path.join(out_dir, "_headers"), "w", encoding="utf-8") as f:
+        f.write(HEADERS)
+    with open(os.path.join(out_dir, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write("User-agent: *\nDisallow: /\n")
+    log("site: %s (%d months %s..%s, %d KB data)%s" % (
+        os.path.relpath(out_dir, REPO) if out_dir.startswith(REPO) else out_dir, len(s["months"]), s["months"][0],
+        s["months"][-1], os.path.getsize(os.path.join(out_dir, "data", "data.bin")) // 1024,
+        " UNENCRYPTED PREVIEW (do not publish)" if not password else ""))
+    return data

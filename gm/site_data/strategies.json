@@ -1,0 +1,683 @@
+{
+ "_note": "Strategy register of the macro book site (gm/CHANGES.md 'Site export'). Every test row copies one report line verbatim ('text') with its file and line ('source'); tests/gm_site_smoke.py re-checks each one. Summaries are plain-English readings of those lines.",
+ "strategies": [
+  {
+   "key": "book",
+   "name": "Macro book (A2-final)",
+   "short": "Book",
+   "family": "whole book",
+   "status": "book",
+   "status_note": "Main candidate for the live paper record (holdout passed). Paper only, not real money.",
+   "config": "gm-2.0.4-candidate-x1 (config 77374d7bef), engine gm-2.2.1",
+   "description": "A diversified, rules-based futures book across about 60 markets: stock indexes, government bonds, short-rate futures, currencies and commodities. Four sleeves share the risk: Trend 45%, Carry 25%, Economic trend 15%, Value 15%. The whole book targets about 10% yearly volatility and trades one day after each month-end signal.",
+   "tests": [
+    {
+     "summary": "Design 1975-2010, one-day delay, after costs: Sharpe 1.44, 15.1%/yr above cash, volatility 10.5%, worst fall -19%.",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:40",
+     "text": "BOOK | incumbent | k1 | costs x1 | 1975-2010 | 432 | 1.439 | 15.07 | 10.47 | -19.0 | -0.42 | 1.37"
+    },
+    {
+     "summary": "Design eras: 1975-89 Sharpe 1.22; 1990-2010 Sharpe 1.60.",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:41",
+     "text": "BOOK | incumbent | k1 | costs x1 | 1975-89 | 180 | 1.224 | 13.00 | 10.62 | -19.0 | -1.39 | 1.30"
+    },
+    {
+     "summary": "Design era 1990-2010.",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:42",
+     "text": "BOOK | incumbent | k1 | costs x1 | 1990-2010 | 252 | 1.597 | 16.55 | 10.36 | -16.8 | 0.32 | 1.45"
+    },
+    {
+     "summary": "Batch A2: the challenger with version grids was worse; this book stayed as it was.",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:217",
+     "text": "A2 VERDICT FAIL | H1 lb95 -0.165 <= -0.10 | H3 pass | A2-final book = gm-2.0.4-candidate-x1 (77374d7bef) | the incumbent stays without averaging; no cell of a grid is picked"
+    },
+    {
+     "summary": "Holdout 2011-01..2026-09 (one time, now spent): Sharpe 0.37, bar 0.3.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:86",
+     "text": "CRITERION C1 | net Sharpe | 0.3734 | bar >= 0.3 | PASS"
+    },
+    {
+     "summary": "Holdout worst fall -16.1% (bar -25%).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:87",
+     "text": "CRITERION C2 | worst fall | -16.085% | bar > -25% | PASS"
+    },
+    {
+     "summary": "Holdout correlation with the S&P -0.28 (bar 0.3).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:88",
+     "text": "CRITERION C3 | correlation with the S&P | -0.2780 | bar <= 0.3 | PASS"
+    },
+    {
+     "summary": "Holdout 2022 return +10.1% (bar above 0).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:89",
+     "text": "CRITERION C4 | calendar 2022 | +10.064% | bar > 0 | PASS"
+    },
+    {
+     "summary": "Holdout share of positive quarters 55.6% (bar 50%).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:90",
+     "text": "CRITERION Q1 | complete quarters positive | 55.556% | bar >= 50% | PASS"
+    },
+    {
+     "summary": "Holdout worst quarter -7.2% (bar -12.5%).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:91",
+     "text": "CRITERION Q2 | worst complete quarter | -7.175% | bar > -12.5% | PASS"
+    },
+    {
+     "summary": "Holdout verdict: passed all six registered marks.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:93",
+     "text": "HOLDOUT VERDICT PASS (6 of 6 criteria)"
+    },
+    {
+     "summary": "Registered expected Sharpe 1.18; the holdout's own Sharpe is 0.37.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:94",
+     "text": "EXPECTED SHARPE (7.9 item 5, entry item 4 and addendum 2) | design net Sharpe k = 1 1.439 | selection inflation over the 'book' rows (40 rows with a 1990-2010 Sharpe, mean 1.482, sd 0.117, z 2.19) +0.26 | design minus inflation +1.18 | holdout net Sharpe 0.37 | expected Sharpe 1.18 (PASS: design minus inflation; floored at 0) | context, not used: all 102 book / pod rows, inflation +1.78 -> design minus inflation -0.35"
+    },
+    {
+     "summary": "Holdout with costs doubled: Sharpe 0.20.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:165",
+     "text": "BOOK | A2-final costs x2 (k = 1) | months 189 | Sharpe 0.20 | worst fall -19.1% | corr S&P -0.28 | 2022 +8.9% | quarters positive 52.4% | worst quarter -7.5% | criteria passed 5 of 6"
+    },
+    {
+     "summary": "Holdout with a one-month delay: Sharpe 0.22.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:164",
+     "text": "BOOK | A2-final one-month delay (k = 0 path) | months 189 | Sharpe 0.22 | worst fall -20.6% | corr S&P -0.14 | 2022 +15.3% | quarters positive 52.4% | worst quarter -7.4% | criteria passed 5 of 6"
+    }
+   ]
+  },
+  {
+   "key": "base",
+   "name": "BASE book (book of record)",
+   "short": "BASE",
+   "family": "whole book",
+   "status": "benchmark",
+   "status_note": "The paper book of record until a registered step changes that; the older, simpler design.",
+   "config": "gm-1.2.4 (config f1d682c384)",
+   "description": "The first version of the macro book: the same markets and families with the older volatility estimate and family shares. Shown as an internal yardstick for the main book.",
+   "tests": [
+    {
+     "summary": "Holdout 2011-2026 at the one-day delay: Sharpe 0.31, worst fall -18.5%, 2022 +22.9%, passed 6 of 6 marks (reported, not judged).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:166",
+     "text": "BOOK | BASE gm-1.2.4 k = 1 | months 189 | Sharpe 0.31 | worst fall -18.5% | corr S&P -0.22 | 2022 +22.9% | quarters positive 57.1% | worst quarter -8.4% | criteria passed 6 of 6"
+    }
+   ]
+  },
+  {
+   "key": "spx",
+   "name": "S&P 500 (above cash)",
+   "short": "S&P 500",
+   "family": "market",
+   "status": "benchmark",
+   "status_note": "The market the book is compared with.",
+   "config": "panel series eq_us_spx: SPY total return minus cash from 1993, Ken French US market before",
+   "description": "US large-company stocks with dividends, minus the cash rate, month by month. Alpha on this site is measured against this series.",
+   "tests": []
+  },
+  {
+   "key": "trend",
+   "name": "Trend",
+   "short": "Trend",
+   "family": "pod",
+   "status": "pod of the book",
+   "status_note": "One of the four sleeves of the book; shown alone at equal risk (10% target).",
+   "config": "one-part equal-risk book of the A2-final configuration, one-day delay, after costs",
+   "description": "Follows price trends: long markets that have risen over the past months and short markets that have fallen, in every asset class, sized so each market carries similar risk.",
+   "tests": [
+    {
+     "summary": "Design 1975-2010 alone: Sharpe 1.19 (1975-89 1.26, 1990-2010 1.14).",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:101",
+     "text": "POD | incumbent | trend | 1.19 (432) | 1.26 (180) | 1.14 (252)"
+    },
+    {
+     "summary": "Core book v1: passed placebo, double costs and rebuild, failed the tail test against the joint book: not Core.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:54",
+     "text": "VERDICT | trend | S1 PASS, S2 PASS, S3 FAIL, S4 PASS, live PASS | NOT CORE"
+    },
+    {
+     "summary": "Incubator test against an empty Core book: passed.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:75",
+     "text": "INCUBATOR | trend | Trend (all classes) | T1 alpha 11.41 (432) %/yr, beta 0.00 (432), raw p 0.0000 (432) -> PASS | T2 alpha at 2x costs 10.37 (432) %/yr | T3 placebo share 0.000 PASS | T4 not applicable (empty Core book) | INCUBATOR"
+    },
+    {
+     "summary": "Holdout 2011-2026 alone (reported): Sharpe 0.08, worst fall -23.3%.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:171",
+     "text": "POD | trend alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe 0.08 | mean +0.62 %/yr | vol 8.14 %/yr | worst fall -23.3% | eras 2011-15 0.17 (60) | 2016-20 -0.12 (60) | 2021-01..2026-09 0.18 (69)"
+    }
+   ]
+  },
+  {
+   "key": "carry",
+   "name": "Carry",
+   "short": "Carry",
+   "family": "pod",
+   "status": "pod of the book",
+   "status_note": "One of the four sleeves of the book; shown alone at equal risk (10% target).",
+   "config": "one-part equal-risk book of the A2-final configuration, one-day delay, after costs",
+   "description": "Holds what pays to hold: high-yield against low-yield currencies, the energy futures curve's roll, and bond carry; earns the income gap while prices stay put.",
+   "tests": [
+    {
+     "summary": "Design 1975-2010 alone: Sharpe 1.07 (1975-89 0.76, 1990-2010 1.30).",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:103",
+     "text": "POD | incumbent | carry | 1.07 (432) | 0.76 (180) | 1.30 (252)"
+    },
+    {
+     "summary": "Core book v1 (currencies v2 + energy part): failed the tail test: not Core.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:61",
+     "text": "VERDICT | carry | S1 PASS, S2 PASS, S3 FAIL, S4 PASS, live PASS | NOT CORE"
+    },
+    {
+     "summary": "Incubator test against an empty Core book: passed.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:76",
+     "text": "INCUBATOR | carry | Carry currencies v2 + energy | T1 alpha 6.07 (403) %/yr, beta 0.00 (403), raw p 0.0002 (403) -> PASS | T2 alpha at 2x costs 5.19 (403) %/yr | T3 placebo share 0.000 PASS | T4 not applicable (empty Core book) | INCUBATOR"
+    },
+    {
+     "summary": "Holdout 2011-2026 alone (reported): Sharpe 0.22, worst fall -18.2%.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:172",
+     "text": "POD | carry alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe 0.22 | mean +1.16 %/yr | vol 5.19 %/yr | worst fall -18.2% | eras 2011-15 0.67 (60) | 2016-20 -0.00 (60) | 2021-01..2026-09 0.13 (69)"
+    }
+   ]
+  },
+  {
+   "key": "econ",
+   "name": "Economic trend",
+   "short": "Economic trend",
+   "family": "pod",
+   "status": "pod of the book",
+   "status_note": "One of the four sleeves of the book; shown alone at equal risk (10% target).",
+   "config": "one-part equal-risk book of the A2-final configuration, one-day delay, after costs",
+   "description": "Positions markets by the direction of inflation, trade, monetary policy and risk appetite in each economy (rising inflation: short bonds, and so on).",
+   "tests": [
+    {
+     "summary": "Design 1975-2010 alone: Sharpe 0.53 (1975-89 0.26, 1990-2010 0.71).",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:102",
+     "text": "POD | incumbent | econ | 0.53 (432) | 0.26 (180) | 0.71 (252)"
+    },
+    {
+     "summary": "Incubator test against an empty Core book: passed (shadow part, never Core-eligible).",
+     "source": "tools/bbgq/results/gm_core_v1.txt:78",
+     "text": "INCUBATOR | econ | Economic trend | T1 alpha 5.08 (432) %/yr, beta 0.00 (432), raw p 0.0012 (432) -> PASS | T2 alpha at 2x costs 4.09 (432) %/yr | T3 placebo share 0.001 PASS | T4 not applicable (empty Core book) | INCUBATOR"
+    },
+    {
+     "summary": "Holdout 2011-2026 alone (reported): Sharpe -0.09, worst fall -47.2%.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:173",
+     "text": "POD | econ alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe -0.09 | mean -0.96 %/yr | vol 11.08 %/yr | worst fall -47.2% | eras 2011-15 -0.09 (60) | 2016-20 -0.44 (60) | 2021-01..2026-09 0.90 (69)"
+    },
+    {
+     "summary": "Holdout delay check: reacting 3 months late did better (0.32) than on time (-0.09).",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:175",
+     "text": "D5 | Economic trend alone, net, k = 1 | delay 0: -0.09 (189) | delay 1: -0.02 (189) | delay 3: 0.32 (189) | delay 6: 0.18 (189) | delay 12: 0.21 (189)"
+    }
+   ]
+  },
+  {
+   "key": "value",
+   "name": "Value",
+   "short": "Value",
+   "family": "pod",
+   "status": "pod of the book",
+   "status_note": "One of the four sleeves of the book; shown alone at equal risk (10% target).",
+   "config": "one-part equal-risk book of the A2-final configuration, one-day delay, after costs",
+   "description": "Buys what looks cheap against its own history and sells what looks dear: stock markets on dividend yield, bonds on real yield, currencies on purchasing power.",
+   "tests": [
+    {
+     "summary": "Design 1975-2010 alone: Sharpe 0.15 (1975-89 -0.46, 1990-2010 0.39).",
+     "source": "tools/bbgq/results/gm_a2_v1.txt:104",
+     "text": "POD | incumbent | value | 0.15 (345) | -0.46 (93) | 0.39 (252)"
+    },
+    {
+     "summary": "Core book v1 (equity value part): failed placebo, double costs, tail and rebuild: not Core.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:68",
+     "text": "VERDICT | value | S1 FAIL, S2 FAIL, S3 FAIL, S4 FAIL, live PASS | NOT CORE"
+    },
+    {
+     "summary": "Holdout 2011-2026 alone (reported): Sharpe -0.20, worst fall -30.9%.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:174",
+     "text": "POD | value alone (one-part equal-risk book, k = 1) | window months 189 | Sharpe -0.20 | mean -1.32 %/yr | vol 6.68 %/yr | worst fall -30.9% | eras 2011-15 -0.20 (60) | 2016-20 0.13 (60) | 2021-01..2026-09 -0.48 (69)"
+    }
+   ]
+  },
+  {
+   "key": "c2r1",
+   "name": "card 2 R1: Not paid to hold",
+   "short": "Not paid to hold",
+   "family": "investor rule (Bridgewater (Dalio))",
+   "status": "watch list (Incubator)",
+   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
+   "description": "When the real 10-year US yield sits below a bar, bond holders are not paid for inflation risk: short the US 10-year bond.",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.28%/yr (p 0.0957).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:154",
+     "text": "T1 | card 2 R1 | alpha against the empty Core book (= mean) 1.28 (431) %/yr | bootstrap p 0.0957 (431) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.002 of 1,000 shuffled placebos did as well (PASS).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:156",
+     "text": "T3 | card 2 R1 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.24 (431) | placebos 1000 | share with Sharpe >= the rule's 0.002 | PASS"
+    },
+    {
+     "summary": "Verdict: INCUBATOR.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:158",
+     "text": "B2 VERDICT | card 2 R1 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 PASS, T4 n/a | INCUBATOR"
+    },
+    {
+     "summary": "Design statistics: 431 months, Sharpe 0.24, 1.28%/yr, worst fall -17.4%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:160",
+     "text": "POD | card 2 R1 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 431 | Sharpe 0.24 (431) | mean 1.28 (431) %/yr | achieved vol 5.43 (431) %/yr | max drawdown -17.4 (431) % | skew 2.42 (431) | Lo-adjusted Sharpe 0.24 (431)"
+    },
+    {
+     "summary": "Holdout 2011-2026 (descriptive, no verdict): Sharpe -0.00, -0.00%/yr, worst fall -31.3%, held 170 months.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:178",
+     "text": "CARD | card 2 R1 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.00 | mean -0.00 %/yr | vol 7.36 %/yr | worst fall -31.3% | held months 170 | eras 2011-15 -0.56 (60) | 2016-20 -0.59 (60) | 2021-01..2026-09 0.57 (69)"
+    }
+   ]
+  },
+  {
+   "key": "c3r2",
+   "name": "card 3 R2: Steepener",
+   "short": "Steepener",
+   "family": "investor rule (Graham Capital / Elliott card)",
+   "status": "watch list (Incubator)",
+   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
+   "description": "When the US 2-year to 10-year curve is flat (below 1 point or below its long-run average), position for it to steepen: long 2-year, short 10-year.",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.99%/yr (p 0.0315).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:188",
+     "text": "T1 | card 3 R2 | alpha against the empty Core book (= mean) 1.99 (414) %/yr | bootstrap p 0.0315 (414) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.029 of 1,000 shuffled placebos did as well (PASS).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:190",
+     "text": "T3 | card 3 R2 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.33 (414) | placebos 1000 | share with Sharpe >= the rule's 0.029 | PASS"
+    },
+    {
+     "summary": "Verdict: INCUBATOR.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:192",
+     "text": "B2 VERDICT | card 3 R2 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 PASS, T4 n/a | INCUBATOR"
+    },
+    {
+     "summary": "Design statistics: 414 months, Sharpe 0.33, 1.99%/yr, worst fall -19.3%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:194",
+     "text": "POD | card 3 R2 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 414 | Sharpe 0.33 (414) | mean 1.99 (414) %/yr | achieved vol 6.04 (414) %/yr | max drawdown -19.3 (414) % | skew 1.82 (414) | Lo-adjusted Sharpe 0.34 (414)"
+    },
+    {
+     "summary": "Holdout 2011-2026 (descriptive, no verdict): Sharpe -0.08, -0.53%/yr, worst fall -26.9%, held 108 months.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:179",
+     "text": "CARD | card 3 R2 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.08 | mean -0.53 %/yr | vol 6.35 %/yr | worst fall -26.9% | held months 108 | eras 2011-15 flat (60) | 2016-20 0.06 (60) | 2021-01..2026-09 -0.18 (69)"
+    }
+   ]
+  },
+  {
+   "key": "c4r1",
+   "name": "card 4 R1: Year-end window",
+   "short": "Year-end window",
+   "family": "investor rule (Cem Karsan)",
+   "status": "watch list (Incubator)",
+   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
+   "description": "Hold the S&P 500 from end-October or mid-December to mid-January, when dealer hedging and year-end flows tend to lift the index (versions: always, only above last year-end, long above / short below).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.66%/yr (p 0.0002).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:224",
+     "text": "T1 | card 4 R1 | alpha against the empty Core book (= mean) 1.66 (432) %/yr | bootstrap p 0.0002 (432) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.011 of 1,000 shuffled placebos did as well (PASS).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:226",
+     "text": "T3 | card 4 R1 | placebo (windows moved within their year) | net Sharpe 0.59 (432) | placebos 1000 | share with Sharpe >= the rule's 0.011 | PASS"
+    },
+    {
+     "summary": "Verdict: INCUBATOR.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:228",
+     "text": "B2 VERDICT | card 4 R1 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 PASS, T4 n/a | INCUBATOR"
+    },
+    {
+     "summary": "Design statistics: 432 months, Sharpe 0.59, 1.66%/yr, worst fall -5.5%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:230",
+     "text": "POD | card 4 R1 | net, daily windows (E14), costs x1, held size 0.10 / 0.40 | months 432 | Sharpe 0.59 (432) | mean 1.66 (432) %/yr | achieved vol 2.81 (432) %/yr | max drawdown -5.5 (432) % | skew 3.16 (432) | Lo-adjusted Sharpe 0.68 (432)"
+    },
+    {
+     "summary": "Holdout 2011-2026 (descriptive, no verdict): Sharpe 0.73, +1.92%/yr, worst fall -5.2%, held 43 months.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:180",
+     "text": "CARD | card 4 R1 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe 0.73 | mean +1.92 %/yr | vol 2.64 %/yr | worst fall -5.2% | held months 43 | eras 2011-15 0.79 (60) | 2016-20 0.87 (60) | 2021-01..2026-09 0.53 (69)"
+    }
+   ]
+  },
+  {
+   "key": "c4r5",
+   "name": "card 4 R5: Disinflation steepener",
+   "short": "Disinflation steepener",
+   "family": "investor rule (Cem Karsan)",
+   "status": "watch list (Incubator)",
+   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
+   "description": "When inflation is falling (and, in one version, the Fed is cutting), position for a steeper US curve: long 2-year, short 10-year.",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.43%/yr (p 0.0426).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:258",
+     "text": "T1 | card 4 R5 | alpha against the empty Core book (= mean) 1.43 (414) %/yr | bootstrap p 0.0426 (414) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.040 of 1,000 shuffled placebos did as well (PASS).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:260",
+     "text": "T3 | card 4 R5 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.29 (414) | placebos 1000 | share with Sharpe >= the rule's 0.040 | PASS"
+    },
+    {
+     "summary": "Verdict: INCUBATOR.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:262",
+     "text": "B2 VERDICT | card 4 R5 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 PASS, T4 n/a | INCUBATOR"
+    },
+    {
+     "summary": "Design statistics: 414 months, Sharpe 0.29, 1.43%/yr, worst fall -12.9%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:264",
+     "text": "POD | card 4 R5 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 414 | Sharpe 0.29 (414) | mean 1.43 (414) %/yr | achieved vol 4.88 (414) %/yr | max drawdown -12.9 (414) % | skew 0.96 (414) | Lo-adjusted Sharpe 0.30 (414)"
+    },
+    {
+     "summary": "Holdout 2011-2026 (descriptive, no verdict): Sharpe -0.05, -0.19%/yr, worst fall -12.9%, held 99 months.",
+     "source": "tools/bbgq/results/gm_holdout_v1.txt:181",
+     "text": "CARD | card 4 R5 | B2 held size, versions averaged, DESCRIPTIVE (stays Incubator) | months 189 | Sharpe -0.05 | mean -0.19 %/yr | vol 3.95 %/yr | worst fall -12.9% | held months 99 | eras 2011-15 0.15 (60) | 2016-20 -0.06 (60) | 2021-01..2026-09 -0.16 (69)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "b1_curve",
+   "name": "Curve carry (B1)",
+   "short": "Curve carry (B1)",
+   "family": "new pod",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Commodity curve carry: long the far contract against the near one where the curve pays, in 16 commodities.",
+   "why": "Placebo test failed and the edge vanished at double costs; worst fall -38.7%.",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 0.54%/yr (p 0.3846).",
+     "source": "tools/bbgq/results/gm_b1_v1.txt:64",
+     "text": "T1 | alpha against the empty Core book (= mean) 0.54 (251) %/yr | bootstrap p 0.3846 (251) (raw; Holm count 0: B1 has no Core-eligible pod) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.149 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b1_v1.txt:66",
+     "text": "T3 | placebo window 1990-02..2010-12 | pod net Sharpe 0.10 (251) | placebos 1000 | share with Sharpe >= the pod's 0.149 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b1_v1.txt:68",
+     "text": "B1 VERDICT | Curve carry | not Core-eligible (7.2 not qualified; no registered live source) | T1 alpha > 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 251 months, Sharpe 0.10, 0.54%/yr, worst fall -38.7%.",
+     "source": "tools/bbgq/results/gm_b1_v1.txt:71",
+     "text": "POD | net, k = 0, costs x1 | months 251 | Sharpe 0.10 (251) | mean 0.54 (251) %/yr | achieved vol 5.67 (251) %/yr | max drawdown -38.7 (251) % | skew -0.36 (251) | Lo-adjusted Sharpe 0.06 (251)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "strip",
+   "name": "Strip reversion (B2)",
+   "short": "Strip reversion (B2)",
+   "family": "new pod",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Fades local bends between neighbouring short-rate futures contracts (Eurodollar, Euribor), expecting them to flatten.",
+   "why": "Lost money after costs (Sharpe -0.29); what gross profit there was came from roll, i.e. Carry.",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: -0.32%/yr (p 0.9210).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:80",
+     "text": "T1 | Strip reversion | alpha against the empty Core book (= mean) -0.32 (201) %/yr | bootstrap p 0.9210 (201) (raw; Holm count 0: no Core-eligible pod in B2) | alpha <= 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.138 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:82",
+     "text": "T3 | Strip reversion | placebo window 1994-03..2010-11 | net Sharpe -0.29 (201) | placebos 1000 | share with Sharpe >= the pod's 0.138 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:84",
+     "text": "B2 VERDICT | Strip reversion | not Core-eligible (7.2 qualified, no registered live source) | T1 alpha <= 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 201 months, Sharpe -0.29, -0.32%/yr, worst fall -6.0%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:86",
+     "text": "POD | Strip reversion | net, k = 1, costs x1 | months 201 | Sharpe -0.29 (201) | mean -0.32 (201) %/yr | achieved vol 1.11 (201) %/yr | max drawdown -6.0 (201) % | skew 0.02 (201) | Lo-adjusted Sharpe -0.39 (201)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c1r1",
+   "name": "card 1 R1: Squeeze",
+   "short": "card 1 R1: Squeeze",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Druckenmiller / Bessent card: when oil, the dollar and rates all rise, go long US 2-year and 10-year bonds (the squeeze forces a policy turn).",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.24%/yr (p 0.1182).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:103",
+     "text": "T1 | card 1 R1 | alpha against the empty Core book (= mean) 1.24 (431) %/yr | bootstrap p 0.1182 (431) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.656 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:105",
+     "text": "T3 | card 1 R1 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.21 (431) | placebos 1000 | share with Sharpe >= the rule's 0.656 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:107",
+     "text": "B2 VERDICT | card 1 R1 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 431 months, Sharpe 0.21, 1.24%/yr, worst fall -34.2%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:109",
+     "text": "POD | card 1 R1 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 431 | Sharpe 0.21 (431) | mean 1.24 (431) %/yr | achieved vol 5.87 (431) %/yr | max drawdown -34.2 (431) % | skew -0.57 (431) | Lo-adjusted Sharpe 0.19 (431)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c1r2",
+   "name": "card 1 R2: Tightening into warnings",
+   "short": "card 1 R2: Tightening into warnings",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Druckenmiller / Bessent card: when the Fed keeps tightening while warning signs pile up, position for the turn.",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.02%/yr (p 0.1592).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:120",
+     "text": "T1 | card 1 R2 | alpha against the empty Core book (= mean) 1.02 (414) %/yr | bootstrap p 0.1592 (414) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.618 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:122",
+     "text": "T3 | card 1 R2 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.20 (414) | placebos 1000 | share with Sharpe >= the rule's 0.618 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:124",
+     "text": "B2 VERDICT | card 1 R2 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 414 months, Sharpe 0.20, 1.02%/yr, worst fall -30.1%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:126",
+     "text": "POD | card 1 R2 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 414 | Sharpe 0.20 (414) | mean 1.02 (414) %/yr | achieved vol 5.20 (414) %/yr | max drawdown -30.1 (414) % | skew -1.10 (414) | Lo-adjusted Sharpe 0.17 (414)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c1r5",
+   "name": "card 1 R5: After the fall",
+   "short": "card 1 R5: After the fall",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Druckenmiller / Bessent card: after a currency collapse, go long that country's stock index.",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 1.81%/yr (p 0.0115).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:137",
+     "text": "T1 | card 1 R5 | alpha against the empty Core book (= mean) 1.81 (431) %/yr | bootstrap p 0.0115 (431) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.305 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:139",
+     "text": "T3 | card 1 R5 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.36 (431) | placebos 1000 | share with Sharpe >= the rule's 0.305 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:141",
+     "text": "B2 VERDICT | card 1 R5 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 431 months, Sharpe 0.36, 1.81%/yr, worst fall -16.9%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:143",
+     "text": "POD | card 1 R5 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 431 | Sharpe 0.36 (431) | mean 1.81 (431) %/yr | achieved vol 4.98 (431) %/yr | max drawdown -16.9 (431) % | skew -0.45 (431) | Lo-adjusted Sharpe 0.40 (431)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c2r2",
+   "name": "card 2 R2: Rates-only repricing",
+   "short": "card 2 R2: Rates-only repricing",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Bridgewater card: when the 10-year yield jumps 1-1.5 points in a year and stocks have not yet fallen, short the S&P 500.",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: -1.33%/yr (p 0.9104).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:171",
+     "text": "T1 | card 2 R2 | alpha against the empty Core book (= mean) -1.33 (431) %/yr | bootstrap p 0.9104 (431) (raw; rule layers are outside the Holm count) | alpha <= 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.261 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:173",
+     "text": "T3 | card 2 R2 | placebo (12-month blocks of the direction arrays) | net Sharpe -0.23 (431) | placebos 1000 | share with Sharpe >= the rule's 0.261 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:175",
+     "text": "B2 VERDICT | card 2 R2 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha <= 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 431 months, Sharpe -0.23, -1.33%/yr, worst fall -43.8%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:177",
+     "text": "POD | card 2 R2 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 431 | Sharpe -0.23 (431) | mean -1.33 (431) %/yr | achieved vol 5.72 (431) %/yr | max drawdown -43.8 (431) % | skew 1.67 (431) | Lo-adjusted Sharpe -0.21 (431)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c3r4",
+   "name": "card 3 R4: No alternative",
+   "short": "card 3 R4: No alternative",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Graham / Elliott card: when the S&P's forward earnings yield minus the T-bill rate is low, short the S&P 500.",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: 0.18%/yr (p 0.4032).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:206",
+     "text": "T1 | card 3 R4 | alpha against the empty Core book (= mean) 0.18 (311) %/yr | bootstrap p 0.4032 (311) (raw; rule layers are outside the Holm count) | alpha > 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.083 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:208",
+     "text": "T3 | card 3 R4 | placebo (12-month blocks of the direction arrays) | net Sharpe 0.04 (311) | placebos 1000 | share with Sharpe >= the rule's 0.083 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:210",
+     "text": "B2 VERDICT | card 3 R4 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha > 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 311 months, Sharpe 0.04, 0.18%/yr, worst fall -20.7%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:212",
+     "text": "POD | card 3 R4 | net, k = 1, costs x1, held size 0.10 / 0.40 | months 311 | Sharpe 0.04 (311) | mean 0.18 (311) %/yr | achieved vol 4.09 (311) %/yr | max drawdown -20.7 (311) % | skew 1.41 (311) | Lo-adjusted Sharpe 0.05 (311)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "c4r3",
+   "name": "card 4 R3: After the ramp",
+   "short": "card 4 R3: After the ramp",
+   "family": "investor rule",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Karsan card: short the S&P in the windows after the year-end ramp (mid-January, February-March expiries).",
+   "why": "Did not pass the B2 rule tests (the placebo test, and for some the average return).",
+   "tests": [
+    {
+     "summary": "Test 1, average return above zero: -0.23%/yr (p 0.8058).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:241",
+     "text": "T1 | card 4 R3 | alpha against the empty Core book (= mean) -0.23 (432) %/yr | bootstrap p 0.8058 (432) (raw; rule layers are outside the Holm count) | alpha <= 0"
+    },
+    {
+     "summary": "Test 3, placebo: a share 0.366 of 1,000 shuffled placebos did as well (FAIL).",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:243",
+     "text": "T3 | card 4 R3 | placebo (windows moved within their year) | net Sharpe -0.14 (432) | placebos 1000 | share with Sharpe >= the rule's 0.366 | FAIL"
+    },
+    {
+     "summary": "Verdict: SHELVED.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:245",
+     "text": "B2 VERDICT | card 4 R3 | rule layer (hindsight-flagged, never Core) | F0 met, T1 alpha <= 0, T3 FAIL, T4 n/a | SHELVED"
+    },
+    {
+     "summary": "Design statistics: 432 months, Sharpe -0.14, -0.23%/yr, worst fall -17.3%.",
+     "source": "tools/bbgq/results/gm_b2_v1.txt:247",
+     "text": "POD | card 4 R3 | net, daily windows (E14), costs x1, held size 0.10 / 0.40 | months 432 | Sharpe -0.14 (432) | mean -0.23 (432) %/yr | achieved vol 1.61 (432) %/yr | max drawdown -17.3 (432) % | skew 3.00 (432) | Lo-adjusted Sharpe -0.15 (432)"
+    }
+   ]
+  },
+  {
+   "key": null,
+   "id": "value_eq",
+   "name": "Value equities (Core v1 part)",
+   "short": "Value equities (Core v1 part)",
+   "family": "part of a pod",
+   "status": "set aside (Shelved)",
+   "status_note": "Set aside after its registered tests; no series on this site.",
+   "description": "Stock markets ranked on dividend yield: the equity part of the Value sleeve, tested alone for Core.",
+   "why": "Failed placebo, double costs, tail and rebuild tests; Shelved as a part (it stays inside Value in the book, as registered).",
+   "tests": [
+    {
+     "summary": "Core v1 placebo.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:62",
+     "text": "S1 | value | window 1983-03..2010-12 (334 months) | part net Sharpe 0.01 | placebos 1000 | share with Sharpe >= the part's 0.462 | FAIL"
+    },
+    {
+     "summary": "Core v1 double costs.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:63",
+     "text": "S2 | value | net mean at twice the costs -0.13 (334) %/yr | FAIL"
+    },
+    {
+     "summary": "Core v1 verdict.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:68",
+     "text": "VERDICT | value | S1 FAIL, S2 FAIL, S3 FAIL, S4 FAIL, live PASS | NOT CORE"
+    },
+    {
+     "summary": "Incubator test.",
+     "source": "tools/bbgq/results/gm_core_v1.txt:77",
+     "text": "INCUBATOR | value | Value equities | T1 alpha 0.04 (334) %/yr, beta 0.00 (334), raw p 0.4809 (334) -> PASS | T2 alpha at 2x costs -0.13 (334) %/yr | T3 placebo share 0.462 FAIL | T4 not applicable (empty Core book) | SHELVED"
+    }
+   ]
+  }
+ ]
+}
