@@ -95,7 +95,10 @@ td.grp{background:var(--surface-2);text-align:left;font-weight:600;color:var(--t
 .reg .name{font-weight:600}
 .badge{font-size:11.5px;padding:2px 8px;border-radius:999px;color:var(--text)}
 .b-book{background:var(--badge-book)} .b-benchmark{background:var(--badge-bench)} .b-pod{background:var(--badge-pod)}
-.b-watch{background:var(--badge-watch)} .b-shelf{background:var(--badge-shelf)}
+.b-watch{background:var(--badge-watch)} .b-shelf{background:var(--badge-shelf)} .b-und{background:var(--mid)}
+.rd{font-size:11.5px;padding:1px 7px;border-radius:999px;white-space:nowrap} .rd-shown{background:var(--pos-2)} .rd-und{background:var(--mid)} .rd-not{background:var(--neg-2)}
+.ok{color:var(--text)} .no{color:var(--text-3);text-decoration:line-through} .kpi{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.kpi .big{font-family:Charter,Georgia,serif;font-size:40px;line-height:1} ol.find li{margin:.35em 0}
 .reg ul.tests{margin:6px 0 0 0;padding:0;list-style:none}
 .reg ul.tests li{margin:4px 0;font-size:13.5px}
 .reg details.item>summary{cursor:pointer;list-style:none;display:block}
@@ -134,7 +137,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;colo
   <div class="brand">Macro book record</div>
   <nav class="toc">
     <a href="#overview">Overview</a><a href="#growth">Growth</a><a href="#explore">Alpha over time</a>
-    <a href="#parts">Parts</a><a href="#tables">Tables</a><a href="#register">Register</a><a href="#methods">Methods</a>
+    <a href="#parts">Parts</a><a href="#checks">Checks</a><a href="#tables">Tables</a><a href="#register">Register</a><a href="#methods">Methods</a>
   </nav>
   <button id="theme" type="button" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
 </div></header>
@@ -187,9 +190,41 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;colo
   <div class="legend" id="lgPods"></div>
   <div class="chart" id="chPods"></div>
   <h2 style="margin-top:26px">Watch-list investor rules</h2>
-  <p class="muted small">Four rules taken from investors' own words that passed their design-period tests. They were written after 2010, so they can never join the core book on history; they sit on a watch list at a small fixed size and must earn their place live.</p>
+  <p class="muted small">Four rules taken from investors' own words that passed their design-period tests. They were written after 2010, so they can never join the core book on history; they sit on a watch list at a small fixed size and must earn their place live. Two of them (the steepeners) are now "undecided" because their own disproof test holds.</p>
   <div class="legend" id="lgCards"></div>
   <div class="chart" id="chCards"></div>
+</section>
+
+<section id="checks">
+  <h2>What the checks say (December 2026)</h2>
+  <p class="muted small">After the holdout, an independent weakness check listed 37 weak points in how the book was tested. The fixes below were written down first (TESTING_PROTOCOL 7.14, 2 Dec 2026) and then computed from this page's series and from AQR's public factor files. They are descriptive: they change no rule except two labels.</p>
+  <div class="card">
+    <h3>The figure to plan on</h3>
+    <div class="kpi"><div class="big" id="planSR"></div><div class="small" id="planTxt"></div></div>
+    <div class="chart" id="chPlan" style="margin-top:8px"></div>
+    <p class="tiny" id="planNote"></p>
+  </div>
+  <div class="card">
+    <h3>Is it just us? Our strategies against AQR's published versions</h3>
+    <p class="small muted">Sharpe in 1975-2010 (open dot) and from 2011 (filled dot), ours and AQR's matching public factor. If both fell by a similar amount, the drop is shared by the whole strategy type rather than caused by how we fitted ours.</p>
+    <div class="legend" id="lgAqr"></div>
+    <div class="chart" id="chAqr"></div>
+    <div class="tablewrap"><table id="aqrTable"></table></div>
+  </div>
+  <div class="card">
+    <h3>Shown, undecided, or shown not to work</h3>
+    <p class="small muted">Each item's Sharpe with its 90% range (block bootstrap). "Shown" needs a passed registered test and a range above zero; "shown not to work" needs the whole range below 0.2; everything else is undecided and keeps being tracked.</p>
+    <div class="tablewrap"><table id="readTable"></table></div>
+  </div>
+  <div class="card">
+    <h3>The six holdout marks, part by part (2011-2026)</h3>
+    <p class="small muted">The book passed all six. Here each part is held to the same marks: Sharpe at least 0.3, worst fall smaller than 25%, correlation with the S&amp;P at most 0.3, a gain in 2022, at least half of quarters up, worst quarter smaller than 12.5%. Struck-through figures miss their mark.</p>
+    <div class="tablewrap"><table id="r04Table"></table></div>
+  </div>
+  <div class="card">
+    <h3>What else came out</h3>
+    <ol class="find small" id="findings"></ol>
+  </div>
 </section>
 
 <section id="tables">
@@ -405,6 +440,7 @@ function renderCharts(){
   const cards = ["c2r1", "c3r2", "c4r1", "c4r5"].map((kk, i) => ({name: NAMES[kk], color: C[i], vals: growth(ret(kk, false))}));
   legend($("#lgCards"), cards);
   chart($("#chCards"), {series: cards, log: true, yfmt: v => "$" + gfmt(v), endfmt: v => "$" + gfmt(v), aria: "Growth of the watch-list rules"});
+  if (D.repairs) renderChecks();
 }
 
 function statCells(s, metric){
@@ -430,6 +466,8 @@ function renderHead(){
   const tiles = [["Sharpe, design", num(d.sharpe, 2), "1975-2010, fitted years"], ["Sharpe, holdout", num(h.sharpe, 2), "unseen years, one-time check"],
     ["Alpha vs S&P, holdout", pct(h.alpha, 1, true), fin(h.alpha_t) ? `per year · t ${num(h.alpha_t, 1)}` : "per year"],
     ["Worst fall, holdout", pct(h.maxdd, 1), "from a previous high"], ["Correlation with S&P, holdout", num(h.corr, 2), "−1 to +1"]];
+  const RP = D.repairs && D.repairs.planning;
+  if (RP) tiles.splice(2, 0, ["Planning Sharpe", num(RP.sharpe, 2), `90% range ${num(RP.lo, 2)} to ${num(RP.hi, 2)}`]);
   if (st.live && st.live.n) tiles.push(["Sharpe, live", st.live.n >= 12 ? num(st.live.sharpe, 2) : "–", st.live.n + " live months"]);
   $("#tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join("");
   const rows = [["Sharpe ratio", s => num(s.sharpe, 2)], ["Average return per year, above cash", s => pct(s.ann, 1, true)], ["Volatility per year", s => pct(s.vol, 1)],
@@ -445,8 +483,8 @@ function renderHead(){
   const live = st.live && st.live.n ? `${st.live.n} live months so far.` : "No live months yet: the live paper record starts after this export.";
   $("#caveats").innerHTML = [
     `The holdout Sharpe (${num(h.sharpe, 2)}) is ${fin(h.sharpe) && fin(d.sharpe) && d.sharpe > 0 ? Math.round(100 * h.sharpe / d.sharpe) + "%" : "a fraction"} of the design Sharpe (${num(d.sharpe, 2)}). Design years were used to build and choose the rules, so their numbers are flattered.`,
-    `The holdout review (gm/CHANGES.md, HOLDOUT RUN) plans on a Sharpe of roughly 0.3-0.4 until the live record says otherwise. The registered expected Sharpe of 1.18 (design minus a luck discount) is not a usable expectation.`,
-    `An independent weakness check (December 2026, one-off, low confidence) found the registered expected Sharpe of 1.18 not credible and that the one-time holdout was run on a book none of whose parts had qualified under the rules (its register R01-R05; docs/research/weakness_check/SUMMARY_2026-12.md).`,
+    RP ? `Since 2 Dec 2026 the figure to plan on is the holdout Sharpe itself, ${num(RP.sharpe, 2)} (90% range ${num(RP.lo, 2)} to ${num(RP.hi, 2)}). It replaces the earlier registered 1.18, which an independent weakness check found not credible (TESTING_PROTOCOL 7.14; see Checks).` : `The registered expected Sharpe of 1.18 is not a usable expectation; plan on roughly 0.3-0.4.`,
+    `The one-time holdout was run on the whole book even though none of its parts had qualified under the rules (weakness check R04-R05). Part by part, the 2011-2026 results are weak; see Checks.`,
     `The holdout report also found the book nearly flat in 2016-2020, and that doubling costs or trading a month late each roughly halves the holdout Sharpe (0.20 and 0.22).`,
     `Paper only. These are simulated returns, not a trading account, and not investment advice. ${live}`].map(x => `<li>${x}</li>`).join("");
 }
@@ -487,10 +525,10 @@ function renderQuarters(){
   $("#qTable").innerHTML = t + "</tbody>";
 }
 
-const BADGE = {"book": "b-book", "benchmark": "b-benchmark", "pod of the book": "b-pod", "watch list (Incubator)": "b-watch", "set aside (Shelved)": "b-shelf"};
+const BADGE = {"book": "b-book", "benchmark": "b-benchmark", "pod of the book": "b-pod", "watch list (Incubator)": "b-watch", "watch list (undecided)": "b-und", "set aside (Shelved)": "b-shelf"};
 function renderRegister(){
-  const order = ["book", "benchmark", "pod of the book", "watch list (Incubator)", "set aside (Shelved)"];
-  const heads = {"book": "The book", "benchmark": "Yardsticks", "pod of the book": "Parts of the book", "watch list (Incubator)": "Watch list (Incubator)", "set aside (Shelved)": "Set aside (Shelved)"};
+  const order = ["book", "benchmark", "pod of the book", "watch list (Incubator)", "watch list (undecided)", "set aside (Shelved)"];
+  const heads = {"book": "The book", "benchmark": "Yardsticks", "pod of the book": "Parts of the book", "watch list (Incubator)": "Watch list (Incubator)", "watch list (undecided)": "Watch list (undecided: own falsifier holds)", "set aside (Shelved)": "Set aside (Shelved)"};
   let h = "";
   order.forEach(st => { const items = D.strategies.filter(s => s.status === st); if (!items.length) return;
     h += `<div class="card reg"><h3>${heads[st]}</h3>`;
@@ -506,7 +544,72 @@ function renderRegister(){
   $("#reg").innerHTML = h;
 }
 
-function renderAll(){ renderHead(); renderPick(); renderPeriodTable(); renderQuarters(); renderRegister(); renderCharts(); }
+/* ---------------------------------------------------------------- checks (TESTING_PROTOCOL 7.14) */
+const RNAME = {book: "Book", base: "BASE book", trend: "Trend", carry: "Carry", econ: "Economic trend", value: "Value",
+  c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener",
+  "equal-risk pods": "Four parts, equal risk", "45/25/15/15 risk-share pods": "Four parts, book's shares"};
+const RDC = {"shown": "rd-shown", "undecided": "rd-und", "shown not to work": "rd-not"};
+function hchart(host, rows, o){   // horizontal dot / range chart: rows [{label, marks:[{v, color, open, lo, hi}]}]
+  host.innerHTML = ""; if (!rows.length) return;
+  const W = Math.max(280, host.clientWidth), narrow = W < 560, rh = o.rh || 30, labW = narrow ? 110 : 190;
+  const H = rows.length * rh + 34, m = {l: labW, r: 16, t: 8, b: 24}, pw = W - m.l - m.r;
+  let lo = o.lo, hi = o.hi; const X = v => m.l + (v - lo) / (hi - lo) * pw;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": o.aria || "chart"}, host);
+  const st = niceStep(hi - lo, narrow ? 4 : 8);
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st){ const x = X(v);
+    el("line", {x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: css(Math.abs(v) < 1e-9 ? "--muted-line" : "--grid"), "stroke-width": 1}, svg);
+    const t = el("text", {x, y: H - 8, "text-anchor": "middle"}, svg); t.textContent = num(v, Math.abs(st) < 0.5 ? 1 : 0); }
+  (o.refs || []).forEach(r => { const x = X(r.v); el("line", {x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: r.color, "stroke-width": 1.5, "stroke-dasharray": "4 3"}, svg); });
+  rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+    const t = el("text", {x: m.l - 8, y: y + 4, "text-anchor": "end", class: "lab"}, svg); t.textContent = r.label;
+    r.marks.forEach((k, j) => { const yy = y + (r.marks.length > 1 ? (j - (r.marks.length - 1) / 2) * 9 : 0);
+      if (fin(k.lo) && fin(k.hi)) el("line", {x1: X(k.lo), x2: X(k.hi), y1: yy, y2: yy, stroke: k.color, "stroke-width": 3, "stroke-linecap": "round", opacity: .45}, svg);
+      if (fin(k.from)) el("line", {x1: X(k.from), x2: X(k.v), y1: yy, y2: yy, stroke: k.color, "stroke-width": 2}, svg);
+      if (fin(k.from)) el("circle", {cx: X(k.from), cy: yy, r: 4.5, fill: css("--surface"), stroke: k.color, "stroke-width": 2}, svg);
+      el("circle", {cx: X(k.v), cy: yy, r: 5, fill: k.color, stroke: css("--surface"), "stroke-width": 1.5}, svg); }); });
+}
+function renderChecks(){
+  const R = D.repairs, sec = $("#checks"); if (!R){ sec.hidden = true; return; } sec.hidden = false;
+  const C = COLORS(), P = R.planning;
+  $("#planSR").textContent = num(P.sharpe, 2);
+  $("#planTxt").innerHTML = `Sharpe of the book on the 2011-2026 years nobody had seen, with its 90% range <b>${num(P.lo, 2)} to ${num(P.hi, 2)}</b>. It replaces the registered 1.18. Any backtest figure here should be read beside the same figure times ${num(P.ratio, 2)}, the share of the design Sharpe that survived.`;
+  const vr = Object.entries(P.variants);
+  hchart($("#chPlan"), [{label: "Planning figure", marks: [{v: P.sharpe, lo: P.lo, hi: P.hi, color: C[0]}]},
+    {label: "Registered (dropped)", marks: [{v: P.registered_expected, color: C[1]}]}, {label: "Design (fitted)", marks: [{v: P.design, color: C[2]}]}],
+    {lo: -0.2, hi: 1.6, aria: "Planning Sharpe with range"});
+  $("#planNote").textContent = "Other figures printed beside it and not used: " + vr.map(([k, v]) => `${k}: ${num(v, 2)}`).join(" · ") +
+    `. Live warning line: a 36-month Sharpe below ${num(P.band36, 2)}.`;
+  // AQR
+  const A = R.aqr || [], lab = {book: "Whole book", trend: "Trend", carry: "Carry", value: "Value"};
+  legend($("#lgAqr"), [{name: "Ours", color: C[0]}, {name: "AQR public factor", color: C[1]}]);
+  hchart($("#chAqr"), A.map(a => ({label: lab[a.ours], marks: [{from: a.ours_design, v: a.ours_after, color: C[0]}, {from: a.aqr_design, v: a.aqr_after, color: C[1]}]})),
+    {lo: -0.4, hi: 1.6, rh: 38, aria: "Sharpe before and after 2011, ours and AQR"});
+  let t = `<thead><tr><th class="l">Ours</th><th class="l">AQR factor</th><th>Ours 1975-2010</th><th>Ours 2011+</th><th>AQR 1975-2010</th><th>AQR 2011+</th><th class="l">Reading</th></tr></thead><tbody>`;
+  A.forEach(a => { t += `<tr><td class="l">${lab[a.ours]}</td><td class="l">${esc(a.aqr)}</td><td>${num(a.ours_design, 2)}</td><td>${num(a.ours_after, 2)}</td><td>${num(a.aqr_design, 2)}</td><td>${num(a.aqr_after, 2)} <span class="tiny">(to ${esc(a.aqr_last)})</span></td><td class="l small">${a.reading === "ours only" ? "drop is ours only" : "drop shared with the published factor"}</td></tr>`; });
+  $("#aqrTable").innerHTML = t + "</tbody>";
+  // three-way
+  const items = [...new Set(R.reading.map(r => r.item))];
+  t = `<thead><tr><th class="l">Item</th><th>Design Sharpe (range)</th><th class="l">Reading</th><th>2011-2026 Sharpe (range)</th><th class="l">Reading</th><th class="l">Registered label</th></tr></thead><tbody>`;
+  items.forEach(k => { const d = R.reading.find(r => r.item === k && r.period === "design"), h = R.reading.find(r => r.item === k && r.period === "holdout");
+    const cell = r => r ? `<td>${num(r.sharpe, 2)} <span class="tiny">(${num(r.lo, 2)} to ${num(r.hi, 2)})</span></td><td class="l"><span class="rd ${RDC[r.reading]}">${r.reading}</span></td>` : `<td>–</td><td></td>`;
+    t += `<tr><td class="l">${RNAME[k] || k}</td>${cell(d)}${cell(h)}<td class="l tiny">${esc((h && h.label) || (d && d.label) || "")}</td></tr>`; });
+  $("#readTable").innerHTML = t + "</tbody>";
+  // six marks
+  const mk = (v, ok) => `<span class="${ok ? "ok" : "no"}">${v}</span>`;
+  t = `<thead><tr><th class="l">2011-2026</th><th>Sharpe</th><th>Worst fall</th><th>Corr. S&amp;P</th><th>2022</th><th>Quarters up</th><th>Worst qtr</th><th>Met</th></tr></thead><tbody>`;
+  R.r04.forEach(r => { t += `<tr><td class="l">${RNAME[r.item] || r.item}</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; });
+  if (R.tsmom_criteria){ const r = R.tsmom_criteria; t += `<tr><td class="grp" colspan="8">Outside yardstick</td></tr><tr><td class="l">AQR trend factor (TSMOM, to ${esc(r.end)})</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; }
+  $("#r04Table").innerHTML = t + "</tbody>";
+  const r17 = R.r17 || {}, r16 = R.r16 || {};
+  $("#findings").innerHTML = [
+    `<b>The parts don't add up to the book yet.</b> In 2011-2026 the four parts barely moved together (average correlation ${num(r17.avg, 2, true)}), and mixed in the book's own shares they give a Sharpe of only ${num(r17.mix_share, 2)}, against ${num(r17.book, 2)} for the book. Something inside the book (its overall risk scaling, caps or costs) accounts for the gap. A job on the PC will split the book's return into its parts to find out; until then the book's 0.37 is not fully explained.`,
+    `<b>The easy marks.</b> The book ran at ${pct(r16.vol, 1)} volatility, below its 10% target, which makes the fall limits easier. Scaled to 10%, its worst fall would be about ${pct(r16.fall10, 0)} and its worst quarter about ${pct(r16.q10, 0)}: still inside the marks, but closer. AQR's public trend factor also gained in 2022, so "2022 positive" was an easy mark for this kind of book.`,
+    `<b>Two watch-list rules downgraded.</b> "Steepener" and "Disinflation steepener" (the same US 2-year/10-year trade) are now "undecided": their own built-in disproof test holds. They stay on the watch list for the live record only.`,
+    `<b>Rule changes made after seeing a result: 5.</b> From now on every rule change needs a separate referee, the old result printed beside the new, and your yes when it changes a verdict.`,
+    `<b>Still open.</b> 37 weak points were mapped: 7 fixed, 6 more answered on this page, 7 need a job on the PC (5 being built now), 8 need new data, an outside source or your yes (opening the 45 set-aside markets), 7 change how future work is done, 2 need no action. Map: docs/research/weakness_check/REPAIR_PLAN_2026-12.md.`].map(x => `<li>${x}</li>`).join("");
+}
+
+function renderAll(){ renderHead(); renderPick(); renderPeriodTable(); renderQuarters(); renderRegister(); renderChecks(); renderCharts(); }
 
 async function start(){
   const buf = await (await fetch("data/data.bin", {cache: "no-cache"})).arrayBuffer();

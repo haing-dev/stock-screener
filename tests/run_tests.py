@@ -1097,6 +1097,12 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "ls
                     capture_output=True, text=True)
 check("lseg_rules smoke", _r.returncode == 0 and "ALL LSEG RULES CHECKS PASSED" in _r.stdout, _r.stdout[-200:])
 
+# Weakness-check repairs part 1 (tools/gm_repairs/reread.py; TESTING_PROTOCOL 7.14): hand-worked statistics + reproduction
+print("\nWeakness-check re-reads (reread 1.0.0)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_repairs_reread_smoke.py")],
+                    capture_output=True, text=True)
+check("gm_repairs reread smoke", _r.returncode == 0 and "GM REPAIRS REREAD SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-200:])
+
 # Recall test (tools/equity/wrds/eq_recall.py, seal-exempt job 9 `recall`; RECALL_SPEC_v1): hand-computed recall /
 # lift, pull() with a mock sql (reuse, fallback, FRB discovery, stop), run() end to end on invented data
 print("\nRecall test (eq_recall 1.0.0, invented data)")

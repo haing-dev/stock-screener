@@ -1,0 +1,513 @@
+{
+ "version": "reread 1.0.0",
+ "registration": "TESTING_PROTOCOL 7.14 / gm/CHANGES.md 29d91b0",
+ "planning": {
+  "sharpe": 0.3733935704765539,
+  "lo": 0.031485860553538074,
+  "hi": 0.7366180709842112,
+  "ratio": 0.2594812859461806,
+  "band36": -0.2870845574283854,
+  "variants": {
+   "design 1.439 minus +0.26": 1.179,
+   "design 1.439 minus +0.54": 0.899,
+   "design 1.439 minus +1.38": 0.05900000000000016,
+   "design 1.439 minus +1.78": 0.0,
+   "design x 0.25 (house discount)": 0.35975,
+   "precision-weighted 1.18 (se 0.171) and holdout (se 0.253)": 0.9257847247399478
+  },
+  "registered_expected": 1.18,
+  "design": 1.439
+ },
+ "reading": [
+  {
+   "item": "book",
+   "name": "A2-final book",
+   "period": "design",
+   "months": 432,
+   "sharpe": 1.4393819148542057,
+   "lo": 1.1424173001087963,
+   "hi": 1.7694596545544983,
+   "label": "label test on the other period",
+   "reading": "undecided"
+  },
+  {
+   "item": "book",
+   "name": "A2-final book",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": 0.3733935704765539,
+   "lo": 0.031485860553538074,
+   "hi": 0.7366180709842112,
+   "label": "holdout PASS 6 of 6",
+   "reading": "shown"
+  },
+  {
+   "item": "base",
+   "name": "BASE (book of record)",
+   "period": "design",
+   "months": 432,
+   "sharpe": 1.1730983587471089,
+   "lo": 0.8830588872560495,
+   "hi": 1.4968190087135258,
+   "label": "no label test",
+   "reading": "undecided"
+  },
+  {
+   "item": "base",
+   "name": "BASE (book of record)",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": 0.3123620030135118,
+   "lo": -0.13644747695784998,
+   "hi": 0.7396303285066043,
+   "label": "no label test",
+   "reading": "undecided"
+  },
+  {
+   "item": "trend",
+   "name": "Trend alone",
+   "period": "design",
+   "months": 432,
+   "sharpe": 1.1899338812740055,
+   "lo": 0.9514267162030108,
+   "hi": 1.4511811488296955,
+   "label": "Core S3 FAIL -> Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "trend",
+   "name": "Trend alone",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": 0.07584641956849138,
+   "lo": -0.27338964162424856,
+   "hi": 0.416916366908197,
+   "label": "Core S3 FAIL -> Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "carry",
+   "name": "Carry alone",
+   "period": "design",
+   "months": 432,
+   "sharpe": 1.0676161723157709,
+   "lo": 0.672439980346303,
+   "hi": 1.4999898316194735,
+   "label": "Core S3 FAIL -> Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "carry",
+   "name": "Carry alone",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": 0.22395758049662456,
+   "lo": -0.1512708157284099,
+   "hi": 0.6897288265339147,
+   "label": "Core S3 FAIL -> Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "econ",
+   "name": "Economic trend alone",
+   "period": "design",
+   "months": 432,
+   "sharpe": 0.5289159189623104,
+   "lo": 0.2889778649611078,
+   "hi": 0.7810605299767897,
+   "label": "shadow, Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "econ",
+   "name": "Economic trend alone",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": -0.08632046669003898,
+   "lo": -0.3919438135431717,
+   "hi": 0.6184448880785856,
+   "label": "shadow, Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "value",
+   "name": "Value alone",
+   "period": "design",
+   "months": 345,
+   "sharpe": 0.1485456079231744,
+   "lo": -0.16854548380263276,
+   "hi": 0.47557361518722674,
+   "label": "Core FAIL (equities Shelved)",
+   "reading": "undecided"
+  },
+  {
+   "item": "value",
+   "name": "Value alone",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": -0.19796147589971294,
+   "lo": -0.5928375629120686,
+   "hi": 0.21951967876397724,
+   "label": "Core FAIL (equities Shelved)",
+   "reading": "undecided"
+  },
+  {
+   "item": "c2r1",
+   "name": "card 2 R1 (watch)",
+   "period": "design",
+   "months": 431,
+   "sharpe": 0.2357902590737668,
+   "lo": -0.031984359111651844,
+   "hi": 0.44969594537993113,
+   "label": "B2 Incubator",
+   "reading": "undecided"
+  },
+  {
+   "item": "c2r1",
+   "name": "card 2 R1 (watch)",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": -0.0001223896038321906,
+   "lo": -0.4848258747151039,
+   "hi": 0.38223187633992717,
+   "label": "label test on the other period",
+   "reading": "undecided"
+  },
+  {
+   "item": "c3r2",
+   "name": "card 3 R2 (watch)",
+   "period": "design",
+   "months": 414,
+   "sharpe": 0.3292620416381895,
+   "lo": 0.09583335282512569,
+   "hi": 0.5933678934559843,
+   "label": "falsifier holds (7.14 item 4)",
+   "reading": "undecided"
+  },
+  {
+   "item": "c3r2",
+   "name": "card 3 R2 (watch)",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": -0.0832154630549048,
+   "lo": -0.43532977747537666,
+   "hi": 0.3200584370526324,
+   "label": "falsifier holds (7.14 item 4)",
+   "reading": "undecided"
+  },
+  {
+   "item": "c4r1",
+   "name": "card 4 R1 year-end window (watch)",
+   "period": "design",
+   "months": 432,
+   "sharpe": 0.5901580135460281,
+   "lo": 0.37968716420859916,
+   "hi": 0.7974850360776033,
+   "label": "B2 Incubator",
+   "reading": "shown"
+  },
+  {
+   "item": "c4r1",
+   "name": "card 4 R1 year-end window (watch)",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": 0.7259014253686332,
+   "lo": 0.39542691223226195,
+   "hi": 1.0469197770890473,
+   "label": "label test on the other period",
+   "reading": "undecided"
+  },
+  {
+   "item": "c4r5",
+   "name": "card 4 R5 (watch)",
+   "period": "design",
+   "months": 414,
+   "sharpe": 0.2923688802219894,
+   "lo": 0.042588421859351626,
+   "hi": 0.5280920750652085,
+   "label": "falsifier holds (7.14 item 4)",
+   "reading": "undecided"
+  },
+  {
+   "item": "c4r5",
+   "name": "card 4 R5 (watch)",
+   "period": "holdout",
+   "months": 189,
+   "sharpe": -0.04794781585492331,
+   "lo": -0.46410401041549415,
+   "hi": 0.3282926865840596,
+   "label": "falsifier holds (7.14 item 4)",
+   "reading": "undecided"
+  }
+ ],
+ "r04": [
+  {
+   "item": "book",
+   "sharpe": 0.3733935704765539,
+   "worst_fall": -0.16084781935711856,
+   "corr_spx": -0.27795546663442294,
+   "y2022": 0.10063946156285097,
+   "q_pos": 0.5555555555555556,
+   "q_worst": -0.07175449934854128,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.07217795276353259,
+   "met": 6
+  },
+  {
+   "item": "base",
+   "sharpe": 0.3123620030135118,
+   "worst_fall": -0.18535508461104633,
+   "corr_spx": -0.2246624330952596,
+   "y2022": 0.22923006303801574,
+   "q_pos": 0.5714285714285714,
+   "q_worst": -0.08367203334721285,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.06874562343612503,
+   "met": 6
+  },
+  {
+   "item": "trend",
+   "sharpe": 0.07584641956849138,
+   "worst_fall": -0.23326419485376815,
+   "corr_spx": -0.23213017672313974,
+   "y2022": 0.04629849743469561,
+   "q_pos": 0.47619047619047616,
+   "q_worst": -0.08837267600351995,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.08143070347585758,
+   "met": 4
+  },
+  {
+   "item": "carry",
+   "sharpe": 0.22395758049662456,
+   "worst_fall": -0.18154063361531003,
+   "corr_spx": 0.12552908088394404,
+   "y2022": -0.04751934802307667,
+   "q_pos": 0.5873015873015873,
+   "q_worst": -0.10927261908181962,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.05191379364460875,
+   "met": 4
+  },
+  {
+   "item": "value",
+   "sharpe": -0.19796147589971294,
+   "worst_fall": -0.3091499439279003,
+   "corr_spx": -0.0687709933511575,
+   "y2022": 0.07996855680795267,
+   "q_pos": 0.49206349206349204,
+   "q_worst": -0.09524490545106468,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.06676953109468146,
+   "met": 3
+  },
+  {
+   "item": "econ",
+   "sharpe": -0.08632046669003898,
+   "worst_fall": -0.47184385247374383,
+   "corr_spx": 0.21018325653655523,
+   "y2022": 0.12148879610978458,
+   "q_pos": 0.5714285714285714,
+   "q_worst": -0.4613006953193052,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.11075285458739646,
+   "met": 3
+  },
+  {
+   "item": "equal-risk pods",
+   "sharpe": -0.040634508833814,
+   "worst_fall": -0.3520919286725669,
+   "corr_spx": 0.032691073033767434,
+   "y2022": 0.1052187613566653,
+   "q_pos": 0.5396825396825397,
+   "q_worst": -0.28234422135968307,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.08670347023086118,
+   "met": 3
+  },
+  {
+   "item": "45/25/15/15 risk-share pods",
+   "sharpe": 0.05198805409869818,
+   "worst_fall": -0.28573354026996356,
+   "corr_spx": -0.10123004145962809,
+   "y2022": 0.07054575933544616,
+   "q_pos": 0.5555555555555556,
+   "q_worst": -0.1132066964287155,
+   "n": 189,
+   "nq": 63,
+   "vol": 0.07033390341042778,
+   "met": 4
+  }
+ ],
+ "r06": [
+  {
+   "item": "trend",
+   "months": 432,
+   "alpha_pct": -0.5412876168756776,
+   "beta": 0.7927071078897469,
+   "p": 0.723,
+   "d_fall_pts": -13.134769999999996,
+   "d_month_pts": -13.134769999999998,
+   "in_book": true
+  },
+  {
+   "item": "carry",
+   "months": 432,
+   "alpha_pct": 4.0767337114212,
+   "beta": 0.33017379915128825,
+   "p": 0.016,
+   "d_fall_pts": -15.417024010141178,
+   "d_month_pts": -8.120945000000004,
+   "in_book": true
+  },
+  {
+   "item": "econ",
+   "months": 432,
+   "alpha_pct": -1.2645269152876017,
+   "beta": 0.4211344441178162,
+   "p": 0.7674,
+   "d_fall_pts": -17.36305610954265,
+   "d_month_pts": -13.426721,
+   "in_book": true
+  },
+  {
+   "item": "value",
+   "months": 345,
+   "alpha_pct": -0.39040261537559884,
+   "beta": 0.10320389919635957,
+   "p": 0.6152,
+   "d_fall_pts": -12.041336506375455,
+   "d_month_pts": -10.047523,
+   "in_book": true
+  },
+  {
+   "item": "c2r1",
+   "months": 431,
+   "alpha_pct": -0.07635578676558219,
+   "beta": 0.0899432091336094,
+   "p": 0.5556,
+   "d_fall_pts": -3.216677739778695,
+   "d_month_pts": 0.0,
+   "in_book": false
+  },
+  {
+   "item": "c3r2",
+   "months": 414,
+   "alpha_pct": 4.110412100234334,
+   "beta": -0.13953580419785497,
+   "p": 0.0213,
+   "d_fall_pts": 0.0,
+   "d_month_pts": 0.0,
+   "in_book": false
+  },
+  {
+   "item": "c4r1",
+   "months": 432,
+   "alpha_pct": 1.0571391843910416,
+   "beta": 0.039901881427417484,
+   "p": 0.0012,
+   "d_fall_pts": -0.0010540000000003324,
+   "d_month_pts": -0.0010540000000003324,
+   "in_book": false
+  },
+  {
+   "item": "c4r5",
+   "months": 414,
+   "alpha_pct": 2.0949016355117744,
+   "beta": -0.043989013411293555,
+   "p": 0.012,
+   "d_fall_pts": -1.1102230246251565e-14,
+   "d_month_pts": 0.0,
+   "in_book": false
+  }
+ ],
+ "r16": {
+  "vol": 0.07217795276353259,
+  "fall10": -0.22284896315095518,
+  "q10": -0.0994133202747124
+ },
+ "r17": {
+  "corr": {
+   "trend/carry": -0.1957388484683776,
+   "trend/value": -0.20140592203731408,
+   "trend/econ": -0.260034288188863,
+   "carry/value": 0.08650684641336685,
+   "carry/econ": 0.356943188999729,
+   "value/econ": 0.29372022096865325
+  },
+  "avg": 0.013331866281199053,
+  "mix_share": 0.05198805409869818,
+  "mix_eq": -0.040634508833814,
+  "book": 0.3733935704765539
+ },
+ "aqr": [
+  {
+   "ours": "trend",
+   "aqr": "TSMOM",
+   "aqr_design": 1.3996126449529507,
+   "aqr_after": 0.36337915817018007,
+   "aqr_ratio": 0.2596283760942982,
+   "aqr_last": "2026-05",
+   "ours_design": 1.1899338812740055,
+   "ours_after": 0.07584641956849138,
+   "ours_ratio": 0.06374002855291945,
+   "reading": "shared with the published factor"
+  },
+  {
+   "ours": "carry",
+   "aqr": "All Macro Carry",
+   "aqr_design": 0.9145200151790386,
+   "aqr_after": 0.05814798180436946,
+   "aqr_ratio": 0.06358306088356704,
+   "aqr_last": "2026-02",
+   "ours_design": 1.0676161723157709,
+   "ours_after": 0.22395758049662456,
+   "ours_ratio": 0.2097734994130308,
+   "reading": "shared with the published factor"
+  },
+  {
+   "ours": "value",
+   "aqr": "All Macro Value",
+   "aqr_design": 0.8716139216455606,
+   "aqr_after": 0.2324621259863256,
+   "aqr_ratio": 0.26670308976645246,
+   "aqr_last": "2026-02",
+   "ours_design": 0.1485456079231744,
+   "ours_after": -0.19796147589971294,
+   "ours_ratio": -1.332664618411981,
+   "reading": "ours only"
+  },
+  {
+   "ours": "book",
+   "aqr": "All Macro Multi-style",
+   "aqr_design": 1.3635011605349545,
+   "aqr_after": 0.3274161644551969,
+   "aqr_ratio": 0.24012899580278962,
+   "aqr_last": "2026-02",
+   "ours_design": 1.4393819148542057,
+   "ours_after": 0.3733935704765539,
+   "ours_ratio": 0.2594124371184522,
+   "reading": "shared with the published factor"
+  }
+ ],
+ "tsmom_criteria": {
+  "sharpe": 0.36337915817018007,
+  "worst_fall": -0.2791077663573407,
+  "corr_spx": -0.1995317507541536,
+  "y2022": 0.24740698630175095,
+  "q_pos": 0.5409836065573771,
+  "q_worst": -0.11941134690366584,
+  "n": 185,
+  "nq": 61,
+  "vol": 0.13145353636612087,
+  "met": 5,
+  "end": "2026-05"
+ }
+}

@@ -28,13 +28,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 SERIES = os.path.join(REPO, "gm", "site_data", "series.csv")
 STRATEGIES = os.path.join(REPO, "gm", "site_data", "strategies.json")
+REPAIRS = os.path.join(REPO, "gm", "site_data", "repairs.json")   # tools/gm_repairs/reread.py (TESTING_PROTOCOL 7.14)
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
 TEMPLATE = os.path.join(HERE, "web", "index.html")
 REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")      # the PC job's committed report
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-1.0.0"
+VERSION = "gm_site-1.1.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -293,6 +294,15 @@ def verify_export(series_path, report_path=REPORT):
     return s
 
 
+def _repairs(path=None):
+    """The 7.14 re-reads (gm/site_data/repairs.json) or None; descriptive figures computed from the same series."""
+    path = path or REPAIRS
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def payload(s, strategies, built=None, series_path=SERIES):
     M = s["months"]
     per = periods(s)
@@ -313,7 +323,8 @@ def payload(s, strategies, built=None, series_path=SERIES):
                      "live_months": s["period"].count("live")},
             "months": M, "period": s["period"], "series": {c: s[c] for c in COLS},
             "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
-            "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"]}
+            "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
+            "repairs": _repairs()}
 
 
 # =====================================================================================================================

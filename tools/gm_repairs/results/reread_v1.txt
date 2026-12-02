@@ -1,0 +1,65 @@
+--- reread 1.0.0 | series gm/site_data/series.csv | design 432 months | holdout 189 months
+REPRO | book holdout Sharpe 0.3734 | printed 0.3734 | PASS
+REPRO | book design Sharpe 1.4394 | printed 1.439 | PASS
+ITEM 1 | planning Sharpe = holdout net Sharpe 0.37 | 90% range 0.03 to 0.74 (stationary bootstrap, block 12, 10000 resamples, seed 20261101)
+ITEM 1 | beside, not used | design 1.439 minus +0.26 | 1.18
+ITEM 1 | beside, not used | design 1.439 minus +0.54 | 0.90
+ITEM 1 | beside, not used | design 1.439 minus +1.38 | 0.06
+ITEM 1 | beside, not used | design 1.439 minus +1.78 | 0.00
+ITEM 1 | beside, not used | design x 0.25 (house discount) | 0.36
+ITEM 1 | beside, not used | precision-weighted 1.18 (se 0.171) and holdout (se 0.253) | 0.93
+ITEM 1 | beside, not used | registered expected Sharpe (7.13 item 4) | 1.18
+ITEM 1 | backtest-to-holdout ratio of the A2-final book 0.259 (any other backtest figure is quoted beside x 0.26)
+ITEM 2 | second live band: rolling 36-month net Sharpe below -0.29 = W5 review flag for the book
+ITEM 3 | book | design | months 432 | Sharpe 1.44 | 90% range 1.14 to 1.77 | label rule: label test on the other period | reading: undecided
+ITEM 3 | book | holdout | months 189 | Sharpe 0.37 | 90% range 0.03 to 0.74 | label rule: holdout PASS 6 of 6 | reading: shown
+ITEM 3 | base | design | months 432 | Sharpe 1.17 | 90% range 0.88 to 1.50 | label rule: no label test | reading: undecided
+ITEM 3 | base | holdout | months 189 | Sharpe 0.31 | 90% range -0.14 to 0.74 | label rule: no label test | reading: undecided
+ITEM 3 | trend | design | months 432 | Sharpe 1.19 | 90% range 0.95 to 1.45 | label rule: Core S3 FAIL -> Incubator | reading: undecided
+ITEM 3 | trend | holdout | months 189 | Sharpe 0.08 | 90% range -0.27 to 0.42 | label rule: Core S3 FAIL -> Incubator | reading: undecided
+ITEM 3 | carry | design | months 432 | Sharpe 1.07 | 90% range 0.67 to 1.50 | label rule: Core S3 FAIL -> Incubator | reading: undecided
+ITEM 3 | carry | holdout | months 189 | Sharpe 0.22 | 90% range -0.15 to 0.69 | label rule: Core S3 FAIL -> Incubator | reading: undecided
+ITEM 3 | econ | design | months 432 | Sharpe 0.53 | 90% range 0.29 to 0.78 | label rule: shadow, Incubator | reading: undecided
+ITEM 3 | econ | holdout | months 189 | Sharpe -0.09 | 90% range -0.39 to 0.62 | label rule: shadow, Incubator | reading: undecided
+ITEM 3 | value | design | months 345 | Sharpe 0.15 | 90% range -0.17 to 0.48 | label rule: Core FAIL (equities Shelved) | reading: undecided
+ITEM 3 | value | holdout | months 189 | Sharpe -0.20 | 90% range -0.59 to 0.22 | label rule: Core FAIL (equities Shelved) | reading: undecided
+ITEM 3 | c2r1 | design | months 431 | Sharpe 0.24 | 90% range -0.03 to 0.45 | label rule: B2 Incubator | reading: undecided
+ITEM 3 | c2r1 | holdout | months 189 | Sharpe -0.00 | 90% range -0.48 to 0.38 | label rule: label test on the other period | reading: undecided
+ITEM 3 | c3r2 | design | months 414 | Sharpe 0.33 | 90% range 0.10 to 0.59 | label rule: falsifier holds (7.14 item 4) | reading: undecided
+ITEM 3 | c3r2 | holdout | months 189 | Sharpe -0.08 | 90% range -0.44 to 0.32 | label rule: falsifier holds (7.14 item 4) | reading: undecided
+ITEM 3 | c4r1 | design | months 432 | Sharpe 0.59 | 90% range 0.38 to 0.80 | label rule: B2 Incubator | reading: shown
+ITEM 3 | c4r1 | holdout | months 189 | Sharpe 0.73 | 90% range 0.40 to 1.05 | label rule: label test on the other period | reading: undecided
+ITEM 3 | c4r5 | design | months 414 | Sharpe 0.29 | 90% range 0.04 to 0.53 | label rule: falsifier holds (7.14 item 4) | reading: undecided
+ITEM 3 | c4r5 | holdout | months 189 | Sharpe -0.05 | 90% range -0.46 to 0.33 | label rule: falsifier holds (7.14 item 4) | reading: undecided
+R04 | book | holdout | Sharpe 0.37 | worst fall -16.1% | corr S&P -0.28 | 2022 +10.1% | quarters positive 56% | worst quarter -7.2% | vol 7.2% | criteria met 6 of 6
+R04 | base | holdout | Sharpe 0.31 | worst fall -18.5% | corr S&P -0.22 | 2022 +22.9% | quarters positive 57% | worst quarter -8.4% | vol 6.9% | criteria met 6 of 6
+R04 | trend | holdout | Sharpe 0.08 | worst fall -23.3% | corr S&P -0.23 | 2022 +4.6% | quarters positive 48% | worst quarter -8.8% | vol 8.1% | criteria met 4 of 6
+R04 | carry | holdout | Sharpe 0.22 | worst fall -18.2% | corr S&P 0.13 | 2022 -4.8% | quarters positive 59% | worst quarter -10.9% | vol 5.2% | criteria met 4 of 6
+R04 | value | holdout | Sharpe -0.20 | worst fall -30.9% | corr S&P -0.07 | 2022 +8.0% | quarters positive 49% | worst quarter -9.5% | vol 6.7% | criteria met 3 of 6
+R04 | econ | holdout | Sharpe -0.09 | worst fall -47.2% | corr S&P 0.21 | 2022 +12.1% | quarters positive 57% | worst quarter -46.1% | vol 11.1% | criteria met 3 of 6
+R04 | equal-risk pods | holdout | Sharpe -0.04 | worst fall -35.2% | corr S&P 0.03 | 2022 +10.5% | quarters positive 54% | worst quarter -28.2% | vol 8.7% | criteria met 3 of 6
+R04 | 45/25/15/15 risk-share pods | holdout | Sharpe 0.05 | worst fall -28.6% | corr S&P -0.10 | 2022 +7.1% | quarters positive 56% | worst quarter -11.3% | vol 7.0% | criteria met 4 of 6
+R04 | note | pod series are one-part equal-risk books; the mixes are scaled to the book's design volatility (weights 1 / design sd, or share / design sd); rule-5 sub-legs need the PC job
+R06 | trend on the book | design months 432 | alpha -0.54 %/yr | beta 0.79 | p 0.723 | add to book: max fall -13.1 pts, worst month -13.1 pts (the book contains this pod: completeness only)
+R06 | carry on the book | design months 432 | alpha +4.08 %/yr | beta 0.33 | p 0.016 | add to book: max fall -15.4 pts, worst month -8.1 pts (the book contains this pod: completeness only)
+R06 | econ on the book | design months 432 | alpha -1.26 %/yr | beta 0.42 | p 0.767 | add to book: max fall -17.4 pts, worst month -13.4 pts (the book contains this pod: completeness only)
+R06 | value on the book | design months 345 | alpha -0.39 %/yr | beta 0.10 | p 0.615 | add to book: max fall -12.0 pts, worst month -10.0 pts (the book contains this pod: completeness only)
+R06 | c2r1 on the book | design months 431 | alpha -0.08 %/yr | beta 0.09 | p 0.556 | add to book: max fall -3.2 pts, worst month +0.0 pts
+R06 | c3r2 on the book | design months 414 | alpha +4.11 %/yr | beta -0.14 | p 0.021 | add to book: max fall +0.0 pts, worst month +0.0 pts
+R06 | c4r1 on the book | design months 432 | alpha +1.06 %/yr | beta 0.04 | p 0.001 | add to book: max fall -0.0 pts, worst month -0.0 pts
+R06 | c4r5 on the book | design months 414 | alpha +2.09 %/yr | beta -0.04 | p 0.012 | add to book: max fall -0.0 pts, worst month +0.0 pts
+R16 | book holdout volatility 7.2% | at 10%: worst fall -22.3% (bar -25%) | worst quarter -9.9% (bar -12.5%) | scale 1.39 (linear approximation)
+R17 | holdout correlation trend / carry | -0.20
+R17 | holdout correlation trend / value | -0.20
+R17 | holdout correlation trend / econ | -0.26
+R17 | holdout correlation carry / value | +0.09
+R17 | holdout correlation carry / econ | +0.36
+R17 | holdout correlation value / econ | +0.29
+R17 | average pairwise correlation +0.01 | Sharpe: book 0.37 | 45/25/15/15 risk-share mix of the pod-alone series 0.05 | equal-risk mix -0.04
+ITEM 7 | trend <-> AQR TSMOM | AQR 1975-2010 1.40 (312) -> 2011-2026-05 0.36 (185) ratio 0.26 | ours 1.19 -> 0.08 ratio 0.06 | reading: shared with the published factor
+ITEM 7 | carry <-> AQR All Macro Carry | AQR 1975-2010 0.91 (432) -> 2011-2026-02 0.06 (182) ratio 0.06 | ours 1.07 -> 0.22 ratio 0.21 | reading: shared with the published factor
+ITEM 7 | value <-> AQR All Macro Value | AQR 1975-2010 0.87 (432) -> 2011-2026-02 0.23 (182) ratio 0.27 | ours 0.15 -> -0.20 ratio -1.33 | reading: ours only
+ITEM 7 | book <-> AQR All Macro Multi-style | AQR 1975-2010 1.36 (432) -> 2011-2026-02 0.33 (182) ratio 0.24 | ours 1.44 -> 0.37 ratio 0.26 | reading: shared with the published factor
+ITEM 7 | AQR TSMOM on the six holdout criteria, 2011-01..2026-05 (185) | Sharpe 0.36 | worst fall -27.9% | corr S&P -0.20 | 2022 +24.7% | quarters positive 54% | worst quarter -11.9% | vol 13.1% | criteria met 5 of 6
+RULE CHANGES after a result (7.14 item 6): 5
+REREAD DONE
