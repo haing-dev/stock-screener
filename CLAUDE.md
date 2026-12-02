@@ -921,6 +921,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (rank corr +0.14 / -0.05 for 13F, +0.12 / -0.00 funds); only 2 library investors have 2021-25 t > 2. Tiers: A by
   record 30, A explicit 10, control 10, foundation 50 docs. NEXT (user's go): Stage 1 (plan v0.4 with the review's
   Part 2, engine, Batch 0, reference book on paper, 16-document pilot drawn from tier A).
+- BIOTECH HF LEADERBOARD 2026-12-02 (user request; handoff BIOTECH_HF_TRACKER_HANDOFF.md): registration
+  docs/research/equity/BIOTECH_HF_LEADERBOARD_REGISTRATION.md, module tools/equity/wrds/eq_bhf.py 1.0.0 (seal entry
+  biotech_hf_leaderboard), jobs bhf_meta_v1 (queued in WRDS results\jobs) -> eq_bhf_pull_v1 -> eq_bhf_v1. NOT RUN: WRDS
+  login failing (Duo) since 2026-12-02 14:04 PC time. BOTH REPOS ARE PUBLIC -> page figures come from PUBLIC data only:
+  crash-triage pipeline/funds.py + workflow funds.yml (daily 14:17 UTC; SEC 13F, OpenFIGI, Twelve Data 350/day, Massive
+  latest) -> data/funds/funds.json -> owner-only page #/funds on the crash-triage site (private/funds.json). Candidates
+  now PROVISIONAL (122 screener specialist filers); WRDS list replaces them. First build: 41 funds with 5y, 12 consistent.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
