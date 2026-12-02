@@ -93,6 +93,17 @@ tests/gm_repairs_smoke.py (mock panels and synthetic data only; in tests/run_tes
    run()'s block loop and checked by re-forming the engine's positions from total x s with the caps, 1e-10): mean and
    median by era (1975-89, 1990-2010, 2011-15, 2016-20, 2021-01..E) and the correlation of s(t) with the book's net
    return of month t+1 (design and holdout windows).
+Code and cloud gates (2026-12-02; entry 7a1f118 before the code; NOT RUN, not deployed; independent check due before
+it runs): tools/bbgq/lib/repairs.py 1.0.0 (sha256 b23064ddcd565cf3...), job tools/bbgq/jobs/gm_repairs_v1.py (sha256
+5649f68be0295cf8...; LIB_SHA pins holdout.py, site_export.py, core_v1.py, rebuild_s4.py and repairs.py; every other lib
+file, report, lock and the trial log through the freeze record as gm_site_export_v1). Closed in the code: the S3 / S4 /
+challenger / CRITERION reproduction gates compare the recomputed lines with the committed report lines character for
+character; R05's deciding months use gm.stats.maxdd's convention (index from the first common month); R18's raw stamps
+read only the date column (values only to drop non-numeric rows, never printed); an item section that raises prints
+"<id> | NOT COMPLETED: <exception type and frames>" and the job continues with the next item. Smoke test
+tests/gm_repairs_smoke.py in run_tests (mock panels, synthetic data; it also executes the job's item sections on the
+mock objects): unlock, line formats re-formed from the committed reports, hand checks per item, STOP paths. build_engine
+packages repairs.py and the job.
 
 ## Weakness-check repairs, part 1 (registered 2026-12-02, BEFORE the re-read code and every number it prints): TESTING_PROTOCOL 7.14
 Registered rule and reading changes after the one-off weakness check (WEAKNESS_REGISTER_2026-12.md); no engine code,

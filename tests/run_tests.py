@@ -1091,6 +1091,13 @@ site_export_smoke.run(check)
 import gm_site_smoke  # noqa: E402
 gm_site_smoke.run(check)
 
+# Weakness-check repairs PC job (tools/bbgq/lib/repairs.py, job gm_repairs_v1; gm/CHANGES.md "Weakness-check repairs, PC
+# job gm_repairs_v1"): RepairsUnlock needs the spent holdout's marker, reproduction-line formats, R05 / R17 / R18 / R21 /
+# R27 / R33 sections on mock panels and synthetic data, job STOP paths
+print("\nWeakness-check repairs PC job (repairs 1.0.0, mock panels, synthetic data)")
+import gm_repairs_smoke  # noqa: E402
+gm_repairs_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
