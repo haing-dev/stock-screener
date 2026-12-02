@@ -7,7 +7,8 @@ descriptive statistics, and writes macro_book_site/:
   data/data.bin          gzip + AES-256-GCM of the payload, key = PBKDF2-SHA256(password, salt, 250,000) (qs.portal.Sealer)
   data/keyinfo.json      salt, iterations, and an encrypted {"ok": true} check blob
   wrangler.jsonc         Cloudflare Worker "macro-book" (static assets), .assetsignore, _headers, robots.txt
-Refuses to write unencrypted data unless preview=True (local preview only; never published).
+Refuses to write unencrypted data unless preview=True (local preview only; never published). Outside preview the CSV
+must be the PC job's real export (verify_export: shape + cell-for-cell equal to the committed report's SERIES lines).
 
 Statistics (closed in the entry, item 5): Sharpe = mean / sd (ddof 1) x sqrt 12; annual return = mean x 12; volatility =
 sd x sqrt 12; worst fall = compounded index from 1 at the period start, the start counted as a peak; alpha vs S&P = 12 x
@@ -29,6 +30,9 @@ SERIES = os.path.join(REPO, "gm", "site_data", "series.csv")
 STRATEGIES = os.path.join(REPO, "gm", "site_data", "strategies.json")
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
 TEMPLATE = os.path.join(HERE, "web", "index.html")
+REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")      # the PC job's committed report
+PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
+FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
 VERSION = "gm_site-1.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
@@ -259,7 +263,37 @@ def quarters(s, cols=("book", "base", "spx")):
     return out
 
 
-def payload(s, strategies, built=None):
+def verify_export(series_path, report_path=REPORT):
+    """Publish check (CHECK_SITE P1): the CSV must be the PC job's real export. (a) starts 1975-01 with 432 design rows
+    and 189 holdout rows ending 2026-09, and no live rows (a registered live record extends this check); (b) every row
+    equals, cell for cell, site_series_from_report.parse() of the committed report (which checks the gate lines and
+    the SERIES SHA). Raises SeriesError otherwise."""
+    import importlib.util
+    s = load_series(series_path)
+    P = s["period"]
+    if s["months"][0] != FIRST_MONTH or P.count("design") != N_DESIGN or P.count("holdout") != N_HOLDOUT or \
+            max(m for m, p in zip(s["months"], P) if p == "holdout") != HOLDOUT_END:
+        raise SeriesError("series.csv is not the registered export shape (1975-01 start, %d design and %d holdout rows "
+                          "to %s)" % (N_DESIGN, N_HOLDOUT, HOLDOUT_END))
+    if P.count("live"):
+        raise SeriesError("series.csv has live rows, but no registered live record exists yet")
+    if not os.path.exists(report_path):
+        raise SeriesError("the PC report %s is not committed" % os.path.basename(report_path))
+    spec = importlib.util.spec_from_file_location("site_series_from_report", PARSER)
+    SR = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(SR)
+    try:
+        want = SR.parse(open(report_path, encoding="utf-8", errors="replace").read())
+    except (SR.ReportError, ValueError) as e:
+        raise SeriesError("the PC report is not usable: %s" % e)
+    with open(series_path, newline="", encoding="utf-8") as f:
+        got = [r for r in list(csv.reader(f))[1:] if r]
+    if got != [list(r) for r in want]:
+        raise SeriesError("series.csv differs from the SERIES lines of the committed PC report")
+    return s
+
+
+def payload(s, strategies, built=None, series_path=SERIES):
     M = s["months"]
     per = periods(s)
     stats = {}
@@ -272,7 +306,7 @@ def payload(s, strategies, built=None):
     for c in SHOWN:
         al, be = rolling(s[c], s["spx"])
         roll[c] = {"alpha": al, "beta": be}
-    src = hashlib.sha256(open(SERIES, "rb").read()).hexdigest() if os.path.exists(SERIES) else None
+    src = hashlib.sha256(open(series_path, "rb").read()).hexdigest() if os.path.exists(series_path) else None
     return {"meta": {"version": VERSION, "built": built or time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
                      "first": M[0], "last": M[-1], "months": len(M), "series_sha256": src,
                      "holdout_end": max([m for m, p in zip(M, s["period"]) if p == "holdout"] or [None]),
@@ -286,15 +320,15 @@ def payload(s, strategies, built=None):
 # writing
 # =====================================================================================================================
 def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES, salt_path=SALT_PATH,
-          preview=False, log=print, built=None):
+          preview=False, log=print, built=None, report_path=REPORT):
     """Writes the site into out_dir. Without a password: RefuseUnencrypted unless preview=True."""
     if not password and not preview:
         raise RefuseUnencrypted("MACRO_BOOK_PASSWORD not set - refusing to publish unencrypted data")
     from qs.portal import Sealer
-    s = load_series(series_path)
+    s = load_series(series_path) if preview else verify_export(series_path, report_path)
     with open(strategies_path, encoding="utf-8") as f:
         strat = json.load(f)
-    data = payload(s, strat, built)
+    data = payload(s, strat, built, series_path)
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "data"))

@@ -59,7 +59,8 @@ def _run(check, tmp):
     ser = GM.write(os.path.join(tmp, "series.csv"), live=4)
     salt = os.path.join(tmp, "salt.json")
     out = os.path.join(tmp, "site")
-    B.build("test-pass", out_dir=out, series_path=ser, salt_path=salt, log=lambda x: None, built="test")
+    B.build("test-pass", out_dir=out, series_path=ser, salt_path=salt, log=lambda x: None, built="test",
+            preview=True)          # the mock is not the PC export: only a preview may build it (encrypted here)
     files = sorted(os.path.relpath(os.path.join(dp, f), out) for dp, _d, fs in os.walk(out) for f in fs)
     wr = open(os.path.join(out, "wrangler.jsonc"), encoding="utf-8").read()
     wj = json.loads(wr[wr.index("{"):])
@@ -177,6 +178,46 @@ def _run(check, tmp):
           ref and cli_ok and pinfo["plain"] is True and pdat["months"] == s["months"] and
           not os.path.exists(os.path.join(tmp, "salt2.json")), (r.stdout[-200:], r.returncode))
 
+    # ---- publish check (CHECK_SITE P1): only the PC job's real export builds outside preview
+    def fake_report(rows_, path, tamper=None):
+        sl_ = ["SERIES|" + "|".join(r_) for r_ in rows_]
+        body = list(sl_)
+        if tamper is not None:
+            p_ = sl_[tamper].split("|")
+            p_[3] = "%.8f" % (float(p_[3]) + 0.01)
+            body[tamper] = "|".join(p_)
+        rep_ = ["=== gm_site_export_v1 ===", "PASS SITE EXPORT GATES | all", "--- SITE EXPORT",
+                "SERIES HEADER|month|period|" + "|".join(B.COLS)] + body + [
+            "SERIES SHA %s | lines %d" % (hashlib.sha256("\n".join(body).encode()).hexdigest(), len(body)),
+            "SITE EXPORT JOB DONE"]
+        open(path, "w", encoding="utf-8").write("\r\n".join(rep_) + "\r\n")
+        return path
+    ser0 = GM.write(os.path.join(tmp, "series0.csv"), live=0)
+    rows0 = [r_ for r_ in list(csv.reader(open(ser0, encoding="utf-8")))[1:] if r_]
+    rep_ok = fake_report(rows0, os.path.join(tmp, "rep_ok.txt"))
+    rep_bad = fake_report(rows0, os.path.join(tmp, "rep_bad.txt"), tamper=500)
+    short = os.path.join(tmp, "short.csv")
+    with open(short, "w", newline="", encoding="utf-8") as fh:
+        csv.writer(fh, lineterminator="\n").writerows(list(csv.reader(open(ser0, encoding="utf-8")))[:-12])
+    refused = {}
+    for lab, sp, rp in (("mock with live rows", ser, rep_ok), ("no committed report", ser0, os.path.join(tmp, "none.txt")),
+                        ("report differs", ser0, rep_bad), ("short series", short, fake_report(rows0[:-12], os.path.join(
+                            tmp, "rep_short.txt"))), ("mock without report", ser0, B.REPORT if not os.path.exists(
+                                B.REPORT) else os.path.join(tmp, "none.txt"))):
+        try:
+            B.build("test-pass", out_dir=os.path.join(tmp, "pub"), series_path=sp, salt_path=salt, log=lambda x: None,
+                    report_path=rp)
+            refused[lab] = False
+        except B.SeriesError:
+            refused[lab] = True
+    okb = B.build("test-pass", out_dir=os.path.join(tmp, "pub"), series_path=ser0, salt_path=salt, log=lambda x: None,
+                  report_path=rep_ok)
+    check("gm_site publish check: outside preview the mock CSV is refused (live rows, no committed report, a report "
+          "whose SERIES lines differ, a short series); a CSV equal cell for cell to a well-formed report builds; the "
+          "meta hash is of the series actually passed",
+          all(refused.values()) and okb["meta"]["months"] == 621 and
+          okb["meta"]["series_sha256"] == hashlib.sha256(open(ser0, "rb").read()).hexdigest(), refused)
+
     # ---- series validation
     rows = list(csv.reader(open(ser, encoding="utf-8")))
     bad1 = [r_[:] for r_ in rows]
@@ -205,9 +246,9 @@ def _run(check, tmp):
                 bad.append(t["source"])
     stats_ = {st_["status"] for st_ in reg}
     keys_ = {st_["key"] for st_ in reg if st_["key"]}
-    check("gm_site register: every test row's text = its report line (86 rows); statuses from the five; every shown "
+    check("gm_site register: every test row's text = its report line (88 rows); statuses from the five; every shown "
           "series has an entry; shelved items carry no series and a reason",
-          not bad and sum(len(z["tests"]) for z in reg) == 86 and stats_ == {
+          not bad and sum(len(z["tests"]) for z in reg) == 88 and stats_ == {
               "book", "benchmark", "pod of the book", "watch list (Incubator)", "set aside (Shelved)"} and
           keys_ == set(B.SHOWN) and all(z["key"] is None and z.get("why") for z in reg
                                         if z["status"] == "set aside (Shelved)"), bad[:5])

@@ -9,7 +9,7 @@
    "status": "book",
    "status_note": "Main candidate for the live paper record (holdout passed). Paper only, not real money.",
    "config": "gm-2.0.4-candidate-x1 (config 77374d7bef), engine gm-2.2.1",
-   "description": "A diversified, rules-based futures book across about 60 markets: stock indexes, government bonds, short-rate futures, currencies and commodities. Four sleeves share the risk: Trend 45%, Carry 25%, Economic trend 15%, Value 15%. The whole book targets about 10% yearly volatility and trades one day after each month-end signal.",
+   "description": "A diversified, rules-based futures book across about 60 markets: stock indexes, government bonds (10-year and 2-5 year), currencies and commodities. Four sleeves share the risk: Trend 45%, Carry 25%, Economic trend 15%, Value 15%. The whole book targets about 10% yearly volatility and trades one day after each month-end signal.",
    "tests": [
     {
      "summary": "Design 1975-2010, one-day delay, after costs: Sharpe 1.44, 15.1%/yr above cash, volatility 10.5%, worst fall -19%.",
@@ -17,12 +17,12 @@
      "text": "BOOK | incumbent | k1 | costs x1 | 1975-2010 | 432 | 1.439 | 15.07 | 10.47 | -19.0 | -0.42 | 1.37"
     },
     {
-     "summary": "Design eras: 1975-89 Sharpe 1.22; 1990-2010 Sharpe 1.60.",
+     "summary": "Design era 1975-89: Sharpe 1.22.",
      "source": "tools/bbgq/results/gm_a2_v1.txt:41",
      "text": "BOOK | incumbent | k1 | costs x1 | 1975-89 | 180 | 1.224 | 13.00 | 10.62 | -19.0 | -1.39 | 1.30"
     },
     {
-     "summary": "Design era 1990-2010.",
+     "summary": "Design era 1990-2010: Sharpe 1.60.",
      "source": "tools/bbgq/results/gm_a2_v1.txt:42",
      "text": "BOOK | incumbent | k1 | costs x1 | 1990-2010 | 252 | 1.597 | 16.55 | 10.36 | -16.8 | 0.32 | 1.45"
     },
@@ -67,9 +67,19 @@
      "text": "HOLDOUT VERDICT PASS (6 of 6 criteria)"
     },
     {
-     "summary": "Registered expected Sharpe 1.18; the holdout's own Sharpe is 0.37.",
+     "summary": "Registered expected Sharpe 1.18 (design minus a luck discount). Not a usable expectation: the holdout gave 0.37, and the December 2026 weakness check (docs/research/weakness_check/SUMMARY_2026-12.md, R01-R03) judged 1.18 not credible; the holdout review in gm/CHANGES.md (HOLDOUT RUN) plans on about 0.3-0.4.",
      "source": "tools/bbgq/results/gm_holdout_v1.txt:94",
      "text": "EXPECTED SHARPE (7.9 item 5, entry item 4 and addendum 2) | design net Sharpe k = 1 1.439 | selection inflation over the 'book' rows (40 rows with a 1990-2010 Sharpe, mean 1.482, sd 0.117, z 2.19) +0.26 | design minus inflation +1.18 | holdout net Sharpe 0.37 | expected Sharpe 1.18 (PASS: design minus inflation; floored at 0) | context, not used: all 102 book / pod rows, inflation +1.78 -> design minus inflation -0.35"
+    },
+    {
+     "summary": "Weakness check (one-off, Dec 2026, low confidence): the planned figure of 1.18 is too high; the holdout's 0.37 is about three standard errors lower.",
+     "source": "docs/research/weakness_check/SUMMARY_2026-12.md:31",
+     "text": "1. **The expected return is set far too high (R01, R02, R03).**"
+    },
+    {
+     "summary": "Weakness check: the one holdout was run on a book none of whose parts had qualified under the rules.",
+     "source": "docs/research/weakness_check/SUMMARY_2026-12.md:37",
+     "text": "2. **The one hidden-years test was spent outside the plan (R04, R05).**"
     },
     {
      "summary": "Holdout with costs doubled: Sharpe 0.20.",
@@ -215,7 +225,7 @@
    "status": "pod of the book",
    "status_note": "One of the four sleeves of the book; shown alone at equal risk (10% target).",
    "config": "one-part equal-risk book of the A2-final configuration, one-day delay, after costs",
-   "description": "Buys what looks cheap against its own history and sells what looks dear: stock markets on dividend yield, bonds on real yield, currencies on purchasing power.",
+   "description": "Buys what looks cheap against its peers in the same asset class and sells what looks dear: stock markets on dividend yield and long-run price reversal, bonds on real yield, currencies on long-run real depreciation (purchasing power).",
    "tests": [
     {
      "summary": "Design 1975-2010 alone: Sharpe 0.15 (1975-89 -0.46, 1990-2010 0.39).",

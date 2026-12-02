@@ -41,7 +41,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);overflow-wrap:break-word;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.25;margin:0}
 h1{font-size:28px} h2{font-size:21px;margin-bottom:6px} h3{font-size:16px}
 p{margin:.4em 0 .8em} a{color:var(--accent)}
@@ -221,7 +221,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;colo
       <li><strong>One-day delay.</strong> Signals are read at each month-end close and traded at the close of the next trading day (k = 1); a one-month delay and doubled costs are reported beside.</li>
       <li><strong>Costs.</strong> Every trade pays a per-market cost in basis points plus futures roll costs; all returns shown are after costs.</li>
       <li><strong>Returns above cash.</strong> Futures earn the move above the cash rate, so every series is a monthly return in excess of cash. The S&amp;P 500 line is its total return minus cash.</li>
-      <li><strong>What "alpha vs the market" means here.</strong> For each strategy, a straight-line fit of its monthly return on the S&amp;P 500's: the slope is beta (how much of a market move it carries); the part left over, times 12, is alpha per year. Its t value uses Newey-West errors (6 lags); roughly, |t| above 2 is unlikely to be luck alone. Rolling charts use the last 36 months.</li>
+      <li><strong>What "alpha vs the market" means here.</strong> For each strategy, a straight-line fit of its monthly return on the S&amp;P 500's: the slope is beta (how much of a market move it carries); the part left over, times 12, is alpha per year. Its t value uses Newey-West errors (6 lags); roughly, |t| above 2 is unlikely to be luck alone. Rolling charts use the last 36 months. Timing: each strategy's month is traded with the one-day delay, while the S&amp;P month runs from month-end close to month-end close, so the regression pairs months that are offset by one trading day (as in the registered holdout correlation test).</li>
       <li><strong>Sharpe</strong> = average monthly return / its standard deviation × √12. <strong>Worst fall</strong> = deepest drop of the compounded line below its previous high, counting the period start as a high.</li>
     </ul>
   </div>
@@ -232,7 +232,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;colo
       <li>The design numbers were chosen among many tried variants, so they flatter the method; the holdout shows how much (about a quarter of the design Sharpe survived).</li>
       <li>The statistics on this page are descriptive. The registered verdicts are those in the register, quoted from the reports.</li>
       <li>The investor rules were written down after 2010 from interviews, so their design results are hindsight; only live months can test them.</li>
-      <li>Data: free public sources plus a few Bloomberg back-extensions before 2011 (corn, gold, oil); no paid data is shown market by market.</li>
+      <li>Data: free public sources plus a few Bloomberg back-extensions before 2011 (corn, gold, oil); no paid data is shown market by market. The book's bonds are 10-year and 2-5 year government bonds; no short-rate futures are held.</li>
     </ul>
   </div>
 </section>
@@ -445,7 +445,8 @@ function renderHead(){
   const live = st.live && st.live.n ? `${st.live.n} live months so far.` : "No live months yet: the live paper record starts after this export.";
   $("#caveats").innerHTML = [
     `The holdout Sharpe (${num(h.sharpe, 2)}) is ${fin(h.sharpe) && fin(d.sharpe) && d.sharpe > 0 ? Math.round(100 * h.sharpe / d.sharpe) + "%" : "a fraction"} of the design Sharpe (${num(d.sharpe, 2)}). Design years were used to build and choose the rules, so their numbers are flattered.`,
-    `The holdout report's reading: plan on a Sharpe of roughly 0.3-0.4 until the live record says otherwise (the registered centre of the live bands, 1.18, is not supported by the holdout).`,
+    `The holdout review (gm/CHANGES.md, HOLDOUT RUN) plans on a Sharpe of roughly 0.3-0.4 until the live record says otherwise. The registered expected Sharpe of 1.18 (design minus a luck discount) is not a usable expectation.`,
+    `An independent weakness check (December 2026, one-off, low confidence) found the registered expected Sharpe of 1.18 not credible and that the one-time holdout was run on a book none of whose parts had qualified under the rules (its register R01-R05; docs/research/weakness_check/SUMMARY_2026-12.md).`,
     `The holdout report also found the book nearly flat in 2016-2020, and that doubling costs or trading a month late each roughly halves the holdout Sharpe (0.20 and 0.22).`,
     `Paper only. These are simulated returns, not a trading account, and not investment advice. ${live}`].map(x => `<li>${x}</li>`).join("");
 }

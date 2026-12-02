@@ -36,6 +36,22 @@ tests/gm_site_mock.py. gm/ engine code is unchanged (engine_ref.json unchanged, 
    encrypted, force-pushes branch `gm-site`, and deploys Worker "macro-book" with `npx --yes wrangler@4 deploy` when
    CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set (else "skipped deploy").
 
+## Independent check CHECK_SITE: APPROVED WITH CORRECTIONS (applied 2026-12-02, site side only)
+
+The PC job runs as built (site_export.py and gm_site_export_v1.py unchanged; hashes below). Applied before the first
+publish: P1 gm_site builds outside --preview only the PC job's real export (gm_site.build.verify_export: 1975-01 start,
+432 design and 189 holdout rows to 2026-09, no live rows yet, and every row equal cell for cell to
+site_series_from_report.parse() of the committed tools/bbgq/results/gm_site_export_v1.txt; else SeriesError, the CLI
+prints "REFUSED: ... - nothing published" and exits 1, so the workflow fails and publishes nothing); smoke check that
+the mock CSV is refused. P2 the register's expected-Sharpe line and the page caveats state that the one-off weakness
+check (docs/research/weakness_check/SUMMARY_2026-12.md, R01-R05) judged 1.18 not credible and found the holdout ran
+on a book none of whose parts had qualified; the 0.3-0.4 planning reading is attributed to gm/CHANGES.md (HOLDOUT RUN).
+C1 `set -o pipefail` (bash) in the deploy step; C2 book description: 10-year and 2-5 year government bonds (no
+short-rate futures); C3 register summary of gm_a2_v1.txt:41/42 split correctly, Value = cheap against its peers in the
+asset class; C7 the payload hashes the series path actually passed; C8 Methods text: alpha regresses the one-day-delayed
+strategy month on the close-to-close S&P month. Register now 88 verbatim lines (2 from the weakness summary).
+Consequence for step 4 of the queue: commit tools/bbgq/results/gm_site_export_v1.txt TOGETHER with series.csv.
+
 ## Files (sha256) to copy to the PC (Documents\WRDS results\local\)
 
 | PC path | repo source | sha256 |
@@ -90,5 +106,6 @@ with no code change; pushing the CSV rebuilds and redeploys the page.
 - Playwright render of the encrypted mock site (Chromium, deviceScaleFactor 1, 1280 x 900 and 390 x 844, light and
   dark): decrypts with the password, wrong password refused, 8 charts drawn, no console errors or warnings, no
   horizontal page scroll.
-- run_tests ALL TESTS PASSED (tools/bbgq/results/run_tests_gm_2026-12-01_site.txt); build_engine rebuilt (engine_pkg ships
+- run_tests ALL TESTS PASSED (tools/bbgq/results/run_tests_gm_2026-12-01_site.txt; after the CHECK_SITE corrections
+  run_tests_gm_2026-12-02_site_check.txt); build_engine rebuilt (engine_pkg ships
   lib/site_export.py and jobs/gm_site_export_v1.py).

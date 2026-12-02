@@ -24,6 +24,9 @@ def main(argv):
     except B.RefuseUnencrypted:
         print("MACRO_BOOK_PASSWORD not set - nothing published")
         return 0
+    except B.SeriesError as e:
+        print("REFUSED: %s - nothing published" % e)
+        return 1
     return 0
 
 
