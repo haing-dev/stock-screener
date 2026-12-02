@@ -39,3 +39,6 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
   both lists, report overlap and catch rate, write the two-page plain summary.
 - Auditor 2 (Opus max) phase 2 done (finished during the pause): findings.csv 24 rows, sha256
   203ca72afc426084520e59f689d557b32d3cc95896bf395c4a4457ca28a97177; about 0.45M tokens in total.
+- Auditor 1 (Fable max) phase 2 done 2026-12-01 (after a usage-limit stop, resumed on the user's "continue"): findings.csv
+  43 rows, sha256 1f732fae734835c226b457802ed1c2c1c7cf7275b3536a4c2a0520dc25e7713d; about 0.95M tokens in total.
+  Verifier launched next.
