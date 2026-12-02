@@ -609,6 +609,12 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   phase 1 done (Fable 37 rows, Opus 23 rows; hashes in PLAN.md); phase 2 was running at the pause. CLAUDE.md is loaded
   into every agent, so the auditors saw result summaries (recorded limit). Working files on branch weakness-check-store.
   ON CONTINUE: follow the last item of PLAN.md (verifier). Parts B-D of the draft wait for the findings.
+  2026-12-01 WEAKNESS CHECK DONE (one-off; LOW CONFIDENCE): plants caught 4/10 (Fable 4, Opus 1; bar 7), 67 findings all
+  confirmed (0 not confirmed), merged into 37 weaknesses (both found 17). Register docs/research/weakness_check/
+  WEAKNESS_REGISTER_2026-12.md (+csv), plain summary SUMMARY_2026-12.md, inputs/ (findings, notes, key). Top: R01 expected
+  Sharpe 1.18 vs holdout 0.37; R02-R03 selection discount small and switched after results; R04-R05 holdout spent on an
+  unqualified book, unsourced tail margins emptied Core; R06 'adds to book' never tested; R07-R08 card rules test the AI's
+  translation; R09-R10/R18 data never checked vs outside source, commodity gaps; R13 costs. NEXT: revise draft Parts B-C.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
