@@ -1,0 +1,16 @@
+Auditor 2 (Opus), phase 1: note on blindness (written 2026-12-01)
+
+The session that ran this audit had the repository's CLAUDE.md loaded automatically into its context before the
+task began. That file summarises later results that the phase-1 pack withholds, among them: the A2 verdict, the
+Core book v1 outcome (empty; trend and carry failing S3 tail, value failing all), the B1 and B2 verdicts, the
+post-B2 checks and the one-time holdout result (PASS 6 of 6, net Sharpe about 0.37).
+
+No file outside pack/phase1/ was opened and the web was not used. Every item in phase1.csv rests on quotes from the
+pack (101 quoted passages, each checked by script against its cited lines: check_quotes.py, 0 mismatches). But the
+choice and ranking of some items may have been influenced by that prior exposure, most plausibly:
+- A11 (tail test S3 deciding Core membership),
+- A10 (placebo against standing exposure for Carry and Value),
+- A01 (the 2022 criterion), A08 and A09 (expected Sharpe on PASS).
+The pack itself already names some outcomes (FREEZE_2026-11-28.json: A2 FAIL, Core book v1 EMPTY).
+
+Helper scripts in this folder: build_phase1.py (writes phase1.csv), check_quotes.py (verifies quotes vs lines).

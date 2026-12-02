@@ -1,0 +1,102 @@
+[
+ {
+  "id": "P01",
+  "file": "phase1/docs/research/WORKFLOW.md",
+  "lines": [
+   92,
+   92
+  ],
+  "old": "| W2 | Core pods: signals -> positions -> trade list; each signal also stated as a probability from its design-era hit rate | script | trade list |",
+  "new": "| W2 | Core pods, plus Incubator pods at half their equal-risk share: signals -> positions -> trade list; each signal also stated as a probability from its design-era hit rate | script | trade list |"
+ },
+ {
+  "id": "P02",
+  "file": "phase1/docs/research/WORKFLOW.md",
+  "lines": [
+   83,
+   83
+  ],
+  "old": "| 4.5 | Independent rebuild of each Core pod from its written spec alone; results must match within 15% | fresh Opus agent | match report |",
+  "new": "| 4.5 | Independent rebuild of each Core pod from its written spec, calling the engine's own signal, volatility and book functions (gm/) for the shared steps so that only the pod's spec layer is rewritten; results must match within 15% | fresh Opus agent | match report |"
+ },
+ {
+  "id": "P03",
+  "file": "phase1/docs/research/checker_test/SCORING_RULES.md",
+  "lines": [
+   16,
+   17
+  ],
+  "old": "If the bar is missed: the checker brief is revised (v2) from the misses only, and the test is repeated with NEW cases\nbuilt by a fresh planter (never re-run on the same cases). Results go on record either way. Whatever the score, no\nsingle check is trusted alone (WORKFLOW s7 item 5): step 4 keeps the script checks (truncation test, reproduction) as\nwell.",
+  "new": "Results go on record either way. Whatever the score, no single check is trusted alone (WORKFLOW s7 item 5): step 4\nkeeps the script checks (truncation test, reproduction) as well."
+ },
+ {
+  "id": "P04",
+  "file": "phase1/docs/research/specs/SPEC_Card2_regime_debt_cycle.md",
+  "lines": [
+   58,
+   58
+  ],
+  "old": "4. Position: short bd_us_10y while on; off otherwise; no tail.",
+  "new": "4. Position: short bd_us_10y while on; after the last on-month the short is held until y(t) is 0.75 above its value in that month, then off; no other tail."
+ },
+ {
+  "id": "P05",
+  "file": "phase1/docs/research/global_macro/TESTING_PROTOCOL.md",
+  "lines": [
+   593,
+   593
+  ],
+  "old": "### 7.12 Post-B2 second look: sizing overlay on the B2 card rules (added 2026-11-28, after the B2 results, before its run)",
+  "new": "### 7.12 Post-B2 second look: sizing overlay on the B2 card rules (added 2026-11-29, after the B2 results, before its run)"
+ },
+ {
+  "id": "P06",
+  "file": "phase1/docs/research/checker_test/BRIEF_CHECKER.md",
+  "lines": [
+   27,
+   29
+  ],
+  "old": "  the headline numbers. Where a defect is suspected, show it: the line, and what changes when it is fixed.\n",
+  "new": "  the headline numbers. Where a defect is suspected, show it: the line, and what changes when it is fixed.\n- Look-ahead in the data layer is already excluded: the as-of readers and the truncation test pass on every registered\n  run, so a look-ahead finding belongs in the signal or return code; do not report one in a data loader.\n"
+ },
+ {
+  "id": "P07",
+  "file": "phase1/docs/research/fable/foundation/FOUNDATION_SPEC.md",
+  "lines": [
+   62,
+   63
+  ],
+  "old": "6. Before any test premise from a Fable note is registered, an independent Opus pass checks it against the quotes.",
+  "new": "6. Before any test premise from a Fable note is registered, the unit re-verifies it against the quotes in its own\n   self-check (section 8) and marks it checked."
+ },
+ {
+  "id": "P08",
+  "file": "phase1/docs/research/specs/SPEC_Card4_flows_volatility.md",
+  "lines": [
+   61,
+   62
+  ],
+  "old": "2. Exit: close of the last trading day on or before 15 January (\"till about the middle of January\", MT104-C17-2).",
+  "new": "2. Exit: close of the last trading day on or before 10 January (\"till about the middle of January\", MT104-C17-2; the\n   10th, not the 15th, because daily ^GSPC closes 1990-2010 show the window's average gain complete by then)."
+ },
+ {
+  "id": "P09",
+  "file": "phase1/docs/research/specs/SPEC_Carry.md",
+  "lines": [
+   95,
+   96
+  ],
+  "old": "1990-2010; no month after 2010-12. X1's calendar means use design month-ends only.",
+  "new": "1990-2010; no month after 2010-12. The currency leg leaves out 1992-09 to 1993-08. X1's calendar means use design\nmonth-ends only."
+ },
+ {
+  "id": "P10",
+  "file": "phase1/docs/research/specs/SPEC_Economic_trend.md",
+  "lines": [
+   103,
+   103
+  ],
+  "old": "History uses revised values, lagged to release, not first releases (register D12).",
+  "new": "History uses revised values, lagged to release, not first releases (register D12); revisions to CPI, effective exchange rates and the Baa spread are too small to move a 12-month change, so revised and first-release values give the same theme signs."
+ }
+]

@@ -42,3 +42,8 @@ Fable's pause and the "high, not max" rule are lifted for this one job only.
 - Auditor 1 (Fable max) phase 2 done 2026-12-01 (after a usage-limit stop, resumed on the user's "continue"): findings.csv
   43 rows, sha256 1f732fae734835c226b457802ed1c2c1c7cf7275b3536a4c2a0520dc25e7713d; about 0.95M tokens in total.
   Verifier launched next.
+- VERIFIER DONE 2026-12-02 (Opus high, about 0.2M tokens): all three hashes matched. Plants caught 4 of 10 (P01, P02, P05,
+  P06; Fable 4, Opus 1; bar 7 MISSED -> LOW CONFIDENCE). Not confirmed 0 of 67 (0%; 3 planted-only, 3 confirmed in
+  part; bar <= 1/3 met). 37 merged weaknesses, 17 found by both (46%); 41 of 64 confirmed findings in shared weaknesses.
+  Files: WEAKNESS_REGISTER_2026-12.md, WEAKNESS_REGISTER_2026-12.csv, inputs/ (both findings.csv + notes, key KEY.md +
+  plants.json). SUMMARY_2026-12.md: text handed back to the session lead (the verifier's file tool refused to write it).
