@@ -174,7 +174,14 @@ def _r18(check, tmp):
     x[x.index < P("2000-03")] = np.nan
     for m in ("2000-10", "2000-11", "2004-02", "2010-12", "2012-05", "2012-06", "2012-07", "2016-11", "2016-12"):
         x[P(m)] = np.nan
-    f, md = RP.missing_design(x)
+    f, md, mt = RP.missing_design(x, later_value=True)
+    y = pd.Series(1.0, index=pd.period_range("1995-01", "2010-12", freq="M"))
+    y[y.index > P("2000-12")] = np.nan
+    y[P("1998-05")] = np.nan
+    fy, iy, ty = RP.missing_design(y)
+    check("R18 trailing run (CHECK_REPAIRS_V1 item 2): a market ending by rule in 2000-12 has 1 interior gap and a "
+          "trailing run 2001-01..2010-12 counted apart", fy == P("1995-01") and iy == [P("1998-05")] and len(ty) == 120
+          and ty[0] == P("2001-01") and ty[-1] == P("2010-12"), (iy, len(ty)))
     lv, mh = RP.missing_window(x, f, "2011-01", "2016-12")
     rd_ = RP.ranges(md)
     ms2, cut = RP.around(P("2001-01"), P("2001-12"))
@@ -389,7 +396,10 @@ def _run(check, tmp):
           not any("NOT COMPLETED" in x for x in out) and ids == ["R05", "R17", "R18", "R21", "R27", "R33"] and
           sum(x.startswith("R17 CHECK") and x.endswith("PASS") for x in out) == 2 and
           sum(x.startswith("R05 | registered form") for x in out) == 3 and
-          sum(x.startswith("R05 | Value-out form") for x in out) == 2 and
+          sum(x.startswith("R05 | Value-out form") and x.endswith("(descriptive, no verdict)") and "S3 PASS" not in x
+              and "S3 FAIL" not in x for x in out) == 2 and
+          sum(x.startswith("R05 | registered form") and (x.endswith("S3 PASS") or x.endswith("S3 FAIL"))
+              for x in out) == 3 and
           sum(x.startswith("R05 SYNTH | ") and "true Sharpe" in x for x in out) == 5 and
           sum(x.startswith("R27 | ") and "markets removed" in x for x in out) == 8 and "REPAIRS JOB DONE" in out,
           [x for x in out if "NOT COMPLETED" in x] or ids)

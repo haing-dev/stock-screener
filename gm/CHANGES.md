@@ -104,6 +104,15 @@ read only the date column (values only to drop non-numeric rows, never printed);
 tests/gm_repairs_smoke.py in run_tests (mock panels, synthetic data; it also executes the job's item sections on the
 mock objects): unlock, line formats re-formed from the committed reports, hand checks per item, STOP paths. build_engine
 packages repairs.py and the job.
+Independent check before the run (docs/research/weakness_check/checks/CHECK_REPAIRS_V1.md, 2026-12-02): APPROVED WITH
+CORRECTIONS. Applied before the run (repairs 1.0.1, sha256 d7a675ca28a0ebdc...; job sha256 1580ad05ec875856...): item 1
+the two Value-out R05 lines print "(descriptive, no verdict)", never S3 PASS / FAIL; item 2 R18 counts interior gaps only
+up to a market's last value (or to 2010-12 if it has a value in 2011+) and prints trailing runs (cm_aqr_ew ends by rule
+2000-12) apart, TOTAL with and without them; item 3 R27 header wording (scores unchanged; ranks, class sizing and
+scalers re-formed). Can wait (not applied): 4 marker contents checked only in RepairsUnlock (after the sealed gates);
+5 R17 caps term = the leftover of uneven clipping (true by construction; the real checks are pos_diff / fam_diff);
+6 a family's own Sharpe counts zero months before it holds anything; no 60-month guard in r05_line (n >= 403); 7 the
+design 1.439 is reproduced by DG.as_run, not a separate gate.
 
 ## Weakness-check repairs, part 1 (registered 2026-12-02, BEFORE the re-read code and every number it prints): TESTING_PROTOCOL 7.14
 Registered rule and reading changes after the one-off weakness check (WEAKNESS_REGISTER_2026-12.md); no engine code,

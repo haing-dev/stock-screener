@@ -42,7 +42,7 @@ LIB_SHA = {"holdout.py": "c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d
            "site_export.py": "fa29e3fdca1cf89ffe369f99438b26439a10ae83de1739b7a23d978d747f6351",
            "core_v1.py": "ee01320501fd1ec1f1fcc8b89dca91000e7644f728ed67cbb9e4ac674b04549e",
            "rebuild_s4.py": "4f191fea1dfac0ae4f67ddd3974c92dd79969f6fa5414ef107de70d5315ed17d",
-           "repairs.py": "b23064ddcd565cf335869820140d937c8158be45ba9090447514c4875efad590"}
+           "repairs.py": "d7a675ca28a0ebdc4e09bbfe94090e630d566b539de2fea570538dc3323918f3"}
 REPORTS = ("gm_a2_v1.txt", "gm_core_v1.txt", "gm_b2_v1.txt", "gm_postb2_v1.txt")
 
 
@@ -335,7 +335,7 @@ try:
     print("R05 | S3 tail test of Core v1 (design months 1975-01..2010-12, A1 panel, k = 1, both books as run; margins "
           "with minus without in points, positive = better; bars: max fall not worse by > 2, worst month not worse by > 1)")
 
-    def r05_line(form, p, tl):
+    def r05_line(form, p, tl, verdict):
         def d(x):
             return "-" if x is None else str(x)
         print("R05 | %s | %s | n %d (%s..%s) | max fall %+.1f pts, worst month %+.1f pts | max drawdown without %.1f%%, "
@@ -344,12 +344,13 @@ try:
                   form, p, tl["n"], d(tl["first"]), d(tl["last"]), tl["m_dd"], tl["m_wm"], tl["dd_inc"] * 100,
                   tl["dd_cha"] * 100, RP.s3_breach_words(tl), d(tl["wm_month_with"]), d(tl["wm_month_without"]),
                   d(tl["dd_with"][0]), d(tl["dd_with"][1]), d(tl["dd_without"][0]), d(tl["dd_without"][1]),
-                  "S3 PASS" if tl["pass"] else "S3 FAIL"))
+                  verdict(tl)))
     for p in CV.CORE:
-        r05_line("registered form (with = trend + carry + value; without = the other two)", p, s3reg[p])
-    for p in ("trend", "carry"):
+        r05_line("registered form (with = trend + carry + value; without = the other two)", p, s3reg[p],
+                 lambda tl: "S3 PASS" if tl["pass"] else "S3 FAIL")
+    for p in ("trend", "carry"):   # CHECK_REPAIRS_V1 item 1: no verdict word on the unregistered form
         r05_line("Value-out form (with = trend + carry; without = %s alone)" % ("carry" if p == "trend" else "trend"),
-                 p, RP.s3_detail(cb["with2"], cb["without2"][p]))
+                 p, RP.s3_detail(cb["with2"], cb["without2"][p]), lambda tl: "(descriptive, no verdict)")
     print("R05 SYNTH | synthetic data only: %d months, %d replications, seed %d, independent parts, GARCH(1,1)-t(5) "
           "AR(0.1) (tools/power/power_3_3.py GEN), each book scaled to 10%% by its full-sample volatility; share of "
           "replications in which S3 fails for the tested part" % (RP.SYNTH_T, RP.SYNTH_REPS, RP.SYNTH_SEED))
@@ -394,7 +395,8 @@ except Exception as e:  # noqa: BLE001
 try:
     full_h, full_d = HO.sharpe(HO.cut(bk_h["net"], *W_H)), ST.sharpe(ST.cut(bk_s["net"], *RP.DESIGN))
     print("R27 | the A2-final book (k = 1, net, costs x1) re-run without markets whose inputs end or switch inside the "
-          "window (columns removed from the panel and the daily panel; other markets' signals unchanged); full book: "
+          "window (columns removed from the panel and the daily panel; other markets' scores unchanged; ranks, class sizing and "
+          "scalers re-formed over the remaining markets as coded); full book: "
           "holdout %.4f, design 1975-2010 %.3f" % (full_h, full_d))
     sealed = {"R": Rs, "D": Ds, "S": Ss}
     for lab, cols in RP.r27_variants(list(h["R"].columns)):
@@ -460,12 +462,19 @@ try:
     print("R18 | missing monthly returns of the commodity markets of the FREE panel (no A1 cell; holdout months from the "
           "holdout panel, free data after 2010); metadata only: counts, months and raw bar dates, no value")
     tot = {"design": [0, 0, 0], "holdout": [0, 0, 0]}
+    trail_tot = [0, 0]
     for k in cms:
-        f, md = RP.missing_design(Rf[k])
+        later = k in h["R"].columns and h["R"][k].loc[h["R"][k].index >= pd.Period(W_H[0], "M")].notna().any()
+        f, md, mt = RP.missing_design(Rf[k], later_value=bool(later))
         if f is None:
             print("R18 | %s | no value in the free panel to 2010-12" % k)
             continue
-        e_d = Rf[k].loc[(Rf[k].index >= f) & (Rf[k].index <= pd.Period(RP.DESIGN[1], "M"))]
+        if mt:
+            trail_tot[0] += len(mt)
+            trail_tot[1] += 1
+            print("R18 TRAIL | %s | no value after %s to 2010-12: %d months (%s), not counted as interior gaps" % (
+                k, mt[0] - 1, len(mt), RP.fmt_ranges(RP.ranges(mt))))
+        e_d = Rf[k].loc[(Rf[k].index >= f) & (Rf[k].index <= (mt[0] - 1 if mt else pd.Period(RP.DESIGN[1], "M")))]
         lv, mh = RP.missing_window(h["R"][k], f, W_H[0], W_H[1]) if k in h["R"].columns else (None, [])
         nh = 0 if lv is None else len(h["R"][k].loc[(h["R"][k].index >= pd.Period(W_H[0], "M")) &
                                                     (h["R"][k].index <= lv)])
@@ -485,8 +494,11 @@ try:
                     k, per, a, b, n, a - 1, b, " (first and last 3)" if cut_ else "",
                     " || ".join("%s: %s" % (lab, RP.stamps(pth, kind, ms)) for lab, pth, kind in src)))
     for key in ("design", "holdout"):
-        print("R18 TOTAL | %s | commodity markets %d | with a missing month %d | missing market-months %d of %d" % (
-            key, len(cms), tot[key][2], tot[key][0], tot[key][1]))
+        print("R18 TOTAL | %s | commodity markets %d | with an interior missing month %d | interior missing "
+              "market-months %d of %d" % (key, len(cms), tot[key][2], tot[key][0], tot[key][1]))
+    print("R18 TOTAL | design | with trailing runs after a market's last value: missing market-months %d of %d (%d "
+          "markets with a trailing run)" % (tot["design"][0] + trail_tot[0], tot["design"][1] + trail_tot[0],
+                                            trail_tot[1]))
 except Exception as e:  # noqa: BLE001
     item_fail("R18", e)
 

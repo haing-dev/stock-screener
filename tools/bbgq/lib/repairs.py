@@ -31,7 +31,7 @@ import pandas as pd
 import holdout as HO
 import site_export as SE
 
-VERSION = "repairs-1.0.0"
+VERSION = "repairs-1.0.1"   # 1.0.1: CHECK_REPAIRS_V1 items 1-2 (R18 trailing runs apart)
 E_REG = pd.Period("2026-09", "M")
 DESIGN = ("1975-01", "2010-12")
 MIN_PRINT = 60
@@ -364,14 +364,20 @@ def fmt_ranges(rs):
     return ", ".join(("%s" % a) if a == b else ("%s..%s" % (a, b)) for a, b, _n in rs) or "none"
 
 
-def missing_design(x, end=DESIGN[1]):
-    """Interior missing months of a market between its first value and `end` (inclusive)."""
+def missing_design(x, end=DESIGN[1], later_value=False):
+    """-> (first value, interior missing months, trailing missing months) between the first value and `end`.
+    Interior = up to the last value at or before `end`, or up to `end` itself when the market has a value after `end`
+    (later_value; then a missing `end` month is interior). Trailing = the run after the last value up to `end` (a market
+    that ends by rule, e.g. cm_aqr_ew at 2000-12), printed separately (CHECK_REPAIRS_V1 item 2)."""
     f = x.first_valid_index()
     if f is None:
-        return None, []
+        return None, [], []
     e = pd.Period(end, "M")
     w = x.loc[(x.index >= f) & (x.index <= e)]
-    return f, [p for p in w.index[w.isna()]]
+    lv = e if later_value else w.last_valid_index()
+    inner = [p for p in w.index[w.isna()] if p <= lv]
+    trail = [p for p in w.index[w.isna()] if p > lv]
+    return f, inner, trail
 
 
 def missing_window(x, first, a, b):
