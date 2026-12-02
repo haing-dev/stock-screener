@@ -80,6 +80,11 @@ stay those printed in the A2, Core v1, B1, B2, post-B2 and holdout reports.
 6. Live rows later: a registered live-record step appends months after E with period "live" by the same column
    definitions (positions decided from data known at each month-end, k = 1); the site then shows them as a third
    period. Not built here.
+SITE EXPORT RAN 2026-12-01 (PC job gm_site_export_v1; report tools/bbgq/results/gm_site_export_v1.txt): "SITE EXPORT
+JOB DONE", no STOP or FAIL; 621 SERIES lines, 1975-01..2026-09 (design 432, holdout 189, live 0); gates passed.
+gm/site_data/series.csv sha a6c84109de8b... (built by site_series_from_report.py, matches the report cell for cell).
+Site: python -m gm_site; workflow gm_site.yml publishes to branch gm-site / Worker macro-book once the secret
+MACRO_BOOK_PASSWORD exists (Cloudflare deploy only if CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID are set).
 
 ## Holdout run (one time) (registered 2026-11-28, BEFORE the holdout code and run): TESTING_PROTOCOL 7.9, 7.13
 Registered run entry (no rule, weight, threshold, gate, cost, market or data source change; no gm/ code change, so no

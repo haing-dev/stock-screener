@@ -615,6 +615,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Sharpe 1.18 vs holdout 0.37; R02-R03 selection discount small and switched after results; R04-R05 holdout spent on an
   unqualified book, unsourced tail margins emptied Core; R06 'adds to book' never tested; R07-R08 card rules test the AI's
   translation; R09-R10/R18 data never checked vs outside source, commodity gaps; R13 costs. NEXT: revise draft Parts B-C.
+  2026-12-01 MACRO BOOK SITE (descriptive; gm/CHANGES 'Site export'): PC job gm_site_export_v1 ran (621 months
+  1975-01..2026-09) -> gm/site_data/series.csv; builder gm_site/ (python -m gm_site; NOT in gm/, which is hashed);
+  client-side AES-GCM with secret MACRO_BOOK_PASSWORD (user sets it; never ask its value); workflow gm_site.yml ->
+  branch gm-site + Worker 'macro-book' (deploys only with CLOUDFLARE_API_TOKEN/ACCOUNT_ID secrets). Live rows later.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
