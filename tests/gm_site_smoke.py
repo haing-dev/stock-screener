@@ -249,7 +249,8 @@ def _run(check, tmp):
     check("gm_site register: every test row's text = its report line (88 rows); statuses from the five; every shown "
           "series has an entry; shelved items carry no series and a reason",
           not bad and sum(len(z["tests"]) for z in reg) == 88 and stats_ == {
-              "book", "benchmark", "pod of the book", "watch list (Incubator)", "set aside (Shelved)"} and
+              "book", "benchmark", "pod of the book", "watch list (Incubator)", "watch list (undecided)",
+              "set aside (Shelved)"} and
           keys_ == set(B.SHOWN) and all(z["key"] is None and z.get("why") for z in reg
                                         if z["status"] == "set aside (Shelved)"), bad[:5])
 

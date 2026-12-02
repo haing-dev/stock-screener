@@ -286,8 +286,8 @@
    "name": "card 3 R2: Steepener",
    "short": "Steepener",
    "family": "investor rule (Graham Capital / Elliott card)",
-   "status": "watch list (Incubator)",
-   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "status": "watch list (undecided)",
+   "status_note": "Passed the B2 rule tests on design data, but its own falsifier holds (the B2 report prints 'holds'); under TESTING_PROTOCOL 7.14 item 4 (registered 2026-12-02) a holding falsifier blocks the Incubator label, so it is 'undecided' and stays on the watch list for the live record only. Same US 2y/10y steepener as its pair. Fixed small size.",
    "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
    "description": "When the US 2-year to 10-year curve is flat (below 1 point or below its long-run average), position for it to steepen: long 2-year, short 10-year.",
    "tests": [
@@ -360,8 +360,8 @@
    "name": "card 4 R5: Disinflation steepener",
    "short": "Disinflation steepener",
    "family": "investor rule (Cem Karsan)",
-   "status": "watch list (Incubator)",
-   "status_note": "Passed the B2 rule tests on design data; hindsight-flagged (written after 2010), so never Core; kept on a watch list for the live record. Fixed small size, not in the book.",
+   "status": "watch list (undecided)",
+   "status_note": "Passed the B2 rule tests on design data, but its own falsifier holds (the B2 report prints 'holds'); under TESTING_PROTOCOL 7.14 item 4 (registered 2026-12-02) a holding falsifier blocks the Incubator label, so it is 'undecided' and stays on the watch list for the live record only. Same US 2y/10y steepener as its pair. Fixed small size.",
    "config": "B2 fixed held size 0.10 / 0.40 per unit of rule risk, versions averaged, one-day delay",
    "description": "When inflation is falling (and, in one version, the Fed is cutting), position for a steeper US curve: long 2-year, short 10-year.",
    "tests": [
