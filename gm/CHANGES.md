@@ -4,6 +4,96 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Weakness-check repairs, PC job gm_repairs_v1 (registered 2026-12-02, BEFORE its code and run)
+Registered descriptive PC job (TESTING_PROTOCOL 7.14 item 8: "PC jobs for R05, R18, R21, R22, R27, R33 ... are
+registered in gm/CHANGES.md before their code, each with an independent check before it runs"); this entry covers R05,
+R17 (added by the session lead), R18, R21, R27 and R33 (R22 and the three-way reading of items not in the series follow
+separately). No rule, weight, threshold, gate, cost, market, data source, label, verdict or config change; no gm/ code
+change (no engine version, engine_ref.json unchanged); no trial row (nothing is tried or chosen); every registered
+label, verdict and figure stands. Nothing printed can move a rule or label (7.14 item 6 applies to any later proposal
+that cites it). Job tools/bbgq/jobs/gm_repairs_v1.py, library tools/bbgq/lib/repairs.py 1.0.0, cloud smoke test
+tests/gm_repairs_smoke.py (mock panels and synthetic data only; in tests/run_tests.py).
+1. Unlock. The holdout is SPENT (2026-11-29). repairs.RepairsUnlock is a subclass of holdout.Unlock (so the holdout
+   data functions accept it) built on the site_export.SiteUnlock pattern: it requires the registered freeze record
+   (sha256 e0a9c597...) AND the existing one-time marker work\holdout_done_<freeze sha256>.txt whose header and body
+   hold the registered 101 report lines (sha256 4f6e71dc...); it never writes or removes a marker (mark() raises) and
+   prints one "REPAIRS UNLOCK" line. holdout.Unlock still refuses (MarkerExists); gm/seal.py, holdout.py, site_export.py
+   and every other caller unchanged and sealed.
+2. Checks, in this order, each PASS / FAIL with counts only; any FAIL prints "STOP: ..." and the job ends before any
+   item line: (a) as gm_site_export_v1 steps 1-2: freeze record, marker present, results\gm_holdout_v1.txt = the
+   registered report lines, lib pins (holdout.py c5c9e6bc..., site_export.py fa29e3fd..., repairs.py, core_v1.py
+   ee013205..., rebuild_s4.py 4f191fea...), gm code and gm\data = engine_ref.json, freeze items (configs, engine, lib
+   files, trial digest, pinned reports, LOCK_v2, LOCK_CARD_v1 not needed and not read, free inputs); A2 and Core v1
+   report facts; (b) free arm vs reference, A1 panel rebuilt with the registered id; the A2-final book as run
+   (diag_a2.as_run against the A2 report); (c) REPRODUCTION of gm_core_v1: the three "S3 | trend / carry / value" lines
+   and the five S4 lines (decisive trend, carry, value; reported carry_fx_v2, carry_energy) recomputed (core_v1 book
+   runs; the S4 rebuild run as gm_core_v1 step 3: interface v2 raw inputs checked against the engine's measures,
+   rebuild_s4.part_returns, validate_rebuild) must equal the committed report lines character for character; (d) the
+   A2 challenger (config.A2_CHALLENGER, gm-2.2.1-a2-challenger, as in gm_a2_v1) sealed k = 1 run: its three "BOOK |
+   challenger | k1 | costs x1" lines = the A2 report; (e) after the unlock: holdout panel = A1 panel on the design
+   months (holdout.panel_identity); unsealed = sealed net k = 1 to 2010-11 for the A2-final book and the challenger;
+   window E = 2026-09 (holdout.window_end); the six "CRITERION" lines of the A2-final book (k = 1 net, 2011-01..E,
+   C1 0.3734) recomputed = the holdout report lines exactly.
+3. Print rules (all items): descriptive only, no label, verdict or rule word except quoting a registered one; every
+   item line starts with its id (R05, R17, R18, R21, R27, R33); statistics only over >= 60 months (else count and sign);
+   no per-market return value; no Bloomberg or LSEG value (only book / part aggregates of the A1 panel, as every earlier
+   report); dates and counts are metadata. Nothing is written (no marker, no work file except what
+   gm_engine.ensure_free_inputs rewrites in every job).
+4. R05 (tail test S3 of Core v1), design months 1975-01..2010-12, A1 panel, k = 1, as core_v1 (equal-risk E9 books of
+   config.CORE_PARTS masks, both as run, gm.stats.tail_test, margins 2 / 1 points). Registered form beside (the
+   reproduced lines): with = trend + carry + value, without = the other two. Value-out form: with = trend + carry
+   (two-part equal-risk book), without trend = carry alone, without carry = trend alone. Printed per part and form:
+   n, max-fall margin and worst-month margin (points), the two max drawdowns, which margin(s) breach (2 / 1 points), the
+   month (yyyy-mm) of each book's worst month and of each book's max-fall peak and trough. Synthetic false-fail rate
+   (synthetic data only, never market data): 432 months, 2,000 replications, seed 20261202; parts independent, each
+   the GARCH(1,1)-t(5) AR(0.1) generator of tools/power/power_3_3.py (GEN df 5, a 0.05, b 0.90, ar 0.10; code copied,
+   equality with power_3_3.garch_t checked in the smoke test), unit volatility plus a true Sharpe; book = equal-weight
+   sum of the parts, each book scaled to 10% by its full-sample volatility (power_3_3 convention, not the engine's
+   trailing scaler); fail = S3 breached. Cells: tested part 1.19 with others (0.75, 0.01) (trend-like) and 0.75 with
+   (1.19, 0.01) (carry-like), 3-part form and 2-part form (Value-like part removed); tested part 0.4 / 0.8 / 1.2 with
+   others (0.8, 0.8) and (0.8). Printed: fail share per cell and form.
+5. R33 (S4 rebuild on an absolute footing): for trend, carry, value (decisive) and carry_fx_v2, carry_energy (reported),
+   from the same engine and rebuild series as the reproduced S4 lines: absolute Sharpe difference (rebuild minus
+   engine, each over its own months in 1975-01..2010-12), absolute mean difference (%/yr), common months and their
+   correlation, and the Sharpe of each on the common months. No pass mark is applied (reported only).
+6. R18 (metadata only, no return value): for each commodity market (column cm_*) of the FREE panel (a1_panel.free_inputs
+   R, no A1 cell), the interior missing months between its first value and 2010-12, and separately the missing months in
+   2011-01..E (E = 2026-09) after its first value and up to its last value in that window (holdout panel R; gate: every
+   A1 extension cell ends <= 2010-12, so those months are free data): count and yyyy-mm ranges; totals over markets.
+   For each gap range a..b, the raw monthly bars around it: for each raw source file gm.panel reads for that market
+   (ETF Y_<etf>.csv, front future Y_<fut>.csv, stooq S_<stq>.csv, EIA daily eia_<root>1/2.xls for energy), for each
+   month a-1..b (at most the first 3 and last 3 months of a long range), the raw date stamps assigned to that month
+   (Yahoo rule: a bar stamped on day >= 20 belongs to the next month), or "none" / "file absent"; daily files print the
+   last day and the row count. Dates only.
+7. R21 (A2 challenger over the spent holdout, 7.14 item 8): the challenger's k = 1 net Sharpe over 2011-01..E beside the
+   A2-final book's (0.3734, reproduced in 2e), their difference, and both design Sharpes (1975-2010, from the reproduced
+   A2 lines). Sharpe only.
+8. R27 (inputs that end or switch inside the window; markets named from 7.13 item 4b / holdout addendum 3 and gm/panel.py,
+   fixed here before any number): groups JP (Japan CPI ends 2021-06): eq_jp_nikkei, bd_jp_10y, st_jp_2y, fx_jpy;
+   MX (Mexico CPI 2024-07): eq_mx_ipc, fx_mxn; ZA (South Africa CPI 2025-01): eq_za, fx_zar; C25 (CPI ends 2025-12:
+   Sweden, Norway, Switzerland, France): fx_sek, fx_nok, fx_chf, eq_fr_cac; SW (source switch inside the window):
+   cm_copper (CPER), cm_wheat (WEAT); RT (OECD GB / euro-area 3-month rate ends 2026-01, carried; markets whose return
+   reads rate3m GB or EZ in gm/panel.py): eq_eu_stoxx50, eq_gb_ftse, bd_gb_10y, st_gb_5y, st_de_2y, fx_eur, fx_gbp.
+   Variants: ALL NAMED = union of the six groups (21 markets); ALL NAMED + COMMODITIES = that plus every cm_* market
+   (addendum 3: the commodities' global inflation mean loses Japan); and each group alone. "Without" = the A2-final book
+   (k = 1, net, costs x1) re-run on the holdout panel with those markets' columns removed from R and the daily panel
+   (other markets' signals unchanged; the book re-sizes as coded). Printed per variant: markets removed, holdout Sharpe
+   2011-01..E beside the full book's 0.3734, difference; and the same variant's design Sharpe 1975-2010 (sealed A1
+   panel) beside 1.439.
+9. R17 (within-book decomposition; added at the session lead's request, 7.14 item 8 R17): for the A2-final book (k = 1,
+   net, costs x1), on the holdout run over 2011-01..E and on the sealed design run over 1975-01..2010-12 (check: its
+   Sharpe = 1.439), the family contributions as they sit in the book: contribution_f(t) = sum over markets of
+   fam_pos_f(t-1) x R_earn(t) (gm.book's fam_pos: family positions after the book scaler and the caps' common shrink),
+   f = trend, carry, econ, value; residual terms: caps = gross - sum of the contributions (the per-market and gross
+   caps clip markets unevenly, fam_pos carries one shrink factor per month), costs = gross - net (trading, rolls, EM
+   borrow); identity sum + caps - costs = net checked (1e-12). Printed per window: each contribution's mean %/yr, its
+   Sharpe contribution (mean / sd of the book's net, annualised; the terms add up to the book's Sharpe), its own
+   Sharpe, the caps and costs terms; pairwise correlations of the four contributions. Book scaler s(t) (book_vol / the
+   trailing 36-month realised volatility of the unscaled book, lagged, as gm.book._finish; recomputed by replicating
+   run()'s block loop and checked by re-forming the engine's positions from total x s with the caps, 1e-10): mean and
+   median by era (1975-89, 1990-2010, 2011-15, 2016-20, 2021-01..E) and the correlation of s(t) with the book's net
+   return of month t+1 (design and holdout windows).
+
 ## Weakness-check repairs, part 1 (registered 2026-12-02, BEFORE the re-read code and every number it prints): TESTING_PROTOCOL 7.14
 Registered rule and reading changes after the one-off weakness check (WEAKNESS_REGISTER_2026-12.md); no engine code,
 config, cost, market or data source changes; no engine version; engine_ref.json unchanged; no trial row (nothing is
