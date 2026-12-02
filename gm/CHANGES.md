@@ -4,6 +4,83 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Site export (descriptive, after the spent holdout) (registered 2026-12-01, BEFORE the site-export code, the site code and any run): password site of the gm/ books
+Registered descriptive entry (no rule, weight, threshold, gate, cost, market, data source, label or verdict changes; no
+gm/ engine code change, so no engine version and engine_ref.json is unchanged; no trial row, because nothing is tried
+or chosen). Why: the user asked for a password-protected website that shows the macro book's strategies and their
+performance against the market over time. The one-time holdout ran 2026-11-29 and is SPENT ("Holdout run (one time)",
+HOLDOUT RUN): 2011-01..2026-09 is no longer an untouched test, so a DESCRIPTIVE export of the frozen books' monthly
+returns over design and holdout months is allowed. It carries no verdict, changes nothing, and no statistic computed
+from it (on the site or anywhere) is a test or can move a rule, label or expected Sharpe; the registered statistics
+stay those printed in the A2, Core v1, B1, B2, post-B2 and holdout reports.
+1. Contents (one PC job, tools/bbgq/jobs/gm_site_export_v1.py, library tools/bbgq/lib/site_export.py, because the A1
+   panel exists only on the PC). Monthly NET returns in excess of cash, timing k = 1 (decisive timing of every
+   registered test), costs x1, months 1975-01..E, one row per month, columns:
+   | column | series | design rows (<= 2010-12) | holdout rows (2011-01..E) |
+   |---|---|---|---|
+   | book | A2-final book gm-2.0.4-candidate-x1 (77374d7bef), engine gm-2.2.1 | sealed run = diag_a2.as_run (A2 report) | holdout.run k1, unsealed (= the holdout's judged series) |
+   | base | BASE gm-1.2.4 (f1d682c384), book of record | sealed diag_a2.book_k1 | holdout.run k1 |
+   | trend, carry, econ, value | each pod alone, one-part equal-risk book, k = 1 (the A2 POD lines and the holdout POD lines) | sealed diag_a2.pod_book | holdout.run parts alone |
+   | c2r1, c3r2, c4r1, c4r5 | the four Incubator card rules (card 2 R1, card 3 R2, card 4 R1, card 4 R5) at their B2 fixed held size 0.10 / 0.40, versions averaged (the holdout CARD lines) | sealed b2_batch nets (the B2 report) | holdout.card_nets on the unsealed view |
+   | spx | S&P 500 excess return = panel eq_us_spx (k = 0 monthly; SPY total return minus cash from 1993, Ken French US market before) | same series | same series |
+   | cash | the US cash rate of the panel (gm/panel.py build: Ken French RF, after its end FRED TB3MS / 1200), monthly | same | same |
+   Splice, closed here: design rows hold the SEALED design runs and holdout rows the holdout's unsealed runs, so the
+   export's design months reproduce the A2 / B2 reports and its holdout months reproduce the holdout report; the one
+   day from the 2010-12-31 close to the close of the first NYSE day of 2011 is in neither (as registered for the holdout,
+   7.3 item 5). Missing values stay empty (a pod or rule before its first month). E = the holdout window rule's end on
+   the frozen inputs (holdout.window_end), which must equal 2026-09 (gate). Period label per row: design (<= 2010-12),
+   holdout (2011-01..2026-09), live (later months; appended only by a future registered live record, not built here).
+2. Print and commit exception. The job prints one line per month, "SERIES|yyyy-mm|period|book|base|trend|carry|econ|
+   value|c2r1|c3r2|c4r1|c4r5|spx|cash" (8 decimals), and tools/bbgq/site_series_from_report.py turns the report into
+   gm/site_data/series.csv (committed). Why allowed (the holdout's whole-book quarterly precedent, entry item 6 there):
+   book, BASE and the pods are aggregates over many markets after signals, scalers, caps and costs, from which no single
+   vendor series can be recovered; the card rules trade only US 2-year / 10-year bonds and the S&P 500, all from free
+   data; spx and cash are public free series (Yahoo SPY, Ken French, FRED). Gates: no A1 (Bloomberg) extension cell in
+   eq_us_spx, and no card rule holds a market that has an A1 extension cell. No other per-market value and no input
+   value is printed or committed; no Bloomberg or LSEG value is dated in the holdout months (holdout entry item 2).
+3. Unlock (narrow, logged; gm/seal.py, gm_engine, a1_panel, card_inputs, b2_batch, diag_a2 and holdout.py unchanged and
+   sealed for every other caller). site_export.SiteUnlock is the only path; it is a subclass of holdout.Unlock (so the
+   holdout data functions accept it) whose constructor requires ALL of: the freeze record's sha256 = e0a9c597... (the
+   registered FREEZE_SHA); the one-time marker work\holdout_done_<freeze sha256>.txt EXISTS (the holdout is spent); the
+   marker header names report-lines sha256 4f6e71dc86d6ceb045ce07f2677b20c91e40d983f9f2e01988e3d2cf0e57a612 and the
+   marker's body lines hash to it (101 lines). It never writes or removes a marker (its mark() raises), prints one
+   "SITE EXPORT UNLOCK" line, and refuses otherwise. holdout.Unlock still refuses when the marker exists (the holdout
+   stays one time). Tested in the cloud on mocks: every holdout data path still refuses without a token; SiteUnlock
+   refuses without the marker, with a changed marker or freeze record; gm.book.run, run_k1, a1_panel.free_inputs,
+   card_inputs and the B2 view still end at 2010-12 after a SiteUnlock exists.
+4. Gates, STOP before any SERIES line (PASS / FAIL and counts only before the series): (a) every pre-unlock check of the
+   holdout job (freeze record, gm code and data = engine_ref.json, lib pins incl. holdout.py c5c9e6bc... and
+   site_export.py, freeze items, A2 / Core v1 / B2 report facts, free inputs, LOCK_v2, LOCK_CARD_v1); (b) the sealed
+   design part (A1 PANEL ID, A2-final book as run, B2 AS RUN for the four cards, holdout.card4_r1 = b2_batch); (c)
+   SiteUnlock; holdout panel = A1 panel on the design months; unsealed = sealed on the design months for the book, BASE,
+   the four cards (as the holdout) and the four pods (net k = 1 to 2010-11); (d) REPRODUCTION: the holdout report
+   recomputed with holdout.compute / report / trial_row on the same inputs equals, line by line, the marker body and the
+   report file results\gm_holdout_v1.txt (101 lines, sha256 4f6e71dc...); window E = 2026-09; (e) EXPORT = SOURCE: the
+   8-decimal values parsed back equal the source series within 5e-9 with the same missing pattern; (f) statistics
+   recomputed from the PARSED export equal the printed report lines exactly: holdout CRITERION C1-Q2 (6), QUARTER rows
+   book and BASE (63), "BOOK | BASE gm-1.2.4 k = 1", ERA book (3), POD (4), CARD (4; held months from the run); design:
+   A2 "BOOK | incumbent | k1 | costs x1" for 1975-2010 / 1975-89 / 1990-2010 (3), A2 "POD | incumbent" trend / econ /
+   carry / value (4), A2 "P4 | incumbent", B2 "POD | card ..." of the four cards (text from "| months"); (g) the vendor
+   gates of item 2. No truncation rerun: (d) proves the series are the ones the holdout's 11-date truncation passed.
+5. The site (descriptive): code gm_site/ (python -m gm_site; NOT gm/site.py: gm/*.py is the hashed engine package of
+   engine_ref.json and the freeze record, so a new file there would make every PC job's gm-code check and the frozen
+   gm_files item fail), data gm/site_data/series.csv + gm/site_data/strategies.json (names, plain-English descriptions,
+   status, registered test results copied from the reports with file and line references, also for the shelved items
+   with no series). Output macro_book_site/ = index.html + data/data.bin (gzip + AES-256-GCM, key PBKDF2-SHA256 250,000
+   iterations, qs.portal.Sealer, own public salt data/gm_site_salt.json) + keyinfo.json + wrangler.jsonc (Worker
+   "macro-book", static assets) + .assetsignore; refuses to publish unencrypted without an explicit preview flag.
+   Workflow .github/workflows/gm_site.yml (secret MACRO_BOOK_PASSWORD; force-pushes branch gm-site; wrangler deploy when
+   CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set). Page statistics, closed here: Sharpe = mean / sd (ddof 1) x
+   sqrt 12; annual return = mean x 12; volatility = sd x sqrt 12; worst fall = compounded index from 1 at the period
+   start (start counted as a peak, as holdout C2); alpha vs S&P = 12 x intercept of OLS of the strategy's monthly excess
+   return on eq_us_spx's, with its Newey-West t (Bartlett, 6 lags, the gm.stats.nw_alpha_t form); beta = the slope;
+   correlation = Pearson; rolling = 36-month windows; periods design 1975-01..2010-12, holdout 2011-01..2026-09, live,
+   eras 1975-89, 1990-2010, 2011-15, 2016-20, 2021-01..E. They are descriptive and labelled so; where they differ in form
+   from a registered line (e.g. alpha against a zero Core book in B1 / B2), the register shows the registered figure.
+6. Live rows later: a registered live-record step appends months after E with period "live" by the same column
+   definitions (positions decided from data known at each month-end, k = 1); the site then shows them as a third
+   period. Not built here.
+
 ## Holdout run (one time) (registered 2026-11-28, BEFORE the holdout code and run): TESTING_PROTOCOL 7.9, 7.13
 Registered run entry (no rule, weight, threshold, gate, cost, market or data source change; no gm/ code change, so no
 engine version; every earlier verdict stands). Nothing dated after 2010-12 has been read, printed or computed by
