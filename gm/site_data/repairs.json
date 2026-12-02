@@ -1,6 +1,7 @@
 {
- "version": "reread 1.0.0",
+ "version": "reread 1.1.0",
  "registration": "TESTING_PROTOCOL 7.14 / gm/CHANGES.md 29d91b0",
+ "series_sha256": "a6c84109de8b16d25ca8d57e9649cdb755e5a8eeb25aab7b0c1ce0b29fa6f571",
  "planning": {
   "sharpe": 0.3733935704765539,
   "lo": 0.031485860553538074,
@@ -13,7 +14,7 @@
    "design 1.439 minus +1.38": 0.05900000000000016,
    "design 1.439 minus +1.78": 0.0,
    "design x 0.25 (house discount)": 0.35975,
-   "precision-weighted 1.18 (se 0.171) and holdout (se 0.253)": 0.9257847247399478
+   "precision-weighted 1.18 (se 0.171) and holdout (se 0.253; monthly-form se)": 0.9257847247399478
   },
   "registered_expected": 1.18,
   "design": 1.439
@@ -27,8 +28,10 @@
    "sharpe": 1.4393819148542057,
    "lo": 1.1424173001087963,
    "hi": 1.7694596545544983,
-   "label": "label test on the other period",
-   "reading": "undecided"
+   "label": "holdout PASS 6 of 6",
+   "judged": false,
+   "reading": "range above 0",
+   "reading_b": "range above 0"
   },
   {
    "item": "book",
@@ -39,7 +42,9 @@
    "lo": 0.031485860553538074,
    "hi": 0.7366180709842112,
    "label": "holdout PASS 6 of 6",
-   "reading": "shown"
+   "judged": true,
+   "reading": "shown",
+   "reading_b": "shown"
   },
   {
    "item": "base",
@@ -49,8 +54,10 @@
    "sharpe": 1.1730983587471089,
    "lo": 0.8830588872560495,
    "hi": 1.4968190087135258,
-   "label": "no label test",
-   "reading": "undecided"
+   "label": "no label test (book of record)",
+   "judged": false,
+   "reading": "range above 0",
+   "reading_b": "range above 0"
   },
   {
    "item": "base",
@@ -60,8 +67,10 @@
    "sharpe": 0.3123620030135118,
    "lo": -0.13644747695784998,
    "hi": 0.7396303285066043,
-   "label": "no label test",
-   "reading": "undecided"
+   "label": "no label test (book of record)",
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "trend",
@@ -71,8 +80,10 @@
    "sharpe": 1.1899338812740055,
    "lo": 0.9514267162030108,
    "hi": 1.4511811488296955,
-   "label": "Core S3 FAIL -> Incubator",
-   "reading": "undecided"
+   "label": "Core-eligible, Core S3 FAIL -> Incubator",
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "shown"
   },
   {
    "item": "trend",
@@ -82,8 +93,10 @@
    "sharpe": 0.07584641956849138,
    "lo": -0.27338964162424856,
    "hi": 0.416916366908197,
-   "label": "Core S3 FAIL -> Incubator",
-   "reading": "undecided"
+   "label": "Core-eligible, Core S3 FAIL -> Incubator",
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "carry",
@@ -93,8 +106,10 @@
    "sharpe": 1.0676161723157709,
    "lo": 0.672439980346303,
    "hi": 1.4999898316194735,
-   "label": "Core S3 FAIL -> Incubator",
-   "reading": "undecided"
+   "label": "Core-eligible, Core S3 FAIL -> Incubator",
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "shown"
   },
   {
    "item": "carry",
@@ -104,8 +119,10 @@
    "sharpe": 0.22395758049662456,
    "lo": -0.1512708157284099,
    "hi": 0.6897288265339147,
-   "label": "Core S3 FAIL -> Incubator",
-   "reading": "undecided"
+   "label": "Core-eligible, Core S3 FAIL -> Incubator",
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "econ",
@@ -115,8 +132,10 @@
    "sharpe": 0.5289159189623104,
    "lo": 0.2889778649611078,
    "hi": 0.7810605299767897,
-   "label": "shadow, Incubator",
-   "reading": "undecided"
+   "label": "shadow pod, Incubator (its best label)",
+   "judged": true,
+   "reading": "shown",
+   "reading_b": "shown"
   },
   {
    "item": "econ",
@@ -126,8 +145,10 @@
    "sharpe": -0.08632046669003898,
    "lo": -0.3919438135431717,
    "hi": 0.6184448880785856,
-   "label": "shadow, Incubator",
-   "reading": "undecided"
+   "label": "shadow pod, Incubator (its best label)",
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "value",
@@ -138,7 +159,9 @@
    "lo": -0.16854548380263276,
    "hi": 0.47557361518722674,
    "label": "Core FAIL (equities Shelved)",
-   "reading": "undecided"
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "undecided"
   },
   {
    "item": "value",
@@ -149,7 +172,9 @@
    "lo": -0.5928375629120686,
    "hi": 0.21951967876397724,
    "label": "Core FAIL (equities Shelved)",
-   "reading": "undecided"
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "c2r1",
@@ -159,8 +184,10 @@
    "sharpe": 0.2357902590737668,
    "lo": -0.031984359111651844,
    "hi": 0.44969594537993113,
-   "label": "B2 Incubator",
-   "reading": "undecided"
+   "label": "B2 Incubator (its best label)",
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "undecided"
   },
   {
    "item": "c2r1",
@@ -170,8 +197,10 @@
    "sharpe": -0.0001223896038321906,
    "lo": -0.4848258747151039,
    "hi": 0.38223187633992717,
-   "label": "label test on the other period",
-   "reading": "undecided"
+   "label": "B2 Incubator (its best label)",
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "c3r2",
@@ -182,7 +211,9 @@
    "lo": 0.09583335282512569,
    "hi": 0.5933678934559843,
    "label": "falsifier holds (7.14 item 4)",
-   "reading": "undecided"
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "undecided"
   },
   {
    "item": "c3r2",
@@ -193,7 +224,9 @@
    "lo": -0.43532977747537666,
    "hi": 0.3200584370526324,
    "label": "falsifier holds (7.14 item 4)",
-   "reading": "undecided"
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   },
   {
    "item": "c4r1",
@@ -203,8 +236,10 @@
    "sharpe": 0.5901580135460281,
    "lo": 0.37968716420859916,
    "hi": 0.7974850360776033,
-   "label": "B2 Incubator",
-   "reading": "shown"
+   "label": "B2 Incubator (its best label)",
+   "judged": true,
+   "reading": "shown",
+   "reading_b": "shown"
   },
   {
    "item": "c4r1",
@@ -214,8 +249,10 @@
    "sharpe": 0.7259014253686332,
    "lo": 0.39542691223226195,
    "hi": 1.0469197770890473,
-   "label": "label test on the other period",
-   "reading": "undecided"
+   "label": "B2 Incubator (its best label)",
+   "judged": false,
+   "reading": "range above 0",
+   "reading_b": "range above 0"
   },
   {
    "item": "c4r5",
@@ -226,7 +263,9 @@
    "lo": 0.042588421859351626,
    "hi": 0.5280920750652085,
    "label": "falsifier holds (7.14 item 4)",
-   "reading": "undecided"
+   "judged": true,
+   "reading": "undecided",
+   "reading_b": "undecided"
   },
   {
    "item": "c4r5",
@@ -237,7 +276,9 @@
    "lo": -0.46410401041549415,
    "hi": 0.3282926865840596,
    "label": "falsifier holds (7.14 item 4)",
-   "reading": "undecided"
+   "judged": false,
+   "reading": "range spans 0 and 0.2",
+   "reading_b": "range spans 0 and 0.2"
   }
  ],
  "r04": [
@@ -346,6 +387,47 @@
    "met": 4
   }
  ],
+ "r04_worst_month": {
+  "book": {
+   "month": "2022-11",
+   "ret": -0.05964328
+  },
+  "base": {
+   "month": "2019-01",
+   "ret": -0.06782717
+  },
+  "trend": {
+   "month": "2023-11",
+   "ret": -0.09349311
+  },
+  "carry": {
+   "month": "2020-03",
+   "ret": -0.09124347
+  },
+  "value": {
+   "month": "2020-03",
+   "ret": -0.08197545
+  },
+  "econ": {
+   "month": "2020-03",
+   "ret": -0.37400392
+  },
+  "equal-risk pods": {
+   "month": "2020-03",
+   "ret": -0.21209953937659407
+  },
+  "45/25/15/15 risk-share pods": {
+   "month": "2023-11",
+   "ret": -0.08010697097147719
+  }
+ },
+ "econ_flag": {
+  "month": "2020-03",
+  "ret": -0.37400392,
+  "sds": 13.482440534794502,
+  "book": 0.06047038,
+  "sharpe_without": 0.24653887546655712
+ },
  "r06": [
   {
    "item": "trend",
@@ -445,7 +527,13 @@
   "avg": 0.013331866281199053,
   "mix_share": 0.05198805409869818,
   "mix_eq": -0.040634508833814,
-  "book": 0.3733935704765539
+  "book": 0.3733935704765539,
+  "design_mix": 1.4160515409266343,
+  "design_book": 1.4393819148542057,
+  "design_corr": 0.9648588791757602,
+  "ex_month": "2020-03",
+  "ex_mix": 0.10280069865361376,
+  "ex_book": 0.32796658470719275
  },
  "aqr": [
   {
@@ -454,10 +542,13 @@
    "aqr_design": 1.3996126449529507,
    "aqr_after": 0.36337915817018007,
    "aqr_ratio": 0.2596283760942982,
+   "aqr_first": "1985-01",
    "aqr_last": "2026-05",
+   "ours_first": "1975-01",
    "ours_design": 1.1899338812740055,
    "ours_after": 0.07584641956849138,
    "ours_ratio": 0.06374002855291945,
+   "ours_same_window": 1.038914611264124,
    "reading": "shared with the published factor"
   },
   {
@@ -466,10 +557,13 @@
    "aqr_design": 0.9145200151790386,
    "aqr_after": 0.05814798180436946,
    "aqr_ratio": 0.06358306088356704,
+   "aqr_first": "1975-01",
    "aqr_last": "2026-02",
+   "ours_first": "1975-01",
    "ours_design": 1.0676161723157709,
    "ours_after": 0.22395758049662456,
    "ours_ratio": 0.2097734994130308,
+   "ours_same_window": 1.0676161723157709,
    "reading": "shared with the published factor"
   },
   {
@@ -478,10 +572,13 @@
    "aqr_design": 0.8716139216455606,
    "aqr_after": 0.2324621259863256,
    "aqr_ratio": 0.26670308976645246,
+   "aqr_first": "1975-01",
    "aqr_last": "2026-02",
+   "ours_first": "1982-04",
    "ours_design": 0.1485456079231744,
    "ours_after": -0.19796147589971294,
    "ours_ratio": -1.332664618411981,
+   "ours_same_window": 0.1485456079231744,
    "reading": "ours only"
   },
   {
@@ -490,10 +587,13 @@
    "aqr_design": 1.3635011605349545,
    "aqr_after": 0.3274161644551969,
    "aqr_ratio": 0.24012899580278962,
+   "aqr_first": "1975-01",
    "aqr_last": "2026-02",
+   "ours_first": "1975-01",
    "ours_design": 1.4393819148542057,
    "ours_after": 0.3733935704765539,
    "ours_ratio": 0.2594124371184522,
+   "ours_same_window": 1.4393819148542057,
    "reading": "shared with the published factor"
   }
  ],
@@ -508,6 +608,9 @@
   "nq": 61,
   "vol": 0.13145353636612087,
   "met": 5,
-  "end": "2026-05"
+  "end": "2026-05",
+  "fall10": -0.21322131558847668,
+  "q10": -0.0917466957266535,
+  "met10": 6
  }
 }

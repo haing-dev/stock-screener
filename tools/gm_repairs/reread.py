@@ -12,6 +12,7 @@ Nothing here changes a rule, weight, label (except the 7.14 item 3-4 readings it
     python3 tools/gm_repairs/reread.py
 """
 import csv
+import hashlib
 import io
 import json
 import math
@@ -26,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 from gm.stats import _stationary_idx, alpha_boot  # noqa: E402  (registered E10 code, unchanged)
 
-VERSION = "reread 1.0.0"
+VERSION = "reread 1.1.0"   # 1.1.0: CHECK_714 corrections 1-13
 SERIES = os.path.join(ROOT, "gm", "site_data", "series.csv")
 OUT_TXT = os.path.join(ROOT, "tools", "gm_repairs", "results", "reread_v1.txt")
 OUT_JSON = os.path.join(ROOT, "gm", "site_data", "repairs.json")
@@ -38,12 +39,20 @@ COLS = ["book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1
 NAMES = {"book": "A2-final book", "base": "BASE (book of record)", "trend": "Trend alone", "carry": "Carry alone",
          "econ": "Economic trend alone", "value": "Value alone", "c2r1": "card 2 R1 (watch)",
          "c3r2": "card 3 R2 (watch)", "c4r1": "card 4 R1 year-end window (watch)", "c4r5": "card 4 R5 (watch)"}
-# 7.14 item 3: "registered label rule passes" = the item holds the best label open to it
-LABEL_PASS = {"book": ("holdout", "holdout PASS 6 of 6"), "c2r1": ("design", "B2 Incubator"),
-              "c4r1": ("design", "B2 Incubator")}
-LABEL_NOTE = {"base": "no label test", "trend": "Core S3 FAIL -> Incubator", "carry": "Core S3 FAIL -> Incubator",
-              "econ": "shadow, Incubator", "value": "Core FAIL (equities Shelved)",
-              "c3r2": "falsifier holds (7.14 item 4)", "c4r5": "falsifier holds (7.14 item 4)"}
+# 7.14 item 3, reading A (used): "registered label rule passes" = the item holds the best label open to it on its
+# judged months (the book: holdout PASS; shadow pods and card rules: Incubator, their best label; Core-eligible pods
+# that failed Core: no). Reading B (printed beside, CHECK_714 item 1): any Incubator label counts as a pass.
+# judged period, label text, passes under A, passes under B
+JUDGED = {"book": ("holdout", "holdout PASS 6 of 6", True, True),
+          "base": (None, "no label test (book of record)", False, False),
+          "trend": ("design", "Core-eligible, Core S3 FAIL -> Incubator", False, True),
+          "carry": ("design", "Core-eligible, Core S3 FAIL -> Incubator", False, True),
+          "econ": ("design", "shadow pod, Incubator (its best label)", True, True),
+          "value": ("design", "Core FAIL (equities Shelved)", False, False),
+          "c2r1": ("design", "B2 Incubator (its best label)", True, True),
+          "c3r2": ("design", "falsifier holds (7.14 item 4)", False, False),
+          "c4r1": ("design", "B2 Incubator (its best label)", True, True),
+          "c4r5": ("design", "falsifier holds (7.14 item 4)", False, False)}
 # printed figures the reads must reproduce (gm_holdout_v1 / gm_a2_v1 reports)
 REPRO = {("book", "holdout"): 0.3734, ("book", "design"): 1.439}
 DESIGN_SR, INFLATIONS = 1.439, (0.26, 0.54, 1.38, 1.78)   # printed in the A2 / B2 / holdout reports
@@ -168,7 +177,8 @@ def aqr():
 # ------------------------------------------------------------------------------------------------ the report
 def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
     df = load(series)
-    L, J = [], {"version": VERSION, "registration": "TESTING_PROTOCOL 7.14 / gm/CHANGES.md 29d91b0"}
+    L, J = [], {"version": VERSION, "registration": "TESTING_PROTOCOL 7.14 / gm/CHANGES.md 29d91b0",
+                "series_sha256": hashlib.sha256(open(series, "rb").read()).hexdigest()}
     P = L.append
     des, hold = df[df.period == "design"], df[df.period == "holdout"]
     P(f"--- {VERSION} | series {os.path.relpath(series, ROOT)} | design {len(des)} months | holdout {len(hold)} months")
@@ -189,7 +199,7 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
     pw = (REGISTERED_EXPECTED / sd ** 2 + sr_h / sh ** 2) / (1 / sd ** 2 + 1 / sh ** 2)
     variants = {f"design {DESIGN_SR} minus {i:+.2f}": max(0.0, DESIGN_SR - i) for i in INFLATIONS}
     variants["design x 0.25 (house discount)"] = DESIGN_SR * 0.25
-    variants[f"precision-weighted 1.18 (se {sd:.3f}) and holdout (se {sh:.3f})"] = pw
+    variants[f"precision-weighted 1.18 (se {sd:.3f}) and holdout (se {sh:.3f}; monthly-form se)"] = pw
     P(f"ITEM 1 | planning Sharpe = holdout net Sharpe {sr_h:.2f} | 90% range {lo:.2f} to {hi:.2f} (stationary bootstrap, "
       f"block {BLOCK}, {NBOOT} resamples, seed {SEED})")
     for k, x in variants.items():
@@ -213,13 +223,18 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
                 continue
             s = sharpe(v)
             lo_, hi_ = sr_range(v)
-            lp = LABEL_PASS.get(col, (None,))[0] == per
-            r = reading(lo_, hi_, lp)
-            note = LABEL_PASS[col][1] if lp else LABEL_NOTE.get(col, "label test on the other period")
+            jp, note, pa, pb = JUDGED[col]
+            judged = jp == per
+            if judged:
+                r, rb = reading(lo_, hi_, pa), reading(lo_, hi_, pb)
+            else:   # not the judged period (CHECK_714 item 2): the range alone, labelled as such
+                r = rb = ("range above 0" if lo_ > 0 else "range below 0.2" if hi_ < 0.2 else "range spans 0 and 0.2")
             P(f"ITEM 3 | {col} | {per} | months {len(v)} | Sharpe {s:.2f} | 90% range {lo_:.2f} to {hi_:.2f} | "
-              f"label rule: {note} | reading: {r}")
+              f"label: {note} | {'judged period' if judged else 'not the judged period'} | reading A: {r}"
+              + (f" | reading B (Incubator = pass): {rb}" if judged else ""))
             J["reading"].append({"item": col, "name": NAMES[col], "period": per, "months": int(len(v)), "sharpe": s,
-                                 "lo": lo_, "hi": hi_, "label": note, "reading": r})
+                                 "lo": lo_, "hi": hi_, "label": note, "judged": judged, "reading": r,
+                                 "reading_b": rb})
 
     # item 8 R04: six criteria on holdout months
     J["r04"] = []
@@ -244,7 +259,28 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
           f"{c['q_worst']*100:.1f}% | vol {c['vol']*100:.1f}% | criteria met {sum(ps.values())} of 6")
         J["r04"].append({"item": name, **c, "met": int(sum(ps.values()))})
     P("R04 | note | pod series are one-part equal-risk books; the mixes are scaled to the book's design volatility "
-      "(weights 1 / design sd, or share / design sd); rule-5 sub-legs need the PC job")
+      "(weights 1 / design sd, or share / design sd): a scaling CHOICE made in sight of the data (not in 7.14); it moves "
+      "worst fall and worst quarter, not Sharpe, correlation or signs; rule-5 sub-legs need the PC job")
+    for name, v in items[-2:]:
+        f10 = 0.10 / (float(v.std(ddof=1)) * math.sqrt(12))
+        c = criteria(m_h, (v * f10).values, spx_h)
+        P(f"R04 | {name} at 10% holdout volatility (alternative scaling) | worst fall {c['worst_fall']*100:.1f}% | "
+          f"worst quarter {c['q_worst']*100:.1f}% | criteria met {sum(passes(c).values())} of 6")
+    J["r04_worst_month"] = {}
+    for name, v in items:
+        i = int(np.nanargmin(v.values))
+        P(f"R04 | worst single month | {name} | {m_h[i]} | {v.values[i]*100:.1f}%")
+        J["r04_worst_month"][name] = {"month": m_h[i], "ret": float(v.values[i])}
+    e = hold["econ"].values
+    i = int(np.nanargmin(e))
+    sd_e = float(des["econ"].std(ddof=1))
+    e2 = np.delete(e, i)
+    P(f"R04 | flag | Economic trend alone loses {e[i]*100:.1f}% in {m_h[i]} ({abs(e[i])/sd_e:.0f} design-month standard "
+      f"deviations; book that month {hold['book'].values[i]*100:+.1f}%): that month alone sets its worst fall and worst "
+      f"quarter; Sharpe without it {sharpe(e2):.2f}; the PC job checks whether the stand-alone series is an artefact of "
+      f"its scaler or caps")
+    J["econ_flag"] = {"month": m_h[i], "ret": float(e[i]), "sds": abs(e[i]) / sd_e, "book": float(hold["book"].values[i]),
+                      "sharpe_without": sharpe(e2)}
 
     # item 8 R06: alpha on the A2-final book, design months
     J["r06"] = []
@@ -259,9 +295,14 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
         dmon = (add.min() - base_b.min()) * 100
         note = " (the book contains this pod: completeness only)" if col in SHARES else ""
         P(f"R06 | {col} on the book | design months {len(j)} | alpha {a['alpha']*1200:+.2f} %/yr | beta {a['beta']:.2f} | "
-          f"p {a['p']:.3f} | add to book: max fall {dfall:+.1f} pts, worst month {dmon:+.1f} pts{note}")
+          f"p {a['p']:.3f} (E10 stationary bootstrap, mean block 6) | add to book: max fall {dfall:+.1f} pts, worst month {dmon:+.1f} pts{note}")
         J["r06"].append({"item": col, "months": int(len(j)), "alpha_pct": a["alpha"] * 1200, "beta": a["beta"],
                          "p": a["p"], "d_fall_pts": dfall, "d_month_pts": dmon, "in_book": col in SHARES})
+
+    bi = int(np.argmin(des["book"].values))
+    P(f"R06 | note | the book's worst design month ({des['month'].values[bi]}, {des['book'].values[bi]*100:.1f}%) is also its "
+      f"whole worst fall, so the add-to-book changes measure that month: a zero means flat or not yet running then, "
+      f"not 'no tail effect'; the four pods are already inside the book")
 
     # item 8 R16: volatility units
     c = criteria(m_h, hb, spx_h)
@@ -278,8 +319,18 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
     avg = float(np.mean([cm.loc[a_, b_] for a_, b_ in pairs]))
     P(f"R17 | average pairwise correlation {avg:+.2f} | Sharpe: book {sr_h:.2f} | 45/25/15/15 risk-share mix of the "
       f"pod-alone series {sharpe(mix_sh):.2f} | equal-risk mix {sharpe(mix_eq):.2f}")
+    mix_sh_d = mix_sh_des * k2
+    jd = pd.concat([mix_sh_d, des["book"]], axis=1).dropna()
+    dsr, dcor = sharpe(jd.iloc[:, 0].values), float(np.corrcoef(jd.iloc[:, 0], jd.iloc[:, 1])[0, 1])
+    keep = [m != J["econ_flag"]["month"] for m in m_h]
+    xs, xb = sharpe(mix_sh.values[keep]), sharpe(hb[keep])
+    P(f"R17 | design months check: the same 45/25/15/15 mix {dsr:.2f} vs book {sharpe(des['book']):.2f}, correlation "
+      f"{dcor:.2f} ({len(jd)} months) | holdout without {J['econ_flag']['month']}: mix {xs:.2f} vs book {xb:.2f} | the gap "
+      f"opens in the holdout only; the book scaler, caps or costs MAY account for it (PC job R17 splits the book)")
     J["r17"] = {"corr": {f"{a_}/{b_}": float(cm.loc[a_, b_]) for a_, b_ in pairs}, "avg": avg,
-                "mix_share": sharpe(mix_sh), "mix_eq": sharpe(mix_eq), "book": sr_h}
+                "mix_share": sharpe(mix_sh), "mix_eq": sharpe(mix_eq), "book": sr_h,
+                "design_mix": dsr, "design_book": sharpe(des["book"]), "design_corr": dcor,
+                "ex_month": J["econ_flag"]["month"], "ex_mix": xs, "ex_book": xb}
 
     # item 7: AQR outside anchors
     if with_aqr:
@@ -294,10 +345,15 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
             od, oh = ours[col]
             ra, ro = ah / ad, oh / od
             rd = "shared with the published factor" if abs(ro - ra) <= 0.25 else "ours only"
-            P(f"ITEM 7 | {col} <-> AQR {name} | AQR 1975-2010 {ad:.2f} ({len(d_)}) -> 2011-{h_.index[-1]} {ah:.2f} "
-              f"({len(h_)}) ratio {ra:.2f} | ours {od:.2f} -> {oh:.2f} ratio {ro:.2f} | reading: {rd}")
+            first_ours = des.loc[des[col].notna(), "month"].iloc[0]
+            same = des[(des.month >= d_.index[0])][col].dropna()
+            os_ = sharpe(same.values)
+            P(f"ITEM 7 | {col} <-> AQR {name} | AQR {d_.index[0]}..2010-12 {ad:.2f} ({len(d_)}) -> 2011-01..{h_.index[-1]} "
+              f"{ah:.2f} ({len(h_)}) ratio {ra:.2f} | ours {first_ours}..2010-12 {od:.2f} -> {oh:.2f} ratio {ro:.2f} | ours "
+              f"over AQR's window {os_:.2f} (ratio {oh/os_:.2f}) | reading: {rd}")
             J["aqr"].append({"ours": col, "aqr": name, "aqr_design": ad, "aqr_after": ah, "aqr_ratio": ra,
-                             "aqr_last": h_.index[-1], "ours_design": od, "ours_after": oh, "ours_ratio": ro,
+                             "aqr_first": d_.index[0], "aqr_last": h_.index[-1], "ours_first": first_ours,
+                             "ours_design": od, "ours_after": oh, "ours_ratio": ro, "ours_same_window": os_,
                              "reading": rd})
         ts = pd.to_numeric(t["TSMOM"], errors="coerce").loc["2011-01":].dropna()
         sp = df.set_index("month")["spx"]
@@ -308,7 +364,12 @@ def run(series=SERIES, out_txt=OUT_TXT, out_json=OUT_JSON, with_aqr=True):
           f"{c['sharpe']:.2f} | worst fall {c['worst_fall']*100:.1f}% | corr S&P {c['corr_spx']:.2f} | 2022 "
           f"{c['y2022']*100:+.1f}% | quarters positive {c['q_pos']*100:.0f}% | worst quarter {c['q_worst']*100:.1f}% | "
           f"vol {c['vol']*100:.1f}% | criteria met {sum(ps.values())} of 6")
-        J["tsmom_criteria"] = {**c, "met": int(sum(ps.values())), "end": common[-1]}
+        f10 = 0.10 / c["vol"]
+        c10 = criteria(common, ts.loc[common].values * f10, sp.loc[common].values)
+        P(f"ITEM 7 | AQR TSMOM restated at 10% volatility (like the book in R16) | worst fall {c10['worst_fall']*100:.1f}% | "
+          f"worst quarter {c10['q_worst']*100:.1f}% | criteria met {sum(passes(c10).values())} of 6")
+        J["tsmom_criteria"] = {**c, "met": int(sum(ps.values())), "end": common[-1],
+                               "fall10": c10["worst_fall"], "q10": c10["q_worst"], "met10": int(sum(passes(c10).values()))}
 
     P("RULE CHANGES after a result (7.14 item 6): 5")
     P("REREAD DONE")

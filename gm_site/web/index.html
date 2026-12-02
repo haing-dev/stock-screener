@@ -206,14 +206,14 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;colo
   </div>
   <div class="card">
     <h3>Is it just us? Our strategies against AQR's published versions</h3>
-    <p class="small muted">Sharpe in 1975-2010 (open dot) and from 2011 (filled dot), ours and AQR's matching public factor. If both fell by a similar amount, the drop is shared by the whole strategy type rather than caused by how we fitted ours.</p>
+    <p class="small muted">Sharpe up to 2010 (open dot; from 1975, or from the first month with data) and from 2011 (filled dot), ours and AQR's matching public factor. If both fell by a similar amount, the drop is shared by the whole strategy type rather than caused by how we fitted ours.</p>
     <div class="legend" id="lgAqr"></div>
     <div class="chart" id="chAqr"></div>
     <div class="tablewrap"><table id="aqrTable"></table></div>
   </div>
   <div class="card">
     <h3>Shown, undecided, or shown not to work</h3>
-    <p class="small muted">Each item's Sharpe with its 90% range (block bootstrap). "Shown" needs a passed registered test and a range above zero; "shown not to work" needs the whole range below 0.2; everything else is undecided and keeps being tracked.</p>
+    <p class="small muted">Each item's Sharpe with its 90% range (block bootstrap). A reading is given only for the period the item was judged on: "shown" needs its best registered label and a range above zero; "shown not to work" needs the whole range below 0.2; everything else is undecided and keeps being tracked. On the other period only the range is described (grey).</p>
     <div class="tablewrap"><table id="readTable"></table></div>
   </div>
   <div class="card">
@@ -584,25 +584,27 @@ function renderChecks(){
   legend($("#lgAqr"), [{name: "Ours", color: C[0]}, {name: "AQR public factor", color: C[1]}]);
   hchart($("#chAqr"), A.map(a => ({label: lab[a.ours], marks: [{from: a.ours_design, v: a.ours_after, color: C[0]}, {from: a.aqr_design, v: a.aqr_after, color: C[1]}]})),
     {lo: -0.4, hi: 1.6, rh: 38, aria: "Sharpe before and after 2011, ours and AQR"});
-  let t = `<thead><tr><th class="l">Ours</th><th class="l">AQR factor</th><th>Ours 1975-2010</th><th>Ours 2011+</th><th>AQR 1975-2010</th><th>AQR 2011+</th><th class="l">Reading</th></tr></thead><tbody>`;
-  A.forEach(a => { t += `<tr><td class="l">${lab[a.ours]}</td><td class="l">${esc(a.aqr)}</td><td>${num(a.ours_design, 2)}</td><td>${num(a.ours_after, 2)}</td><td>${num(a.aqr_design, 2)}</td><td>${num(a.aqr_after, 2)} <span class="tiny">(to ${esc(a.aqr_last)})</span></td><td class="l small">${a.reading === "ours only" ? "drop is ours only" : "drop shared with the published factor"}</td></tr>`; });
+  let t = `<thead><tr><th class="l">Ours</th><th class="l">AQR factor</th><th>Ours to 2010</th><th>Ours 2011+</th><th>AQR to 2010</th><th>AQR 2011+</th><th class="l">Reading</th></tr></thead><tbody>`;
+  A.forEach(a => { t += `<tr><td class="l">${lab[a.ours]}</td><td class="l">${esc(a.aqr)}</td><td>${num(a.ours_design, 2)} <span class="tiny">(from ${esc(a.ours_first)})</span></td><td>${num(a.ours_after, 2)}</td><td>${num(a.aqr_design, 2)} <span class="tiny">(from ${esc(a.aqr_first)})</span></td><td>${num(a.aqr_after, 2)} <span class="tiny">(to ${esc(a.aqr_last)})</span></td><td class="l small">${a.reading === "ours only" ? "drop is ours only" : "drop shared with the published factor"}</td></tr>`; });
   $("#aqrTable").innerHTML = t + "</tbody>";
   // three-way
   const items = [...new Set(R.reading.map(r => r.item))];
   t = `<thead><tr><th class="l">Item</th><th>Design Sharpe (range)</th><th class="l">Reading</th><th>2011-2026 Sharpe (range)</th><th class="l">Reading</th><th class="l">Registered label</th></tr></thead><tbody>`;
   items.forEach(k => { const d = R.reading.find(r => r.item === k && r.period === "design"), h = R.reading.find(r => r.item === k && r.period === "holdout");
-    const cell = r => r ? `<td>${num(r.sharpe, 2)} <span class="tiny">(${num(r.lo, 2)} to ${num(r.hi, 2)})</span></td><td class="l"><span class="rd ${RDC[r.reading]}">${r.reading}</span></td>` : `<td>–</td><td></td>`;
-    t += `<tr><td class="l">${RNAME[k] || k}</td>${cell(d)}${cell(h)}<td class="l tiny">${esc((h && h.label) || (d && d.label) || "")}</td></tr>`; });
+    const cell = r => !r ? `<td>–</td><td></td>` : `<td>${num(r.sharpe, 2)} <span class="tiny">(${num(r.lo, 2)} to ${num(r.hi, 2)})</span></td><td class="l">` +
+      (r.judged ? `<span class="rd ${RDC[r.reading]}">${r.reading}</span>${r.reading_b !== r.reading ? ` <span class="tiny">(${r.reading_b} if any Incubator label counted)</span>` : ""}` : `<span class="tiny muted">${esc(r.reading)}</span>`) + `</td>`;
+    t += `<tr><td class="l">${RNAME[k] || k}</td>${cell(d)}${cell(h)}<td class="l tiny">${esc((d && d.label) || (h && h.label) || "")}</td></tr>`; });
   $("#readTable").innerHTML = t + "</tbody>";
   // six marks
   const mk = (v, ok) => `<span class="${ok ? "ok" : "no"}">${v}</span>`;
   t = `<thead><tr><th class="l">2011-2026</th><th>Sharpe</th><th>Worst fall</th><th>Corr. S&amp;P</th><th>2022</th><th>Quarters up</th><th>Worst qtr</th><th>Met</th></tr></thead><tbody>`;
   R.r04.forEach(r => { t += `<tr><td class="l">${RNAME[r.item] || r.item}</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; });
   if (R.tsmom_criteria){ const r = R.tsmom_criteria; t += `<tr><td class="grp" colspan="8">Outside yardstick</td></tr><tr><td class="l">AQR trend factor (TSMOM, to ${esc(r.end)})</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; }
-  $("#r04Table").innerHTML = t + "</tbody>";
+  $("#r04Table").innerHTML = t + "</tbody>" + (R.tsmom_criteria ? `<caption class="tiny" style="caption-side:bottom;text-align:left;padding-top:6px">AQR's trend factor runs at ${pct(R.tsmom_criteria.vol, 1)} volatility; restated at 10% like the book, its worst fall is ${pct(R.tsmom_criteria.fall10, 1)} and it meets ${R.tsmom_criteria.met10} of 6. Economic trend's figures are set by one month (${esc(R.econ_flag.month)}, ${pct(R.econ_flag.ret, 1)}); the PC job checks whether that month is real.</caption>` : "");
   const r17 = R.r17 || {}, r16 = R.r16 || {};
   $("#findings").innerHTML = [
-    `<b>The parts don't add up to the book yet.</b> In 2011-2026 the four parts barely moved together (average correlation ${num(r17.avg, 2, true)}), and mixed in the book's own shares they give a Sharpe of only ${num(r17.mix_share, 2)}, against ${num(r17.book, 2)} for the book. Something inside the book (its overall risk scaling, caps or costs) accounts for the gap. A job on the PC will split the book's return into its parts to find out; until then the book's 0.37 is not fully explained.`,
+    `<b>The parts don't add up to the book yet.</b> In the design years, the four parts mixed in the book's own shares track the book closely (Sharpe ${num(r17.design_mix, 2)} against ${num(r17.design_book, 2)}, correlation ${num(r17.design_corr, 2)}). In 2011-2026 the same mix gives only ${num(r17.mix_share, 2)} against ${num(r17.book, 2)} for the book (${num(r17.ex_mix, 2)} against ${num(r17.ex_book, 2)} without ${esc(r17.ex_month)}). Something inside the book, such as its overall risk scaling, caps or costs, may account for the gap. A job on the PC will split the book's return into its parts; until then the book's 0.37 is not fully explained.`,
+    `<b>One month dominates Economic trend.</b> Run alone, it lost ${pct(-(R.econ_flag.ret), 1).replace("+", "")} in ${esc(R.econ_flag.month)} (about ${num(R.econ_flag.sds, 0)} times its usual monthly swing) while the book gained ${pct(R.econ_flag.book, 1, true)}. Without that month its 2011-2026 Sharpe is ${num(R.econ_flag.sharpe_without, 2)}. The PC job checks whether this is real or a quirk of how the part is scaled when run alone.`,
     `<b>The easy marks.</b> The book ran at ${pct(r16.vol, 1)} volatility, below its 10% target, which makes the fall limits easier. Scaled to 10%, its worst fall would be about ${pct(r16.fall10, 0)} and its worst quarter about ${pct(r16.q10, 0)}: still inside the marks, but closer. AQR's public trend factor also gained in 2022, so "2022 positive" was an easy mark for this kind of book.`,
     `<b>Two watch-list rules downgraded.</b> "Steepener" and "Disinflation steepener" (the same US 2-year/10-year trade) are now "undecided": their own built-in disproof test holds. They stay on the watch list for the live record only.`,
     `<b>Rule changes made after seeing a result: 5.</b> From now on every rule change needs a separate referee, the old result printed beside the new, and your yes when it changes a verdict.`,

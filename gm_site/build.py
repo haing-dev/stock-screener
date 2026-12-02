@@ -300,7 +300,10 @@ def _repairs(path=None):
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        r = json.load(f)
+    if os.path.exists(SERIES) and r.get("series_sha256") != hashlib.sha256(open(SERIES, "rb").read()).hexdigest():
+        raise SeriesError("repairs.json was computed from another series.csv: rerun tools/gm_repairs/reread.py")
+    return r
 
 
 def payload(s, strategies, built=None, series_path=SERIES):

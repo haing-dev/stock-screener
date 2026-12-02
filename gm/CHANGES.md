@@ -22,6 +22,20 @@ chosen by a return). Contents (exact text in TESTING_PROTOCOL 7.14):
    reading fixed in 7.14 item 7 (R12, R30, R02).
 8. Descriptive re-reads from gm/site_data/series.csv (R04, R06, R16, R17) by tools/gm_repairs/reread.py; PC jobs for the
    rest registered separately. Map of all 37 items: docs/research/weakness_check/REPAIR_PLAN_2026-12.md.
+REREAD RAN 2026-12-02 (reread 1.0.0, then 1.1.0 after the independent check docs/research/weakness_check/checks/
+CHECK_714.md: APPROVED WITH CORRECTIONS, 13 items, all applied; every figure reproduced by the checker's own code).
+Correction 1 settles how 7.14 item 3's "registered label rule passes" is read, in sight of the output: reading A (used)
+= the item holds the best label open to it on its judged months (book: holdout PASS; shadow pods and card rules:
+Incubator; Core-eligible pods that failed Core: no); reading B (any Incubator counts) printed beside. Readings are given
+only on the judged period; the other period shows the range alone. Results (tools/gm_repairs/results/reread_v1.txt):
+planning Sharpe 0.37 (90% range 0.03 to 0.74); second live band 36-month Sharpe -0.29; three-way: book holdout shown,
+Economic trend design shown, card 4 R1 design shown (B adds trend and carry), the rest undecided, none shown not to
+work; R04: Trend alone meets 4 of 6 marks, Carry 4, Value 3, Economic trend 3 (one month, 2020-03, -37.4%, sets its
+falls), the 45/25/15/15 pod mix 4; R17: the same mix tracks the book in design (1.42 vs 1.44, corr 0.96) but gives 0.05
+vs 0.37 in the holdout: unexplained until the PC job splits the book; R16: worst fall at 10% volatility about -22%;
+AQR anchors: TSMOM 1.40 -> 0.36, All Macro Carry 0.91 -> 0.06, Value 0.87 -> 0.23, Multi-style 1.36 -> 0.33: the
+book's drop (ratio 0.26) matches AQR's multi-style (0.24); Value's drop is ours only; TSMOM meets 5 of 6 marks (6 of 6
+at 10% volatility). Site gm_site-1.1.0 shows these (section "Checks"); card 3 R2 and card 4 R5 shown as undecided.
 
 ## Site export (descriptive, after the spent holdout) (registered 2026-12-01, BEFORE the site-export code, the site code and any run): password site of the gm/ books
 Registered descriptive entry (no rule, weight, threshold, gate, cost, market, data source, label or verdict changes; no
