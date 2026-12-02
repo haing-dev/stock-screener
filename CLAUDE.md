@@ -619,6 +619,14 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   1975-01..2026-09) -> gm/site_data/series.csv; builder gm_site/ (python -m gm_site; NOT in gm/, which is hashed);
   client-side AES-GCM with secret MACRO_BOOK_PASSWORD (user sets it; never ask its value); workflow gm_site.yml ->
   branch gm-site + Worker 'macro-book' (deploys only with CLOUDFLARE_API_TOKEN/ACCOUNT_ID secrets). Live rows later.
+  2026-12-02 WEAKNESS-CHECK REPAIRS PART 1 (TESTING_PROTOCOL 7.14; map docs/research/weakness_check/REPAIR_PLAN_2026-12.md):
+  planning Sharpe = holdout 0.37 (90% 0.03-0.74) replaces 1.18; three-way reading (shown / undecided / shown not to work);
+  holding falsifier blocks Incubator -> card 3 R2 + card 4 R5 'watch list (undecided)'; D5 holdout reading withdrawn;
+  rule-change procedure (count 5). Re-reads tools/gm_repairs/reread.py 1.1.0 (CHECK_714 approved, 13 corrections):
+  AQR public factors fell like ours (multi-style 1.36 -> 0.33 vs book 1.44 -> 0.37; Value's drop ours only); pod mix
+  0.05 vs book 0.37 in holdout (1.42 vs 1.44 in design) = UNEXPLAINED until PC job gm_repairs_v1 (R05 R17 R18 R21 R27
+  R33; registered 7a1f118; builder agent) splits the book; econ alone -37.4% in 2020-03 flagged. Site gm_site-1.1.0
+  'Checks' section. NEXT: check + run gm_repairs_v1 on the PC; then R09/R10/R13 data reruns; B3 needs the user's yes.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
