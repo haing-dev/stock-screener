@@ -1,0 +1,5 @@
+{"name": "bhf_meta_v1", "head_ok": true, "steps": [
+  {"do": "describe", "table": "crsp.msf_v2"},
+  {"do": "describe", "table": "crsp.stksecurityinfohist"},
+  {"do": "describe", "table": "tfn.s34names"}
+]}

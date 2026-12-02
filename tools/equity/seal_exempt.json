@@ -306,6 +306,28 @@
      "note": "eq_score_v1 ran with 1.0.1: era rule never failed (np.False_ is not False); bug-fix rerun eq_score_v1b"
     }
    ]
+  },
+  {
+   "registered_job": "biotech_hf_leaderboard",
+   "module": "eq_bhf",
+   "code_sha256": "85b28b482caa2f6b4e741e4579e03c72d6efc63e4a32c070d5bcad000d1c8b55",
+   "registration": "docs/research/equity/BIOTECH_HF_LEADERBOARD_REGISTRATION.md",
+   "output": "per-filer statistics, calendar-year returns, seed-list check and validation quarters (registration)",
+   "names": [
+    {
+     "pattern": "eq_bhf_pull_v\\d+[a-z]?",
+     "functions": {
+      "pull": "sql, save, out, DATA, budget=\\d+"
+     }
+    },
+    {
+     "pattern": "eq_bhf_v\\d+[a-z]?",
+     "functions": {
+      "report": "load, out, [1-9], [1-9]"
+     }
+    }
+   ],
+   "code_history": []
   }
  ]
 }
