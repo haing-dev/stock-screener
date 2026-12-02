@@ -11,7 +11,7 @@ is done; no number), **accepted** (no action: did not bite or not worth the cost
 | R02 | selection discount too small | fixed + re-read | design figures quoted with the holdout/design ratio; AQR decay anchor (item 7) |
 | R03 | discount formula switched after results | fixed | one pinned figure; all variants printed beside it |
 | R04 | holdout judged an object chosen after Core | re-read (pod level); PC job (sub-legs) | six criteria for each pod and the equal-risk pod mix; rule-5 sub-legs on the PC |
-| R05 | tail margins emptied Core | PC job | S3 recomputed without Value in the "with" book; deciding month printed; false-fail simulation of the 3-part form |
+| R05 | tail margins emptied Core | answered (PC job ran) | S3 recomputed without Value in the "with" book; deciding month printed; false-fail simulation of the 3-part form |
 | R06 | "adds to the book" never tested | re-read | alpha on the A2-final book and tail change for pods and watch-list rules (design months) |
 | R07 | card rules test a translation | process | second blind derivation before any new card rule; no new card rule on history (draft B5) |
 | R08 | design tests cannot see hindsight | process | card rules judged live only; decoy-rule test only if a card rule is ever proposed for promotion |
@@ -23,23 +23,23 @@ is done; no number), **accepted** (no action: did not bite or not worth the cost
 | R14 | set-aside markets never run | later (user's yes) | draft B3; opening the 45 markets cannot be undone |
 | R15 | falsifiers had no consequence | fixed | a holding falsifier blocks Incubator; card 3 R2, card 4 R5 -> undecided |
 | R16 | false-pass rate understated | re-read | worst fall and worst quarter restated at 10% volatility |
-| R17 | holdout Sharpe vs sleeves | re-read | pod correlations and the share-weighted pod mix beside the book |
-| R18 | missing commodity months | PC job | list of missing months and raw day stamps (metadata only) |
+| R17 | holdout Sharpe vs sleeves | answered (PC job ran) | pod correlations and the share-weighted pod mix beside the book |
+| R18 | missing commodity months | answered (PC job ran; data fix later) | list of missing months and raw day stamps (metadata only) |
 | R19 | F0 bars always-on rules | PC job (later) | episodes recounted at each rule's own window level |
 | R20 | rule-5 reading | process | any new dating read by a reader blind to results |
-| R21 | A2 test tilted to the incumbent | PC job | A2 challenger's 2011-2026 Sharpe beside the incumbent's (descriptive) |
+| R21 | A2 test tilted to the incumbent | answered (PC job ran) | A2 challenger's 2011-2026 Sharpe beside the incumbent's (descriptive) |
 | R22 | hindsight in the menu | PC job | 2011-2026 Sharpe of each rebuildable design variant against its design rank |
 | R23 | checks not independent | process | different-family or human reader for one build per quarter; run ids per agent in commits |
 | R24 | consequences replaced after results | fixed | rule-change procedure and running count (7.14 item 6) |
 | R25 | checker test narrow, unit error passed | process | hand-worked check for every printed figure (draft C5); unit/scale plants in the next checker test |
 | R26 | one-day-late figure, month-end | later (live) | paper-trade the first days after month end in the live record |
-| R27 | inputs break inside holdout | PC job | holdout Sharpe without markets whose inputs end or switch |
+| R27 | inputs break inside holdout | answered (PC job ran) | holdout Sharpe without markets whose inputs end or switch |
 | R28 | Shelved permanent | fixed | undecided Shelved items stay on the live watch list |
 | R29 | forecast ledger coded knowing outcomes | later | re-code 100 rows masked |
 | R30 | only outside yardstick a backtest | re-read (outside) | AQR TSMOM post-publication record |
 | R31 | claim packs' completeness | process | recall check before any new card |
 | R32 | card knobs and Compass windows | process | counted as seen in any new card |
-| R33 | rebuild test fails near zero | PC job | S4 on an absolute footing |
+| R33 | rebuild test fails near zero | answered (PC job ran) | S4 on an absolute footing |
 | R34 | D5 holdout reading wrong | fixed | reading withdrawn |
 | R35 | thesis register dating | later (outside) | open primary sources if a dating decides anything again |
 | R36 | placebo blocks standing premia | accepted | did not bite |

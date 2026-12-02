@@ -113,6 +113,20 @@ scalers re-formed). Can wait (not applied): 4 marker contents checked only in Re
 5 R17 caps term = the leftover of uneven clipping (true by construction; the real checks are pos_diff / fam_diff);
 6 a family's own Sharpe counts zero months before it holds anything; no 60-month guard in r05_line (n >= 403); 7 the
 design 1.439 is reproduced by DG.as_run, not a separate gate.
+RAN 2026-12-02 on the PC (report tools/bbgq/results/gm_repairs_v1.txt, 7,818 s, "REPAIRS JOB DONE", every gate PASS,
+no STOP, no NOT COMPLETED). Descriptive only; no label or rule changes. R17 (settles the reread's open gap): inside the
+book, Sharpe contributions in 2011-2026 trend +0.320, carry +0.159, econ +0.067, value +0.001, caps -0.002, costs
+-0.172 = 0.3734 (design: 0.985 / 0.392 / 0.136 / 0.055 / -0.017 / -0.113 = 1.4394); own gross Sharpe inside the book in
+the holdout trend 0.31, carry 0.48, econ 0.22, value 0.01; checks exact (positions and family positions diff 0). The
+pod-alone series of the site (trend 0.08, carry 0.22, econ -0.09, value -0.20) differ from these mainly by their own
+costs and their own scaler (not split further); the book scaler did not rise after 2010 (mean 0.071 in 1990-2010,
+0.066 in 2021-26; corr with next month's return 0.08 / 0.11). R05: Value-out form trend +12.3 / +4.6 pts (no breach),
+carry -6.4 / -4.0 (breach); synthetic false-fail of S3 for a working part 0.15-0.36 (3-part form), 0.21-0.39 (2-part).
+R21: challenger 0.3844 vs A2-final 0.3734 in the holdout. R27: without all 21 named markets 0.2607 (Japan group alone
+0.2819); other groups within +/-0.03. R33: rebuild minus engine Sharpe within +/-0.02, correlation 0.99-1.00.
+R18: 358 of 2,776 design and 238 of 3,024 holdout commodity market-months missing (cm_aqr_ew's 120 trailing months
+apart); cause = missing monthly bars in the Yahoo front-futures files (each missing bar removes two returns). Site
+gm_site-1.2.0 shows these (tools/gm_repairs/pc_results.py -> gm/site_data/repairs_pc.json, tied to the report sha256).
 
 ## Weakness-check repairs, part 1 (registered 2026-12-02, BEFORE the re-read code and every number it prints): TESTING_PROTOCOL 7.14
 Registered rule and reading changes after the one-off weakness check (WEAKNESS_REGISTER_2026-12.md); no engine code,

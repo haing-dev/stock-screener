@@ -627,7 +627,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   0.05 vs book 0.37 in holdout (1.42 vs 1.44 in design) = UNEXPLAINED until PC job gm_repairs_v1 (R05 R17 R18 R21 R27
   R33; registered 7a1f118) splits the book; econ alone -37.4% in 2020-03 flagged. Site gm_site-1.1.0 'Checks' section
   (published). gm_repairs_v1 CHECKED (CHECK_REPAIRS_V1 approved, items 1-3 applied, repairs 1.0.1) and QUEUED on the PC
-  2026-12-02 (lib + job read back identical). NEXT: read its report; then R09/R10/R13 data reruns; B3 needs the user's yes.
+  2026-12-02 and RAN (report tools/bbgq/results/gm_repairs_v1.txt): book holdout 0.37 = trend +0.32, carry +0.16, econ
+  +0.07, value 0.00, costs -0.17 (pod-alone series weaker by own costs/scaler; scaler did not rise); S3 false-fail
+  15-36% on working parts, trend clears S3 without Value; challenger 0.38 = book; broken-input markets out -> 0.26;
+  rebuild within 0.02; commodity gaps = missing Yahoo monthly bars. Site gm_site-1.2.0. NEXT: R09/R10/R13 data reruns
+  + commodity data fix (LSEG/daily); B3 needs the user's yes.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
