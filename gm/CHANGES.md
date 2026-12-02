@@ -4,6 +4,25 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Weakness-check repairs, part 1 (registered 2026-12-02, BEFORE the re-read code and every number it prints): TESTING_PROTOCOL 7.14
+Registered rule and reading changes after the one-off weakness check (WEAKNESS_REGISTER_2026-12.md); no engine code,
+config, cost, market or data source changes; no engine version; engine_ref.json unchanged; no trial row (nothing is
+chosen by a return). Contents (exact text in TESTING_PROTOCOL 7.14):
+1. Planning Sharpe = holdout net Sharpe of the A2-final book (k = 1) with a 90% block-bootstrap range; replaces the
+   "expected Sharpe" 1.18 for every later use; all alternatives printed beside it (R01-R03).
+2. Second live band for the book from the holdout bootstrap (R01).
+3. Three-way reading shown / undecided / shown not to work beside every registered label; undecided Shelved items stay
+   on the live watch list (R28, draft C3).
+4. A falsifier that holds blocks Incubator: card 3 R2 and card 4 R5 become "undecided (falsifier holds)", watch list
+   only (R15). Departure from 7.7, counted.
+5. Holdout D5 reading "slow reaction, as D5 found in design" WITHDRAWN (R34): the line is the gate's other branch.
+6. Rule-change procedure (consequence table before every deciding run, referee agent, old result beside new, user's yes
+   for verdicts / pass marks / locked data, running count printed). Count now 5.
+7. Outside anchors from AQR's public TSMOM and Century of Factor Premia files (branch macro-data 264d0a2), pairing and
+   reading fixed in 7.14 item 7 (R12, R30, R02).
+8. Descriptive re-reads from gm/site_data/series.csv (R04, R06, R16, R17) by tools/gm_repairs/reread.py; PC jobs for the
+   rest registered separately. Map of all 37 items: docs/research/weakness_check/REPAIR_PLAN_2026-12.md.
+
 ## Site export (descriptive, after the spent holdout) (registered 2026-12-01, BEFORE the site-export code, the site code and any run): password site of the gm/ books
 Registered descriptive entry (no rule, weight, threshold, gate, cost, market, data source, label or verdict changes; no
 gm/ engine code change, so no engine version and engine_ref.json is unchanged; no trial row, because nothing is tried

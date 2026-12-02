@@ -632,6 +632,62 @@ gm/CHANGES.md "Holdout run (one time)":
 6. Print rule: 7.7's 60-month rule for pods, rules and markets; the whole book's 2022 return and calendar-quarter
    returns print as numbers (entry item 6 gives the reason).
 
+
+### 7.14 Weakness-check repairs, part 1 (added 2026-12-02, after the weakness check, before every number named here)
+
+Reason: the one-off weakness check (docs/research/weakness_check/WEAKNESS_REGISTER_2026-12.md, LOW CONFIDENCE, 37
+weaknesses R01-R37) and the user's word "continue to fix the tool" (2026-12-02). Every holdout figure used below is
+already printed (gm_holdout_v1) and the monthly series is committed (gm/site_data/series.csv); the formulas below are
+therefore chosen in sight of the inputs, and every alternative named is printed beside the one chosen. Full map of the
+37 items: docs/research/weakness_check/REPAIR_PLAN_2026-12.md.
+
+1. Planning Sharpe (R01, R02, R03). Replaces "expected Sharpe" of 7.9 item 5 and 7.13 item 4 / 4a for every later use
+   (live bands, reports, the site). Planning Sharpe = the holdout net Sharpe of the A2-final book at k = 1 (the only
+   out-of-sample figure), printed with its 90% range: stationary block bootstrap of the 189 holdout months (mean block
+   12 months, 10,000 resamples, seed 20261101, percentile interval). Printed beside it, never used: the registered 1.18;
+   design minus each selection inflation already printed (+0.26, +0.54, +1.38, +1.78; floored at 0); design x 0.25
+   (draft C2 "house discount"); and the precision-weighted mean of 1.18 and the holdout figure (weights 1 / se^2, se =
+   sqrt((1 + SR^2 / 2) / n) x sqrt(12) on monthly n: 432 and 189). Any other backtest figure of this programme is quoted
+   beside the same figure times (holdout / design) of the A2-final book.
+2. Second live band (7.10 item 5 kept; added): a live rolling 36-month net Sharpe below the 10th percentile of 36-month
+   Sharpes drawn by the item 1 bootstrap from the holdout months is a W5 review flag for the book.
+3. Three-way reading (draft C3). Every judged item gets, beside its registered label: "shown" if its registered label
+   rule passes and the 90% range (item 1 method, over the item's judged months, own held size) of its net Sharpe lies
+   above 0; "shown not to work" if the upper end of that range is below 0.2 (the smallest effect the power check 3.3
+   studied, IR 0.2); otherwise "undecided". Registered labels (Incubator, Shelved) stay; an "undecided" Shelved item is
+   kept on the live watch list (descriptive tracking, no trade list) instead of leaving the record (R28). Read now for
+   every column of gm/site_data/series.csv on design and holdout months separately; the other judged items follow by
+   PC job (item 8).
+4. Falsifiers (R15). Departure from 7.7 ("reported, not decisive"): a spec falsifier printed as "holds" on the judged
+   months blocks the Incubator label; the item becomes "undecided (falsifier holds)" and stays on the live watch list,
+   descriptive only. Applied now to card 3 R2 and card 4 R5 (gm_b2_v1 FALSIFIER lines: "holds"); card 2 R1 and card 4
+   R1 keep Incubator.
+5. Reading corrected (R34). The holdout D5 line (Economic trend: delay 0 -0.09, delay 3 0.32) falls in the other branch
+   of the D5 gate; the earlier reading "slow reaction, as D5 found in design" is withdrawn. The line stands without a
+   reading.
+6. Rule changes from now on (draft C4, R24): (a) before every deciding run a separate agent lists every possible
+   outcome and confirms each has a written consequence; (b) a registered rule changes only if it is written before the
+   affected result exists, reviewed by a referee agent that did not propose it, the result under the old rule is
+   printed beside the new, and the user says yes when it changes a deciding verdict, a pass mark or locked data;
+   (c) the session lead proposes, never approves; (d) every report prints the running count of rule changes made
+   after a result. Count at this entry: 5 (7.12; 7.13; 7.13 item 4a; 7.14 item 1; 7.14 item 4).
+7. Outside anchors (R12, R30, R02), descriptive: AQR's public files already on branch macro-data (264d0a2):
+   aqr_tsmom_factors.xlsx (TSMOM, to 2026-05) and aqr_century_premia.xlsx (Century of Factor Premia, to 2026-02).
+   Printed: net-of-nothing Sharpe of each AQR macro series 1975-01..2010-12 and 2011-01..its last month, and their
+   ratio; the six holdout criteria of 7.13 item 3 applied to TSMOM over 2011-01..2026-05. Pairing fixed now: trend <->
+   TSMOM; carry <-> All Macro Carry; value <-> All Macro Value; book <-> All Macro Multi-style (no AQR series for
+   Economic trend). Reading fixed now: a pod's shrink is called "shared with the published factor" if its ratio
+   (holdout / design Sharpe) is within 0.25 of its AQR pair's ratio, else "ours only"; no verdict changes.
+8. Descriptive re-reads (no label changes except items 3-4), script tools/gm_repairs/reread.py on the committed
+   series: R04 the six criteria for each pod alone, for the four pods at equal risk (weights 1 / design-month sd) and
+   for BASE; R06 alpha of each pod and watch-list rule on the A2-final book over design months (OLS; p from 10,000
+   whole-month resamples, seed 20261101) and the change in max fall and worst month when the item is added to the
+   book at its held size; R16 the book's C2 and Q2 restated at 10% volatility (scaled by 0.10 / realised volatility);
+   R17 the holdout correlation matrix of the four pods and the Sharpe of the pod-alone series mixed at 45/25/15/15 risk
+   shares (weights share / design sd) beside the book. Each printed figure has a hand-worked check in the script's
+   test. PC jobs for R05, R18, R21, R22, R27, R33 (and the three-way reading of the items not in the series) are
+   registered in gm/CHANGES.md before their code, each with an independent check before it runs.
+
 ---
 
 _Section 7 was drafted by an Opus 5.5 agent (effort high) and checked by a fresh Opus agent (APPROVED WITH CORRECTIONS, 32 corrections applied by script); full record in docs/research/registration/ (REGISTRATION_3.4.md with the item table and the gm/CHANGES.md entries, CHECK_3.4.md, SUMMARY_FOR_USER.md). Committed 2026-11-23 before any run._
