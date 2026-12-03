@@ -1,0 +1,351 @@
+"""gm_site_export_v2: the DESCRIPTIVE positions export of the A2-final book for the site v2 (gm/CHANGES.md "Site v2: white
+paper, macro context, positions export", item 4, registered 2026-12-03 BEFORE this code, commit 3563ad1), on the PC.
+The holdout ran once (2026-11-29) and is SPENT: this job needs its marker to EXIST and never writes one. No verdict.
+
+1. STOP at once if lib\\FREEZE_2026-11-28.json is not the registered freeze record, the holdout marker does not exist,
+   results\\gm_holdout_v1.txt does not hold the registered report lines, or a pinned lib file differs (LIB_SHA).
+2. Checks (as gm_site_export_v1 / gm_repairs_v1): gm code and gm\\data = engine_ref.json; freeze items; A2, Core v1 and
+   B2 reports; LOCK_v2; free inputs. Sealed part: free arm vs reference; A1 panel rebuilt (registered id); the A2-final
+   book as run (A2 report); its structure (classes, parts, sp_* empty, volatility present) and the R17 replication
+   (positions and family positions re-formed = the engine's).
+3. SITE EXPORT V2 UNLOCK (site_export2.Export2Unlock = site_export.SiteUnlock's checks). Gates: holdout panel = A1 panel
+   on the design months; unsealed = sealed (net k = 1 to 2010-11; positions, family positions and position x
+   volatility to 2010-12); window E = 2026-09; the six CRITERION lines of the holdout report; A1 cells end <= 2010-12.
+4. Export gates: per month classes add to gross and parts + caps - costs = net (1e-10); the spliced net = the book
+   column of gm/site_data/series.csv for all 621 months (site_export2.BOOK_REF, sha pinned; 5e-9); the POS lines parsed
+   back = source. Any FAIL -> STOP, no POS line.
+5. Prints POS HEADER (with the timing), one POS line per month 1975-01..E, POS SHA, SITE EXPORT V2 JOB DONE.
+No per-market return or per-market contribution is printed. Nothing is written anywhere (no marker, no lib, no work file
+except what gm_engine.ensure_free_inputs rewrites as in every job). Needs what gm_repairs_v1 needed (except core_v1.py,
+rebuild_s4.py) + lib\\site_export2.py."""
+import os
+import sys
+
+sys.dont_write_bytecode = True          # importing the lib modules writes no __pycache__
+sys.path[:0] = [os.path.join(os.getcwd(), "lib"), os.path.join(os.getcwd(), "pylib")]
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
+
+import pandas as pd  # noqa: E402
+
+T0 = time.time()
+WORK = os.environ.get("BBG_WORK", os.path.join(os.getcwd(), "work"))
+FREE = os.path.join(WORK, "free")
+LIB = os.path.join(os.getcwd(), "lib")
+RES_DIR = os.environ.get("RESULTS_DIR", os.path.join(os.getcwd(), "results"))
+print("=== gm_site_export_v2 ===")
+
+LIB_SHA = {"holdout.py": "c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d1cd768bae8",
+           "site_export.py": "fa29e3fdca1cf89ffe369f99438b26439a10ae83de1739b7a23d978d747f6351",
+           "repairs.py": "d7a675ca28a0ebdc4e09bbfe94090e630d566b539de2fea570538dc3323918f3",
+           "site_export2.py": "2ce921b3a63c7d86d6bf8da5e6a3275eb15482ad54026f31f2f9d803a75c5b9a"}
+REPORTS = ("gm_a2_v1.txt", "gm_core_v1.txt", "gm_b2_v1.txt", "gm_postb2_v1.txt")
+
+
+def frames(e):
+    """Exception type and code frames only (no message text); numbers with 3+ decimals scrubbed anyway."""
+    tb = traceback.extract_tb(e.__traceback__)[-6:]
+    txt = "%s at %s" % (type(e).__name__, " <- ".join("%s:%d %s" % (os.path.basename(f.filename), f.lineno, f.name)
+                                                       for f in reversed(tb)))
+    import re as _re
+    return _re.sub(r"-?\d+\.\d{3,}", "<num>", txt)
+
+
+def stop(msg):
+    print("STOP: " + msg)
+    print("=== END === %.0fs" % (time.time() - T0))
+    sys.exit(0)
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def gate(label, got, want):
+    """Reproduction gate: lists of lines equal character for character -> PASS line, else FAIL + STOP."""
+    ok = list(got) == list(want) and len(want) > 0
+    i = None
+    if not ok:
+        i = next((k for k, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
+    print("%s REPRODUCTION | %s | lines %d | first differing line: %s" % ("PASS" if ok else "FAIL", label, len(want),
+                                                                         "none" if ok else i))
+    if not ok:
+        stop("reproduction failed: %s (no POS line printed)" % label)
+
+
+def r17_check(lab, dc):
+    ok = dc["pos_diff"][0] <= 1e-10 and dc["pos_diff"][1] == 0 and dc["fam_diff"][0] <= 1e-10 and \
+        dc["fam_diff"][1] == 0 and dc["ident"] <= 1e-12 and sorted(dc["contrib"]) == sorted(X2.PARTS)
+    print("%s R17 REPLICATION | %s | positions re-formed from total x scaler = the engine's: max abs diff %.1e, missing "
+          "pattern %d | family positions = the engine's fam_pos: max abs diff %.1e, missing pattern %d | sum of terms - "
+          "net: max abs %.1e | parts %s" % ("PASS" if ok else "FAIL", lab, dc["pos_diff"][0], dc["pos_diff"][1],
+                                            dc["fam_diff"][0], dc["fam_diff"][1], dc["ident"],
+                                            ", ".join(sorted(dc["contrib"]))))
+    if not ok:
+        stop("the replicated scaler or family split does not match the engine (%s)" % lab)
+
+
+# ---- 1. freeze record, marker (must exist), holdout report, lib pins
+try:
+    import holdout as HO
+    FREEZE = os.path.join(LIB, HO.FREEZE_NAME)
+    if not os.path.exists(FREEZE):
+        stop("lib\\%s not found" % HO.FREEZE_NAME)
+    fs = sha(FREEZE)
+    print("%s freeze record lib\\%s | sha256 %s | registered %s" % ("PASS" if fs == HO.FREEZE_SHA else "FAIL",
+                                                                   HO.FREEZE_NAME, fs[:16], HO.FREEZE_SHA[:16]))
+    if fs != HO.FREEZE_SHA:
+        stop("the freeze record is not the registered one (nothing read)")
+    if not os.path.exists(HO.marker_path(WORK)):
+        stop("the holdout has not been run: marker work\\%s not found" % os.path.basename(HO.marker_path(WORK)))
+    print("PASS holdout marker work\\%s present (holdout spent)" % os.path.basename(HO.marker_path(WORK)))
+    fr = json.load(open(FREEZE, encoding="utf-8"))
+except SystemExit:
+    raise
+except Exception as e:  # noqa: BLE001
+    stop("freeze check failed: %s" % frames(e))
+
+try:
+    badl = []
+    for n, want_sha in sorted(LIB_SHA.items()):
+        p = os.path.join(LIB, n)
+        got = sha(p) if os.path.exists(p) else "missing"
+        print("%s lib %s | sha256 %s | registered %s" % ("PASS" if got == want_sha else "FAIL", n, got[:16],
+                                                       want_sha[:16]))
+        badl += [n] if got != want_sha else []
+    if badl:
+        stop("lib file differs from the registered build: %s" % ", ".join(badl))
+    import site_export as SE
+    hrep = os.path.join(RES_DIR, "gm_holdout_v1.txt")
+    blk = SE.report_block(hrep) if os.path.exists(hrep) else []
+    okb = len(blk) == SE.REPORT_LINES_N and HO.lines_sha(blk) == SE.REPORT_LINES_SHA
+    print("%s holdout report results\\gm_holdout_v1.txt | lines %d | sha256 %s | registered %s" % (
+        "PASS" if okb else "FAIL", len(blk), HO.lines_sha(blk)[:16], SE.REPORT_LINES_SHA[:16]))
+    if not okb:
+        stop("results\\gm_holdout_v1.txt does not hold the registered holdout report lines")
+    import repairs as RP
+    import site_export2 as X2
+    ref_book = X2.book_reference()
+    print("PASS book reference | site_export2.BOOK_REF sha256 %s = pinned | months %d (%s..%s) | from "
+          "gm/site_data/series.csv sha256 %s" % (X2.BOOK_REF_SHA[:16], len(ref_book), ref_book.index[0],
+                                                 ref_book.index[-1], X2.SERIES_CSV_SHA[:16]))
+    import postb2 as PS
+    import b2_batch as B2
+    import diag_a2 as DG
+    import a2_batch as A2
+    import a1_panel as A1
+    import bbgdata
+    import bbg_panel
+    import gm_engine as GE
+    from gm import config as CF
+    print("%s | %s | %s | %s | %s | %s | %s | %s | %s | %s | engine %s | %s" % (
+        X2.VERSION, RP.VERSION, SE.VERSION, HO.VERSION, DG.VERSION, A2.VERSION, A1.VERSION, bbgdata.VERSION,
+        bbg_panel.VERSION, GE.VERSION, CF.ENGINE_VERSION, ", ".join("%s %s" % kv for kv in GE.lib_versions().items())))
+    ref = json.load(open(os.path.join(LIB, "engine_ref.json"), encoding="utf-8"))
+except SystemExit:
+    raise
+except Exception as e:  # noqa: BLE001
+    stop("setup failed: %s" % frames(e))
+
+# ---- 2. checks against the freeze record (as gm_repairs_v1; the card inputs are not needed and not read)
+found = {}
+try:
+    import gm
+    gm_dir = os.path.dirname(os.path.abspath(gm.__file__))
+    here = GE.gm_code_hashes(gm_dir)
+    want = ref["code"]["gm_files_sha256"]
+    bad = sorted(k for k in set(here) | set(want) if here.get(k) != want.get(k))
+    print("%s gm code vs reference | %d files | differing or missing: %s" % ("PASS" if not bad else "FAIL", len(want),
+                                                                            ", ".join(bad) or "none"))
+    if bad:
+        stop("the gm code on the PC is not the registered engine")
+    gdh = GE.gm_data_hashes(gm_dir)
+    okd = gdh == ref["code"].get("gm_data_sha256", {})
+    print("%s gm\\data vs reference | %d files" % ("PASS" if okd else "FAIL", len(gdh)))
+    if not okd:
+        stop("lib\\gm\\data differs from the registered reference")
+    found["gm_files"] = here
+    found["engine_ref_sha"] = sha(os.path.join(LIB, "engine_ref.json"))
+    found["engine"] = CF.ENGINE_VERSION
+    found["cfg"] = {"BASE": CF.cfg_hash(CF.BASE), "CANDIDATE": CF.cfg_hash(CF.CANDIDATE),
+                    "A1_INCUMBENT": CF.cfg_hash(CF.A1_INCUMBENT), "A2_CHALLENGER": CF.cfg_hash(CF.A2_CHALLENGER)}
+    found["judged"] = CF.cfg_hash(CF.A1_INCUMBENT)
+    if CF.A1_INCUMBENT["name"] != HO.FINAL_NAME:
+        stop("A1_INCUMBENT is not %s" % HO.FINAL_NAME)
+    for n in sorted(list(fr["lib_sha256_existing"]) + list(fr["lib_sha256_lseg_code_imported_not_read"])):
+        p = os.path.join(LIB, n)
+        found["lib:" + n] = sha(p) if os.path.exists(p) else "missing"
+    dg, nrow, _lines = DG.trial_rows_digest(os.path.join(gm_dir, "trials.csv"))
+    found["trial_digest"], found["trial_rows"] = dg, nrow
+    for r in REPORTS:
+        p = os.path.join(RES_DIR, r)
+        found["report:" + r] = PS.lines_sha(p) if os.path.exists(p) else "missing"
+    facts, why = DG.a2_facts(os.path.join(RES_DIR, "gm_a2_v1.txt"))
+    print("%s A2 report gm_a2_v1.txt: %s" % ("PASS" if facts else "FAIL", why))
+    if not facts:
+        stop("the gm_a2_v1 report is not usable (%s)" % why)
+    okk, why = B2.core_facts(os.path.join(RES_DIR, "gm_core_v1.txt"))
+    print("%s report gm_core_v1.txt: %s" % ("PASS" if okk else "FAIL", why))
+    if not okk:
+        stop("the gm_core_v1 report is not usable (%s)" % why)
+    store = A1.Store(WORK)
+    found["bbg_lock"] = store.lock_id
+    st = GE.ensure_free_inputs(FREE)
+    if st["manifest"] is None:
+        stop("work\\free\\gm_free_inputs.zip not found")
+    same_, how = GE.inputs_match(st["manifest"], ref)
+    digest = GE.original_digest(st["manifest"])
+    print("%s free inputs | %d files | not matching the manifest %d | %s %s the reference | digest %s" % (
+        "PASS" if (same_ and not st["bad"]) else "FAIL", len(st["manifest"]["files"]), len(st["bad"]), how,
+        "match" if same_ else "DO NOT MATCH", digest[:16]))
+    if st["bad"] or not same_:
+        stop("free inputs differ from the reference")
+    found["free_digest"] = digest
+    mism = HO.check_freeze(fr, found)
+    print("%s freeze items | %d checked | differing: %s" % ("PASS" if not mism else "FAIL", len(found),
+                                                           ", ".join(x[0] for x in mism) or "none"))
+    if mism:
+        stop("%d item(s) differ from the freeze record (nothing after 2010 read)" % len(mism))
+except SystemExit:
+    raise
+except Exception as e:  # noqa: BLE001
+    stop("checks failed: %s" % frames(e))
+
+# ---- 3. sealed design part
+try:
+    t = time.time()
+    M = GE.setup(FREE)
+    free = A1.free_inputs(M)
+    fr_rows = A1.check_free_vs_ref(free, ref)
+    for r in fr_rows:
+        print("%s free arm vs reference | %s | n %d | missing %d | max abs diff %.1e" % (
+            "PASS" if r["pass"] else "FAIL", r["item"], r["n"], r["missing"], r["maxdiff"]))
+    if not all(r["pass"] for r in fr_rows):
+        stop("the free arm differs from the reference engine path")
+    rows, _rep = A1.evaluate(store, free)
+    a1 = A1.build(store, free, (1, 2, 3), rows, M, digest)
+    A1.assert_extension_only(free, a1)
+    ok = a1["panel_id"] == fr["data"]["a1_panel_id"]
+    print("%s A1 PANEL ID %s | freeze record %s | extension cells %d groups" % (
+        "PASS" if ok else "FAIL", a1["panel_id"], fr["data"]["a1_panel_id"], len(a1["added"])))
+    if not ok:
+        stop("the rebuilt A1 panel is not the frozen one")
+    from gm import execution as EX
+    from gm import seal as SL
+    Rs, Ds, Ss, gs = SL.cut_inputs(SL.resolve(SL.DESIGN), a1["R"], free["D"], a1["S"], free["gspc"])
+    days = EX.nyse_days(gspc=gs)
+    J = CF.A1_INCUMBENT
+    bk_s = DG.as_run(Rs, Ds, Ss, days, J, facts, print)
+    sp = X2.structure_problems(bk_s, J)
+    print("%s BOOK STRUCTURE | sealed run | markets %d in eq / bd+st / fx / cm (+ sp_* holding nothing) | families %s | "
+          "problems %d" % ("PASS" if not sp else "FAIL", len(bk_s["pos"].columns), ", ".join(sorted(bk_s["fam_pos"])),
+                           len(sp)))
+    if sp:
+        stop("book structure: %s" % "; ".join(sp))
+    dc_s = RP.decompose(Rs, J, Ds, Ss, bk_s)
+    r17_check("sealed design run", dc_s)
+    print("sealed design part %.0fs" % (time.time() - t))
+except SystemExit:
+    raise
+except DG.AsRunMismatch:
+    stop("the A2-final book does not reproduce the A2 report (nothing after 2010 read)")
+except Exception as e:  # noqa: BLE001
+    stop("sealed design part failed: %s" % frames(e))
+
+# ---- 4. unlock, identities, holdout reproduction gate
+try:
+    tok = X2.Export2Unlock(FREEZE, WORK, print)
+except (HO.FreezeMismatch, SE.MarkerMissing, SE.MarkerMismatch) as e:
+    stop("unlock refused: %s" % type(e).__name__)
+try:
+    t = time.time()
+    h = HO.build(M, a1, tok)
+    pid = HO.panel_identity(h, a1)
+    for lab, ok, n, mx, nm_ in pid:
+        print("%s HOLDOUT PANEL = A1 PANEL (1975-01..2010-12) | %s | cells %d | max abs diff %.1e | missing-pattern %d" % (
+            "PASS" if ok else "FAIL", lab, n, mx, nm_))
+    if not all(r[1] for r in pid):
+        stop("the holdout panel differs from the A1 panel on the design months")
+    bk_h = X2.run_open(h, J, tok)
+    vs = bk_s["vol"].reindex(index=bk_s["pos"].index, columns=bk_s["pos"].columns)
+    vh = bk_h["vol"].reindex(index=bk_h["pos"].index, columns=bk_h["pos"].columns)
+    ids = [("A2-final book net k = 1 (<= 2010-11)",) + HO.same(bk_h["net"], bk_s["net"], HO.K1_CMP_END),
+           ("A2-final book positions (<= 2010-12)",) + HO.same(bk_h["pos"], bk_s["pos"], HO.DESIGN_END),
+           ("A2-final book position x volatility (<= 2010-12)",) + HO.same(bk_h["pos"] * vh, bk_s["pos"] * vs,
+                                                                         HO.DESIGN_END)]
+    for f in sorted(set(bk_s["fam_pos"]) | set(bk_h["fam_pos"])):
+        a_, b_ = bk_h["fam_pos"].get(f), bk_s["fam_pos"].get(f)
+        ids.append(("A2-final book family positions %s (<= 2010-12)" % f,) + (
+            HO.same(a_, b_, HO.DESIGN_END) if a_ is not None and b_ is not None else (False, 0, float("inf"), -1)))
+    for lab, ok, n, mx, nm_ in ids:
+        print("%s UNSEALED = SEALED (design months) | %s | cells %d | max abs diff %.1e | missing-pattern %d" % (
+            "PASS" if ok else "FAIL", lab, n, mx, nm_))
+    if not all(r[1] for r in ids):
+        stop("the unsealed run differs from the sealed run on the design months")
+    sp = X2.structure_problems(bk_h, J)
+    print("%s BOOK STRUCTURE | holdout run | problems %d" % ("PASS" if not sp else "FAIL", len(sp)))
+    if sp:
+        stop("book structure (holdout run): %s" % "; ".join(sp))
+    win = HO.window_end(h, bk_h["net"])
+    okw = not win["problems"] and win["E"] == X2.E_REG
+    print("%s window rule | E = registered %s | months %d" % ("PASS" if okw else "FAIL", X2.E_REG, win.get("n", 0)))
+    if not okw:
+        stop("window: E is not %s or the rule stops" % X2.E_REG)
+    E = win["E"]
+    gate("gm_holdout_v1 CRITERION lines of the A2-final book (k = 1, net, 2011-01..%s)" % E,
+         RP.criterion_lines(bk_h["net"], h["R"]["eq_us_spx"], E), [x for x in blk if x.startswith("CRITERION ")])
+    late = [k for k, v in a1["added"].items() if pd.Period(str(v[1]), "M") > HO.DESIGN_END]
+    print("%s A1 extension cells all end <= 2010-12 (holdout months of the panel are free data) | late %d" % (
+        "PASS" if not late else "FAIL", len(late)))
+    if late:
+        stop("an A1 extension cell lies after 2010-12")
+    dc_h = RP.decompose(h["R"], J, h["D"], h["S"], bk_h)
+    r17_check("holdout run", dc_h)
+    print("unlocked part %.0fs" % (time.time() - t))
+except SystemExit:
+    raise
+except Exception as e:  # noqa: BLE001
+    stop("unlocked part failed: %s (no POS line printed)" % frames(e))
+
+# ---- 5. the export and its gates
+try:
+    frm, tops = X2.splice(X2.month_frame(bk_s, dc_s), X2.month_frame(bk_h, dc_h), E)
+    ic = X2.identity_checks(frm)
+    oki = X2.identities_ok(ic)
+    print("%s MONTHLY IDENTITIES | months with a return %d | max |c_eq + c_bd + c_fx + c_cm - gross| %.1e | max |p_trend "
+          "+ p_carry + p_value + p_econ + caps - costs - net| %.1e | tolerance %.0e | missing-pattern %d" % (
+              "PASS" if oki else "FAIL", ic["class"][0], ic["class"][1], ic["parts"][1], X2.ID_TOL, ic["missing"]))
+    bg = X2.book_gate(frm["net"], ref_book)
+    okg = bg[0] and bg[1] == X2.N_MONTHS and len(frm) == X2.N_MONTHS
+    print("%s BOOK NET = gm/site_data/series.csv book | months %d (1975-01..%s) | max abs diff %.1e | tolerance %.0e | "
+          "missing-pattern %d" % ("PASS" if okg else "FAIL", bg[1], E, bg[2], X2.REF_TOL, bg[3]))
+    sl = X2.pos_lines(frm, tops, E)
+    px, ptops, per = X2.parse_lines(sl)
+    eq = X2.export_equal(frm, tops, px, ptops)
+    nd, nh = per.count("design"), per.count("holdout")
+    print("%s EXPORT = SOURCE | months %d (design %d, holdout %d, live %d) | cells %d | max abs diff %.1e (4-decimal "
+          "fields), %.1e (6-decimal fields) | mismatches %d" % ("PASS" if eq[0] else "FAIL", len(per), nd, nh,
+                                                                per.count("live"), eq[1], eq[2], eq[3], eq[4]))
+    if not (oki and okg and eq[0] and nd == X2.N_DESIGN and nh == X2.N_HOLDOUT):
+        stop("the export gates fail (no POS line printed)")
+    print("PASS SITE EXPORT V2 GATES | all")
+except SystemExit:
+    raise
+except Exception as e:  # noqa: BLE001
+    stop("export failed: %s (no POS line printed)" % frames(e))
+
+# ---- 6. the lines (gm/CHANGES.md 'Site v2' item 4: class / part risk exposures, top six markets, class / part
+# contributions, caps and costs; no per-market return or contribution)
+print("--- SITE EXPORT V2 (descriptive, gm/CHANGES.md 'Site v2: white paper, macro context, positions export' item 4): "
+      "the A2-final book as run, k = 1, costs x1; design rows = the sealed design run, holdout rows = the holdout run; "
+      "no verdict")
+print(X2.HEADER)
+for x in sl:
+    print(x)
+print("POS SHA | %s" % X2.lines_sha(sl))
+print("SITE EXPORT V2 JOB DONE")
+print("=== END === %.0fs" % (time.time() - T0))

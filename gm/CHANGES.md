@@ -36,6 +36,34 @@ therefore which trade was made", like a white paper. Descriptive only: no rule, 
 5. Episode figures: compounded book return above cash, S&P 500 above cash, each part alone (series.csv), the positions
    of item 4, the indicators of item 3. Text claims about positions are checked against the position file by a script
    test before publishing.
+Code and cloud gates, item 4 (2026-12-03; entry 3563ad1 before the code; NOT RUN, not deployed): tools/bbgq/lib/
+site_export2.py 1.0.0 (sha256 2ce921b3a63c7d86...), job tools/bbgq/jobs/gm_site_export_v2.py (sha256 abe72e931191c58e...;
+LIB_SHA pins holdout.py c5c9e6bc..., site_export.py fa29e3fd..., repairs.py d7a675ca..., site_export2.py), parser
+tools/bbgq/site_positions_from_report.py (sha256 656a88135f9c0534...; not run, gm/site_data/positions.csv not created),
+smoke test tests/site_export2_smoke.py in run_tests (mock panels; the parser on a mock report). Gates (STOP before any
+POS line): gm_repairs_v1's steps 1-2 (freeze record, marker present, holdout report lines, pins, gm code and data,
+freeze items, A2 / Core v1 reports, free inputs; card inputs not read), free arm, A1 PANEL ID, A2-final book as run
+(diag_a2.as_run); book structure (every market eq_/bd_/st_/fx_/cm_ or sp_; sp_* hold no position and no family
+position; families = trend, carry, value, econ*; no held market without a volatility estimate; no delay / scenario
+limit / grid); repairs.decompose replication (positions and fam_pos re-formed = the engine's, 1e-10) on the sealed and
+the holdout run; Export2Unlock (a subclass of site_export.SiteUnlock: its checks, its own log line, never writes a
+marker); holdout panel = A1 panel; unsealed = sealed (net k = 1 to 2010-11; pos, pos x vol and each fam_pos to
+2010-12, 1e-12); window E = 2026-09; the six CRITERION lines; A1 cells end <= 2010-12; per month c_* sum = gross and
+p_* + caps - costs = net (1e-10); spliced net = series.csv book for all 621 months (5e-9, same missing pattern); POS
+lines parsed back = source. Closed in the code: (a) splice as series.csv: line t <= 2010-12 from the sealed run, 2011-01..E
+from the holdout run, so line 2011-01's returns are earned by the holdout run's 2010-12 position (gated equal to the
+sealed one shown on line 2010-12); (b) exposures signed (sum over the class of position x vol, vol = out["vol"], the
+annualised estimate the engine sizes with); part exposures use fam_pos (one cap shrink per month), class totals use pos,
+so totals minus the four parts = the caps leftover; (c) top six by |pos x vol| of the book position, ties by market key,
+fewer than six printed as empty fields; (d) costs = gross - net (trading, rolls, EM borrow, as R17); caps = gross - sum of
+the part contributions; (e) the 621 book values are carried in site_export2.BOOK_REF (sha256 5d515bf0790d3ecc...; taken
+from gm/site_data/series.csv sha256 a6c84109de8b16d2...); (f) line format, after the timing statement in POS HEADER:
+`POS | yyyy-mm | period | eq_trend | eq_carry | eq_value | eq_econ | bd_.. | fx_.. | cm_.. (16, 4 decimals) | eq_net |
+bd_net | fx_net | cm_net (4) | top1..top6 'market:+0.0000' | c_eq | c_bd | c_fx | c_cm | p_trend | p_carry | p_value |
+p_econ | caps | costs (6 decimals)`; then `POS SHA | <sha256 of the POS lines joined by newlines>` and SITE EXPORT V2
+JOB DONE. Exposures empty in months with no position; returns empty where the book has no gross return. build_engine
+packages site_export2.py and the job. PC lib files new: site_export2.py only (repairs.py, site_export.py, holdout.py as
+deployed for gm_repairs_v1).
 
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
