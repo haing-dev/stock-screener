@@ -651,6 +651,24 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (short stocks + long bonds in March 2020, lost in the April-May rebound). Published. To change the paper's wording:
   edit gm/site_data/episodes.json (tokens + claims) or gm_site/web/index.html, run tests/gm_site_smoke.py, push.
   Page copy rule: plain words, no jargon, losses shown.
+  2026-12-03 SITE V3 (user: per rule, its record vs the S&P, full history + last 5 years, what it is long / short and WHY on
+  hover, current decision; flow 1 rules, 2 metrics, 3 record + decisions, 4 rationale): gm_site-3.0.0 published (Now card,
+  rules, metrics, per-rule record by group; episodes moved to episodes.html; gm_site/rules.py). Per-market view + 'why'
+  pop-ups wired (flags bitmask, exported ranks) and shown once gm/site_data/rules_detail.csv.gz + rules_markets.csv exist
+  (PC job gm_site_export_v3 -> tools/bbgq/site_rules_from_report.py). Export v3: check APPROVED WITH CORRECTIONS
+  (CHECK_SITE_EXPORT_V3.md); addendum b76ae3d before code; site_export3 1.1.0 (1bc2f8d, job re-pinned); re-check running;
+  NOT deployed / run on the PC yet. Interim per-market files (design months, cloud) in scratch x3_interim only.
+  USER 2026-12-03 (later), four asks, ANSWERED (not started; waits for her 'go'): (1) one white-paper page per rule
+  (AQR / Winton style, beginner-friendly); (2) why our trend lagged Graham / Winton; (3) far less text; (4) specific
+  instruments / ETFs / sectors, 'buy X at time T', book performance. Told her: safe as presentation; BREAKS if (a) trend
+  is changed on the spent 2011-26 data or (b) stock sectors are added (new strategy); care: build vs test years split,
+  'case for it' vs 'what we found', rule pages show the rule ALONE AFTER COSTS (in-book line is before costs: trend 0.31
+  vs 0.08 alone), fund comparison like for like (cash interest added; index of all funds, not picked winners; same risk),
+  ETF version computed separately as a tracking check (currency, maturities, roll, shorting, leverage), cash added to
+  '$100 became'. Like-for-like table given (our trend + cash vs Winton Trend Fund 2019-2026: gap mainly 2022 +6% vs +18%,
+  2019, 2023; 2025 the reverse +20% vs +2%). Proposed order on 'go': 2022 trend breakdown -> one page per rule +
+  portfolio page with ETF names -> monthly self-running paper portfolio (register first; gm.yml is DISABLED on GitHub
+  and cannot be re-enabled from the sandbox: build a new workflow).
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
