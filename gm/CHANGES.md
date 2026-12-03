@@ -131,6 +131,12 @@ printed a month late; value ranks = ranks of the printed value_m; a planted risk
 Cloud rerun (sealed design months): every gate PASS; LINES = V2 FRAME 432 months, 8,640 cells, max diff 8.6e-4 within
 5e-5 x lines, 0 failures; no masked risk reading; interim files byte-identical to before (52bddd6e..., 1759b93e...), as
 the checker found (ranks unchanged).
+Re-check (docs/research/weakness_check/checks/RECHECK_SITE_EXPORT_V3.md, independent, ~135k tokens): APPROVED, no
+must-fix. Gate 5 now fails a carry_m / value_m printed a month late (passed under 1.0.0); ranks, MK lines (sha 7e56c899...)
+and the interim files unchanged; LINES = V2 FRAME catches every line a month late or early, each of 62 markets' lines a
+month late, 186 of 186 wrong-type pairs and 98.7% of single lines a month late (misses: positions below 1.1e-3); its
+tolerance is the exact 4-decimal worst case; NO MASKED RISK READING stops the job on a planted stock-index cell; all five
+pins match. QUEUED on the PC 2026-12-03 (lib site_export3.py and job written, read back, sha256 compared).
 
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that
