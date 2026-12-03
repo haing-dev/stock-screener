@@ -630,8 +630,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-12-02 and RAN (report tools/bbgq/results/gm_repairs_v1.txt): book holdout 0.37 = trend +0.32, carry +0.16, econ
   +0.07, value 0.00, costs -0.17 (pod-alone series weaker by own costs/scaler; scaler did not rise); S3 false-fail
   15-36% on working parts, trend clears S3 without Value; challenger 0.38 = book; broken-input markets out -> 0.26;
-  rebuild within 0.02; commodity gaps = missing Yahoo monthly bars. Site gm_site-1.2.0. NEXT: R09/R10/R13 data reruns
-  + commodity data fix (LSEG/daily); B3 needs the user's yes.
+  rebuild within 0.02; commodity gaps = missing Yahoo monthly bars. Site gm_site-1.2.0.
+  2026-12-03 REPAIRS PART 2 = PC job gm_repairs_v2 (registered 52ce6b5 + addendum f094378 before code/run; repairs2 1.0.0;
+  CHECK_REPAIRS_V2 APPROVED, no must-fix): R13 era costs (HOP 2017: x6 to 1992, x2 1993-2002; HOP table), R18 gap fill
+  from D_ daily files, R09 first-release US CPI (break-rule form read), R10 free vs LSEG; QUEUED on the PC 2026-12-03
+  (lib + job read back identical). NEXT: read its report -> CHANGES RAN, site; B3 (45 markets) needs the user's yes.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

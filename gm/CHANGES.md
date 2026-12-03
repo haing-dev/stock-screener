@@ -41,6 +41,11 @@ registered form as written (known broken in 1988) AND the form with the card-inp
 k = 12: latest-vintage yoy where a break of more than 2 points lies in the window or no first-release yoy exists); the
 break-rule form is the one read and the one used in item 5. Not counted as a rule change after a result (no result
 exists).
+Independent check before the run (docs/research/weakness_check/checks/CHECK_REPAIRS_V2.md, 2026-12-03): APPROVED, no
+must-fix; 6 can-wait items (pooled match rate incl. 2011+ decides a fill; R09 first-release form is not a full
+real-time vintage and the break-rule form uses the latest vintage in 1988 and before 1973-07; R10 rolls on LSEG expiry
+dates with rules fallback, platinum and gasoline before 2005-10 by rules only; duplicate print line; the registered R09
+form's 1988 break also feeds 60-month value sums; the 0.3734 gate repeats the CRITERION gate).
 Code and cloud gates (2026-12-03; entry 52ce6b5 before the code; NOT RUN, not deployed; independent check due before
 it runs): tools/bbgq/lib/repairs2.py 1.0.0 (sha256 2b802fe7f9108eef...), job tools/bbgq/jobs/gm_repairs_v2.py (sha256
 ea7bc60598b675f7...; LIB_SHA pins gm_repairs_v1's five files + repairs2.py, b1_curve.py, lsegdata.py, lseg_rules.py,
