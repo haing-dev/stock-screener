@@ -633,8 +633,19 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   rebuild within 0.02; commodity gaps = missing Yahoo monthly bars. Site gm_site-1.2.0.
   2026-12-03 REPAIRS PART 2 = PC job gm_repairs_v2 (registered 52ce6b5 + addendum f094378 before code/run; repairs2 1.0.0;
   CHECK_REPAIRS_V2 APPROVED, no must-fix): R13 era costs (HOP 2017: x6 to 1992, x2 1993-2002; HOP table), R18 gap fill
-  from D_ daily files, R09 first-release US CPI (break-rule form read), R10 free vs LSEG; QUEUED on the PC 2026-12-03
-  (lib + job read back identical). NEXT: read its report -> CHANGES RAN, site; B3 (45 markets) needs the user's yes.
+  from D_ daily files, R09 first-release US CPI (break-rule form read), R10 free vs LSEG; RAN 2026-12-03 (report
+  tools/bbgq/results/gm_repairs_v2.txt, all gates PASS): design / holdout Sharpe as run 1.439 / 0.3734; era costs on our
+  table 1.161 / 0.3734, on the published HOP table 0.861 / 0.2601; gap fill 1.446 / 0.3781 (missing market-months 358 ->
+  45, 238 -> 18); first-release CPI 1.435 / 0.3735; all together 1.164 / 0.3782; free vs LSEG: 8 of 15 commodity markets
+  'doubtful' (cattle, coffee, corn, cotton, gasoline, soybeans, sugar, wheat). B3 (45 markets) needs the user's yes.
+  2026-12-03 SITE V2 = WHITE PAPER (user: v1 "too detailed and contrived"; wants context -> indicator -> trade, like an
+  AQR paper; gm/CHANGES 'Site v2'): gm_site-2.0.0: index.html = the paper (four rules, five steps, 14 fixed episodes
+  with macro indicators + holdings strip + result, results, risks), record.html = the old technical page. Text figures
+  are tokens filled from data (gm_site/paper.py refuses a build when a claim fails); gm/site_data/episodes.json,
+  macro.csv (tools/gm_site_data/context.py), positions.csv = INTERIM (cloud sealed run, design months only). PC job
+  gm_site_export_v2 (site_export2 1.0.0, 0c874ad) gives positions + in-book contributions for all months: after its
+  check and run, tools/bbgq/site_positions_from_report.py -> positions.csv, then add 'held' text + claims for the Covid
+  and 2021-22 episodes in episodes.json. Page copy rule: plain words, no jargon, losses shown.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

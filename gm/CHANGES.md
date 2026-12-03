@@ -65,6 +65,46 @@ JOB DONE. Exposures empty in months with no position; returns empty where the bo
 packages site_export2.py and the job. PC lib files new: site_export2.py only (repairs.py, site_export.py, holdout.py as
 deployed for gm_repairs_v1).
 
+Pages built (2026-12-03, gm_site-2.0.0; after the entry 3563ad1): gm_site/web/index.html = the paper (summary, Exhibit
+1 = growth of $1 with the 14 episode bands, the four rules each with a worked example, the five steps from rules to a
+portfolio, six episodes told in full with indicators / holdings strip / result, a table of all 14, results by period,
+the S&P's ten worst quarters, each rule's contribution, what can go wrong, how it was tested); gm_site/web/record.html
+= the page of site v1 (same data file; the unlocked key is shared for the browser session). Data: gm/site_data/macro.csv
+(tools/gm_site_data/context.py macro; 633 months, macro-data 264d0a2), gm/site_data/positions.csv (INTERIM: the sealed
+free-data cloud run, design months; its first line says so; replaced by the PC export), gm/site_data/episodes.json (the
+registered list with its text). gm_site/paper.py fills every figure in the text from series.csv / macro.csv (tokens)
+and REFUSES the build when a verb's sign is wrong ("gained" on a loss), when a position claim fails, or when a 'held'
+text covers months without positions; position claims = the class's net exposure, or one rule's exposure in the class,
+has the stated sign in at least the stated share of held months. Closed here: (a) episode return = the compounded
+monthly net k = 1 return above cash, first to last month inclusive (book and S&P columns of series.csv); (b) held
+during month m = the positions set at month-end m - 1; (c) panel window = 12 months before the episode to 3 after;
+(d) strip colour = |exposure| against that class's own 90th percentile over all months on file, size words by its
+terciles; (e) worst quarters = complete calendar quarters; (f) the contribution exhibit and the cost sentences copy
+the PC reports gm_repairs_v1 (R17 means) and gm_repairs_v2 (R13); (g) DEPARTURE from item 5: "each part alone" is not
+shown inside episodes, because the stand-alone series pay their own costs and scaler and mislead there (gm_repairs_v1
+R17); in-book contributions by part follow with the PC export; (h) the Covid and 2021-22 episodes carry no 'held' text
+and no position claim until the PC export provides their months. Tests: tests/gm_site_smoke.py (registered episode
+list and dates, tokens, claims, refusals, held-month rule, worst quarters by pandas, no outside resource in either
+page).
+
+Addendum BEFORE the PC run and before the code below (2026-12-03; independent check docs/research/weakness_check/
+checks/CHECK_SITE_EXPORT_V2.md: APPROVED WITH CORRECTIONS, one must-fix): (1) in a month in which a class holds ONE
+earning market, c_<class> is that market's own contribution, which item 4 forbids (found: the commodity class is the
+AQR basket alone in 1975-01..1986-02 on the free panel). Allowed only where the month is a design month (<= 2010-12)
+AND that market's return is a free-data cell, not an A1 extension cell. New gate: the job prints per class `SINGLE-MARKET
+CLASS MONTHS | class | n | first..last | market keys` and STOPS before any POS line if such a month lies after 2010-12
+or inside an A1 return extension of that market (cells ("R", market), first..last plus one month). The site shows class
+contributions only summed over an episode or longer and names the single-basket span in its notes. (2) New gate on the
+split by rule (the identity gates cannot see a wrong lag or grouping there): in months whose positions, set at t - 1,
+were not capped (engine positions = total x scaler within 1e-14), |caps| <= 1e-12; in uncapped decision months each
+class total = the sum of its four parts within 1e-12; the sealed run must have at least one such month. (3) Parser:
+621 rows, last month 2026-09, no market twice in one row's top six. (4) Any unexpected error at the unlock stops with
+scrubbed frames. The lib is unchanged (pin 2ce921b3...); the job and parser hashes change and are recorded below.
+Notes taken from the check for the site text: exposures are stand-alone risk summed with signs, so longs and shorts
+inside a class cancel; a positive currency exposure is long the foreign currency against the dollar; bonds include the
+2-5 year notes; the caps term is an attribution leftover, not a cost; the first trading day of January 2011 on the
+positions of November 2010 is on no line (as in series.csv).
+
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
 (REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures
@@ -137,6 +177,31 @@ has no TR.ExpiryDate, so its identity is rule-only, agreement ~92% in IDENTITY_S
 months 1975-01..2010-12; lock not v5 -> "R10 | NOT COMPLETED". Smoke test tests/gm_repairs2_smoke.py in run_tests (mock
 panels, a mock lsegdata store, synthetic prices; the real public CPI files); build_engine packages repairs2.py, the job
 and the CPI files.
+
+RAN 2026-12-03 on the PC (report tools/bbgq/results/gm_repairs_v2.txt, sha256 1c7c2affc6fb5148..., 856 s, "REPAIRS2 JOB
+DONE", every gate PASS, no STOP / NOT COMPLETED line; lib and job read back identical before queuing). Descriptive; no
+rule, label, verdict, config or engine version changes; the registered 1.439 / 0.3734 stand. Sharpe of the A2-final book,
+k = 1, design 1975-2010 / holdout 2011-2026 (as run 1.439 / 0.3734):
+R13 costs by era: (a) our table x 6 to 1992, x 2 1993-2002: 1.161 / 0.3734 (6 of 6 holdout bars); (b) the Hurst-Ooi-
+Pedersen 2003-2013 table with the same era steps: 0.861 / 0.2601 (5 of 6: Sharpe under 0.3); (c) that table x 1 in all
+eras: 1.356 / 0.2601 (5 of 6). The published table costs more than ours in the holdout years, so the holdout figure
+moves only under (b) and (c).
+R18 gap fill: 11 Yahoo monthly files filled from their daily files (match rate >= 0.995; CL=F, NG=F, HO=F, RB=F have no
+daily file: unfilled); 537 panel cells changed, none outside commodities; interior missing market-months 358 -> 45
+(design), 238 -> 18 (holdout); book 1.446 / 0.3781 (6 of 6).
+R09 first-release US CPI: registered form 1.437 / 0.3735 (its 1988 rebase year is wrong by construction, see the
+addendum); break-rule form (the one read) 1.435 / 0.3735; Economic trend alone design 0.53 -> 0.51, holdout -0.09 -> -0.09.
+R10 free vs LSEG c1 monthly returns, design months: 15 markets with >= 60 overlapping months (Brent 33: not printed;
+cm_aqr_ew has no LSEG root); correlation median 0.981, lowest 0.692 (cattle); mean absolute difference median 1.03,
+highest 2.15 points a month; 'free data doubtful' by the registered reading: 8 (cattle, coffee, corn, cotton, gasoline,
+soybeans, sugar, wheat); not doubtful: copper, gold, heating oil, natural gas, platinum, silver, WTI.
+ALL (R13 form (a) + R18 + R09 break-rule): 1.164 / 0.3782 (6 of 6).
+READING: (1) the design-era Sharpe depends on what trading cost before 2003: 1.44 with today's costs throughout, 1.16
+with our table scaled by era, 0.86 with the published table; (2) the holdout figure does not move with data repairs
+(gap fill +0.005, first-release CPI +0.000) but falls to 0.26 under the published cost table; (3) the free prices of
+eight agricultural and livestock markets differ from LSEG's front-contract returns by more than the set limit, so
+those markets' history is the weakest part of the free panel (R27 already showed 0.26 without all broken-input
+markets). Site: gm/site_data/repairs_pc2.json (tools/gm_repairs/pc_results2.py, tied to the report's sha256).
 
 ## Weakness-check repairs, PC job gm_repairs_v1 (registered 2026-12-02, BEFORE its code and run)
 Registered descriptive PC job (TESTING_PROTOCOL 7.14 item 8: "PC jobs for R05, R18, R21, R22, R27, R33 ... are

@@ -15,16 +15,16 @@ is done; no number), **accepted** (no action: did not bite or not worth the cost
 | R06 | "adds to the book" never tested | re-read | alpha on the A2-final book and tail change for pods and watch-list rules (design months) |
 | R07 | card rules test a translation | process | second blind derivation before any new card rule; no new card rule on history (draft B5) |
 | R08 | design tests cannot see hindsight | process | card rules judged live only; decoy-rule test only if a card rule is ever proposed for promotion |
-| R09 | revised data, survivors | later | one design rerun on first-release CPI (ALFRED) and the excluded EM currencies; descriptive |
-| R10 | free return levels unchecked | later | free vs LSEG front-contract returns, design months, metadata-level differences only |
+| R09 | revised data, survivors | answered for US CPI (PC job gm_repairs_v2 ran); EM currencies later | first-release US CPI: book 1.435 / 0.3735 against 1.439 / 0.3734 as run; the excluded EM currencies still open |
+| R10 | free return levels unchecked | answered (PC job gm_repairs_v2 ran) | free vs LSEG front-contract returns, 15 commodity markets: median correlation 0.98; 8 agricultural / livestock markets and gasoline differ by more than the set limit |
 | R11 | investors' edge assumed | later (outside) | public annual fund returns where they exist |
 | R12 | holdout bars set knowing 2022 | re-read (outside) | six criteria applied to AQR TSMOM 2011-2026 |
-| R13 | one cost table since 1975 | later | published cost estimates by era, then one descriptive rerun |
+| R13 | one cost table since 1975 | answered (PC job gm_repairs_v2 ran) | era costs: design 1.44 -> 1.16 (our table by era) or 0.86 (published table); holdout 0.37 unchanged on our table, 0.26 on the published one |
 | R14 | set-aside markets never run | later (user's yes) | draft B3; opening the 45 markets cannot be undone |
 | R15 | falsifiers had no consequence | fixed | a holding falsifier blocks Incubator; card 3 R2, card 4 R5 -> undecided |
 | R16 | false-pass rate understated | re-read | worst fall and worst quarter restated at 10% volatility |
 | R17 | holdout Sharpe vs sleeves | answered (PC job ran) | pod correlations and the share-weighted pod mix beside the book |
-| R18 | missing commodity months | answered (PC job ran; data fix later) | list of missing months and raw day stamps (metadata only) |
+| R18 | missing commodity months | answered (PC jobs gm_repairs_v1, v2 ran) | missing months listed; filled from daily files: 358 -> 45 and 238 -> 18 missing market-months; book 1.446 / 0.3781 |
 | R19 | F0 bars always-on rules | PC job (later) | episodes recounted at each rule's own window level |
 | R20 | rule-5 reading | process | any new dating read by a reader blind to results |
 | R21 | A2 test tilted to the incumbent | answered (PC job ran) | A2 challenger's 2011-2026 Sharpe beside the incumbent's (descriptive) |

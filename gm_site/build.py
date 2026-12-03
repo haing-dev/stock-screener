@@ -3,7 +3,8 @@
 Reads gm/site_data/series.csv (monthly net returns in excess of cash, k = 1; from the PC job gm_site_export_v1 via
 tools/bbgq/site_series_from_report.py) and gm/site_data/strategies.json (the strategy register), computes the page's
 descriptive statistics, and writes macro_book_site/:
-  index.html             the page (inline CSS and JS, hand-made SVG charts; no external script)
+  index.html             the white paper (site v2: rules, macro context, positions by episode, results)
+  record.html            the technical record (the page of site v1); same data file and password
   data/data.bin          gzip + AES-256-GCM of the payload, key = PBKDF2-SHA256(password, salt, 250,000) (qs.portal.Sealer)
   data/keyinfo.json      salt, iterations, and an encrypted {"ok": true} check blob
   wrangler.jsonc         Cloudflare Worker "macro-book" (static assets), .assetsignore, _headers, robots.txt
@@ -30,13 +31,15 @@ SERIES = os.path.join(REPO, "gm", "site_data", "series.csv")
 STRATEGIES = os.path.join(REPO, "gm", "site_data", "strategies.json")
 REPAIRS = os.path.join(REPO, "gm", "site_data", "repairs.json")
 REPAIRS_PC = os.path.join(REPO, "gm", "site_data", "repairs_pc.json")   # tools/gm_repairs/pc_results.py (PC job gm_repairs_v1)   # tools/gm_repairs/reread.py (TESTING_PROTOCOL 7.14)
+REPAIRS_PC2 = os.path.join(REPO, "gm", "site_data", "repairs_pc2.json")  # tools/gm_repairs/pc_results2.py (gm_repairs_v2)
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
-TEMPLATE = os.path.join(HERE, "web", "index.html")
+TEMPLATE = os.path.join(HERE, "web", "index.html")          # the white paper (site v2)
+RECORD = os.path.join(HERE, "web", "record.html")           # the technical record (the page of site v1)
 REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")      # the PC job's committed report
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-1.2.0"
+VERSION = "gm_site-2.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -54,6 +57,8 @@ HEADERS = """/*
 /
   Cache-Control: no-cache
 /index.html
+  Cache-Control: no-cache
+/record.html
   Cache-Control: no-cache
 /data/*
   Cache-Control: no-cache
@@ -308,7 +313,8 @@ def _repairs(path=None):
 
 
 def _repairs_pc(path=None):
-    """Figures copied from the PC job report gm_repairs_v1 (refused unless the report's sha256 matches)."""
+    """Figures copied from a PC job report (gm_repairs_v1; gm_repairs_v2 with path=REPAIRS_PC2); refused unless the
+    report's sha256 matches."""
     path = path or REPAIRS_PC
     if not os.path.exists(path):
         return None
@@ -320,7 +326,27 @@ def _repairs_pc(path=None):
     return r
 
 
-def payload(s, strategies, built=None, series_path=SERIES):
+def worst_quarters(s, n=10):
+    """The S&P 500's n worst complete calendar quarters with the book's return in each, and the count of quarters in
+    which the S&P fell and the book rose (site v2, descriptive)."""
+    M, q = s["months"], {}
+    for i, m in enumerate(M):
+        q.setdefault("%s Q%d" % (m[:4], (int(m[5:7]) - 1) // 3 + 1), []).append(i)
+    rows = []
+    for k, ix in q.items():
+        if len(ix) == 3 and all(s[c][i] is not None for c in ("book", "spx") for i in ix):
+            rows.append({"q": k, "period": s["period"][ix[-1]],
+                         "spx": math.prod(1 + s["spx"][i] for i in ix) - 1,
+                         "book": math.prod(1 + s["book"][i] for i in ix) - 1})
+    down = [r for r in rows if r["spx"] < 0]
+    return {"rows": sorted(rows, key=lambda r: r["spx"])[:n], "quarters": len(rows), "spx_down": len(down),
+            "book_up_when_down": sum(1 for r in down if r["book"] > 0)}
+
+
+def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
+    from gm_site import paper as PAPER
+    macro, positions, pp = PAPER.build(s, strict=paper_strict)
+    pp["worst_quarters"] = worst_quarters(s)
     M = s["months"]
     per = periods(s)
     stats = {}
@@ -341,22 +367,23 @@ def payload(s, strategies, built=None, series_path=SERIES):
             "months": M, "period": s["period"], "series": {c: s[c] for c in COLS},
             "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
-            "repairs": _repairs(), "repairs_pc": _repairs_pc()}
+            "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp}
 
 
 # =====================================================================================================================
 # writing
 # =====================================================================================================================
 def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES, salt_path=SALT_PATH,
-          preview=False, log=print, built=None, report_path=REPORT):
-    """Writes the site into out_dir. Without a password: RefuseUnencrypted unless preview=True."""
+          preview=False, log=print, built=None, report_path=REPORT, paper_strict=True):
+    """Writes the site into out_dir. Without a password: RefuseUnencrypted unless preview=True. paper_strict=False is
+    for the tests on an invented series only (gm_site/paper.py)."""
     if not password and not preview:
         raise RefuseUnencrypted("MACRO_BOOK_PASSWORD not set - refusing to publish unencrypted data")
     from qs.portal import Sealer
     s = load_series(series_path) if preview else verify_export(series_path, report_path)
     with open(strategies_path, encoding="utf-8") as f:
         strat = json.load(f)
-    data = payload(s, strat, built, series_path)
+    data = payload(s, strat, built, series_path, paper_strict)
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "data"))
@@ -366,9 +393,10 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     info = dict(sealer.info, check=base64.b64encode(sealer.seal({"ok": True})).decode())
     with open(os.path.join(out_dir, "data", "keyinfo.json"), "w", encoding="utf-8") as f:
         json.dump(info, f)
-    html = open(TEMPLATE, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
-    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
-        f.write(html)
+    for src, name in ((TEMPLATE, "index.html"), (RECORD, "record.html")):
+        html = open(src, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(html)
     with open(os.path.join(out_dir, "wrangler.jsonc"), "w", encoding="utf-8") as f:
         f.write("// Cloudflare Worker (static assets) - macro book site, published by .github/workflows/gm_site.yml\n")
         json.dump(WRANGLER, f, indent=2)

@@ -36,6 +36,18 @@ sys.path[:0] = [REPO, HERE, os.path.join(REPO, "tools", "bbgq")]
 
 import gm_site_mock as GM  # noqa: E402
 from gm_site import build as B  # noqa: E402
+from gm_site import paper as PP  # noqa: E402
+
+_BUILD = B.build
+
+
+def _mock_build(*a, **k):
+    """The invented series cannot satisfy the paper's sign-checked text: the mock builds fill it unchecked."""
+    k.setdefault("paper_strict", False)
+    return _BUILD(*a, **k)
+
+
+B.build = _mock_build
 
 
 def decrypt(blob, password, info):
@@ -65,16 +77,21 @@ def _run(check, tmp):
     wr = open(os.path.join(out, "wrangler.jsonc"), encoding="utf-8").read()
     wj = json.loads(wr[wr.index("{"):])
     blob = open(os.path.join(out, "data", "data.bin"), "rb").read()
-    check("gm_site build: index.html, data.bin, keyinfo.json, wrangler.jsonc (Worker macro-book, static assets),"
-          " .assetsignore, _headers, robots.txt; data.bin is not gzip / JSON in the clear",
-          files == sorted(["index.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc", ".assetsignore",
-                           "_headers", "robots.txt"]) and wj["name"] == "macro-book" and
+    check("gm_site build: index.html (paper), record.html (technical record), data.bin, keyinfo.json, wrangler.jsonc "
+          "(Worker macro-book, static assets), .assetsignore, _headers, robots.txt; data.bin is not gzip / JSON in "
+          "the clear",
+          files == sorted(["index.html", "record.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc",
+                           ".assetsignore", "_headers", "robots.txt"]) and wj["name"] == "macro-book" and
           wj["assets"]["directory"] == "./" and "wrangler.jsonc" in open(os.path.join(out, ".assetsignore")).read()
           and blob[:2] != b"\x1f\x8b" and b"book" not in blob, files)
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
-    check("gm_site page: no external script or stylesheet, build stamp set, title set",
-          "<script src" not in html and "<link" not in html and "__BUILD__" not in html and
-          "<title>Macro Book Record</title>" in html)
+    rec = open(os.path.join(out, "record.html"), encoding="utf-8").read()
+    check("gm_site pages: no external script, stylesheet, font or image in either page; build stamp set; titles; the "
+          "paper links to the record and the record back",
+          all("<script src" not in h and "<link" not in h and "__BUILD__" not in h and "http://" not in
+              h.replace("http://www.w3.org/2000/svg", "") and "https://" not in h for h in (html, rec)) and
+          "<title>The Macro Book</title>" in html and "<title>Macro Book: Technical Record</title>" in rec and
+          'href="record.html"' in html and 'href="./"' in rec)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)
@@ -217,6 +234,80 @@ def _run(check, tmp):
           "meta hash is of the series actually passed",
           all(refused.values()) and okb["meta"]["months"] == 621 and
           okb["meta"]["series_sha256"] == hashlib.sha256(open(ser0, "rb").read()).hexdigest(), refused)
+
+    # ---- site v2: the paper (gm/CHANGES.md "Site v2"), on the REAL committed files
+    REG = [("1979-10", "1982-08"), ("1987-08", "1987-12"), ("1990-07", "1991-03"), ("1992-06", "1993-03"),
+           ("1994-01", "1994-12"), ("1997-07", "1998-12"), ("2000-03", "2003-03"), ("2007-07", "2009-03"),
+           ("2011-05", "2012-07"), ("2014-06", "2016-02"), ("2016-03", "2019-12"), ("2020-01", "2020-12"),
+           ("2021-06", "2022-12"), ("2023-01", "2026-09")]
+    FEAT = ["volcker", "crash87", "dotcom", "gfc", "covid", "inflation22"]
+    if os.path.exists(B.SERIES) and os.path.exists(PP.EPISODES):
+        rs = B.load_series(B.SERIES)
+        macro, pos, pp = PP.build(rs)
+        eps = pp["episodes"]
+        texts = [e[k] for e in eps for k in ("one", "happening", "saw", "held", "result") if e[k]] + list(
+            pp["examples"].values())
+        ok_ret = True
+        for e in eps:
+            i0, i1 = rs["months"].index(e["start"]), rs["months"].index(e["end"])
+            for c in ("book", "spx"):
+                ok_ret &= abs(e[c] - (np.prod(1 + np.array(rs[c][i0:i1 + 1])) - 1)) < 1e-12
+        check("paper: the 14 registered episodes with their registered dates, none dropped, six featured; every token "
+              "filled; every position claim holds; episode returns = compounded monthly returns",
+              [(e["start"], e["end"]) for e in eps] == REG and [e["id"] for e in eps if e["featured"]] == FEAT and
+              len({e["id"] for e in eps}) == 14 and not any("{" in t or "}" in t for t in texts) and
+              pp["claim_failures"] == [] and ok_ret and
+              rs["months"][int(np.argmin(rs["book"]))] == "1987-10",       # "its worst month in fifty years" (text)
+              [t for t in texts if "{" in t][:2])
+        spec = json.load(open(PP.EPISODES, encoding="utf-8"))
+        raised = []
+        for mut in ("sign", "claim", "held"):
+            sp2 = json.loads(json.dumps(spec))
+            g = [e for e in sp2["episodes"] if e["id"] == "gfc"][0]
+            if mut == "sign":
+                g["result"] = "The book lost {loss.book}."                       # it gained
+            elif mut == "claim":
+                g["claims"] = [{"cls": "eq", "sign": 1, "from": "2008-02", "to": "2009-03", "share": 0.85}]
+            else:
+                c = [e for e in sp2["episodes"] if e["id"] == "covid"][0]
+                if PP.held_rows(pos, c["start"], c["end"]) is None:
+                    c["held"] = "Short everything."                                # text without positions
+                else:
+                    c["claims"] = [{"cls": "eq", "sign": 1, "from": "2030-01", "to": "2030-02", "share": 1.0}]
+            pth = os.path.join(tmp, "ep_%s.json" % mut)
+            json.dump(sp2, open(pth, "w", encoding="utf-8"))
+            try:
+                PP.build(rs, episodes_path=pth)
+                raised.append(False)
+            except PP.PaperError:
+                raised.append(True)
+        check("paper refuses: a verb with the wrong sign, a position claim the data contradicts, a 'held' text or claim "
+              "on months without positions", all(raised), raised)
+        i = pos["months"].index("1987-09")
+        hr = PP.held_rows(pos, "1987-10", "1987-10")
+        mm = macro["months"]
+        check("paper data: positions held in a month are those set at the month-end before; macro.csv = 633 "
+              "contiguous months 1974-01..2026-09; every top position has a readable name",
+              hr == [i] and mm[0] == "1974-01" and mm[-1] == "2026-09" and len(mm) == 633 and
+              all(PP.prev_month(b) == a for a, b in zip(mm, mm[1:])) and
+              all(k in PP.MARKETS for t in pos["top"] for k, _ in t), (hr, i))
+        wq = B.worst_quarters(rs)
+        q = pd.DataFrame({"m": rs["months"], "b": rs["book"], "s": rs["spx"]})
+        q["q"] = q["m"].str[:4] + " Q" + ((q["m"].str[5:7].astype(int) - 1) // 3 + 1).astype(str)
+        gq = q.groupby("q").agg(b=("b", lambda v: np.prod(1 + v) - 1), s=("s", lambda v: np.prod(1 + v) - 1),
+                                n=("b", "size"))
+        gq = gq[gq["n"] == 3].sort_values("s")
+        check("paper: the S&P's ten worst quarters and the book's return in each = pandas; the counts of falling "
+              "quarters",
+              [r["q"] for r in wq["rows"]] == list(gq.index[:10]) and
+              all(abs(r["book"] - gq.loc[r["q"], "b"]) < 1e-12 and abs(r["spx"] - gq.loc[r["q"], "s"]) < 1e-12
+                  for r in wq["rows"]) and wq["spx_down"] == int((gq["s"] < 0).sum()) and
+              wq["book_up_when_down"] == int(((gq["s"] < 0) & (gq["b"] > 0)).sum()), wq["rows"][:2])
+    check("gm_site payload (site v2): macro, positions and the paper are in the encrypted data; nothing of them in "
+          "the page source",
+          set(D["macro"]) >= {"months", "spx", "us10y", "cpi_yoy"} and len(D["paper"]["episodes"]) == 14 and
+          "worst_quarters" in D["paper"] and (D["positions"] is None or "eq_net" in D["positions"]["x"]) and
+          "Paul Volcker" not in html and "15.1%" not in html and "Lehman" not in html, list(D["paper"])[:4])
 
     # ---- series validation
     rows = list(csv.reader(open(ser, encoding="utf-8")))

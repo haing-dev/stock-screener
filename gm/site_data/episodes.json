@@ -1,0 +1,259 @@
+{
+ "note": "Site v2 (gm/CHANGES.md 'Site v2', registered 3563ad1). The episode list and dates were fixed before any episode figure was computed. Tokens in braces are filled by gm_site/paper.py from series.csv and macro.csv; 'claims' are checked against positions.csv at build time (share = least fraction of held months with that sign of risk exposure: the class's net exposure, or one rule's exposure in that class when 'part' is given).",
+ "examples": {
+  "trend": "End of October 2008. The S&P 500 was down {fall.spx.2008-10.1} over one month, {fall.spx.2008-10.3} over three and {fall.spx.2008-10.12} over twelve. All three point down, so the rule is fully short US stocks. The same test on German bonds pointed up, so it was long those.",
+  "carry": "End of 2006. Three-month interest rates were about {at.r3m_au.2006-12} in Australia, {at.r3m_us.2006-12} in the United States and {at.r3m_jp.2006-12} in Japan. The rule held Australian dollars, which paid more than US dollars, and was short yen, which paid far less.",
+  "value": "Bonds are ranked by yield after inflation, currencies by how far they have moved in real terms over five years, stock markets by dividend yield. In 2006 this rule preferred British and German bonds to American and Japanese ones, and Australian and British shares to Japanese ones.",
+  "econ": "Spring 2021. US inflation went from {at.cpi_yoy.2021-01} in January to {at.cpi_yoy.2021-06} in June. In this rule rising inflation counts against bonds and stocks and in favour of commodities. It is one of four economic readings that are averaged into a position."
+ },
+ "episodes": [
+  {
+   "id": "volcker",
+   "title": "The Volcker shock",
+   "start": "1979-10",
+   "end": "1982-08",
+   "featured": true,
+   "one": "The Federal Reserve let interest rates rise to nearly 20% to break double-digit inflation.",
+   "indicators": [
+    "cpi_yoy",
+    "us10y",
+    "spx"
+   ],
+   "happening": "US inflation was running at {start.cpi_yoy} a year and still rising. In October 1979 the Federal Reserve, under Paul Volcker, stopped holding interest rates down and let them go as high as it took. The federal funds rate reached {max.fedfunds}. The 10-year Treasury yield climbed from {start.us10y} to {max.us10y}. Two recessions followed, and by August 1982 inflation was down to {end.cpi_yoy}.",
+   "saw": "Bond prices had been falling for months, so the trend rule pointed down. Inflation was accelerating and short-term rates were rising, so the economic-trend rule pointed the same way. From 1981 commodity prices were falling as the recession took hold.",
+   "held": "Short government bonds, a bet that yields would keep rising, from 1979 until the autumn of 1981. Short commodities from early 1981. Positions in stocks switched back and forth as the market did. When yields finally turned down in 1982, the bond position flipped to long.",
+   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx}. It was not a smooth ride: in the spring of 1980, when rates briefly collapsed and stocks jumped, the book lost {lossret.book.1980-04.1980-06} in three months.",
+   "claims": [
+    {"cls": "bd", "sign": -1, "from": "1979-10", "to": "1981-09", "share": 0.7},
+    {"cls": "cm", "sign": -1, "from": "1981-02", "to": "1982-08", "share": 0.8},
+    {"cls": "bd", "sign": 1, "from": "1982-04", "to": "1982-08", "share": 0.8},
+    {"cls": "bd", "part": "trend", "sign": -1, "from": "1979-10", "to": "1981-09", "share": 0.8},
+    {"cls": "bd", "part": "econ", "sign": -1, "from": "1979-10", "to": "1981-09", "share": 0.85},
+    {"cls": "cm", "part": "trend", "sign": -1, "from": "1981-02", "to": "1982-08", "share": 0.9}
+   ]
+  },
+  {
+   "id": "crash87",
+   "title": "The 1987 crash",
+   "start": "1987-08",
+   "end": "1987-12",
+   "featured": true,
+   "one": "After a five-year boom, US stocks fell more than 20% in a single day.",
+   "indicators": [
+    "spx",
+    "us10y"
+   ],
+   "happening": "Stocks had been rising for five years, and the S&P 500 gained another {rise.spx.1987-08.8} in the first eight months of 1987. Bond yields were climbing too: the 10-year yield reached {max.us10y}. On Monday 19 October the S&P 500 fell more than 20% in one day.",
+   "saw": "Every trend measure on stocks pointed up: one month, three months and twelve. The rules look at direction. Nothing in them asks whether a market has become fragile.",
+   "held": "Long stocks around the world, short bonds and long commodities: the positions of a boom. By the end of October the trend had turned and the book was short stocks.",
+   "result": "The book lost {lossret.book.1987-10.1987-10} in October, its worst month in fifty years. Over the five months it lost {loss.book}; the S&P 500 lost {loss.spx}. This is the strategy's known weak spot: a sudden reversal that gives no warning in the price.",
+   "claims": [
+    {"cls": "eq", "sign": 1, "from": "1987-08", "to": "1987-10", "share": 1.0},
+    {"cls": "bd", "sign": -1, "from": "1987-08", "to": "1987-10", "share": 1.0},
+    {"cls": "cm", "sign": 1, "from": "1987-08", "to": "1987-10", "share": 1.0},
+    {"cls": "eq", "sign": -1, "from": "1987-11", "to": "1987-11", "share": 1.0},
+    {"cls": "eq", "part": "trend", "sign": 1, "from": "1987-08", "to": "1987-10", "share": 1.0}
+   ]
+  },
+  {
+   "id": "gulf",
+   "title": "Gulf War oil spike",
+   "start": "1990-07",
+   "end": "1991-03",
+   "featured": false,
+   "one": "Iraq invaded Kuwait; oil doubled in three months, then fell back.",
+   "indicators": [
+    "oil",
+    "spx",
+    "us10y"
+   ],
+   "happening": "Iraq invaded Kuwait in August 1990. Oil more than doubled, from {start.oil} to {max.oil} a barrel on monthly averages, then fell back when the war proved short. The United States was in recession."
+  },
+  {
+   "id": "erm",
+   "title": "European currency crisis",
+   "start": "1992-06",
+   "end": "1993-03",
+   "featured": false,
+   "one": "Britain and Italy were forced out of Europe's fixed exchange rates.",
+   "indicators": [
+    "us10y",
+    "usd",
+    "spx"
+   ],
+   "happening": "European currencies were tied to the German mark. After reunification Germany kept interest rates high, and the link became too costly for weaker economies. In September 1992 Britain and Italy were forced out, and the pound and the lira fell sharply."
+  },
+  {
+   "id": "bonds94",
+   "title": "The 1994 bond rout",
+   "start": "1994-01",
+   "end": "1994-12",
+   "featured": false,
+   "one": "The Fed doubled interest rates within a year and bonds had their worst year in decades.",
+   "indicators": [
+    "fedfunds",
+    "us10y",
+    "spx"
+   ],
+   "happening": "With the economy recovering, the Federal Reserve began raising rates in February 1994 and had doubled them within a year. The 10-year Treasury yield rose from {start.us10y} to {end.us10y}, and bond markets around the world had their worst year in decades."
+  },
+  {
+   "id": "asia98",
+   "title": "Asian crisis, Russia and LTCM",
+   "start": "1997-07",
+   "end": "1998-12",
+   "featured": false,
+   "one": "Currency pegs broke across Asia, Russia defaulted and a giant hedge fund was rescued.",
+   "indicators": [
+    "oil",
+    "us10y",
+    "spx"
+   ],
+   "happening": "Thailand's currency peg broke in July 1997 and the crisis spread across Asia. In August 1998 Russia defaulted, and the hedge fund Long-Term Capital Management had to be rescued. Oil fell to {min.oil} a barrel and money moved into government bonds: the 10-year Treasury yield fell from {start.us10y} to {end.us10y}."
+  },
+  {
+   "id": "dotcom",
+   "title": "The dot-com bust",
+   "start": "2000-03",
+   "end": "2003-03",
+   "featured": true,
+   "one": "The technology boom ended and US stocks fell by nearly half over three years.",
+   "indicators": [
+    "spx",
+    "us10y",
+    "fedfunds"
+   ],
+   "happening": "The technology boom peaked in March 2000. Over the next three years the S&P 500 fell {dd.spx} from its high, and the technology-heavy Nasdaq fell by more than three quarters. The Federal Reserve cut its rate from {max.fedfunds} to {end.fedfunds}, and the 10-year Treasury yield fell from {start.us10y} to {end.us10y}.",
+   "saw": "By late 2000 the trend in stock prices had turned down. Bond prices were rising as the Fed cut rates. In 2002 the dollar began a long decline.",
+   "held": "Short stocks from late 2000 through 2001, and again from mid-2002. Long government bonds almost throughout. From the spring of 2002, long foreign currencies against the dollar.",
+   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx}. The gains did not come at the top: they came once the fall had become a trend.",
+   "claims": [
+    {"cls": "eq", "sign": -1, "from": "2000-10", "to": "2001-12", "share": 0.75},
+    {"cls": "eq", "sign": -1, "from": "2002-07", "to": "2003-03", "share": 0.75},
+    {"cls": "bd", "sign": 1, "from": "2000-10", "to": "2003-03", "share": 0.8},
+    {"cls": "fx", "sign": 1, "from": "2002-04", "to": "2003-03", "share": 0.9},
+    {"cls": "eq", "part": "trend", "sign": -1, "from": "2000-10", "to": "2001-12", "share": 0.9},
+    {"cls": "bd", "part": "trend", "sign": 1, "from": "2000-10", "to": "2003-03", "share": 0.75},
+    {"cls": "fx", "part": "trend", "sign": 1, "from": "2002-04", "to": "2003-03", "share": 1.0}
+   ]
+  },
+  {
+   "id": "gfc",
+   "title": "The global financial crisis",
+   "start": "2007-07",
+   "end": "2009-03",
+   "featured": true,
+   "one": "A US housing bust became a worldwide banking crisis; stocks fell by half.",
+   "indicators": [
+    "spx",
+    "us10y",
+    "oil"
+   ],
+   "happening": "US house prices were falling, and losses on mortgage debt spread through the banking system. Oil first ran to a record, averaging {max.oil} a barrel in mid-2008, then collapsed to {min.oil}. Lehman Brothers failed in September 2008. The S&P 500 fell {dd.spx} from its 2007 high, and the Federal Reserve cut its rate to nearly zero.",
+   "saw": "The trend in stock prices turned down around the end of 2007, and bond prices were rising. Oil and other commodities were still trending up in the first half of 2008 and broke in the summer. High-interest currencies, strong for years, fell hard from August.",
+   "held": "Short stocks from early 2008, and long government bonds from that summer. Long commodities and long high-interest currencies until the summer; by October both had flipped to short. Through the worst months the book was short stocks, short commodities, short risky currencies and long government bonds.",
+   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx}. October and November 2008 alone added {gainret.book.2008-10.2008-11}. It also lost {lossret.book.2008-03.2008-04} in March and April 2008, when markets reversed for a few weeks after the rescue of the bank Bear Stearns.",
+   "claims": [
+    {"cls": "eq", "sign": -1, "from": "2008-02", "to": "2009-03", "share": 0.85},
+    {"cls": "bd", "sign": 1, "from": "2008-08", "to": "2009-03", "share": 1.0},
+    {"cls": "cm", "sign": 1, "from": "2007-10", "to": "2008-05", "share": 1.0},
+    {"cls": "cm", "sign": -1, "from": "2008-09", "to": "2009-03", "share": 1.0},
+    {"cls": "fx", "sign": 1, "from": "2007-07", "to": "2008-08", "share": 1.0},
+    {"cls": "fx", "sign": -1, "from": "2008-10", "to": "2008-12", "share": 1.0},
+    {"cls": "eq", "part": "trend", "sign": -1, "from": "2008-02", "to": "2009-03", "share": 0.85},
+    {"cls": "bd", "part": "trend", "sign": 1, "from": "2008-08", "to": "2009-03", "share": 1.0},
+    {"cls": "cm", "part": "trend", "sign": 1, "from": "2007-10", "to": "2008-07", "share": 1.0},
+    {"cls": "cm", "part": "trend", "sign": -1, "from": "2008-09", "to": "2009-03", "share": 1.0},
+    {"cls": "fx", "part": "carry", "sign": 1, "from": "2007-07", "to": "2008-08", "share": 1.0}
+   ]
+  },
+  {
+   "id": "euro",
+   "title": "Euro debt crisis",
+   "start": "2011-05",
+   "end": "2012-07",
+   "featured": false,
+   "one": "Doubts about government debt in southern Europe shook markets for more than a year.",
+   "indicators": [
+    "us10y",
+    "spx",
+    "usd"
+   ],
+   "happening": "Greece, Ireland and Portugal needed rescues, and investors began to doubt Italy and Spain. In August 2011 a rating agency took away the United States' top credit rating. Markets swung with every summit until, in July 2012, the head of the European Central Bank promised to do \"whatever it takes\". The 10-year Treasury yield fell from {start.us10y} to {end.us10y}."
+  },
+  {
+   "id": "oil14",
+   "title": "Oil collapse and dollar surge",
+   "start": "2014-06",
+   "end": "2016-02",
+   "featured": false,
+   "one": "Oil fell from over $100 to about $30 a barrel while the dollar rose sharply.",
+   "indicators": [
+    "oil",
+    "usd",
+    "spx"
+   ],
+   "happening": "American shale had flooded the oil market, and in November 2014 OPEC declined to cut output. Oil fell from {start.oil} to {end.oil} a barrel. The dollar rose {up.usd} against other currencies as the Fed prepared to raise rates while Europe and Japan were still easing."
+  },
+  {
+   "id": "calm",
+   "title": "The calm years",
+   "start": "2016-03",
+   "end": "2019-12",
+   "featured": false,
+   "one": "Low interest rates, very quiet markets and a steady rise in stocks.",
+   "indicators": [
+    "spx",
+    "us10y",
+    "oil"
+   ],
+   "happening": "Central banks kept rates low, markets were unusually quiet, and the S&P 500 returned {gain.spx} above cash with few interruptions."
+  },
+  {
+   "id": "covid",
+   "title": "Covid",
+   "start": "2020-01",
+   "end": "2020-12",
+   "featured": true,
+   "one": "The fastest crash on record, then the fastest recovery.",
+   "indicators": [
+    "spx",
+    "us10y",
+    "oil"
+   ],
+   "happening": "A new virus shut down much of the world economy within weeks. The S&P 500 fell by a third in 23 trading days, oil futures briefly traded below zero, and the Federal Reserve cut its rate to nearly zero while governments spent on a scale not seen in peacetime. Markets then turned just as fast: by August US stocks were at new highs.",
+   "saw": "At the end of February most trends were still up: US stocks had gained {rise.spx.2020-02.12} over twelve months. By the end of March they had flipped, with the S&P 500 down {fall.spx.2020-03.1} in one month and {fall.spx.2020-03.12} over twelve. April then brought the strongest monthly gain in decades. A rule that decides once a month is too slow for a crash and a recovery that both fit inside ten weeks.",
+   "result": "The book lost {loss.book} over the year while the S&P 500, after its round trip, gained {gain.spx}. Like 1987, this was a reversal too fast for monthly rules, although the loss was far smaller."
+  },
+  {
+   "id": "inflation22",
+   "title": "Inflation returns",
+   "start": "2021-06",
+   "end": "2022-12",
+   "featured": true,
+   "one": "Inflation reached a forty-year high and interest rates rose at the fastest pace since Volcker.",
+   "indicators": [
+    "cpi_yoy",
+    "us10y",
+    "spx"
+   ],
+   "happening": "After the pandemic, US inflation rose from {start.cpi_yoy} to {max.cpi_yoy}, the highest in forty years. The Federal Reserve raised its rate from near zero to over 4% within 2022, the fastest pace since Volcker. The 10-year Treasury yield went from {min.us10y} to {max.us10y}. Stocks and bonds fell together, and the usual mix of the two had one of its worst years on record. Russia's invasion of Ukraine sent oil above $110 a barrel.",
+   "saw": "Inflation had been accelerating since the spring of 2021, which counts against bonds in the economic-trend rule. Bond prices had been falling since 2021. By the spring of 2022 stock prices were trending down too, while commodities and the dollar were trending up.",
+   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx} and bonds fell with it. It is the pattern of 1979 to 1981 again: rising inflation hurts stocks and bonds alike, and a strategy that can be short both still has somewhere to go."
+  },
+  {
+   "id": "latest",
+   "title": "The latest years",
+   "start": "2023-01",
+   "end": "2026-09",
+   "featured": false,
+   "one": "Inflation fell, then came back in 2026; stocks and gold rose strongly.",
+   "indicators": [
+    "spx",
+    "us10y",
+    "gold"
+   ],
+   "happening": "Inflation fell from {start.cpi_yoy} to a low of {min.cpi_yoy}, then picked up again in 2026 as oil rose back to {end.oil} a barrel: it was {end.cpi_yoy} in September 2026. Long-term interest rates stayed high and rose further in 2026: the 10-year Treasury yield ended the period at {end.us10y}. The S&P 500 returned {gain.spx} above cash, and gold went from {start.gold} to {end.gold} an ounce."
+  }
+ ]
+}
