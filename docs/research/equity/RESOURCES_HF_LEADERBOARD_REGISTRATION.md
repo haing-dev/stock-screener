@@ -29,3 +29,11 @@ quarter-average method, crash-triage pipeline/funds.py) from SEC 13F, OpenFIGI, 
 Module tools/equity/wrds/eq_rhf.py (eq_rhf 1.0.0; seal entry `resources_hf_leaderboard`), smoke test
 tests/eq_rhf_smoke.py; jobs eq_rhf_pull_v1 (resumable) then eq_rhf_v1 (3 parts). siccd confirmed by bhf_meta_v1.
 Limits as for biotech: 13F up to 45 days late, long US-listed positions only, no shorts, cash or options.
+
+## Run record
+- 2026-12-03: eq_rhf_pull_v1 complete (one retry; WRDS interactive nodes busy -> batch), eq_rhf_v1 ran (report on the PC
+  only). Candidate set = 5y table (17) + 3y table (26) = 26 filers; removed by rule 7: Merk Investments (ETF sponsor),
+  Petroleum & Resources (single closed-end fund), Folketrygdfondet (state fund), Hartree Partners (commodity merchant).
+  Sprott Inc. kept: own securities are about a quarter of its 13F, not most of it. Not in the set (fail the share or
+  history rule): Paulson, Tocqueville, Kayne Anderson, Tortoise, Orion, Electrum. 22 filers -> crash-triage
+  data/funds_resources/candidates.csv (SEC CIKs from EDGAR); the page applies the rolling 5-year rule on public data.
