@@ -123,6 +123,14 @@ its own code: 0 differences; vendor masking right for the frozen A1 panel):
    labelled "% a year" and, for natural gas and gasoline, as above or below its usual level for the season.
 Everything else in item 3 and the builder's paragraph is unchanged. New hashes are recorded below once the code is
 changed; the re-check runs before the PC run.
+Code (addendum items 1-3, 2026-12-03): site_export3.py 1.1.0 (sha256 a76673a2e094defc...), job gm_site_export_v3.py
+(sha256 f54f979bba7a40a2...; LIB_SHA re-pinned for site_export3.py only), interim writer site_rules_interim.py (sha256
+a5e7559a8b83e8cd...), parser unchanged (351eb1d0...). Smoke tests: SITE EXPORT3 SMOKE OK (new check: LINES = V2 FRAME passes on the
+printed lines and fails with every line a month late or one field moved by 0.01; gate 5 fails with value_m or carry_m
+printed a month late; value ranks = ranks of the printed value_m; a planted risk mask is counted), SITE EXPORT2 SMOKE OK.
+Cloud rerun (sealed design months): every gate PASS; LINES = V2 FRAME 432 months, 8,640 cells, max diff 8.6e-4 within
+5e-5 x lines, 0 failures; no masked risk reading; interim files byte-identical to before (52bddd6e..., 1759b93e...), as
+the checker found (ranks unchanged).
 
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that

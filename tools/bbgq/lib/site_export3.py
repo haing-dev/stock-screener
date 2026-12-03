@@ -51,7 +51,8 @@ import holdout as HO
 import site_export as SE
 import site_export2 as X2
 
-VERSION = "site_export3-1.0.0"
+VERSION = "site_export3-1.1.0"   # 1.1.0 (CHANGES "Site v3" addendum): gate 5 and the ranks from the printed
+#                                   measures; gates LINES = V2 FRAME and NO MASKED RISK READING
 START, DESIGN_END, E_REG = X2.START, X2.DESIGN_END, X2.E_REG
 V2_POS_SHA = "9aa69eb449b633a89a725de6e4a6d3cac0078ddfbbde0330b8b37f2e35a93c33"   # gm_site_export_v2 RAN 2026-12-03
 RULES = ("trend", "carry", "value", "econ")
@@ -313,8 +314,9 @@ def market_frame(B, themes_fn, bk, R, cfg, D, S, added, theme=None):
     V = value_measure(S).reindex(index=idx)
     carry_m = C.reindex(columns=cols).where(pd.DataFrame({k: k in cset["carry"] for k in cols},
                                                                          index=idx))
+    value_m = V.reindex(columns=cols).where(pd.DataFrame({k: k in cset["value"] for k in cols}, index=idx))
     rank = {}
-    for rule, X in (("carry", C), ("value", V)):
+    for rule, X in (("carry", carry_m), ("value", value_m)):        # the PRINTED measures (addendum item 1)
         vk = pd.DataFrame(np.nan, index=idx, columns=cols)
         vn = pd.DataFrame(np.nan, index=idx, columns=cols)
         vt = pd.DataFrame(0.0, index=idx, columns=cols)
@@ -326,7 +328,6 @@ def market_frame(B, themes_fn, bk, R, cfg, D, S, added, theme=None):
             tie = (x.nunique(axis=1) < cnt).astype(float)          # some measures of the class equal that month
             vt[bc] = pd.DataFrame(np.repeat(tie.values[:, None], len(bc), 1), index=idx, columns=bc)
         rank[rule] = (vk, vn, vt)
-    value_m = V.reindex(columns=cols).where(pd.DataFrame({k: k in cset["value"] for k in cols}, index=idx))
     if theme is None:
         theme = econ_readings(themes_fn, R)
     em_ok = pd.DataFrame({k: k in cset["econ"] for k in cols}, index=idx)
@@ -455,10 +456,10 @@ def value_rebuild(V, blocks):
 def gate_carry_value(mf, first, last, C=None, V=None):
     """Gate 5: the carry and value scores re-formed from the exported measures with the engine's rule (carry 'half',
     value cs_rank, per class block) = the engine's (read back), 1e-9. C, V: measures to test (planted errors; default
-    the run's). -> (ok, {rule: (cells, max diff, mismatches)})."""
+    the PRINTED frames carry_m / value_m, addendum item 1). -> (ok, {rule: (cells, max diff, mismatches)})."""
     sel = _rows(mf, first, last)
-    C = mf["C"] if C is None else C
-    V = mf["V"] if V is None else V
+    C = mf["carry_m"] if C is None else C
+    V = mf["value_m"] if V is None else V
     res = {}
     for rule, fn, X in (("carry", carry_rebuild, C), ("value", value_rebuild, V)):
         bl = mf["blocks"].get(rule, {})
@@ -696,6 +697,48 @@ def masked_counts(rows):
         if masked:
             out[k] = out.get(k, 0) + 1
     return out
+
+
+LINES_TOL = 5e-5
+
+
+def gate_lines(parsed, v2s, v2h, first, last, market_class=None):
+    """Gate LINES = V2 FRAME (MK) (addendum item 2): from the parsed MK lines alone, per month and type of market, the
+    sum of the printed book field = the v2 frame's {class}_net and of each printed rule field = {class}_{rule}, within
+    LINES_TOL x lines summed + 1e-9, every month first..last (a month with no line sums to 0); design months from v2s,
+    later months from v2h. A line outside first..last or of a market outside the four types fails.
+    -> (ok, months, cells, max abs diff, failures)."""
+    first, last = pd.Period(str(first), "M"), pd.Period(str(last), "M")
+    v2 = pd.concat([v2s.loc[(v2s.index >= first) & (v2s.index <= DESIGN_END)],
+                    v2h.loc[(v2h.index > DESIGN_END) & (v2h.index <= last)]])
+    cols = ["%s_%s" % (c, x) for c, _pre in X2.CLASSES for x in ("net",) + RULES]
+    acc, cnt, bad = {}, {}, 0
+    for t, _per, k, sv in parsed:
+        c = (market_class or {}).get(k) or X2.class_of(k)
+        if t < first or t > last or c not in dict(X2.CLASSES):
+            bad += 1
+            continue
+        for f in ("book",) + RULES:
+            if sv[f] == "":
+                continue
+            key = (t, "%s_%s" % (c, "net" if f == "book" else f))
+            acc[key] = acc.get(key, 0.0) + float(sv[f])
+            cnt[key] = cnt.get(key, 0) + 1
+    worst, cells = 0.0, 0
+    for t in pd.period_range(first, last, freq="M"):
+        for col in cols:
+            want = v2[col].get(t, np.nan) if col in v2.columns else np.nan
+            want = 0.0 if want != want else float(want)
+            d = abs(acc.get((t, col), 0.0) - want)
+            worst = max(worst, d)
+            bad += d > LINES_TOL * cnt.get((t, col), 0) + 1e-9
+            cells += 1
+    return bad == 0 and cells > 0, (last - first).n + 1, cells, worst, bad
+
+
+def risk_masked(rows):
+    """Gate NO MASKED RISK READING (addendum item 3): printed lines whose risk reading is masked. -> count."""
+    return sum(1 for _t, _per, _k, _vals, masked in rows if "risk" in masked)
 
 
 def masked_leaks(rows, parsed):

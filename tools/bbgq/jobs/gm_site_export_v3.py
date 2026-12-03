@@ -48,7 +48,7 @@ LIB_SHA = {"holdout.py": "c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d
            "site_export.py": "fa29e3fdca1cf89ffe369f99438b26439a10ae83de1739b7a23d978d747f6351",
            "repairs.py": "d7a675ca28a0ebdc4e09bbfe94090e630d566b539de2fea570538dc3323918f3",
            "site_export2.py": "2ce921b3a63c7d86d6bf8da5e6a3275eb15482ad54026f31f2f9d803a75c5b9a",
-           "site_export3.py": "aab796ba314566d43bec3be821c94df755f420d3b40fd0cd18c21894d1279398"}
+           "site_export3.py": "a76673a2e094defc7ac3a478949dea221080fe5a5dc3585eaa04d7889219fc4b"}
 REPORTS = ("gm_a2_v1.txt", "gm_core_v1.txt", "gm_b2_v1.txt", "gm_postb2_v1.txt")
 
 
@@ -485,12 +485,18 @@ try:
     mc = X3.masked_counts(rows)
     for k_ in sorted(mc):
         print("MASKED | %s | months %d" % (k_, mc[k_]))
+    gl_ = X3.gate_lines(pr, mf_s_v2, mf_h_v2, X3.START, E_)
+    print("%s LINES = V2 FRAME (MK) | months %d | cells %d | max |sum of the printed book / rule fields by type of "
+          "market - v2 {class}_net / {class}_{rule}| %.1e | failures %d | tolerance %.0e x lines summed" % (
+              "PASS" if gl_[0] else "FAIL", gl_[1], gl_[2], gl_[3], gl_[4], X3.LINES_TOL))
+    nrisk = X3.risk_masked(rows)
+    print("%s NO MASKED RISK READING | lines with a masked risk reading %d" % ("PASS" if nrisk == 0 else "FAIL", nrisk))
     leaks = X3.masked_leaks(rows, pr)
     print("%s MASKED FIELDS PRINT A DIRECTION ONLY | markets with a masked reading %d | market-months %d | numbers in a "
           "masked field %d" % ("PASS" if leaks == 0 else "FAIL", len(mc), sum(mc.values()), leaks))
     has_e = {x[2] for x in rows if x[3]["s_econ"] == x[3]["s_econ"]}
     mrows = X3.market_table(sorted({x[2] for x in rows}, key=list(bk_h["pos"].columns).index), has_e)
-    if not (oks and eq3[0] and okm and leaks == 0 and okf):
+    if not (oks and eq3[0] and okm and leaks == 0 and okf and gl_[0] and nrisk == 0):
         stop("the site export v3 gates fail (no MK line printed)")
     print("PASS SITE EXPORT V3 GATES | all | %.0fs" % (time.time() - t))
 except SystemExit:

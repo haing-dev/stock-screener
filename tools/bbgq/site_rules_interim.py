@@ -65,6 +65,8 @@ def main(argv):
     eq = X3.export_equal(rows, pr)
     leaks = X3.masked_leaks(rows, pr)
     pf = X3.printed_form(pr)
+    gl = X3.gate_lines(pr, v2f, v2f, a, b)
+    nrisk = X3.risk_masked(rows)
     print("config problems %d | volatility source diff %.1e / %d" % (len(cp), dv[0], dv[1]))
     print("gate 2 per-market sums = v2 frame: %s | months %d | max diff %.1e | pattern %d" % g2)
     print("gate 3 trend: %s | cells %d | readings %.1e | trend_signal %.1e | missing %d" % g3)
@@ -76,7 +78,10 @@ def main(argv):
     print("scores re-formed from the printed fields alone: %s | %s" % (X3.printed_ok(pf), " | ".join(
         "%s: compared %d, differ %d, not decidable %d" % ((r_,) + v) for r_, v in pf.items())))
     print("gate 7 masked leaks %d | masked market-months %d" % (leaks, sum(X3.masked_counts(rows).values())))
-    ok = not cp and dv == (0.0, 0) and g2[0] and g3[0] and g4[0] and g5[0] and eq[0] and leaks == 0 and X3.printed_ok(pf)
+    print("lines = v2 frame (MK): %s | months %d | cells %d | max diff %.1e | failures %d" % gl)
+    print("no masked risk reading: lines %d" % nrisk)
+    ok = not cp and dv == (0.0, 0) and g2[0] and g3[0] and g4[0] and g5[0] and eq[0] and leaks == 0 and \
+        X3.printed_ok(pf) and gl[0] and nrisk == 0
     if not ok:
         print("FAIL: nothing written")
         return 1

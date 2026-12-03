@@ -371,6 +371,27 @@ def _run(check, tmp):
     check("scores re-formed from the PRINTED fields alone (readings' signs, ranks k/n, the carry measure's sign, theme "
           "readings) = the printed scores (%s); a flipped value rank FAILS" % pf,
           X3.printed_ok(pf) and not X3.printed_ok(pf2) and pf2["value"][1] == 1, (pf, pf2))
+    # ---- addendum gates (CHANGES "Site v3" addendum items 1-3)
+    gl = X3.gate_lines(pr, fd[0], fh[0], X3.START, E_MOCK)
+    late = [(t + 1, per_, k, sv) for t, per_, k, sv in pr if t < E_MOCK]
+    gl2 = X3.gate_lines(late, fd[0], fh[0], X3.START, E_MOCK)
+    one = list(pr)
+    j = next(n for n, x in enumerate(one) if x[3]["trend"] not in ("", "0.0000"))
+    one[j] = (one[j][0], one[j][1], one[j][2], dict(one[j][3], trend="%.4f" % (float(one[j][3]["trend"]) + 0.01)))
+    gl3 = X3.gate_lines(one, fd[0], fh[0], X3.START, E_MOCK)
+    g5v = X3.gate_carry_value(dict(mf_s, value_m=mf_s["value_m"].shift(1)), X3.START, X3.DESIGN_END)
+    g5k = X3.gate_carry_value(dict(mf_s, carry_m=mf_s["carry_m"].shift(1)), X3.START, X3.DESIGN_END)
+    rk_ok = all(
+        bool(((mf_s["value_m"][bc].rank(axis=1) - mf_s["rank"]["value"][0][bc]).abs().fillna(0) < 1e-12).all().all())
+        for _c, bc in mf_s["blocks"]["value"].items())
+    plant = [(t, per_, k, v, set(m) | ({"risk"} if k == "eq_us_spx" and t == P("1995-01") else set()))
+             for t, per_, k, v, m in rows]
+    check("addendum gates: LINES = V2 FRAME PASS on the printed lines (months %d, cells %d, %.1e) and FAIL with every "
+          "line labelled a month late (%d failures) or one trend field moved by 0.01; gate 5 reads the PRINTED measures "
+          "(value_m / carry_m printed a month late FAIL); value ranks = ranks of the printed value_m; NO MASKED RISK "
+          "READING counts 0 here and 1 with one planted risk mask" % (gl[1], gl[2], gl[3], gl2[4]),
+          gl[0] and not gl2[0] and not gl3[0] and not g5v[0] and not g5k[0] and rk_ok and
+          X3.risk_masked(rows) == 0 and X3.risk_masked(plant) == 1, (gl, gl2[4], gl3[4], g5v, g5k, rk_ok))
     check("headers: lib MK HEADER / MKT HEADER / FIELDS = the parser's; the timing statement says SET / READ at "
           "month-end t, held during t+1; no contribution or other return field",
           X3.HEADER == SR.HEADER and X3.MKT_HEADER == SR.MKT_HEADER and X3.FIELDS == SR.FIELDS and
