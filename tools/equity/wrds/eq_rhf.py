@@ -1,15 +1,17 @@
 """eq_rhf (runs on WRDS Cloud): the natural-resources fund leaderboard of
 docs/research/equity/RESOURCES_HF_LEADERBOARD_REGISTRATION.md. Copy of eq_bhf 1.0.0 (resources) with the sector changed:
-filers (any country) whose median share of 13F value in natural resources is >= 50% (CRSP SIC 1000-1499 mining, coal,
-oil and gas, non-metal minerals; 2870-2879 fertilisers; 2911 refining; 3310-3399 primary metals; 6221 commodity trusts;
-6795 mineral royalties); benchmarks SPY, XME, GDX. Internal names still say 'bio' (= sector). Seal-exempt job.
+filers (any country) whose median share of 13F value in natural resources is >= 50%. 1.1.0 (user 2026-12-03, after the
+1.0.0 run): sector = the whole resources and energy chain (RES_COND: farming/forestry, mining incl. uranium, oil and gas
+and services, wood/paper, inorganic and organic chemicals, fertilisers, refining, primary metals, mining and oilfield
+machinery, pipelines, power generation incl. nuclear, gas utilities, commodity trading, commodity trusts, royalties);
+benchmarks SPY, XME, GDX. Internal names still say 'bio' (= sector). Seal-exempt job.
 
 Prints only per-filer statistics (name, country, 13F value, holdings count, resources share, chained returns, calendar
 year returns against XME / SPY) and, for named validation funds, their quarterly top-20 returns. No holding, no stock.
 
 Job names (template steps only):
-  eq_rhf_pull_v1 (re-run as v1b ... until ALL PULLS COMPLETE): pull(sql, save, out, DATA, budget=N)
-  eq_rhf_v1: report(load, out, PART, PARTS)
+  eq_rhf_pull_v1 / v2 (1.1.0; re-run as v2b ... until ALL PULLS COMPLETE): pull(sql, save, out, DATA, budget=N)
+  eq_rhf_v1 / v2: report(load, out, PART, PARTS)
 """
 import math
 import os
@@ -18,15 +20,25 @@ import time
 import numpy as np
 import pandas as pd
 
-VERSION = "eq_rhf 1.0.0"
+VERSION = "eq_rhf 1.1.0"
 QENDS = ["%d-%s" % (y, d) for y in range(2020, 2026) for d in ("03-31", "06-30", "09-30", "12-31")][3:]  # 2020-12..2025-12
 Q3Y = QENDS[8:]                       # 2022-12..2025-12 (13 quarter-ends) for the 3-year table
 LAST13F = "2026-03-31"
 ETFS = ("SPY", "XME", "GDX")
 US = {"UNITED STATES", "USA", "US", "UNITED STATES OF AMERICA"}
-RES_COND = ("p.siccd between 1000 and 1499 or p.siccd between 2870 and 2879 or p.siccd = 2911 or "
-            "p.siccd between 3310 and 3399 or p.siccd in (6221, 6795)")
+RES_COND = ("p.siccd between 100 and 999 or "                                   # farming, forestry, fishing
+            "p.siccd between 1000 and 1499 or "                                 # mining incl. uranium 1094, coal, oil and gas, quarrying, oilfield services
+            "p.siccd between 2400 and 2499 or p.siccd between 2610 and 2631 or "  # wood, pulp and paper mills
+            "p.siccd between 2810 and 2819 or p.siccd between 2860 and 2879 or "  # inorganic chemicals (lithium, rare earths, nuclear fuel), organic/biofuels, fertilisers
+            "p.siccd between 2900 and 2999 or "                                 # refining, petroleum products
+            "p.siccd between 3300 and 3399 or "                                 # primary metals: steel, aluminium, smelting, refining
+            "p.siccd in (3532, 3533) or "                                       # mining and oilfield machinery
+            "p.siccd between 4610 and 4619 or p.siccd = 4911 or "               # pipelines; power generation (incl. nuclear)
+            "p.siccd between 4920 and 4932 or p.siccd = 4991 or "               # gas transmission/distribution; combined; cogeneration
+            "p.siccd between 5050 and 5052 or p.siccd between 5150 and 5159 or " # metals, minerals and farm-product trading
+            "p.siccd between 5171 and 5172 or p.siccd in (6221, 6792, 6795)")   # petroleum trading; commodity trusts; oil and mineral royalties
 BIO_RULE = 0.50
+QPRE = "eq_rhf2_q_"                   # 1.1.0: wider sector (energy incl. nuclear power, processing chain); 1.0.0 sets eq_rhf_q_ kept
 BIO_SENS = (0.40, 0.50, 0.60)
 MIN_VAL = 2.5e8
 MIN_POS = 5
@@ -37,7 +49,7 @@ SEED = ["HELIKON", "SPROTT", "KOPERNIK", "TOCQUEVILLE", "ORION RESOURCE", "ELECT
         "EURO PACIFIC", "PAULSON", "FIRST EAGLE", "DONALD SMITH", "SAILINGSTONE", "ENCOMPASS", "CONDIRE", "DELBROOK",
         "BAKER STEEL", "RUFFER", "AMIRAL", "EXPLORATION CAPITAL", "EQUINOX", "KONWAVE", "TORTOISE", "KAYNE",
         "LIBERTY MINING", "VAN ECK", "U S GLOBAL", "CAMBRIA", "ADVISORY RESEARCH", "ELECTRON CAPITAL", "ADAGE",
-        "TEMBO"]
+        "TEMBO", "ZIMMER", "LUMINUS", "SEGRA", "ENERGY INCOME", "CUSHING", "HITE", "AROSA", "MMCAP", "SACHEM"]
 VALID = ["HELIKON", "SPROTT", "KOPERNIK", "PAULSON", "TOCQUEVILLE"]
 
 
@@ -141,7 +153,7 @@ def pull(sql, save, out, data, budget=7200):
                                     "sum(shares * coalesce(prc, 0))::float8 as vall from tfn.s34 where fdate = rdate "
                                     "and rdate = '%s' and shares > 0 group by mgrno" % LAST13F))
     for d in QENDS:
-        step("eq_rhf_q_%s" % d[:7].replace("-", ""), lambda d=d: sql(Q_SQL % {
+        step(QPRE + "%s" % d[:7].replace("-", ""), lambda d=d: sql(Q_SQL % {
             "d": d, "ym": _ym(d), "top": TOP, "sic": SIC_EXPR, "cond": RES_COND,
             "qe": _qret(_months(d, False)), "qx": _qret(_months(d, True))}))
     out("pull: %s after %.0f s" % (("%d data sets left for the next run" % left) if left else "ALL PULLS COMPLETE",
@@ -168,7 +180,7 @@ def _table(load):
     names = names.sort_values(["mgrno", "rdate2"]).groupby("mgrno").tail(1).set_index("mgrno")
     q = []
     for d in QENDS:
-        f = load("eq_rhf_q_%s" % d[:7].replace("-", ""))
+        f = load(QPRE + "%s" % d[:7].replace("-", ""))
         f["q"] = d
         q.append(f)
     q = pd.concat(q, ignore_index=True)

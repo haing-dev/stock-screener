@@ -24,7 +24,7 @@ for i, d in enumerate(eq_rhf.QENDS):
     n = len(ids)
     vc = np.array([1e9] * n)
     bio = np.array([{1: .9, 2: .8, 3: .1, 4: .9, 5: .95, 6: .9}[k] for k in ids]) * vc
-    D["eq_rhf_q_%s" % d[:7].replace("-", "")] = pd.DataFrame({
+    D[eq_rhf.QPRE + "%s" % d[:7].replace("-", "")] = pd.DataFrame({
         "mgrno": ids, "nall": 30, "vall": [{1: 3e9, 2: 2e9, 3: 9e9, 4: 2e9, 5: 1e9, 6: 2e8}[k] for k in ids],
         "ncrsp": 25, "vcrsp": vc, "vbio": bio, "n20": 20, "v20": vc * 0.7, "v20bio": bio * 0.7,
         "mw_end": rng.normal(0.05, 0.1, n), "ew_end": rng.normal(0.03, 0.1, n), "n_end": 20,

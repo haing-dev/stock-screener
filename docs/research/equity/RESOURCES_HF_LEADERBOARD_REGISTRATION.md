@@ -30,6 +30,19 @@ Module tools/equity/wrds/eq_rhf.py (eq_rhf 1.0.0; seal entry `resources_hf_leade
 tests/eq_rhf_smoke.py; jobs eq_rhf_pull_v1 (resumable) then eq_rhf_v1 (3 parts). siccd confirmed by bhf_meta_v1.
 Limits as for biotech: 13F up to 45 days late, long US-listed positions only, no shorts, cash or options.
 
+## Addendum 1.1 (2026-12-03, user request, decided AFTER seeing the 1.0.0 run)
+The user asked to include funds that invest in energy (e.g. nuclear) and the mining / natural-resources / commodity
+processing value chain. eq_rhf 1.1.0 widens rule 1's sector (CRSP header SIC) to: 0100-0999 farming, forestry, fishing;
+1000-1499 mining incl. uranium (1094), coal, oil and gas, quarrying, oilfield services; 2400-2499 wood; 2610-2631 pulp
+and paper mills; 2810-2819 inorganic chemicals (lithium, rare earths, nuclear fuel); 2860-2879 organic chemicals,
+biofuels, fertilisers; 2900-2999 refining and petroleum products; 3300-3399 primary metals; 3532-3533 mining and oilfield
+machinery; 4610-4619 pipelines; 4911 power generation (incl. nuclear); 4920-4932 gas transmission and distribution;
+4991 cogeneration; 5050-5052, 5150-5159, 5171-5172 commodity trading; 6221 commodity trusts; 6792, 6795 royalties.
+Everything else unchanged (50% share, $250m, any country, XME + SPY consistent rule, removals by name). Known side
+effect: regulated power and gas utilities count (4911, 4920-4932), so utility specialists can qualify. Quarter data sets
+are pulled again under new names (eq_rhf2_q_*); jobs eq_rhf_pull_v2, eq_rhf_v2. Logged as a change made with sight of
+the 1.0.0 result (the page is descriptive; no test depends on it).
+
 ## Run record
 - 2026-12-03: eq_rhf_pull_v1 complete (one retry; WRDS interactive nodes busy -> batch), eq_rhf_v1 ran (report on the PC
   only). Candidate set = 5y table (17) + 3y table (26) = 26 filers; removed by rule 7: Merk Investments (ETF sponsor),

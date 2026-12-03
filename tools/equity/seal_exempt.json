@@ -338,7 +338,7 @@
   {
    "registered_job": "resources_hf_leaderboard",
    "module": "eq_rhf",
-   "code_sha256": "539a3b1c6a03391302ae54bef84cddfd632bb421c8135ff4ffba12f412a1ec90",
+   "code_sha256": "0d2217b3750e6bbbd81e453cb92cc3f020bdff6f93aabb97da0ec4e0f383158c",
    "registration": "docs/research/equity/RESOURCES_HF_LEADERBOARD_REGISTRATION.md",
    "output": "per-filer statistics, calendar-year returns, seed-list check and validation quarters (registration)",
    "names": [
@@ -355,7 +355,7 @@
      }
     }
    ],
-   "code_history": []
+   "code_history": [{"version": "eq_rhf 1.0.0", "code_sha256": "539a3b1c6a03391302ae54bef84cddfd632bb421c8135ff4ffba12f412a1ec90", "until": "2026-12-03"}]
   }
  ]
 }
