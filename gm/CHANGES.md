@@ -35,6 +35,12 @@ before any item line; the marker is never written). Every line: design 1975-01..
    (median, worst). Statistics only, never returns. Reading fixed now: correlation < 0.9 or mean absolute difference
    > 1.0 point flags a market as "free data doubtful".
 5. All of 1-3 combined (costs form (a)), printed as one line.
+ADDENDUM 2026-12-03 (lead, before any run or result of this job): the ALFRED first-release US CPI file rebases its
+index at 1988-01 (345.9 -> 115.9), so the registered item 3 formula gives about -65% for 1988. Item 3 prints the
+registered form as written (known broken in 1988) AND the form with the card-inputs break rule (card_inputs.fr_change,
+k = 12: latest-vintage yoy where a break of more than 2 points lies in the window or no first-release yoy exists); the
+break-rule form is the one read and the one used in item 5. Not counted as a rule change after a result (no result
+exists).
 Code and cloud gates (2026-12-03; entry 52ce6b5 before the code; NOT RUN, not deployed; independent check due before
 it runs): tools/bbgq/lib/repairs2.py 1.0.0 (sha256 2b802fe7f9108eef...), job tools/bbgq/jobs/gm_repairs_v2.py (sha256
 ea7bc60598b675f7...; LIB_SHA pins gm_repairs_v1's five files + repairs2.py, b1_curve.py, lsegdata.py, lseg_rules.py,
