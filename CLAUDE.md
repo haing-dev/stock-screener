@@ -1001,6 +1001,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   ignored (Octagon Q1 2025 scrambled); fixes A-E APPLIED 2026-12-03 (see AUDIT.md 'Fixes applied'). Page also: concentrated
   positions grouped by fund (rank order) with 'also owned by', rank colours 1-5 + H, Opaleye honorary, Duquesne biotech-only
   (candidates.csv column scope=biotech).
+  2026-12-03 FUND TRACKER SITE (user): biotech page MOVED to its own Worker 'fund-tracker' (https://fund-tracker.haing-penn.workers.dev,
+  WHOLE site behind OWNER_PASSWORD; crash-triage fundsite/ web + worker.js, pipeline/build_fundsite.py, fundsite.yml; screener
+  site links to it). Tabs = books in crash-triage pipeline/funds.py (FUNDS_BOOK biotech | resources; shared figi/prices/latest +
+  one Twelve Data budget 450/day in data/funds; series refetched once after each quarter end or monthly). RESOURCES book: WRDS
+  eq_rhf 1.0.0 (RESOURCES_HF_LEADERBOARD_REGISTRATION.md; SIC mining/energy/metals/commodity trusts, any country, >= $250m,
+  XME + SPY, consistent = beat XME and SPY 5y + XME 3 of 5 years) pull queued 2026-12-03; then write
+  data/funds_resources/candidates.csv (empty until then; tab shows 'being built').
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
