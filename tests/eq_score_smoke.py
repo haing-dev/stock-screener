@@ -297,4 +297,33 @@ eras_ = np.array([201201] * 60 + [201701] * 60)
 r_ = S.wtest(codes_, plac_, eras_)
 assert r_["eras_ok"] is False and any(e[5] is False for e in r_["eras"]), r_["eras"]
 print("1.0.2: an era below its placebo fails the era rule: OK")
+
+# ---------------------------------------------------------------------------- 1.1.0 (A15): recent(), the last 5 years
+rec = {}
+for pod in ("T003", "T004"):
+    lines = []
+    S.recent(make_load(dict(st1)), lambda *a: lines.append(" ".join(str(x) for x in a)), pod=pod)
+    rec[pod] = "\n".join(lines)
+    assert "done" in rec[pod] and "nothing stored" in rec[pod], rec[pod][-1500:]
+    assert len(rec[pod]) < 60000 and "Traceback" not in rec[pod]
+    assert not (set(re.findall(r"[A-Za-z0-9]+", rec[pod])) & ID_TOKENS), pod
+    assert "formation at the 202012 close, months 202101..202512" in rec[pod]
+    assert re.search(r"review dates 20 \(quarter-ends 202012\.\.202509\)", rec[pod]), rec[pod][:1500]
+    assert "NOT an out-of-sample test" in rec[pod]
+    gap = float(re.search(r"largest monthly gap to the fresh start after its first quarter ([0-9.]+)", rec[pod]).group(1))
+    assert gap < 1e-3, (pod, gap)         # the stored full run and the fresh start agree after the first quarter
+    assert len(re.findall(r"^(?:broad form: all passers|investor form: N = \d+, ranked|sector-matched universe).*100 -> ",
+                          rec[pod], flags=re.M)) == 3, rec[pod]
+a3 = float(re.search(r"the screen is ahead of (\d+)% of them", rec["T003"]).group(1))
+a4 = float(re.search(r"the screen is ahead of (\d+)% of them", rec["T004"]).group(1))
+assert a3 >= 95, a3                       # planted screen (best next-36-month returns) beats the random portfolios
+assert "H = 36 months" in rec["T003"] and re.search(r"H = 12 months \(flags 202012\.\.202412\): n \d+", rec["T004"])
+p4 = float(re.search(r"H = 36 months .*; p ([0-9.]+)", rec["T004"]).group(1))
+assert p4 > 0.05, p4                      # random screen: no winner-picking in the window
+try:
+    S.recent(make_load(dict(store)), lambda *a: None, pod="T002")
+except Exception as e_:  # noqa: BLE001
+    raise AssertionError("recent on the book must return quietly: %r" % e_)
+print("1.1.0 recent(): 5-year fresh start runs; planted screen ahead of %.0f%% of random portfolios (random screen %.0f%%), "
+      "random screen's 36-month flags p %.3f; outputs %d / %d chars: OK" % (a3, a4, p4, len(rec["T003"]), len(rec["T004"])))
 print("SCORE SMOKE OK")

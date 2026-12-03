@@ -24,7 +24,16 @@ Seal-exempt modules may import no lib module: the eq_ref 1.1.0 engine parts (uni
 accounts, book score) and the eq_recall 1.2.1 measure parts used for the recipes' ranking and sell rules are copied
 here, with the changes noted at each copy.
 
+recent(load, out, pod="T003")          A15 (user request 2026-12-02; descriptive, no verdict, no class change): the
+                                       last five years as a fresh start. Formation at the 2020-12 close, months
+                                       2021-01 .. 2025-12: broad form and investor form (same rules and costs as C1 /
+                                       C2) by calendar year against the sector-matched universe, the reference book,
+                                       the value-weighted and equal-weight eligible universe and the FF market; 1,000
+                                       random portfolios / draws; first flags 2020-12 .. 2022-12 (36 months) and
+                                       .. 2024-12 (12 months) against the matched placebo. Stores nothing.
+
 1.0.0 (2026-11-28): first version (A14).
+1.1.0 (2026-12-02): recent() added (A15); run_pod and summary unchanged.
 """
 import json
 import math
@@ -38,7 +47,7 @@ CFG = json.loads("{\"y0\": 2007, \"y1\": 2025, \"form0\": 200901, \"form1\": 202
 PODS = json.loads("{\"T002\": {\"name\": \"reference book v1 (pass set = top tenth by book score, A8 2b)\", \"kind\": \"book\", \"set\": \"house\", \"step\": 1, \"flag0\": 201001, \"src\": [], \"batch\": \"T002\", \"labels\": [\"the bar every pod is shown against; plumbing test of the scorecard; no verdict (A10 item 13)\"], \"thesis\": null, \"curve_cap\": \"2.5/N\", \"filler\": \"ew\", \"trim\": \"spread\"}, \"T003\": {\"name\": \"kantesaria_v2 paper screen\", \"kind\": \"screen\", \"recipe\": \"kantesaria_v2\", \"set\": \"house\", \"step\": 3, \"flag0\": 201012, \"src\": [14460], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: recall passed after revision, not independent (kantesaria_v2)\", \"held-out failed\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202112, \"thesis_txt\": \"2021-10-22 (K065, cited by decisive B2 and B3)\", \"N\": 10, \"entry\": 0.1, \"cap\": 0.32, \"cap_src\": \"eq_prof_v1: 90th percentile of the largest 13F weight (32%); the recipe states no maximum\", \"filler\": \"vw\", \"trim\": \"spread\", \"max_new\": 3, \"size_src\": \"recipe SIZE Z1 N = 10, Z2 1/N at entry, no rebalancing, Z3 empty slots in the value-weighted eligible universe\"}, \"T004\": {\"name\": \"nygren_v1 paper screen\", \"kind\": \"screen\", \"recipe\": \"nygren_v1\", \"set\": \"all\", \"step\": 3, \"flag0\": 201012, \"src\": [43485], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: thin, 13F firm-wide (nygren_v1)\", \"house exclusions do not apply (recipe section 3)\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202506, \"thesis_txt\": \"2025-06-21 (NYG1, the only document cited by decisive B1 and B2)\", \"N\": 50, \"entry\": 0.02, \"cap\": 0.04, \"cap_src\": \"recipe S3: trim above 4% (2 x the 2% entry weight)\", \"filler\": \"cash\", \"trim\": \"cash\", \"max_new\": null, \"size_src\": \"recipe SIZE Z1 N = 50, Z2 2% at entry, empty slots in cash; S3 trim to 4%, proceeds to cash\"}}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_score-1.0.2"
+VERSION = "eq_score-1.1.0"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 MEASURES = ["ey", "bp", "mom", "roe", "acc", "pio", "rev"]
 GROUPS = {"value": ["ey", "bp"], "momentum": ["mom"], "quality": ["roe", "acc", "pio"], "expectations": ["rev"]}
@@ -1593,6 +1602,151 @@ def c2_block(E, rets, spec, dates, secm_bench, out, res, pod):
     out("   all passers = the broad form (C1)" if spec["kind"] == "screen" else
         "   all passers = the reference book itself (T001)")
     out(C2_WARN)
+
+
+# --------------------------------------------------------------------------------------- A15: the last five years
+REC0, REC1 = 202012, 202512        # formation at the 2020-12 close; months 2021-01 .. 2025-12
+REC_FLAG = {36: 202212, 12: 202412}
+
+
+def _years_line(lbl, r, ms, out):
+    r = np.asarray(r, float)
+    if not np.isfinite(r).all():
+        out("%-46s not available for all %d months" % (lbl, len(ms)))
+        return None
+    st = path_stats(r)
+    yy = np.array(ms) // 100
+    ys = [float(np.prod(1 + r[yy == y]) - 1) for y in sorted(set(yy.tolist()))]
+    out("%-46s %s | 100 -> %4.0f  %6s a year  worst fall %6s  worst month %6s" % (
+        lbl, " ".join("%7s" % pct(v) for v in ys), 100 * st["end"], pct(st["ann"]), pct(st["fall"]), pct(st["worst"])))
+    return st
+
+
+def recent(load, out, pod="T003"):
+    """A15: the screen followed from the 2020-12 close to 2025-12 as a fresh start (descriptive; no verdict)"""
+    t0 = time.time()
+    spec = PODS[pod]
+    if spec["kind"] != "screen":
+        out("recent: screens only")
+        return
+    out("%s  A15 the last five years (formation at the %d close, months %d..%d): %s %s" % (
+        VERSION, REC0, ym_add(REC0, 1), REC1, pod, spec["name"]))
+    out("labels: descriptive slice of %s (already run on 2010-2025); no verdict, no class change; the recipe was written "
+        "in 2026-11 with sight of the investor's words and purchases to 2025, so this is NOT an out-of-sample test; "
+        "accounts are Compustat as restated with the registered reporting lags" % pod)
+    D, miss = load_inputs(load, pod, out)
+    if D is None:
+        out("PULLS INCOMPLETE (%s): nothing computed" % ", ".join(miss))
+        return
+    E, rets, q, agree = pod_panel(D, pod, out)
+    setname = spec["set"]
+    dates = [int(t) for t in sorted(E.t.unique()) if int(t) >= REC0]
+    ms = months(ym_add(REC0, 1), REC1)
+    idx = np.array([rets.mi[m] for m in ms])
+    by_t = {t: d for t, d in E.groupby("t")}
+    nm = []
+    for t in dates:
+        d = by_t[t]
+        d = d[d["pass"]]
+        nm.append((d.pidx.to_numpy(), d.sec.to_numpy()))
+    sizes = [len(k) for k, _ in nm]
+    allp = set()
+    for k, _ in nm:
+        allp |= set(k.tolist())
+    newc = [len(set(nm[i][0].tolist()) - set(nm[i - 1][0].tolist())) for i in range(1, len(nm))]
+    out("review dates %d (quarter-ends %d..%d); names passing per review: median %d (min %d, max %d); different names "
+        "over the five years %d; names entering per review: median %d" % (
+            len(dates), dates[0], dates[-1], int(np.median(sizes)), min(sizes), max(sizes), len(allp),
+            int(np.median(newc)) if newc else 0))
+    net, secm = sim_broad(E, rets, setname, dates, nm)
+    net = net[0]
+    if len(net) != len(ms):
+        out("STOP: %d months simulated, %d expected" % (len(net), len(ms)))
+        return
+    I = inv_inputs(E, spec, dates)
+    N, entry, cap = spec["N"], spec["entry"], spec["cap"]
+    inv = sim_inv(rets, spec, dates, I, N, entry, cap)
+    book = D["series"].copy()
+    book["ym"] = pd.to_numeric(book.ym).astype(int)
+    bk = pd.to_numeric(book.set_index("ym").book, errors="coerce").reindex(ms).to_numpy(float)
+    f = D["ff"].copy()
+    f["ym"] = [int(d.year * 100 + d.month) for d in pd.to_datetime(f.date)]
+    f = f.drop_duplicates("ym").set_index("ym")
+    mkt = (pd.to_numeric(f.mktrf, errors="coerce") + pd.to_numeric(f.rf, errors="coerce")).reindex(ms).to_numpy(float)
+    vw, ew = rets.VW[setname][idx], rets.EW[setname][idx]
+    out("\n## Portfolios by calendar year (net of the registered costs; total returns)")
+    out("%-46s %s" % ("", " ".join("%7d" % y for y in sorted(set((np.array(ms) // 100).tolist())))))
+    s_b = _years_line("broad form: all passers, equal weight", net, ms, out)
+    try:                                   # plumbing check: the same months of the stored full run (2010 start)
+        hs = load("hs_series_" + pod)
+        hs["ym"] = pd.to_numeric(hs.ym).astype(int)
+        full = pd.to_numeric(hs.set_index("ym").net, errors="coerce").reindex(ms).to_numpy(float)
+        _years_line("  check: same months of the 2010-2025 run", full, ms, out)
+        out("  check: largest monthly gap to the fresh start after its first quarter %.4f (expected 0: the broad form "
+            "is reset every quarter-end)" % float(np.nanmax(np.abs(full[3:] - net[3:]))))
+    except Exception:  # noqa: BLE001
+        out("  check: stored full run hs_series_%s not available" % pod)
+    s_i = _years_line("investor form: N = %d, ranked" % N, inv, ms, out)
+    s_s = _years_line("sector-matched universe (same sectors)", secm, ms, out)
+    _years_line("reference book (plain quant portfolio)", bk, ms, out)
+    s_v = _years_line("eligible universe, value-weighted (market)", vw, ms, out)
+    _years_line("eligible universe, equal weight", ew, ms, out)
+    _years_line("FF market (all US stocks, value-weighted)", mkt, ms, out)
+    yy = np.array(ms) // 100
+    for lbl, a, b in (("broad form minus sector-matched", net, secm), ("broad form minus market (value-weighted)", net, vw),
+                      ("investor form minus sector-matched", inv, secm), ("investor form minus market (value-weighted)", inv, vw)):
+        dlt = a - b
+        ya = sum(1 for y in sorted(set(yy.tolist())) if np.prod(1 + a[yy == y]) > np.prod(1 + b[yy == y]))
+        out("%-46s mean %s a year (NW se %s); ahead in %d of %d years, %s of months" % (
+            lbl, pct(dlt.mean() * 12), pct(nw_se(dlt) * 12), ya, len(set(yy.tolist())), pct(float((dlt > 0).mean()), 0)))
+    # luck checks
+    rng = np.random.default_rng(SEED + 15)
+    RR, _ = sim_broad(E, rets, setname, dates, nm, S=NRAND, rng=rng)
+    endr = np.prod(1 + RR, axis=1)
+    out("\n## Luck checks")
+    out("broad form against %d random portfolios (each name replaced by a random eligible stock of its sector, same "
+        "holding spells and costs): end value 100 -> %.0f; random median %.0f, 5th-95th percentile %.0f-%.0f; the screen "
+        "is ahead of %s of them" % (NRAND, 100 * s_b["end"], 100 * np.median(endr), 100 * np.percentile(endr, 5),
+                                    100 * np.percentile(endr, 95), pct(float((endr < s_b["end"]).mean()), 0)))
+    rng = np.random.default_rng(SEED + 16)
+    dr = np.array([path_stats(sim_inv(rets, spec, dates, I, N, entry, cap, rng=rng))["end"] for _ in range(NDRAW)])
+    out("investor form against %d draws (each purchase drawn at random from the passers not held; same sell rules): "
+        "ranked run 100 -> %.0f; draws median %.0f, 5th-95th percentile %.0f-%.0f; ranked run ahead of %s of the draws; "
+        "draws ahead of the sector-matched universe %s, ahead of the market %s" % (
+            NDRAW, 100 * s_i["end"], 100 * np.median(dr), 100 * np.percentile(dr, 5), 100 * np.percentile(dr, 95),
+            pct(float((dr < s_i["end"]).mean()), 0), pct(float((dr > s_s["end"]).mean()), 0),
+            pct(float((dr > s_v["end"]).mean()), 0)))
+    # winners
+    out("\n## New names flagged in the window (first flags, A10 2c) against the matched placebo (%d sets)" % NPLACEBO)
+    F = first_flags(E, spec["step"], spec["flag0"])
+    chain = [(["cell"], 1), (["t", "gsector"], 1), (["t"], 1)]
+    for H in (36, 12):
+        Fh = F[(F.t >= REC0) & (F.t <= REC_FLAG[H])]
+        ds = sorted(Fh.t.unique())
+        if not len(ds):
+            out("H = %d months: no first flag" % H)
+            continue
+        X = outcomes(E, rets, setname, H, ds)
+        Fi = Fh.merge(X[["permno", "t"]].reset_index(), on=["permno", "t"], how="left").dropna(subset=["index"])
+        rows = Fi["index"].to_numpy().astype(np.int64)
+        if len(rows) < MIN_ERA:
+            out("H = %d months: %d first flags (fewer than %d: not computed)" % (H, len(rows), MIN_ERA))
+            continue
+        codes = X.code.to_numpy()[rows]
+        plac, _lv = placebo(X, rows, chain, NPLACEBO, SEED + H)
+        w = wtest(codes, plac)
+        ex = (X.R.to_numpy() - X.Rsec.to_numpy())[rows]
+        out("H = %d months (flags %d..%d): n %d; winners (top fifth of their sector) %s, losers (bottom fifth) %s, net "
+            "hit %s; placebo net hit mean %s sd %s; p %s" % (H, REC0, REC_FLAG[H], w["n"], pct(w["win"]), pct(w["lose"]),
+                                                              pct(w["nhr"]), pct(w["pm"]), pct(w["psd"]), num(w["p"], 3)))
+        bw = share_test(codes, plac, BITS["bigwin"], lower=False)
+        bl = share_test(codes, plac, BITS["biglose"])
+        out("   return over the %d months minus the sector's: mean %s, median %s, share ahead of the sector %s; big "
+            "winners %s (placebo %s), big losers %s (placebo %s), lost half or more %s" % (
+                H, pct(float(np.mean(ex))), pct(float(np.median(ex))), pct(float((ex > 0).mean()), 0), pct(bw[0]),
+                pct(bw[1]), pct(bl[0]), pct(bl[1]), pct(float(((codes & BITS["perm"]) > 0).mean()))))
+    out("\nnothing stored")
+    out("done %.0f s" % (time.time() - t0))
 
 
 # ------------------------------------------------------------------------------------------------------------ run

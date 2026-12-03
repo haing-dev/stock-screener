@@ -851,3 +851,36 @@ Stage 0's job), module tools/equity/wrds/eq_score.py 1.0.0, code sha256 120556a7
     judged" and counted as passing (seen in v1: T002 era 2015-19, T003 era 2010-14). Fix: plain bool; smoke test added.
     Nothing else changes; seeds and data identical. Rerun all four steps as eq_score_v1b; both reports kept
     (scorecard_v1/eq_score_v1_report.txt and _v1b_report.txt); v1b is the result. Code 3124cf2f....
+
+## Addendum A15 (2026-12-02): the last five years as a fresh start (descriptive slice of T003 and T004)
+
+User request 2026-12-02: "from the real-time perspective in the past 5 years if we had followed the current set up,
+what's the result in simple terms", for the Kantesaria and Nygren/Fitch screens. Registered before the run.
+
+1. **What it is.** A descriptive slice of the two screens already run on 2010-2025 (T003, T004; A14). No new trial,
+   no test slot, no verdict, no class change: both stay Incubator. Logged in TRIAL_LOG as a note to T003/T004.
+2. **Not an out-of-sample test.** Both recipes were written in 2026-11 from words dated 2021-2025 (Kantesaria's thesis
+   date 2021-10; Nygren/Fitch 2025-06) and Kantesaria v2 was revised after its recall result on purchases to 2025.
+   The data at each review date is as known then (registered lags; Compustat as restated, A8 difference), the recipe is
+   not. Printed with the result.
+3. **Window.** Formation at the 2020-12 close, 20 quarterly reviews 2020-12 .. 2025-09, months 2021-01 .. 2025-12
+   (60). Fresh start: nothing is carried from before 2020-12.
+4. **Portfolios** (same rules, costs and code as A14): broad form (all passers, equal weight, 2.5% cap, rest in the
+   names' sector baskets) and investor form (Kantesaria N = 10, Nygren/Fitch N = 50, ranked run with the recipe's
+   sell and size rules). Printed per calendar year and for the five years (end value of 100, return a year, worst
+   fall, worst month) beside: the sector-matched universe, the reference book (T001), the eligible universe
+   value-weighted and equal weight, the Fama-French market (mktrf + rf). Differences to the sector-matched universe
+   and the value-weighted universe: mean a year, NW standard error, years and months ahead.
+5. **Luck checks.** Broad form against 1,000 random portfolios (A14 test 4 construction, seed 20261128 + 15): share
+   the screen is ahead of. Investor form against 1,000 draws from the passers (A14 C2 construction, seed + 16).
+6. **New names.** First flags (A10 2c, look-back and spacing on the full panel) dated 2020-12 .. 2022-12 with a
+   36-month outcome and 2020-12 .. 2024-12 with a 12-month outcome: winners, losers, net hit against the matched
+   placebo (5,000 sets, seeds 20261128 + 36 / + 12), mean and median return minus the sector's, big winners, big
+   losers, lost half or more. Fewer than 30 flags: not computed.
+7. **Plumbing check.** The broad form's months from the stored full run (hs_series) printed beside the fresh start;
+   they must agree after the first quarter.
+8. **Code.** eq_score 1.1.0: function `recent(load, out, pod)` added; `run_pod` and `summary` unchanged. Code
+   ba97568f...; input block unchanged (44f3d012...). Job `eq_score_v2` (two steps: T003, T004). Smoke test extended
+   (planted screen ahead of the random portfolios; fresh start = stored run after the first quarter). Reads only stored
+   data sets, cut at 2025-12-31 on load; stores nothing; prints counts, rates and returns of portfolios only. Self-
+   reviewed, no independent code review (small descriptive addition; the plumbing check in item 7 is the cross-check).
