@@ -1,0 +1,20 @@
+﻿=== WRDSQ REPORT v1.0.7 | job bhf_meta_v1 | 2026-12-02 19:06 | metadata and results only ===
+Loading library list...
+Done
+
+## 1. describe
+Approximately 5240430 rows in crsp.msf_v2.
+crsp.msf_v2: 45 columns
+   permno(INTEGER), hdrcusip(VARCHAR(8)), permco(INTEGER), siccd(INTEGER), nasdissuno(INTEGER), yyyymm(INTEGER), mthcaldt(DATE), mthcompflg(VARCHAR(1)), mthcompsubflg(VARCHAR(2)), mthprc(NUMERIC(13, ), mthprcflg(VARCHAR(2)), mthprcdt(DATE), mthdtflg(VARCHAR(2)), mthdelflg(VARCHAR(1)), mthcap(NUMERIC(13, ), mthprevprc(NUMERIC(13, ), mthprevprcflg(VARCHAR(2)), mthprevdt(DATE), mthprevdtflg(VARCHAR(2)), mthprevcap(NUMERIC(13, ), mthret(NUMERIC(10, ), mthretx(NUMERIC(10, ), mthretflg(VARCHAR(2)), mthdiscnt(SMALLINT), mthvol(NUMERIC(14, ), mthvolflg(VARCHAR(2)), mthprcvol(NUMERIC(14, ), mthfacshrflg(VARCHAR(1)), mthprcvolmisscnt(SMALLINT), cusip(VARCHAR(8)), ticker(VARCHAR(5)), issuernm(VARCHAR(50)), usincflg(VARCHAR(1)), issuertype(VARCHAR(4)), securitytype(VARCHAR(4)), securitysubtype(VARCHAR(3)), sharetype(VARCHAR(3)), exchangetier(VARCHAR(3)), primaryexch(VARCHAR(1)), tradingstatusflg(VARCHAR(1)), conditionaltype(VARCHAR(3)), mthcumfacpr(NUMERIC(17, ), mthcumfacshr(NUMERIC(17, ), shrout(INTEGER), mthfloatshrqty(NUMERIC(12, )
+
+## 2. describe
+Approximately 191048 rows in crsp.stksecurityinfohist.
+crsp.stksecurityinfohist: 36 columns
+   permno(INTEGER), secinfostartdt(DATE), secinfoenddt(DATE), securitybegdt(DATE), securityenddt(DATE), securityhdrflg(VARCHAR(1)), hdrcusip(VARCHAR(8)), hdrcusip9(VARCHAR(9)), cusip(VARCHAR(8)), cusip9(VARCHAR(9)), primaryexch(VARCHAR(1)), conditionaltype(VARCHAR(3)), exchangetier(VARCHAR(3)), tradingstatusflg(VARCHAR(1)), securitynm(VARCHAR(60)), shareclass(VARCHAR(1)), usincflg(VARCHAR(1)), issuertype(VARCHAR(4)), securitytype(VARCHAR(4)), securitysubtype(VARCHAR(3)), sharetype(VARCHAR(3)), securityactiveflg(VARCHAR(1)), delactiontype(VARCHAR(5)), delstatustype(VARCHAR(4)), delreasontype(VARCHAR(5)), delpaymenttype(VARCHAR(4)), ticker(VARCHAR(5)), tradingsymbol(VARCHAR(7)), permco(INTEGER), siccd(INTEGER), naics(VARCHAR(6)), icbindustry(VARCHAR(7)), uesindustry(VARCHAR(10)), nasdcompno(INTEGER), nasdissuno(INTEGER), issuernm(VARCHAR(50))
+
+## 3. describe
+Approximately 22953 rows in tfn.s34names.
+tfn.s34names: 6 columns
+   mgrno(DOUBLE PRECI), mgrname(VARCHAR(45)), typecode(DOUBLE PRECI), country(VARCHAR(44)), rdate1(DATE), rdate2(DATE)
+
+=== END (3 s) ===
