@@ -73,3 +73,6 @@ intra-quarter trading, confidential positions appear late; descriptive only.
   Commodore 3.9 pt (fail): three top-20 holdings had no ticker mapping in the public pipeline (Merus N5749R100 ~15-19%,
   MindMed, Pharvaris). Fix: crash-triage funds.py CINS retry + issuer-name fallback (biotech universe, SEC ticker list);
   re-check after the next funds run.
+- Re-check after the funds run of 2026-12-03 (name fallback live): median abs diff Fairmount 0.03, RTW 0.86, RA Capital
+  0.92, Commodore 1.01 pt (MindMed still unmapped; 1 pt bar met by 3 of 4, Commodore at the bar). Public page: 9 of 32
+  funds with a 5-year record are consistent (rolling Q4 2021-Q3 2026 window).

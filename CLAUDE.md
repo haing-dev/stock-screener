@@ -930,7 +930,9 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   WRDS RAN 2026-12-02 (bhf_meta_v1, eq_bhf_pull_v1, eq_bhf_v1; report on the PC only, repo is public): 36 5y / 51 3y
   biotech filers, 5 consistent on calendar years. Candidates = 49 WRDS filers (venture firms listed, not ranked; run record
   in the registration). Validation: Fairmount 0.03 pt, Commodore 3.9 pt (unmapped foreign CUSIPs; name fallback pushed
-  aa02a07): re-check after the funds run.
+  aa02a07). RE-CHECK after the funds run 2026-12-03: median abs diff per quarter Fairmount 0.03, RTW 0.86, RA 0.92,
+  Commodore 1.01 pt (MindMed 60255C885 still unmapped); coverage 95-100%. Page: 9 funds consistent and shown; Invus CIK
+  fixed to 1404570; funds.yml now dispatches the site build after each data commit.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
