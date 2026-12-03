@@ -85,6 +85,18 @@ data entry). PASS path tested locally only (macro-data + the MSCI file + one inv
 2026-10 appended as 'live' (61 rows), status.md and latest.json written, a re-run appended nothing. NOT tested: the
 workflow itself, the macro fetch steps on GitHub runners (Yahoo, FRED key), months with refreshed data.
 
+
+Addendum to item 5 (2026-12-03, the user's choice in chat after the dry run above, BEFORE any code change or new run):
+the monthly run stays in the cloud on free data. (1) The 14 stock markets whose 2001+ returns came from the licensed MSCI
+file (gm.panel MSCI_NAME: eq_de_dax, eq_gb_ftse, eq_fr_cac, eq_jp_nikkei, eq_ca_tsx, eq_au_asx, eq_hk_hsi, eq_cn,
+eq_kr_kospi, eq_tw, eq_in, eq_br_ibov, eq_mx_ipc, eq_za) are taken out of the per-cell part of GATE CONTINUITY; their
+differences are printed, not gated. Every other market keeps 0.002 per cell and 98% same sign, in each of book, trend,
+carry, value, econ; the book-return correlation (>= 0.99 over 2011-01..2026-09) stays and still covers the whole book.
+(2) Source switch, data entry: from the first live month (2026-10) these 14 markets use the free path the panel already
+has when the MSCI file is absent (the country ETF in local currency); the PC export keeps the MSCI path for 1975-2026-09.
+The site says so on the portfolio page. (3) Nothing else in item 5 changes. An independent check runs before the
+workflow is switched on.
+
 ## Site v3: one block per rule, per-market decisions and the metrics behind them (registered 2026-12-03, BEFORE code)
 
 Descriptive. No rule, label, verdict, config or engine version changes. Asked by the user 2026-12-03: the page must flow
