@@ -1,0 +1,105 @@
+name: Global Macro Book live (paper)
+# DRAFT, NOT ACTIVE: copy to .github/workflows/gm_live.yml only once the continuity gate can pass on the free data
+# (gm/CHANGES.md "Site v4 and the monthly paper portfolio", item 5, paragraph "Code and cloud gates (item 5)").
+#
+# Monthly paper portfolio of the A2-final book gm-2.0.4-candidate-x1 at k = 1 (TESTING_PROTOCOL 7.10). Paper research
+# only; free public data only (no vendor data in the cloud). gm.yml stays disabled.
+# Each run: restore the free downloads from branch macro-data, refresh them with the macro fetch steps (each series fails
+# on its own; nothing is pushed back to macro-data), run tools/gm_live/live.py: the continuity gate decides. On PASS the
+# ledger (append-only) + status.md + latest.json go to branch gm-live-record (never force-pushed); every run
+# force-pushes status.md (+ logs) to branch gm-live-status.
+on:
+  schedule:
+    - cron: "17 22 4 * *"          # 4th of each month, 22:17 UTC: after the month-end data settle
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/gm_live/**", ".github/workflows/gm_live.yml"]
+
+concurrency:
+  group: gm-live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Libraries (the cloud reference versions of tools/bbgq/engine_ref.json where available)
+        run: pip install -r requirements.txt xlrd==2.0.2 pandas==3.0.5 numpy==2.5.3 openpyxl==3.1.5 || pip install -r requirements.txt xlrd
+
+      - name: Free downloads (branch macro-data)
+        run: |
+          git clone -q --depth 1 --branch macro-data "$REPO_URL" md
+          mkdir -p cache/macro/raw && cp -r md/. cache/macro/raw/ && rm -rf cache/macro/raw/.git md
+
+      - name: Refresh the free downloads (fetch + research_fetch; a failed series keeps its old file; the gate decides)
+        continue-on-error: true
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          python -m macro.run fetch,research_fetch > fetch_full.log 2>&1 || echo "fetch step ended with an error"
+          tail -n 60 fetch_full.log | sed -E 's/(api_key=)[^& "]+/\1.../g' > fetch.log
+          rm -f fetch_full.log
+          cat fetch.log
+
+      - name: Previous ledger (branch gm-live-record, if it exists)
+        run: |
+          mkdir -p live_out
+          if git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
+            cp rec/ledger.csv.gz live_out/ 2>/dev/null || true
+          fi
+          rm -rf rec
+
+      - name: Run (continuity gate, then the ledger)
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m tools.gm_live.live live_out --raw cache/macro/raw 2>&1 | tee live_out/run.log
+
+      - name: Record (branch gm-live-record, append-only, never force-pushed)
+        if: success()
+        shell: bash
+        run: |
+          [ -f live_out/ledger.csv.gz ] || { echo "no ledger written"; exit 0; }
+          if ! git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
+            rm -rf rec && mkdir rec && cd rec && git init -q -b gm-live-record && git remote add origin "$REPO_URL" && cd ..
+          fi
+          if [ -f rec/ledger.csv.gz ]; then
+            python3 -c "import csv,gzip,sys; r=lambda p: list(csv.reader(gzip.open(p,'rt',encoding='utf-8'))); a=r('rec/ledger.csv.gz'); b=r('live_out/ledger.csv.gz'); sys.exit(0 if b[:len(a)]==a else 'append-only check failed: the new ledger does not start with the recorded rows')"
+          fi
+          cp live_out/ledger.csv.gz live_out/status.md live_out/latest.json rec/
+          cd rec
+          git config user.name gm-live-bot; git config user.email gm-live-bot@users.noreply.github.com
+          git add ledger.csv.gz status.md latest.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "gm live $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push -q origin HEAD:gm-live-record && break; sleep 5; done
+
+      - name: Status (branch gm-live-status, force-pushed)
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p st
+          if [ -f live_out/status.md ]; then cp live_out/status.md st/; else
+            printf '# Global Macro Book: monthly paper portfolio\n\n## Result: ERROR - the run did not finish (see run.log)\n\nThe page keeps showing the latest decision on file.\n' > st/status.md; fi
+          cp live_out/run.log st/ 2>/dev/null || true
+          cp fetch.log st/ 2>/dev/null || true
+          cd st && git init -q -b gm-live-status
+          git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com add -A
+          git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com commit -q -m "gm live status ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" gm-live-status || true

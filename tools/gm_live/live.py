@@ -144,8 +144,8 @@ def compare(ref_rows, new_rows, first, last):
             over += d > POS_TOL + EPS
             if a != 0 or b != 0:
                 nz += 1
-                same += np.sign(a) == np.sign(b)
-        share = same / nz if nz else 1.0
+                same += int(np.sign(a) == np.sign(b))
+        share = float(same) / nz if nz else 1.0
         fok = over == 0 and share >= SIGN_MIN
         out["fields"][f] = {"cells": len(keys), "nonzero": nz, "maxdiff": mx, "over": over, "same_sign": same,
                             "share": share, "ok": fok}
@@ -339,6 +339,11 @@ def holdings(rows):
     return out
 
 
+def _pct(x, sign=True):
+    v = round(100.0 * x, 2) + 0.0                       # no '-0.00%'
+    return ("%+.2f%%" if sign else "%.2f%%") % v
+
+
 def status_text(run_utc, ok, g, why, dm, added, restated, later, hold, stale, ledger_rows, extra=()):
     L = ["# Global Macro Book: monthly paper portfolio", "",
          "Run %s UTC by %s. Book: the A2-final book gm-2.0.4-candidate-x1 (rules frozen; positions set at a month-end, "
@@ -366,16 +371,16 @@ def status_text(run_utc, ok, g, why, dm, added, restated, later, hold, stale, le
         L += ["## Latest decision: positions set at the end of %s" % dm, "",
               "Position x volatility = the share of capital at risk the book puts on a market (the book aims at 10% a "
               "year in all). Plus = long, minus = short.", "",
-              "| Type of market | Markets held | Long | Short | Net | Gross | Trend | Carry | Value | Economic trend |",
+              "| Type of market | Markets with a position | Long | Short | Net | Gross | Trend | Carry | Value | Economic trend |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for t, lab in TYPES:
             h = hold.get(t)
             if not h:
                 continue
-            L.append("| %s | %d | %d | %d | %+.2f%% | %.2f%% | %+.2f%% | %+.2f%% | %+.2f%% | %+.2f%% |" % (
-                lab, h["markets"], h["long"], h["short"], 100 * h["net"], 100 * h["gross"],
-                100 * h["rules"]["trend"], 100 * h["rules"]["carry"], 100 * h["rules"]["value"],
-                100 * h["rules"]["econ"]))
+            L.append("| %s | %d | %d | %d | %s | %s | %s | %s | %s | %s |" % (
+                lab, h["markets"], h["long"], h["short"], _pct(h["net"]), _pct(h["gross"], False),
+                _pct(h["rules"]["trend"]), _pct(h["rules"]["carry"]), _pct(h["rules"]["value"]),
+                _pct(h["rules"]["econ"])))
         L.append("")
         if stale:
             L.append("Markets held without a return in %s (positions read from older data): %s" % (dm, ", ".join(stale)))

@@ -48,6 +48,43 @@ new months only; it changes nothing in the book.
    append-only ledger on branch gm-live-record (restated rows appended with '-restated', never overwritten) in the
    rules_detail format, and the site shows them as live months. An independent check runs before the first live run.
 
+Code and cloud gates (item 5) (2026-12-03; after the entry 031674e; NOT ACTIVE: no workflow in .github/workflows, nothing
+run on GitHub, no ledger exists). tools/gm_live/live.py gm_live-1.0.0 (sha256 7f740cd2b624d1d4...), tools/gm_live/__init__.py
+(sha256 fb094c5544a89c06...), workflow draft tools/gm_live/gm_live.yml.draft (sha256 2e84eea654a0901235...; copied to
+.github/workflows/gm_live.yml only once the gate can pass), smoke test tests/gm_live_smoke.py (sha256 bdc81f256df0d006...;
+in tests/run_tests.py, 31 checks). Closed in the code: (a) `python -m tools.gm_live.live OUT_DIR [--raw RAW_DIR]`: panel,
+daily returns and the three signals the book reads (gm.panel.build, gm.daily.build, gm.signals econ_scores /
+carry_values / value_values; gm unchanged) from the raw store as the macro workflow lays it out; CF.A1_INCUMBENT through
+gm.execution.run_k1 with seal=None, NYSE days = the ^GSPC dates; no vendor cell (added = {}). (b) Rows for every month
+1975-01..decision month by site_export3 market_frame / long_rows / mk_line (the strings the PC parser stores; columns =
+rules_detail, checked). (c) The gate as registered, read strictly: market-months printed in either set 2024-01..2026-09
+(a missing line counts 0), values as printed (4 decimals); for EACH of book, trend, carry, value, econ: every cell within
+0.002 and the same sign in >= 98% of its cells non-zero in either; book net return (earning month) 2011-01..2026-09 vs
+series.csv book: all 189 months present and correlation >= 0.99. (d) Decision month = the latest month before the run's
+month whose last weekday is covered by the ^GSPC dates, with an S&P 500 return, returns for >= 90% of the markets that had
+one the month before, and a non-zero book position. (e) Ledger = rules_detail columns, deterministic gzip; months
+2026-10..decision month not yet in it appended as 'live'; a month whose NEWEST block now differs beyond the gate tolerance
+gets a new block 'live-restated' (old rows kept; checked after writing and again in the workflow before the push). FAIL ->
+status.md only, exit 1; error -> status.md 'ERROR', exit 2. No 2011+ statistic other than the correlation is printed.
+DRY RUN on branch macro-data as it is (264d0a2; last daily close 2026-10-30; not refreshed): decision month 2026-09
+(October has no S&P excess return: the 3-month bill rate for October was not yet published on 2026-11-01); 2,013
+market-months in both sets, none in one only. book: non-zero 2,010, largest difference 0.0046, 56 over 0.002, same sign
+99.05%; trend: 1,992, 0.0046, 56, 98.54%; carry: 886, 0.0002, 0, 100%; value: 714, 0.0003, 0, 100%; econ: 1,897, 0.0003,
+0, 98.68%; book correlation 0.99586 (189 months). GATE CONTINUITY: FAIL (the 0.002 rule in book and trend). Cause, not a
+bug: all 56 cells are non-US stock indexes (eq_tw 11, eq_au_asx 7, eq_mx_ipc 6, eq_cn 6, eq_za 5, eq_de_dax 4, eq_hk_hsi
+3, eq_jp_nikkei 3, eq_kr_kospi 3, eq_gb_ftse 3, eq_in 2, eq_fr_cac 1). gm.panel takes their 2001+ returns first from
+msci_manual_gross_local.csv (MSCI gross index in local currency, a manual licensed download that panel.py says is "not
+redistributed" and that is kept out of git); the PC export had it (it is one of the 239 frozen free inputs, digest
+378d65b0...), the cloud does not, so the panel falls back to the country ETF in local currency and some 1 / 3 / 12-month
+trend signs flip. Checks: the same code on the frozen inputs (the repo cache, file list and sizes = engine_ref.json) and on
+macro-data plus that one MSCI file (local only, never committed) both reproduce the PC export exactly: 0 cells over
+0.002, largest difference 0.0000, same sign 100% in every field, correlation 1.00000. So the registered gate cannot pass
+on free public data; nothing is loosened; the workflow is NOT pushed. Also found: the MSCI file ends 2026-09, so live
+months would switch these 14 markets to the ETF path even on the PC (a source change inside the record that would need a
+data entry). PASS path tested locally only (macro-data + the MSCI file + one invented TB3MS row for 2026-10, test only):
+2026-10 appended as 'live' (61 rows), status.md and latest.json written, a re-run appended nothing. NOT tested: the
+workflow itself, the macro fetch steps on GitHub runners (Yahoo, FRED key), months with refreshed data.
+
 ## Site v3: one block per rule, per-market decisions and the metrics behind them (registered 2026-12-03, BEFORE code)
 
 Descriptive. No rule, label, verdict, config or engine version changes. Asked by the user 2026-12-03: the page must flow

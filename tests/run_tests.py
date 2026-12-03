@@ -1119,6 +1119,12 @@ print("\nSite export v3 PC job (site_export3 1.0.0, mock panels)")
 import site_export3_smoke  # noqa: E402
 site_export3_smoke.run(check)
 
+# Monthly paper portfolio (tools/gm_live/live.py; gm/CHANGES.md "Site v4 and the monthly paper portfolio" item 5): format =
+# rules_detail, continuity gate on planted differences, append-only ledger with restatements, decision-month rule
+print("\nMonthly paper portfolio (gm_live 1.0.0, invented rows)")
+import gm_live_smoke  # noqa: E402
+gm_live_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
