@@ -951,6 +951,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   aa02a07). RE-CHECK after the funds run 2026-12-03: median abs diff per quarter Fairmount 0.03, RTW 0.86, RA 0.92,
   Commodore 1.01 pt (MindMed 60255C885 still unmapped); coverage 95-100%. Page: 9 funds consistent and shown; Invus CIK
   fixed to 1404570; funds.yml now dispatches the site build after each data commit.
+  AUDIT 2026-12-03 (docs/research/equity/biotech_hf/audit_2026-12-03/AUDIT.md; findings only, NOTHING fixed yet):
+  ranking sound; est. cost/P&L unreliable (split rule misfires 136x, CUSIP change = sold+new, quarter-end price
+  instead of HedgeFollow's quarter average); Damora + Wave rows in 'Accumulated' are CUSIP changes; amendments
+  ignored (Octagon Q1 2025 scrambled); fixes A-E proposed, awaiting the user's go.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
