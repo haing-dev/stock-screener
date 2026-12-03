@@ -4,6 +4,38 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
+Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
+(REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures
+stand. A fix that changes the book is adopted only later, as a registered engine version for the LIVE record (7.10),
+under the 7.14 item 6 procedure (referee, old result beside new). Same print rules, gates and unlock as gm_repairs_v1
+(aggregates over >= 60 months; no per-market return values; no Bloomberg / LSEG values; reproduction gates first, STOP
+before any item line; the marker is never written). Every line: design 1975-01..2010-12 Sharpe and holdout
+2011-01..2026-09 Sharpe beside the registered 1.439 / 0.3734, plus the six holdout criteria on the holdout months.
+1. R13 costs by era. Source: Hurst, Ooi and Pedersen (2017), "A Century of Evidence on Trend-Following Investing",
+   Appendix B: costs twice as high in 1993-2002 and six times as high before 1993 as in 2003-2013 (based on Jones 2002);
+   one-way costs 2003-2013: equities 0.06%, bonds 0.01%, commodities 0.10%, currencies 0.03% of notional.
+   Forms: (a) our cost table (gm/book.cost_bp) x 6 for months to 1992-12, x 2 for 1993-01..2002-12, x 1 after;
+   (b) the HOP 2003-2013 one-way table by asset class (equity indexes 6 bp, bonds and short rates 1 bp, commodities 10 bp,
+   currencies 3 bp; EM markets keep our table's EM premium ratio) with the same era multipliers; (c) form (b) at x 1 in
+   all eras. Our roll counts and the EM borrow charge are kept in every form. Net = gross - costs recomputed from the
+   book's positions as run (the engine's formula with the replaced one-way table and multiplier per month).
+2. R18 commodity gaps. A monthly commodity bar missing in the Yahoo monthly file (Y_*.csv) is filled with the last
+   daily close of that month from the daily file of the same symbol (D_*.csv, branch macro-data) when one exists;
+   before filling, the job prints the match rate of daily last close vs monthly bar close on months where both exist
+   (fill used only if the match rate is >= 95% within 0.5%; else that symbol is printed unfilled). Printed: months
+   filled per class, book Sharpe design / holdout with the filled panel.
+3. R09 first-release US inflation. Every use of cpi_yoy("US") in the signals is replaced by year-on-year change from
+   the ALFRED first-release US CPI file (research/CPIAUCSL_FR.csv, branch macro-data 264d0a2 or the cached copy the PC
+   holds): yoy(t) = first-release level(t) / first-release level(t-12) - 1, same lags as the engine. Other countries
+   unchanged (no vintages). Printed: book Sharpe design / holdout, and Economic trend alone design / holdout.
+4. R10 free vs LSEG front-contract returns (LSEG lock v5, as-of reader): for each commodity market with >= 60
+   overlapping design months, the correlation and the mean absolute difference (percentage points per month) of the
+   free panel's monthly return vs the LSEG front-contract (c1, rolled as lsegdata does) monthly return; and a summary
+   (median, worst). Statistics only, never returns. Reading fixed now: correlation < 0.9 or mean absolute difference
+   > 1.0 point flags a market as "free data doubtful".
+5. All of 1-3 combined (costs form (a)), printed as one line.
+
 ## Weakness-check repairs, PC job gm_repairs_v1 (registered 2026-12-02, BEFORE its code and run)
 Registered descriptive PC job (TESTING_PROTOCOL 7.14 item 8: "PC jobs for R05, R18, R21, R22, R27, R33 ... are
 registered in gm/CHANGES.md before their code, each with an independent check before it runs"); this entry covers R05,
