@@ -68,3 +68,18 @@ C. Tables: quarter-end price / since from the market series; accumulation by com
    quarter only.
 D. Price mapping: a universe price file that ended before the quarter start is not a match (use the ticker feed).
 E. Labels: "Since Q1 2021"; coverage shown per fund.
+
+## Fixes applied (2026-12-03, user's go; crash-triage commit after f008246a)
+A done: positions by company (price key; CUSIP changes and share classes merged); split factor per quarter = 13F price /
+  split-adjusted market close snapped to a whole ratio (one-off outliers between agreeing neighbours = reporting error,
+  flagged '!'); cost on today's share basis; buys at the quarter's average close (13F quarter-end price before Oct 2020,
+  when daily prices start); sales leave the average; '*' = held at the fund's first 13F.
+B done: latest 13F-HR/A RESTATEMENT replaces the original (cover page amendmentType, cached); filing re-downloaded when
+  the chosen accession changes. NEW HOLDINGS amendments still ignored. Weights stay as filed.
+C done: quarter-end price = market close (13F price only without a series); accumulation and concentration by
+  company, funds on the newest quarter only, "x of 9 have filed" shown while the quarter is incomplete.
+D done: universe price file that ended > 10 days before the quarter -> ticker feed instead (AKTS, ATTO, CAMP).
+E done: honorary record labelled "since <quarter>"; 'Holdings Priced' column. Item 5 (SilverArc Athira) and 8
+  (price-only benchmarks) left as is (as filed / like for like).
+Test build on 2026-12-03 data: P&L Sofinnova 62 -> 42%, Avoro 76 -> 123%, Commodore 65 -> 94%, Baker 103 -> 95%;
+  Damora no longer "4 new" (1); Wave gone; ranks unchanged (Octagon 14.0 -> 13.9 %/yr after the reused-ticker fix).
