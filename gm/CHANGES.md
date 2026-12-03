@@ -35,6 +35,36 @@ before any item line; the marker is never written). Every line: design 1975-01..
    (median, worst). Statistics only, never returns. Reading fixed now: correlation < 0.9 or mean absolute difference
    > 1.0 point flags a market as "free data doubtful".
 5. All of 1-3 combined (costs form (a)), printed as one line.
+Code and cloud gates (2026-12-03; entry 52ce6b5 before the code; NOT RUN, not deployed; independent check due before
+it runs): tools/bbgq/lib/repairs2.py 1.0.0 (sha256 2b802fe7f9108eef...), job tools/bbgq/jobs/gm_repairs_v2.py (sha256
+ea7bc60598b675f7...; LIB_SHA pins gm_repairs_v1's five files + repairs2.py, b1_curve.py, lsegdata.py, lseg_rules.py,
+lseg_roots.csv = the LOCK_LSEG_v5 code and config hashes). Gates: gm_repairs_v1's, unchanged (incl. the S3 / S4 /
+challenger / CRITERION reproductions), plus: the engine's own cost and net re-formed from the positions as run (diff 0,
+sealed design and unsealed holdout runs); the variant path (sealed run on the holdout panel cut at 2010-12-31) = the
+sealed A2-final book (<= 2010-12, 1e-12); the book prints 1.439 / 0.3734. Unlock and holdout data paths imported from
+repairs.py / holdout.py. Each book line prints the six criteria as values beside their registered bars and "bars met n
+of 6 (descriptive, no verdict)". Closed in the code: R13 multiplier by the NET month (the month the k = 1 trade executes
+and the cost is charged), EM borrow at x 1; EM premium ratio = our EM one-way / our developed non-US one-way of the class
+(equities 5 / 2, currencies 8 / 2); markets outside the four classes (sp_*) keep our table (the book holds none). R18:
+a missing bar = a month between the Y file's first and last bar as gm.panel.Y reads it; daily last close by calendar month
+via gm.daily.yahoo_daily; match |daily - monthly| <= 0.5% x |monthly| over all months with both; D_ files exist only for
+the 12 gm.daily.CM_DAILY futures (CL=F, NG=F, HO=F, RB=F and the ETFs stay unfilled); the fill enters through gm.panel.Y
+replaced in-process while holdout.build runs (restored after; gm/ untouched); "per class" printed by commodity
+sub-class (energy, metals, agriculture, livestock) and in total, with gm_repairs_v1's interior-missing counts before /
+after. R09 PACK PROBLEM (for the checker): research/CPIAUCSL_FR.csv changes its index base at 1988-01 (1967 = 100 ->
+1982-84 = 100; first-release level 345.9 in 1987-12, 115.9 in 1988-01), so the registered yoy(t) = FR(t) / FR(t-12) - 1
+is about -65% in 1988-01..1988-12. The job prints the registered form as written AND a second form with the card-inputs
+rule (data entry "card inputs" item 5, card_inputs.fr_change at k = 12: latest-vintage yoy, research/CPIAUCSL.csv at the
+same commit, where a first-release break > 2 points lies in the 12-month window or no first-release yoy exists; the only
+break found is 1988-01); ALL uses the second form. yoy in percent (the unit of gm.signals.cpi_yoy); gm.signals.cpi_yoy
+wrapped for cc -> 'US' only, in-process. The two CPI files are shipped in lib by build_engine from git at macro-data
+264d0a2, sha256 pinned (repairs2.CPI_FILES); missing -> "R09 | NOT COMPLETED". R10: LSEG c1 return rolled on LSEG's own
+identity (TR.ExpiryDate on c1 / c2: the contract c1 holds at month-end t, from its price at t-1 on c1 or c2; where an
+expiry is missing, lseg_rules: registered listing models for NG, HO, GC, KC, the base rule calendar otherwise; platinum
+has no TR.ExpiryDate, so its identity is rule-only, agreement ~92% in IDENTITY_STATUS); lsegdata.Panel as-of 2010-12-31;
+months 1975-01..2010-12; lock not v5 -> "R10 | NOT COMPLETED". Smoke test tests/gm_repairs2_smoke.py in run_tests (mock
+panels, a mock lsegdata store, synthetic prices; the real public CPI files); build_engine packages repairs2.py, the job
+and the CPI files.
 
 ## Weakness-check repairs, PC job gm_repairs_v1 (registered 2026-12-02, BEFORE its code and run)
 Registered descriptive PC job (TESTING_PROTOCOL 7.14 item 8: "PC jobs for R05, R18, R21, R22, R27, R33 ... are

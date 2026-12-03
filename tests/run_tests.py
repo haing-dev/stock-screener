@@ -1098,6 +1098,14 @@ print("\nWeakness-check repairs PC job (repairs 1.0.0, mock panels, synthetic da
 import gm_repairs_smoke  # noqa: E402
 gm_repairs_smoke.run(check)
 
+# Weakness-check repairs part 2 PC job (tools/bbgq/lib/repairs2.py, job gm_repairs_v2; gm/CHANGES.md "Weakness-check
+# repairs, part 2: PC job gm_repairs_v2"): R13 engine cost reproduced bit for bit + era forms by hand, R18 fill plan and
+# loader swap, R09 card-inputs break rule (real CPI files of macro-data 264d0a2) and CPI swap, R10 LSEG c1 identity on a
+# mock lsegdata store, the job's item sections, NOT COMPLETED and STOP paths
+print("\nWeakness-check repairs part 2 PC job (repairs2 1.0.0, mock panels, mock LSEG store, synthetic data)")
+import gm_repairs2_smoke  # noqa: E402
+gm_repairs2_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
