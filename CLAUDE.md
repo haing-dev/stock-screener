@@ -662,6 +662,21 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   equity value/carry; WRDS revisions; econ on first-release data. Manual files: gm/data (RBI); MSCI kept out of git.
 
 ## Equity pod shop (DESIGN ONLY: plan v0.3 + annex v0.2, 2026-11-15; nothing built or run)
+- STATUS 2026-12-02 (read this first; the entries below are the history): PILOT READING DONE for 9 investors
+  (docs/research/equity/pilot/READING_STATUS_2026-11-27.md; project doc claude/equity_reading_status_2026-11-27.md):
+  every held-out test failed (4 of 4), recipes cover 25-60% of the buy rules. RECALL (eq_recall, pilot/recall/):
+  PASS Kantesaria v2 (after revision, not independent) and Nygren/Fitch; five FAIL after revision -> KILL CRITERION
+  MET (A13 item 26): no more recipes, investor work turns analyst-led. HISTORY SCORECARD v1 (eq_score, T002-T004,
+  scorecard_v1/SCORECARD_v1_2026-11-28.md): neither screen passes a decisive test; both = Incubator paper screens
+  (Kantesaria v2 added 2.9%/yr p 0.0136 vs Holm 0.0125, lagged 2010-14; Nygren/Fitch W1 p 0.020, portfolio adds
+  nothing). FIVE-YEAR REPLAY (A15, eq_score 1.1.0 `recent`, job eq_score_v2;
+  scorecard_v1/FIVE_YEAR_REPLAY_2026-12-02.md = also the plain debrief of the system): fresh start 2021-2025, 100 ->
+  Kantesaria 214 (10 names 285), Nygren/Fitch 216, sector-matched 145 / 157, reference book 195, market 185; both
+  ahead of 100% of random portfolios; NOT out of sample (recipes written 2026-11). NEXT: live paper record of the two
+  screens + dashboard v0; analyst-led work for the other investors. CONGRESS TRACKER (congress/ 1.0.1, 2026-11-28):
+  workflow congress.yml weekdays 13:37 UTC (Bargo free API, congress-legislators seats, SEC industry codes; committee
+  -> industry map congress/jurisdiction.py); branches congress-data (store), congress-status (status.md, report.md);
+  optional secret BARGO_API_KEY (without it 100 rows/day); credit Bargo, no raw-record redistribution.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
@@ -1002,7 +1017,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   backtested on WRDS Cloud; only statistics return.
 
 ## Deployment
-- Repo `haing-dev/stock-screener` (private). Branches: `main` (code), `site` (published triage site, force-pushed), `site-archive-v2.9` (last portal build), `triage-record` (live calls, append-only), `triage-status` (last run's log tail + counts, force-pushed), `reports`, `research` (transcript store), `history` and `validation` (v2.9 records, no longer updated).
+- Repo `haing-dev/stock-screener` (PUBLIC, checked 2026-12-03 via the GitHub API; it was assumed private: keep WRDS reports that name filers or companies off the repo). Branches: `main` (code), `site` (published triage site, force-pushed), `site-archive-v2.9` (last portal build), `triage-record` (live calls, append-only), `triage-status` (last run's log tail + counts, force-pushed), `reports`, `research` (transcript store), `history` and `validation` (v2.9 records, no longer updated).
 - Cloudflare **Worker** "stock-screener" via Workers Builds on branch `site` (wrangler.jsonc written by `triage/site.py`).
 - Workflows: triage.yml and macro.yml. The old screen/daily/background/report/validate workflows are in `archive/portal-v2.9/workflows/`.
 - In the cloud sandbox: blob log downloads are forbidden; `scripts/run_logged.sh` puts the last 60 log lines in check-run annotations (`gh api repos/haing-dev/stock-screener/check-runs/<id>/annotations`).

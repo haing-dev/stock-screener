@@ -1,0 +1,83 @@
+﻿=== WRDSQ REPORT v1.0.7 | job eq_score_v2 | 2026-12-02 22:25 | metadata and results only ===
+
+## 1. python
+eq_score-1.1.0  A15 the last five years (formation at the 202012 close, months 202101..202512): T003 kantesaria_v2 paper screen
+labels: descriptive slice of T003 (already run on 2010-2025); no verdict, no class change; the recipe was written in 2026-11 with sight of the investor's words and purchases to 2025, so this is NOT an out-of-sample test; accounts are Compustat as restated with the registered reporting lags
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202511
+panel built 51 s
+stored pass panel rc_pass_kantesaria_v2: 75658 eligible stock-quarters (75658 joined to the panel), 64 quarter-ends; decisive passes 2266
+ranking measures (K1) recomputed: agreement of the recomputed decisive flags with the stored recall flags: B3 100.00%, B5 100.00%, B6 100.00%, P1 100.00%
+review dates 20 (quarter-ends 202012..202509); names passing per review: median 33 (min 22, max 46); different names over the five years 127; names entering per review: median 7
+
+## Portfolios by calendar year (net of the registered costs; total returns)
+                                                  2021    2022    2023    2024    2025
+broad form: all passers, equal weight            28.3%  -11.9%   41.4%   25.1%    7.0% | 100 ->  214   16.4% a year  worst fall -21.8%  worst month  -9.7%
+  check: same months of the 2010-2025 run        28.4%  -11.9%   41.4%   25.1%    7.0% | 100 ->  214   16.5% a year  worst fall -21.8%  worst month  -9.7%
+  check: largest monthly gap to the fresh start after its first quarter 0.0000 (expected 0: the broad form is reset every quarter-end)
+investor form: N = 10, ranked                    30.4%  -24.3%   75.6%   31.3%   25.0% | 100 ->  285   23.3% a year  worst fall -38.0%  worst month -13.8%
+sector-matched universe (same sectors)           18.5%  -23.8%   29.4%   16.4%    6.5% | 100 ->  145    7.7% a year  worst fall -31.1%  worst month -10.3%
+reference book (plain quant portfolio)           26.8%  -13.8%   24.0%   24.6%   15.6% | 100 ->  195   14.3% a year  worst fall -22.1%  worst month -11.4%
+eligible universe, value-weighted (market)       23.5%  -20.8%   28.5%   25.6%   16.3% | 100 ->  184   12.9% a year  worst fall -25.4%  worst month  -9.5%
+eligible universe, equal weight                  18.6%  -19.6%   21.7%   12.9%    9.0% | 100 ->  143    7.4% a year  worst fall -26.9%  worst month -10.3%
+FF market (all US stocks, value-weighted)        23.9%  -19.9%   26.7%   25.0%   17.6% | 100 ->  185   13.1% a year  worst fall -24.8%  worst month  -9.4%
+broad form minus sector-matched                mean 8.0% a year (NW se 2.1%); ahead in 5 of 5 years, 65% of months
+broad form minus market (value-weighted)       mean 4.0% a year (NW se 3.4%); ahead in 3 of 5 years, 55% of months
+investor form minus sector-matched             mean 15.2% a year (NW se 4.9%); ahead in 4 of 5 years, 68% of months
+investor form minus market (value-weighted)    mean 11.2% a year (NW se 6.3%); ahead in 4 of 5 years, 58% of months
+
+## Luck checks
+broad form against 1000 random portfolios (each name replaced by a random eligible stock of its sector, same holding spells and costs): end value 100 -> 214; random median 146, 5th-95th percentile 120-174; the screen is ahead of 100% of them
+investor form against 1000 draws (each purchase drawn at random from the passers not held; same sell rules): ranked run 100 -> 285; draws median 208, 5th-95th percentile 167-258; ranked run ahead of 100% of the draws; draws ahead of the sector-matched universe 100%, ahead of the market 81%
+
+## New names flagged in the window (first flags, A10 2c) against the matched placebo (5000 sets)
+H = 36 months (flags 202012..202212): n 54; winners (top fifth of their sector) 33.3%, losers (bottom fifth) 13.0%, net hit 20.4%; placebo net hit mean 2.4% sd 8.4%; p 0.021
+   return over the 36 months minus the sector's: mean 36.1%, median 26.5%, share ahead of the sector 61%; big winners 25.9% (placebo 10.3%), big losers 9.3% (placebo 9.1%), lost half or more 9.3%
+H = 12 months (flags 202012..202412): n 85; winners (top fifth of their sector) 29.4%, losers (bottom fifth) 10.6%, net hit 18.8%; placebo net hit mean 1.5% sd 6.9%; p 0.008
+   return over the 12 months minus the sector's: mean 6.9%, median 6.4%, share ahead of the sector 59%; big winners 14.1% (placebo 10.4%), big losers 5.9% (placebo 9.5%), lost half or more 3.5%
+
+nothing stored
+done 85 s
+
+## 2. python
+eq_score-1.1.0  A15 the last five years (formation at the 202012 close, months 202101..202512): T004 nygren_v1 paper screen
+labels: descriptive slice of T004 (already run on 2010-2025); no verdict, no class change; the recipe was written in 2026-11 with sight of the investor's words and purchases to 2025, so this is NOT an out-of-sample test; accounts are Compustat as restated with the registered reporting lags
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; universe months 200810..202511
+panel built 52 s
+stored pass panel rc_pass_nygren_v1: 93455 eligible stock-quarters (93455 joined to the panel), 64 quarter-ends; decisive passes 6153
+ranking measures (PV) recomputed on the unadjusted I/B/E/S basis: agreement of the recomputed decisive flags with the stored recall flags: P4 100.00%, B2 99.99%
+review dates 20 (quarter-ends 202012..202509); names passing per review: median 76 (min 60, max 112); different names over the five years 257; names entering per review: median 25
+
+## Portfolios by calendar year (net of the registered costs; total returns)
+                                                  2021    2022    2023    2024    2025
+broad form: all passers, equal weight            36.1%    0.5%   15.8%   16.9%   16.8% | 100 ->  216   16.7% a year  worst fall -16.1%  worst month -12.7%
+  check: same months of the 2010-2025 run        36.2%    0.5%   15.8%   16.9%   16.8% | 100 ->  216   16.7% a year  worst fall -16.1%  worst month -12.7%
+  check: largest monthly gap to the fresh start after its first quarter 0.0000 (expected 0: the broad form is reset every quarter-end)
+investor form: N = 50, ranked                    37.1%   -4.2%   19.3%   19.4%   16.2% | 100 ->  217   16.8% a year  worst fall -15.4%  worst month -12.7%
+sector-matched universe (same sectors)           18.1%  -12.9%   18.7%   17.7%    9.6% | 100 ->  157    9.5% a year  worst fall -21.2%  worst month -10.5%
+reference book (plain quant portfolio)           26.8%  -13.8%   24.0%   24.6%   15.6% | 100 ->  195   14.3% a year  worst fall -22.1%  worst month -11.4%
+eligible universe, value-weighted (market)       23.9%  -19.8%   26.2%   24.7%   16.5% | 100 ->  182   12.8% a year  worst fall -24.9%  worst month  -9.3%
+eligible universe, equal weight                  17.7%  -19.3%   19.6%   13.0%    9.8% | 100 ->  141    7.1% a year  worst fall -26.0%  worst month  -9.8%
+FF market (all US stocks, value-weighted)        23.9%  -19.9%   26.7%   25.0%   17.6% | 100 ->  185   13.1% a year  worst fall -24.8%  worst month  -9.4%
+broad form minus sector-matched                mean 6.5% a year (NW se 3.2%); ahead in 3 of 5 years, 57% of months
+broad form minus market (value-weighted)       mean 4.0% a year (NW se 4.9%); ahead in 3 of 5 years, 52% of months
+investor form minus sector-matched             mean 6.6% a year (NW se 2.6%); ahead in 5 of 5 years, 62% of months
+investor form minus market (value-weighted)    mean 4.0% a year (NW se 4.1%); ahead in 2 of 5 years, 48% of months
+
+## Luck checks
+broad form against 1000 random portfolios (each name replaced by a random eligible stock of its sector, same holding spells and costs): end value 100 -> 216; random median 157, 5th-95th percentile 137-180; the screen is ahead of 100% of them
+investor form against 1000 draws (each purchase drawn at random from the passers not held; same sell rules): ranked run 100 -> 217; draws median 215, 5th-95th percentile 199-231; ranked run ahead of 62% of the draws; draws ahead of the sector-matched universe 100%, ahead of the market 100%
+
+## New names flagged in the window (first flags, A10 2c) against the matched placebo (5000 sets)
+H = 36 months (flags 202012..202212): n 128; winners (top fifth of their sector) 28.9%, losers (bottom fifth) 9.4%, net hit 19.5%; placebo net hit mean 6.5% sd 5.3%; p 0.007
+   return over the 36 months minus the sector's: mean 22.4%, median 8.7%, share ahead of the sector 59%; big winners 16.4% (placebo 10.8%), big losers 2.3% (placebo 7.3%), lost half or more 1.6%
+H = 12 months (flags 202012..202412): n 192; winners (top fifth of their sector) 28.6%, losers (bottom fifth) 13.0%, net hit 15.6%; placebo net hit mean 4.5% sd 4.2%; p 0.004
+   return over the 12 months minus the sector's: mean 6.1%, median 4.2%, share ahead of the sector 58%; big winners 10.9% (placebo 9.3%), big losers 6.2% (placebo 6.8%), lost half or more 3.6%
+
+nothing stored
+done 115 s
+
+=== END (202 s) ===
