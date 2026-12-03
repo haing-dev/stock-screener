@@ -4,6 +4,48 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Site v3: one block per rule, per-market decisions and the metrics behind them (registered 2026-12-03, BEFORE code)
+
+Descriptive. No rule, label, verdict, config or engine version changes. Asked by the user 2026-12-03: the page must flow
+(1) rule definitions, (2) the metrics each rule tracks, each with its reason, (3) per rule a performance chart against the
+S&P 500 with what the rule was long or short at each point in time, for the full history and for the last five years, with
+the latest decision, (4) the reason for a decision = the metrics as they stood then, shown on hover. No break-down into
+historical periods on the main page; the tool should run its own paper portfolio so the page always shows what it is doing.
+
+1. Pages: index.html = the four steps above, one block per rule (trend, carry, value, economic trend) and one for the
+   whole book; episodes.html = the 14 fixed episodes of site v2 (unchanged content); record.html = the technical record.
+2. A rule's performance line = its monthly in-book gross contribution (p_<rule> of the v2 export) times ONE constant per
+   rule chosen so that the line's volatility over 1975-01..2026-09 is 10% a year ("as if the rule ran alone at the book's
+   level of risk"; before costs; presentation only, no statistic or verdict is read from it; the constant is printed in
+   the build log and the unscaled yearly contribution stays in the results exhibit). S&P 500 = the spx column of
+   series.csv. Full history on a log scale; last five years = the 60 months to the latest month on file.
+3. PC job gm_site_export_v3 (same unlock, pins and gates as gm_site_export_v2, which stay in force; lib site_export3):
+   per month and market, (a) the four rules' positions x the engine's volatility estimate (fam_pos x vol) and the book
+   position x vol; (b) each rule's score for that market as the engine forms it; (c) the inputs the score is formed
+   from, as read at that month-end: trend = the market's own return over the past 1, 3 and 12 months; carry = the carry
+   measure (bond: yield minus the last published 3-month rate; currency: local minus US 3-month rate; energy: the roll
+   yield after the X1 seasonal step) ; value = the value measure (stock index: dividend yield as lagged; bond: yield
+   minus 3-year average inflation; currency: minus the 5-year real change against the dollar) and its rank within its
+   group; economic trend = the four theme readings of the market's country (inflation, trade, monetary, risk) with the
+   sign each carries for the market's type.
+   VENDOR RULE: where the market's return or carry input of that month is an A1 extension cell (vendor data), numeric
+   inputs derived from it are not printed, only their direction (-1 / 0 / +1), and the cell is flagged; positions and
+   scores are the book's own and are printed. Everything else is formed from free public data. No per-market
+   contribution is printed and no return series other than the three trend readings.
+   NEW GATES (any FAIL -> STOP before the first data line): the v2 frame rebuilt in the job has the registered POS SHA
+   9aa69eb449b633a8... (same state as the v2 run); per month, each rule's per-market positions x vol summed by type of
+   market = the v2 frame's exposure by type and rule, and the per-market book positions x vol = its class totals (1e-10
+   before rounding); the trend score recomputed from the three printed readings = the engine's trend score; the economic
+   trend score recomputed from the printed theme readings and the sign table = the engine's; the printed carry and value
+   measures are the frames the engine's carry and value scores are formed from (object identity is not enough: the job
+   re-forms the score from the printed measure with the engine's own rule and compares); the share of market-months in
+   which a rule's position has the sign of its score is printed per rule (not a gate: the cross-sectional rules mix a
+   rank with a sign). Lines parsed back = source; a SHA over the data lines.
+4. Latest decision = the positions set at the last month-end on file, labelled with that date (2026-09 until item 5 runs).
+5. The monthly paper run (TESTING_PROTOCOL 7.10) that appends live months is registered in its own entry before it
+   starts; nothing of it is built under this entry.
+6. Site text about a decision is generated from the exported inputs (same numbers as the pop-up), never typed.
+
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that
 "stem[s] from context, like at a certain period in time, what was happening at macro level, indicated by what index and
