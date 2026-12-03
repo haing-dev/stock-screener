@@ -129,7 +129,13 @@ svg .dot{stroke:var(--bg); stroke-width:2}
 .ep-t h4:first-child{margin-top:4px}
 .readout{font:13.5px/1.5 var(--sans); color:var(--ink-2); margin:10px 0 0; min-height:3em}
 .readout b{color:var(--ink); font-weight:650}
+.src{margin-top:16px} .src h4{margin:0 0 6px}
+.src-g{display:grid; grid-template-columns:1fr 1fr; gap:6px 28px}
+.src table{font-size:13.5px} .src th{border-bottom:1px solid var(--rule); padding:4px 0; font-size:12.5px}
+.src td{padding:5px 8px 5px 0; border-bottom:0} .src td.sb{width:96px; padding-right:0}
+.mb.w{display:inline-block; width:92px; margin-left:0}
 @media (max-width:880px){ .ep{grid-template-columns:1fr} .ep-c{margin-top:14px} }
+@media (max-width:520px){ .src-g{grid-template-columns:1fr} }
 
 /* tables */
 .tw{overflow-x:auto}
@@ -498,8 +504,19 @@ function episodeHTML(e, k, exhibit){
       <div class="ep-r"><span><i class="sw b"></i>Macro book <b>${spct(e.book)}</b></span><span><i class="sw s"></i>S&amp;P 500 <b>${spct(e.spx)}</b></span></div></header>
     <div class="ep-t">${blocks.map(([h, t]) => `<h4>${h}</h4><p>${esc(t)}</p>`).join("")}</div>
     <div class="ep-c">${exhibit ? `<p class="ex-h"><b>Exhibit ${exhibit}.</b> ${esc(e.title)}: indicators, holdings and result</p>` : ""}
-      <div class="chart" data-ep="${e.id}"></div><p class="readout" id="ro-${e.id}"></p></div>
+      <div class="chart" data-ep="${e.id}"></div><p class="readout" id="ro-${e.id}"></p>${sourcesHTML(e)}</div>
   </article>`;
+}
+function sourcesHTML(e){
+  const s = e.sources; if (!s) return "";
+  const A = [["Stocks", s.by_class.eq], ["Bonds", s.by_class.bd], ["Currencies", s.by_class.fx], ["Commodities", s.by_class.cm]];
+  const B = [["Trend", s.by_part.trend], ["Carry", s.by_part.carry], ["Value", s.by_part.value], ["Economic trend", s.by_part.econ]];
+  const max = Math.max(...A.concat(B).map(r => Math.abs(r[1])), 1e-9);
+  const row = ([lab, v]) => `<tr><td>${lab}</td><td class="n">${Math.abs(v * 100) < 0.05 ? "0.0" : (v < 0 ? MINUS : "+") + Math.abs(v * 100).toFixed(1)}</td><td class="sb"><span class="mb w"><i style="${v >= 0 ? "left:50%" : "right:50%"};width:${Math.min(50, Math.abs(v) / max * 50).toFixed(1)}%;background:var(${v >= 0 ? "--long" : "--short"})"></i></span></td></tr>`;
+  return `<div class="src"><h4>Where the result came from</h4>
+    <div class="src-g"><table><thead><tr><th colspan="3">By type of market</th></tr></thead><tbody>${A.map(row).join("")}</tbody></table>
+    <table><thead><tr><th colspan="3">By rule</th></tr></thead><tbody>${B.map(row).join("")}</tbody></table></div>
+    <p class="ex-n">Monthly gains and losses added up over the episode, in percentage points, before trading costs of ${(s.costs * 100).toFixed(1)} points. Added-up figures differ a little from the compounded return above.${e.start < "1986-03" ? " Before March 1986 the commodities group is a single basket of commodities." : ""}</p></div>`;
 }
 function drawEpisode(host){
   const e = P.episodes.find(x => x.id === host.dataset.ep), W = host.clientWidth; if (!e || !W) return;

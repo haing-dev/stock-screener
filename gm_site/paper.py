@@ -266,6 +266,30 @@ def stance(pos, idx):
     return out
 
 
+SUM_TOL = 2e-4      # 6-decimal monthly fields added over an episode against the series' 8-decimal monthly net
+
+
+def episode_sources(pos, series, a, b):
+    """Monthly in-book contributions added up over the months a..b (PC export only): by rule, by type of market,
+    position limits (caps) and costs, in return units; None when a month has no contribution on file. The check value
+    is |sum of parts + caps - costs - sum of the book's monthly net returns|."""
+    if pos is None or pos.get("contrib") is None:
+        return None
+    ms = pos["months"]
+    if a not in ms or b not in ms:
+        return None
+    i0, i1 = ms.index(a), ms.index(b)
+    C = pos["contrib"]
+    cols = ["p_%s" % p for p in PARTS] + ["c_%s" % c for c in CLASSES] + ["caps", "costs"]
+    if any(C[k][i] is None for k in cols for i in range(i0, i1 + 1)):
+        return None
+    tot = {k: sum(C[k][i0:i1 + 1]) for k in cols}
+    net = sum(v for v in window(series, "book", a, b) if v is not None)
+    return {"by_part": {p: tot["p_%s" % p] for p in PARTS}, "by_class": {c: tot["c_%s" % c] for c in CLASSES},
+            "caps": tot["caps"], "costs": tot["costs"], "net_sum": net,
+            "check": abs(sum(tot["p_%s" % p] for p in PARTS) + tot["caps"] - tot["costs"] - net)}
+
+
 def build(series, macro_path=MACRO, positions_path=POSITIONS, episodes_path=EPISODES, strict=True):
     """-> (macro, positions, paper) for the payload. Raises PaperError on an unfilled token or a failed claim.
     strict=False (tests on an invented series only): sign-carrying tokens are filled without their check and failed
@@ -285,7 +309,11 @@ def build(series, macro_path=MACRO, positions_path=POSITIONS, episodes_path=EPIS
              "one": e["one"], "indicators": e["indicators"],
              "book": comp(window(series, "book", e["start"], e["end"])),
              "spx": comp(window(series, "spx", e["start"], e["end"])),
-             "stance": stance(pos, idx) if idx is not None else None}
+             "stance": stance(pos, idx) if idx is not None else None,
+             "sources": episode_sources(pos, series, e["start"], e["end"])}
+        if o["sources"] and o["sources"]["check"] > SUM_TOL * max(1, len(window(series, "book", e["start"], e["end"]))):
+            bad.append("%s: the contributions on file do not add up to the book's monthly returns (off by %.6f)" % (
+                e["id"], o["sources"]["check"]))
         for k in ("happening", "saw", "held", "result"):
             o[k] = R.fill(e[k], e) if e.get(k) else None
         eps.append(o)

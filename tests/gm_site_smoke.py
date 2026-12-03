@@ -291,6 +291,36 @@ def _run(check, tmp):
               hr == [i] and mm[0] == "1974-01" and mm[-1] == "2026-09" and len(mm) == 633 and
               all(PP.prev_month(b) == a for a, b in zip(mm, mm[1:])) and
               all(k in PP.MARKETS for t in pos["top"] for k, _ in t), (hr, i))
+        # contributions (PC export only): planted on a copy of the positions file so that they add up to the book
+        prow = [r_ for r_ in csv.reader(open(PP.POSITIONS, encoding="utf-8")) if r_ and not r_[0].startswith("#")]
+        hx = {k: i for i, k in enumerate(prow[0])}
+        nb = dict(zip(rs["months"], rs["book"]))
+        for r_ in prow[1:]:
+            if r_[0] in nb:
+                g_ = nb[r_[0]] + 0.001
+                for k, v in (("p_trend", 0.6 * g_), ("p_carry", 0.25 * g_), ("p_value", 0.05 * g_), ("p_econ", 0.1 * g_),
+                             ("caps", 0.0), ("costs", 0.001), ("c_eq", 0.3 * g_), ("c_bd", 0.4 * g_), ("c_fx", 0.2 * g_),
+                             ("c_cm", 0.1 * g_)):
+                    r_[hx[k]] = "%.6f" % v
+        pth = os.path.join(tmp, "pos_contrib.csv")
+        csv.writer(open(pth, "w", newline="", encoding="utf-8"), lineterminator="\n").writerows(prow)
+        _m, pos2, pp2 = PP.build(rs, positions_path=pth)
+        g = [e for e in pp2["episodes"] if e["id"] == "gfc"][0]["sources"]
+        i0, i1 = rs["months"].index("2007-07"), rs["months"].index("2009-03")
+        want = sum(0.6 * (v + 0.001) for v in rs["book"][i0:i1 + 1])
+        prow[1 + [r_[0] for r_ in prow[1:]].index("2008-10")][hx["p_trend"]] = "0.500000"
+        csv.writer(open(pth, "w", newline="", encoding="utf-8"), lineterminator="\n").writerows(prow)
+        try:
+            PP.build(rs, positions_path=pth)
+            off = False
+        except PP.PaperError:
+            off = True
+        check("paper: episode sources (PC export) = the monthly contributions added over the episode, by rule and by "
+              "type of market, by hand; none without contributions on file (interim); refused when they do not add up "
+              "to the book's monthly returns",
+              pos2["source"] == "pc" and g is not None and abs(g["by_part"]["trend"] - want) < 1e-4 and
+              abs(sum(g["by_class"].values()) - sum(g["by_part"].values())) < 1e-4 and g["check"] < 1e-4 and off and
+              (pos["contrib"] is not None or all(e["sources"] is None for e in eps)), g)
         wq = B.worst_quarters(rs)
         q = pd.DataFrame({"m": rs["months"], "b": rs["book"], "s": rs["spx"]})
         q["q"] = q["m"].str[:4] + " Q" + ((q["m"].str[5:7].astype(int) - 1) // 3 + 1).astype(str)
