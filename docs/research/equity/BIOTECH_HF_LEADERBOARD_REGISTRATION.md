@@ -56,3 +56,20 @@ US 2021-25 13F/CRSP, logged in SEAL_LOG.md. Reports go to docs/research/equity/b
 
 Limits (in every output): 13F filed up to 45 days after the quarter (not investable), no shorts, cash, options or
 intra-quarter trading, confidential positions appear late; descriptive only.
+
+## Run record (2026-12-02/03)
+- bhf_meta_v1: siccd confirmed in crsp.msf_v2; stksecurityinfohist has ticker/securitytype (ETF_SQL unchanged).
+- eq_bhf_pull_v1: ALL PULLS COMPLETE (2,917 s); ETF check 3 x 63 months.
+- eq_bhf_v1 (report, 3 parts): kept ON THE PC ONLY (WRDS results\results\eq_bhf_v1.txt) because this repository is
+  public; only counts are written here. 5y universe 36 US biotech filers >= $500M (40/50/60% share: 45/36/29), 5
+  consistent under rule 6 (calendar years 2021-25); 3y universe 51. Seed patterns BAKER BROS / BIOTECHNOLOGY VALUE did
+  not match WRDS names (filed as BAKER BROTHERS ADVR / BVF PTNR, both in the universe); Deerfield, Rock Springs,
+  Suvretta, Armistice fail the 50% share; Boxer, Great Point, Foresite below $500M; Sphera not US.
+- Removals by name (rule 9): Johnson & Johnson Innovation (corporate), JTC Employer Solutions Trustee (trustee),
+  Bellevue Asset Management (fund company). Venture firms listed, not ranked: NEA, ARCH, Atlas Venture, SR One, Venrock
+  (VR Adviser). Candidate set = 49 filers -> crash-triage data/funds/candidates.csv (SEC CIKs; Invus CIK 1802978 and
+  Braidwell 1920938 from EDGAR filing index pages).
+- Validation public pipeline vs WRDS, START MW quarters 2023-12..2025-12: Fairmount median abs diff 0.03 pt (pass);
+  Commodore 3.9 pt (fail): three top-20 holdings had no ticker mapping in the public pipeline (Merus N5749R100 ~15-19%,
+  MindMed, Pharvaris). Fix: crash-triage funds.py CINS retry + issuer-name fallback (biotech universe, SEC ticker list);
+  re-check after the next funds run.

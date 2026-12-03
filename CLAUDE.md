@@ -927,7 +927,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   login failing (Duo) since 2026-12-02 14:04 PC time. BOTH REPOS ARE PUBLIC -> page figures come from PUBLIC data only:
   crash-triage pipeline/funds.py + workflow funds.yml (daily 14:17 UTC; SEC 13F, OpenFIGI, Twelve Data 350/day, Massive
   latest) -> data/funds/funds.json -> owner-only page #/funds on the crash-triage site (private/funds.json). Candidates
-  now PROVISIONAL (122 screener specialist filers); WRDS list replaces them. First build: 41 funds with 5y, 12 consistent.
+  WRDS RAN 2026-12-02 (bhf_meta_v1, eq_bhf_pull_v1, eq_bhf_v1; report on the PC only, repo is public): 36 5y / 51 3y
+  biotech filers, 5 consistent on calendar years. Candidates = 49 WRDS filers (venture firms listed, not ranked; run record
+  in the registration). Validation: Fairmount 0.03 pt, Commodore 3.9 pt (unmapped foreign CUSIPs; name fallback pushed
+  aa02a07): re-check after the funds run.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
