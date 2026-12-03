@@ -34,14 +34,19 @@ REPAIRS = os.path.join(REPO, "gm", "site_data", "repairs.json")
 REPAIRS_PC = os.path.join(REPO, "gm", "site_data", "repairs_pc.json")   # tools/gm_repairs/pc_results.py (PC job gm_repairs_v1)   # tools/gm_repairs/reread.py (TESTING_PROTOCOL 7.14)
 REPAIRS_PC2 = os.path.join(REPO, "gm", "site_data", "repairs_pc2.json")  # tools/gm_repairs/pc_results2.py (gm_repairs_v2)
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
-TEMPLATE = os.path.join(HERE, "web", "index.html")          # the white paper (site v2)
+BASE = os.path.join(HERE, "web", "base.html")              # site v4: shared head, lock, navigation and script
+PAGES = (("index.html", "page_home.html", "home", ""), ("trend.html", "page_rule.html", "rule", "trend"),
+         ("carry.html", "page_rule.html", "rule", "carry"), ("value.html", "page_rule.html", "rule", "value"),
+         ("econ.html", "page_rule.html", "rule", "econ"), ("portfolio.html", "page_portfolio.html", "portfolio", ""))
+ETF_MAP = os.path.join(REPO, "gm", "site_data", "etf_map.csv")                # site v4 item 4
+TREND_COMPARE = os.path.join(REPO, "gm", "site_data", "trend_compare.json")   # site v4 item 3
 RECORD = os.path.join(HERE, "web", "record.html")           # the technical record (the page of site v1)
 EPISODES = os.path.join(HERE, "web", "episodes.html")       # the 14 episodes (the middle part of site v2)
 REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")      # the PC job's committed report
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-3.1.0"
+VERSION = "gm_site-4.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -63,6 +68,16 @@ HEADERS = """/*
 /record.html
   Cache-Control: no-cache
 /episodes.html
+  Cache-Control: no-cache
+/trend.html
+  Cache-Control: no-cache
+/carry.html
+  Cache-Control: no-cache
+/value.html
+  Cache-Control: no-cache
+/econ.html
+  Cache-Control: no-cache
+/portfolio.html
   Cache-Control: no-cache
 /data/*
   Cache-Control: no-cache
@@ -373,7 +388,31 @@ def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
             "months": M, "period": s["period"], "series": {c: s[c] for c in COLS},
             "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
-            "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules}
+            "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules,
+            "etf": _etf_map(), "trend_compare": _json_or_none(TREND_COMPARE)}
+
+
+def _etf_map():
+    if not os.path.exists(ETF_MAP):
+        return None
+    with open(ETF_MAP, newline="", encoding="utf-8") as f:
+        return {r["market"]: {k: r[k] for k in ("follows", "etf", "etf_tracks", "match", "differs")}
+                for r in csv.DictReader(f)}
+
+
+def _json_or_none(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def page_html(base, fragment, page, rule, built):
+    """One self-contained page: the shared base with the page's body in place of <!--PAGE-->."""
+    pages_js = open(os.path.join(HERE, "web", "pages.js"), encoding="utf-8").read()
+    html = base.replace("/*__PAGES_JS__*/", pages_js).replace("<!--PAGE-->", fragment)
+    html = html.replace("__PAGE__", page).replace("__RULE__", rule)
+    return html.replace("__BUILD__", built)
 
 
 # =====================================================================================================================
@@ -399,7 +438,12 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     info = dict(sealer.info, check=base64.b64encode(sealer.seal({"ok": True})).decode())
     with open(os.path.join(out_dir, "data", "keyinfo.json"), "w", encoding="utf-8") as f:
         json.dump(info, f)
-    for src, name in ((TEMPLATE, "index.html"), (EPISODES, "episodes.html"), (RECORD, "record.html")):
+    base = open(BASE, encoding="utf-8").read()
+    for name, frag, page, rule in PAGES:
+        fragment = open(os.path.join(HERE, "web", frag), encoding="utf-8").read()
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(page_html(base, fragment, page, rule, data["meta"]["built"]))
+    for src, name in ((EPISODES, "episodes.html"), (RECORD, "record.html")):
         html = open(src, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
             f.write(html)

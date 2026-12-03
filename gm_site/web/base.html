@@ -51,6 +51,32 @@ p{margin:0 0 16px}
 .nav nav::-webkit-scrollbar{display:none}
 .nav nav a{color:var(--ink-2); text-decoration:none; padding:6px 0}
 .nav nav a:hover{color:var(--ink)}
+.nav nav a[aria-current="page"]{color:var(--ink); font-weight:600; box-shadow:inset 0 -2px 0 var(--book)}
+.cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin:22px 0 8px}
+.card{border:1px solid var(--rule); border-radius:10px; padding:16px 18px; background:var(--bg); text-decoration:none; color:inherit; display:flex; flex-direction:column; gap:8px}
+.card:hover{border-color:var(--ink-3, var(--ink-2))}
+.card h3{margin:0; font-size:18px}
+.card p{margin:0; font-size:15px; line-height:1.5; color:var(--ink-2)}
+.card .k{display:flex; gap:18px; margin-top:auto; padding-top:8px; font-family:var(--display); font-size:13px; color:var(--ink-2)}
+.card .k b{display:block; font-size:19px; color:var(--ink); font-weight:650}
+.card .go{font-family:var(--display); font-size:14px; color:var(--book); font-weight:600}
+.kpis{display:flex; flex-wrap:wrap; gap:26px; margin:16px 0 4px; font-family:var(--display)}
+.kpis div{font-size:13px; color:var(--ink-2)}
+.kpis b{display:block; font-size:24px; color:var(--ink); font-weight:650; letter-spacing:-0.01em}
+.hold td.n{white-space:nowrap}
+.hold .tk{font-family:var(--display); font-weight:600}
+.hold .none{color:var(--ink-2); font-size:13px}
+.hold tr.grp td{font-family:var(--display); font-weight:650; padding-top:18px; border-bottom:1px solid var(--rule)}
+.found li{margin:0 0 10px}
+.kick{font-family:var(--display); font-size:13px; margin:0 0 6px}
+.kick a{color:var(--ink-3); text-decoration:none}
+p.asof{font-family:var(--display); font-size:14px; color:var(--ink-2); margin:0 0 6px}
+
+.cmp td.n, .cmp th.n{text-align:right}
+.cmp tr.ours td{font-weight:600}
+.cmp td:first-child{min-width:160px}
+@media (max-width:600px){ .hold th:nth-child(6), .hold td:nth-child(6){display:none} .hold td, .hold th{font-size:13.5px} .hold td:first-child{min-width:96px} }
+
 .nav .side{display:flex; align-items:center; gap:12px; white-space:nowrap}
 .nav .side a{color:var(--ink-2)}
 #theme{font:inherit; color:var(--ink-2); background:none; border:1px solid var(--rule); border-radius:6px; padding:6px 9px; cursor:pointer}
@@ -234,7 +260,7 @@ td.fo::before{background:var(--long)} td.ag::before{background:var(--short)}
 .muted{color:var(--ink-3)}
 </style>
 </head>
-<body>
+<body data-page="__PAGE__" data-rule="__RULE__">
 <div id="lock">
   <form class="box" id="lockForm" autocomplete="off">
     <h1>The Macro Book</h1>
@@ -248,152 +274,15 @@ td.fo::before{background:var(--long)} td.ag::before{background:var(--short)}
 
 <div id="shell" hidden>
 <div class="nav"><div class="wrap">
-  <a class="brand" href="#top">The Macro Book</a>
-  <nav aria-label="Sections">
-    <a href="#now">Now</a><a href="#rules">1 Rules</a><a href="#metrics">2 Metrics</a><a href="#record">3 Record and decisions</a>
-    <a href="#results">Results</a><a href="#risks">Risks</a>
+  <a class="brand" href="./">The Macro Book</a>
+  <nav aria-label="Pages">
+    <a href="./" data-p="home">Overview</a><a href="trend.html" data-p="trend">Trend</a><a href="carry.html" data-p="carry">Carry</a><a href="value.html" data-p="value">Value</a><a href="econ.html" data-p="econ">Economic trend</a><a href="portfolio.html" data-p="portfolio">Portfolio</a>
   </nav>
   <div class="side"><a href="episodes.html">Episodes</a><a href="record.html">Technical record</a><button id="theme" type="button" aria-label="Switch between light and dark">Dark</button></div>
 </div></div>
 
 <main class="wrap" id="top">
-<section class="open">
-  <h1>The Macro Book</h1>
-  <p class="sub">A paper portfolio run by four fixed rules across 61 markets. This page shows what each rule watches, what it has held month by month, and why.</p>
-  <div class="prose">
-    <p class="lead">Once a month, four rules decide whether to be long or short each of 61 markets: stock indexes, government bonds, currencies and commodities. Nobody makes a forecast and nobody overrides the rules.</p>
-    <p>It is a simulation with trading costs deducted, not a fund with money in it. The rules were built on 1975–2010. The years since 2011 were kept locked away until the rules were final.</p>
-  </div>
-</section>
-
-<section id="now">
-  <h2>What the book holds now</h2>
-  <div class="now" id="nowCard"></div>
-</section>
-
-<section id="rules">
-  <h2><span class="stp">1</span>The four rules</h2>
-  <div class="prose"><p>Each rule looks at one kind of information and turns it into a position, long or short, in every market it covers. A rule does not make one call: it makes one for each market, every month.</p></div>
-  <div class="tw"><table class="defs">
-    <thead><tr><th>Rule</th><th>What it does</th><th>Why it can work</th><th class="n">Share of the book's risk</th></tr></thead>
-    <tbody>
-      <tr><td><b>Trend</b></td><td>Buys markets that have been rising and sells short markets that have been falling.</td><td>Large economic changes play out over months or years, so prices often keep moving the same way for a while.</td><td class="n">45%</td></tr>
-      <tr><td><b>Carry</b></td><td>Holds the markets that pay the most for being held, and is short the ones that pay the least.</td><td>The extra income is payment for carrying a risk that others want to be rid of.</td><td class="n">25%</td></tr>
-      <tr><td><b>Value</b></td><td>Inside each group, holds the cheapest markets against the dearest.</td><td>Prices overshoot. A market that has become very cheap next to its peers tends to drift back over several years.</td><td class="n">15%</td></tr>
-      <tr><td><b>Economic trend</b></td><td>Takes the positions that fit the direction of the economy over the past year.</td><td>Markets take time to absorb economic news.</td><td class="n">15%</td></tr>
-    </tbody></table></div>
-  <ol class="flow">
-    <li><b>Score</b>Each rule gives every market a score between fully short and fully long.</li>
-    <li><b>Size by risk</b>A calm market gets a larger position than a jumpy one, so each carries a similar amount of risk.</li>
-    <li><b>Combine</b>The four rules are added at the fixed shares above.</li>
-    <li><b>Set the overall risk</b>The whole book is scaled to swings of about 10% a year, roughly two thirds of the stock market's.</li>
-    <li><b>Trade</b>Positions change once a month, one day after month-end. Trading costs are deducted.</li>
-  </ol>
-</section>
-
-<section id="metrics">
-  <h2><span class="stp">2</span>What each rule watches</h2>
-  <div class="prose"><p>These are the only readings the rules use. Every decision shown further down can be traced back to them.</p></div>
-
-  <h3 class="mh">Trend: three readings per market</h3>
-  <div class="tw"><table class="mt">
-    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
-    <tbody>
-      <tr><td>The market's own price change over the past <b>month</b></td><td rowspan="3">Up counts as a vote to be long, down as a vote to be short. Three votes the same way give a full position. Two against one give a third of it.</td><td>Reacts first when a market turns.</td></tr>
-      <tr><td>Its price change over the past <b>3 months</b></td><td>Confirms that a turn is more than noise.</td></tr>
-      <tr><td>Its price change over the past <b>12 months</b></td><td>The main direction. It changes slowly, so it keeps the rule in long moves.</td></tr>
-    </tbody></table></div>
-  <p class="ex-n">Used in all 61 markets.</p>
-
-  <h3 class="mh">Carry: what a market pays if prices stand still</h3>
-  <div class="tw"><table class="mt">
-    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
-    <tbody>
-      <tr><td><b>Bonds:</b> the bond's yield minus the 3-month interest rate</td><td>The wider the gap, the more a holder earns: long. A negative gap: short.</td><td>A holder is paid for lending long instead of short.</td></tr>
-      <tr><td><b>Currencies:</b> the country's 3-month interest rate minus the US rate</td><td>Higher rate than the dollar: long that currency. Lower: short.</td><td>Money earns more in the higher-rate currency as long as the exchange rate holds.</td></tr>
-      <tr><td><b>Oil and gas:</b> the gap between the price for the nearest delivery and the next one</td><td>Nearest delivery dearer: long. Cheaper: short.</td><td>Buyers pay extra for supply now when a market is tight.</td></tr>
-    </tbody></table></div>
-  <p class="ex-n">Half of each position comes from whether the reading is positive or negative, half from where the market ranks in its group. Not used for stock indexes, metals or crops. In natural gas and gasoline the usual seasonal pattern is taken out first.</p>
-
-  <h3 class="mh">Value: how cheap a market is next to its peers</h3>
-  <div class="tw"><table class="mt">
-    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
-    <tbody>
-      <tr><td><b>Stock indexes:</b> dividend yield</td><td rowspan="3">Markets are ranked inside their group. The rule is long the cheapest and short the dearest, so the group as a whole nets to zero.</td><td>A high yield means a low price for the same payout.</td></tr>
-      <tr><td><b>Bonds:</b> the 10-year yield minus average inflation of the past 3 years</td><td>What the bond pays after inflation.</td></tr>
-      <tr><td><b>Currencies:</b> the change against the dollar over 5 years, after inflation</td><td>A currency that has fallen a long way in real terms is cheap.</td></tr>
-    </tbody></table></div>
-  <p class="ex-n">Not used for commodities.</p>
-
-  <h3 class="mh">Economic trend: four readings per country</h3>
-  <div class="prose"><p style="font-size:16.5px">Each reading is the change over the past twelve months, measured against that country's own history. The same reading can count for one type of market and against another.</p></div>
-  <div class="tw"><table class="mt sg">
-    <thead><tr><th>Reading, when it is rising</th><th>Stocks</th><th>Bonds</th><th>The currency</th><th>Commodities</th><th>Why it is there</th></tr></thead>
-    <tbody>
-      <tr><td><b>Inflation</b> is rising</td><td class="ag">against</td><td class="ag">against</td><td class="fo">for</td><td class="fo">for</td><td>Inflation eats into what stocks and bonds pay, and lifts prices of goods.</td></tr>
-      <tr><td><b>The currency</b> is weakening</td><td class="fo">for</td><td class="ag">against</td><td class="ag">against</td><td class="ag">against</td><td>A weaker currency helps exporters and tends to keep falling.</td></tr>
-      <tr><td><b>Short-term interest rates</b> are rising</td><td class="ag">against</td><td class="ag">against</td><td class="fo">for</td><td class="ag">against</td><td>Tighter money slows the economy and draws money into the currency.</td></tr>
-      <tr><td><b>Stock prices and credit</b> are improving</td><td class="fo">for</td><td class="ag">against</td><td class="fo">for</td><td class="fo">for</td><td>When investors are willing to take risk, risky markets tend to keep gaining.</td></tr>
-    </tbody></table></div>
-  <p class="ex-n">The four readings are averaged into one position per market. Falling readings count the opposite way.</p>
-</section>
-
-<section id="record">
-  <h2><span class="stp">3</span>Each rule's record and its decisions</h2>
-  <div class="prose">
-    <p>For each rule: how it has done against the S&amp;P 500, and under the line what it held each month. Blue is long, red is short, a deeper colour is a bigger position. The first chart covers the full history, the second the last five years.</p>
-    <p id="whyNote"></p>
-    <p class="ex-n" style="margin-top:0">Each rule's line shows its gains and losses inside the book, before trading costs, scaled up as if the rule ran alone at the book's level of risk. Returns are above the return on cash. Positions are those held during each month, decided at the end of the month before. Currencies are counted against the US dollar.</p>
-  </div>
-  <div id="ruleBlocks"></div>
-</section>
-
-<section id="results">
-  <h2>Results</h2>
-  <div class="prose">
-    <p>The history falls into two parts, and they should be read differently. The rules were built using data from 1975 to 2010, so results for those years are flattered. The years from 2011 on were locked away until the rules were final, and then run once. They are the fairer test.</p>
-  </div>
-  <figure class="ex">
-    <p class="ex-h"><b>Exhibit <span data-x="res"></span>.</b> The two periods side by side</p>
-    <p class="ex-s">All returns are above the return on cash and after trading costs. "Size of swings" is the yearly volatility. "Return per unit of risk" is the return divided by the size of swings, also called the Sharpe ratio.</p>
-    <div class="tw"><table id="resTable"></table></div>
-  </figure>
-  <div class="prose">
-    <p>In the years the rules were built on, the book earned <span data-v="d_ann"></span> a year above cash. In the years it had never seen, it earned <span data-v="h_ann"></span> a year: about a quarter as much per unit of risk. Published strategies of the same kind fell by about as much: AQR's public multi-style macro factor went from <span data-v="aqr_d"></span> to <span data-v="aqr_h"></span> per unit of risk across the same two periods, this book from <span data-v="d_sr"></span> to <span data-v="h_sr"></span>.</p>
-    <p>The clearest pattern in fifty years is what the book did when stocks fell hard. In the S&amp;P 500's ten worst quarters since 1975, the book made money in <span data-v="wq_up"></span>. Across all <span data-v="down_n"></span> quarters in which the S&amp;P 500 fell, the book rose in <span data-v="up_when_down"></span>.</p>
-  </div>
-  <figure class="ex">
-    <p class="ex-h"><b>Exhibit <span data-x="worst"></span>.</b> When stocks fell</p>
-    <p class="ex-s">The ten worst calendar quarters for the S&amp;P 500 since 1975, with the macro book's return in the same quarter. Returns above cash.</p>
-    <div class="legend"><span><i class="s"></i>S&amp;P 500</span><span><i class="b"></i>Macro book</span></div>
-    <div class="chart" id="chWorst" style="max-width:760px"></div>
-  </figure>
-  <figure class="ex">
-    <p class="ex-h"><b>Exhibit <span data-x="con"></span>.</b> Which rule earned the return</p>
-    <p class="ex-s">Each rule's contribution to the book's yearly return above cash, in percentage points, measured inside the book and not scaled.</p>
-    <div class="tw" style="max-width:760px"><table id="conTable"></table></div>
-  </figure>
-  <div class="prose">
-    <h3 style="margin-top:34px">What to expect from here</h3>
-    <p style="margin-top:10px">For planning, the honest figure is the one from the years the rules had never seen: <span data-v="h_sr"></span> of return per unit of risk. Fifteen years is a short record, so the range around that figure is wide, from <span data-v="pl_lo"></span> to <span data-v="pl_hi"></span>. At the level of risk the book ran in those years, that means about <span data-v="h_ann"></span> a year above cash, with a plausible range from roughly <span data-v="pl_lo_ann"></span> to <span data-v="pl_hi_ann"></span>. <span id="planExtra"></span></p>
-  </div>
-</section>
-
-<section id="risks">
-  <h2>What can go wrong</h2>
-  <div class="prose">
-    <ul class="risks">
-      <li><b>Sudden reversals.</b> Monthly rules cannot react to a crash that arrives without warning. October 1987 cost the book <span data-v="oct87"></span> in one month. In 2020 the rules coped with the crash but stayed short stocks into the rebound, and the book lost money over the year.</li>
-      <li><b>Long dry spells.</b> From March 2016 to the end of 2019 the book earned nothing while stocks returned <span data-v="calm_spx"></span>.</li>
-      <li><b>A smaller edge.</b> Since 2011 the return per unit of risk has been about a quarter of what the earlier years showed. It may stay there, or shrink further.</li>
-      <li><b>Costs.</b> Trading costs now take almost a third of the return before costs, and real trading may cost more than the estimate used here. <span id="costExtra"></span></li>
-      <li><b>One rule has not worked.</b> Value has contributed nothing since 2011.</li>
-      <li><b>It is a simulation.</b> No money has been invested. Some of the market data has gaps, mostly in commodities, and leaving out the markets with the weakest data lowers the 2011–2026 result by about <span data-v="weak_cut"></span>.</li>
-    </ul>
-    <p style="margin-top:22px">How the rules were tested, and every correction made along the way, is in the <a href="record.html">technical record</a>. The same history told period by period, from the Volcker shock to today, is on the <a href="episodes.html">episodes page</a>.</p>
-  </div>
-</section>
-
+<!--PAGE-->
 <footer><span id="foot"></span></footer>
 </main>
 </div>
@@ -450,6 +339,7 @@ function renderResults(){
     <tr><th></th><th class="n">Macro book</th><th class="n">S&amp;P 500</th><th class="n">Macro book</th><th class="n">S&amp;P 500</th></tr></thead><tbody>` +
     row("Return a year above cash", x => pct(x.ann)) + row("Size of swings", x => pct(x.vol)) + row("Return per unit of risk", x => x.sharpe.toFixed(2)) + row("Worst fall from a high", x => pct(x.maxdd, 0)) + "</tbody>";
   const r = D.repairs_pc && D.repairs_pc.r17;
+  if (!$("#conTable")) return;
   if (!r){ $("#conTable").closest("figure").hidden = true; return; }
   const rows = [["Trend", "trend"], ["Carry", "carry"], ["Economic trend", "econ"], ["Value", "value"], ["Position limits", "caps"], ["Trading costs", "costs"]];
   const max = Math.max(...rows.flatMap(([, k]) => [Math.abs(r.design[k].mean), Math.abs(r.holdout[k].mean)]));
@@ -488,7 +378,7 @@ function fillValues(){
     weak_cut: weak ? (Math.abs(1 - weak.holdout / weak.full) > 0.28 && Math.abs(1 - weak.holdout / weak.full) < 0.38 ? "a third" : pct(1 - weak.holdout / weak.full, 0)) : null,
   };
   $$("[data-v]").forEach(el => { const v = V[el.dataset.v]; el.textContent = v == null ? "–" : v; });
-  const P2 = D.repairs_pc2;
+  const P2 = D.repairs_pc2; if (!$("#costExtra")) return;
   if (P2 && P2.r13 && P2.r13.b){ const o = P2.r13;
     $("#costExtra").textContent = `With the higher cost estimates of a published study (Hurst, Ooi and Pedersen, 2017), which also charge far more for the years before 2003, the return per unit of risk falls from ${o.as_run.design.toFixed(2)} to ${o.b.design.toFixed(2)} for 1975–2010 and from ${o.as_run.holdout.toFixed(2)} to ${o.b.holdout.toFixed(2)} for 2011–2026.`;
     $("#planExtra").textContent = `With the higher trading-cost estimates of a published study, described under the risks below, the figure is ${o.b.holdout.toFixed(2)}.`; }
@@ -510,12 +400,11 @@ const prev = m => addMonth(m, -1), cap1 = s => s.charAt(0).toUpperCase() + s.sli
 const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
 const sp = (x, d = 1) => (x < 0 ? MINUS : "+") + Math.abs(x).toFixed(d);
 
-function ruleRet(rule){                                     // monthly return of a rule's line, aligned with D.months
-  if (rule === "book") return D.series.book;
-  const C = D.positions && D.positions.contrib, k = D.rules.scale && D.rules.scale[rule];
-  if (!C || !k) return null;
-  return D.months.map(m => { const i = PI[m], v = i == null ? null : C["p_" + rule][i]; return v == null ? null : v * k; });
+function ruleRet(rule){                                     // site v4 item 2: the rule run alone after costs, plus interest on cash
+  const r = D.series[rule], c = D.series.cash; if (!r) return null;
+  return D.months.map((m, i) => r[i] == null ? null : r[i] + (c[i] || 0));
 }
+const spxRet = i => D.series.spx[i] == null ? null : D.series.spx[i] + (D.series.cash[i] || 0);
 /* positions held during month m were set at the month-end before */
 function mPos(rule, k, m){ if (!DT) return null; const i = DTM[prev(m)]; if (i == null) return null; const v = DT.pos[rule][i * DT.nk + k]; return v == null ? null : v; }
 function gPos(rule, cls, m){ const i = PI[prev(m)]; if (i == null) return null; const v = D.positions.x[cls + "_" + (rule === "book" ? "net" : rule)][i]; return v == null ? null : v; }
@@ -639,9 +528,9 @@ function drawFig(host){
   if (!R){ host.innerHTML = `<p class="ex-n">The rule-by-rule record is not on the page yet.</p>`; return; }
   const n0 = five ? Math.max(0, M.length - 60) : 0, months = M.slice(n0), n = months.length;
   let mode = host.dataset.mode; const rows = figRows(rule, mode, months); if (rows[0].kind === "group") mode = "group";
-  const small = W < 600, names = mode === "market" && five, mL = names ? (small ? 104 : 150) : (small ? 82 : 96), mR = small ? 8 : 104;
+  const small = W < 600, names = mode === "market" && five, mL = names ? (small ? 104 : 150) : (small ? 82 : 96), mR = small ? 8 : 128;
   const step = (W - mL - mR) / n, xe = j => mL + step * j, base = five ? 100 : 1;
-  const A = [base], B = [base]; for (let i = n0; i < M.length; i++){ A.push(A[A.length - 1] * (1 + (R[i] == null ? 0 : R[i]))); B.push(B[B.length - 1] * (1 + (D.series.spx[i] == null ? 0 : D.series.spx[i]))); }
+  const A = [base], B = [base]; for (let i = n0; i < M.length; i++){ A.push(A[A.length - 1] * (1 + (R[i] == null ? 0 : R[i]))); B.push(B[B.length - 1] * (1 + (spxRet(i) == null ? 0 : spxRet(i)))); }
   const Hc = five ? (small ? 180 : 210) : (small ? 220 : 280), y0 = 12, y1 = Hc - 24, nmA = RULES.find(r => r.id === rule).name.replace("The whole book", "Macro book");
   let lo = Math.min(...A, ...B), hi = Math.max(...A, ...B), ys, ticks;
   if (five){ const pad = (hi - lo) * 0.08; lo -= pad; hi += pad; ys = v => y0 + (y1 - y0) * (1 - (v - lo) / (hi - lo)); ticks = niceTicks(lo, hi, 4); }
@@ -680,9 +569,9 @@ function drawFig(host){
     if (yv >= Hc){ const j = ry.findIndex((t, q) => yv - Hc >= t - (q && rows[q].first ? gg / 2 : 0) && yv - Hc < t + rh + gap); if (j < 0) return hide(); const r = rows[j];
       html = r.kind === "group" ? groupHTML(rule, r.cls, m) : whyHTML(rule, r.k, m); why = true;
       cellm.style.display = "block"; cellm.style.left = (xe(i) - 1.5) + "px"; cellm.style.top = (Hc + ry[j] - 1.5) + "px"; cellm.style.width = (Math.max(3, step) + 3) + "px"; cellm.style.height = (rh + 2) + "px"; }
-    else { const ra = R[n0 + i], rb = D.series.spx[n0 + i];
+    else { const ra = R[n0 + i], rb = spxRet(n0 + i);
       html = `<div class="w-h"><b>${mlab(m)}</b></div><table><tr><td><i class="sw b"></i>${esc(nmA)}</td><td class="n">$${num0(A[i + 1])}</td><td class="n">${ra == null ? "" : spct(ra)}</td></tr><tr><td><i class="sw s"></i>S&amp;P 500</td><td class="n">$${num0(B[i + 1])}</td><td class="n">${rb == null ? "" : spct(rb)}</td></tr></table>
-        <div class="w-f">Value of $${base} put in ${five ? "five years ago" : "in 1975"}, and the month's return. Point at the strip below to see what was held and why.</div>`; }
+        <div class="w-f">Value of $${base} put in ${five ? "five years ago" : "in 1975"}, and the month's return, both including interest on cash. Point at the strip below to see what was held and why.</div>`; }
     tip.innerHTML = html; tip.style.display = "block"; const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.max(0, Math.min(W - tw, x + 16 + tw > W ? x - tw - 14 : x + 16)) + "px";
     const below = yv + 18, room = window.innerHeight - ev.clientY - 24; tip.style.top = (why && room < th ? Math.max(-th + 20, yv - th - 14) : below) + "px"; };
@@ -745,10 +634,11 @@ function setupRules(){
     for (const f of ["book", "trend", "carry", "value", "econ"]) SCR[f] = scaleOf(DT.pos[f]); }
   for (const f of ["book", "trend", "carry", "value", "econ"]) SCG[f] = scaleOf(TYPES.flatMap(([c]) => D.positions.x[c + "_" + (f === "book" ? "net" : f)]));
 }
+/*__PAGES_JS__*/
 /* ------------------------------------------------------------------ start */
 function drawAll(){
   COL = {mid: hex(css("--mid")), long: hex(css("--long")), short: hex(css("--short"))};
-  paintLegends(); $$(".rf").forEach(drawFig); drawWorst();
+  paintLegends(); $$(".rf").forEach(drawFig); if ($("#chWorst")) drawWorst();
 }
 async function start(){
   const buf = await (await fetch("data/data.bin", {cache: "no-cache"})).arrayBuffer();
@@ -756,7 +646,7 @@ async function start(){
   D.months.forEach((m, i) => MI[m] = i);
   if (D.positions) D.positions.months.forEach((m, i) => PI[m] = i);
   $("#lock").hidden = true; $("#shell").hidden = false; themeLabel();
-  setupRules(); renderRuleBlocks(); renderNow(); renderResults(); fillValues();
+  setupRules(); renderPage();
   const M = D.meta; $("#foot").textContent = `Data from ${mlab(M.first)} to ${mlab(M.last)}. Built ${M.built}. Paper research; nothing here is investment advice.`;
   drawAll();
   let t, w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(t); t = setTimeout(drawAll, 150); });

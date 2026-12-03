@@ -1,0 +1,59 @@
+<section class="open">
+  <h1>The Macro Book</h1>
+  <p class="sub">A paper portfolio that runs itself: four fixed rules, 61 markets, one decision a month.</p>
+  <div class="prose">
+    <p class="lead">Once a month, four rules decide whether to be long or short each of 61 markets: stock indexes, government bonds, currencies and commodities. Nobody forecasts and nobody overrides them.</p>
+    <p>No money is invested; trading costs are deducted as if it were. The rules were built on 1975–2010. The years from 2011 on were kept locked away until the rules were final, then run once, so they are the fair test.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section id="now">
+  <h2>What it holds now</h2>
+  <div class="now" id="nowCard"></div>
+</section>
+
+<section id="rules">
+  <h2>The four rules</h2>
+  <div class="prose"><p>Each rule looks at one kind of information and turns it into a position in every market it covers. The book adds them up: trend carries 45% of the risk, carry 25%, value and economic trend 15% each. The figures on each card are its return per unit of risk on its own, after costs.</p></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="record">
+  <h2>The record</h2>
+  <div id="bookFigs"></div>
+</section>
+
+<section id="results">
+  <h2>How to read the results</h2>
+  <figure class="ex">
+    <p class="ex-h"><b>Exhibit <span data-x="res"></span>.</b> The two periods side by side</p>
+    <p class="ex-s">Returns above cash, after trading costs. Return per unit of risk is the return divided by the size of the swings.</p>
+    <div class="tw"><table id="resTable"></table></div>
+  </figure>
+  <div class="prose">
+    <p>In the years it never saw, the book earned about a quarter as much per unit of risk as in the years it was built on. Published strategies of the same kind fell about as much: AQR's public multi-style macro factor went from <span data-v="aqr_d"></span> to <span data-v="aqr_h"></span>, this book from <span data-v="d_sr"></span> to <span data-v="h_sr"></span>. Plan on the second figure, with a wide range around it: <span data-v="pl_lo"></span> to <span data-v="pl_hi"></span>. <span id="planExtra"></span></p>
+    <p>Its most useful habit is what it did when stocks fell hard: it made money in <span data-v="wq_up"></span> of the S&amp;P 500's ten worst quarters since 1975.</p>
+  </div>
+  <figure class="ex">
+    <p class="ex-h"><b>Exhibit <span data-x="worst"></span>.</b> When stocks fell</p>
+    <p class="ex-s">The ten worst calendar quarters for the S&amp;P 500 since 1975, with the book's return in the same quarter. Returns above cash.</p>
+    <div class="legend"><span><i class="s"></i>S&amp;P 500</span><span><i class="b"></i>Macro book</span></div>
+    <div class="chart" id="chWorst" style="max-width:760px"></div>
+  </figure>
+</section>
+
+<section id="risks">
+  <h2>What can go wrong</h2>
+  <div class="prose">
+    <ul class="risks">
+      <li><b>Sudden reversals.</b> A monthly rule cannot react to a crash that comes without warning. October 1987 cost the book <span data-v="oct87"></span> in one month.</li>
+      <li><b>Long dry spells.</b> From March 2016 to the end of 2019 the book earned nothing while stocks returned <span data-v="calm_spx"></span>.</li>
+      <li><b>A smaller edge.</b> Since 2011 it has earned about a quarter of what the earlier years showed, and it may shrink further.</li>
+      <li><b>Costs.</b> Trading costs take almost a third of the return before costs. <span id="costExtra"></span></li>
+      <li><b>One rule has not worked.</b> Value has added nothing since 2011.</li>
+    </ul>
+    <p style="margin-top:22px">The same history told period by period is on the <a href="episodes.html">episodes page</a>; every test and correction is in the <a href="record.html">technical record</a>.</p>
+  </div>
+</section>
+

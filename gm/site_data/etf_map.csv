@@ -1,0 +1,63 @@
+market,follows,etf,etf_tracks,match,differs
+eq_us_spx,S&P 500 futures,SPY,S&P 500,same index,Pays dividends; the futures return is above cash.
+eq_us_ndx,Nasdaq 100 futures,QQQ,Nasdaq 100,same index,As above.
+eq_us_r2k,Russell 2000 futures,IWM,Russell 2000,same index,As above.
+eq_eu_stoxx50,Euro Stoxx 50 futures,EZU,MSCI EMU (large and mid euro-area companies),similar index,"Wider index; priced in dollars, so the euro moves it too."
+eq_de_dax,DAX futures,EWG,MSCI Germany,similar index,"Priced in dollars, so the euro moves it too."
+eq_gb_ftse,FTSE 100 futures,EWU,MSCI United Kingdom,similar index,"Priced in dollars, so the pound moves it too."
+eq_fr_cac,CAC 40 futures,EWQ,MSCI France,similar index,"Priced in dollars, so the euro moves it too."
+eq_jp_nikkei,Nikkei 225 futures,EWJ,MSCI Japan,similar index,"Priced in dollars, so the yen moves it too."
+eq_ca_tsx,S&P/TSX 60 futures,EWC,MSCI Canada,similar index,"Priced in dollars, so the Canadian dollar moves it too."
+eq_au_asx,S&P/ASX 200 futures,EWA,MSCI Australia,similar index,"Priced in dollars, so the Australian dollar moves it too."
+eq_hk_hsi,Hang Seng futures,EWH,MSCI Hong Kong,similar index,Different index make-up.
+eq_cn,Chinese large companies,MCHI,MSCI China,same as the book's source,The book uses this fund's price where no futures history exists.
+eq_kr_kospi,KOSPI 200 futures,EWY,MSCI Korea,similar index,"Priced in dollars, so the won moves it too."
+eq_tw,Taiwan stock index,EWT,MSCI Taiwan,same as the book's source,Priced in dollars.
+eq_in,Indian stock index,INDA,MSCI India,same as the book's source,Priced in dollars.
+eq_br_ibov,Bovespa index,EWZ,MSCI Brazil,similar index,"Priced in dollars, so the real moves it too."
+eq_mx_ipc,Mexican IPC index,EWW,MSCI Mexico,similar index,"Priced in dollars, so the peso moves it too."
+eq_za,South African stock index,EZA,MSCI South Africa,similar index,"Priced in dollars, so the rand moves it too."
+bd_us_2y,2-year Treasury note futures,SHY,Treasuries 1-3 years,similar maturity,A spread of maturities; pays interest.
+bd_us_5y,5-year Treasury note futures,IEI,Treasuries 3-7 years,similar maturity,As above.
+bd_us_10y,10-year Treasury note futures,IEF,Treasuries 7-10 years,similar maturity,As above.
+bd_us_30y,Treasury bond futures,TLT,Treasuries over 20 years,similar maturity,As above.
+bd_de_10y,German 10-year Bund futures,,,none,No US-listed fund holds only German government bonds; futures only.
+bd_gb_10y,UK 10-year gilt futures,,,none,Futures only.
+bd_jp_10y,Japanese 10-year bond futures,,,none,Futures only.
+bd_ca_10y,Canadian 10-year bond futures,,,none,Futures only.
+bd_au_10y,Australian 10-year bond futures,,,none,Futures only.
+st_de_2y,German 2-year Schatz futures,,,none,Futures only.
+st_gb_5y,UK 5-year government bond,,,none,Futures only.
+st_ca_2y,Canadian 2-year bond,,,none,Futures only.
+st_au_2y,Australian 3-year bond futures,,,none,Futures only.
+st_jp_2y,Japanese 2-year government bond,,,none,No traded fund or liquid futures; shown for the record.
+fx_eur,Euro against the dollar,FXE,Euro,same currency,Holds euro deposits; earns the euro interest rate.
+fx_jpy,Yen against the dollar,FXY,Japanese yen,same currency,"As above, in yen."
+fx_gbp,Pound against the dollar,FXB,British pound,same currency,"As above, in pounds."
+fx_chf,Swiss franc against the dollar,FXF,Swiss franc,same currency,"As above, in francs."
+fx_aud,Australian dollar against the US dollar,FXA,Australian dollar,same currency,As above.
+fx_nzd,New Zealand dollar against the US dollar,,,none,Currency futures or forwards only.
+fx_cad,Canadian dollar against the US dollar,FXC,Canadian dollar,same currency,As above.
+fx_sek,Swedish krona against the dollar,,,none,Currency futures or forwards only.
+fx_nok,Norwegian krone against the dollar,,,none,Currency futures or forwards only.
+fx_mxn,Mexican peso against the dollar,,,none,Currency futures or forwards only.
+fx_brl,Brazilian real against the dollar,,,none,Currency forwards only.
+fx_krw,Korean won against the dollar,,,none,Currency forwards only.
+fx_zar,South African rand against the dollar,,,none,Currency futures or forwards only.
+cm_wti,WTI crude oil futures,USO,WTI crude oil futures,same market,Rolls its contracts on its own schedule.
+cm_brent,Brent crude oil futures,BNO,Brent crude oil futures,same market,As above.
+cm_natgas,Natural gas futures,UNG,Natural gas futures,same market,As above; has lost heavily to rolling.
+cm_heatoil,Heating oil futures,,,none,Futures only.
+cm_gasoline,Gasoline futures,UGA,Gasoline futures,same market,Rolls its contracts on its own schedule.
+cm_gold,Gold futures,GLD,Gold held in a vault,similar,"Holds the metal, so it does not earn or pay the futures' carry."
+cm_silver,Silver futures,SLV,Silver held in a vault,similar,As above.
+cm_copper,Copper futures,CPER,Copper futures,same market,Rolls its contracts on its own schedule.
+cm_platinum,Platinum futures,PPLT,Platinum held in a vault,similar,Holds the metal.
+cm_corn,Corn futures,CORN,Corn futures,same market,Spreads over several delivery months.
+cm_wheat,Wheat futures,WEAT,Wheat futures,same market,As above.
+cm_soybeans,Soybean futures,SOYB,Soybean futures,same market,As above.
+cm_sugar,Sugar futures,CANE,Sugar futures,same market,As above.
+cm_coffee,Coffee futures,,,none,Futures only.
+cm_cotton,Cotton futures,,,none,Futures only.
+cm_cattle,Live cattle futures,,,none,Futures only.
+cm_aqr_ew,"Equal-weight commodity basket (history only, to 2000)",,,none,Used only before 2001.
