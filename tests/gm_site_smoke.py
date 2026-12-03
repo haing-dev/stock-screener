@@ -77,21 +77,23 @@ def _run(check, tmp):
     wr = open(os.path.join(out, "wrangler.jsonc"), encoding="utf-8").read()
     wj = json.loads(wr[wr.index("{"):])
     blob = open(os.path.join(out, "data", "data.bin"), "rb").read()
-    check("gm_site build: index.html (paper), record.html (technical record), data.bin, keyinfo.json, wrangler.jsonc "
+    check("gm_site build: index.html (paper), episodes.html, record.html (technical record), data.bin, keyinfo.json, wrangler.jsonc "
           "(Worker macro-book, static assets), .assetsignore, _headers, robots.txt; data.bin is not gzip / JSON in "
           "the clear",
-          files == sorted(["index.html", "record.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc",
+          files == sorted(["index.html", "episodes.html", "record.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc",
                            ".assetsignore", "_headers", "robots.txt"]) and wj["name"] == "macro-book" and
           wj["assets"]["directory"] == "./" and "wrangler.jsonc" in open(os.path.join(out, ".assetsignore")).read()
           and blob[:2] != b"\x1f\x8b" and b"book" not in blob, files)
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
     rec = open(os.path.join(out, "record.html"), encoding="utf-8").read()
+    epi = open(os.path.join(out, "episodes.html"), encoding="utf-8").read()
     check("gm_site pages: no external script, stylesheet, font or image in either page; build stamp set; titles; the "
           "paper links to the record and the record back",
           all("<script src" not in h and "<link" not in h and "__BUILD__" not in h and "http://" not in
-              h.replace("http://www.w3.org/2000/svg", "") and "https://" not in h for h in (html, rec)) and
+              h.replace("http://www.w3.org/2000/svg", "") and "https://" not in h for h in (html, rec, epi)) and
           "<title>The Macro Book</title>" in html and "<title>Macro Book: Technical Record</title>" in rec and
-          'href="record.html"' in html and 'href="./"' in rec)
+          "<title>The Macro Book: Episodes</title>" in epi and 'href="record.html"' in html and
+          'href="episodes.html"' in html and 'href="./"' in rec and 'href="./"' in epi)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)

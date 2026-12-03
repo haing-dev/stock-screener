@@ -175,6 +175,63 @@ footer{margin-top:90px; border-top:1px solid var(--rule); padding:22px 0 60px; f
 #lock .btn[disabled]{opacity:.6}
 #lockMsg{font:14px/1.4 var(--sans); color:var(--short); min-height:1.4em; margin-top:12px}
 [hidden]{display:none !important}
+
+/* ---- site v3: steps, metric tables, rule blocks ---- */
+h2 .stp{display:inline-block; font:650 15px/30px var(--sans); width:30px; height:30px; text-align:center; border-radius:50%; background:var(--ink); color:var(--bg); margin-right:12px; vertical-align:4px}
+table.defs td, table.mt td{font-size:15px; line-height:1.5}
+table.defs td:first-child{white-space:nowrap}
+h3.mh{margin:38px 0 8px; font-size:19px}
+table.mt td:first-child{width:34%}
+table.mt.sg td:first-child{width:24%}
+table.mt.sg td.fo, table.mt.sg td.ag{font-weight:650; white-space:nowrap}
+td.fo::before, td.ag::before{content:""; display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px}
+td.fo::before{background:var(--long)} td.ag::before{background:var(--short)}
+
+.now{border:1px solid var(--rule); border-radius:12px; padding:20px 22px; font-family:var(--sans); margin-top:6px}
+.now .asof{font-size:13.5px; color:var(--ink-3); margin:0 0 12px}
+.now .gr{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px}
+.now .g{border-radius:8px; padding:10px 12px; background:var(--wash); font-size:14px; color:var(--ink-2)}
+.now .g b{display:block; font:650 17px/1.3 var(--display); color:var(--ink)}
+.now .g i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px}
+.now h4{margin:14px 0 6px}
+.now table td{font-size:14.5px; padding:7px 12px 7px 0}
+.now p{font-size:15px; line-height:1.5; margin:0 0 6px; color:var(--ink-2)}
+@media (max-width:700px){ .now .gr{grid-template-columns:1fr 1fr} }
+
+.rb{padding:44px 0 8px; border-top:1px solid var(--rule); margin-top:36px}
+.rb > header{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px}
+.rb h3{font-size:26px}
+.rb .rb-d{font:15.5px/1.45 var(--sans); color:var(--ink-2); margin:0}
+.rb .rb-now{font:15px/1.5 var(--sans); color:var(--ink); background:var(--wash); border-radius:8px; padding:10px 14px; margin:14px 0 0; max-width:820px}
+.rb figure.ex{margin:26px 0 30px}
+.ctl{display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; margin:0 0 8px}
+.ctl button{font:13px var(--sans); padding:6px 11px; border:0; background:none; color:var(--ink-2); cursor:pointer}
+.ctl button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
+.rf{position:relative; width:100%}
+.rf svg, .rf canvas{display:block}
+.rf .colmark{position:absolute; top:0; bottom:0; background:var(--ink); opacity:.10; pointer-events:none; display:none}
+.rf .cellmark{position:absolute; border:1.5px solid var(--ink); border-radius:2px; pointer-events:none; display:none}
+.lg{display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; font:13px/1.2 var(--sans); color:var(--ink-2); margin:0 0 8px}
+.lg .sc{display:inline-flex; align-items:center; gap:3px}
+.lg .sc i{display:inline-block; width:13px; height:11px; border-radius:2px; margin:0}
+.tip.why{min-width:270px; max-width:340px; padding:12px 13px}
+.why .w-h{display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--ink-3)}
+.why .w-h b{font:650 15px/1.2 var(--display); color:var(--ink)}
+.why .w-d{font:650 14px/1.3 var(--sans); margin:6px 0 8px}
+.why .w-d i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px}
+.why table{font-size:12.5px; margin:4px 0 2px}
+.why td{padding:3px 8px 3px 0; border:0; vertical-align:middle}
+.why td.n{padding-right:0}
+.why .w-s{margin:6px 0 2px; color:var(--ink)}
+.why .w-f{margin-top:7px; color:var(--ink-3); font-size:11.5px}
+.why .cap{color:var(--ink-3); font-size:11.5px; margin:6px 0 0}
+.why svg{display:block; margin:2px 0}
+.arr{font-weight:650}
+.latest{margin:4px 0 0}
+.latest table td{font-size:14.5px}
+.latest td .dc{display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-weight:650}
+.latest td .dc i{display:inline-block; width:10px; height:10px; border-radius:2px}
+.muted{color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -193,144 +250,127 @@ footer{margin-top:90px; border-top:1px solid var(--rule); padding:22px 0 60px; f
 <div class="nav"><div class="wrap">
   <a class="brand" href="#top">The Macro Book</a>
   <nav aria-label="Sections">
-    <a href="#why">Why</a><a href="#rules">The four rules</a><a href="#build">How it is built</a>
-    <a href="#episodes">Episodes</a><a href="#results">Results</a><a href="#risks">Risks</a><a href="#tested">Testing</a>
+    <a href="#now">Now</a><a href="#rules">1 Rules</a><a href="#metrics">2 Metrics</a><a href="#record">3 Record and decisions</a>
+    <a href="#results">Results</a><a href="#risks">Risks</a>
   </nav>
-  <div class="side"><a href="record.html">Technical record</a><button id="theme" type="button" aria-label="Switch between light and dark">Dark</button></div>
+  <div class="side"><a href="episodes.html">Episodes</a><a href="record.html">Technical record</a><button id="theme" type="button" aria-label="Switch between light and dark">Dark</button></div>
 </div></div>
 
 <main class="wrap" id="top">
 <section class="open">
   <h1>The Macro Book</h1>
-  <p class="sub">How four simple rules trade stocks, bonds, currencies and commodities, and what they did through fifty years of market history.</p>
+  <p class="sub">A paper portfolio run by four fixed rules across 61 markets. This page shows what each rule watches, what it has held month by month, and why.</p>
   <div class="prose">
-    <p class="lead">The macro book is a set of four fixed rules. Once a month they decide whether to be long or short each of 61 markets around the world. Nobody makes a forecast, and nobody overrides the rules.</p>
-    <p>This paper explains the rules in plain terms. It then shows what they held through well-known episodes, from the Volcker shock of 1979 to the inflation of 2022, and reports the results, including the periods in which the strategy lost money. It is a paper record: a simulation with trading costs deducted, not a fund with money in it.</p>
+    <p class="lead">Once a month, four rules decide whether to be long or short each of 61 markets: stock indexes, government bonds, currencies and commodities. Nobody makes a forecast and nobody overrides the rules.</p>
+    <p>It is a simulation with trading costs deducted, not a fund with money in it. The rules were built on 1975–2010. The years since 2011 were kept locked away until the rules were final.</p>
   </div>
-  <dl class="facts">
-    <div><dt>What it trades</dt><dd>61 markets: 18 stock indexes, 14 government bond markets, 13 currencies and 16 commodities</dd></div>
-    <div><dt>How it decides</dt><dd>Four rules: trend, carry, value and economic trend</dd></div>
-    <div><dt>How often</dt><dd>Once a month. Long or short, sized by risk</dd></div>
-    <div><dt>What history shows</dt><dd><span data-v="d_ann"></span> a year above cash in 1975–2010, the years the rules were built on. <span data-v="h_ann"></span> a year in 2011–2026, the years they had never seen</dd></div>
-  </dl>
-
-  <figure class="ex" id="ex1">
-    <p class="ex-h"><b>Exhibit 1.</b> Fifty years in one picture</p>
-    <p class="ex-s">Growth of $1 in the macro book and in the S&amp;P 500 since 1975, counting only the return above cash. The scale is logarithmic: equal distances are equal percentage gains. The shaded bands are the fourteen episodes described in this paper. Select one to go to it.</p>
-    <div class="legend"><span><i class="b"></i>Macro book</span><span><i class="s"></i>S&amp;P 500</span></div>
-    <div class="chart" id="chTimeline"></div>
-    <ol class="eplist" id="epList"></ol>
-  </figure>
 </section>
 
-<section id="why">
-  <h2>Why a macro book</h2>
-  <div class="prose">
-    <p>Most portfolios own stocks and bonds and wait. Over decades that has worked, but it has one weak spot: when stocks and bonds fall together, there is nowhere to hide. The late 1970s were such a time. So was 2022.</p>
-    <p>The macro book is built differently in three ways. It trades many markets, not two. It can be short a market as easily as long. And it sizes every position by risk, so that no single market dominates.</p>
-    <p>Its return does not depend on stocks rising. It depends on four patterns that researchers have documented across many markets and many decades, and that large managers such as AQR, Man AHL and Winton have traded for years.</p>
-  </div>
+<section id="now">
+  <h2>What the book holds now</h2>
+  <div class="now" id="nowCard"></div>
 </section>
 
 <section id="rules">
-  <h2>The four rules</h2>
-  <div class="prose"><p>Each rule looks at one kind of information and turns it into a position, long or short, in every market it covers. The rules are simple on purpose. A simple rule is harder to fit to the past by accident.</p></div>
-
-  <div style="margin-top:26px">
-  <div class="rule">
-    <div><h3>Trend</h3><div class="share">45% of the book's risk</div><div class="bar"><i style="width:45%"></i></div></div>
-    <dl>
-      <dt>Looks at</dt><dd>Each market's own price change over the past one, three and twelve months.</dd>
-      <dt>Does</dt><dd>Buys markets that have been rising and sells short markets that have been falling. When the three periods disagree, the position is smaller.</dd>
-      <dt>Why it can work</dt><dd>Large economic changes take months or years to play out, and investors adjust to them gradually. So prices often keep moving in the same direction for a while.</dd>
-      <dt>Example</dt><dd class="eg" id="eg-trend"></dd>
-    </dl>
-  </div>
-  <div class="rule">
-    <div><h3>Carry</h3><div class="share">25% of the book's risk</div><div class="bar"><i style="width:25%"></i></div></div>
-    <dl>
-      <dt>Looks at</dt><dd>What a market pays its holder if prices stand still: the interest-rate gap between two currencies, the gap between a bond's yield and the short-term rate, the gap between near and distant delivery prices in energy.</dd>
-      <dt>Does</dt><dd>Holds the markets that pay the most and is short the ones that pay the least.</dd>
-      <dt>Why it can work</dt><dd>The extra income is payment for carrying a risk that others want to be rid of. The risk is real: high-interest currencies fall hard in a panic.</dd>
-      <dt>Example</dt><dd class="eg" id="eg-carry"></dd>
-    </dl>
-  </div>
-  <div class="rule">
-    <div><h3>Value</h3><div class="share">15% of the book's risk</div><div class="bar"><i style="width:15%"></i></div></div>
-    <dl>
-      <dt>Looks at</dt><dd>How cheap a market is next to others of its kind.</dd>
-      <dt>Does</dt><dd>Holds the cheaper markets against the dearer ones within each group. It takes no view on the group as a whole.</dd>
-      <dt>Why it can work</dt><dd>Prices overshoot. A market that has become very cheap or very dear next to its peers tends to drift back over several years.</dd>
-      <dt>Example</dt><dd class="eg" id="eg-value"></dd>
-    </dl>
-  </div>
-  <div class="rule">
-    <div><h3>Economic trend</h3><div class="share">15% of the book's risk</div><div class="bar"><i style="width:15%"></i></div></div>
-    <dl>
-      <dt>Looks at</dt><dd>The direction of the economy over the past twelve months. Has inflation been rising or falling? Has the currency strengthened or weakened? Are short-term interest rates going up or down? Are stock prices and credit conditions improving or getting worse?</dd>
-      <dt>Does</dt><dd>Takes the positions that fit that backdrop. Rising inflation, for example, counts against bonds and stocks and in favour of commodities.</dd>
-      <dt>Why it can work</dt><dd>Markets take time to absorb economic news, so the direction of the data says something the price has not fully said yet.</dd>
-      <dt>Example</dt><dd class="eg" id="eg-econ"></dd>
-    </dl>
-  </div>
-  </div>
-</section>
-
-<section id="build">
-  <h2>From four rules to one portfolio</h2>
-  <div class="prose"><p>At every month-end the same five steps run, in the same order.</p></div>
+  <h2><span class="stp">1</span>The four rules</h2>
+  <div class="prose"><p>Each rule looks at one kind of information and turns it into a position, long or short, in every market it covers. A rule does not make one call: it makes one for each market, every month.</p></div>
+  <div class="tw"><table class="defs">
+    <thead><tr><th>Rule</th><th>What it does</th><th>Why it can work</th><th class="n">Share of the book's risk</th></tr></thead>
+    <tbody>
+      <tr><td><b>Trend</b></td><td>Buys markets that have been rising and sells short markets that have been falling.</td><td>Large economic changes play out over months or years, so prices often keep moving the same way for a while.</td><td class="n">45%</td></tr>
+      <tr><td><b>Carry</b></td><td>Holds the markets that pay the most for being held, and is short the ones that pay the least.</td><td>The extra income is payment for carrying a risk that others want to be rid of.</td><td class="n">25%</td></tr>
+      <tr><td><b>Value</b></td><td>Inside each group, holds the cheapest markets against the dearest.</td><td>Prices overshoot. A market that has become very cheap next to its peers tends to drift back over several years.</td><td class="n">15%</td></tr>
+      <tr><td><b>Economic trend</b></td><td>Takes the positions that fit the direction of the economy over the past year.</td><td>Markets take time to absorb economic news.</td><td class="n">15%</td></tr>
+    </tbody></table></div>
   <ol class="flow">
     <li><b>Score</b>Each rule gives every market a score between fully short and fully long.</li>
     <li><b>Size by risk</b>A calm market gets a larger position than a jumpy one, so each carries a similar amount of risk.</li>
-    <li><b>Combine</b>The four rules are added at fixed weights: trend 45%, carry 25%, value 15%, economic trend 15%.</li>
+    <li><b>Combine</b>The four rules are added at the fixed shares above.</li>
     <li><b>Set the overall risk</b>The whole book is scaled to swings of about 10% a year, roughly two thirds of the stock market's.</li>
-    <li><b>Trade</b>Positions change once a month, one day after month-end. Trading costs are deducted from every result shown here.</li>
+    <li><b>Trade</b>Positions change once a month, one day after month-end. Trading costs are deducted.</li>
   </ol>
-  <div class="prose"><p>What is left out matters as much. There are no forecasts, no judgment calls, no single stocks and no options. If a rule is wrong about a market, nobody steps in. The loss is taken, and the rule decides again next month.</p></div>
 </section>
 
-<section id="episodes">
-  <h2>The strategy at work</h2>
-  <div class="prose">
-    <p>Rules are easiest to judge in context. Fourteen episodes cover the main turns in markets since 1979. They were chosen before any result was computed, and none was dropped. Six are told in full below: what was happening, what the rules saw in the data, what the book held, and how it ended. In two of the six the book lost money.</p>
-    <p>In each chart, the top panels show the indicators. The coloured strip shows what the book held during each month: blue is long, red is short, and a deeper colour is a bigger position. Currencies are counted against the US dollar, so red there means the book favoured the dollar. The bottom panel shows the result. The lightly shaded span is the episode itself; the year before it is included to show what the rules had been looking at.</p>
-  </div>
-  <div id="featured"></div>
+<section id="metrics">
+  <h2><span class="stp">2</span>What each rule watches</h2>
+  <div class="prose"><p>These are the only readings the rules use. Every decision shown further down can be traced back to them.</p></div>
 
-  <figure class="ex" id="exAll">
-    <p class="ex-h"><b>Exhibit 8.</b> All fourteen episodes</p>
-    <p class="ex-s">Return above cash over each episode. The six told in full above are linked; open any of the others to see its indicators and holdings.</p>
-    <div class="tw"><table class="epx" id="epTable"></table></div>
-  </figure>
+  <h3 class="mh">Trend: three readings per market</h3>
+  <div class="tw"><table class="mt">
+    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td>The market's own price change over the past <b>month</b></td><td rowspan="3">Up counts as a vote to be long, down as a vote to be short. Three votes the same way give a full position. Two against one give a third of it.</td><td>Reacts first when a market turns.</td></tr>
+      <tr><td>Its price change over the past <b>3 months</b></td><td>Confirms that a turn is more than noise.</td></tr>
+      <tr><td>Its price change over the past <b>12 months</b></td><td>The main direction. It changes slowly, so it keeps the rule in long moves.</td></tr>
+    </tbody></table></div>
+  <p class="ex-n">Used in all 61 markets.</p>
+
+  <h3 class="mh">Carry: what a market pays if prices stand still</h3>
+  <div class="tw"><table class="mt">
+    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td><b>Bonds:</b> the bond's yield minus the 3-month interest rate</td><td>The wider the gap, the more a holder earns: long. A negative gap: short.</td><td>A holder is paid for lending long instead of short.</td></tr>
+      <tr><td><b>Currencies:</b> the country's 3-month interest rate minus the US rate</td><td>Higher rate than the dollar: long that currency. Lower: short.</td><td>Money earns more in the higher-rate currency as long as the exchange rate holds.</td></tr>
+      <tr><td><b>Oil and gas:</b> the gap between the price for the nearest delivery and the next one</td><td>Nearest delivery dearer: long. Cheaper: short.</td><td>Buyers pay extra for supply now when a market is tight.</td></tr>
+    </tbody></table></div>
+  <p class="ex-n">Half of each position comes from whether the reading is positive or negative, half from where the market ranks in its group. Not used for stock indexes, metals or crops. In natural gas and gasoline the usual seasonal pattern is taken out first.</p>
+
+  <h3 class="mh">Value: how cheap a market is next to its peers</h3>
+  <div class="tw"><table class="mt">
+    <thead><tr><th>Reading</th><th>How it is read</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stock indexes:</b> dividend yield</td><td rowspan="3">Markets are ranked inside their group. The rule is long the cheapest and short the dearest, so the group as a whole nets to zero.</td><td>A high yield means a low price for the same payout.</td></tr>
+      <tr><td><b>Bonds:</b> the 10-year yield minus average inflation of the past 3 years</td><td>What the bond pays after inflation.</td></tr>
+      <tr><td><b>Currencies:</b> the change against the dollar over 5 years, after inflation</td><td>A currency that has fallen a long way in real terms is cheap.</td></tr>
+    </tbody></table></div>
+  <p class="ex-n">Not used for commodities.</p>
+
+  <h3 class="mh">Economic trend: four readings per country</h3>
+  <div class="prose"><p style="font-size:16.5px">Each reading is the change over the past twelve months, measured against that country's own history. The same reading can count for one type of market and against another.</p></div>
+  <div class="tw"><table class="mt sg">
+    <thead><tr><th>Reading, when it is rising</th><th>Stocks</th><th>Bonds</th><th>The currency</th><th>Commodities</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td><b>Inflation</b> is rising</td><td class="ag">against</td><td class="ag">against</td><td class="fo">for</td><td class="fo">for</td><td>Inflation eats into what stocks and bonds pay, and lifts prices of goods.</td></tr>
+      <tr><td><b>The currency</b> is weakening</td><td class="fo">for</td><td class="ag">against</td><td class="ag">against</td><td class="ag">against</td><td>A weaker currency helps exporters and tends to keep falling.</td></tr>
+      <tr><td><b>Short-term interest rates</b> are rising</td><td class="ag">against</td><td class="ag">against</td><td class="fo">for</td><td class="ag">against</td><td>Tighter money slows the economy and draws money into the currency.</td></tr>
+      <tr><td><b>Stock prices and credit</b> are improving</td><td class="fo">for</td><td class="ag">against</td><td class="fo">for</td><td class="fo">for</td><td>When investors are willing to take risk, risky markets tend to keep gaining.</td></tr>
+    </tbody></table></div>
+  <p class="ex-n">The four readings are averaged into one position per market. Falling readings count the opposite way.</p>
+</section>
+
+<section id="record">
+  <h2><span class="stp">3</span>Each rule's record and its decisions</h2>
+  <div class="prose">
+    <p>For each rule: how it has done against the S&amp;P 500, and under the line what it held each month. Blue is long, red is short, a deeper colour is a bigger position. The first chart covers the full history, the second the last five years.</p>
+    <p id="whyNote"></p>
+    <p class="ex-n" style="margin-top:0">Each rule's line shows its gains and losses inside the book, before trading costs, scaled up as if the rule ran alone at the book's level of risk. Returns are above the return on cash. Positions are those held during each month, decided at the end of the month before. Currencies are counted against the US dollar.</p>
+  </div>
+  <div id="ruleBlocks"></div>
 </section>
 
 <section id="results">
   <h2>Results</h2>
   <div class="prose">
-    <p>The history falls into two parts, and they should be read differently. The rules were built using data from 1975 to 2010. Results for those years are flattered, because rules always fit the data that shaped them. The years from 2011 on were locked away until the rules were final, and then run once. They are the fairer test.</p>
+    <p>The history falls into two parts, and they should be read differently. The rules were built using data from 1975 to 2010, so results for those years are flattered. The years from 2011 on were locked away until the rules were final, and then run once. They are the fairer test.</p>
   </div>
   <figure class="ex">
-    <p class="ex-h"><b>Exhibit 9.</b> The two periods side by side</p>
+    <p class="ex-h"><b>Exhibit <span data-x="res"></span>.</b> The two periods side by side</p>
     <p class="ex-s">All returns are above the return on cash and after trading costs. "Size of swings" is the yearly volatility. "Return per unit of risk" is the return divided by the size of swings, also called the Sharpe ratio.</p>
     <div class="tw"><table id="resTable"></table></div>
   </figure>
   <div class="prose">
-    <p>In the years the rules were built on, the book earned <span data-v="d_ann"></span> a year above cash, with smaller swings than the stock market. In the years it had never seen, it earned <span data-v="h_ann"></span> a year: about a quarter as much per unit of risk. It still cleared the pass marks written down beforehand. It made money, its worst fall was <span data-v="h_dd"></span>, and it tended to move against the stock market rather than with it.</p>
-    <p>The drop is not special to this book. Published strategies of the same kind fell by about as much. AQR's public multi-style macro factor, built from similar ideas, earned <span data-v="aqr_d"></span> per unit of risk in 1975–2010 and <span data-v="aqr_h"></span> afterwards. This book went from <span data-v="d_sr"></span> to <span data-v="h_sr"></span>. The simplest reading is that these patterns became widely known and widely traded, and now pay less than they did.</p>
-    <p>The clearest pattern in fifty years is what the book did when stocks fell hard. In the S&amp;P 500's ten worst quarters since 1975, the book made money in <span data-v="wq_up"></span>. The exception is the last quarter of 1987. Across all <span data-v="down_n"></span> quarters in which the S&amp;P 500 fell, the book rose in <span data-v="up_when_down"></span>.</p>
+    <p>In the years the rules were built on, the book earned <span data-v="d_ann"></span> a year above cash. In the years it had never seen, it earned <span data-v="h_ann"></span> a year: about a quarter as much per unit of risk. Published strategies of the same kind fell by about as much: AQR's public multi-style macro factor went from <span data-v="aqr_d"></span> to <span data-v="aqr_h"></span> per unit of risk across the same two periods, this book from <span data-v="d_sr"></span> to <span data-v="h_sr"></span>.</p>
+    <p>The clearest pattern in fifty years is what the book did when stocks fell hard. In the S&amp;P 500's ten worst quarters since 1975, the book made money in <span data-v="wq_up"></span>. Across all <span data-v="down_n"></span> quarters in which the S&amp;P 500 fell, the book rose in <span data-v="up_when_down"></span>.</p>
   </div>
   <figure class="ex">
-    <p class="ex-h"><b>Exhibit 10.</b> When stocks fell</p>
+    <p class="ex-h"><b>Exhibit <span data-x="worst"></span>.</b> When stocks fell</p>
     <p class="ex-s">The ten worst calendar quarters for the S&amp;P 500 since 1975, with the macro book's return in the same quarter. Returns above cash.</p>
     <div class="legend"><span><i class="s"></i>S&amp;P 500</span><span><i class="b"></i>Macro book</span></div>
     <div class="chart" id="chWorst" style="max-width:760px"></div>
   </figure>
-  <div class="prose">
-    <p>Trend earned about 60% of the return before costs in both periods, and carry a quarter or a little more. Value added little before 2011 and nothing after. Trading costs stayed near 1.2 percentage points a year while the return before costs shrank, so they now take almost a third of it.</p>
-  </div>
   <figure class="ex">
-    <p class="ex-h"><b>Exhibit 11.</b> Which rule earned the return</p>
-    <p class="ex-s">Each rule's contribution to the book's yearly return above cash, in percentage points, measured inside the book.</p>
+    <p class="ex-h"><b>Exhibit <span data-x="con"></span>.</b> Which rule earned the return</p>
+    <p class="ex-s">Each rule's contribution to the book's yearly return above cash, in percentage points, measured inside the book and not scaled.</p>
     <div class="tw" style="max-width:760px"><table id="conTable"></table></div>
   </figure>
   <div class="prose">
@@ -344,25 +384,13 @@ footer{margin-top:90px; border-top:1px solid var(--rule); padding:22px 0 60px; f
   <div class="prose">
     <ul class="risks">
       <li><b>Sudden reversals.</b> Monthly rules cannot react to a crash that arrives without warning. October 1987 cost the book <span data-v="oct87"></span> in one month. In 2020 the rules coped with the crash but stayed short stocks into the rebound, and the book lost money over the year.</li>
-      <li><b>Long dry spells.</b> From March 2016 to the end of 2019 the book earned nothing while stocks returned <span data-v="calm_spx"></span>. Holding a strategy through a stretch like that is hard.</li>
+      <li><b>Long dry spells.</b> From March 2016 to the end of 2019 the book earned nothing while stocks returned <span data-v="calm_spx"></span>.</li>
       <li><b>A smaller edge.</b> Since 2011 the return per unit of risk has been about a quarter of what the earlier years showed. It may stay there, or shrink further.</li>
       <li><b>Costs.</b> Trading costs now take almost a third of the return before costs, and real trading may cost more than the estimate used here. <span id="costExtra"></span></li>
       <li><b>One rule has not worked.</b> Value has contributed nothing since 2011.</li>
       <li><b>It is a simulation.</b> No money has been invested. Some of the market data has gaps, mostly in commodities, and leaving out the markets with the weakest data lowers the 2011–2026 result by about <span data-v="weak_cut"></span>.</li>
     </ul>
-  </div>
-</section>
-
-<section id="tested">
-  <h2>How it was tested</h2>
-  <div class="prose">
-    <ol class="tested">
-      <li>The rules and their weights were fixed using data up to 2010.</li>
-      <li>Data from 2011 on was sealed until the rules were final. It was opened once, in November 2026. Those are the 2011–2026 results in this paper.</li>
-      <li>Every test was written down before it was run, and each result was checked by a separate reviewer.</li>
-      <li>In December 2026 the whole process was audited for weak points. The audit lowered the planning figure from 1.18 to <span data-v="h_sr"></span>, the number used here.</li>
-    </ol>
-    <p>The full record, with every test and every correction, is in the <a href="record.html">technical record</a>.</p>
+    <p style="margin-top:22px">How the rules were tested, and every correction made along the way, is in the <a href="record.html">technical record</a>. The same history told period by period, from the Volcker shock to today, is on the <a href="episodes.html">episodes page</a>.</p>
   </div>
 </section>
 
@@ -415,206 +443,6 @@ function path(pts){ let d = "", pen = false; for (const p of pts){ if (!p){ pen 
 const hex = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
 
-/* ------------------------------------------------------------------ what the book held */
-const CL = [["eq", "Stocks", "stocks"], ["bd", "Bonds", "bonds"], ["fx", "Currencies", "other currencies against the dollar"], ["cm", "Commodities", "commodities"]];
-function heldIdx(m){ if (!D.positions) return null; const i = PI[addMonth(m, -1)]; return i == null ? null : i; }
-function heldNet(c, m){ const i = heldIdx(m); if (i == null) return null; const v = D.positions.x[c + "_net"][i]; return v == null ? null : v; }
-function posColor(c, x){ const a = Math.min(1, Math.abs(x) / SC[c].p90); return mix(COL.mid, x >= 0 ? COL.long : COL.short, 0.2 + 0.8 * a); }
-function sizeWord(c, x){ const a = Math.abs(x); return a < SC[c].t1 ? "small" : a < SC[c].t2 ? "medium" : "large"; }
-function heldText(m){
-  const parts = CL.map(([c, , low]) => { const x = heldNet(c, m); return x == null ? null : (x >= 0 ? "long " : "short ") + low + " (" + sizeWord(c, x) + ")"; });
-  if (parts.some(p => p == null)) return `<b>${mlong(m)}.</b> The month-by-month holdings for this period are not on the page yet.`;
-  const top = (D.positions.top[heldIdx(m)] || []).slice(0, 4).map(([k, v]) => (v >= 0 ? "long " : "short ") + (P.markets[k] || k));
-  return `<b>${mlong(m)}.</b> The book was ${parts.slice(0, 3).join(", ")} and ${parts[3]}.` + (top.length ? ` Largest positions: ${top.join(", ")}.` : "");
-}
-function stanceText(ep){
-  if (!ep.stance) return "The month-by-month holdings for the years after 2010 are not on the page yet. They are being exported and will be added here.";
-  const w = {long: [], short: [], mixed: []};
-  for (const [c, , low] of CL){ const s = ep.stance[c]; (s.long >= 0.7 ? w.long : s.short >= 0.7 ? w.short : w.mixed).push(low); }
-  const join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
-  const out = [];
-  if (w.long.length) out.push("Mostly long " + join(w.long) + ".");
-  if (w.short.length) out.push("Mostly short " + join(w.short) + ".");
-  if (w.mixed.length) out.push("Positions in " + join(w.mixed) + " changed direction during the episode.");
-  return out.join(" ");
-}
-
-/* ------------------------------------------------------------------ Exhibit 1: the timeline */
-function levels(c){ let x = 1; const out = [1]; for (const r of D.series[c]){ x *= 1 + (r == null ? 0 : r); out.push(x); } return out; }
-function drawTimeline(){
-  const host = $("#chTimeline"), W = host.clientWidth; if (!W) return;
-  const small = W < 640, H = small ? 340 : 460, m = {l: 40, r: small ? 12 : 118, t: small ? 12 : 30, b: 62};
-  const M = D.months, n = M.length, B = levels("book"), S = levels("spx");
-  const xs = i => m.l + (W - m.l - m.r) * i / n, lo = Math.log10(0.55), hi = Math.log10(520);
-  const ys = v => m.t + (H - m.t - m.b) * (1 - (Math.log10(v) - lo) / (hi - lo));
-  const y0 = m.t, y1 = H - m.b;
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Growth of one dollar in the macro book and in the S&P 500, 1975 to 2026">`;
-  P.episodes.forEach((e, k) => { const a = xs(MI[e.start]), b = xs(MI[e.end] + 1);
-    s += `<rect x="${f1(a + 0.5)}" y="${y0}" width="${f1(Math.max(1.5, b - a - 1))}" height="${y1 - y0}" fill="var(${e.featured ? "--band-2" : "--band"})"/>`;
-    if (!small) s += `<text class="ax" x="${f1((a + b) / 2)}" y="${y0 - 9}" text-anchor="middle" style="font-weight:${e.featured ? 650 : 400}">${k + 1}</text>`; });
-  for (const t of [1, 3, 10, 30, 100, 300]) s += `<line class="g" x1="${m.l}" x2="${W - m.r}" y1="${f1(ys(t))}" y2="${f1(ys(t))}"/><text class="ax" x="${m.l - 8}" y="${f1(ys(t) + 4)}" text-anchor="end">$${t}</text>`;
-  for (let y = 1975; y <= 2025; y += (small ? 10 : 5)){ const i = MI[y + "-01"]; if (i == null) continue; s += `<text class="ax" x="${f1(xs(i))}" y="${y1 + 17}" text-anchor="middle">${y}</text>`; }
-  const iD = MI["2011-01"], xd = xs(iD), yb = y1 + 30;
-  s += `<line class="base" x1="${f1(xd)}" x2="${f1(xd)}" y1="${y0}" y2="${yb + 22}" stroke-dasharray="3 3"/>`;
-  s += `<rect x="${m.l}" y="${yb}" width="${f1(xd - m.l - 2)}" height="22" rx="4" fill="var(--wash)"/><rect x="${f1(xd + 2)}" y="${yb}" width="${f1(W - m.r - xd - 2)}" height="22" rx="4" fill="var(--band-2)"/>`;
-  s += `<text class="ax" x="${f1((m.l + xd) / 2)}" y="${yb + 15}" text-anchor="middle" style="fill:var(--ink-2)">${small ? "Rules built on 1975–2010" : "The rules were built on these years, 1975–2010"}</text>`;
-  s += `<text class="ax" x="${f1((xd + W - m.r) / 2)}" y="${yb + 15}" text-anchor="middle" style="fill:var(--ink)">${small ? "Never seen" : "Never seen while building"}</text>`;
-  s += `<path class="ln spx" d="${path(S.map((v, i) => [xs(i), ys(v)]))}"/><path class="ln book" d="${path(B.map((v, i) => [xs(i), ys(v)]))}"/>`;
-  if (!small){ s += `<text class="va" x="${W - m.r + 8}" y="${f1(ys(B[n]) + 4)}" style="fill:var(--ink);font-weight:650">Macro book ${money(B[n])}</text>`;
-    s += `<text class="va" x="${W - m.r + 8}" y="${f1(ys(S[n]) + 4)}" style="fill:var(--ink)">S&amp;P 500 ${money(S[n])}</text>`; }
-  s += `<line class="xh" id="tl-xh" y1="${y0}" y2="${y1}" x1="0" x2="0" style="display:none"/><circle class="dot" id="tl-d1" r="4.5" fill="var(--book)" style="display:none"/><circle class="dot" id="tl-d2" r="4.5" fill="var(--spx)" style="display:none"/>`;
-  s += `<rect id="tl-ov" x="${m.l}" y="${y0}" width="${W - m.l - m.r}" height="${y1 - y0}" fill="transparent" style="touch-action:pan-y"/></svg><div class="tip" id="tl-tip"></div>`;
-  host.innerHTML = s;
-  const ov = $("#tl-ov"), tip = $("#tl-tip"), xh = $("#tl-xh"), d1 = $("#tl-d1"), d2 = $("#tl-d2");
-  const epAt = i => P.episodes.findIndex(e => i >= MI[e.start] && i <= MI[e.end]);
-  const at = ev => { const bb = ov.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor((ev.clientX - bb.left) / bb.width * n))); };
-  const show = ev => { const i = at(ev), x = xs(i + 1), k = epAt(i);
-    xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.style.display = "";
-    d1.setAttribute("cx", x); d1.setAttribute("cy", ys(B[i + 1])); d1.style.display = ""; d2.setAttribute("cx", x); d2.setAttribute("cy", ys(S[i + 1])); d2.style.display = "";
-    tip.innerHTML = `<b>${mlab(M[i])}</b><div class="row"><span><i class="sw b"></i>Macro book</span><span>${money(B[i + 1])}</span></div><div class="row"><span><i class="sw s"></i>S&amp;P 500</span><span>${money(S[i + 1])}</span></div>` +
-      (k >= 0 ? `<div style="margin-top:6px;color:var(--ink-2)">${k + 1}. ${esc(P.episodes[k].title)}<br>Book ${spct(P.episodes[k].book)}, S&amp;P 500 ${spct(P.episodes[k].spx)}</div>` : "");
-    tip.style.display = "block"; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, x + (x + tw + 16 > W ? -tw - 12 : 12))) + "px"; tip.style.top = (y0 + 8) + "px";
-    ov.style.cursor = k >= 0 ? "pointer" : "default"; };
-  const hide = () => { tip.style.display = "none"; xh.style.display = "none"; d1.style.display = "none"; d2.style.display = "none"; };
-  ov.addEventListener("pointermove", show); ov.addEventListener("pointerdown", show); ov.addEventListener("pointerleave", hide);
-  ov.addEventListener("click", ev => { const k = epAt(at(ev)); if (k >= 0) goEpisode(P.episodes[k]); });
-}
-function goEpisode(e){
-  if (!e.featured) openDetail(e.id, true);
-  const el = document.getElementById("ep-" + e.id) || document.getElementById("row-" + e.id);
-  if (el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-}
-
-/* ------------------------------------------------------------------ episode panels */
-const IND = {
-  spx:      {t: "S&P 500 index",                     f: v => num(v),                 k: v => num(v)},
-  us10y:    {t: "10-year US Treasury yield",         f: v => v.toFixed(2) + "%",     k: v => v + "%"},
-  fedfunds: {t: "US central bank rate (fed funds)",  f: v => v.toFixed(2) + "%",     k: v => v + "%"},
-  cpi_yoy:  {t: "US inflation over 12 months",       f: v => v.toFixed(1) + "%",     k: v => v + "%"},
-  oil:      {t: "Oil price, $ a barrel",             f: v => "$" + num(v),           k: v => "$" + v},
-  gold:     {t: "Gold price, $ an ounce",            f: v => "$" + num(v),           k: v => "$" + num(v)},
-  usd:      {t: "US dollar against other currencies (index)", f: v => v.toFixed(1),  k: v => String(v)},
-  unrate:   {t: "US unemployment rate",              f: v => v.toFixed(1) + "%",     k: v => v + "%"},
-};
-function episodeHTML(e, k, exhibit){
-  const blocks = [["What was happening", e.happening], ["What the rules saw", e.saw], ["What the book held", e.held || stanceText(e)], ["What happened", e.result]].filter(b => b[1]);
-  return `<article class="ep" id="ep-${e.id}">
-    <header class="ep-h"><div class="ep-n" aria-hidden="true">${k + 1}</div>
-      <div class="tt"><h3>${esc(e.title)}</h3><p class="ep-d">${mlong(e.start)} to ${mlong(e.end)}</p></div>
-      <div class="ep-r"><span><i class="sw b"></i>Macro book <b>${spct(e.book)}</b></span><span><i class="sw s"></i>S&amp;P 500 <b>${spct(e.spx)}</b></span></div></header>
-    <div class="ep-t">${blocks.map(([h, t]) => `<h4>${h}</h4><p>${esc(t)}</p>`).join("")}</div>
-    <div class="ep-c">${exhibit ? `<p class="ex-h"><b>Exhibit ${exhibit}.</b> ${esc(e.title)}: indicators, holdings and result</p>` : ""}
-      <div class="chart" data-ep="${e.id}"></div><p class="readout" id="ro-${e.id}"></p>${sourcesHTML(e)}</div>
-  </article>`;
-}
-function sourcesHTML(e){
-  const s = e.sources; if (!s) return "";
-  const A = [["Stocks", s.by_class.eq], ["Bonds", s.by_class.bd], ["Currencies", s.by_class.fx], ["Commodities", s.by_class.cm]];
-  const B = [["Trend", s.by_part.trend], ["Carry", s.by_part.carry], ["Value", s.by_part.value], ["Economic trend", s.by_part.econ]];
-  const max = Math.max(...A.concat(B).map(r => Math.abs(r[1])), 1e-9);
-  const row = ([lab, v]) => `<tr><td>${lab}</td><td class="n">${Math.abs(v * 100) < 0.05 ? "0.0" : (v < 0 ? MINUS : "+") + Math.abs(v * 100).toFixed(1)}</td><td class="sb"><span class="mb w"><i style="${v >= 0 ? "left:50%" : "right:50%"};width:${Math.min(50, Math.abs(v) / max * 50).toFixed(1)}%;background:var(${v >= 0 ? "--long" : "--short"})"></i></span></td></tr>`;
-  return `<div class="src"><h4>Where the result came from</h4>
-    <div class="src-g"><table><thead><tr><th colspan="3">By type of market</th></tr></thead><tbody>${A.map(row).join("")}</tbody></table>
-    <table><thead><tr><th colspan="3">By rule</th></tr></thead><tbody>${B.map(row).join("")}</tbody></table></div>
-    <p class="ex-n">Monthly gains and losses added up over the episode, in percentage points, before trading costs of ${(s.costs * 100).toFixed(1)} points. Added-up figures differ a little from the compounded return above.${Math.abs(s.caps * 100) >= 0.05 ? ` Limits on position size account for a further ${(s.caps < 0 ? MINUS : "+") + Math.abs(s.caps * 100).toFixed(1)} points, not shown in the split by rule.` : ""}</p></div>`;
-}
-function drawEpisode(host){
-  const e = P.episodes.find(x => x.id === host.dataset.ep), W = host.clientWidth; if (!e || !W) return;
-  const small = W < 480, mL = small ? 80 : 94, mR = 8, id = "e-" + e.id;
-  const first = D.months[0], last = D.months[D.months.length - 1];
-  let a0 = addMonth(e.start, -12); if (a0 < first) a0 = first;
-  let b0 = addMonth(e.end, 3); if (b0 > last) b0 = last;
-  const win = span(a0, b0), n = win.length, step = (W - mL - mR) / n, xc = i => mL + step * (i + 0.5);
-  const iS = win.indexOf(e.start), iE = win.indexOf(e.end);
-  const rows = []; let y = 0; const hd = 24, indH = small ? 54 : 64, ch = small ? 15 : 17, resH = small ? 100 : 116, ex = small ? 17 : 0;
-  for (const key of e.indicators){ rows.push({kind: "ind", key, ty: y + 13, y0: y + hd, h: indH}); y += hd + indH + 18; }
-  const posR = {kind: "pos", ty: y + 13, y0: y + hd + ex, h: 4 * (ch + 2)}; rows.push(posR); y += hd + ex + posR.h + 18;
-  const resR = {kind: "res", ty: y + 13, y0: y + hd + 19, h: resH}; rows.push(resR); y += hd + 19 + resH;
-  const top = rows[0].y0, bot = y, H = y + 28;
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(e.title)}: indicators, what the book held, and the result">`;
-  s += `<rect x="${f1(xc(iS) - step / 2)}" y="${top - 6}" width="${f1(step * (iE - iS + 1))}" height="${bot - top + 12}" fill="var(--band)"/>`;
-  for (const r of rows.filter(r => r.kind === "ind")){
-    const def = IND[r.key], col = D.macro[r.key], v = win.map(m => { const i = MM[m]; return i == null ? null : col[i]; });
-    const ok = v.filter(x => x != null); let lo = Math.min(...ok), hi = Math.max(...ok); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
-    const ys = x => r.y0 + r.h * (1 - (x - lo) / (hi - lo));
-    for (const t of niceTicks(lo, hi, 2)) s += `<line class="g" x1="${mL}" x2="${W - mR}" y1="${f1(ys(t))}" y2="${f1(ys(t))}"/><text class="ax" x="${mL - 8}" y="${f1(ys(t) + 4)}" text-anchor="end">${def.k(t)}</text>`;
-    s += `<path class="ln ind" d="${path(v.map((x, i) => x == null ? null : [xc(i), ys(x)]))}"/>`;
-    s += `<text class="ti" x="${mL}" y="${r.ty}">${esc(def.t)}</text><text class="va" id="${id}-v-${r.key}" x="${W - mR}" y="${r.ty}" text-anchor="end"></text>`;
-    s += `<circle class="dot" id="${id}-d-${r.key}" r="3.6" fill="var(--ind)" style="display:none"/>`;
-    r.v = v; r.ys = ys; r.f = def.f;
-  }
-  /* what the book held */
-  s += `<text class="ti" x="${mL}" y="${posR.ty}">What the book held</text>`;
-  { const lx = small ? mL : W - mR - 150, ly = small ? posR.ty + 8 : posR.ty - 10;
-    s += `<text class="ax" x="${lx}" y="${ly + 10}">short</text>`;
-    [[-1, 1], [-1, 0.45], [0, 0], [1, 0.45], [1, 1]].forEach(([sg, a], j) => { s += `<rect x="${lx + 36 + j * 15}" y="${ly}" width="13" height="12" rx="2" fill="${sg === 0 ? "var(--mid)" : mix(COL.mid, sg > 0 ? COL.long : COL.short, 0.2 + 0.8 * a)}"/>`; });
-    s += `<text class="ax" x="${lx + 36 + 5 * 15 + 4}" y="${ly + 10}">long</text>`; }
-  let anyPos = false;
-  CL.forEach(([c, name], j) => { const yy = posR.y0 + j * (ch + 2);
-    s += `<text class="ax" x="${mL - 8}" y="${f1(yy + ch / 2 + 4)}" text-anchor="end">${name}</text>`;
-    win.forEach((m, i) => { const x = heldNet(c, m), w = Math.max(1, step - (step > 7 ? 2 : 1));
-      if (x == null) s += `<rect x="${f1(xc(i) - w / 2)}" y="${yy}" width="${f1(w)}" height="${ch}" rx="2" fill="none" stroke="var(--grid)"/>`;
-      else { anyPos = true; s += `<rect x="${f1(xc(i) - w / 2)}" y="${yy}" width="${f1(w)}" height="${ch}" rx="2" fill="${posColor(c, x)}"/>`; } }); });
-  if (!anyPos) s += `<rect x="${mL}" y="${posR.y0}" width="${W - mL - mR}" height="${posR.h - 2}" fill="var(--bg)" opacity=".8"/><text class="va" x="${f1((mL + W - mR) / 2)}" y="${f1(posR.y0 + posR.h / 2 + 3)}" text-anchor="middle">Holdings for the years after 2010 are being added</text>`;
-  /* the result */
-  const lev = c => { let x = 1; const cum = win.map(m => { const r = D.series[c][MI[m]]; x *= 1 + (r == null ? 0 : r); return x; }); const b = iS > 0 ? cum[iS - 1] : 1; return cum.map(z => 100 * z / b); };
-  const LB = lev("book"), LS = lev("spx");
-  { let lo = Math.min(...LB, ...LS, 100), hi = Math.max(...LB, ...LS, 100); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-    const ys = x => resR.y0 + resR.h * (1 - (x - lo) / (hi - lo));
-    for (const t of niceTicks(lo, hi, 3)) if (t !== 100) s += `<line class="g" x1="${mL}" x2="${W - mR}" y1="${f1(ys(t))}" y2="${f1(ys(t))}"/><text class="ax" x="${mL - 8}" y="${f1(ys(t) + 4)}" text-anchor="end">$${num(t)}</text>`;
-    s += `<line class="base" x1="${mL}" x2="${W - mR}" y1="${f1(ys(100))}" y2="${f1(ys(100))}"/><text class="ax" x="${mL - 8}" y="${f1(ys(100) + 4)}" text-anchor="end">$100</text>`;
-    s += `<path class="ln spx" d="${path(LS.map((v, i) => [xc(i), ys(v)]))}"/><path class="ln book" d="${path(LB.map((v, i) => [xc(i), ys(v)]))}"/>`;
-    s += `<text class="ti" x="${mL}" y="${resR.ty}">Value of $100 at the start of the episode</text>`;
-    s += `<text class="va" id="${id}-res" x="${mL}" y="${resR.ty + 18}"></text>`;
-    s += `<circle class="dot" id="${id}-db" r="4" fill="var(--book)" style="display:none"/><circle class="dot" id="${id}-ds" r="4" fill="var(--spx)" style="display:none"/>`;
-    resR.ys = ys; }
-  /* months */
-  { let k = n <= 20 ? 2 : n <= 44 ? 6 : 12; if (small && k === 2) k = 3; if (small && k === 6 && n > 30) k = 12; let lastRight = -1e9;
-    win.forEach((m, i) => { const mo = +m.slice(5, 7); if ((mo - 1) % k) return;
-      const lab = k === 12 ? m.slice(0, 4) : (mo === 1 ? MON[mo - 1] + " " + m.slice(0, 4) : MON[mo - 1]), half = lab.length * 3.3 + 2, x = xc(i);
-      if (x - half < mL - 4 || x + half > W - mR + 4 || x - half < lastRight + 8) return; lastRight = x + half;
-      s += `<line class="g" x1="${f1(x)}" x2="${f1(x)}" y1="${bot + 2}" y2="${bot + 7}"/><text class="ax" x="${f1(x)}" y="${bot + 21}" text-anchor="middle">${lab}</text>`; }); }
-  s += `<line class="xh" id="${id}-xh" y1="${top - 6}" y2="${bot + 6}" x1="0" x2="0" style="display:none"/>`;
-  s += `<rect id="${id}-ov" x="${mL}" y="${top - 6}" width="${W - mL - mR}" height="${bot - top + 12}" fill="transparent" style="touch-action:pan-y"/></svg>`;
-  host.innerHTML = s;
-  const q = x => host.querySelector("#" + CSS.escape(x)), ro = document.getElementById("ro-" + e.id), xh = q(id + "-xh");
-  const set = (i, hover) => {
-    for (const r of rows.filter(r => r.kind === "ind")){ const x = r.v[i], dot = q(id + "-d-" + r.key);
-      q(id + "-v-" + r.key).textContent = x == null ? "" : (small ? "" : mlab(win[i]) + ": ") + r.f(x);
-      if (hover && x != null){ dot.setAttribute("cx", xc(i)); dot.setAttribute("cy", r.ys(x)); dot.style.display = ""; } else dot.style.display = "none"; }
-    q(id + "-res").innerHTML = `<tspan fill="var(--book)">■</tspan> Macro book $${num(LB[i], 1)}<tspan dx="12" fill="var(--spx)">■</tspan> S&amp;P 500 $${num(LS[i], 1)}`;
-    const db = q(id + "-db"), ds = q(id + "-ds");
-    if (hover){ xh.setAttribute("x1", xc(i)); xh.setAttribute("x2", xc(i)); xh.style.display = "";
-      db.setAttribute("cx", xc(i)); db.setAttribute("cy", resR.ys(LB[i])); db.style.display = ""; ds.setAttribute("cx", xc(i)); ds.setAttribute("cy", resR.ys(LS[i])); ds.style.display = "";
-      ro.innerHTML = heldText(win[i]); }
-    else { xh.style.display = "none"; db.style.display = "none"; ds.style.display = "none";
-      ro.textContent = anyPos ? "Point at any month to see what the book held and its largest positions." : ""; }
-  };
-  set(iE, false);
-  const ov = q(id + "-ov"), at = ev => { const bb = ov.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor((ev.clientX - bb.left) / bb.width * n))); };
-  ov.addEventListener("pointermove", ev => set(at(ev), true)); ov.addEventListener("pointerdown", ev => set(at(ev), true)); ov.addEventListener("pointerleave", () => set(iE, false));
-}
-
-/* ------------------------------------------------------------------ Exhibit 8: all episodes */
-function miniBar(x, max, col){ const w = Math.min(50, Math.abs(x) / max * 50); return `<span class="mb" aria-hidden="true"><i style="${x >= 0 ? "left:50%" : "right:50%"};width:${w.toFixed(1)}%;background:var(${col})"></i></span>`; }
-function renderEpisodeTable(){
-  const max = Math.max(...P.episodes.flatMap(e => [Math.abs(e.book), Math.abs(e.spx)]));
-  $("#epTable").innerHTML = `<thead><tr><th></th><th>Episode</th><th class="hide-s">When</th><th class="n">Macro book</th><th class="n">S&amp;P 500</th></tr></thead><tbody>` +
-    P.episodes.map((e, k) => `<tr id="row-${e.id}"><td>${k + 1}</td>
-      <td><div class="nm">${e.featured ? `<a href="#ep-${e.id}">${esc(e.title)}</a>` : esc(e.title)}</div><div class="one">${esc(e.one)}</div>
-        ${e.featured ? "" : `<button type="button" data-open="${e.id}" aria-expanded="false">Show indicators and holdings</button>`}</td>
-      <td class="hide-s" style="white-space:nowrap">${mlab(e.start)} to ${mlab(e.end)}</td>
-      <td class="n">${spct(e.book)}${miniBar(e.book, max, "--book")}</td><td class="n">${spct(e.spx)}${miniBar(e.spx, max, "--spx")}</td></tr>`).join("") + "</tbody>";
-  $$("#epTable [data-open]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.open)));
-}
-function openDetail(id, keepOpen){
-  const row = document.getElementById("row-" + id), btn = row.querySelector("[data-open]"), nxt = row.nextElementSibling;
-  if (nxt && nxt.classList.contains("detail")){ if (keepOpen) return; nxt.remove(); btn.setAttribute("aria-expanded", "false"); btn.textContent = "Show indicators and holdings"; return; }
-  const k = P.episodes.findIndex(e => e.id === id), tr = document.createElement("tr"); tr.className = "detail";
-  tr.innerHTML = `<td colspan="5">${episodeHTML(P.episodes[k], k, 0)}</td>`; row.after(tr);
-  btn.setAttribute("aria-expanded", "true"); btn.textContent = "Hide"; drawEpisode(tr.querySelector(".chart"));
-}
-
 /* ------------------------------------------------------------------ results */
 function renderResults(){
   const b = D.stats.book, s = D.stats.spx, row = (lab, f) => `<tr><td>${lab}</td><td class="n">${f(b.design)}</td><td class="n">${f(s.design)}</td><td class="n">${f(b.holdout)}</td><td class="n">${f(s.holdout)}</td></tr>`;
@@ -666,24 +494,259 @@ function fillValues(){
     $("#planExtra").textContent = `With the higher trading-cost estimates of a published study, described under the risks below, the figure is ${o.b.holdout.toFixed(2)}.`; }
 }
 
+/* ------------------------------------------------------------------ site v3: rules, their record and their decisions */
+const RULES = [
+  {id: "trend", name: "Trend", d: "Buys markets that have been rising and sells short markets that have been falling."},
+  {id: "carry", name: "Carry", d: "Holds the markets that pay the most for being held, short the ones that pay the least."},
+  {id: "value", name: "Value", d: "Inside each group, holds the cheapest markets against the dearest."},
+  {id: "econ", name: "Economic trend", d: "Takes the positions that fit the direction of the economy over the past year."},
+  {id: "book", name: "The whole book", d: "The four rules added together at their fixed shares, after trading costs."}];
+const TYPES = [["eq", "Stocks", "stocks"], ["bd", "Bonds", "bonds"], ["fx", "Currencies", "currencies"], ["cm", "Commodities", "commodities"]];
+const TYPE_ONE = {eq: "stock markets", bd: "bond markets", fx: "currencies", cm: "commodities"};
+const THEMES = [["inflation", "Inflation", "rising", "falling"], ["trade", "The currency", "weakening", "strengthening"],
+  ["monetary", "Short-term interest rates", "rising", "falling"], ["risk", "Stock prices and credit", "improving", "worsening"]];
+let DT = null, DTM = {}, DTK = {}, DTC = {}, SCR = {}, SCG = {};
+const prev = m => addMonth(m, -1), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+const sp = (x, d = 1) => (x < 0 ? MINUS : "+") + Math.abs(x).toFixed(d);
+
+function ruleRet(rule){                                     // monthly return of a rule's line, aligned with D.months
+  if (rule === "book") return D.series.book;
+  const C = D.positions && D.positions.contrib, k = D.rules.scale && D.rules.scale[rule];
+  if (!C || !k) return null;
+  return D.months.map(m => { const i = PI[m], v = i == null ? null : C["p_" + rule][i]; return v == null ? null : v * k; });
+}
+/* positions held during month m were set at the month-end before */
+function mPos(rule, k, m){ if (!DT) return null; const i = DTM[prev(m)]; if (i == null) return null; const v = DT.pos[rule][i * DT.nk + k]; return v == null ? null : v; }
+function gPos(rule, cls, m){ const i = PI[prev(m)]; if (i == null) return null; const v = D.positions.x[cls + "_" + (rule === "book" ? "net" : rule)][i]; return v == null ? null : v; }
+function dv(f, i, k){ const v = DT.num[f][i * DT.nk + k]; return v == null ? null : v; }
+function sizeWordR(sc, x){ const a = Math.abs(x); return a < sc.t1 ? "small" : a < sc.t2 ? "medium" : "large"; }
+function shade(sc, x){ const a = Math.min(1, Math.abs(x) / sc.p90); return mix(COL.mid, x >= 0 ? COL.long : COL.short, 0.22 + 0.78 * a); }
+function scaleOf(vals){ const a = vals.filter(v => v != null && v !== 0).map(Math.abs).sort((p, q) => p - q), at = f => a.length ? a[Math.min(a.length - 1, Math.floor(f * a.length))] : 1;
+  return {p90: at(0.9) || 1, t1: at(1 / 3), t2: at(2 / 3)}; }
+function hasDetail(m){ return !!DT && DTM[prev(m)] != null; }
+
+/* ---- small chart for the pop-ups */
+function spark(vals, o){ o = o || {}; const w = o.w || 250, h = o.h || 44, ok = vals.filter(v => v != null); if (ok.length < 2) return "";
+  let lo = Math.min(...ok), hi = Math.max(...ok); if (o.zero){ lo = Math.min(lo, 0); hi = Math.max(hi, 0); } if (hi === lo){ hi += 1; lo -= 1; }
+  const x = i => 3 + (w - 6) * i / (vals.length - 1), y = v => 4 + (h - 8) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">`;
+  if (o.zero) s += `<line class="base" x1="3" x2="${w - 3}" y1="${f1(y(0))}" y2="${f1(y(0))}" stroke-dasharray="2 3"/>`;
+  s += `<path class="ln ind" style="stroke-width:1.5" d="${path(vals.map((v, i) => v == null ? null : [x(i), y(v)]))}"/>`;
+  for (const d of o.dots || []) if (d >= 0 && vals[d] != null) s += `<circle cx="${f1(x(d))}" cy="${f1(y(vals[d]))}" r="${d === vals.length - 1 ? 3.4 : 2.6}" fill="var(--book)" stroke="var(--bg)" stroke-width="1.2"/>`;
+  return s + "</svg>"; }
+function back(f, i, k, n){ const out = []; for (let j = i - n + 1; j <= i; j++) out.push(j < 0 ? null : dv(f, j, k)); return out; }
+function rankIn(f, i, k, highFirst){                         // place of market k among its type on reading f at month i
+  const t = DT.markets[k].type, v0 = dv(f, i, k); if (v0 == null) return null; let n = 0, better = 0;
+  DT.markets.forEach((d, j) => { if (d.type !== t) return; const v = dv(f, i, j); if (v == null) return; n++; if (highFirst ? v > v0 : v < v0) better++; });
+  return {place: better + 1, n}; }
+
+/* ---- the reason for one decision: rule, market k, month m in which the position was held */
+function reason(rule, k, m){                                 // -> {short: one line, html: pop-up body}
+  const i = DTM[prev(m)], mk = DT.markets[k], masked = DT.flag[i * DT.nk + k] === 1;
+  if (rule === "trend"){
+    const r = [["1 month", dv("r1", i, k)], ["3 months", dv("r3", i, k)], ["12 months", dv("r12", i, k)]].filter(x => x[1] != null);
+    if (!r.length) return null;
+    const up = r.filter(x => x[1] > 0).length, dn = r.filter(x => x[1] < 0).length;
+    const word = up === r.length ? "up over " + (r.length === 3 ? "1, 3 and 12 months" : "every period on file") : dn === r.length ? "down over " + (r.length === 3 ? "1, 3 and 12 months" : "every period on file")
+      : r.filter(x => x[1] > 0).map(x => x[0]).join(" and ") + " up, " + r.filter(x => x[1] < 0).map(x => x[0]).join(" and ") + " down";
+    const vote = up === dn ? "The readings cancel out: no position." : (up > dn ? (dn ? "Two of three readings point up: long, at a third of full size." : "All readings point up: long at full size.") : (up ? "Two of three readings point down: short, at a third of full size." : "All readings point down: short at full size."));
+    let sparkHTML = "";
+    if (!masked){ const rr = back("r1", i, k, 24), fl = []; for (let j = i - 23; j <= i; j++) fl.push(j >= 0 && DT.flag[j * DT.nk + k] === 1);
+      let st = rr.length - 1; while (st > 0 && rr[st - 1] != null && !fl[st - 1]) st--;
+      if (rr[st] != null && rr.length - st >= 6){ const lv = [100]; for (let j = st; j < rr.length; j++) lv.push(lv[lv.length - 1] * (1 + rr[j]));
+        const L = lv.length - 1; sparkHTML = spark(lv, {dots: [L, L - 1, L - 3, L - 12]}) + `<div class="cap">Price over the ${lv.length - 1} months before the decision. Dots: now, and 1, 3 and 12 months earlier.</div>`; } }
+    const rows = r.map(([lab, v]) => `<tr><td>Past ${lab}</td><td class="n">${masked ? "" : spct(v)}</td><td class="n arr">${v > 0 ? "▲ up" : v < 0 ? "▼ down" : "flat"}</td></tr>`).join("");
+    return {short: word, html: `<table>${rows}</table>${sparkHTML}${masked ? `<div class="cap">Figures for this market and month come from licensed data and are shown as directions only.</div>` : ""}<div class="w-s">${vote}</div>`};
+  }
+  if (rule === "carry"){
+    const v = dv("carry_m", i, k); if (v == null) return null; const rk = rankIn("carry_m", i, k, true);
+    const what = mk.type === "bd" ? "Yield minus the 3-month rate" : mk.type === "fx" ? "3-month rate minus the US rate" : "Nearest delivery price against the next";
+    const val = masked ? (v > 0 ? "positive" : v < 0 ? "negative" : "zero") : sp(v * 100, 2) + (mk.type === "cm" ? "%" : " points a year");
+    const sh = (masked ? "pays a " + val + " amount" : "pays " + val) + (rk ? `, ${ord(rk.place)} highest of ${rk.n} ${TYPE_ONE[mk.type]}` : "");
+    const sen = `${v > 0 ? "It pays its holder" : v < 0 ? "It costs its holder" : "It pays nothing"}${rk ? ` and ranks ${ord(rk.place)} of ${rk.n} in its group` : ""}. Half the position follows the sign, half the rank.`;
+    const sk = masked ? "" : spark(back("carry_m", i, k, 36).map(x => x == null ? null : x * 100), {zero: true, dots: [35]}) + `<div class="cap">The reading over the 36 months before the decision. Dashed line: zero.</div>`;
+    return {short: sh, html: `<table><tr><td>${what}</td><td class="n">${val}</td></tr>${rk ? `<tr><td>Place in its group</td><td class="n">${ord(rk.place)} of ${rk.n}</td></tr>` : ""}</table>${sk}<div class="w-s">${sen}</div>`};
+  }
+  if (rule === "value"){
+    const v = dv("value_m", i, k); if (v == null) return null; const rk = rankIn("value_m", i, k, true);
+    const what = mk.type === "eq" ? "Dividend yield" : mk.type === "bd" ? "Yield after inflation" : "Real change against the dollar, 5 years";
+    const val = mk.type === "fx" ? sp(-v * 100, 0) + "%" : sp(v * 100, 2) + "%";
+    const sh = rk ? `${ord(rk.place)} cheapest of ${rk.n} ${TYPE_ONE[mk.type]}` : "cheapness " + val;
+    const half = rk ? (rk.place <= rk.n / 2 ? "in the cheaper half of its group: long" : "in the dearer half of its group: short") : "";
+    return {short: sh + ` (${what.toLowerCase()} ${val})`, html: `<table><tr><td>${what}</td><td class="n">${val}</td></tr>${rk ? `<tr><td>Place in its group, cheapest first</td><td class="n">${ord(rk.place)} of ${rk.n}</td></tr>` : ""}</table>` +
+      spark(back("value_m", i, k, 60).map(x => x == null ? null : (mk.type === "fx" ? -x : x) * 100), {dots: [59]}) + `<div class="cap">The reading over the 60 months before the decision.</div><div class="w-s">${rk ? "It is " + half + ". The further from the middle, the bigger the position." : ""}</div>`};
+  }
+  if (rule === "econ"){
+    const c = DTC[mk.country], sg = mk.signs; if (c == null || !sg) return null; const nc = DT.countries.length, parts = [], rows = [];
+    for (const [t, lab, upw, dnw] of THEMES){ const z = DT.themes[t][i * nc + c]; if (z == null) continue; const dir = Math.abs(z) < 0.15 ? 0 : Math.sign(z), eff = dir * sg[t];
+      const hist = []; for (let j = i - 35; j <= i; j++) hist.push(j < 0 ? null : DT.themes[t][j * nc + c]);
+      rows.push(`<tr><td>${lab}<br><span class="muted">${dir > 0 ? upw : dir < 0 ? dnw : "little changed"}</span></td><td>${spark(hist, {w: 92, h: 26, zero: true, dots: [35]})}</td><td class="n arr">${eff > 0 ? "for" : eff < 0 ? "against" : "neutral"}</td></tr>`);
+      if (dir) parts.push({t: lab.toLowerCase() + " " + (dir > 0 ? upw : dnw), eff}); }
+    if (!rows.length) return null;
+    const fo = parts.filter(p => p.eff > 0).map(p => p.t), ag = parts.filter(p => p.eff < 0).map(p => p.t);
+    const sh = (fo.length ? "for: " + fo.join(", ") : "") + (fo.length && ag.length ? "; " : "") + (ag.length ? "against: " + ag.join(", ") : "") || "readings little changed";
+    return {short: sh, html: `<table>${rows.join("")}</table><div class="cap">Each reading over the 36 months before the decision${mk.country ? ", for " + esc(countryName(mk.country)) : ""}. Dashed line: no change.</div><div class="w-s">${fo.length} reading${fo.length === 1 ? "" : "s"} count for holding ${esc(mk.name)}, ${ag.length} against. They are averaged into the position.</div>`};
+  }
+  return null;
+}
+const CN = {US: "the United States", DE: "Germany", GB: "the United Kingdom", JP: "Japan", CA: "Canada", AU: "Australia", FR: "France", EZ: "the euro area", CH: "Switzerland", SE: "Sweden", NO: "Norway", NZ: "New Zealand",
+  MX: "Mexico", BR: "Brazil", KR: "Korea", ZA: "South Africa", CN: "China", HK: "Hong Kong", TW: "Taiwan", IN: "India", GLOBAL: "the large economies together", WORLD: "the large economies together"};
+const countryName = c => CN[c] || c;
+function dchip(x, sc){ return x == null || x === 0 ? `<i style="background:var(--mid)"></i>No position` : `<i style="background:var(${x > 0 ? "--long" : "--short"})"></i>${x > 0 ? "Long" : "Short"}${sc ? " (" + sizeWordR(sc, x) + ")" : ""}`; }
+function whyHTML(rule, k, m){
+  const mk = DT.markets[k], x = mPos(rule, k, m), head = `<div class="w-h"><b>${esc(cap1(mk.name))}</b><span>${mlab(m)}</span></div>`;
+  const foot = `<div class="w-f">Decided at the end of ${mlong(prev(m))}, held during ${mlong(m)}.</div>`;
+  if (rule === "book"){
+    const rows = RULES.slice(0, 4).map(r => { const v = mPos(r.id, k, m); if (v == null || v === 0) return ""; const rs = reason(r.id, k, m);
+      return `<tr><td><b>${r.name}</b></td><td><span class="dcx">${dchip(v, SCR[r.id])}</span></td></tr>${rs ? `<tr><td colspan="2" class="muted" style="padding-top:0">${esc(rs.short)}</td></tr>` : ""}`; }).join("");
+    return head + `<div class="w-d">${dchip(x, SCR.book)}</div><table>${rows || "<tr><td>No rule holds this market this month.</td></tr>"}</table><div class="w-s">The book's position is the four rules' positions added together.</div>` + foot;
+  }
+  const rs = x == null ? null : reason(rule, k, m);
+  return head + `<div class="w-d">${dchip(x, SCR[rule])}</div>` + (rs ? rs.html : `<div class="w-s">${x == null ? "This rule does not cover this market in this month." : "The reading behind this decision is not on file."}</div>`) + foot;
+}
+function groupHTML(rule, cls, m){
+  const name = TYPES.find(t => t[0] === cls)[1], x = gPos(rule, cls, m), head = `<div class="w-h"><b>${name}</b><span>${mlab(m)}</span></div><div class="w-d">${dchip(x, SCG[rule])}</div>`;
+  if (!hasDetail(m)) return head + `<div class="w-f">Position held during ${mlong(m)}, all ${name.toLowerCase()} added together.</div>`;
+  const list = DT.markets.map((d, k) => [k, d.type === cls ? mPos(rule, k, m) : null]).filter(a => a[1] != null && a[1] !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const nm = a => esc(DT.markets[a[0]].name), L = list.filter(a => a[1] > 0).slice(0, 5).map(nm), S = list.filter(a => a[1] < 0).slice(0, 5).map(nm);
+  return head + `<table>${L.length ? `<tr><td class="arr" style="white-space:nowrap">Long</td><td>${L.join(", ")}</td></tr>` : ""}${S.length ? `<tr><td class="arr" style="white-space:nowrap">Short</td><td>${S.join(", ")}</td></tr>` : ""}</table>
+    <div class="w-f">Largest positions held during ${mlong(m)}. Switch to "Every market" to see the reason for each.</div>`;
+}
+
+/* ---- one figure: the rule's line against the S&P 500, and under it what the rule held */
+function figRows(rule, mode, months){
+  if (mode !== "market" || !DT) return TYPES.map(([c, name]) => ({kind: "group", cls: c, label: name}));
+  const out = [];
+  for (const [c, name] of TYPES){ let first = true;
+    DT.markets.forEach((d, k) => { if (d.type !== c) return; if (!months.some(m => { const v = mPos(rule, k, m); return v != null && v !== 0; })) return;
+      out.push({kind: "market", cls: c, k, label: cap1(d.name.replace(/^the /, "")), group: name, first}); first = false; }); }
+  return out.length ? out : TYPES.map(([c, name]) => ({kind: "group", cls: c, label: name}));
+}
+function drawFig(host){
+  const rule = host.dataset.rule, five = host.dataset.span === "5y", W = host.clientWidth; if (!W) return;
+  const R = ruleRet(rule), M = D.months;
+  if (!R){ host.innerHTML = `<p class="ex-n">The rule-by-rule record is not on the page yet.</p>`; return; }
+  const n0 = five ? Math.max(0, M.length - 60) : 0, months = M.slice(n0), n = months.length;
+  let mode = host.dataset.mode; const rows = figRows(rule, mode, months); if (rows[0].kind === "group") mode = "group";
+  const small = W < 600, names = mode === "market" && five, mL = names ? (small ? 104 : 150) : (small ? 82 : 96), mR = small ? 8 : 104;
+  const step = (W - mL - mR) / n, xe = j => mL + step * j, base = five ? 100 : 1;
+  const A = [base], B = [base]; for (let i = n0; i < M.length; i++){ A.push(A[A.length - 1] * (1 + (R[i] == null ? 0 : R[i]))); B.push(B[B.length - 1] * (1 + (D.series.spx[i] == null ? 0 : D.series.spx[i]))); }
+  const Hc = five ? (small ? 180 : 210) : (small ? 220 : 280), y0 = 12, y1 = Hc - 24, nmA = RULES.find(r => r.id === rule).name.replace("The whole book", "Macro book");
+  let lo = Math.min(...A, ...B), hi = Math.max(...A, ...B), ys, ticks;
+  if (five){ const pad = (hi - lo) * 0.08; lo -= pad; hi += pad; ys = v => y0 + (y1 - y0) * (1 - (v - lo) / (hi - lo)); ticks = niceTicks(lo, hi, 4); }
+  else { const l0 = Math.log10(lo * 0.8), l1 = Math.log10(hi * 1.25); ys = v => y0 + (y1 - y0) * (1 - (Math.log10(v) - l0) / (l1 - l0)); ticks = [0.3, 1, 3, 10, 30, 100, 300].filter(t => Math.log10(t) >= l0 && Math.log10(t) <= l1); }
+  let s = `<svg viewBox="0 0 ${W} ${Hc}" width="${W}" height="${Hc}" role="img" aria-label="${esc(nmA)} against the S&P 500${five ? ", last five years" : ", full history"}">`;
+  for (const t of ticks) s += `<line class="${five && t === 100 ? "base" : "g"}" x1="${mL}" x2="${W - mR}" y1="${f1(ys(t))}" y2="${f1(ys(t))}"/><text class="ax" x="${mL - 8}" y="${f1(ys(t) + 4)}" text-anchor="end">$${t >= 1 ? num(Math.round(t)) : String(t)}</text>`;
+  const iHold = MI["2011-01"]; if (!five && iHold != null){ const xd = xe(iHold - n0); s += `<line class="base" x1="${f1(xd)}" x2="${f1(xd)}" y1="${y0}" y2="${y1}" stroke-dasharray="3 3"/><text class="ax" x="${f1(xd - 6)}" y="${y0 + 9}" text-anchor="end">${small ? "built on" : "rules built on these years"}</text><text class="ax" x="${f1(xd + 6)}" y="${y0 + 9}">${small ? "unseen" : "never seen while building"}</text>`; }
+  months.forEach((m, i) => { const mo = +m.slice(5, 7), yr = +m.slice(0, 4); if (mo !== 1) return; if (!five && yr % (small ? 10 : 5)) return; const x = xe(i); if (x > W - mR - 12) return;
+    s += `<line class="g" x1="${f1(x)}" x2="${f1(x)}" y1="${y1}" y2="${y1 + 5}"/><text class="ax" x="${f1(x + (five ? step * 6 : 0))}" y="${y1 + 18}" text-anchor="middle">${yr}</text>`; });
+  s += `<path class="ln spx" d="${path(B.map((v, j) => [xe(j), ys(v)]))}"/><path class="ln book" d="${path(A.map((v, j) => [xe(j), ys(v)]))}"/>`;
+  if (!small){ let ya = ys(A[n]) + 4, yb = ys(B[n]) + 4; if (Math.abs(ya - yb) < 14){ const mid = (ya + yb) / 2, up = ya < yb; ya = mid + (up ? -7.5 : 7.5); yb = mid + (up ? 7.5 : -7.5); }
+    s += `<text class="va" x="${W - mR + 8}" y="${f1(ya)}" style="fill:var(--ink);font-weight:650">${esc(nmA)} $${num0(A[n])}</text><text class="va" x="${W - mR + 8}" y="${f1(yb)}" style="fill:var(--ink)">S&amp;P 500 $${num0(B[n])}</text>`; }
+  s += `<circle class="dot" data-d="a" r="4" fill="var(--book)" style="display:none"/><circle class="dot" data-d="b" r="4" fill="var(--spx)" style="display:none"/></svg>`;
+  /* the strip of decisions */
+  const rh = mode === "group" ? 17 : five ? 15 : (small ? 6 : 8), gap = mode === "group" ? 2 : 0, gg = mode === "group" ? 0 : 8; let y = 6; const ry = [];
+  rows.forEach((r, j) => { if (r.kind === "market" && r.first && j) y += gg; ry.push(y); y += rh + gap; }); const Hg = y + 4;
+  host.innerHTML = s + `<canvas></canvas><div class="colmark"></div><div class="cellmark"></div><div class="tip why"></div>`;
+  const cv = host.querySelector("canvas"), dpr = window.devicePixelRatio || 1, ctx = cv.getContext("2d");
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hg * dpr); cv.style.width = W + "px"; cv.style.height = Hg + "px"; ctx.scale(dpr, dpr);
+  const ink3 = css("--ink-3"), ink2 = css("--ink-2"), sans = css("--sans") || "sans-serif", cw = Math.max(1, step - (step > 7 ? 2 : step > 3 ? 0.6 : 0)), sc = mode === "group" ? SCG[rule] : SCR[rule];
+  ctx.textBaseline = "middle";
+  rows.forEach((r, j) => { const yy = ry[j];
+    months.forEach((m, i) => { const v = r.kind === "group" ? gPos(rule, r.cls, m) : mPos(rule, r.k, m); if (v == null || v === 0) return; ctx.fillStyle = shade(sc, v); ctx.fillRect(xe(i) + (step - cw) / 2, yy, cw, rh - (rh > 9 ? 2 : rh > 6 ? 1 : 0.6)); });
+    if (r.kind === "group" || names){ ctx.fillStyle = ink2; ctx.font = (small ? "11px " : "11.5px ") + sans; ctx.textAlign = "right"; ctx.fillText(r.label, mL - 8, yy + rh / 2 - 0.5, mL - 10); } });
+  if (mode === "market" && !names) TYPES.forEach(([c, name]) => { const js = rows.map((r, j) => r.cls === c ? j : -1).filter(j => j >= 0); if (!js.length) return;
+    ctx.fillStyle = ink2; ctx.font = "11.5px " + sans; ctx.textAlign = "right"; ctx.fillText(name, mL - 8, (ry[js[0]] + ry[js[js.length - 1]] + rh) / 2, mL - 10);
+    ctx.fillStyle = ink3; ctx.fillRect(mL - 4, ry[js[0]], 1, ry[js[js.length - 1]] + rh - ry[js[0]] - 1); });
+  /* hover */
+  const tip = host.querySelector(".tip"), colm = host.querySelector(".colmark"), cellm = host.querySelector(".cellmark"), da = host.querySelector('[data-d="a"]'), db = host.querySelector('[data-d="b"]');
+  const hide = () => { tip.style.display = "none"; colm.style.display = "none"; cellm.style.display = "none"; da.style.display = "none"; db.style.display = "none"; };
+  const move = ev => { const bb = host.getBoundingClientRect(), x = ev.clientX - bb.left, yv = ev.clientY - bb.top; if (x < mL || x > W - mR || yv < 0 || yv > Hc + Hg) return hide();
+    const i = Math.max(0, Math.min(n - 1, Math.floor((x - mL) / step))), m = months[i]; let html, why = false;
+    colm.style.display = "block"; colm.style.left = xe(i) + "px"; colm.style.width = Math.max(1, step) + "px";
+    da.setAttribute("cx", xe(i + 1)); da.setAttribute("cy", ys(A[i + 1])); da.style.display = ""; db.setAttribute("cx", xe(i + 1)); db.setAttribute("cy", ys(B[i + 1])); db.style.display = "";
+    cellm.style.display = "none";
+    if (yv >= Hc){ const j = ry.findIndex((t, q) => yv - Hc >= t - (q && rows[q].first ? gg / 2 : 0) && yv - Hc < t + rh + gap); if (j < 0) return hide(); const r = rows[j];
+      html = r.kind === "group" ? groupHTML(rule, r.cls, m) : whyHTML(rule, r.k, m); why = true;
+      cellm.style.display = "block"; cellm.style.left = (xe(i) - 1.5) + "px"; cellm.style.top = (Hc + ry[j] - 1.5) + "px"; cellm.style.width = (Math.max(3, step) + 3) + "px"; cellm.style.height = (rh + 2) + "px"; }
+    else { const ra = R[n0 + i], rb = D.series.spx[n0 + i];
+      html = `<div class="w-h"><b>${mlab(m)}</b></div><table><tr><td><i class="sw b"></i>${esc(nmA)}</td><td class="n">$${num0(A[i + 1])}</td><td class="n">${ra == null ? "" : spct(ra)}</td></tr><tr><td><i class="sw s"></i>S&amp;P 500</td><td class="n">$${num0(B[i + 1])}</td><td class="n">${rb == null ? "" : spct(rb)}</td></tr></table>
+        <div class="w-f">Value of $${base} put in ${five ? "five years ago" : "in 1975"}, and the month's return. Point at the strip below to see what was held and why.</div>`; }
+    tip.innerHTML = html; tip.style.display = "block"; const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.max(0, Math.min(W - tw, x + 16 + tw > W ? x - tw - 14 : x + 16)) + "px";
+    const below = yv + 18, room = window.innerHeight - ev.clientY - 24; tip.style.top = (why && room < th ? Math.max(-th + 20, yv - th - 14) : below) + "px"; };
+  host.onpointermove = move; host.onpointerdown = move; host.onpointerleave = hide;
+}
+const num0 = v => v >= 100 ? num(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+
+/* ---- the latest decision of a rule, and of the book */
+function latestSet(){ const a = D.positions ? D.positions.months[D.positions.months.length - 1] : null, b = DT ? DT.months[DT.months.length - 1] : null; return {grp: a, det: b}; }
+function stanceLine(rule, heldM){
+  const w = {long: [], short: [], none: []};
+  for (const [c, , low] of TYPES){ const x = gPos(rule, c, heldM); (x == null || Math.abs(x) < 0.002 ? w.none : x > 0 ? w.long : w.short).push(low); }
+  const join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0], out = [];
+  if (w.long.length) out.push("long " + join(w.long)); if (w.short.length) out.push("short " + join(w.short));
+  return out.length ? cap1(out.join(", ")) + (w.none.length ? "; little or no net position in " + join(w.none) : "") + "." : "No net position in any group.";
+}
+function latestHTML(rule){
+  const L = latestSet(), held = addMonth(L.grp, 1), asof = `Decided at the end of ${mlong(L.grp)}, to be held during ${mlong(held)}`;
+  let h = `<h4>The latest decision</h4><p class="ex-s">${asof}. ${rule === "value" ? "Value is long and short inside each group, so it has no net position in a group as a whole." : stanceLine(rule, held)}</p>`;
+  if (!DT || L.det !== L.grp) return h + `<p class="ex-n">The market-by-market list and the readings behind it are being exported and will appear here.</p>`;
+  const list = DT.markets.map((d, k) => [k, mPos(rule, k, held)]).filter(a => a[1] != null && a[1] !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 10);
+  if (!list.length) return h;
+  return h + `<div class="tw"><table><thead><tr><th>Largest positions</th><th>Decision</th><th>Why</th></tr></thead><tbody>` + list.map(([k, x]) => { let why;
+    if (rule === "book"){ const rs = RULES.slice(0, 4).map(r => [r, mPos(r.id, k, held)]).filter(a => a[1] != null && a[1] !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+      why = rs.map(([r, v]) => `${r.name} ${v > 0 ? "long" : "short"}`).join(", "); const top = rs[0] && reason(rs[0][0].id, k, held); if (top) why += `. ${rs[0][0].name}: ${top.short}`; }
+    else { const rs = reason(rule, k, held); why = rs ? cap1(rs.short) : ""; }
+    return `<tr><td>${esc(cap1(DT.markets[k].name.replace(/^the /, "")))}</td><td><span class="dc">${dchip(x, SCR[rule])}</span></td><td>${esc(why)}</td></tr>`; }).join("") + `</tbody></table></div>`;
+}
+function renderNow(){
+  const L = latestSet(), held = addMonth(L.grp, 1), i = PI[L.grp];
+  const g = TYPES.map(([c, name]) => { const x = D.positions.x[c + "_net"][i]; return `<div class="g"><b>${name}</b><i style="background:var(${x == null || Math.abs(x) < 0.002 ? "--mid" : x > 0 ? "--long" : "--short"})"></i>${x == null || Math.abs(x) < 0.002 ? "about flat" : (x > 0 ? "long" : "short") + ", " + sizeWordR(SCG.book, x)}</div>`; }).join("");
+  const rl = RULES.slice(0, 4).map(r => `<tr><td><b>${r.name}</b></td><td>${r.id === "value" ? "Long the cheaper and short the dearer markets inside each group; no net position in a group." : stanceLine(r.id, held)}</td></tr>`).join("");
+  const stale = (new Date().getFullYear() * 12 + new Date().getMonth()) - ((+L.grp.slice(0, 4)) * 12 + (+L.grp.slice(5, 7) - 1));
+  $("#nowCard").innerHTML = `<p class="asof">Latest decision on file: taken at the end of <b>${mlong(L.grp)}</b>, for ${mlong(held)}.${stale > 1 ? " The monthly run has not been switched on yet, so this is not today's position." : ""}</p>
+    <div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar.</p><h4>By rule</h4><div class="tw"><table>${rl}</table></div>${DT && L.det === L.grp ? `<div class="latest">${latestHTML("book").replace(/<h4>.*?<\/h4><p class="ex-s">.*?<\/p>/, "<h4>Largest positions and the rules behind them</h4>")}</div>` : ""}`;
+}
+function renderRuleBlocks(){
+  let ex = 0; const full = D.months[0].slice(0, 4) + " to " + D.months[D.months.length - 1].slice(0, 4);
+  $("#ruleBlocks").innerHTML = RULES.map(r => { const mk = !!DT, nm = r.id === "book" ? "The macro book" : r.name;
+    const lg = `<div class="lg"><span><i class="sw b"></i>${r.id === "book" ? "Macro book" : r.name}</span><span><i class="sw s"></i>S&amp;P 500</span><span class="sc">Held: short <i data-c="-1"></i><i data-c="-.4"></i><i data-c="0"></i><i data-c=".4"></i><i data-c="1"></i> long</span></div>`;
+    const ctl = id => mk ? `<div class="ctl" role="group" aria-label="Detail"><button type="button" data-for="${id}" data-m="group">By group</button><button type="button" data-for="${id}" data-m="market">Every market</button></div>` : "";
+    return `<article class="rb" id="r-${r.id}"><header><h3>${r.name}</h3><p class="rb-d">${r.d}</p></header>
+      <figure class="ex"><p class="ex-h"><b>Exhibit ${++ex}.</b> ${nm} against the S&amp;P 500, ${full}</p><p class="ex-s">Growth of $1 on a logarithmic scale, and under it what ${r.id === "book" ? "the book" : "the rule"} held each month.${r.id === "value" && !mk ? " Value is long some markets and short others inside each group, so its strip by group stays nearly empty; its positions show in the market-by-market view." : ""}</p>${lg}${ctl("f-" + r.id + "-a")}
+        <div class="rf" id="f-${r.id}-a" data-rule="${r.id}" data-span="full" data-mode="${r.id === "value" && mk ? "market" : "group"}"></div></figure>
+      <figure class="ex"><p class="ex-h"><b>Exhibit ${++ex}.</b> ${nm} against the S&amp;P 500, the last five years</p><p class="ex-s">Value of $100, and under it what ${r.id === "book" ? "the book" : "the rule"} held in each market each month.${mk ? " Point at any square for the reason." : ""}</p>${lg}${ctl("f-" + r.id + "-b")}
+        <div class="rf" id="f-${r.id}-b" data-rule="${r.id}" data-span="5y" data-mode="${mk ? "market" : "group"}"></div></figure>
+      <div class="latest" id="latest-${r.id}"></div></article>`; }).join("");
+  $$(".ctl button").forEach(b => b.addEventListener("click", () => { const f = document.getElementById(b.dataset.for); f.dataset.mode = b.dataset.m; syncCtl(); drawFig(f); }));
+  $$("[data-x]").forEach(el => { el.textContent = String(ex + {res: 1, worst: 2, con: 3}[el.dataset.x]); });
+  RULES.forEach(r => { $("#latest-" + r.id).innerHTML = latestHTML(r.id); });
+  $("#whyNote").textContent = DT ? `Point at any square to see the reason for that decision: the readings from step 2 as they stood at the time.${DT.source === "interim" ? " The market-by-market detail currently covers the years to 2010; the later years are being exported." : ""}`
+    : "The strips show each rule's position by group of markets. The market-by-market view, with the reason for every decision, is being exported and will be added here.";
+  syncCtl();
+}
+function syncCtl(){ $$(".ctl button").forEach(b => b.setAttribute("aria-pressed", String(document.getElementById(b.dataset.for).dataset.mode === b.dataset.m))); }
+function paintLegends(){ $$(".lg .sc i").forEach(i => { const c = +i.dataset.c; i.style.background = c === 0 ? css("--mid") : mix(COL.mid, c > 0 ? COL.long : COL.short, 0.22 + 0.78 * Math.abs(c)); }); }
+function setupRules(){
+  DT = D.rules && D.rules.detail; DTM = {}; DTK = {}; DTC = {};
+  if (DT){ DT.months.forEach((m, i) => DTM[m] = i); DT.markets.forEach((d, k) => DTK[d.key] = k); DT.countries.forEach((c, i) => DTC[c] = i);
+    for (const f of ["book", "trend", "carry", "value", "econ"]) SCR[f] = scaleOf(DT.pos[f]); }
+  for (const f of ["book", "trend", "carry", "value", "econ"]) SCG[f] = scaleOf(TYPES.flatMap(([c]) => D.positions.x[c + "_" + (f === "book" ? "net" : f)]));
+}
 /* ------------------------------------------------------------------ start */
 function drawAll(){
   COL = {mid: hex(css("--mid")), long: hex(css("--long")), short: hex(css("--short"))};
-  drawTimeline(); $$(".chart[data-ep]").forEach(drawEpisode); drawWorst();
+  paintLegends(); $$(".rf").forEach(drawFig); drawWorst();
 }
 async function start(){
   const buf = await (await fetch("data/data.bin", {cache: "no-cache"})).arrayBuffer();
   D = await openBlob(buf); P = D.paper;
-  D.months.forEach((m, i) => MI[m] = i); D.macro.months.forEach((m, i) => MM[m] = i);
-  if (D.positions){ D.positions.months.forEach((m, i) => PI[m] = i);
-    for (const [c] of CL){ const a = D.positions.x[c + "_net"].filter(v => v != null).map(Math.abs).sort((p, q) => p - q), at = f => a[Math.min(a.length - 1, Math.floor(f * a.length))] || 1;
-      SC[c] = {p90: at(0.9), t1: at(1 / 3), t2: at(2 / 3)}; } }
+  D.months.forEach((m, i) => MI[m] = i);
+  if (D.positions) D.positions.months.forEach((m, i) => PI[m] = i);
   $("#lock").hidden = true; $("#shell").hidden = false; themeLabel();
-  for (const k of ["trend", "carry", "value", "econ"]) $("#eg-" + k).textContent = P.examples[k];
-  $("#epList").innerHTML = P.episodes.map((e, k) => `<li><a class="${e.featured ? "f" : ""}" href="#${e.featured ? "ep-" : "row-"}${e.id}" data-go="${e.id}"><b>${k + 1}</b>${esc(e.title)}</a></li>`).join("");
-  $$("#epList [data-go]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); goEpisode(P.episodes.find(e => e.id === a.dataset.go)); }));
-  let ex = 1; $("#featured").innerHTML = P.episodes.map((e, k) => e.featured ? episodeHTML(e, k, ++ex) : "").join("");
-  renderEpisodeTable(); renderResults(); fillValues();
+  setupRules(); renderRuleBlocks(); renderNow(); renderResults(); fillValues();
   const M = D.meta; $("#foot").textContent = `Data from ${mlab(M.first)} to ${mlab(M.last)}. Built ${M.built}. Paper research; nothing here is investment advice.`;
   drawAll();
   let t, w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(t); t = setTimeout(drawAll, 150); });

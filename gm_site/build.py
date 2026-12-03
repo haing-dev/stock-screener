@@ -3,7 +3,8 @@
 Reads gm/site_data/series.csv (monthly net returns in excess of cash, k = 1; from the PC job gm_site_export_v1 via
 tools/bbgq/site_series_from_report.py) and gm/site_data/strategies.json (the strategy register), computes the page's
 descriptive statistics, and writes macro_book_site/:
-  index.html             the white paper (site v2: rules, macro context, positions by episode, results)
+  index.html             the paper (site v3: rules, the metrics they track, each rule's record and decisions, why)
+  episodes.html          the 14 episodes with macro context (the middle part of site v2); same data file and password
   record.html            the technical record (the page of site v1); same data file and password
   data/data.bin          gzip + AES-256-GCM of the payload, key = PBKDF2-SHA256(password, salt, 250,000) (qs.portal.Sealer)
   data/keyinfo.json      salt, iterations, and an encrypted {"ok": true} check blob
@@ -35,11 +36,12 @@ REPAIRS_PC2 = os.path.join(REPO, "gm", "site_data", "repairs_pc2.json")  # tools
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
 TEMPLATE = os.path.join(HERE, "web", "index.html")          # the white paper (site v2)
 RECORD = os.path.join(HERE, "web", "record.html")           # the technical record (the page of site v1)
+EPISODES = os.path.join(HERE, "web", "episodes.html")       # the 14 episodes (the middle part of site v2)
 REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")      # the PC job's committed report
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-2.0.0"
+VERSION = "gm_site-3.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -59,6 +61,8 @@ HEADERS = """/*
 /index.html
   Cache-Control: no-cache
 /record.html
+  Cache-Control: no-cache
+/episodes.html
   Cache-Control: no-cache
 /data/*
   Cache-Control: no-cache
@@ -345,7 +349,9 @@ def worst_quarters(s, n=10):
 
 def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
     from gm_site import paper as PAPER
+    from gm_site import rules as RULES
     macro, positions, pp = PAPER.build(s, strict=paper_strict)
+    rules = RULES.build(positions, log=print if paper_strict else None)
     pp["worst_quarters"] = worst_quarters(s)
     M = s["months"]
     per = periods(s)
@@ -367,7 +373,7 @@ def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
             "months": M, "period": s["period"], "series": {c: s[c] for c in COLS},
             "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
-            "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp}
+            "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules}
 
 
 # =====================================================================================================================
@@ -393,7 +399,7 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     info = dict(sealer.info, check=base64.b64encode(sealer.seal({"ok": True})).decode())
     with open(os.path.join(out_dir, "data", "keyinfo.json"), "w", encoding="utf-8") as f:
         json.dump(info, f)
-    for src, name in ((TEMPLATE, "index.html"), (RECORD, "record.html")):
+    for src, name in ((TEMPLATE, "index.html"), (EPISODES, "episodes.html"), (RECORD, "record.html")):
         html = open(src, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
             f.write(html)
