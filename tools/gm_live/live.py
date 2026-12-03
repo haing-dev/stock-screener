@@ -41,6 +41,7 @@ import csv
 import datetime as dt
 import gzip
 import io
+import hashlib
 import json
 import os
 import sys
@@ -56,7 +57,7 @@ for p in (os.path.join(REPO, "tools", "bbgq"), LIB, REPO):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-1.1.0"   # 1.1.0: the 14 MSCI-source stock markets reported, not gated (CHANGES item 5 addendum)
+VERSION = "gm_live-1.2.0"   # 1.1.0: the 14 MSCI-source stock markets reported, not gated (CHANGES item 5 addendum)
 COLUMNS = ("month", "period", "market", "book", "trend", "carry", "value", "econ", "s_trend", "s_carry", "s_value",
            "s_econ", "r1", "r3", "r12", "carry_m", "carry_rank", "value_m", "value_rank", "infl", "trade", "monetary",
            "risk", "flags")                       # = tools/bbgq/site_rules_from_report.py COLUMNS (checked in the smoke)
@@ -456,8 +457,16 @@ def run(args):
     hold = holdings(latest)
     held = [r[2] for r in latest if _num(r[COLUMNS.index("book")]) != 0]
     stale = sorted(k for k in held if k in R.columns and pd.isna(R.at[dm, k]))
-    open(st_path, "w", encoding="utf-8").write(
-        status_text(run_utc, True, g, why, dm, added, restated, later, hold, stale, rows))
+    expected = pd.Period(today, "M") - 1
+    behind = dm < expected
+    digest = inputs_digest(args.raw)
+    extra = ["Inputs: %d raw files, sha256 %s (the free downloads this month was decided from)." % digest]
+    if behind:
+        extra.insert(0, "DATA BEHIND: the latest complete month in the data is %s, but %s has ended; some data (often "
+                        "the 3-month T-bill rate or month-end prices) is not out yet. The next run adds it." % (dm, expected))
+        print("WARNING DATA BEHIND: decision month %s, expected %s" % (dm, expected))
+    txt = status_text(run_utc, True, g, why, dm, added, restated, later, hold, stale, rows)
+    open(st_path, "w", encoding="utf-8").write(txt.rstrip("\n") + "\n\n" + "\n".join(extra) + "\n")
     from gm import config as CF
     js = {"tool": VERSION, "run_utc": run_utc, "book": run_["cfg"]["name"], "config_hash": CF.cfg_hash(run_["cfg"]),
           "engine": CF.ENGINE_VERSION, "decision_month": str(dm), "period": period_of(dm),
@@ -467,13 +476,27 @@ def run(args):
           "gate": {"ok": True, "corr": g["corr"]["corr"],
                    "fields": {f: {k: v[k] for k in ("nonzero", "maxdiff", "over", "share")}
                               for f, v in g["pos"]["fields"].items()}},
-          "added": added, "restated": restated, "stale_markets": stale,
+          "added": added, "restated": restated, "stale_markets": stale, "data_behind": bool(behind),
+          "inputs": {"files": digest[0], "sha256": digest[1]},
           "by_type": hold, "columns": list(COLUMNS), "markets": [dict(zip(COLUMNS, r)) for r in latest]}
     with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as f:
         json.dump(js, f, indent=1)
     print("PASS | decision month %s | months added %s | restated %s | ledger rows %d (previous %d) | markets held %d" % (
         dm, ",".join(added) or "none", ",".join(restated) or "none", len(rows), len(old_rows), len(held)))
     return 0
+
+
+def inputs_digest(raw_dir):
+    """(file count, sha256 over the sorted relative paths and contents) of the raw store the month was decided from."""
+    h, n = hashlib.sha256(), 0
+    for dp, _d, fs in sorted(os.walk(raw_dir)):
+        for f in sorted(fs):
+            p = os.path.join(dp, f)
+            h.update(os.path.relpath(p, raw_dir).encode("utf-8") + b"\0")
+            with open(p, "rb") as fh:
+                h.update(fh.read())
+            n += 1
+    return n, h.hexdigest()
 
 
 def parse_args(argv):

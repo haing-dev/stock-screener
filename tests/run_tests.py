@@ -1121,7 +1121,7 @@ site_export3_smoke.run(check)
 
 # Monthly paper portfolio (tools/gm_live/live.py; gm/CHANGES.md "Site v4 and the monthly paper portfolio" item 5): format =
 # rules_detail, continuity gate on planted differences, append-only ledger with restatements, decision-month rule
-print("\nMonthly paper portfolio (gm_live 1.0.0, invented rows)")
+print("\nMonthly paper portfolio (gm_live 1.2.0, invented rows)")
 import gm_live_smoke  # noqa: E402
 gm_live_smoke.run(check)
 

@@ -32,6 +32,11 @@ from tools.gm_live import live as LV  # noqa: E402
 MARKETS = ("eq_us_spx", "bd_us_10y", "fx_jpy", "cm_wti", "eq_de_dax")
 
 
+def _msci_names():
+    import importlib
+    return importlib.import_module("gm.panel").MSCI_NAME.keys()
+
+
 def _row(m, k, vals):
     r = [m, LV.period_of(m), k] + [""] * (len(LV.COLUMNS) - 3)
     for f, v in vals.items():
@@ -128,7 +133,7 @@ def _run(check, tmp):
     gr_ = LV.compare(ref, msci, LV.GATE_FIRST, LV.GATE_LAST, reported=True)
     check("gate (addendum): a difference in one of the 14 MSCI-source stock markets is reported, not gated",
           gm_["ok"] and not gr_["ok"] and gr_["fields"]["trend"]["over"] == 1 and "eq_de_dax" in LV.REPORTED_ONLY and
-          len(LV.REPORTED_ONLY) == 14)
+          len(LV.REPORTED_ONLY) == 14 and LV.REPORTED_ONLY == frozenset(_msci_names()))
     # ---------------------------------------------------------------- gate on the book return
     idx = pd.period_range("2011-01", "2026-09", freq="M")
     rng = np.random.default_rng(7)

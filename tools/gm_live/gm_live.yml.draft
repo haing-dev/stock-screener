@@ -9,7 +9,7 @@ name: Global Macro Book live (paper)
 # force-pushes status.md (+ logs) to branch gm-live-status.
 on:
   schedule:
-    - cron: "17 22 4 * *"          # 4th of each month, 22:17 UTC: after the month-end data settle
+    - cron: "17 22 4,10 * *"       # 4th and 10th of each month, 22:17 UTC: after month-end; the 10th catches late data
   workflow_dispatch:
   push:
     branches: [main]
@@ -72,10 +72,14 @@ jobs:
           python -m tools.gm_live.live live_out --raw cache/macro/raw 2>&1 | tee live_out/run.log
 
       - name: Record (branch gm-live-record, append-only, never force-pushed)
+        id: record
         if: success()
         shell: bash
         run: |
+          echo "changed=no" >> "$GITHUB_OUTPUT"
           [ -f live_out/ledger.csv.gz ] || { echo "no ledger written"; exit 0; }
+          python3 -c "import json,sys; j=json.load(open('live_out/latest.json')); sys.exit(0 if (j.get('added') or j.get('restated')) else 1)" \
+            || { echo "no month added or restated: nothing to record"; exit 0; }
           if ! git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
             rm -rf rec && mkdir rec && cd rec && git init -q -b gm-live-record && git remote add origin "$REPO_URL" && cd ..
           fi
@@ -88,10 +92,13 @@ jobs:
           git add ledger.csv.gz status.md latest.json
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -q -m "gm live $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git push -q origin HEAD:gm-live-record && break; sleep 5; done
+          ok=0; for i in 1 2 3; do if git push -q origin HEAD:gm-live-record; then ok=1; break; fi; sleep 5; done
+          [ "$ok" = 1 ] || { echo "push to gm-live-record failed"; exit 1; }
+          [ "$(git ls-remote origin refs/heads/gm-live-record | cut -f1)" = "$(git rev-parse HEAD)" ] || { echo "gm-live-record is not at the new commit"; exit 1; }
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
 
       - name: Update the site (start gm_site.yml; a push by this job's token would not start it)
-        if: success()
+        if: success() && steps.record.outputs.changed == 'yes'
         run: |
           curl -s -o /dev/null -w "dispatch gm_site.yml: HTTP %{http_code}\n" -X POST \
             -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
@@ -102,7 +109,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p st
-          if [ -f live_out/status.md ]; then cp live_out/status.md st/; else
+          if [ "${{ steps.record.outcome }}" = "failure" ]; then printf '# LEDGER PUSH FAILED: the new month was NOT recorded (see the run log)\n\n' > st/status.md; fi
+          if [ -f live_out/status.md ]; then cat live_out/status.md >> st/status.md; else
             printf '# Global Macro Book: monthly paper portfolio\n\n## Result: ERROR - the run did not finish (see run.log)\n\nThe page keeps showing the latest decision on file.\n' > st/status.md; fi
           cp live_out/run.log st/ 2>/dev/null || true
           cp fetch.log st/ 2>/dev/null || true

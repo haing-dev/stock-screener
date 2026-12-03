@@ -96,6 +96,21 @@ carry, value, econ; the book-return correlation (>= 0.99 over 2011-01..2026-09) 
 has when the MSCI file is absent (the country ETF in local currency); the PC export keeps the MSCI path for 1975-2026-09.
 The site says so on the portfolio page. (3) Nothing else in item 5 changes. An independent check runs before the
 workflow is switched on.
+Check and switch-on (2026-12-03): independent check docs/research/weakness_check/checks/CHECK_LIVE.md APPROVED WITH
+CORRECTIONS (2 must-fix, 6 should-fix), all applied before switch-on: (1) the ledger push is verified (a failed push
+fails the step; gm-live-status then says "LEDGER PUSH FAILED"); (2) the home page shows the newest decision, live
+months included; (3) a second run date, the 10th, and a DATA BEHIND warning when the latest complete month lags;
+(4) nothing is pushed and the site is not rebuilt when no month was added or restated; (5) latest.json and status.md
+carry a sha256 of the raw inputs each month was decided from; (6) the test asserts the reported-only list equals
+gm.panel.MSCI_NAME; (7) portfolio-page wording. Note (check): the source switch of the 14 markets also reaches other
+markets' econ positions through the risk theme (in the dry run, 18 of 1,452 econ cells 0.0000 vs +-0.0001). Also
+applied: the public gm/site_data/rules_detail.csv.gz carried r1 / r3 / r12 of those 14 markets for 2001-2026-09 read
+from the licensed MSCI file; tools/gm_site_data/mask_msci.py turns them into directions with flag vendor_return (4,315
+rows; positions and scores unchanged; re-run it after any new parse of the PC report). Earlier commits keep the old
+file in the repository history. Hashes: live.py gm_live-1.2.0 96cae2c42d05fccd..., .github/workflows/gm_live.yml 6cb7380bc4207c57..., tests/
+gm_live_smoke.py 247152de42389b20..., mask_msci.py 8e6c38604a7bec69.... Dry run on macro-data 264d0a2: GATE CONTINUITY PASS (gated cells within
+0.0006, same sign >= 98.76%, correlation 0.99586), decision month 2026-09 (DATA BEHIND: the October T-bill rate is not
+in that store); the first workflow run refreshes the data. Workflow switched on: .github/workflows/gm_live.yml.
 
 ## Site v3: one block per rule, per-market decisions and the metrics behind them (registered 2026-12-03, BEFORE code)
 

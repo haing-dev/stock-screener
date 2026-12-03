@@ -131,9 +131,10 @@ function renderHome(){
   renderNowHome(H); renderResults(); fillValues(); wireCtl();
 }
 function renderNowHome(H){
-  const L = latestSet(), i = PI[L.grp], held = addMonth(L.grp, 1);
-  const g = TYPES.map(([c, name]) => { const x = D.positions.x[c + "_net"][i]; return `<div class="g"><b>${name}</b><i style="background:var(${x == null || Math.abs(x) < 0.002 ? "--mid" : x > 0 ? "--long" : "--short"})"></i>${x == null || Math.abs(x) < 0.002 ? "about flat" : (x > 0 ? "long" : "short") + ", " + sizeWordR(SCG.book, x)}</div>`; }).join("");
-  $("#nowCard").innerHTML = `<p class="asof">Decided at the end of <b>${mlong(L.grp)}</b>, held during ${mlong(held)}. ${liveNote(L.grp)}</p><div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar. <a href="portfolio.html">Every position, with the fund you could hold it through</a>.</p>`;
+  const L = latestSet(), useDT = H && L.grp && H.set > L.grp, setM = useDT ? H.set : L.grp, i = PI[L.grp], held = addMonth(setM, 1);
+  const net = c => useDT ? DT.markets.reduce((a, d, k) => a + (d.type === c ? (DT.pos.book[H.i * DT.nk + k] || 0) : 0), 0) : D.positions.x[c + "_net"][i];
+  const g = TYPES.map(([c, name]) => { const x = net(c); return `<div class="g"><b>${name}</b><i style="background:var(${x == null || Math.abs(x) < 0.002 ? "--mid" : x > 0 ? "--long" : "--short"})"></i>${x == null || Math.abs(x) < 0.002 ? "about flat" : (x > 0 ? "long" : "short") + ", " + sizeWordR(SCG.book, x)}</div>`; }).join("");
+  $("#nowCard").innerHTML = `<p class="asof">Decided at the end of <b>${mlong(setM)}</b>, held during ${mlong(held)}. ${liveNote(setM)}</p><div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar. <a href="portfolio.html">Every position, with the fund you could hold it through</a>.</p>`;
 }
 function liveNote(m){ const stale = (new Date().getFullYear() * 12 + new Date().getMonth()) - ((+m.slice(0, 4)) * 12 + (+m.slice(5, 7) - 1));
   const live = DT && DT.live_months ? `Decisions from October 2026 on come from the monthly run. ` : "";
