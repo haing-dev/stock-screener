@@ -4,6 +4,39 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
+User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that
+"stem[s] from context, like at a certain period in time, what was happening at macro level, indicated by what index and
+therefore which trade was made", like a white paper. Descriptive only: no rule, label, verdict, config or engine change.
+1. Pages. index.html = the white paper (the idea, how it works, the strategy in historical episodes, results, limits);
+   record.html = the technical record (today's page: tables, register, checks), linked from the paper. Same encrypted
+   data file and password.
+2. Episodes, fixed NOW by macro history, before any episode return or position of the book is computed; every episode
+   is shown with its result whatever it is; none is dropped or re-dated after results:
+   1979-10..1982-08 Volcker shock | 1987-08..1987-12 the 1987 crash | 1990-07..1991-03 Gulf War oil spike |
+   1992-06..1993-03 European currency crisis | 1994-01..1994-12 bond rout | 1997-07..1998-12 Asian crisis, Russia, LTCM |
+   2000-03..2003-03 dot-com bust | 2007-07..2009-03 global financial crisis | 2011-05..2012-07 euro debt crisis |
+   2014-06..2016-02 oil collapse and dollar surge | 2016-03..2019-12 calm years | 2020-01..2020-12 Covid |
+   2021-06..2022-12 inflation and rate hikes | 2023-01..2026-09 latest years.
+   Featured with a full panel (named now): Volcker, 1987, dot-com, financial crisis, Covid, inflation 2021-22.
+3. Macro context series (public, branch macro-data): S&P 500 level (Yahoo ^GSPC), US 10-year yield (DGS10), federal
+   funds rate (FEDFUNDS), US CPI year on year (CPIAUCSL latest vintage: context only, not a signal), WTI oil
+   (WTISPLC), gold (GOLD), US dollar index (TWEXMMTH to 2005-12, DTWEXBGS after, chained at 2006-01), unemployment
+   (UNRATE), NBER recessions (USREC). Builder tools/gm_site_data/context.py -> gm/site_data/macro.csv.
+4. Positions shown: risk exposure = position x the engine's own volatility estimate, summed by asset class (stocks,
+   bonds incl. 2-5 year notes, currencies vs the dollar, commodities) and by part (trend, carry, value, economic
+   trend); and the six markets with the largest absolute risk exposure each month (name, sign, size). These are the
+   book's own positions; no vendor value. NO per-market return or contribution is shown.
+   Interim source (design months only): the sealed free-data run in the cloud (gm_engine.run seal=True, gm.book.run
+   with A1_INCUMBENT; month-end target positions); it differs from the book as run in the 4 admitted Bloomberg
+   commodity cells. Final source: PC job gm_site_export_v2 (all months 1975-01..2026-09, the A2-final book as run and
+   the holdout run, the gates and unlock of gm_site_export_v1 / gm_repairs_v1; nothing written to the marker), which
+   also prints monthly gross contributions by asset class and by part inside the book and monthly costs (gate: they sum
+   to the monthly net of gm/site_data/series.csv). When it has run, the interim file is replaced entirely.
+5. Episode figures: compounded book return above cash, S&P 500 above cash, each part alone (series.csv), the positions
+   of item 4, the indicators of item 3. Text claims about positions are checked against the position file by a script
+   test before publishing.
+
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
 (REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures
