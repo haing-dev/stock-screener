@@ -126,3 +126,13 @@ In plain words: the export code is correct and safe to run once one thing is fix
 must not be shown; write that down as allowed (for old, free-data months only) and make the job stop if it ever
 happens with paid data or after 2010. Two smaller improvements would make the check of the split by rule stronger and
 the file reader stricter.
+
+## Re-check of the corrections (commit 94e7d17): APPROVED to run
+- Hashes: job 1c7880a4..., parser 3307d8e1..., lib 2ce921b3... unchanged = CHANGES "Corrections applied".
+- single_gate = MUST FIX 1 exactly; "earning market" = the terms that enter c_<class>; prints class, count, span, keys only.
+- split_gate = SHOULD FIX 1; real (smoke: lag +1 and class regrouping FAIL); uncapped months are exact (factor 1.0), no
+  false-STOP margin issue; holdout need=False.
+- gates2.py (job functions exec'd on the sealed free cloud run, pandas 3.0.5): single gate PASS with E as Period or
+  str and realistic a1["added"] formats (('R'|'C', market): (first, last, n)); planted R cell on cm_aqr_ew -> FAIL (7);
+  split gate PASS (217 / 216 months, 2.8e-17, 5.6e-17).
+- No path prints POS lines after a failed gate. Smoke: SITE EXPORT2 SMOKE OK.

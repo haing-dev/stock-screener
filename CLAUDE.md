@@ -643,9 +643,12 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   with macro indicators + holdings strip + result, results, risks), record.html = the old technical page. Text figures
   are tokens filled from data (gm_site/paper.py refuses a build when a claim fails); gm/site_data/episodes.json,
   macro.csv (tools/gm_site_data/context.py), positions.csv = INTERIM (cloud sealed run, design months only). PC job
-  gm_site_export_v2 (site_export2 1.0.0, 0c874ad) gives positions + in-book contributions for all months: after its
-  check and run, tools/bbgq/site_positions_from_report.py -> positions.csv, then add 'held' text + claims for the Covid
-  and 2021-22 episodes in episodes.json. Page copy rule: plain words, no jargon, losses shown.
+  gm_site_export_v2 (site_export2 1.0.0; job 1c7880a4 after CHECK_SITE_EXPORT_V2: single-market class gate, split
+  gate) gives positions + in-book contributions for all months; QUEUED on the PC 2026-12-03 08:05 UTC (lib + job read
+  back identical). AFTER IT RUNS: stage local\results\gm_site_export_v2.txt -> tools/bbgq/results/, run
+  tools/bbgq/site_positions_from_report.py -> gm/site_data/positions.csv (replaces the interim file), add 'held' text
+  + claims for the Covid and 2021-22 episodes in episodes.json (the page then also shows 'where the result came from'
+  per episode), CHANGES RAN paragraph, push (publishes). Page copy rule: plain words, no jargon, losses shown.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

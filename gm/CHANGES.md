@@ -120,6 +120,10 @@ free-data cloud run (design months, public data): commodities = cm_aqr_ew alone 
 other class has a single-market month; split by rule PASS (217 uncapped decision months, max |caps| 2.8e-17, max
 |class total - parts| 5.6e-17).
 
+Re-check of the corrections (same checker, recorded at the end of CHECK_SITE_EXPORT_V2.md): APPROVED to run. QUEUED on
+the PC 2026-12-03 08:05 UTC: lib\site_export2.py and jobs\gm_site_export_v2.py written and read back, sha256 identical
+to the repo (2ce921b3..., 1c7880a4...); holdout.py, site_export.py, repairs.py on the PC equal their pins.
+
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
 (REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures
