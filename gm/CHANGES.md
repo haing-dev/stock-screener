@@ -4,6 +4,50 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Site v4 and the monthly paper portfolio (registered 2026-12-03, BEFORE any code, page or number named here)
+The user's four asks of 2026-12-03 and her "go build" the same day. Items 1-4 are descriptive (no rule, weight,
+threshold, market, data source, label or verdict changes; no gm/ engine change). Item 5 runs the frozen A2-final book on
+new months only; it changes nothing in the book.
+1. Pages. index.html = a short overview: the book in one paragraph, four rule cards linking to their pages, the current
+   portfolio in brief, the test-years result. One page per rule (trend.html, carry.html, value.html, econ.html), each in
+   the same order: the idea; what it measures (one line of reasoning per reading); its record against the S&P 500 (full
+   history and last five years, with the per-market decision map and the reason pop-ups of Site v3); what it holds now
+   and through which ETF; what we found (years it was built on vs years it never saw, and the grade our research gave
+   the case for it). portfolio.html = the book's holdings at the latest decision on file, the change from the month
+   before, the ETF for each market, and $100 in the book. episodes.html and record.html stay. Text only for reasoning
+   and for reading the results; every number shown with what it means. Losses shown.
+2. Lines. A rule's line = the rule run ALONE after costs (gm/site_data/series.csv columns trend / carry / value / econ,
+   as exported by gm_site_export_v1) plus interest on cash (series.csv cash); the S&P line = spx + cash; the book =
+   book + cash. Replaces Site v3 item 2 (the in-book line before costs, which flatters trend: 0.31 against 0.08 alone
+   in the test years). No rescaling.
+3. Trend against trend funds (descriptive, on spent years, NO rule change): tools/gm_site_data/trend_compare.py writes
+   gm/site_data/trend_compare.json from rules_detail.csv.gz (the exported per-market trend positions and readings) and
+   AQR's public TSMOM file (branch macro-data 264d0a2):
+   (a) like for like by calendar year 2019-2026: our trend alone + cash against the Winton Trend Fund (UCITS, USD I,
+       net, as published in its November 2026 monthly report; typed in with the source);
+   (b) what-if versions, gross, equal risk per market, each scaled to 10% a year over 2011-01..2026-05 (the AQR file's
+       last month): our signal (mean of the signs of 1, 3, 12-month moves) against the 12-month sign alone, each with
+       36-month and 6-month sizing; AQR TSMOM scaled the same; return per unit of risk 1990-2010 and 2011-2026 and
+       yearly returns 2019-2026 (2026 = January-May for all);
+   (c) the in-book trend split by type of market (volatility from the 36-month realised spread of monthly returns;
+       labelled approximate; its total is compared with the exact in-book total).
+   A version that looks better on 2011-2026 is NOT adopted. A change could only enter as a challenger registered
+   under TESTING_PROTOCOL 7.14's rule-change procedure and judged on live months.
+4. ETF map: gm/site_data/etf_map.csv, one row per market: the contract the book's returns follow and the closest
+   US-listed ETF, chosen by definition only (tracks the same index, contract or currency; if several, the largest; none
+   when no fund tracks it; no leveraged or inverse fund), with what differs (currency inside, maturity range, roll,
+   cost of shorting). Fixed before any ETF return is looked at. An ETF version of the book's returns is NOT computed
+   here: it needs the notional positions, which no export prints yet (a later registered PC export).
+5. Monthly paper portfolio (TESTING_PROTOCOL 7.10, live record of the A2-final book gm-2.0.4-candidate-x1 at k = 1):
+   new code outside gm/ (tools/gm_live/) and a new workflow (gm.yml stays disabled). Each month after month-end: fetch
+   the free data as the macro workflow does, run the book with seal=None (a live run, not a design run), then GATE
+   CONTINUITY: for 2024-01..2026-09 every printed market-month's position x volatility by rule equals the PC export
+   (gm/site_data/rules_detail.csv.gz) within 0.002 and with the same sign in at least 98% of non-zero cells, and the
+   book's monthly net return 2011-01..2026-09 correlates at least 0.99 with series.csv book. On FAIL nothing is written
+   and the page keeps showing the latest decision on file. On PASS the new months (after 2026-09) are appended to an
+   append-only ledger on branch gm-live-record (restated rows appended with '-restated', never overwritten) in the
+   rules_detail format, and the site shows them as live months. An independent check runs before the first live run.
+
 ## Site v3: one block per rule, per-market decisions and the metrics behind them (registered 2026-12-03, BEFORE code)
 
 Descriptive. No rule, label, verdict, config or engine version changes. Asked by the user 2026-12-03: the page must flow
