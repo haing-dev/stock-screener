@@ -350,6 +350,72 @@ def _run(check, tmp):
               all(abs(r["book"] - gq.loc[r["q"], "b"]) < 1e-12 and abs(r["spx"] - gq.loc[r["q"], "s"]) < 1e-12
                   for r in wq["rows"]) and wq["spx_down"] == int((gq["s"] < 0).sum()) and
               wq["book_up_when_down"] == int(((gq["s"] < 0) & (gq["b"] > 0)).sum()), wq["rows"][:2])
+    # ---- site v3: the per-rule view (gm_site/rules.py)
+    from gm_site import rules as RU
+    posr = PP.load_positions()
+    if posr is not None and posr.get("contrib") is not None:
+        sc = RU.scales(posr)
+        i0, i1 = posr["months"].index("1975-01"), posr["months"].index("2026-09")
+        vt = np.array(posr["contrib"]["p_trend"][i0:i1 + 1], dtype=float)
+        check("rules: one constant per rule; the rule's contribution times it has a volatility of 10% a year over "
+              "1975-01..2026-09 (numpy by hand); the months are fixed, so later live rows cannot move it",
+              set(sc) == set(RU.RULES) and abs(np.std(vt * sc["trend"], ddof=1) * np.sqrt(12) - 0.10) < 1e-12 and
+              all(abs(np.std(np.array(posr["contrib"]["p_%s" % r][i0:i1 + 1], dtype=float) * sc[r], ddof=1) *
+                      np.sqrt(12) - 0.10) < 1e-12 for r in RU.RULES), sc)
+        # a per-market file built from the positions file itself: two markets per type, the class sums split 30 / 70
+        mk = [("eq_us_spx", "eq", "US"), ("eq_jp_nikkei", "eq", "JP"), ("bd_us_10y", "bd", "US"),
+              ("bd_de_10y", "bd", "DE"), ("fx_eur", "fx", "DE-US"), ("fx_jpy", "fx", "JP-US"), ("cm_wti", "cm", "US+DE"),
+              ("cm_gold", "cm", "US+DE")]
+        hdr = ["month", "period", "market", "book", "trend", "carry", "value", "econ", "s_trend", "s_carry", "s_value",
+               "s_econ", "r1", "r3", "r12", "carry_m", "carry_rank", "value_m", "value_rank", "infl", "trade",
+               "monetary", "risk", "flags"]
+        lines = []
+        for j in range(i1 - 5, i1 + 1):
+            for q, (key, typ, _c) in enumerate(mk):
+                w = 0.3 if q % 2 == 0 else 0.7
+                vals = {f: (posr["x"]["%s_%s" % (typ, "net" if f == "book" else f)][j] or 0.0) * w
+                        for f in RU.POS_FIELDS}
+                lines.append([posr["months"][j], "holdout", key] + ["%.4f" % vals[f] for f in RU.POS_FIELDS] +
+                             ["", "", "", "", "0.01", "-0.02", "0.05", "0.012", "3/13", "", "", "0.5", "-0.25", "",
+                              "1.0", "v" if key == "cm_gold" else ""])
+        dpth, mpth = os.path.join(tmp, "rd.csv.gz"), os.path.join(tmp, "rm.csv")
+        import gzip as _gz
+        with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
+            csv.writer(f_, lineterminator="\n").writerows([hdr] + lines)
+        with open(mpth, "w", encoding="utf-8", newline="") as f_:
+            csv.writer(f_, lineterminator="\n").writerows(
+                [["market", "type", "country", "sign_inflation", "sign_trade", "sign_monetary", "sign_risk"]] +
+                [[k_, t_, c_, "-1", "+1", "-1", "+1"] for k_, t_, c_ in mk])
+        det = RU.load_detail(dpth, mpth)
+        kg = [d_["key"] for d_ in det["markets"]].index("cm_gold")
+        ok_load = (det["source"] == "pc" and det["months"] == posr["months"][i1 - 5:i1 + 1] and det["nk"] == 8 and
+                   [d_["type"] for d_ in det["markets"]] == ["eq", "eq", "bd", "bd", "fx", "fx", "cm", "cm"] and
+                   det["markets"][0]["signs"] == {"inflation": -1, "trade": 1, "monetary": -1, "risk": 1} and
+                   det["flag"][kg] == 1 and sum(det["flag"]) == 6 and det["num"]["r12"][0] == 0.05 and
+                   det["themes"]["inflation"][det["countries"].index("US")] == 0.5 and
+                   det["themes"]["monetary"][0] is None)
+        worst = RU.check_against_positions(det, posr)
+        lines2 = [list(x_) for x_ in lines]
+        lines2[3][4] = "%.4f" % (float(lines2[3][4]) + 0.05)                 # one market's trend position moved
+        with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
+            csv.writer(f_, lineterminator="\n").writerows([hdr] + lines2)
+        try:
+            RU.build(posr, dpth, mpth)
+            refused = False
+        except RU.RulesError:
+            refused = True
+        with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
+            csv.writer(f_, lineterminator="\n").writerows([hdr] + [x_ for x_ in lines if x_[0] != posr["months"][i1 - 2]])
+        try:
+            RU.load_detail(dpth, mpth)
+            gap = False
+        except RU.RulesError:
+            gap = True
+        check("rules: the per-market file loads (months, markets ordered by type, signs, flagged cells, theme readings "
+              "by country); its positions summed by type equal the positions file; a moved position and a missing "
+              "month are refused", ok_load and worst < 6e-4 and refused and gap, (ok_load, worst, refused, gap))
+    check("gm_site payload (site v3): the rules part is in the encrypted data",
+          "rules" in D and set(D["rules"]) == {"scale", "detail"}, list(D.get("rules", {})))
     check("gm_site payload (site v2): macro, positions and the paper are in the encrypted data; nothing of them in "
           "the page source",
           set(D["macro"]) >= {"months", "spx", "us10y", "cpi_yoy"} and len(D["paper"]["episodes"]) == 14 and

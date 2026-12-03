@@ -25,7 +25,7 @@ THEME_COL = {"inflation": "infl", "trade": "trade", "monetary": "monetary", "ris
 TYPE_ORDER = {"eq": 0, "bd": 1, "fx": 2, "cm": 3}
 SCALE_FIRST, SCALE_LAST, SCALE_VOL = "1975-01", "2026-09", 0.10      # item 2: fixed months, so the constant never drifts
 POS_FIELDS = ("book",) + RULES
-NUM_FIELDS = ("r1", "r3", "r12", "carry_m", "value_m", "value_rank")
+NUM_FIELDS = ("r1", "r3", "r12", "carry_m", "value_m")
 
 
 class RulesError(ValueError):

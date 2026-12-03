@@ -592,7 +592,7 @@ function reason(rule, k, m){                                 // -> {short: one l
 }
 const CN = {US: "the United States", DE: "Germany", GB: "the United Kingdom", JP: "Japan", CA: "Canada", AU: "Australia", FR: "France", EZ: "the euro area", CH: "Switzerland", SE: "Sweden", NO: "Norway", NZ: "New Zealand",
   MX: "Mexico", BR: "Brazil", KR: "Korea", ZA: "South Africa", CN: "China", HK: "Hong Kong", TW: "Taiwan", IN: "India", GLOBAL: "the large economies together", WORLD: "the large economies together"};
-const countryName = c => CN[c] || c;
+const countryName = c => CN[c] || (/^[A-Z]{2}-US$/.test(c) ? (CN[c.slice(0, 2)] || c.slice(0, 2)) + " compared with the United States" : c.indexOf("+") > 0 ? "the large economies together" : c);
 function dchip(x, sc){ return x == null || x === 0 ? `<i style="background:var(--mid)"></i>No position` : `<i style="background:var(${x > 0 ? "--long" : "--short"})"></i>${x > 0 ? "Long" : "Short"}${sc ? " (" + sizeWordR(sc, x) + ")" : ""}`; }
 function whyHTML(rule, k, m){
   const mk = DT.markets[k], x = mPos(rule, k, m), head = `<div class="w-h"><b>${esc(cap1(mk.name))}</b><span>${mlab(m)}</span></div>`;
