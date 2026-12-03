@@ -1,0 +1,12 @@
+{
+ "name": "eq_rhf_pull_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import eq_rhf\neq_rhf.pull(sql, save, out, DATA, budget=7800)"
+  },
+  {
+   "do": "datasets"
+  }
+ ]
+}
