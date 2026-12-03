@@ -135,7 +135,9 @@ function renderNowHome(H){
   const g = TYPES.map(([c, name]) => { const x = D.positions.x[c + "_net"][i]; return `<div class="g"><b>${name}</b><i style="background:var(${x == null || Math.abs(x) < 0.002 ? "--mid" : x > 0 ? "--long" : "--short"})"></i>${x == null || Math.abs(x) < 0.002 ? "about flat" : (x > 0 ? "long" : "short") + ", " + sizeWordR(SCG.book, x)}</div>`; }).join("");
   $("#nowCard").innerHTML = `<p class="asof">Decided at the end of <b>${mlong(L.grp)}</b>, held during ${mlong(held)}. ${liveNote(L.grp)}</p><div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar. <a href="portfolio.html">Every position, with the fund you could hold it through</a>.</p>`;
 }
-function liveNote(m){ const stale = (new Date().getFullYear() * 12 + new Date().getMonth()) - ((+m.slice(0, 4)) * 12 + (+m.slice(5, 7) - 1)); return stale > 1 ? "The monthly run is being switched on; until then this is the latest decision on file, not today's." : ""; }
+function liveNote(m){ const stale = (new Date().getFullYear() * 12 + new Date().getMonth()) - ((+m.slice(0, 4)) * 12 + (+m.slice(5, 7) - 1));
+  const live = DT && DT.live_months ? `Decisions from October 2026 on come from the monthly run. ` : "";
+  return live + (stale > 1 ? "This is the latest decision on file; the monthly run adds each new month a few days after month-end." : ""); }
 
 function renderPortfolio(){
   EX = 0; const H = heldNow(); if (!H){ $("#holdings").innerHTML = "<p>The market-by-market positions are not on file yet.</p>"; return; }

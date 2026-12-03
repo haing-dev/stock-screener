@@ -56,7 +56,7 @@ for p in (os.path.join(REPO, "tools", "bbgq"), LIB, REPO):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-1.0.0"
+VERSION = "gm_live-1.1.0"   # 1.1.0: the 14 MSCI-source stock markets reported, not gated (CHANGES item 5 addendum)
 COLUMNS = ("month", "period", "market", "book", "trend", "carry", "value", "econ", "s_trend", "s_carry", "s_value",
            "s_econ", "r1", "r3", "r12", "carry_m", "carry_rank", "value_m", "value_rank", "infl", "trade", "monetary",
            "risk", "flags")                       # = tools/bbgq/site_rules_from_report.py COLUMNS (checked in the smoke)
@@ -67,6 +67,10 @@ HOLDOUT_END = "2026-09"
 GATE_FIRST, GATE_LAST = "2024-01", "2026-09"
 CORR_FIRST, CORR_LAST = "2011-01", "2026-09"
 POS_TOL = 0.002
+# item 5 addendum: 2001+ returns of these came from the licensed MSCI file on the PC (gm.panel MSCI_NAME); the cloud has
+# the free ETF path instead, so their cells are printed and not gated
+REPORTED_ONLY = frozenset(("eq_de_dax", "eq_gb_ftse", "eq_fr_cac", "eq_jp_nikkei", "eq_ca_tsx", "eq_au_asx", "eq_hk_hsi",
+                           "eq_cn", "eq_kr_kospi", "eq_tw", "eq_in", "eq_br_ibov", "eq_mx_ipc", "eq_za"))
 SIGN_MIN = 0.98
 CORR_MIN = 0.99
 COVER = 0.90
@@ -124,11 +128,13 @@ def write_csv_gz(path, rows):
 # =====================================================================================================================
 # the gate (pure functions on rows in the rules_detail format)
 # =====================================================================================================================
-def compare(ref_rows, new_rows, first, last):
-    """Positions x volatility by rule, months first..last, over every market-month printed in either set.
+def compare(ref_rows, new_rows, first, last, reported=False, every=False):
+    """Positions x volatility by rule, months first..last, over every market-month printed in either set; the gated
+    markets (all but REPORTED_ONLY), or with reported=True the REPORTED_ONLY markets (printed, never gating).
     -> dict: keys, only_ref, only_new, fields {field: {cells, nonzero, maxdiff, over, same_sign, share, ok}}, ok."""
-    A = {(r[0], r[2]): r for r in ref_rows if first <= r[0] <= last}
-    Bn = {(r[0], r[2]): r for r in new_rows if first <= r[0] <= last}
+    keep = (lambda m: True) if every else (lambda m: m in REPORTED_ONLY) if reported else (lambda m: m not in REPORTED_ONLY)
+    A = {(r[0], r[2]): r for r in ref_rows if first <= r[0] <= last and keep(r[2])}
+    Bn = {(r[0], r[2]): r for r in new_rows if first <= r[0] <= last and keep(r[2])}
     keys = sorted(set(A) | set(Bn))
     out = {"keys": len(keys), "only_ref": len(set(A) - set(Bn)), "only_new": len(set(Bn) - set(A)), "fields": {}}
     ok = len(keys) > 0
@@ -172,6 +178,7 @@ def corr_gate(net, ref_book, first=CORR_FIRST, last=CORR_LAST):
 
 def gate(ref_rows, new_rows, net, ref_book):
     pos = compare(ref_rows, new_rows, GATE_FIRST, GATE_LAST)
+    rep_only = compare(ref_rows, new_rows, GATE_FIRST, GATE_LAST, reported=True)
     cg = corr_gate(net, ref_book)
     why = []
     if pos["keys"] == 0:
@@ -188,7 +195,7 @@ def gate(ref_rows, new_rows, net, ref_book):
                                                                      CORR_LAST))
     elif not cg["ok"]:
         why.append("book return correlation %.4f < %.2f" % (cg["corr"], CORR_MIN))
-    return {"pos": pos, "corr": cg, "ok": pos["ok"] and cg["ok"], "why": why}
+    return {"pos": pos, "reported": rep_only, "corr": cg, "ok": pos["ok"] and cg["ok"], "why": why}
 
 
 def gate_lines(g):
@@ -198,6 +205,13 @@ def gate_lines(g):
         L.append("  %-5s non-zero %4d | largest difference %.4f | over %.3f: %d | same sign %d (%.2f%%) | %s" % (
             f, v["nonzero"], v["maxdiff"], POS_TOL, v["over"], v["same_sign"], 100 * v["share"],
             "PASS" if v["ok"] else "FAIL"))
+    r = g.get("reported")
+    if r:
+        L.append("reported only, not gated (the 14 stock markets on the licensed MSCI path in the PC export): %d market-months"
+                 % r["keys"])
+        for f, v in r["fields"].items():
+            L.append("  %-5s non-zero %4d | largest difference %.4f | over %.3f: %d | same sign %.2f%%" % (
+                f, v["nonzero"], v["maxdiff"], POS_TOL, v["over"], 100 * v["share"]))
     c = g["corr"]
     L.append("book monthly net return %s..%s vs series.csv book: months %d, missing %d, correlation %s (needs >= %.2f)"
              " | %s" % (CORR_FIRST, CORR_LAST, c["months"], c["missing"], "%.5f" % c["corr"] if c["corr"] == c["corr"]
@@ -238,7 +252,7 @@ def ledger_update(old_rows, new_rows, decision_month):
         if m not in blocks:
             app += [[m, "live"] + list(r[2:]) for r in rows]
             added.append(m)
-        elif not compare(blocks[m], rows, m, m)["ok"]:
+        elif not compare(blocks[m], rows, m, m, every=True)["ok"]:   # live months: every market counts
             app += [[m, "live-restated"] + list(r[2:]) for r in rows]
             restated.append(m)
     later = sorted(m for m in blocks if m > dm)

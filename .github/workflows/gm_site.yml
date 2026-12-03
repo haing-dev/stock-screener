@@ -47,6 +47,14 @@ jobs:
         if: steps.pw.outputs.go == 'yes'
         run: pip install -r requirements.txt
 
+      - name: Live months (branch gm-live-record, if it exists; gm/CHANGES.md "Site v4", item 5)
+        if: steps.pw.outputs.go == 'yes'
+        run: |
+          if git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null && [ -f rec/ledger.csv.gz ]; then
+            cp rec/ledger.csv.gz gm/site_data/live_ledger.csv.gz && echo "live ledger found"
+          else echo "no live ledger yet"; fi
+          rm -rf rec
+
       - name: Build (encrypted)
         if: steps.pw.outputs.go == 'yes'
         run: |

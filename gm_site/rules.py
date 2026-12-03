@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DETAIL = os.path.join(REPO, "gm", "site_data", "rules_detail.csv.gz")
 MARKETS = os.path.join(REPO, "gm", "site_data", "rules_markets.csv")
+LIVE = os.path.join(REPO, "gm", "site_data", "live_ledger.csv.gz")   # copied in by gm_site.yml from branch gm-live-record
 
 RULES = ("trend", "carry", "value", "econ")
 THEMES = ("inflation", "trade", "monetary", "risk")
@@ -108,7 +109,28 @@ def _signs(row):
     return out if len(out) == len(THEMES) else None
 
 
-def load_detail(detail=DETAIL, markets=MARKETS):
+def live_rows(path, after, columns):
+    """The monthly paper portfolio's ledger (tools/gm_live, append-only): for each month after `after`, the rows of its
+    NEWEST block (a restatement is a later block), in the detail file's columns. -> list of dict rows."""
+    if not path or not os.path.exists(path):
+        return []
+    rows = list(csv.DictReader(io.StringIO(gzip.open(path, "rt", encoding="utf-8", newline="").read())))
+    blocks, cur_m, cur = {}, None, []
+    for r in rows:
+        if r["month"] != cur_m:
+            if cur_m is not None:
+                blocks[cur_m] = cur
+            cur_m, cur = r["month"], []
+        cur.append(r)
+    if cur_m is not None:
+        blocks[cur_m] = cur
+    out = []
+    for m in sorted(k for k in blocks if k > after):
+        out += [{c: r.get(c, "") for c in columns} for r in blocks[m]]
+    return out
+
+
+def load_detail(detail=DETAIL, markets=MARKETS, live=LIVE):
     """-> None (no file) or {source, months, markets [{key, type, country, name, signs}], nk, pos {field: flat list},
     num {field: flat list}, rank {carry_k, carry_n, value_k, value_n: flat lists}, flag (flat list of FLAG_BITS sums),
     countries, themes {theme: flat list by month x country}, riskmask (flat list by month x country, 1 = the risk
@@ -122,7 +144,13 @@ def load_detail(detail=DETAIL, markets=MARKETS):
     interim = raw.startswith("#")
     if interim:
         raw = raw.split("\n", 1)[1]
-    rows = list(csv.DictReader(io.StringIO(raw)))
+    rd = csv.DictReader(io.StringIO(raw))
+    rows = list(rd)
+    n_live = 0
+    if rows:
+        extra = live_rows(live, max(r["month"] for r in rows), rd.fieldnames)
+        n_live = len({r["month"] for r in extra})
+        rows += extra
     with open(markets, newline="", encoding="utf-8") as f:
         mrows = [r for r in csv.DictReader(line for line in f if not line.startswith("#"))]
     info = {}
@@ -172,7 +200,7 @@ def load_detail(detail=DETAIL, markets=MARKETS):
                 v = _f(r.get(THEME_COL[t]))
                 if v is not None:
                     themes[t][midx[r["month"]] * len(countries) + cidx[c]] = v
-    return {"source": "interim" if interim else "pc", "months": months, "markets": mk, "nk": nk, "pos": pos,
+    return {"source": "interim" if interim else "pc", "live_months": n_live, "months": months, "markets": mk, "nk": nk, "pos": pos,
             "num": num, "rank": rank, "flag": flag, "countries": countries, "themes": themes, "riskmask": riskmask}
 
 

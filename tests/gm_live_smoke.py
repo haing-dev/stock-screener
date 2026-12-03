@@ -96,7 +96,8 @@ def _run(check, tmp):
     months = [str(x) for x in pd.period_range("2023-11", "2026-12", freq="M")]
     ref = _mock_rows(months)
     g = LV.compare(ref, ref, LV.GATE_FIRST, LV.GATE_LAST)
-    check("gate: identical rows PASS", g["ok"] and g["keys"] == 33 * len(MARKETS) and
+    gated = [k for k in MARKETS if k not in LV.REPORTED_ONLY]
+    check("gate: identical rows PASS", g["ok"] and g["keys"] == 33 * len(gated) and
           all(v["maxdiff"] == 0 for v in g["fields"].values()), str(g["keys"]))
     a = _get(ref, "2025-03", "bd_us_10y", "trend")
     bad = _set(ref, "2025-03", "bd_us_10y", "trend", a + 0.0025)
@@ -120,8 +121,14 @@ def _run(check, tmp):
     one = [r for r in ref if not (r[0] == "2024-06" and r[2] == "cm_wti")]
     g = LV.compare(ref, one, LV.GATE_FIRST, LV.GATE_LAST)
     big = max(abs(_get(ref, "2024-06", "cm_wti", f)) for f in LV.POS_FIELDS)
-    check("gate: a market-month only in the export counts against 0", g["only_ref"] == 1 and g["keys"] == 165 and
+    check("gate: a market-month only in the export counts against 0", g["only_ref"] == 1 and g["keys"] == 33 * len(gated) and
           (g["ok"] == (big <= 0.002)), "largest %.4f" % big)
+    msci = _set(ref, "2025-03", "eq_de_dax", "trend", _get(ref, "2025-03", "eq_de_dax", "trend") + 0.01)
+    gm_ = LV.compare(ref, msci, LV.GATE_FIRST, LV.GATE_LAST)
+    gr_ = LV.compare(ref, msci, LV.GATE_FIRST, LV.GATE_LAST, reported=True)
+    check("gate (addendum): a difference in one of the 14 MSCI-source stock markets is reported, not gated",
+          gm_["ok"] and not gr_["ok"] and gr_["fields"]["trend"]["over"] == 1 and "eq_de_dax" in LV.REPORTED_ONLY and
+          len(LV.REPORTED_ONLY) == 14)
     # ---------------------------------------------------------------- gate on the book return
     idx = pd.period_range("2011-01", "2026-09", freq="M")
     rng = np.random.default_rng(7)
