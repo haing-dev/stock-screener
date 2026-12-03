@@ -105,6 +105,21 @@ inside a class cancel; a positive currency exposure is long the foreign currency
 2-5 year notes; the caps term is an attribution leftover, not a cost; the first trading day of January 2011 on the
 positions of November 2010 is on no line (as in series.csv).
 
+Corrections applied (2026-12-03, after the addendum; NOT RUN): job tools/bbgq/jobs/gm_site_export_v2.py sha256
+1c7880a44ebf1611... (was abe72e93...): single_market_months / single_gate / split_gate before "PASS SITE EXPORT V2
+GATES", unexpected unlock errors stop with scrubbed frames; parser tools/bbgq/site_positions_from_report.py sha256
+3307d8e10e93bac3... (was 656a8813...): 621 rows, last month 2026-09, no market twice in one top six; lib
+site_export2.py unchanged (2ce921b3...). Closed in the code: a class "earns" through a market in month t when the
+position set at t - 1 is non-zero and the market has an earned return in t; "not capped" = max over markets of |engine
+position - total x scaler| < 1e-14 in a month with positions (repairs.book_scaler); the sealed run must have at least
+one uncapped earning month, the holdout run need not. tests/site_export2_smoke.py: the single-market months by hand,
+both gates PASS on the mock, STOP with no POS line on a planted single-currency holdout month and on a single-market
+design month inside an A1 return extension, the split gate FAILS on contributions lagged one month more (which the
+identity gates do not see) and on a part grouped into another class, the parser's three new refusals. On the sealed
+free-data cloud run (design months, public data): commodities = cm_aqr_ew alone in 134 months 1975-01..1986-02, no
+other class has a single-market month; split by rule PASS (217 uncapped decision months, max |caps| 2.8e-17, max
+|class total - parts| 5.6e-17).
+
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
 (REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures

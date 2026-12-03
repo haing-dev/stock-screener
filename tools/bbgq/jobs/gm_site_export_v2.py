@@ -13,7 +13,10 @@ The holdout ran once (2026-11-29) and is SPENT: this job needs its marker to EXI
    volatility to 2010-12); window E = 2026-09; the six CRITERION lines of the holdout report; A1 cells end <= 2010-12.
 4. Export gates: per month classes add to gross and parts + caps - costs = net (1e-10); the spliced net = the book
    column of gm/site_data/series.csv for all 621 months (site_export2.BOOK_REF, sha pinned; 5e-9); the POS lines parsed
-   back = source. Any FAIL -> STOP, no POS line.
+   back = source. Addendum of 2026-12-03 (CHECK_SITE_EXPORT_V2): SINGLE-MARKET CLASS MONTHS (a class with one earning
+   market: its c_<class> is that market's own contribution) are listed and allowed only in design months on free-data
+   returns; SPLIT BY RULE: where the positions were not capped, caps = 0 and each class total = the sum of its four
+   parts (1e-12). Any FAIL -> STOP, no POS line.
 5. Prints POS HEADER (with the timing), one POS line per month 1975-01..E, POS SHA, SITE EXPORT V2 JOB DONE.
 No per-market return or per-market contribution is printed. Nothing is written anywhere (no marker, no lib, no work file
 except what gm_engine.ensure_free_inputs rewrites as in every job). Needs what gm_repairs_v1 needed (except core_v1.py,
@@ -87,6 +90,65 @@ def r17_check(lab, dc):
                                             ", ".join(sorted(dc["contrib"]))))
     if not ok:
         stop("the replicated scaler or family split does not match the engine (%s)" % lab)
+
+
+def single_market_months(bk, first, last):
+    """{class: [(month, market)]}: months first..last in which exactly ONE market of the class earns (a non-zero
+    position set at t - 1 and an earned return in t), so c_<class> of that month is that market's own contribution."""
+    pos = bk["pos"]
+    RE = bk["R_earn"].reindex(index=pos.index, columns=pos.columns)
+    live = pos.shift(1).fillna(0).ne(0) & RE.notna()
+    out = {}
+    for c, _pre in X2.CLASSES:
+        cols = X2.cols_of(pos.columns, c)
+        n = live[cols].sum(axis=1)
+        out[c] = [(t, str(live.loc[t, cols].idxmax())) for t in n.index[(n == 1).values] if first <= t <= last]
+    return out
+
+
+def single_gate(bk_s, bk_h, E, added):
+    """Addendum (1) of the Site v2 entry: single-market class months are printed (class, count, span, market keys) and
+    allowed only in design months on free-data returns. -> True when none lies after 2010-12 and none lies inside an
+    A1 return extension of its market (cells ("R", market), first..last plus one month)."""
+    sm_s = single_market_months(bk_s, X2.START, X2.DESIGN_END)
+    sm_h = single_market_months(bk_h, X2.DESIGN_END + 1, pd.Period(str(E), "M"))
+    late, ext = sum(len(v) for v in sm_h.values()), 0
+    for c, _pre in X2.CLASSES:
+        rows = sm_s[c] + sm_h[c]
+        for t, m in sm_s[c]:
+            a = added.get(("R", m))
+            if a is not None and pd.Period(str(a[0]), "M") <= t <= pd.Period(str(a[1]), "M") + 1:
+                ext += 1
+        print("SINGLE-MARKET CLASS MONTHS | %s | %d | %s | %s" % (
+            c, len(rows), ("%s..%s" % (rows[0][0], rows[-1][0])) if rows else "-",
+            ", ".join(sorted({m for _t, m in rows})) or "-"))
+    ok = late == 0 and ext == 0
+    print("%s SINGLE-MARKET CLASS MONTHS GATE | after 2010-12: %d | inside an A1 return extension of the market: %d | "
+          "allowed: design months on free-data returns only" % ("PASS" if ok else "FAIL", late, ext))
+    return ok
+
+
+def split_gate(lab, R, D, S, cfg, bk, mf, need):
+    """Addendum (2): where the engine's positions equal total x scaler (no cap bound, 1e-14), the caps term of the month
+    they earn in is 0 and, in the decision month, each class total equals the sum of its four parts (1e-12). need: at
+    least one such earning month must exist."""
+    total, _by, s, _vol, _act = RP.book_scaler(R, cfg, D, S)
+    pos = bk["pos"]
+    dev = (pos - total.mul(s, axis=0).reindex(index=pos.index, columns=pos.columns)).abs().max(axis=1)
+    unc = (dev < 1e-14) & pos.notna().any(axis=1)
+    u_dec = unc.reindex(mf.index, fill_value=False)
+    u_ern = (unc.astype(float).shift(1).fillna(0.0) > 0.5).reindex(mf.index, fill_value=False) & mf["gross"].notna()
+    m1 = float(mf.loc[u_ern, "caps"].abs().max()) if u_ern.any() else 0.0
+    m2 = 0.0
+    if u_dec.any():
+        for c, _pre in X2.CLASSES:
+            d = mf.loc[u_dec, "%s_net" % c] - mf.loc[u_dec, ["%s_%s" % (c, p) for p in X2.PARTS]].sum(axis=1)
+            m2 = max(m2, float(d.abs().max()))
+    ok = m1 <= 1e-12 and m2 <= 1e-12 and (int(u_ern.sum()) > 0 or not need)
+    print("%s SPLIT BY RULE | %s | months whose positions were not capped: decision %d, earning %d | max |caps| there "
+          "%.1e | max |class total - sum of its four parts| there %.1e | tolerance 1e-12" % (
+              "PASS" if ok else "FAIL", lab, int(u_dec.sum()), int(u_ern.sum()), m1, m2))
+    return ok
 
 
 # ---- 1. freeze record, marker (must exist), holdout report, lib pins
@@ -261,6 +323,8 @@ try:
     tok = X2.Export2Unlock(FREEZE, WORK, print)
 except (HO.FreezeMismatch, SE.MarkerMissing, SE.MarkerMismatch) as e:
     stop("unlock refused: %s" % type(e).__name__)
+except Exception as e:  # noqa: BLE001
+    stop("unlock failed: %s" % frames(e))
 try:
     t = time.time()
     h = HO.build(M, a1, tok)
@@ -313,7 +377,8 @@ except Exception as e:  # noqa: BLE001
 
 # ---- 5. the export and its gates
 try:
-    frm, tops = X2.splice(X2.month_frame(bk_s, dc_s), X2.month_frame(bk_h, dc_h), E)
+    mf_s, mf_h = X2.month_frame(bk_s, dc_s), X2.month_frame(bk_h, dc_h)
+    frm, tops = X2.splice(mf_s, mf_h, E)
     ic = X2.identity_checks(frm)
     oki = X2.identities_ok(ic)
     print("%s MONTHLY IDENTITIES | months with a return %d | max |c_eq + c_bd + c_fx + c_cm - gross| %.1e | max |p_trend "
@@ -330,7 +395,10 @@ try:
     print("%s EXPORT = SOURCE | months %d (design %d, holdout %d, live %d) | cells %d | max abs diff %.1e (4-decimal "
           "fields), %.1e (6-decimal fields) | mismatches %d" % ("PASS" if eq[0] else "FAIL", len(per), nd, nh,
                                                                 per.count("live"), eq[1], eq[2], eq[3], eq[4]))
-    if not (oki and okg and eq[0] and nd == X2.N_DESIGN and nh == X2.N_HOLDOUT):
+    oks = single_gate(bk_s, bk_h, E, a1["added"])
+    okp = split_gate("sealed design run", Rs, Ds, Ss, J, bk_s, mf_s[0], True)
+    okp = split_gate("holdout run", h["R"], h["D"], h["S"], J, bk_h, mf_h[0], False) and okp
+    if not (oki and okg and eq[0] and nd == X2.N_DESIGN and nh == X2.N_HOLDOUT and oks and okp):
         stop("the export gates fail (no POS line printed)")
     print("PASS SITE EXPORT V2 GATES | all")
 except SystemExit:

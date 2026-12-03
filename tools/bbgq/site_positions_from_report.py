@@ -40,6 +40,7 @@ TIMING = ("timing: exposures and top markets on line t = positions SET at the cl
           "p_* + caps - costs = net; c_* add to gross")
 HEADER = "POS HEADER | %s | month | period | %s" % (TIMING, " | ".join(FIELDS))
 HOLDOUT_END = "2026-09"
+N_ROWS, LAST = 621, "2026-09"        # 1975-01..2026-09 (addendum of 2026-12-03: a report that ends early is refused)
 NUM = re.compile(r"^-?\d+\.\d+$")
 TOP = re.compile(r"^[a-z0-9_]+:[+-]\d+\.\d{4}$")
 
@@ -88,18 +89,25 @@ def parse(text):
             raise ReportError("months not contiguous at %s" % m)
         if per != period_of(m):
             raise ReportError("period label of %s is %s" % (m, per))
+        seen = []
         for k, v in zip(FIELDS, p[3:]):
             if v == "":
                 continue
             if k in TOPS:
                 if not TOP.match(v):
                     raise ReportError("top field of %s is not 'market:+value'" % m)
+                seen.append(v.split(":")[0])
             elif not NUM.match(v):
                 raise ReportError("field %s of %s is not a number" % (k, m))
+        if len(set(seen)) != len(seen):
+            raise ReportError("a market is twice in the top six of %s" % m)
         rows.append(p[1:])
         prev = m
     if not rows:
         raise ReportError("no POS line")
+    if len(rows) != N_ROWS or rows[-1][0] != LAST:
+        raise ReportError("the positions are not the %d months 1975-01..%s (found %d, last %s)" % (
+            N_ROWS, LAST, len(rows), rows[-1][0]))
     return rows
 
 

@@ -281,9 +281,10 @@ def _run(check, tmp):
     proxy.N_MONTHS, proxy.N_DESIGN, proxy.N_HOLDOUT = len(frm), 432, 70
     ref_ok = frm["net"].round(8)
 
-    def tail(ref):
+    def tail(ref, **over):
         ns = {"__name__": "jobtail", "X2": proxy, "bk_s": bk_s, "dc_s": dc_s, "bk_h": bk_h, "dc_h": dc_h, "E": E_MOCK,
-              "ref_book": ref, "pd": pd}
+              "ref_book": ref, "pd": pd, "RP": RP, "J": J, "Rs": Rs, "Ds": Ds, "Ss": Ss, "h": h, "a1": a1}
+        ns.update(over)
         with contextlib.redirect_stdout(io.StringIO()):
             exec(compile(head, job, "exec"), ns)
         ns["T0"] = 0.0
@@ -312,7 +313,73 @@ def _run(check, tmp):
           and not any(x.startswith(("POS | ", "POS SHA", "POS HEADER")) for x in out2) and
           "SITE EXPORT V2 JOB DONE" not in out2, out2[-3:])
 
+    # ---- addendum gates (CHECK_SITE_EXPORT_V2): single-market class months, split by rule
+    sm = [x for x in out if x.startswith("SINGLE-MARKET CLASS MONTHS | ")]
+    sg = [x for x in out if "SINGLE-MARKET CLASS MONTHS GATE" in x]
+    sr = [x for x in out if "SPLIT BY RULE" in x]
+    hns = {"X2": proxy, "pd": pd, "RP": RP}
+    exec(compile(head[head.index("def single_market_months"):], job, "exec"), hns)
+    # by hand: one earning market in a class in a month = exactly one non-zero pos(t-1) with an earned return
+    smm = hns["single_market_months"](bk_s, X2.START, X2.DESIGN_END)
+    posm, REm = bk_s["pos"], bk_s["R_earn"].reindex(index=bk_s["pos"].index, columns=bk_s["pos"].columns)
+    hand = {}
+    for c, _pre in X2.CLASSES:
+        cols = [k for k in posm.columns if X2.class_of(k) == c]
+        hand[c] = []
+        for i in range(1, len(posm.index)):
+            t = posm.index[i]
+            if not (X2.START <= t <= X2.DESIGN_END):
+                continue
+            live = [k for k in cols if posm.iat[i - 1, posm.columns.get_loc(k)] == posm.iat[i - 1, posm.columns.get_loc(k)]
+                    and posm.iat[i - 1, posm.columns.get_loc(k)] != 0 and REm.at[t, k] == REm.at[t, k]]
+            if len(live) == 1:
+                hand[c].append((t, live[0]))
+    check("single-market class months = by hand on the sealed mock run (one non-zero position set at t-1 with an earned "
+          "return); the job prints one line per class and the gate line; SPLIT BY RULE lines for both runs",
+          smm == hand and len(sm) == 4 and len(sg) == 1 and len(sr) == 2 and sr[0].startswith("PASS SPLIT BY RULE | sealed")
+          and "PASS SPLIT BY RULE | holdout" in sr[1] and sg[0].startswith("PASS"), (sg, sr, {c: len(v) for c, v in smm.items()}))
+    # a holdout month with one earning currency -> STOP; a single-market design month inside an A1 return extension -> STOP
+    fxc = [k for k in bk_h["pos"].columns if X2.class_of(k) == "fx"]
+    ph = bk_h["pos"].copy()
+    ph.loc[P("2013-05"), fxc[1:]] = 0.0
+    out_l = tail(ref_ok, bk_h=dict(bk_h, pos=ph))
+    one = [(c, t, m) for c, v in smm.items() for t, m in v]
+    if one:
+        c1, t1, m1 = one[len(one) // 2]
+        a1x = dict(a1, added={**a1["added"], ("R", m1): (str(t1 - 2), str(t1), 3)})
+    else:                                   # no single-market month in the mock: plant one (commodities, one market)
+        cmc = [k for k in bk_s["pos"].columns if X2.class_of(k) == "cm"]
+        ps = bk_s["pos"].copy()
+        ps.loc[P("1990-03"), cmc[1:]] = 0.0
+        a1x = dict(a1, added={**a1["added"], ("R", cmc[0]): ("1990-01", "1990-06", 6)})
+    out_e = tail(ref_ok, a1=a1x) if one else tail(ref_ok, a1=a1x, bk_s=dict(bk_s, pos=ps))
+    check("single-market gate: a holdout month with one earning currency -> FAIL + STOP, no POS line; a single-market "
+          "design month inside an A1 return extension of that market -> FAIL + STOP, no POS line",
+          all(any(x.startswith("FAIL SINGLE-MARKET CLASS MONTHS GATE") for x in o) and
+              any(x.startswith("STOP: the export gates fail") for x in o) and
+              not any(x.startswith(("POS | ", "POS SHA", "POS HEADER")) for x in o) for o in (out_l, out_e)) and
+          "after 2010-12: 1" in [x for x in out_l if "GATE" in x and "SINGLE" in x][0] and
+          "after 2010-12: 0" in [x for x in out_e if "GATE" in x and "SINGLE" in x][0],
+          ([x for x in out_l if "SINGLE" in x][-1:], [x for x in out_e if "SINGLE" in x][-1:]))
+    # split gate: family positions lagged one month more (a wrong lag in the parts) must fail where nothing was capped
+    dcb = dict(dc_s, contrib={p: v.shift(1).fillna(0.0).where(dc_s["gross"].notna())
+                              for p, v in dc_s["contrib"].items()})
+    dcb["caps"] = dc_s["gross"] - sum(dcb["contrib"].values())
+    mfb = X2.month_frame(bk_s, dcb)[0]
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        okb = hns["split_gate"]("x", Rs, Ds, Ss, J, bk_s, mfb, True)
+        oks0 = hns["split_gate"]("x", Rs, Ds, Ss, J, bk_s, fd[0], True)
+    mfc = fd[0].copy()
+    mfc["eq_trend"] = mfc["eq_trend"] + mfc["bd_trend"]          # a market grouped into the wrong class
+    with contextlib.redirect_stdout(buf):
+        okc = hns["split_gate"]("x", Rs, Ds, Ss, J, bk_s, mfc, True)
+    check("split gate: PASS on the mock; FAIL when the parts' contributions are lagged one month more (the identity "
+          "gates still hold there: caps absorbs it) and when a part exposure is grouped into another class",
+          oks0 and not okb and not okc and X2.identities_ok(X2.identity_checks(mfb)), buf.getvalue().splitlines()[:3])
+
     # ---- the parser on a mock report
+    SP.N_ROWS, SP.LAST = len(sl), str(E_MOCK)          # the mock window; the defaults are checked below
     rep = os.path.join(tmp, "gm_site_export_v2.txt")
     outcsv = os.path.join(tmp, "positions.csv")
 
@@ -330,7 +397,7 @@ def _run(check, tmp):
           [m[f] for f in SP.FIELDS] == sl[200].split(" | ")[3:] and ":" in m["top1"] and
           len(SP.FIELDS) == 36, rows[0][:5])
     refusals = []
-    for mod in ("stop", "sha", "gap", "header", "gates", "num"):
+    for mod in ("stop", "sha", "gap", "header", "gates", "num", "short", "dup", "default"):
         L = ["=== gm_site_export_v2 ==="] + list(out)
         if mod == "stop":
             L.append("STOP: x")
@@ -345,6 +412,21 @@ def _run(check, tmp):
             L[L.index(X2.HEADER)] = X2.HEADER.replace("month-end t-1", "month-end t")
         elif mod == "gates":
             L.remove("PASS SITE EXPORT V2 GATES | all")
+        elif mod == "short":                     # the report ends early, with a consistent POS SHA
+            for x in sl[-5:]:
+                L.remove(x)
+            j = [i for i, x in enumerate(L) if x.startswith("POS SHA | ")][0]
+            L[j] = "POS SHA | %s" % X2.lines_sha([x for x in L if x.startswith("POS | ")])
+        elif mod == "dup":                       # one market twice in a row's top six
+            i = L.index(sl[300])
+            p = sl[300].split(" | ")
+            t0 = 3 + list(X2.FIELDS).index("top1")
+            p[t0 + 1] = p[t0]
+            L[i] = " | ".join(p)
+            j = [i for i, x in enumerate(L) if x.startswith("POS SHA | ")][0]
+            L[j] = "POS SHA | %s" % X2.lines_sha([x for x in L if x.startswith("POS | ")])
+        elif mod == "default":                   # the registered 621 months to 2026-09: the mock window is refused
+            SP.N_ROWS, SP.LAST = 621, "2026-09"
         elif mod == "num":
             i = L.index(sl[60])
             p = sl[60].split(" | ")
@@ -360,7 +442,9 @@ def _run(check, tmp):
             rc = SP.main(["x", rep, outcsv])
         refusals.append(rc == 1 and buf.getvalue().startswith("REFUSED") and not os.path.exists(outcsv))
     check("parser refuses (nothing written): a STOP line; a changed POS line (POS SHA); a missing month; a changed "
-          "header; no gates line; a non-numeric field", all(refusals), refusals)
+          "header; no gates line; a non-numeric field; a report that ends early with a consistent SHA; a market twice "
+          "in one top six; with the registered defaults (621 months to 2026-09) the shorter mock window",
+          all(refusals) and (SP.N_ROWS, SP.LAST) == (621, "2026-09"), refusals)
 
     # ---- the job in a PC layout: STOP paths
     pins = dict(re.findall(r'"([a-z_0-9]+\.py)": "([0-9a-f]{64})"', src))
