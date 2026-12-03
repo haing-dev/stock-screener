@@ -671,6 +671,14 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2019, 2023; 2025 the reverse +20% vs +2%). Proposed order on 'go': 2022 trend breakdown -> one page per rule +
   portfolio page with ETF names -> monthly self-running paper portfolio (register first; gm.yml is DISABLED on GitHub
   and cannot be re-enabled from the sandbox: build a new workflow).
+  2026-12-03 SITE V4 (user 'go build'; registered 031674e): gm_site-4.0.0 published = index (overview) + trend/carry/value/
+  econ.html (one page per rule: idea, readings, record = rule ALONE after costs + cash vs S&P + cash, holdings with ETFs,
+  what we found) + portfolio.html (every position, share of risk, change since last month, ETF, rules behind it).
+  Pages = gm_site/web/base.html + page_*.html + pages.js composed by build.py (old web/index.html removed). ETF map
+  gm/site_data/etf_map.csv (by definition). Trend vs funds: tools/gm_site_data/trend_compare.py -> trend_compare.json
+  (12-month-only signal: 2022 +26% vs our +16%, 2011-26 0.36 vs 0.18, but 1990-2010 0.95 vs 1.20; AQR TSMOM 0.36):
+  NOT adopted; challenger on live months only. Monthly paper portfolio (item 5): builder agent on tools/gm_live/ +
+  gm_live.yml; independent check before switching on.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
