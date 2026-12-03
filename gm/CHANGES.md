@@ -103,6 +103,27 @@ design months only"): rules_detail.csv.gz 560,756 bytes, 16,586 rows (sha256 52b
 markets (1759b93e7254b417...). The registration is met as written except (a)'s sign-agreement expectation, (c)'s
 measure decimals and the added carry_rank field and printed-form gate, all stated here.
 
+Addendum BEFORE the code change and the PC run (2026-12-03; independent check docs/research/weakness_check/checks/
+CHECK_SITE_EXPORT_V3.md: APPROVED WITH CORRECTIONS, 1 must-fix, 3 should-fix; the checker recomputed 11 market-months by
+its own code: 0 differences; vendor masking right for the frozen A1 panel):
+1. MUST-FIX. Gate 5 (CARRY / VALUE SCORE = MEASURES) re-forms the scores from the PRINTED measure frames carry_m and
+   value_m, as item 3 registered ("from the printed measure"), not from the engine's S['C'] / S['V'] frames; carry_rank
+   and value_rank are computed from carry_m and value_m. As built, the printed value_m was tied to no gate (a value_m
+   printed one month late passed every gate).
+2. New gate LINES = V2 FRAME (MK), on the parsed MK lines alone: per month and type of market, the sum of the printed
+   book field = the v2 frame's {class}_net and of each printed rule field = {class}_{rule}, tolerance 5e-5 x lines
+   summed + 1e-9, every month START..E (a month with no line sums to 0). Catches whole lines labelled with the wrong month,
+   which no job gate caught (the site build's check would have).
+3. New gate NO MASKED RISK READING: the job STOPs if any line carries vendor_risk. The frozen A1 panel holds no
+   stock-index return cell (its cells are gold and corn returns and the WTI carry), so none is expected; a masked risk
+   reading could otherwise be worked back from s_econ and the other three readings (to about 3e-4).
+4. Site side (no job change; gm_site/rules.py and index.html): places in the group come from the printed k/n
+   (place = n + 1 - k); "cheaper / dearer half" from the sign of the value position; a reading printed as exactly 0 is
+   shown as "no change or no data" and the trend size follows the count of up and down readings; commodity carry is
+   labelled "% a year" and, for natural gas and gasoline, as above or below its usual level for the season.
+Everything else in item 3 and the builder's paragraph is unchanged. New hashes are recorded below once the code is
+changed; the re-check runs before the PC run.
+
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that
 "stem[s] from context, like at a certain period in time, what was happening at macro level, indicated by what index and
