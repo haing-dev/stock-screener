@@ -304,23 +304,38 @@ def _run(check, tmp):
                     r_[hx[k]] = "%.6f" % v
         pth = os.path.join(tmp, "pos_contrib.csv")
         csv.writer(open(pth, "w", newline="", encoding="utf-8"), lineterminator="\n").writerows(prow)
-        _m, pos2, pp2 = PP.build(rs, positions_path=pth)
+        spec0 = json.load(open(PP.EPISODES, encoding="utf-8"))          # the planted figures are not the real ones:
+        for e_ in spec0["episodes"]:                                   # the text's claims about sources are left out
+            e_.pop("source_claims", None)
+        epn = os.path.join(tmp, "ep_nosrc.json")
+        json.dump(spec0, open(epn, "w", encoding="utf-8"))
+        _m, pos2, pp2 = PP.build(rs, positions_path=pth, episodes_path=epn)
         g = [e for e in pp2["episodes"] if e["id"] == "gfc"][0]["sources"]
         i0, i1 = rs["months"].index("2007-07"), rs["months"].index("2009-03")
         want = sum(0.6 * (v + 0.001) for v in rs["book"][i0:i1 + 1])
         prow[1 + [r_[0] for r_ in prow[1:]].index("2008-10")][hx["p_trend"]] = "0.500000"
         csv.writer(open(pth, "w", newline="", encoding="utf-8"), lineterminator="\n").writerows(prow)
         try:
-            PP.build(rs, positions_path=pth)
+            PP.build(rs, positions_path=pth, episodes_path=epn)
             off = False
         except PP.PaperError:
             off = True
+        spec1 = json.load(open(PP.EPISODES, encoding="utf-8"))
+        g1 = [e_ for e_ in spec1["episodes"] if e_["id"] == "gfc"][0]
+        g1["source_claims"] = [{"by": "class", "key": "eq", "sign": -1}]      # short stocks earned in 2008: a false claim
+        eps1 = os.path.join(tmp, "ep_src.json")
+        json.dump(spec1, open(eps1, "w", encoding="utf-8"))
+        try:
+            PP.build(rs, episodes_path=eps1)
+            srcbad = pos["contrib"] is None and False
+        except PP.PaperError:
+            srcbad = True
         check("paper: episode sources (PC export) = the monthly contributions added over the episode, by rule and by "
               "type of market, by hand; none without contributions on file (interim); refused when they do not add up "
-              "to the book's monthly returns",
+              "to the book's monthly returns, and when the text makes a false claim about a source",
               pos2["source"] == "pc" and g is not None and abs(g["by_part"]["trend"] - want) < 1e-4 and
               abs(sum(g["by_class"].values()) - sum(g["by_part"].values())) < 1e-4 and g["check"] < 1e-4 and off and
-              (pos["contrib"] is not None or all(e["sources"] is None for e in eps)), g)
+              srcbad and (pos["contrib"] is not None or all(e["sources"] is None for e in eps)), g)
         wq = B.worst_quarters(rs)
         q = pd.DataFrame({"m": rs["months"], "b": rs["book"], "s": rs["spx"]})
         q["q"] = q["m"].str[:4] + " Q" + ((q["m"].str[5:7].astype(int) - 1) // 3 + 1).astype(str)

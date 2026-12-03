@@ -1,5 +1,5 @@
 {
- "note": "Site v2 (gm/CHANGES.md 'Site v2', registered 3563ad1). The episode list and dates were fixed before any episode figure was computed. Tokens in braces are filled by gm_site/paper.py from series.csv and macro.csv; 'claims' are checked against positions.csv at build time (share = least fraction of held months with that sign of risk exposure: the class's net exposure, or one rule's exposure in that class when 'part' is given).",
+ "note": "Site v2 (gm/CHANGES.md 'Site v2', registered 3563ad1). The episode list and dates were fixed before any episode figure was computed. Tokens in braces are filled by gm_site/paper.py from series.csv and macro.csv; 'claims' are checked against positions.csv at build time (share = least fraction of held months with that sign of risk exposure: the class's net exposure, or one rule's exposure in that class when 'part' is given). 'source_claims' are checked against the contributions added over the episode (PC export): the sign of a type of market's or a rule's contribution and, with 'largest', that it is the largest gain or loss of its group.",
  "examples": {
   "trend": "End of October 2008. The S&P 500 was down {fall.spx.2008-10.1} over one month, {fall.spx.2008-10.3} over three and {fall.spx.2008-10.12} over twelve. All three point down, so the rule is fully short US stocks. The same test on German bonds pointed up, so it was long those.",
   "carry": "End of 2006. Three-month interest rates were about {at.r3m_au.2006-12} in Australia, {at.r3m_us.2006-12} in the United States and {at.r3m_jp.2006-12} in Japan. The rule held Australian dollars, which paid more than US dollars, and was short yen, which paid far less.",
@@ -30,6 +30,10 @@
     {"cls": "bd", "part": "trend", "sign": -1, "from": "1979-10", "to": "1981-09", "share": 0.8},
     {"cls": "bd", "part": "econ", "sign": -1, "from": "1979-10", "to": "1981-09", "share": 0.85},
     {"cls": "cm", "part": "trend", "sign": -1, "from": "1981-02", "to": "1982-08", "share": 0.9}
+   ],
+   "source_claims": [
+    {"by": "class", "key": "bd", "sign": 1, "largest": true},
+    {"by": "class", "key": "cm", "sign": 1}
    ]
   },
   {
@@ -53,6 +57,9 @@
     {"cls": "cm", "sign": 1, "from": "1987-08", "to": "1987-10", "share": 1.0},
     {"cls": "eq", "sign": -1, "from": "1987-11", "to": "1987-11", "share": 1.0},
     {"cls": "eq", "part": "trend", "sign": 1, "from": "1987-08", "to": "1987-10", "share": 1.0}
+   ],
+   "source_claims": [
+    {"by": "class", "key": "eq", "sign": -1, "largest": true}
    ]
   },
   {
@@ -135,6 +142,11 @@
     {"cls": "eq", "part": "trend", "sign": -1, "from": "2000-10", "to": "2001-12", "share": 0.9},
     {"cls": "bd", "part": "trend", "sign": 1, "from": "2000-10", "to": "2003-03", "share": 0.75},
     {"cls": "fx", "part": "trend", "sign": 1, "from": "2002-04", "to": "2003-03", "share": 1.0}
+   ],
+   "source_claims": [
+    {"by": "class", "key": "eq", "sign": 1},
+    {"by": "class", "key": "bd", "sign": 1},
+    {"by": "class", "key": "fx", "sign": 1}
    ]
   },
   {
@@ -165,6 +177,13 @@
     {"cls": "cm", "part": "trend", "sign": 1, "from": "2007-10", "to": "2008-07", "share": 1.0},
     {"cls": "cm", "part": "trend", "sign": -1, "from": "2008-09", "to": "2009-03", "share": 1.0},
     {"cls": "fx", "part": "carry", "sign": 1, "from": "2007-07", "to": "2008-08", "share": 1.0}
+   ],
+   "source_claims": [
+    {"by": "class", "key": "eq", "sign": 1},
+    {"by": "class", "key": "bd", "sign": 1},
+    {"by": "class", "key": "fx", "sign": 1},
+    {"by": "class", "key": "cm", "sign": 1},
+    {"by": "part", "key": "trend", "sign": 1, "largest": true}
    ]
   },
   {
@@ -222,8 +241,23 @@
     "oil"
    ],
    "happening": "A new virus shut down much of the world economy within weeks. The S&P 500 fell by a third in 23 trading days, oil futures briefly traded below zero, and the Federal Reserve cut its rate to nearly zero while governments spent on a scale not seen in peacetime. Markets then turned just as fast: by August US stocks were at new highs.",
-   "saw": "At the end of February most trends were still up: US stocks had gained {rise.spx.2020-02.12} over twelve months. By the end of March they had flipped, with the S&P 500 down {fall.spx.2020-03.1} in one month and {fall.spx.2020-03.12} over twelve. April then brought the strongest monthly gain in decades. A rule that decides once a month is too slow for a crash and a recovery that both fit inside ten weeks.",
-   "result": "The book lost {loss.book} over the year while the S&P 500, after its round trip, gained {gain.spx}. Like 1987, this was a reversal too fast for monthly rules, although the loss was far smaller."
+   "saw": "In January the trend in stock prices still pointed up. By the end of February the S&P 500 was down {fall.spx.2020-02.1} over one month and {fall.spx.2020-02.3} over three, though still up {rise.spx.2020-02.12} over twelve. Two of the three trend readings now pointed down, so the rule turned slightly short stocks. Bond prices were rising and oil had been falling since January. By the end of March all three readings on stocks pointed down: {fall.spx.2020-03.1} over one month and {fall.spx.2020-03.12} over twelve.",
+   "held": "Long stocks in January and February. From the end of February: slightly short stocks, long government bonds, short commodities, led by oil and natural gas, and long the dollar against other currencies. After the fall in March the short position in stocks grew, and it stayed through April and May while the market recovered. The book was long stocks again from July.",
+   "result": "In March the book gained {gainret.book.2020-03.2020-03} while the S&P 500 lost {lossret.spx.2020-03.2020-03}. The damage came in the rebound: stocks returned {gainret.spx.2020-04.2020-05} in April and May while the book was still short, and it lost {lossret.book.2020-04.2020-05}. Over the year the book lost {loss.book}; the S&P 500, after its round trip, gained {gain.spx}. The rules coped with the crash and were too slow for the recovery. They also pulled against each other that year: the trend rule made money, while the carry and economic-trend rules, which held opposite positions in several markets, lost about as much.",
+   "claims": [
+    {"cls": "eq", "sign": 1, "from": "2020-01", "to": "2020-02", "share": 1.0},
+    {"cls": "eq", "sign": -1, "from": "2020-03", "to": "2020-05", "share": 1.0},
+    {"cls": "eq", "part": "trend", "sign": -1, "from": "2020-03", "to": "2020-06", "share": 1.0},
+    {"cls": "bd", "sign": 1, "from": "2020-02", "to": "2020-08", "share": 1.0},
+    {"cls": "cm", "sign": -1, "from": "2020-03", "to": "2020-07", "share": 1.0},
+    {"cls": "fx", "sign": -1, "from": "2020-02", "to": "2020-06", "share": 1.0},
+    {"cls": "eq", "sign": 1, "from": "2020-07", "to": "2020-09", "share": 1.0}
+   ],
+   "source_claims": [
+    {"by": "part", "key": "trend", "sign": 1, "largest": true},
+    {"by": "part", "key": "carry", "sign": -1},
+    {"by": "part", "key": "econ", "sign": -1}
+   ]
   },
   {
    "id": "inflation22",
@@ -239,7 +273,25 @@
    ],
    "happening": "After the pandemic, US inflation rose from {start.cpi_yoy} to {max.cpi_yoy}, the highest in forty years. The Federal Reserve raised its rate from near zero to over 4% within 2022, the fastest pace since Volcker. The 10-year Treasury yield went from {min.us10y} to {max.us10y}. Stocks and bonds fell together, and the usual mix of the two had one of its worst years on record. Russia's invasion of Ukraine sent oil above $110 a barrel.",
    "saw": "Inflation had been accelerating since the spring of 2021, which counts against bonds in the economic-trend rule. Bond prices had been falling since 2021. By the spring of 2022 stock prices were trending down too, while commodities and the dollar were trending up.",
-   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx} and bonds fell with it. It is the pattern of 1979 to 1981 again: rising inflation hurts stocks and bonds alike, and a strategy that can be short both still has somewhere to go."
+   "held": "Long commodities from the start until the middle of 2022. Short government bonds from the autumn of 2021 through 2022, with one brief exception. Long the dollar against other currencies from the end of 2021. Stocks were held long until the autumn of 2021, close to flat over the winter, and short from May 2022.",
+   "result": "The book gained {gain.book} above cash while the S&P 500 lost {loss.spx} and bonds fell with it. Most of the gain came from being short bonds, with smaller gains from commodities and the dollar; the short position in stocks lost a little. It is the pattern of 1979 to 1981 again: when inflation rises, bonds stop protecting a portfolio, and a strategy that can be short bonds still has somewhere to go. It was not smooth. The book lost {lossret.book.2022-07.2022-07} in July and {lossret.book.2022-11.2022-11} in November 2022, when stocks and bonds bounced on hopes that inflation had peaked.",
+   "claims": [
+    {"cls": "cm", "sign": 1, "from": "2021-06", "to": "2022-06", "share": 1.0},
+    {"cls": "bd", "sign": -1, "from": "2021-10", "to": "2022-12", "share": 0.9},
+    {"cls": "fx", "sign": -1, "from": "2021-12", "to": "2022-11", "share": 1.0},
+    {"cls": "eq", "sign": 1, "from": "2021-06", "to": "2021-09", "share": 1.0},
+    {"cls": "eq", "sign": -1, "from": "2022-05", "to": "2022-11", "share": 1.0},
+    {"cls": "bd", "part": "econ", "sign": -1, "from": "2021-06", "to": "2022-12", "share": 1.0},
+    {"cls": "bd", "part": "trend", "sign": -1, "from": "2021-10", "to": "2022-07", "share": 1.0},
+    {"cls": "eq", "part": "trend", "sign": -1, "from": "2022-05", "to": "2022-11", "share": 0.85},
+    {"cls": "cm", "part": "trend", "sign": 1, "from": "2021-06", "to": "2022-06", "share": 0.9}
+   ],
+   "source_claims": [
+    {"by": "class", "key": "bd", "sign": 1, "largest": true},
+    {"by": "class", "key": "cm", "sign": 1},
+    {"by": "class", "key": "fx", "sign": 1},
+    {"by": "class", "key": "eq", "sign": -1}
+   ]
   },
   {
    "id": "latest",

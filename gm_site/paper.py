@@ -311,6 +311,18 @@ def build(series, macro_path=MACRO, positions_path=POSITIONS, episodes_path=EPIS
              "spx": comp(window(series, "spx", e["start"], e["end"])),
              "stance": stance(pos, idx) if idx is not None else None,
              "sources": episode_sources(pos, series, e["start"], e["end"])}
+        for c in e.get("source_claims", []):          # text about where the result came from (PC export only)
+            src = o["sources"]
+            if src is None:
+                bad.append("%s: a claim about the sources of the result without contributions on file" % e["id"])
+                continue
+            grp = src["by_class" if c["by"] == "class" else "by_part"]
+            v = grp[c["key"]]
+            if (v > 0) != (c["sign"] > 0) or v == 0:
+                bad.append("%s: %s %s contributed %+.4f (claimed sign %+d)" % (e["id"], c["by"], c["key"], v, c["sign"]))
+            if c.get("largest") and max(grp, key=lambda k: grp[k] * c["sign"]) != c["key"]:
+                bad.append("%s: %s %s is not the largest %s" % (e["id"], c["by"], c["key"],
+                                                              "gain" if c["sign"] > 0 else "loss"))
         if o["sources"] and o["sources"]["check"] > SUM_TOL * max(1, len(window(series, "book", e["start"], e["end"]))):
             bad.append("%s: the contributions on file do not add up to the book's monthly returns (off by %.6f)" % (
                 e["id"], o["sources"]["check"]))

@@ -124,6 +124,23 @@ Re-check of the corrections (same checker, recorded at the end of CHECK_SITE_EXP
 the PC 2026-12-03 08:05 UTC: lib\site_export2.py and jobs\gm_site_export_v2.py written and read back, sha256 identical
 to the repo (2ce921b3..., 1c7880a4...); holdout.py, site_export.py, repairs.py on the PC equal their pins.
 
+RAN 2026-12-03 on the PC (report tools/bbgq/results/gm_site_export_v2.txt, sha256 4fa55cc0dd08875c..., 377 s, "SITE
+EXPORT V2 JOB DONE", every gate PASS, no STOP line): book structure 0 problems on both runs; R17 replication diff 0 on
+both runs; monthly identities on 621 months (5.6e-17 / 2.8e-17); BOOK NET = series.csv book on 621 months (max abs diff
+5.0e-09 = the rounding of the 8-decimal file); EXPORT = SOURCE; SINGLE-MARKET CLASS MONTHS: none in any class (on the
+A1 panel the commodity class has at least two earning markets every month; the free panel's 134 basket-only months do
+not occur), so the site needs no single-basket note and the sentence drafted for it was removed; SPLIT BY RULE PASS
+(sealed run 241 / 240 uncapped months, holdout run 308 / 306; max |caps| 8.3e-17, max |class total - parts| 4.2e-17);
+621 POS lines, POS SHA 9aa69eb449b633a8.... gm/site_data/positions.csv written by the parser (1975-01..2026-09; replaces
+the interim file). Every position claim written on the interim file holds unchanged on the export. Site (gm_site-2.0.0):
+'held' text and claims added for the Covid and 2021-22 episodes; per episode "where the result came from" = the
+monthly contributions added over the episode, by type of market and by rule, with costs and the position-limit
+leftover named; 'source_claims' in episodes.json (sign of a contribution, and whether it is the largest of its group)
+are checked at build like the position claims. CORRECTION from the data: the Covid text drafted before the export said
+most trends still pointed up at the end of February 2020; the export shows the book already slightly short stocks and
+long bonds for March (+6.0% that month) and losing in April-May (-5.3%) while still short, so the text now says the
+rules coped with the crash and were too slow for the rebound. Not shown: any per-market return or contribution.
+
 ## Weakness-check repairs, part 2: PC job gm_repairs_v2 (registered 2026-12-03, BEFORE its code and run): data and cost re-runs
 Descriptive re-runs of the A2-final book (gm-2.0.4-candidate-x1, k = 1) for weakness-register items R09, R10, R13, R18
 (REPAIR_PLAN_2026-12.md "later"). No engine version, config, label, verdict or rule changes; the registered figures

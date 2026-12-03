@@ -292,8 +292,8 @@ footer{margin-top:90px; border-top:1px solid var(--rule); padding:22px 0 60px; f
 <section id="episodes">
   <h2>The strategy at work</h2>
   <div class="prose">
-    <p>Rules are easiest to judge in context. Fourteen episodes cover the main turns in markets since 1979. They were chosen before any result was computed, and none was dropped. Six are told in full below: what was happening, what the rules saw in the data, what the book held, and how it ended. Two of the six went badly.</p>
-    <p>In each chart, the top panels show the indicators. The coloured strip shows what the book held during each month: blue is long, red is short, and a deeper colour is a bigger position. The bottom panel shows the result. The lightly shaded span is the episode itself; the year before it is included to show what the rules had been looking at.</p>
+    <p>Rules are easiest to judge in context. Fourteen episodes cover the main turns in markets since 1979. They were chosen before any result was computed, and none was dropped. Six are told in full below: what was happening, what the rules saw in the data, what the book held, and how it ended. In two of the six the book lost money.</p>
+    <p>In each chart, the top panels show the indicators. The coloured strip shows what the book held during each month: blue is long, red is short, and a deeper colour is a bigger position. Currencies are counted against the US dollar, so red there means the book favoured the dollar. The bottom panel shows the result. The lightly shaded span is the episode itself; the year before it is included to show what the rules had been looking at.</p>
   </div>
   <div id="featured"></div>
 
@@ -343,7 +343,7 @@ footer{margin-top:90px; border-top:1px solid var(--rule); padding:22px 0 60px; f
   <h2>What can go wrong</h2>
   <div class="prose">
     <ul class="risks">
-      <li><b>Sudden reversals.</b> Monthly rules cannot react to a crash that arrives without warning. October 1987 cost the book <span data-v="oct87"></span> in one month, and the Covid crash and rebound of 2020 were too fast for it.</li>
+      <li><b>Sudden reversals.</b> Monthly rules cannot react to a crash that arrives without warning. October 1987 cost the book <span data-v="oct87"></span> in one month. In 2020 the rules coped with the crash but stayed short stocks into the rebound, and the book lost money over the year.</li>
       <li><b>Long dry spells.</b> From March 2016 to the end of 2019 the book earned nothing while stocks returned <span data-v="calm_spx"></span>. Holding a strategy through a stretch like that is hard.</li>
       <li><b>A smaller edge.</b> Since 2011 the return per unit of risk has been about a quarter of what the earlier years showed. It may stay there, or shrink further.</li>
       <li><b>Costs.</b> Trading costs now take almost a third of the return before costs, and real trading may cost more than the estimate used here. <span id="costExtra"></span></li>
@@ -416,7 +416,7 @@ const hex = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.
 const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
 
 /* ------------------------------------------------------------------ what the book held */
-const CL = [["eq", "Stocks", "stocks"], ["bd", "Bonds", "bonds"], ["fx", "Currencies", "currencies"], ["cm", "Commodities", "commodities"]];
+const CL = [["eq", "Stocks", "stocks"], ["bd", "Bonds", "bonds"], ["fx", "Currencies", "other currencies against the dollar"], ["cm", "Commodities", "commodities"]];
 function heldIdx(m){ if (!D.positions) return null; const i = PI[addMonth(m, -1)]; return i == null ? null : i; }
 function heldNet(c, m){ const i = heldIdx(m); if (i == null) return null; const v = D.positions.x[c + "_net"][i]; return v == null ? null : v; }
 function posColor(c, x){ const a = Math.min(1, Math.abs(x) / SC[c].p90); return mix(COL.mid, x >= 0 ? COL.long : COL.short, 0.2 + 0.8 * a); }
@@ -516,7 +516,7 @@ function sourcesHTML(e){
   return `<div class="src"><h4>Where the result came from</h4>
     <div class="src-g"><table><thead><tr><th colspan="3">By type of market</th></tr></thead><tbody>${A.map(row).join("")}</tbody></table>
     <table><thead><tr><th colspan="3">By rule</th></tr></thead><tbody>${B.map(row).join("")}</tbody></table></div>
-    <p class="ex-n">Monthly gains and losses added up over the episode, in percentage points, before trading costs of ${(s.costs * 100).toFixed(1)} points. Added-up figures differ a little from the compounded return above.${e.start < "1986-03" ? " Before March 1986 the commodities group is a single basket of commodities." : ""}</p></div>`;
+    <p class="ex-n">Monthly gains and losses added up over the episode, in percentage points, before trading costs of ${(s.costs * 100).toFixed(1)} points. Added-up figures differ a little from the compounded return above.${Math.abs(s.caps * 100) >= 0.05 ? ` Limits on position size account for a further ${(s.caps < 0 ? MINUS : "+") + Math.abs(s.caps * 100).toFixed(1)} points, not shown in the split by rule.` : ""}</p></div>`;
 }
 function drawEpisode(host){
   const e = P.episodes.find(x => x.id === host.dataset.ep), W = host.clientWidth; if (!e || !W) return;
