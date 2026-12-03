@@ -26,6 +26,9 @@ TYPE_ORDER = {"eq": 0, "bd": 1, "fx": 2, "cm": 3}
 SCALE_FIRST, SCALE_LAST, SCALE_VOL = "1975-01", "2026-09", 0.10      # item 2: fixed months, so the constant never drifts
 POS_FIELDS = ("book",) + RULES
 NUM_FIELDS = ("r1", "r3", "r12", "carry_m", "value_m")
+RANK_FIELDS = ("carry_rank", "value_rank")
+# a reading derived from licensed data is exported as its direction only (+1 / -1 / 0) and named in flags: one bit each
+FLAG_BITS = {"vendor_return": 1, "vendor_carry": 2, "vendor_value": 4, "vendor_risk": 8}
 
 
 class RulesError(ValueError):
@@ -62,6 +65,29 @@ def _f(x):
     return round(v, 4) if math.isfinite(v) else None
 
 
+def _rank(x):
+    """'k/n' or 'k/n*' (ascending place k among the n markets of the class with a measure; * = a tie) -> (k, n) or
+    (None, None)."""
+    x = (x or "").strip().rstrip("*")
+    if "/" not in x:
+        return None, None
+    try:
+        k, n = x.split("/", 1)
+        return float(k), int(n)
+    except ValueError:
+        return None, None
+
+
+def _flags(x):
+    out = 0
+    for part in (x or "").replace(";", "+").replace(" ", "+").split("+"):
+        if part:
+            if part not in FLAG_BITS:
+                raise RulesError("rules_detail: unknown flag %r" % part)
+            out |= FLAG_BITS[part]
+    return out
+
+
 def _signs(row):
     """Economic-trend signs of a market's type from a rules_markets.csv row: either four columns named after the themes
     or one text field such as 'inflation:-1;trade:1;monetary:-1;risk:1'."""
@@ -84,9 +110,12 @@ def _signs(row):
 
 def load_detail(detail=DETAIL, markets=MARKETS):
     """-> None (no file) or {source, months, markets [{key, type, country, name, signs}], nk, pos {field: flat list},
-    num {field: flat list}, flag (flat list of 0/1), countries, themes {theme: flat list by month x country}}.
+    num {field: flat list}, rank {carry_k, carry_n, value_k, value_n: flat lists}, flag (flat list of FLAG_BITS sums),
+    countries, themes {theme: flat list by month x country}, riskmask (flat list by month x country, 1 = the risk
+    reading is a direction only)}.
     Flat lists are month-major: value of (month i, market k) at i * nk + k. A row's month is the month-end at which the
-    positions were set and the inputs read; they are held during the following month."""
+    positions were set and the inputs read; they are held during the following month. A reading whose flag bit is set
+    holds +1 / -1 / 0 (its direction), never a size."""
     if not (os.path.exists(detail) and os.path.exists(markets)):
         return None
     raw = gzip.open(detail, "rt", encoding="utf-8", newline="").read()
@@ -120,25 +149,31 @@ def load_detail(detail=DETAIL, markets=MARKETS):
     pos = {f: [None] * n for f in POS_FIELDS}
     num = {f: [None] * n for f in NUM_FIELDS}
     flag = [0] * n
+    rank = {"%s_%s" % (r.split("_")[0], x): [None] * n for r in RANK_FIELDS for x in ("k", "n")}
     countries = sorted({d["country"] for d in mk if d["country"]})
     cidx = {c: i for i, c in enumerate(countries)}
     themes = {t: [None] * (len(months) * len(countries)) for t in THEMES}
+    riskmask = [0] * (len(months) * len(countries))
     for r in rows:
         j = midx[r["month"]] * nk + kidx[r["market"]]
         for f in POS_FIELDS:
             pos[f][j] = _f(r.get(f))
         for f in NUM_FIELDS:
             num[f][j] = _f(r.get(f))
-        if (r.get("flags") or "").strip():
-            flag[j] = 1
+        flag[j] = _flags(r.get("flags"))
+        for f in RANK_FIELDS:
+            k_, n_ = _rank(r.get(f))
+            rank[f.split("_")[0] + "_k"][j], rank[f.split("_")[0] + "_n"][j] = k_, n_
         c = info[r["market"]]["country"]
         if c in cidx:
+            if flag[j] & FLAG_BITS["vendor_risk"]:
+                riskmask[midx[r["month"]] * len(countries) + cidx[c]] = 1
             for t in THEMES:
                 v = _f(r.get(THEME_COL[t]))
                 if v is not None:
                     themes[t][midx[r["month"]] * len(countries) + cidx[c]] = v
     return {"source": "interim" if interim else "pc", "months": months, "markets": mk, "nk": nk, "pos": pos,
-            "num": num, "flag": flag, "countries": countries, "themes": themes}
+            "num": num, "rank": rank, "flag": flag, "countries": countries, "themes": themes, "riskmask": riskmask}
 
 
 def check_against_positions(det, pos, tol=6e-4):

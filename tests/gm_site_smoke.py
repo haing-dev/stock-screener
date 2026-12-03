@@ -377,7 +377,7 @@ def _run(check, tmp):
                         for f in RU.POS_FIELDS}
                 lines.append([posr["months"][j], "holdout", key] + ["%.4f" % vals[f] for f in RU.POS_FIELDS] +
                              ["", "", "", "", "0.01", "-0.02", "0.05", "0.012", "3/13", "", "", "0.5", "-0.25", "",
-                              "1.0", "v" if key == "cm_gold" else ""])
+                              "1.0", "vendor_return+vendor_risk" if key == "cm_gold" else ""])
         dpth, mpth = os.path.join(tmp, "rd.csv.gz"), os.path.join(tmp, "rm.csv")
         import gzip as _gz
         with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
@@ -391,7 +391,10 @@ def _run(check, tmp):
         ok_load = (det["source"] == "pc" and det["months"] == posr["months"][i1 - 5:i1 + 1] and det["nk"] == 8 and
                    [d_["type"] for d_ in det["markets"]] == ["eq", "eq", "bd", "bd", "fx", "fx", "cm", "cm"] and
                    det["markets"][0]["signs"] == {"inflation": -1, "trade": 1, "monetary": -1, "risk": 1} and
-                   det["flag"][kg] == 1 and sum(det["flag"]) == 6 and det["num"]["r12"][0] == 0.05 and
+                   det["flag"][kg] == 9 and sum(det["flag"]) == 54 and det["num"]["r12"][0] == 0.05 and
+                   det["rank"]["carry_k"][0] == 3.0 and det["rank"]["carry_n"][0] == 13 and
+                   det["rank"]["value_n"][0] is None and
+                   sum(det["riskmask"]) == 6 and det["riskmask"][det["countries"].index("US+DE")] == 1 and
                    det["themes"]["inflation"][det["countries"].index("US")] == 0.5 and
                    det["themes"]["monetary"][0] is None)
         worst = RU.check_against_positions(det, posr)
@@ -411,9 +414,19 @@ def _run(check, tmp):
             gap = False
         except RU.RulesError:
             gap = True
-        check("rules: the per-market file loads (months, markets ordered by type, signs, flagged cells, theme readings "
-              "by country); its positions summed by type equal the positions file; a moved position and a missing "
-              "month are refused", ok_load and worst < 6e-4 and refused and gap, (ok_load, worst, refused, gap))
+        lines3 = [list(x_) for x_ in lines]
+        lines3[0][-1] = "vendor_other"
+        with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
+            csv.writer(f_, lineterminator="\n").writerows([hdr] + lines3)
+        try:
+            RU.load_detail(dpth, mpth)
+            badflag = False
+        except RU.RulesError:
+            badflag = True
+        check("rules: the per-market file loads (months, markets ordered by type, signs, flags by kind of reading, "
+              "places in the group, theme readings by country); its positions summed by type equal the positions "
+              "file; a moved position, a missing month and an unknown flag are refused",
+              ok_load and worst < 6e-4 and refused and gap and badflag, (ok_load, worst, refused, gap, badflag))
     check("gm_site payload (site v3): the rules part is in the encrypted data",
           "rules" in D and set(D["rules"]) == {"scale", "detail"}, list(D.get("rules", {})))
     check("gm_site payload (site v2): macro, positions and the paper are in the encrypted data; nothing of them in "
