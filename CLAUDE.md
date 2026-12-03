@@ -679,6 +679,15 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (12-month-only signal: 2022 +26% vs our +16%, 2011-26 0.36 vs 0.18, but 1990-2010 0.95 vs 1.20; AQR TSMOM 0.36):
   NOT adopted; challenger on live months only. Monthly paper portfolio (item 5): builder agent on tools/gm_live/ +
   gm_live.yml; independent check before switching on.
+  2026-12-03 MONTHLY PAPER PORTFOLIO LIVE: tools/gm_live/live.py gm_live-1.2.0 + .github/workflows/gm_live.yml (4th and
+  10th, 22:17 UTC; free data refetched each run; continuity gate vs the PC export 2024-01..2026-09, the 14 MSCI-source
+  stock markets reported not gated (user's choice); append-only ledger branch gm-live-record, status branch
+  gm-live-status (`git fetch origin gm-live-status && git show origin/gm-live-status:status.md`); on a new month it
+  dispatches gm_site.yml, which merges the ledger (gm/site_data/live_ledger.csv.gz, git-ignored)). Check CHECK_LIVE.md
+  approved with corrections (applied). FIRST RUN 2026-12-03 PASS: 2026-10 and 2026-11 recorded; site shows the November
+  decision. Six commodities had no November return on free data (cattle, coffee, gasoline, heating oil, soybeans, sugar).
+  MSCI-derived r1/r3/r12 of the 14 markets masked in public rules_detail (tools/gm_site_data/mask_msci.py; re-run after
+  any new parse); old values remain in git history (repo is public).
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
