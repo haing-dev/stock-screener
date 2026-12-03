@@ -46,6 +46,63 @@ historical periods on the main page; the tool should run its own paper portfolio
    starts; nothing of it is built under this entry.
 6. Site text about a decision is generated from the exported inputs (same numbers as the pop-up), never typed.
 
+Code and cloud gates (site v3, item 3) (2026-12-03; after the entry 4f51a35; NOT RUN on the PC, not deployed):
+tools/bbgq/lib/site_export3.py 1.0.0 (sha256 aab796ba314566d4...), job tools/bbgq/jobs/gm_site_export_v3.py (sha256
+b17be62c954175af...; LIB_SHA pins holdout.py c5c9e6bc..., site_export.py fa29e3fd..., repairs.py d7a675ca..., site_export2.py
+2ce921b3... (all unchanged, already on the PC) and site_export3.py), parser tools/bbgq/site_rules_from_report.py (sha256
+351eb1d0242e200e...; not run, gm/site_data/rules_detail.csv.gz and rules_markets.csv not created), interim writer
+tools/bbgq/site_rules_interim.py (sha256 d5730ed986c53811...), smoke test tests/site_export3_smoke.py in run_tests (mock
+panels; the real gm.signals econ combine on invented theme readings); build_engine packages the lib and the job. The job
+keeps sections 1-5 of gm_site_export_v2 and every v2 gate (single-market and split gates included; its own unlock
+site_export3.Export3Unlock, a SiteUnlock subclass that never writes a marker), prints no POS line, then the new gates and
+`MKT | market | type | country | econ signs`, `MK HEADER` (timing), `MK | yyyy-mm | period | market | book | trend |
+carry | value | econ | s_trend | s_carry | s_value | s_econ | r1 | r3 | r12 | carry_m | carry_rank | value_m |
+value_rank | infl | trade | monetary | risk | flags`, `MK SHA`, wall time, SITE EXPORT V3 JOB DONE. Closed in the code:
+(a) SCORE = the number gm.book.family_positions (default path, the one gm.book.run takes for A1_INCUMBENT) turns into a
+block position, READ BACK from the engine's own block positions (score = p x vol x n / 0.40), so trend = mean of the
+signs of the 1/3/12-month readings, econ = S['E'] (mean over the four themes of sign x tanh(z / 2), at least two), carry
+= 0.5 x cs_rank + 0.5 x sign of the X1-adjusted measure (the average of its rank and sign forms, one block), value =
+cs_rank; empty where the engine has no block position (no volatility estimate yet). Consequence: the share of
+market-months in which a rule's position has the sign of its score is 1 for every rule by construction (registration
+item 3 expected less because it read "score" as the measure); the job also prints carry against the sign of its
+measure. (b) Inputs: r_h = lvl(t) / lvl(t - h) - 1 with trend_signal's own level (missing months count 0); carry_m =
+x1_seasonal(S['C'] without equities); value_m = S['V'] (bonds, currencies, stock indexes); carry_rank and value_rank
+= 'k/n' ascending among ALL markets of the class block with a measure (n = highest carry / cheapest; ties averaged;
+'*' = two measures of the class equal that month); theme readings = gm.signals.themes as econ_versions combines them
+(country of a stock index or bond; local minus US for a currency, euro = DE; mean of US, DE, JP, CN for a commodity),
+computed in the run's own data context (sealed: under gm_engine.Cut at 2010-12-31; holdout: unsealed, gm caches
+cleared, behind the token). Country and type map = econ_versions' dispatch (EQ_CC, BD, FX_CC + FX_MACRO, GLOBAL).
+(c) Rounding: positions, scores, readings and theme readings 4 decimals; the carry and value measures 6 DECIMALS (not
+4: at 4 decimals many carry and value measures tie and the rank could not be read back); masked readings '+1' / '-1' /
+'0'. (d) Vendor masking window: r_h where an ('R', k) cell lies in t - h + 1 .. t; carry_m where a ('C', k) cell is
+month t, and from the first cell to the END for an X1 market (the seasonal step averages every earlier same-month value);
+value_m where a ('V', k) cell is month t; the risk reading wherever an ('R', e) cell of the country's first stock index e
+(themes' choice) lies in t - 119 .. t (its 120-month window), passed on to currencies (local or US) and commodities (any of
+the four countries); flags vendor_return / vendor_carry / vendor_value / vendor_risk; positions, scores and ranks
+always printed. (e) A line is printed where the book or a rule holds a non-zero position; a rule's position is printed
+where its score exists. (f) Gates in the order the job runs them (any FAIL -> STOP before the first MK line): EXPORT
+CODE PATH (sign trend 1/3/12 without spot, averaged econ, equal weights, no grid / delay / scenario limit); the v2 gates;
+V2 FRAME = V2 RUN (POS SHA 9aa69eb4...); per run: SCORE SOURCE (family_positions' volatility = the book's, no alternative
+commodity in a block), PER-MARKET SUMS = V2 FRAME (1e-10), TREND SCORE = READINGS (1e-12, also gm.book.trend_signal),
+ECON SCORE = THEME READINGS (1e-9, also S['E']), CARRY / VALUE SCORE = MEASURES (the engine's own 'half' and cs_rank
+lines per class block, 1e-9), SIGN AGREEMENT (printed, not a gate); EXPORT = SOURCE (MK); SCORES FROM THE PRINTED FIELDS
+(added here: the scores re-formed from the printed numbers alone = the printed scores, lines the printed numbers cannot
+decide counted apart: a reading or carry measure printed as zero, a '*' rank, a masked risk reading); MASKED | market |
+months and MASKED FIELDS PRINT A DIRECTION ONLY. Gates 3-5 run on the unrounded frames in memory; re-forming carry and
+value from the printed MEASURES alone is not possible in general because cs_rank ranks every market of the class with a
+measure, including markets with no position that month (no line): on the sealed run 2,428 of 9,328 carry and 742 of
+8,015 value lines would differ that way, which is why carry_rank was added and the printed-form gate reads the ranks.
+Cloud results (sealed free-data run, design months 1975-01..2010-12, added = {}): code path 0 problems; volatility
+source diff 0; sums = v2 frame 432 months, max diff 0; trend 15,673 cells, 2.2e-16 (trend_signal 2.2e-16); econ 16,132
+cells, 2.2e-16 (S['E'] 2.2e-16); carry 9,339 cells 4.4e-16, value 8,015 cells 4.4e-16; sign agreement 1.0000 for all
+four (n 15,457 / 9,211 / 7,276 / 16,107), carry vs its measure's sign 0.9230 (n 9,199); export = source 233,503 cells;
+printed form: trend 15,169 compared / 0 differ / 394 not decidable, carry 8,879 / 0 / 449, value 7,979 / 0 / 36, econ
+16,121 / 0 / 0; 16,586 MK lines, 62 markets, 3.19 MB of MK text (full PC report estimated ~28,000 MK lines, ~5.4 MB).
+Interim files (NOT in gm/site_data; scratch folder x3_interim, first gz line "# interim: sealed free-data run in the cloud,
+design months only"): rules_detail.csv.gz 560,756 bytes, 16,586 rows (sha256 52bddd6e0d5bea00...), rules_markets.csv 62
+markets (1759b93e7254b417...). The registration is met as written except (a)'s sign-agreement expectation, (c)'s
+measure decimals and the added carry_rank field and printed-form gate, all stated here.
+
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that
 "stem[s] from context, like at a certain period in time, what was happening at macro level, indicated by what index and

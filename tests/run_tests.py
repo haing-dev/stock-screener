@@ -1113,6 +1113,12 @@ print("\nSite export v2 PC job (site_export2 1.0.0, mock panels)")
 import site_export2_smoke  # noqa: E402
 site_export2_smoke.run(check)
 
+# Site export v3 PC job (tools/bbgq/lib/site_export3.py, job gm_site_export_v3, parser site_rules_from_report.py;
+# gm/CHANGES.md "Site v3" item 3): mock panels only
+print("\nSite export v3 PC job (site_export3 1.0.0, mock panels)")
+import site_export3_smoke  # noqa: E402
+site_export3_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],

@@ -26,6 +26,8 @@ engine_pkg/
                              job gm_repairs_v2")
   lib/site_export2.py        the descriptive positions export of the A2-final book for site v2 (gm/CHANGES.md "Site v2:
                              white paper, macro context, positions export" item 4; carries series.csv's book column)
+  lib/site_export3.py        the descriptive per-market export of the A2-final book for site v3 (gm/CHANGES.md "Site v3:
+                             one block per rule, per-market decisions and the metrics behind them" item 3)
   lib/CPIAUCSL_FR.csv, CPIAUCSL.csv   ALFRED first-release and latest-vintage US CPI (R09 of gm_repairs_v2), read from
                              git at macro-data 264d0a2 and checked against repairs2.CPI_FILES (sha256)
   lib/holdout.py, lib/FREEZE_2026-11-28.json   the one-time holdout run and its freeze record (gm/CHANGES.md "Holdout
@@ -36,7 +38,7 @@ engine_pkg/
                              unchanged and only if present (OPTIONAL_LIBS); never opened by this script beyond the copy
   jobs/gm_repro_v1.py, gm_trunc_v1.py, gm_bbg_map_v1.py, bbg_build_v2.py, bbg_check_v2.py, gm_a1_v1.py, gm_a1_v2.py,
   gm_a2_v1.py, gm_diag_v1.py, gm_core_v1.py, gm_diag_preb_v1.py, gm_b1_v1.py, gm_b2_v1.py, gm_postb2_v1.py, gm_holdout_v1.py,
-  gm_site_export_v1.py, gm_repairs_v1.py, gm_repairs_v2.py, gm_site_export_v2.py
+  gm_site_export_v1.py, gm_repairs_v1.py, gm_repairs_v2.py, gm_site_export_v2.py, gm_site_export_v3.py
   work/free/gm_free_inputs.zip   the free input files the engine opens (research/..., raw/...) + inputs_manifest.json
   work/free/gm_card_inputs.zip   the card inputs (FRED / ALFRED, macro-data 264d0a2), LOCK_CARD_v1
                                  (tools/bbgq/build_card_inputs.py; not an engine input)
@@ -66,10 +68,12 @@ PKG = os.path.join(HERE, "engine_pkg")
 REF = os.path.join(HERE, "engine_ref.json")
 JOBS = ["gm_repro_v1", "gm_trunc_v1", "gm_bbg_map_v1", "bbg_build_v2", "bbg_check_v2", "gm_a1_v1", "gm_a1_v2", "gm_a2_v1",
         "gm_diag_v1", "gm_core_v1", "gm_diag_preb_v1", "gm_b1_v1", "gm_b2_v1", "gm_postb2_v1", "gm_holdout_v1",
-        "gm_site_export_v1", "gm_repairs_v1", "gm_repairs_v2", "gm_site_export_v2"]
+        "gm_site_export_v1", "gm_repairs_v1", "gm_repairs_v2", "gm_site_export_v2",
+        "gm_site_export_v3"]
 LIBS = ["lib/gm_engine.py", "lib/bbg_panel.py", "lib/bbgdata.py", "lib/a1_panel.py", "lib/a2_batch.py", "lib/diag_a2.py",
         "lib/core_v1.py", "lib/diag_preb.py", "lib/card_inputs.py", "lib/b1_curve.py", "lib/b2_batch.py", "lib/postb2.py",
         "lib/holdout.py", "lib/site_export.py", "lib/repairs.py", "lib/repairs2.py", "lib/site_export2.py",
+        "lib/site_export3.py",
         "live_sources.csv",
         "untouched_markets.csv", "engine_ref.json"]
 OPTIONAL_LIBS = ["lib/rebuild_s4.py"]       # copied if present (written by a separate agent; not opened here)
