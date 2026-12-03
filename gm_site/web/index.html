@@ -596,7 +596,7 @@ function reason(rule, k, m){                                 // -> {short: one l
     if (!rows.length) return null;
     const fo = parts.filter(p => p.eff > 0).map(p => p.t), ag = parts.filter(p => p.eff < 0).map(p => p.t), lic = rm(i)("risk") ? LIC.replace("This figure", "The last reading") : "";
     const sh = (fo.length ? "for: " + fo.join(", ") : "") + (fo.length && ag.length ? "; " : "") + (ag.length ? "against: " + ag.join(", ") : "") || "readings little changed";
-    return {short: sh, html: `<table>${rows.join("")}</table><div class="cap">Each reading over the 36 months before the decision${mk.country ? ", for " + esc(countryName(mk.country)) : ""}. Dashed line: no change.</div>${lic}<div class="w-s">${fo.length} reading${fo.length === 1 ? "" : "s"} count for holding ${esc(mk.name)}, ${ag.length} against. They are averaged into the position.</div>`};
+    return {short: sh, html: `<table>${rows.join("")}</table><div class="cap">Each reading over the 36 months before the decision${mk.country ? ", for " + esc(countryName(mk.country)) : ""}. Dashed line: no change.</div>${lic}<div class="w-s">${fo.length === 1 ? "1 reading counts" : fo.length + " readings count"} for holding ${esc(mk.name)}, ${ag.length} against. They are averaged into the position.</div>`};
   }
   return null;
 }

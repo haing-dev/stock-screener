@@ -137,6 +137,18 @@ and the interim files unchanged; LINES = V2 FRAME catches every line a month lat
 month late, 186 of 186 wrong-type pairs and 98.7% of single lines a month late (misses: positions below 1.1e-3); its
 tolerance is the exact 4-decimal worst case; NO MASKED RISK READING stops the job on a planted stock-index cell; all five
 pins match. QUEUED on the PC 2026-12-03 (lib site_export3.py and job written, read back, sha256 compared).
+RAN on the PC 2026-12-03 (report tools/bbgq/results/gm_site_export_v3.txt, sha256 2d46115397cedf95..., 5.6 MB, 690 s,
+error file empty). Every gate PASS: the v2 gates and V2 FRAME = V2 RUN (9aa69eb4...); per run SCORE SOURCE, PER-MARKET
+SUMS = V2 FRAME (max 0.0), TREND (2.2e-16), ECON (2.2e-16), CARRY / VALUE from the printed measures (4.4e-16); EXPORT =
+SOURCE (MK) 28,672 lines, 621 months 1975-01..2026-09, 62 markets, 405,053 cells, 0 mismatches; SCORES FROM THE PRINTED
+FIELDS 0 differing (trend 26,929 / carry 14,402 / value 12,604 lines compared); LINES = V2 FRAME 621 months, 12,420
+cells, max 9.0e-4, 0 failures; NO MASKED RISK READING 0 lines; MASKED FIELDS PRINT A DIRECTION ONLY (cm_corn 318 months,
+cm_gold 248; 0 numbers in a masked field). Sign agreement 1.0 for every rule (by construction); carry against its
+measure's sign 0.923 design, 0.935 holdout. MK SHA a91cfa5d7a4d4c05... Parser: gm/site_data/rules_detail.csv.gz
+(sha256 3b3edefc91a09be0..., 28,672 rows: design 17,143, holdout 11,529) and rules_markets.csv (62 markets). Site build
+gm_site-3.1.0: the per-market positions add up to the positions file (worst 0.0009, within the 4-decimal rounding);
+the per-market grids and the reason pop-ups now show for every month 1975-01..2026-09; GM SITE SMOKE OK, SITE EXPORT3
+SMOKE OK.
 
 ## Site v2: white paper, macro context, positions export (registered 2026-12-03, BEFORE the code, any episode figure and any run)
 User 2026-12-03: the site is "too detailed and contrived"; she wants "something simple, logical and presentable" that

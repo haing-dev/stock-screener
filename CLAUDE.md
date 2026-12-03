@@ -656,8 +656,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   rules, metrics, per-rule record by group; episodes moved to episodes.html; gm_site/rules.py). Per-market view + 'why'
   pop-ups wired (flags bitmask, exported ranks) and shown once gm/site_data/rules_detail.csv.gz + rules_markets.csv exist
   (PC job gm_site_export_v3 -> tools/bbgq/site_rules_from_report.py). Export v3: check APPROVED WITH CORRECTIONS
-  (CHECK_SITE_EXPORT_V3.md); addendum b76ae3d before code; site_export3 1.1.0 (1bc2f8d, job re-pinned); re-check running;
-  NOT deployed / run on the PC yet. Interim per-market files (design months, cloud) in scratch x3_interim only.
+  (CHECK_SITE_EXPORT_V3.md); addendum b76ae3d before code; site_export3 1.1.0 (1bc2f8d, job re-pinned); RECHECK APPROVED;
+  RAN on the PC 2026-12-03 (tools/bbgq/results/gm_site_export_v3.txt, all gates PASS, 28,672 lines, 62 markets,
+  1975-01..2026-09) -> gm/site_data/rules_detail.csv.gz + rules_markets.csv; gm_site-3.1.0 shows per-market grids + 'why'
+  pop-ups for every month (published). Masked (licensed) readings: corn and gold returns before 2001, shown as directions.
   USER 2026-12-03 (later), four asks, ANSWERED (not started; waits for her 'go'): (1) one white-paper page per rule
   (AQR / Winton style, beginner-friendly); (2) why our trend lagged Graham / Winton; (3) far less text; (4) specific
   instruments / ETFs / sectors, 'buy X at time T', book performance. Told her: safe as presentation; BREAKS if (a) trend
