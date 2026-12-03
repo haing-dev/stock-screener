@@ -536,7 +536,9 @@ function spark(vals, o){ o = o || {}; const w = o.w || 250, h = o.h || 44, ok = 
   for (const d of o.dots || []) if (d >= 0 && vals[d] != null) s += `<circle cx="${f1(x(d))}" cy="${f1(y(vals[d]))}" r="${d === vals.length - 1 ? 3.4 : 2.6}" fill="var(--book)" stroke="var(--bg)" stroke-width="1.2"/>`;
   return s + "</svg>"; }
 function back(f, i, k, n){ const out = []; for (let j = i - n + 1; j <= i; j++) out.push(j < 0 ? null : dv(f, j, k)); return out; }
-const FB = {ret: 1, carry: 2, value: 4, risk: 8};           // a reading from licensed data is on file as a direction only
+const FB = {ret: 1, carry: 2, value: 4, risk: 8};
+const nth = (p, w) => (p === 1 ? "the " : ord(p) + " ") + w;
+const SEASONAL = new Set(["cm_natgas", "cm_gasoline"]);       // the book's x1_seasonal markets (gm/config.py A1_INCUMBENT)           // a reading from licensed data is on file as a direction only
 function fbit(i, k, bit){ return i >= 0 && ((DT.flag[i * DT.nk + k] || 0) & bit) !== 0; }
 function backOpen(f, i, k, n, bit){ const out = []; for (let j = i - n + 1; j <= i; j++) out.push(j < 0 || fbit(j, k, bit) ? null : dv(f, j, k)); return out; }
 function rankIn(which, i, k){                                // place of market k in its group, 1 = highest carry / cheapest
@@ -552,24 +554,26 @@ function reason(rule, k, m){                                 // -> {short: one l
   if (rule === "trend"){ const masked = fbit(i, k, FB.ret);
     const r = [["1 month", dv("r1", i, k)], ["3 months", dv("r3", i, k)], ["12 months", dv("r12", i, k)]].filter(x => x[1] != null);
     if (!r.length) return null;
-    const up = r.filter(x => x[1] > 0).length, dn = r.filter(x => x[1] < 0).length;
-    const word = up === r.length ? "up over " + (r.length === 3 ? "1, 3 and 12 months" : "every period on file") : dn === r.length ? "down over " + (r.length === 3 ? "1, 3 and 12 months" : "every period on file")
-      : r.filter(x => x[1] > 0).map(x => x[0]).join(" and ") + " up, " + r.filter(x => x[1] < 0).map(x => x[0]).join(" and ") + " down";
-    const vote = up === dn ? "The readings cancel out: no position." : (up > dn ? (dn ? "Two of three readings point up: long, at a third of full size." : "All readings point up: long at full size.") : (up ? "Two of three readings point down: short, at a third of full size." : "All readings point down: short at full size."));
+    const lst = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+    const U = r.filter(x => x[1] > 0).map(x => x[0]), Dn = r.filter(x => x[1] < 0).map(x => x[0]), Z = r.filter(x => x[1] === 0).map(x => x[0]);
+    const word = [U.length ? "up over " + lst(U) : "", Dn.length ? "down over " + lst(Dn) : "", Z.length ? "no change or no data over " + lst(Z) : ""].filter(Boolean).join(", ");
+    const net = U.length - Dn.length, size = Math.abs(net) / 3;             // each of the three readings counts for a third
+    const vote = net === 0 ? "The readings cancel out: no position." : `${net > 0 ? "Long" : "Short"} at ${size > 0.9 ? "full size" : size > 0.6 ? "two-thirds of full size" : "a third of full size"}: each reading counts for a third.`;
     let sparkHTML = "";
     if (!masked){ const rr = back("r1", i, k, 24), fl = []; for (let j = i - 23; j <= i; j++) fl.push(fbit(j, k, FB.ret));
       let st = rr.length - 1; while (st > 0 && rr[st - 1] != null && !fl[st - 1]) st--;
       if (rr[st] != null && rr.length - st >= 6){ const lv = [100]; for (let j = st; j < rr.length; j++) lv.push(lv[lv.length - 1] * (1 + rr[j]));
         const L = lv.length - 1; sparkHTML = spark(lv, {dots: [L, L - 1, L - 3, L - 12]}) + `<div class="cap">Price over the ${lv.length - 1} months before the decision. Dots: now, and 1, 3 and 12 months earlier.</div>`; } }
-    const rows = r.map(([lab, v]) => `<tr><td>Past ${lab}</td><td class="n">${masked ? "" : spct(v)}</td><td class="n arr">${v > 0 ? "▲ up" : v < 0 ? "▼ down" : "flat"}</td></tr>`).join("");
+    const rows = r.map(([lab, v]) => `<tr><td>Past ${lab}</td><td class="n">${masked ? "" : spct(v)}</td><td class="n arr">${v > 0 ? "▲ up" : v < 0 ? "▼ down" : "no change"}</td></tr>`).join("");
     return {short: word, html: `<table>${rows}</table>${sparkHTML}${masked ? LIC.replace("This figure comes", "These figures come").replace("is shown as a direction", "are shown as directions") : ""}<div class="w-s">${vote}</div>`};
   }
   if (rule === "carry"){
     const v = dv("carry_m", i, k); if (v == null) return null; const rk = rankIn("carry", i, k), masked = fbit(i, k, FB.carry);
-    const what = mk.type === "bd" ? "Yield minus the 3-month rate" : mk.type === "fx" ? "3-month rate minus the US rate" : "Nearest delivery price against the next";
-    const val = masked ? (v > 0 ? "positive" : v < 0 ? "negative" : "zero") : sp(v * 100, 2) + (mk.type === "cm" ? "%" : " points a year");
-    const sh = (masked ? "pays a " + val + " amount" : "pays " + val) + (rk ? `, ${ord(rk.place)} highest of ${rk.n} ${TYPE_ONE[mk.type]}` : "");
-    const sen = `${v > 0 ? "It pays its holder" : v < 0 ? "It costs its holder" : "It pays nothing"}${rk ? ` and ranks ${ord(rk.place)} of ${rk.n} in its group` : ""}. ${rk && rk.n < 3 ? "With fewer than three markets to compare, only the sign counts." : "Half the position follows the sign, half the rank."}`;
+    const seas = SEASONAL.has(mk.key);                       // natural gas, gasoline: measured against the usual level for the month
+    const what = mk.type === "bd" ? "Yield minus the 3-month rate" : mk.type === "fx" ? "3-month rate minus the US rate" : seas ? "Nearest delivery against the next, compared with the usual gap for this month" : "Nearest delivery price against the next";
+    const val = masked ? (v > 0 ? "positive" : v < 0 ? "negative" : "zero") : sp(v * 100, mk.type === "cm" ? 1 : 2) + (mk.type === "cm" ? "% a year" : " points a year");
+    const sh = (seas ? (v > 0 ? "above" : v < 0 ? "below" : "at") + " its usual level for the season" : masked ? "pays a " + val + " amount" : "pays " + val) + (rk ? `, ${nth(rk.place, "highest")} of ${rk.n} ${TYPE_ONE[mk.type]}` : "");
+    const sen = `${seas ? (v > 0 ? "It pays more than usual for this time of year" : v < 0 ? "It pays less than usual for this time of year" : "It pays the usual amount for this time of year") : v > 0 ? "It pays its holder" : v < 0 ? "It costs its holder" : "It pays nothing"}${rk ? ` and ranks ${ord(rk.place)} of ${rk.n} in its group` : ""}. ${rk && rk.n < 3 ? "With fewer than three markets to compare, only the sign counts." : "Half the position follows the sign, half the rank."}`;
     const sk = masked ? LIC : spark(backOpen("carry_m", i, k, 36, FB.carry).map(x => x == null ? null : x * 100), {zero: true, dots: [35]}) + `<div class="cap">The reading over the 36 months before the decision. Dashed line: zero.</div>`;
     return {short: sh, html: `<table><tr><td>${what}</td><td class="n">${val}</td></tr>${rk ? `<tr><td>Place in its group</td><td class="n">${ord(rk.place)} of ${rk.n}</td></tr>` : ""}</table>${sk}<div class="w-s">${sen}</div>`};
   }
@@ -577,10 +581,10 @@ function reason(rule, k, m){                                 // -> {short: one l
     const v = dv("value_m", i, k); if (v == null) return null; const rk = rankIn("value", i, k), masked = fbit(i, k, FB.value);
     const what = mk.type === "eq" ? "Dividend yield" : mk.type === "bd" ? "Yield after inflation" : "Real change against the dollar, 5 years";
     const val = masked ? "not shown" : mk.type === "fx" ? sp(-v * 100, 0) + "%" : sp(v * 100, 2) + "%";
-    const sh = rk ? `${ord(rk.place)} cheapest of ${rk.n} ${TYPE_ONE[mk.type]}` : "cheapness " + val;
-    const half = rk ? (rk.place <= rk.n / 2 ? "in the cheaper half of its group: long" : "in the dearer half of its group: short") : "";
+    const sh = rk ? `${nth(rk.place, "cheapest")} of ${rk.n} ${TYPE_ONE[mk.type]}` : "cheapness " + val;
+    const xv = mPos("value", k, m), half = xv == null ? "" : xv > 0 ? "in the cheaper half of its group: long" : xv < 0 ? "in the dearer half of its group: short" : "in the middle of its group: no position";
     return {short: sh + (masked ? "" : ` (${what.toLowerCase()} ${val})`), html: `<table><tr><td>${what}</td><td class="n">${val}</td></tr>${rk ? `<tr><td>Place in its group, cheapest first</td><td class="n">${ord(rk.place)} of ${rk.n}</td></tr>` : ""}</table>` +
-      (masked ? LIC : spark(backOpen("value_m", i, k, 60, FB.value).map(x => x == null ? null : (mk.type === "fx" ? -x : x) * 100), {dots: [59]}) + `<div class="cap">The reading over the 60 months before the decision.</div>`) + `<div class="w-s">${rk ? "It is " + half + ". The further from the middle, the bigger the position." : ""}</div>`};
+      (masked ? LIC : spark(backOpen("value_m", i, k, 60, FB.value).map(x => x == null ? null : (mk.type === "fx" ? -x : x) * 100), {dots: [59]}) + `<div class="cap">The reading over the 60 months before the decision.</div>`) + `<div class="w-s">${half ? "It is " + half + ". The further from the middle, the bigger the position." : ""}</div>`};
   }
   if (rule === "econ"){
     const c = DTC[mk.country], sg = mk.signs; if (c == null || !sg) return null; const nc = DT.countries.length, parts = [], rows = [];
