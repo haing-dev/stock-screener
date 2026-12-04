@@ -1,0 +1,481 @@
+{
+"AAPL": {
+"sic": 3571,
+"desc": "Electronic Computers",
+"name": "Apple Inc."
+},
+"AMAT": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "APPLIED MATERIALS INC /DE"
+},
+"AMGN": {
+"sic": 2836,
+"desc": "Biological Products, (No Diagnostic Substances)",
+"name": "AMGEN INC"
+},
+"AMP": {
+"sic": 6282,
+"desc": "Investment Advice",
+"name": "AMERIPRISE FINANCIAL INC"
+},
+"AMZN": {
+"sic": 5961,
+"desc": "Retail-Catalog & Mail-Order Houses",
+"name": "AMAZON COM INC"
+},
+"ARE": {
+"sic": 6798,
+"desc": "Real Estate Investment Trusts",
+"name": "ALEXANDRIA REAL ESTATE EQUITIES, INC."
+},
+"AVGO": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "Broadcom Inc."
+},
+"BBIO": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "BridgeBio Pharma, Inc."
+},
+"CIEN": {
+"sic": 3661,
+"desc": "Telephone & Telegraph Apparatus",
+"name": "CIENA CORP"
+},
+"CMCSA": {
+"sic": 4841,
+"desc": "Cable & Other Pay Television Services",
+"name": "COMCAST CORP"
+},
+"CMI": {
+"sic": 3510,
+"desc": "Engines & Turbines",
+"name": "CUMMINS INC"
+},
+"COST": {
+"sic": 5331,
+"desc": "Retail-Variety Stores",
+"name": "COSTCO WHOLESALE CORP /NEW"
+},
+"CSCO": {
+"sic": 3576,
+"desc": "Computer Communications Equipment",
+"name": "CISCO SYSTEMS, INC."
+},
+"DDOG": {
+"sic": 7372,
+"desc": "Services-Prepackaged Software",
+"name": "Datadog, Inc."
+},
+"DIS": {
+"sic": 7990,
+"desc": "Services-Miscellaneous Amusement & Recreation",
+"name": "Walt Disney Co"
+},
+"DUK": {
+"sic": 4931,
+"desc": "Electric & Other Services Combined",
+"name": "Duke Energy CORP"
+},
+"ETN": {
+"sic": 3590,
+"desc": "Misc Industrial & Commercial Machinery & Equipment",
+"name": "Eaton Corp plc"
+},
+"FLEX": {
+"sic": 3672,
+"desc": "Printed Circuit Boards",
+"name": "FLEX LTD."
+},
+"FOXA": {
+"sic": 4833,
+"desc": "Television Broadcasting Stations",
+"name": "Fox Corp"
+},
+"GIS": {
+"sic": 2040,
+"desc": "Grain Mill Products",
+"name": "GENERAL MILLS INC"
+},
+"GLPI": {
+"sic": 6798,
+"desc": "Real Estate Investment Trusts",
+"name": "Gaming & Leisure Properties, Inc."
+},
+"GOOG": {
+"sic": 7370,
+"desc": "Services-Computer Programming, Data Processing, Etc.",
+"name": "Alphabet Inc."
+},
+"HD": {
+"sic": 5211,
+"desc": "Retail-Lumber & Other Building Materials Dealers",
+"name": "HOME DEPOT, INC."
+},
+"HPQ": {
+"sic": 3570,
+"desc": "Computer & office Equipment",
+"name": "HP INC"
+},
+"IBP": {
+"sic": 1520,
+"desc": "General Bldg Contractors - Residential Bldgs",
+"name": "Installed Building Products, Inc."
+},
+"ILMN": {
+"sic": 3826,
+"desc": "Laboratory Analytical Instruments",
+"name": "ILLUMINA, INC."
+},
+"INTC": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "INTEL CORP"
+},
+"JBGS": {
+"sic": 6798,
+"desc": "Real Estate Investment Trusts",
+"name": "JBG SMITH Properties"
+},
+"JNJ": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "JOHNSON & JOHNSON"
+},
+"KR": {
+"sic": 5411,
+"desc": "Retail-Grocery Stores",
+"name": "KROGER CO"
+},
+"LITE": {
+"sic": 3669,
+"desc": "Communications Equipment, NEC",
+"name": "Lumentum Holdings Inc."
+},
+"LLY": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "ELI LILLY & Co"
+},
+"LOW": {
+"sic": 5211,
+"desc": "Retail-Lumber & Other Building Materials Dealers",
+"name": "LOWES COMPANIES INC"
+},
+"LRCX": {
+"sic": 3559,
+"desc": "Special Industry Machinery, NEC",
+"name": "LAM RESEARCH CORP"
+},
+"MCD": {
+"sic": 5812,
+"desc": "Retail-Eating  Places",
+"name": "MCDONALDS CORP"
+},
+"MDLZ": {
+"sic": 2000,
+"desc": "Food and Kindred Products",
+"name": "Mondelez International, Inc."
+},
+"MDT": {
+"sic": 3845,
+"desc": "Electromedical & Electrotherapeutic Apparatus",
+"name": "Medtronic plc"
+},
+"META": {
+"sic": 7370,
+"desc": "Services-Computer Programming, Data Processing, Etc.",
+"name": "Meta Platforms, Inc."
+},
+"MRVL": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "Marvell Technology, Inc."
+},
+"MSFT": {
+"sic": 7372,
+"desc": "Services-Prepackaged Software",
+"name": "MICROSOFT CORP"
+},
+"MTSI": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "MACOM Technology Solutions Holdings, Inc."
+},
+"MU": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "MICRON TECHNOLOGY INC"
+},
+"NCLH": {
+"sic": 4400,
+"desc": "Water Transportation",
+"name": "Norwegian Cruise Line Holdings Ltd."
+},
+"NFLX": {
+"sic": 7841,
+"desc": "Services-Video Tape Rental",
+"name": "NETFLIX INC"
+},
+"NNN": {
+"sic": 6798,
+"desc": "Real Estate Investment Trusts",
+"name": "NNN REIT, INC."
+},
+"NOW": {
+"sic": 7372,
+"desc": "Services-Prepackaged Software",
+"name": "ServiceNow, Inc."
+},
+"NVDA": {
+"sic": 3674,
+"desc": "Semiconductors & Related Devices",
+"name": "NVIDIA CORP"
+},
+"O": {
+"sic": 6798,
+"desc": "Real Estate Investment Trusts",
+"name": "REALTY INCOME CORP"
+},
+"PEP": {
+"sic": 2080,
+"desc": "Beverages",
+"name": "PEPSICO INC"
+},
+"PG": {
+"sic": 2840,
+"desc": "Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",
+"name": "PROCTER & GAMBLE Co"
+},
+"PODD": {
+"sic": 3841,
+"desc": "Surgical & Medical Instruments & Apparatus",
+"name": "INSULET CORP"
+},
+"PSX": {
+"sic": 2911,
+"desc": "Petroleum Refining",
+"name": "Phillips 66"
+},
+"REZI": {
+"sic": 5072,
+"desc": "Wholesale-Hardware",
+"name": "RESIDEO TECHNOLOGIES, INC."
+},
+"ROK": {
+"sic": 3829,
+"desc": "Measuring & Controlling Devices, NEC",
+"name": "ROCKWELL AUTOMATION, INC"
+},
+"RVTY": {
+"sic": 3826,
+"desc": "Laboratory Analytical Instruments",
+"name": "REVVITY, INC."
+},
+"SOLS": {
+"sic": 2800,
+"desc": "Chemicals & Allied Products",
+"name": "Solstice Advanced Materials Inc."
+},
+"STX": {
+"sic": 3572,
+"desc": "Computer Storage Devices",
+"name": "Seagate Technology Holdings plc"
+},
+"SYK": {
+"sic": 3841,
+"desc": "Surgical & Medical Instruments & Apparatus",
+"name": "STRYKER CORP"
+},
+"T": {
+"sic": 4813,
+"desc": "Telephone Communications (No Radiotelephone)",
+"name": "AT&T INC."
+},
+"TOELF": {
+"sic": null,
+"desc": "not an SEC filer (fund, ETF, foreign or delisted)"
+},
+"TTD": {
+"sic": 7370,
+"desc": "Services-Computer Programming, Data Processing, Etc.",
+"name": "Trade Desk, Inc."
+},
+"UBER": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "Uber Technologies, Inc"
+},
+"V": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "VISA INC."
+},
+"VZ": {
+"sic": 4813,
+"desc": "Telephone Communications (No Radiotelephone)",
+"name": "VERIZON COMMUNICATIONS INC"
+},
+"WFC": {
+"sic": 6021,
+"desc": "National Commercial Banks",
+"name": "WELLS FARGO & COMPANY/MN"
+},
+"ZTS": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "Zoetis Inc."
+},
+"ACN": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "Accenture plc"
+},
+"ARMK": {
+"sic": 5812,
+"desc": "Retail-Eating  Places",
+"name": "Aramark"
+},
+"AZO": {
+"sic": 5531,
+"desc": "Retail-Auto & Home Supply Stores",
+"name": "AUTOZONE INC"
+},
+"BJ": {
+"sic": 5331,
+"desc": "Retail-Variety Stores",
+"name": "BJ's Wholesale Club Holdings, Inc."
+},
+"CACI": {
+"sic": 7373,
+"desc": "Services-Computer Integrated Systems Design",
+"name": "CACI INTERNATIONAL INC /DE/"
+},
+"CSGP": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "COSTAR GROUP, INC."
+},
+"FISV": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "FISERV INC"
+},
+"GEHC": {
+"sic": 3844,
+"desc": "X-Ray Apparatus & Tubes & Related Irradiation Apparatus",
+"name": "GE HealthCare Technologies Inc."
+},
+"ICE": {
+"sic": 6200,
+"desc": "Security & Commodity Brokers, Dealers, Exchanges & Services",
+"name": "Intercontinental Exchange, Inc."
+},
+"INTU": {
+"sic": 7372,
+"desc": "Services-Prepackaged Software",
+"name": "INTUIT INC."
+},
+"ISRG": {
+"sic": 3842,
+"desc": "Orthopedic, Prosthetic & Surgical Appliances & Supplies",
+"name": "INTUITIVE SURGICAL INC"
+},
+"J": {
+"sic": 1600,
+"desc": "Heavy Construction Other Than Bldg Const - Contractors",
+"name": "JACOBS SOLUTIONS INC."
+},
+"KKR": {
+"sic": 6282,
+"desc": "Investment Advice",
+"name": "KKR & Co. Inc."
+},
+"KLAC": {
+"sic": 3827,
+"desc": "Optical Instruments & Lenses",
+"name": "KLA CORP"
+},
+"LIN": {
+"sic": 2810,
+"desc": "Industrial Inorganic Chemicals",
+"name": "LINDE PLC"
+},
+"MA": {
+"sic": 7389,
+"desc": "Services-Business Services, NEC",
+"name": "Mastercard Inc"
+},
+"MCK": {
+"sic": 5122,
+"desc": "Wholesale-Drugs, Proprietaries & Druggists' Sundries",
+"name": "MCKESSON CORP"
+},
+"MCO": {
+"sic": 7320,
+"desc": "Services-Consumer Credit Reporting, Collection Agencies",
+"name": "MOODYS CORP /DE/"
+},
+"MRK": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "Merck & Co., Inc."
+},
+"NOC": {
+"sic": 3812,
+"desc": "Search, Detection, Navigation, Guidance, Aeronautical Sys",
+"name": "NORTHROP GRUMMAN CORP /DE/"
+},
+"PANW": {
+"sic": 3577,
+"desc": "Computer Peripheral Equipment, NEC",
+"name": "Palo Alto Networks Inc"
+},
+"PNC": {
+"sic": 6021,
+"desc": "National Commercial Banks",
+"name": "PNC FINANCIAL SERVICES GROUP, INC."
+},
+"QCOM": {
+"sic": 3663,
+"desc": "Radio & Tv Broadcasting & Communications Equipment",
+"name": "QUALCOMM INC/DE"
+},
+"TDG": {
+"sic": 3728,
+"desc": "Aircraft Parts & Auxiliary Equipment, NEC",
+"name": "TransDigm Group INC"
+},
+"TJX": {
+"sic": 5651,
+"desc": "Retail-Family Clothing Stores",
+"name": "TJX COMPANIES INC /DE/"
+},
+"TMO": {
+"sic": 3829,
+"desc": "Measuring & Controlling Devices, NEC",
+"name": "THERMO FISHER SCIENTIFIC INC."
+},
+"UNH": {
+"sic": 6324,
+"desc": "Hospital & Medical Service Plans",
+"name": "UNITEDHEALTH GROUP INC"
+},
+"URI": {
+"sic": 7359,
+"desc": "Services-Equipment Rental & Leasing, NEC",
+"name": "UNITED RENTALS, INC."
+},
+"VRTX": {
+"sic": 2834,
+"desc": "Pharmaceutical Preparations",
+"name": "VERTEX PHARMACEUTICALS INC / MA"
+},
+"KO": {
+"sic": 2080,
+"desc": "Beverages",
+"name": "COCA COLA CO"
+}
+}
