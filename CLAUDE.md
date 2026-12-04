@@ -1022,6 +1022,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   eq_rhf 1.0.0 (RESOURCES_HF_LEADERBOARD_REGISTRATION.md; SIC mining/energy/metals/commodity trusts, any country, >= $250m,
   XME + SPY, consistent = beat XME and SPY 5y + XME 3 of 5 years) pull queued 2026-12-03; then write
   data/funds_resources/candidates.csv (empty until then; tab shows 'being built').
+- 2026-12-04 FUND TRACKER TABS (user): Biotech (XBI), Mining & materials (book 'resources', XME), Energy (XLE: oil and gas
+  E&P + services, pipelines, power incl. nuclear, uranium, coal, refining), Financials incl. fintech (XLF), Tech & AI (XLK),
+  Special situations (IWM; named list of 58 activist / distressed / merger-arb / event-driven 13F filers, no WRDS screen).
+  Few resources funds were shown because energy funds were judged against XME (+25%/yr 2021-25). WRDS eq_shf 1.0.0
+  (SECTOR_HF_LEADERBOARD_REGISTRATION.md; one pull, four sector shares) picks energy/materials/financials/tech candidates;
+  eq_shf_pull_v1 queued 2026-12-04, then eq_shf_v1 -> write crash-triage data/funds_<book>/candidates.csv (energy seeded
+  with 21 energy names from eq_rhf meanwhile). funds.yml loops over all six books (timeout 200 min).
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
