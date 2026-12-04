@@ -1,0 +1,12 @@
+{
+ "name": "eq_shf_pull_v1b",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.pull(sql, save, out, DATA, budget=7800)"
+  },
+  {
+   "do": "datasets"
+  }
+ ]
+}
