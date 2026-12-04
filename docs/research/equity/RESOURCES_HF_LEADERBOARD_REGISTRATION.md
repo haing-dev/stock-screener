@@ -50,3 +50,10 @@ the 1.0.0 result (the page is descriptive; no test depends on it).
   Sprott Inc. kept: own securities are about a quarter of its 13F, not most of it. Not in the set (fail the share or
   history rule): Paulson, Tocqueville, Kayne Anderson, Tortoise, Orion, Electrum. 22 filers -> crash-triage
   data/funds_resources/candidates.csv (SEC CIKs from EDGAR); the page applies the rolling 5-year rule on public data.
+- 2026-12-04: eq_rhf 1.1.0 (addendum 1.1) pull eq_rhf_pull_v2 complete, eq_rhf_v2 ran (report on the PC only). Union of the
+  5y (37) and 3y (51) tables. Removed by rule 7: Merk Investments and ALPS Advisors (ETF sponsors), Petroleum & Resources
+  (single closed-end fund), Folketrygdfondet (state fund), Hartree Partners (commodity merchant), Blackstone Group,
+  Brookfield Asset Management and Atlas Holdings (private-equity / corporate holders). Not mappable to a separate public
+  13F filer: Harvest Fund Advisors (inside Blackstone Inc.'s 13F), RARE Infrastructure (inside ClearBridge's), Redding K G
+  (no SEC filer found). Sprott: public filer Sprott Inc. only. MMCAP (starter list) not in the WRDS set (share rule), dropped.
+  38 filers -> crash-triage data/funds_resources/candidates.csv.
