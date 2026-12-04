@@ -355,7 +355,35 @@
      }
     }
    ],
-   "code_history": [{"version": "eq_rhf 1.0.0", "code_sha256": "539a3b1c6a03391302ae54bef84cddfd632bb421c8135ff4ffba12f412a1ec90", "until": "2026-12-03"}]
+   "code_history": [
+    {
+     "version": "eq_rhf 1.0.0",
+     "code_sha256": "539a3b1c6a03391302ae54bef84cddfd632bb421c8135ff4ffba12f412a1ec90",
+     "until": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "registered_job": "sector_hf_leaderboard",
+   "module": "eq_shf",
+   "code_sha256": "e96c587e540ca950f8cf3dddb6514e54fb7445b6960201e2a864a8c81ed78386",
+   "registration": "docs/research/equity/SECTOR_HF_LEADERBOARD_REGISTRATION.md",
+   "output": "per-filer statistics and calendar-year returns per sector (energy, materials, financials, tech) (registration)",
+   "names": [
+    {
+     "pattern": "eq_shf_pull_v\\d+[a-z]?",
+     "functions": {
+      "pull": "sql, save, out, DATA, budget=\\d+"
+     }
+    },
+    {
+     "pattern": "eq_shf_v\\d+[a-z]?",
+     "functions": {
+      "report": "load, out, [1-9], [1-9]"
+     }
+    }
+   ],
+   "code_history": []
   }
  ]
 }

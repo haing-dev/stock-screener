@@ -1,0 +1,41 @@
+{
+ "name": "eq_shf_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 1, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 2, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 3, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 4, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 5, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 6, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 7, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 8, 9)"
+  },
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 9, 9)"
+  }
+ ]
+}
