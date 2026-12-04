@@ -693,6 +693,21 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   calls scored live as its own paper portfolio, never changes the book); strategy pages = one screen each with live
   weekly (estimate) and monthly (official) returns. Steps 1 pages + live returns, 2 board (no AI), 3 analyst layer.
   Defaults: AI thesis monthly with checks; 61 markets + 11 US sectors; view records encrypted in the public repo.
+  SUPERSEDED 2026-12-04 by PLAN v1.0 (FINAL DESIGN, plan only, awaiting the user's go and 3 choices):
+  docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.0_2026-12-04.md. User's two purposes: (1) a BACK-TESTABLE
+  SITUATIONAL MONITOR for a normal investor (what the major indicators said at each past date with only what was known
+  then; shift plain holdings), (2) the STRATEGY PAPER PORTFOLIO (futures-style, long/short) runs INDEPENDENTLY with its
+  OWN return record. Two tracks sharing only the raw free data: monitor = macro/ (new version; board with real-time
+  classes A/B/C -> registered situations (legs 65 on / 55 off, sourced from the investor library, no picking, cap 16)
+  -> history test by EPISODE registered in docs/research/monitor/MONITOR_PROTOCOL.md before any outcome table -> time
+  machine (replay) -> pre-set moves + long-only monitor portfolio -> monthly Opus write-up on top; ledger
+  monitor-record); strategies = gm/ (ten lines of series.csv live: book, base, 4 rules alone, 4 watch-list rules;
+  monthly official + Saturday estimated returns; health flags W5; register the UK/euro 3-month replacement before
+  2027-01). Review evidence docs/research/monitor/review_2026-12-04/coverage.txt: Macro Compass indicators scored in
+  real time 19 of 43 by 1975, 27 by 2000; growth 2 of 7 before 2010; high-yield spread on FRED cut to 3 years.
+  Steps 0 register, 1 strategy record || 2 board + time machine, 3 situations (user confirms the list) + history
+  test, 4 moves + portfolio, 5 write-up. Choices: baseline 60/40 | licensed ranks on the site no | AI write-up yes.
+  Builders and checkers stay on Opus.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

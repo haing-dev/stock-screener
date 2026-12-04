@@ -2,6 +2,10 @@
 
 2026-12-04. DESIGN ONLY: nothing registered, built or run. Waits for the user's go.
 
+SUPERSEDED the same day by plan v1.0, docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.0_2026-12-04.md (the user
+restated the two purposes: a back-testable situational monitor for a normal investor, and a strategy paper portfolio
+that runs and is recorded on its own). Kept for the record.
+
 User's request (2026-12-04): "keep a very simple version of each page for each strategy that still tracks live
 weekly/monthly performance ... the main page should be dashboard that gives macroeconomic insights, with clear thesis
 and supporting charts with metrics ... and recommendation of what we should long/short ... the purpose of the dashboard
