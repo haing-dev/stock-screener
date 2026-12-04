@@ -46,3 +46,25 @@ re-run as v1b until ALL PULLS COMPLETE), eq_shf_v1 (9 parts: overview, then 5y a
 Smoke test tests/eq_shf_smoke.py.
 
 ## Run record
+- 2026-12-04: eq_shf_pull_v1 complete (WRDS connection reset twice while waiting for a batch node; the resumable pull
+  kept every data set; v1b found ALL PULLS COMPLETE), eq_shf_v1 ran (report on the PC only). Universe at 50%: energy 29
+  (5y) / 36 (3y), materials 4 / 5, financials 60 / 77, tech 172 / 235; consistent vs own ETF and SPY: energy 8,
+  materials 0, financials 13, tech 16. Candidate lists written to crash-triage:
+  * Energy (27): union of the 5y and 3y tables minus Petroleum & Resources (single fund), ALPS (ETF sponsor),
+    Blackstone, Brookfield (private equity / corporate), Folketrygdfondet (state), Hartree (merchant); Harvest (inside
+    Blackstone's 13F), RARE (inside ClearBridge's), Redding K G (no SEC filer) not mappable; Sprott = Sprott Inc.
+  * Mining & materials (14): the materials screen finds only 4-5 filers (mining funds also hold energy, so few clear
+    50% on mining alone) -> the eq_rhf 1.1.0 resources list minus the energy specialists that now have their own tab.
+  * Financials (27): specialists and concentrated holders; removed by name wealth managers whose clients mainly hold
+    Berkshire Hathaway (insurance SIC), banks' and insurers' own books (Santander, SMFG, Credit Suisse Hedging-Griffo,
+    Loews, Fidelity National Financial), corporates and family offices (Graham Holdings, Amazon, Hikari Tsushin,
+    Hillman, Biglari, George Kaiser), private equity and venture (TCV, General Atlantic, Fortress), SPAC arbitrage
+    funds (Shaolin, Radcliffe, Periscope, HGC, Tenor, Linden, Heights, Meteora, Wealthspring), state funds (Temasek),
+    ETF sponsors (Krane). Davis Capital Partners: SEC filer ends 2022 (skipped).
+  * Tech (68): 5y table rows with 5y return >= 10%/yr plus well-known tech funds below that (Coatue, Tiger Global,
+    Lone Pine, Sands, Altimeter, Dragoneer, Light Street, Steadview, Cadian, Polen); removed by name wealth managers,
+    banks' asset arms (BNP Paribas AM, DnB, J.P. Morgan Suisse, Nomura), pension funds and charities (Alecta, Schwab
+    Charitable, Harvard, Wellcome), ETF sponsors (ProFunds), trading firms (Belvedere), individuals; not found as SEC
+    filers: Alkeon, Twin Oaks, Noked, Mondrian, Greenbriar, Trivest, Night Owl, Cypress, Quilter, Avalon, Milestone,
+    Altshuler Shaham, Abacus.
+  The site applies its own rolling 5-year rule on public data.
