@@ -688,6 +688,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   decision. Six commodities had no November return on free data (cattle, coffee, gasoline, heating oil, soybeans, sugar).
   MSCI-derived r1/r3/r12 of the 14 markets masked in public rules_detail (tools/gm_site_data/mask_msci.py; re-run after
   any new parse); old values remain in git history (repo is public).
+  2026-12-04 PLAN v0.1 MACRO DASHBOARD + SIMPLE STRATEGY PAGES (DESIGN ONLY, awaiting the user's go):
+  docs/research/site/MACRO_DASHBOARD_PLAN_2026-12-04.md. Home = monthly macro view (thesis, evidence charts, 5-8 ETF
+  calls scored live as its own paper portfolio, never changes the book); strategy pages = one screen each with live
+  weekly (estimate) and monthly (official) returns. Steps 1 pages + live returns, 2 board (no AI), 3 analyst layer.
+  Defaults: AI thesis monthly with checks; 61 markets + 11 US sectors; view records encrypted in the public repo.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
