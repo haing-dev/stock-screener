@@ -1,0 +1,1581 @@
+{
+ "version": "congress-1.0.1",
+ "jurisdiction": "jurisdiction-1.0.0",
+ "built": "2026-12-04T21:36Z",
+ "credit": "Trade data: Bargo Congress Trades API (https://www.bargo.ai/free-apis/congress), from House and Senate STOCK Act filings.",
+ "trades": 140,
+ "span": [
+  "2026-10-20",
+  "2026-11-24"
+ ],
+ "unmatched_members": [
+  "Kevin Hern"
+ ],
+ "members": [
+  {
+   "member": "Rohit Khanna",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 10,
+   "buys": 9,
+   "sells": 1,
+   "relevant": 4,
+   "leader_seats": [
+    "House Select Committee on the Strategic Competition Between the United States and the Chinese Communist Party (Ranking Member)",
+    "House Committee on Armed Services: Cyber, Information Technologies, and Innovation (Ranking Member)"
+   ],
+   "overseeing_seats": [
+    "House Armed Services",
+    "House Select Committee on the CCP"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Michael Rulli",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 6,
+   "buys": 1,
+   "sells": 5,
+   "relevant": 4,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Energy and Commerce"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Shelley M Capito",
+   "chamber": "senate",
+   "party": "Republican",
+   "trades": 4,
+   "buys": 0,
+   "sells": 4,
+   "relevant": 4,
+   "leader_seats": [
+    "Senate Committee on Appropriations: Departments of Labor, Health and Human Services, and Education, and Related Agencies (Chairman)",
+    "Senate Committee on Environment and Public Works (Chairman)"
+   ],
+   "overseeing_seats": [
+    "Senate Appropriations: Defense",
+    "Senate Appropriations: Homeland Security",
+    "Senate Appropriations: Labor, Health and Human Services",
+    "Senate Appropriations: Transportation and Housing",
+    "Senate Commerce, Science, and Transportation",
+    "Senate Environment and Public Works"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Thomas H. Kean Jr",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 3,
+   "buys": 0,
+   "sells": 3,
+   "relevant": 3,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Energy and Commerce"
+   ],
+   "matched": true
+  },
+  {
+   "member": "William R. Keating",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 34,
+   "buys": 0,
+   "sells": 34,
+   "relevant": 2,
+   "leader_seats": [
+    "House Committee on Foreign Affairs: Europe (Ranking Member)"
+   ],
+   "overseeing_seats": [
+    "House Armed Services"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Jennifer McClellan",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 1,
+   "buys": 0,
+   "sells": 1,
+   "relevant": 1,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Energy and Commerce"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Ed Case",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 1,
+   "buys": 1,
+   "sells": 0,
+   "relevant": 1,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Appropriations: Defense",
+    "House Appropriations: Homeland Security"
+   ],
+   "matched": true
+  },
+  {
+   "member": "James French Hill",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 1,
+   "buys": 0,
+   "sells": 1,
+   "relevant": 1,
+   "leader_seats": [
+    "House Committee on Financial Services (Chair)"
+   ],
+   "overseeing_seats": [
+    "House Financial Services",
+    "House Intelligence"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Josh Gottheimer",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 1,
+   "buys": 1,
+   "sells": 0,
+   "relevant": 1,
+   "leader_seats": [
+    "House Permanent Select Committee on Intelligence: National Security Agency and Cyber (Ranking Member)"
+   ],
+   "overseeing_seats": [
+    "House Financial Services",
+    "House Intelligence"
+   ],
+   "matched": true
+  },
+  {
+   "member": "David J. Taylor",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 22,
+   "buys": 10,
+   "sells": 12,
+   "relevant": 0,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Agriculture",
+    "House Transportation and Infrastructure"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 20,
+   "buys": 10,
+   "sells": 10,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Small Business: Contracting and Infrastructure (Ranking Member)"
+   ],
+   "overseeing_seats": [
+    "House Armed Services"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Robert For Onder",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 11,
+   "buys": 0,
+   "sells": 11,
+   "relevant": 0,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Transportation and Infrastructure"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Kevin Hern",
+   "chamber": "house",
+   "party": "",
+   "trades": 9,
+   "buys": 0,
+   "sells": 9,
+   "relevant": 0,
+   "leader_seats": [],
+   "overseeing_seats": [],
+   "matched": false
+  },
+  {
+   "member": "Pete Sessions",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 7,
+   "buys": 0,
+   "sells": 7,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Oversight and Government Reform: Government Operations (Chairman)"
+   ],
+   "overseeing_seats": [
+    "House Financial Services"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Maria Elvira Salazar",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 5,
+   "buys": 4,
+   "sells": 1,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Foreign Affairs: Western Hemisphere (Chair)"
+   ],
+   "overseeing_seats": [
+    "House Financial Services"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Harriet Hageman",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 2,
+   "buys": 1,
+   "sells": 1,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Natural Resources: Water, Wildlife and Fisheries (Chair)"
+   ],
+   "overseeing_seats": [
+    "House Natural Resources"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Daniel Meuser",
+   "chamber": "house",
+   "party": "Republican",
+   "trades": 1,
+   "buys": 0,
+   "sells": 1,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Financial Services: Oversight and Investigations (Chairman)"
+   ],
+   "overseeing_seats": [
+    "House Financial Services"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Jonathan Jackson",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 1,
+   "buys": 1,
+   "sells": 0,
+   "relevant": 0,
+   "leader_seats": [
+    "House Committee on Foreign Affairs: Oversight and Intelligence (Ranking Member)"
+   ],
+   "overseeing_seats": [
+    "House Agriculture"
+   ],
+   "matched": true
+  },
+  {
+   "member": "Debbie Dingell",
+   "chamber": "house",
+   "party": "Democrat",
+   "trades": 1,
+   "buys": 0,
+   "sells": 1,
+   "relevant": 0,
+   "leader_seats": [],
+   "overseeing_seats": [
+    "House Energy and Commerce",
+    "House Natural Resources"
+   ],
+   "matched": true
+  }
+ ],
+ "relevant_trades": [
+  {
+   "transaction_date": "2026-11-19",
+   "disclosure_date": "2026-11-20",
+   "lag_days": 1,
+   "member": "Jennifer McClellan",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "VZ",
+   "industry": "Telephone Communications (No Radiotelephone)",
+   "type": "sale",
+   "amount_range": "$50,001 - $100,000",
+   "perf_pct": 3.94,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-16",
+   "disclosure_date": "2026-11-21",
+   "lag_days": 5,
+   "member": "Ed Case",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "AAPL",
+   "industry": "Electronic Computers",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 1.63,
+   "relevant": [
+    {
+     "code": "HSAP15",
+     "name": "House Appropriations: Homeland Security",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-09",
+   "disclosure_date": "2026-11-13",
+   "lag_days": 4,
+   "member": "James French Hill",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "JBGS",
+   "industry": "Real Estate Investment Trusts",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 1.45,
+   "relevant": [
+    {
+     "code": "HSBA",
+     "name": "House Financial Services",
+     "title": "Chair"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-06",
+   "disclosure_date": "2026-12-01",
+   "lag_days": 25,
+   "member": "William R. Keating",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "TDG",
+   "industry": "Aircraft Parts & Auxiliary Equipment, NEC",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 0.52,
+   "relevant": [
+    {
+     "code": "HSAS",
+     "name": "House Armed Services",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-06",
+   "disclosure_date": "2026-12-01",
+   "lag_days": 25,
+   "member": "William R. Keating",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "NOC",
+   "industry": "Search, Detection, Navigation, Guidance, Aeronautical Sys",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 7.73,
+   "relevant": [
+    {
+     "code": "HSAS",
+     "name": "House Armed Services",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-04",
+   "disclosure_date": "2026-11-18",
+   "lag_days": 14,
+   "member": "Michael Rulli",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "GOOG",
+   "industry": "Services-Computer Programming, Data Processing, Etc.",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -5.17,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-04",
+   "disclosure_date": "2026-11-18",
+   "lag_days": 14,
+   "member": "Michael Rulli",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "MSFT",
+   "industry": "Services-Prepackaged Software",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -11.33,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-11-04",
+   "disclosure_date": "2026-11-18",
+   "lag_days": 14,
+   "member": "Michael Rulli",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "LLY",
+   "industry": "Pharmaceutical Preparations",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -1.81,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-28",
+   "disclosure_date": "2026-11-18",
+   "lag_days": 21,
+   "member": "Michael Rulli",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "NVDA",
+   "industry": "Semiconductors & Related Devices",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -30.13,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-27",
+   "disclosure_date": "2026-11-19",
+   "lag_days": 23,
+   "member": "Thomas H. Kean Jr",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "SYK",
+   "industry": "Surgical & Medical Instruments & Apparatus",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 10.9,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-27",
+   "disclosure_date": "2026-11-19",
+   "lag_days": 23,
+   "member": "Thomas H. Kean Jr",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "MSFT",
+   "industry": "Services-Prepackaged Software",
+   "type": "sale",
+   "amount_range": "$15,001 - $50,000",
+   "perf_pct": -7.24,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-27",
+   "disclosure_date": "2026-11-19",
+   "lag_days": 23,
+   "member": "Thomas H. Kean Jr",
+   "chamber": "house",
+   "party": "Republican",
+   "ticker": "JNJ",
+   "industry": "Pharmaceutical Preparations",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 2.52,
+   "relevant": [
+    {
+     "code": "HSIF",
+     "name": "House Energy and Commerce",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-26",
+   "disclosure_date": "2026-11-05",
+   "lag_days": 10,
+   "member": "Josh Gottheimer",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "AMAT",
+   "industry": "Semiconductors & Related Devices",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -16.91,
+   "relevant": [
+    {
+     "code": "HLIG",
+     "name": "House Intelligence",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-05",
+   "lag_days": 15,
+   "member": "Rohit Khanna",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "MU",
+   "industry": "Semiconductors & Related Devices",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -29.19,
+   "relevant": [
+    {
+     "code": "HSZS",
+     "name": "House Select Committee on the CCP",
+     "title": "Ranking Member"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-05",
+   "lag_days": 15,
+   "member": "Rohit Khanna",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "MU",
+   "industry": "Semiconductors & Related Devices",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -29.19,
+   "relevant": [
+    {
+     "code": "HSZS",
+     "name": "House Select Committee on the CCP",
+     "title": "Ranking Member"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-05",
+   "lag_days": 15,
+   "member": "Rohit Khanna",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "MRVL",
+   "industry": "Semiconductors & Related Devices",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -42.58,
+   "relevant": [
+    {
+     "code": "HSZS",
+     "name": "House Select Committee on the CCP",
+     "title": "Ranking Member"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-05",
+   "lag_days": 15,
+   "member": "Rohit Khanna",
+   "chamber": "house",
+   "party": "Democrat",
+   "ticker": "MRVL",
+   "industry": "Semiconductors & Related Devices",
+   "type": "purchase",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -42.58,
+   "relevant": [
+    {
+     "code": "HSZS",
+     "name": "House Select Committee on the CCP",
+     "title": "Ranking Member"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-04",
+   "lag_days": 14,
+   "member": "Shelley M Capito",
+   "chamber": "senate",
+   "party": "Republican",
+   "ticker": "ZTS",
+   "industry": "Pharmaceutical Preparations",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 3.55,
+   "relevant": [
+    {
+     "code": "SSAP18",
+     "name": "Senate Appropriations: Labor, Health and Human Services",
+     "title": "Chairman"
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-04",
+   "lag_days": 14,
+   "member": "Shelley M Capito",
+   "chamber": "senate",
+   "party": "Republican",
+   "ticker": "MSFT",
+   "industry": "Services-Prepackaged Software",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -7.52,
+   "relevant": [
+    {
+     "code": "SSAP14",
+     "name": "Senate Appropriations: Homeland Security",
+     "title": ""
+    },
+    {
+     "code": "SSCM",
+     "name": "Senate Commerce, Science, and Transportation",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-04",
+   "lag_days": 14,
+   "member": "Shelley M Capito",
+   "chamber": "senate",
+   "party": "Republican",
+   "ticker": "META",
+   "industry": "Services-Computer Programming, Data Processing, Etc.",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": -9.83,
+   "relevant": [
+    {
+     "code": "SSAP14",
+     "name": "Senate Appropriations: Homeland Security",
+     "title": ""
+    },
+    {
+     "code": "SSCM",
+     "name": "Senate Commerce, Science, and Transportation",
+     "title": ""
+    }
+   ]
+  },
+  {
+   "transaction_date": "2026-10-21",
+   "disclosure_date": "2026-11-04",
+   "lag_days": 14,
+   "member": "Shelley M Capito",
+   "chamber": "senate",
+   "party": "Republican",
+   "ticker": "AAPL",
+   "industry": "Electronic Computers",
+   "type": "sale",
+   "amount_range": "$1,001 - $15,000",
+   "perf_pct": 4.23,
+   "relevant": [
+    {
+     "code": "SSAP14",
+     "name": "Senate Appropriations: Homeland Security",
+     "title": ""
+    },
+    {
+     "code": "SSCM",
+     "name": "Senate Commerce, Science, and Transportation",
+     "title": ""
+    }
+   ]
+  }
+ ],
+ "clusters_30d": [],
+ "positions": [
+  {
+   "member": "Kevin Hern",
+   "ticker": "ROK",
+   "est_net_usd": -325002,
+   "trades": 3,
+   "last_trade": "2026-11-17"
+  },
+  {
+   "member": "Jennifer McClellan",
+   "ticker": "VZ",
+   "est_net_usd": -75000,
+   "trades": 1,
+   "last_trade": "2026-11-19"
+  },
+  {
+   "member": "Kevin Hern",
+   "ticker": "STX",
+   "est_net_usd": -65001,
+   "trades": 2,
+   "last_trade": "2026-11-10"
+  },
+  {
+   "member": "Kevin Hern",
+   "ticker": "CMI",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-16"
+  },
+  {
+   "member": "Kevin Hern",
+   "ticker": "PSX",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-10"
+  },
+  {
+   "member": "Kevin Hern",
+   "ticker": "ETN",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-10"
+  },
+  {
+   "member": "Kevin Hern",
+   "ticker": "INTC",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-09"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "PG",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "PEP",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "MDLZ",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "DUK",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Thomas H. Kean Jr",
+   "ticker": "MSFT",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "AMZN",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "LOW",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-10-22"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "MSFT",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "KLAC",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "AMZN",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "Debbie Dingell",
+   "ticker": "KO",
+   "est_net_usd": -32500,
+   "trades": 1,
+   "last_trade": "2026-11-23"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "PG",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-24"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "LRCX",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-11-24"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "HD",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-24"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "GOOG",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "V",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "T",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "LLY",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "KR",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "ETN",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "AMGN",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "BBIO",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-11-02"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "TOELF",
+   "est_net_usd": -16001,
+   "trades": 2,
+   "last_trade": "2026-10-30"
+  },
+  {
+   "member": "Maria Elvira Salazar",
+   "ticker": "PG",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-10-23"
+  },
+  {
+   "member": "Maria Elvira Salazar",
+   "ticker": "NVDA",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-10-23"
+  },
+  {
+   "member": "Rohit Khanna",
+   "ticker": "NNN",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Rohit Khanna",
+   "ticker": "MU",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Rohit Khanna",
+   "ticker": "MRVL",
+   "est_net_usd": 16001,
+   "trades": 2,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Ed Case",
+   "ticker": "AAPL",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-11-16"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "COST",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-12"
+  },
+  {
+   "member": "James French Hill",
+   "ticker": "JBGS",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-09"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "AVGO",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-11-05"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "GOOG",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-04"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "MSFT",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-11-04"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "LLY",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-04"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "LITE",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-04"
+  },
+  {
+   "member": "David J. Taylor",
+   "ticker": "IBP",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-11-03"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "VZ",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "MDT",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "HPQ",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "DIS",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "AMP",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Michael Rulli",
+   "ticker": "NVDA",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-28"
+  },
+  {
+   "member": "Daniel Meuser",
+   "ticker": "NVDA",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Thomas H. Kean Jr",
+   "ticker": "SYK",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Thomas H. Kean Jr",
+   "ticker": "JNJ",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "RVTY",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "MTSI",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "ILMN",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "MCD",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-27"
+  },
+  {
+   "member": "Josh Gottheimer",
+   "ticker": "AMAT",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-26"
+  },
+  {
+   "member": "Maria Elvira Salazar",
+   "ticker": "CSCO",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-23"
+  },
+  {
+   "member": "Jonathan Jackson",
+   "ticker": "DDOG",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-22"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "HD",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-22"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "NOW",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "CIEN",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Rohit Khanna",
+   "ticker": "NFLX",
+   "est_net_usd": 8000,
+   "trades": 3,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Rohit Khanna",
+   "ticker": "GLPI",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Shelley M Capito",
+   "ticker": "ZTS",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Shelley M Capito",
+   "ticker": "MSFT",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Shelley M Capito",
+   "ticker": "META",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Shelley M Capito",
+   "ticker": "AAPL",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "SOLS",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "PEP",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  },
+  {
+   "member": "Harriet Hageman",
+   "ticker": "NOW",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Harriet Hageman",
+   "ticker": "FLEX",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "GIS",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "FOXA",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "CMCSA",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "ARE",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "WFC",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "UBER",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "TTD",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "PODD",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "O",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "NVDA",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "Gilbert Cisneros",
+   "ticker": "NCLH",
+   "est_net_usd": 8000,
+   "trades": 1,
+   "last_trade": "2026-10-20"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "VRTX",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "URI",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "UNH",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "TMO",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "TJX",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "TDG",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "QCOM",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "PNC",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "PG",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "PEP",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "PANW",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "NOW",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "NOC",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "MRK",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "MCO",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "MCK",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "MA",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "LOW",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "LIN",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "KKR",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "J",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "ISRG",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "INTU",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "ICE",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "FISV",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "CSGP",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "CACI",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "BJ",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "AZO",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "ARMK",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "William R. Keating",
+   "ticker": "ACN",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-11-06"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "GEHC",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Robert For Onder",
+   "ticker": "CMCSA",
+   "est_net_usd": -8000,
+   "trades": 1,
+   "last_trade": "2026-10-29"
+  },
+  {
+   "member": "Pete Sessions",
+   "ticker": "REZI",
+   "est_net_usd": -345,
+   "trades": 1,
+   "last_trade": "2026-10-21"
+  }
+ ]
+}
