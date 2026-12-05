@@ -1,0 +1,16 @@
+gm_live-1.2.0 | book gm-2.0.4-candidate-x1 | engine gm-2.2.1 | data through 2026-12-04 | decision month 2026-11 | previous ledger rows 122
+positions x volatility 2024-01..2026-09 against the PC export: 1551 market-months (only in the export 0, only in this run 0)
+  book  non-zero 1548 | largest difference 0.0016 | over 0.002: 0 | same sign 1547 (99.94%) | PASS
+  trend non-zero 1530 | largest difference 0.0004 | over 0.002: 0 | same sign 1530 (100.00%) | PASS
+  carry non-zero  886 | largest difference 0.0002 | over 0.002: 0 | same sign 886 (100.00%) | PASS
+  value non-zero  483 | largest difference 0.0003 | over 0.002: 0 | same sign 483 (100.00%) | PASS
+  econ  non-zero 1452 | largest difference 0.0015 | over 0.002: 0 | same sign 1432 (98.62%) | PASS
+reported only, not gated (the 14 stock markets on the licensed MSCI path in the PC export): 462 market-months
+  book  non-zero  462 | largest difference 0.0046 | over 0.002: 55 | same sign 95.89%
+  trend non-zero  462 | largest difference 0.0046 | over 0.002: 56 | same sign 93.72%
+  carry non-zero    0 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  value non-zero  231 | largest difference 0.0003 | over 0.002: 0 | same sign 100.00%
+  econ  non-zero  447 | largest difference 0.0011 | over 0.002: 0 | same sign 96.87%
+book monthly net return 2011-01..2026-09 vs series.csv book: months 189, missing 0, correlation 0.99586 (needs >= 0.99) | PASS
+GATE CONTINUITY: PASS
+PASS | decision month 2026-11 | months added none | restated none | ledger rows 122 (previous 122) | markets held 61
