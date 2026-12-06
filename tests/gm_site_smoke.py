@@ -117,10 +117,10 @@ def run(check):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def monitor_ok(html, mon):
+def monitor_ok(html, mon, web=None):
     """Monitor pages: the placeholder state while gm_site/web/monitor/<key>.html does not exist, else the monitor's own
     fragment (its #mon-root) with monitor.js inlined (renderMonitor) - the monitor track writes those files."""
-    web = os.path.join(os.path.dirname(B.__file__), "web", "monitor")
+    web = web or os.path.join(os.path.dirname(B.__file__), "web", "monitor")
     pages = {"home": html, **{k: v for k, v in mon.items()}}
     for key, h in pages.items():
         if os.path.exists(os.path.join(web, key + ".html")):
@@ -169,7 +169,7 @@ def _run(check, tmp):
           "with its page marker and the shared scripts; no placeholder left; no fund names in the strategy script",
           all('data-page="strategy" data-rule="%s"' % n in v4[n] and '<details class="more" id="more">' in v4[n]
               for n in v4) and 'id="page"' in v4["trend"] and 'id="nowCard"' in v4["book"] and
-          'id="watchMore"' in v4["watch"] and monitor_ok(html, mon) and 'url=book.html' in port and
+          'id="watchMore"' in v4["watch"] and monitor_ok(html, mon, empty_mon) and 'url=book.html' in port and
           all("<!--PAGE-->" not in h and "<!--MORE-->" not in h and "__PAGE" not in h and "__RULE__" not in h and
               "/*__PAGES_JS__*/" not in h and "/*__MONITOR_JS__*/" not in h and "__TITLE__" not in h and
               "function renderRule()" in h and "function renderStrategy(" in h
@@ -185,6 +185,11 @@ def _run(check, tmp):
           'href="episodes.html"' in html and 'href="./"' in rec and 'href="./"' in epi and
           all('href="%s"' % h in html for h in ("situations.html", "time-machine.html", "track-record.html", "book.html",
                                                 "watch.html")))
+    out2 = os.path.join(tmp, "site_real_monitor")          # the same build with the real gm_site/web/monitor/
+    B.build("test-pass", out_dir=out2, series_path=ser, salt_path=salt, log=lambda x: None, built="test", preview=True)
+    rd = lambda n: open(os.path.join(out2, n + ".html"), encoding="utf-8").read()  # noqa: E731
+    check("gm_site monitor pages with the real monitor folder: its fragments where they exist, placeholders elsewhere",
+          monitor_ok(rd("index"), {k: rd(k) for k in ("situations", "time-machine", "track-record")}))
     _monitor(check, tmp, ser, salt)
     _monitor_contract(check)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))

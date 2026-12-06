@@ -138,6 +138,7 @@ function liveNote(m){ const stale = (new Date().getFullYear() * 12 + new Date().
 function renderPage(){                                        // site v5: strategy pages, landing, monitor pages
   const cur = PAGE === "strategy" || PAGE === "rule" ? PRULE : PAGE === "landing" ? "home" : PAGE;
   $$(".nav nav a").forEach(a => { if (a.dataset.p === cur) a.setAttribute("aria-current", "page"); });
+  if (document.getElementById("mon-root")){ if (typeof renderMonitor === "function") renderMonitor(PAGE); return; }   // monitor pages
   if (PAGE === "strategy"){
     renderStrategy(PRULE);
     if (PRULE === "book") renderHome(); else if (RT[PRULE]) renderRule(); else renderWatchMore();
