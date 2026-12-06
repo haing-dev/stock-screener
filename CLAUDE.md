@@ -708,6 +708,12 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Steps 0 register, 1 strategy record || 2 board + time machine, 3 situations (user confirms the list) + history
   test, 4 moves + portfolio, 5 write-up. Choices: baseline 60/40 | licensed ranks on the site no | AI write-up yes.
   Builders and checkers stay on Opus.
+  2026-12-06 GAP NOTE (user asked how far plan v1.0 is from the reviewed macro investors):
+  docs/research/monitor/GAP_TO_INVESTORS_2026-12-06.md. Close on 1 of 8 things they do (reading the economy), partly
+  on 3, far on 4: what is PRICED IN (largest gap, fixable), flows and positioning, forward view of what is new,
+  conviction sizing (far on purpose). Their checkable record is best on economy and rates calls, poor on stocks.
+  Proposed additions, NOT adopted until she says: A priced-in leg per situation, B positioning and flows group,
+  C forward-view box (live-scored, from the cards' 50 analyst questions), D behaving-as-expected check, E investor voices.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
