@@ -94,6 +94,15 @@ freeze record's gm file hashes and every PC job stay valid. Name of the live eng
    card 3 R2, FEDFUNDS 12-month range below 0.50; the standing notes "undecided (falsifier holds)" for card 3 R2 and
    card 4 R5 (7.14 item 4); Trend's breakdown line and Carry's funding break were not opened by D6 / D4 (none). A flag
    leads to a review; it never changes a position.
+   [item 5 result, 2026-12-06, after commit a7cbf2f, the first number computed under this entry] D1 check on branch
+   macro-data 264d0a2 (IR3TIB01EZM156N sha256 edc2f757296bea0c..., IR3TIB01DEM156N 2f09eb1bf24ce950...): overlap months up
+   to 2010-12 = 204 (1994-01..2010-12); mean absolute difference 0.394 percentage point (largest 2.66) > 0.25: D1 FAILS
+   as registered. Printed beside it, not adopted: on the 144 euro months 1999-01..2010-12 the two series are identical
+   (difference 0.0000); the whole gap is 1994-98, when the German rate was a mark rate. Reading the check on 1999+ only
+   would be a change made after the result (7.14 item 6: referee and the user's yes), so it is NOT made here. Effect:
+   none on positions (the engine has spliced the German rate into the euro rate since 2026-02, as frozen in panel.py);
+   the W5 flag "euro 3-month rate: registered replacement check failed (D1)" stays on, and the euro rate is carried 12
+   months after the German series ends.
 10. Pages (descriptive). The macro-book site gets one screen each for Book, Trend, Carry, Value, Economic trend and On
    watch: one sentence on what it does; the tools ("futures-style, long and short, with leverage; not built for funds");
    a scoreboard (this week* and month so far* from item 8, last month, since going live, last 12 months, 2011-2026),
