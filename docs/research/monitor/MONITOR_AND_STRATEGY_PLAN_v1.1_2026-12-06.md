@@ -303,3 +303,14 @@ write-up, the forward-view box and their check. Everything scheduled runs on fre
 1. Baseline for the moves: 60% stocks and 40% bonds | all stocks | the user's own mix.
 2. Licensed indicators on the password site as rank and on/off: no, free data only on the site | yes.
 3. Monthly write-up: AI with checks | script sentences only.
+
+## 9. User's go (2026-12-06)
+
+"let's use a combination of cboe and LSEG for now, execute the build for the rest."
+- Option data = free Cboe index files (fetched in GitHub Actions) + LSEG on the user's PC (small refreshed workbooks).
+  No paid feed. OptionMetrics question to the library stays open.
+- Follows from it for choice 2: LSEG-derived readings may reach the password site only as fifth-buckets (1-5) and
+  on/off flags computed on the PC, never values (same rule as the MSCI masking of 2026-12-03); raw LSEG values never
+  leave the PC; the repo is public.
+- Choices 1 and 3 stay at their defaults (60/40 baseline; AI write-up with checks).
+- Build order as section 6; steps 1 and 2 in parallel; step 3 stops once for the user's situation list.
