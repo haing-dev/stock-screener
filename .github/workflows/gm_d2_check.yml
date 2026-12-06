@@ -1,7 +1,7 @@
 name: D2 check (UK 3-month rate replacement, one-off)
 # gm/CHANGES.md "Strategy record ...", amendment A9 (registered 2026-12-06 in 648a70c, before any data is read).
-# A CHECK, not a live switch-on: it downloads the Bank of England series IUMAJNB, compares it with the OECD UK 3-month
-# rate (branch macro-data) on months up to 2010-12, and force-pushes status.md + result.json to branch gm-d2-check. It
+# + "data: UK and euro-area 3-month rates from the OECD's own data service" (21872fd). A CHECK, not a live switch-on: it
+# downloads the registered candidates, compares each with the series it replaces (branch macro-data) on months up to 2010-12, and force-pushes status.md + result.json to branch gm-d2-check. It
 # never touches a ledger, the site or any other branch. Runs on a push to tools/gm_d2_check/** or by hand.
 on:
   push:
@@ -29,14 +29,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: OECD UK 3-month rate (branch macro-data)
+      - name: Reference series (branch macro-data)
         run: |
           git clone -q --depth 1 --branch macro-data "$REPO_URL" md
-          f=md/IR3TIB01GBM156N.csv; [ -f "$f" ] || f=md/research/IR3TIB01GBM156N.csv
-          cp "$f" oecd_gb.csv && rm -rf md
+          for s in IR3TIB01GBM156N IR3TIB01EZM156N; do f=md/$s.csv; [ -f "$f" ] || f=md/research/$s.csv; cp "$f" $s.csv; done
+          rm -rf md
 
       - name: Check
-        run: python tools/gm_d2_check/d2_check.py d2_out --oecd oecd_gb.csv
+        run: python tools/gm_d2_check/d2_check.py d2_out --ref-gb IR3TIB01GBM156N.csv --ref-ez IR3TIB01EZM156N.csv
 
       - name: Result (branch gm-d2-check, force-pushed)
         if: always()

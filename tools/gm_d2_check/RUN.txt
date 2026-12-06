@@ -1,3 +1,4 @@
 One-off D2 check (gm/CHANGES.md 'Strategy record ...' amendment A9). Pushing a change to this folder runs
 .github/workflows/gm_d2_check.yml once; result on branch gm-d2-check.
 run 1: 2026-12-06
+run 2: 2026-12-06 (D2 second attempt + E1, 21872fd)
