@@ -1,6 +1,6 @@
 # How far is the monitor plan from the reviewed macro investors' understanding?
 
-2026-12-06. Answer to the user's question on plan v1.0 (MONITOR_AND_STRATEGY_PLAN_v1.0_2026-12-04.md). Nothing here is
+2026-12-06. Answer to the user's question on plan v1.0 (MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md). Nothing here is
 registered, built or run. Sources: the five playbook cards (docs/research/fable/CARD_1.4_*.md), the forecast scorecard
 (docs/research/forecasts/SCORECARD_2026-11-12.md), the B2 and post-B2 results (gm/CHANGES.md).
 

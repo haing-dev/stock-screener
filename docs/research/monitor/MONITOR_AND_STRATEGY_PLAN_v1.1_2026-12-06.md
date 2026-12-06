@@ -1,7 +1,9 @@
-# Market monitor and strategy record: plan v1.0
+# Market monitor and strategy record: plan v1.1
 
-2026-12-04. FINAL DESIGN, plan only: nothing registered, built or run. Replaces plan v0.1
-(docs/research/site/MACRO_DASHBOARD_PLAN_2026-12-04.md). Waits for the user's go.
+2026-12-06. FINAL DESIGN, adopted by the user ("do the version with step a,b,c,d"); nothing registered, built or run
+yet. v1.1 = v1.0 (2026-12-04) plus additions A-D of docs/research/monitor/GAP_TO_INVESTORS_2026-12-06.md: A priced-in
+leg (3.2), B positioning and flows group (3.1), C forward-view box (3.6), D behaving-as-expected check (3.8); option data
+sources in 5.6. Replaces plan v0.1 (docs/research/site/MACRO_DASHBOARD_PLAN_2026-12-04.md).
 
 ## 0. The two purposes (user, 2026-12-04)
 
@@ -94,6 +96,17 @@ write-up never cites a strategy position.
   fuel share of spending), tech (relative strength, breadth inside tech, share of the market's gains from the largest
   stocks, capital spending and borrowing of the large tech companies from SEC filings, 2009+), global (dollar, China
   and OECD leading indexes, emerging-market currencies).
+- Group "Priced in" (addition A; what the market already assumes): Fed path priced (2-year yield minus Fed funds,
+  FRED from 1976; Eurodollar and Fed funds futures strips from LSEG, 1981 / 2000); inflation priced (10-year breakeven
+  from 2003; before that the 10-year yield minus core inflation, marked as a stand-in); equity risk premium (earnings
+  yield minus real yield; forward earnings from LSEG from 1985); credit priced (spreads against their default history);
+  option-implied stress (VIX from 1990, VIX against 3-month VIX from 2008, Cboe SKEW from 1990, VVIX from 2007).
+- Group "Positioning and flows" (addition B): CFTC futures positioning (financial futures from 1986, by trader type
+  from 2006), margin debt (FINRA, monthly, long history), money-fund and fund flows (ICI), household equity share
+  (Fed Z.1), new issues (IPO counts from 1975), Treasury supply (auction sizes and bill share), Fed net liquidity
+  (2002+), Cboe put/call ratios, calendar pressure (days to monthly and quarterly option expiry; month-end and year-end
+  windows), dealer gamma estimate (SqueezeMetrics public file, 2011+, class C: a vendor model).
+- Every new indicator is registered (definition, direction, class, start) before any outcome table; cap raised to 85.
 - Refresh: market-based tiles every Saturday, releases when published; each tile shows its data date.
 
 ### 3.2 Situations (what could go wrong, what could go right)
@@ -103,6 +116,10 @@ write-up never cites a strategy position.
   the dated quotes behind it.
 - One convention for all, no tuning per situation: ON when every leg's average real-time score is 65 or more, OFF when
   any leg falls below 55.
+- Priced-in leg (addition A): each situation names what would show the market has NOT yet priced it (e.g. rate shock:
+  the curve still prices cuts; credit squeeze: spreads still near their lows; borrowed-money boom: the sector still
+  priced high). Two registered versions per situation, run side by side: with the priced-in leg and without it. The
+  version that decides the label is fixed at registration: with the leg where its data start by 1990, else without.
 - Sourcing: from the library (12,597 macro claims with quotes, the five playbook cards, the 731 coded rules and their
   data-gap notes, the 733 claims from the X posts), grouped by mechanism, never by searching outcomes. Admitted when at
   least two independent investors state the mechanism and its trigger can be read in real time from 1990 or earlier.
@@ -178,6 +195,12 @@ write-up never cites a strategy position.
 - Written by Opus inside GitHub in a clean folder from a fixed pack and brief. Every number is filled from data. It
   may not add a call, or a claim without an indicator behind it. Script check, then a separate Opus check; if either
   fails, the page shows the script's plain sentences. Model id logged.
+- Forward-view box (addition C), kept visibly apart from the tested part and labelled "judgement, scored live, no
+  history": 2-3 scenarios for the next 12-18 months, each with a probability, what the market prices against what the
+  scenario expects, what would prove it wrong, and the assets it would hit. Built from the 50 analyst questions of the
+  five investor cards (docs/research/fable/CARD_1.4_*.md section 5), answered as probabilities at 4, 13 and 52 weeks.
+  Logged in monitor-record before the month starts; Brier scores against the usual rate and against trend
+  continuation; checkpoint 200 resolved answers. It never changes a move or the monitor portfolio.
 - Later, optional: a "what investors in the library say now" box with dated quotes (needs new transcripts each month).
 
 ### 3.7 Live scoring
@@ -186,6 +209,15 @@ write-up never cites a strategy position.
   target and horizon (from the as-of record, shrunk toward the usual rate), moves, portfolio weights.
 - Scored as they come due: hits and false alarms per situation; Brier score of the odds against the usual rate
   (TESTING_PROTOCOL 7.10 item 6: checkpoints every 200 resolved forecasts); monitor portfolio against its baseline.
+
+### 3.8 Behaving as expected? (addition D)
+
+- Weekly, for every situation that is on: are its targets moving the way the situation says (relative to the market
+  and to their own volatility since the switch-on)? Three states: responding / not yet / going the wrong way (beyond
+  one standard deviation of the target since switch-on). Shown on the page and in the write-up.
+- Replayed in the history test as a reported line: in past episodes, did "going the wrong way" in the first 4-8 weeks
+  mean the episode ended without a hit more often than usual? It does not switch moves off unless that is registered
+  later as a new version through the rule-change procedure.
 
 ## 4. Strategy record
 
@@ -220,6 +252,23 @@ write-up never cites a strategy position.
 5. Licensed data stays on the PC. History tables are statistics and allowed today. Showing a licensed indicator on the
    live board, as rank and on/off only and shipped encrypted, needs choice 2.
 
+6. Option data (for groups A and B; what is free, what is paid; checked 2026-12-06):
+   - Free now: Cboe index histories (VIX, VIX9D, VIX3M, VVIX, SKEW, put/call ratios); SqueezeMetrics public S&P 500
+     DIX and gamma (GEX) chart with a CSV download (vendor model, 2011+); OCC daily volume and open interest totals.
+   - Already licensed, to probe in one small file each: LSEG (index option implied volatility and skew, put/call, open
+     interest; history depth unknown) and Bloomberg on campus (implied volatility by strike and maturity for indexes,
+     roughly 2005+).
+   - Ask the UBC library: OptionMetrics IvyDB on WRDS (full US option history from 1996, the academic standard; not in
+     the current subscription).
+   - Paid, the true "flow" data: Cboe DataShop Open-Close Volume Summary (each day's buy/sell and open/close volume by
+     customer, professional, broker-dealer and market maker; Cboe C1 from 2005, other Cboe exchanges from 2018;
+     price on request, 50% academic discount with a $500 minimum); options trade data from Massive (Starter $29 to
+     Advanced $199 a month; trades from June 2014, quotes from March 2022) or ThetaData ($40-160 a month, 6-14 years);
+     SqueezeMetrics full history and API ($720 a month); SpotGamma and similar sell ready-made dealer estimates.
+   - Recommendation: start with the free set (enough for the priced-in and stress legs from 1990); ask the library about
+     OptionMetrics; buy Cboe Open-Close (C1, from 2005, with the academic discount) only if step 3 shows the free
+     dealer-gamma estimate matters.
+
 ## 6. Build order
 
 Every step: registration first, Opus builder, independent Opus check, switch on, the user looks.
@@ -228,14 +277,15 @@ Every step: registration first, Opus builder, independent Opus check, switch on,
 |---|---|---|
 | 0 | Register both tracks (gm/CHANGES.md for the strategy record; MONITOR_PROTOCOL.md and macro/CHANGES.md for the monitor) | nothing yet |
 | 1 | Strategy record: ten lines, monthly official and weekly estimated returns, health flags, simple pages, the two data entries | strategy pages with live returns |
-| 2 | Monitor board: real-time classes, history repair, new indicators, weekly refresh, time machine (no outcome tables, no AI). Runs in parallel with step 1: the two share nothing | the board today and at any past date |
-| 3 | Situations: draft list from the library -> the user strikes or adds -> registered -> history test -> check | each situation with its full record |
-| 4 | Moves, monitor portfolio replay, live ledger and scoring | what to shift, and how shifting would have done |
-| 5 | Monthly write-up and Saturday lines | the story on the home page |
+| 2 | Monitor board: real-time classes, history repair, new indicators incl. the priced-in (A) and positioning and flows (B) groups, weekly refresh, time machine (no outcome tables, no AI). Runs in parallel with step 1: the two share nothing | the board today and at any past date |
+| 3 | Situations with their priced-in legs (A): draft list from the library -> the user strikes or adds -> registered -> history test incl. the behaving-as-expected line (D) -> check | each situation with its full record |
+| 4 | Moves, monitor portfolio replay, live ledger and scoring, weekly behaving-as-expected check (D) | what to shift, and how shifting would have done |
+| 5 | Monthly write-up, forward-view box (C), Saturday lines | the story on the home page |
 
-The user's part: the choices below now; the situation list at step 3; the LSEG files after step 2.
-Rough cost: about 3-4M Opus tokens over the five steps (builder plus checker each), then about 0.3M a month for the
-write-up and its check. Everything scheduled runs on free GitHub minutes.
+The user's part: the choices below now; the situation list at step 3; the LSEG files after step 2 (now also the
+priced-in and option probes); the library question on OptionMetrics.
+Rough cost: about 4-5M Opus tokens over the five steps (builder plus checker each), then about 0.4M a month for the
+write-up, the forward-view box and their check. Everything scheduled runs on free GitHub minutes.
 
 ## 7. What to expect
 

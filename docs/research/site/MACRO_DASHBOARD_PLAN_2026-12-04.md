@@ -2,7 +2,7 @@
 
 2026-12-04. DESIGN ONLY: nothing registered, built or run. Waits for the user's go.
 
-SUPERSEDED the same day by plan v1.0, docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.0_2026-12-04.md (the user
+SUPERSEDED the same day by plan v1.0, docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md (the user
 restated the two purposes: a back-testable situational monitor for a normal investor, and a strategy paper portfolio
 that runs and is recorded on its own). Kept for the record.
 

@@ -694,7 +694,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   weekly (estimate) and monthly (official) returns. Steps 1 pages + live returns, 2 board (no AI), 3 analyst layer.
   Defaults: AI thesis monthly with checks; 61 markets + 11 US sectors; view records encrypted in the public repo.
   SUPERSEDED 2026-12-04 by PLAN v1.0 (FINAL DESIGN, plan only, awaiting the user's go and 3 choices):
-  docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.0_2026-12-04.md. User's two purposes: (1) a BACK-TESTABLE
+  docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md (was v1.0). User's two purposes: (1) a BACK-TESTABLE
   SITUATIONAL MONITOR for a normal investor (what the major indicators said at each past date with only what was known
   then; shift plain holdings), (2) the STRATEGY PAPER PORTFOLIO (futures-style, long/short) runs INDEPENDENTLY with its
   OWN return record. Two tracks sharing only the raw free data: monitor = macro/ (new version; board with real-time
@@ -714,6 +714,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   conviction sizing (far on purpose). Their checkable record is best on economy and rates calls, poor on stocks.
   Proposed additions, NOT adopted until she says: A priced-in leg per situation, B positioning and flows group,
   C forward-view box (live-scored, from the cards' 50 analyst questions), D behaving-as-expected check, E investor voices.
+  2026-12-06 PLAN v1.1 ADOPTED (user: 'do the version with step a,b,c,d'): docs/research/monitor/
+  MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md (v1.0 renamed + A-D folded in; option data sources in 5.6: free Cboe
+  indexes + SqueezeMetrics public DIX/GEX + OCC; probe LSEG/Bloomberg; ask UBC library for OptionMetrics; paid Cboe
+  Open-Close C1 2005+ only if step 3 shows it matters). NEXT: step 0 registration; the 3 choices still at defaults.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
