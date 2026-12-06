@@ -103,6 +103,32 @@ freeze record's gm file hashes and every PC job stay valid. Name of the live eng
    none on positions (the engine has spliced the German rate into the euro rate since 2026-02, as frozen in panel.py);
    the W5 flag "euro 3-month rate: registered replacement check failed (D1)" stays on, and the euro rate is carried 12
    months after the German series ends.
+Code and cloud gates (2026-12-06; entry a7cbf2f and D1 result d0b49b0 BEFORE the code; NOT ACTIVE: nothing new in
+.github/workflows, nothing dispatched; gm/ files unchanged). tools/gm_live/record.py gm_live-2.0.0 (sha256
+9c3aa3bffef98465...; live.py 1.2.0 imported unchanged), tools/gm_live/week.py gm_live-week-1.0.0 (eefa8c2664ea3167...),
+drafts tools/gm_live/gm_live.yml.draft v2 (93a853b6c424be59...; runs record.py; pushes returns.csv and lines.json to
+gm-live-record, health.json to gm-live-status), tools/gm_live/gm_week.yml.draft (68ce373a1cd5af79...; Saturdays 13:41
+UTC -> branch gm-live-week), gm_site/gm_site.yml.draft v2 (6e977197dffd5d85...; copies the four live files in), site
+gm_site-5.0.0 (build.py 603143017ff69aa1..., live.py 685c2f2a4d103cd4..., web/strategy.js c85cb7e0bf072416...), smoke
+test tests/gm_record_smoke.py (edad4d2d058e9bbb...; 28 checks) + tests/gm_site_smoke.py v5 checks; tests/run_tests.py
+ALL TESTS PASSED. Closed in the code: card inputs live = card_inputs.Inputs built without the lock check over
+holdout._parse_open of the refreshed files (a missing file parses empty and raises the card-input health flag);
+pods alone through gm.execution.run_k1 with parts {"alone": [(pod, "*", "*")]} (holdout.run's call, without the token);
+cards through holdout._view + card_nets (no token check in either); the positions part of record.py calls live.py's
+functions unchanged (gate, ledger, status), so the positions ledger is written exactly as by live.py; on a positions
+FAIL the previous ledger is copied through unchanged, returns are still written (held) and changes.json tells the
+workflow what to push. TWEXMMTH (ended 2019-12, the card rules switch to DTWEXBGS) is not counted as a stale card input.
+GATE R on branch macro-data 264d0a2 (data to 2026-10-30, no vendor or MSCI file): book corr 0.99586 (largest monthly
+difference 0.01136, mean 0.00135), base 0.99587, trend 0.99570, carry 1.00000 (identical), econ 0.99780, value 0.99266,
+c2r1 / c3r2 / c4r1 / c4r5 1.00000 (identical; 174 / 110 / 57 / 115 non-zero months), spx and cash identical: all 12
+PASS; the positions gate PASS as in live.py (correlation 0.99586). Every difference comes from the 14 stock markets on
+the fund path. Decision month on that store 2026-09 (no live month: the October T-bill rate is not in it). Live path
+tested with one invented TB3MS row for 2026-10 (test only, never committed): 12 rows for 2026-10, all ten lines "held,
+not verified" with "holding cut at the month-end" (the store ends 2026-10-30, so November's first trading day is
+missing) and spx / cash official; a re-run appended nothing. D3 reproduction on the real store: returns.csv and
+ledger.csv.gz identical with the fill on and off (nothing is filled before 2026-12). Weekly estimate on the same store
+as of 2026-10-31: works; risk covered 2-35% because FRED daily yields and FX rates lag the latest day (as registered:
+"price on the latest day"). NOT tested: the drafts on GitHub runners, a live month with refreshed data, a real D3 fill.
 10. Pages (descriptive). The macro-book site gets one screen each for Book, Trend, Carry, Value, Economic trend and On
    watch: one sentence on what it does; the tools ("futures-style, long and short, with leverage; not built for funds");
    a scoreboard (this week* and month so far* from item 8, last month, since going live, last 12 months, 2011-2026),

@@ -15,3 +15,7 @@ triage_site/
 macro_book_site/
 tools/bbgq/engine_pkg/
 gm/site_data/live_ledger.csv.gz
+gm/site_data/live_returns.csv
+gm/site_data/live_lines.json
+gm/site_data/live_health.json
+gm/site_data/live_week.json

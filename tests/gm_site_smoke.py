@@ -59,6 +59,43 @@ def decrypt(blob, password, info):
     return json.loads(gzip.decompress(AESGCM(key).decrypt(blob[:12], blob[12:], None)))
 
 
+def _monitor(check, tmp, ser, salt):
+    """Monitor pages are composed from gm_site/web/monitor/<key>.html + monitor.js when they exist; the monitor's JSON
+    files go into the encrypted payload under 'monitor'; the live files under 'live'."""
+    import importlib
+    from gm_site import live as LV
+    web = os.path.join(tmp, "mweb")
+    os.makedirs(web)
+    open(os.path.join(web, "situations.html"), "w").write('<div id="sitX">situations fragment</div>')
+    open(os.path.join(web, "monitor.js"), "w").write("function renderMonitor(p){ /* test */ }")
+    frag, js, page = B.monitor_fragment("situations", "Situations", web)
+    frag2, js2, page2 = B.monitor_fragment("time-machine", "Time machine", web)
+    frag3, _j3, page3 = B.monitor_fragment("home", "Home", web)
+    check("gm_site monitor composition: own fragment + monitor.js when present; 'being built' otherwise; Home falls back "
+          "to the strategies page", 'id="sitX"' in frag and "renderMonitor" in js and page == "situations" and
+          "being built" in frag2 and js2 == "" and page2 == "time-machine" and page3 == "landing" and
+          'id="landCards"' in frag3)
+    mdir = os.path.join(tmp, "mjson")
+    os.makedirs(mdir)
+    json.dump({"a": 1}, open(os.path.join(mdir, "board_now.json"), "w"))
+    rp = os.path.join(tmp, "live_returns.csv")
+    open(rp, "w").write("month,period,line,ret,status,reason,run_utc,tool\n2026-10,live,book,0.01,official,,t,x\n"
+                        "2026-10,live-restated,book,0.02,held, not verified,x,t,x\n".replace("held, not verified",
+                                                                                              '"held, not verified"'))
+    r = LV.load_returns(rp)
+    bad = os.path.join(tmp, "bad.csv")
+    open(bad, "w").write("month,line\n")
+    try:
+        LV.load_returns(bad)
+        refused = False
+    except LV.LiveError:
+        refused = True
+    check("gm_site live loader: newest row of each month and line wins; wrong columns refused; monitor JSON read by "
+          "file name", r["lines"]["book"]["2026-10"][0] == 0.02 and r["lines"]["book"]["2026-10"][1] ==
+          "held, not verified" and refused and LV.load_monitor(mdir) == {"board_now": {"a": 1}} and
+          LV.load_monitor(os.path.join(tmp, "none")) is None)
+
+
 def run(check):
     tmp = tempfile.mkdtemp(prefix="gm_site_smoke_")
     try:
@@ -77,10 +114,12 @@ def _run(check, tmp):
     wr = open(os.path.join(out, "wrangler.jsonc"), encoding="utf-8").read()
     wj = json.loads(wr[wr.index("{"):])
     blob = open(os.path.join(out, "data", "data.bin"), "rb").read()
-    check("gm_site build: index.html (paper), episodes.html, record.html (technical record), data.bin, keyinfo.json, wrangler.jsonc "
-          "(Worker macro-book, static assets), .assetsignore, _headers, robots.txt; data.bin is not gzip / JSON in "
-          "the clear",
-          files == sorted(["index.html", "trend.html", "carry.html", "value.html", "econ.html", "portfolio.html",
+    check("gm_site build (v5): strategy pages book/trend/carry/value/econ/watch, monitor pages index/situations/"
+          "time-machine/track-record, portfolio.html (forwards to book.html), episodes.html, record.html, data.bin, "
+          "keyinfo.json, wrangler.jsonc (Worker macro-book, static assets), .assetsignore, _headers, robots.txt; data.bin "
+          "is not gzip / JSON in the clear",
+          files == sorted(["index.html", "book.html", "trend.html", "carry.html", "value.html", "econ.html", "watch.html",
+                           "situations.html", "time-machine.html", "track-record.html", "portfolio.html",
                            "episodes.html", "record.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc",
                            ".assetsignore", "_headers", "robots.txt"]) and wj["name"] == "macro-book" and
           wj["assets"]["directory"] == "./" and "wrangler.jsonc" in open(os.path.join(out, ".assetsignore")).read()
@@ -88,22 +127,34 @@ def _run(check, tmp):
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
     rec = open(os.path.join(out, "record.html"), encoding="utf-8").read()
     epi = open(os.path.join(out, "episodes.html"), encoding="utf-8").read()
-    v4 = {n: open(os.path.join(out, n + ".html"), encoding="utf-8").read() for n in ("trend", "carry", "value", "econ",
-                                                                                   "portfolio")}
-    check("gm_site v4 pages: one page per rule and the portfolio page, each self-contained with its own page marker and "
-          "the shared script; no placeholder left",
-          all('data-page="rule" data-rule="%s"' % n in v4[n] for n in ("trend", "carry", "value", "econ")) and
-          'data-page="portfolio"' in v4["portfolio"] and 'data-page="home"' in html and
-          all("<!--PAGE-->" not in h and "__PAGE" not in h and "__RULE__" not in h and "/*__PAGES_JS__*/" not in h and
-              "function renderRule()" in h for h in list(v4.values()) + [html]))
+    v4 = {n: open(os.path.join(out, n + ".html"), encoding="utf-8").read() for n in ("book", "trend", "carry", "value",
+                                                                                   "econ", "watch")}
+    mon = {n: open(os.path.join(out, n + ".html"), encoding="utf-8").read() for n in ("situations", "time-machine",
+                                                                                    "track-record")}
+    port = open(os.path.join(out, "portfolio.html"), encoding="utf-8").read()
+    check("gm_site v5 pages: one screen per strategy with the write-up collapsed under it; Home = the short strategies "
+          "page until the monitor's home exists; the other monitor pages say 'being built'; each page self-contained "
+          "with its page marker and the shared scripts; no placeholder left; no fund names in the strategy script",
+          all('data-page="strategy" data-rule="%s"' % n in v4[n] and '<details class="more" id="more">' in v4[n]
+              for n in v4) and 'id="page"' in v4["trend"] and 'id="nowCard"' in v4["book"] and
+          'id="watchMore"' in v4["watch"] and 'data-page="landing"' in html and 'id="landCards"' in html and
+          all("This page is being built." in h for h in mon.values()) and 'url=book.html' in port and
+          all("<!--PAGE-->" not in h and "<!--MORE-->" not in h and "__PAGE" not in h and "__RULE__" not in h and
+              "/*__PAGES_JS__*/" not in h and "/*__MONITOR_JS__*/" not in h and "__TITLE__" not in h and
+              "function renderRule()" in h and "function renderStrategy(" in h
+              for h in list(v4.values()) + [html] + list(mon.values())) and
+          "Hold it with" not in v4["trend"] and "Not built for funds." in v4["trend"])
     check("gm_site pages: no external script, stylesheet, font or image in any page; build stamp set; titles; the "
-          "paper links to the record and the record back",
+          "pages link to the record and the record back",
           all("<script src" not in h and "<link" not in h and "__BUILD__" not in h and "http://" not in
               h.replace("http://www.w3.org/2000/svg", "") and "https://" not in h
-              for h in (html, rec, epi) + tuple(v4.values())) and
+              for h in (html, rec, epi) + tuple(v4.values()) + tuple(mon.values())) and
           "<title>The Macro Book</title>" in html and "<title>Macro Book: Technical Record</title>" in rec and
           "<title>The Macro Book: Episodes</title>" in epi and 'href="record.html"' in html and
-          'href="episodes.html"' in html and 'href="./"' in rec and 'href="./"' in epi)
+          'href="episodes.html"' in html and 'href="./"' in rec and 'href="./"' in epi and
+          all('href="%s"' % h in html for h in ("situations.html", "time-machine.html", "track-record.html", "book.html",
+                                                "watch.html")))
+    _monitor(check, tmp, ser, salt)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)

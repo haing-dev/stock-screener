@@ -1,0 +1,773 @@
+"""gm_live record: the strategy record of plan v1.1 step 1 (gm/CHANGES.md "Strategy record: live returns of the ten
+lines, weekly estimate, health flags, two data entries, simple pages", registered 2026-12-06 in a7cbf2f BEFORE this
+code). Paper research only. NOT switched on until the draft workflow tools/gm_live/gm_live.yml.draft replaces
+.github/workflows/gm_live.yml after an independent check.
+
+python -m tools.gm_live.record OUT_DIR [--raw RAW_DIR] [--ledger PATH] [--returns PATH] [--ref-detail PATH]
+                               [--ref-series PATH] [--today YYYY-MM-DD] [--no-fill]
+
+Everything tools/gm_live/live.py does (positions, GATE CONTINUITY, the append-only positions ledger ledger.csv.gz,
+latest.json), unchanged, plus (entry items):
+  1  the ten lines live (book, base, trend / carry / econ / value alone, the four watch-list card rules) + spx + cash
+  3  GATE R per line against gm/site_data/series.csv, 2011-01..2026-09
+  4  returns.csv (append-only; status "official" or "held, not verified" with the reason; restatements appended)
+  7  D3 gap fill from the daily files, market-months from 2026-12 only (in-process; gm/ untouched)
+  9  health flags -> status.md and health.json
+  10 lines.json: per line, the latest decision's holdings (for the pages)
+Exit 0 when the run finished (also when a gate failed: the returns are then recorded "held, not verified"), 2 on an
+error. changes.json says what changed (the workflow pushes only what changed).
+"""
+import argparse
+import contextlib
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import math
+import os
+import sys
+import traceback
+
+from . import live as L
+
+for _p in (os.path.join(L.REPO, "tools", "lseg"),):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+VERSION = "gm_live-2.0.0"
+LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
+LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
+EXTRA = ("spx", "cash")
+ALL = LINES + EXTRA
+PODS = ("trend", "carry", "econ", "value")
+CARD_COL = {"card 2 R1": "c2r1", "card 3 R2": "c3r2", "card 4 R1": "c4r1", "card 4 R5": "c4r5"}
+NAMES = {"book": "Macro book", "base": "BASE book", "trend": "Trend", "carry": "Carry", "econ": "Economic trend",
+         "value": "Value", "c2r1": "Not paid to hold (card 2 R1)", "c3r2": "Steepener (card 3 R2)",
+         "c4r1": "Year-end window (card 4 R1)", "c4r5": "Disinflation steepener (card 4 R5)", "spx": "S&P 500",
+         "cash": "Cash"}
+LIVE_FIRST = "2026-10"                 # item 2: earned by the 2026-09 decision
+R_FIRST, R_LAST = "2011-01", "2026-09"   # item 3
+R_CORR = 0.99
+R_NONZERO = 24
+R_TOL = 0.0005
+RESTATE_TOL = 0.00005                  # item 4
+RET_COLS = ("month", "period", "line", "ret", "status", "reason", "run_utc", "tool")
+FILL_FROM = "2026-12"                  # item 7 (D3)
+MATCH_TOL, MATCH_MIN = 0.005, 0.95     # repairs2's registered match rule
+STALE_DAYS = 7                         # item 9 (a)
+BAND_N = 36                            # item 9 (b)
+BOOT_N, BOOT_BLOCK, BOOT_SEED = 10000, 12, 20261101   # 7.14 item 1
+OFFICIAL, HELD = "official", "held, not verified"
+ENDED_INPUTS = {"TWEXMMTH.csv": "2019-12"}   # card input that ended by design (the rules switch to DTWEXBGS)
+
+
+def _quiet(fn, *a, **kw):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn(*a, **kw)
+
+
+def P_(x):
+    return pd.Period(x, "M")
+
+
+# =====================================================================================================================
+# item 7 (D3): gap fill from the daily files, market-months >= FILL_FROM only
+# =====================================================================================================================
+def month_complete(days, p):
+    """The last NYSE day of month p if the trading days (the ^GSPC dates) reach the last weekday of p, else None."""
+    days = pd.DatetimeIndex(days)
+    if not len(days):
+        return None
+    me = p.to_timestamp(how="end").normalize()
+    while me.dayofweek >= 5:
+        me -= pd.Timedelta(days=1)
+    if days.max().normalize() < me:
+        return None
+    inside = days[days.to_period("M") == p]
+    return inside.max().normalize() if len(inside) else None
+
+
+def fill_plan(P, DL, days, first=FILL_FROM):
+    """-> (rows, fills): per commodity Yahoo symbol with a daily file, the match rate (|daily last close - monthly bar|
+    <= 0.5% x |bar| over months with both), the months filled (>= first, after the monthly file's first bar, missing in
+    gm.panel.Y, complete in the trading days, the daily file reaching that month's last NYSE day) and their values."""
+    import repairs2 as R2
+    rows, fills = [], {}
+    f0 = P_(first)
+    for k, sym, kind in R2.y_symbols(P):
+        raw = DL.yahoo_daily(sym)
+        raw = raw.dropna() if raw is not None else None
+        if raw is None or not len(raw):
+            continue
+        raw.index = pd.DatetimeIndex(raw.index).normalize()
+        d = raw.groupby(raw.index.to_period("M")).last()
+        m = P.Y(sym)
+        fb = m.first_valid_index()
+        dd = d.reindex(m.index)
+        both = m.notna() & dd.notna()
+        n = int(both.sum())
+        rate = float(((dd[both] - m[both]).abs() <= MATCH_TOL * m[both].abs()).mean()) if n else float("nan")
+        ok = n > 0 and rate >= MATCH_MIN
+        cand = []
+        for p in m.index[m.isna()]:
+            if p < f0 or fb is None or p <= fb:
+                continue
+            lastd = month_complete(days, p)
+            if lastd is None or raw.index.max() < lastd or pd.isna(d.get(p)):
+                continue
+            cand.append(p)
+        rows.append({"market": k, "symbol": sym, "kind": kind, "n_both": n, "rate": rate, "use": bool(ok),
+                     "months": [str(p) for p in cand]})
+        if ok and cand:
+            fills[sym] = d.loc[cand].astype(float)
+    return rows, fills
+
+
+@contextlib.contextmanager
+def filled(M, fills):
+    """gm.panel.Y with the planned fills (repairs2.patched: module attribute swap, restored on exit)."""
+    import repairs2 as R2
+    with R2.patched(M, fills=fills or None):
+        yield
+
+
+# =====================================================================================================================
+# item 1: the ten lines
+# =====================================================================================================================
+def card_files(raw_dir):
+    """{name: bytes} of the 19 card input files (card_inputs.FILES names) found in the raw store."""
+    import card_inputs as CIN
+    out = {}
+    for k in CIN.FILES:
+        p = os.path.join(raw_dir, *k.split("/"))
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                out[k] = f.read()
+    return out
+
+
+def card_inputs_live(files):
+    """A card_inputs.Inputs object over the refreshed files, parsed without the 2010-12-31 drop, no lock check
+    (entry item 1). Missing files parse as empty series."""
+    import card_inputs as CIN
+    import holdout as HO
+    ci = object.__new__(CIN.Inputs)
+    ci.lock_id = None
+    ci._raw = {k: HO._parse_open(files.get(k, b"date,value\n")) for k in CIN.FILES if k.endswith(".csv")}
+    ci._cache = {}
+    return ci
+
+
+def card_view(R, D, gspc, ci, days):
+    """holdout._view (the holdout run's card view) on the live panel; for card 4 R1 the S&P's daily excess return is
+    completed with its daily price return on days whose month has no panel return yet (item 8: estimates only)."""
+    import holdout as HO
+    v = _quiet(HO._view, R, D, gspc, ci, days)
+    return v
+
+
+def run_lines(M, raw_dir, fills=None):
+    """-> dict: run (live.compute output), rf, lines {name: monthly Series}, runs {name: engine output or rule run},
+    card (view, nets, held, rules), files (card input sha256)."""
+    import holdout as HO
+    import b2_batch as B2
+    from gm import execution as EX
+    P, CF = M["P"], M["CF"]
+    with filled(M, fills):
+        run_ = L.compute(M)
+        _r, _s, _f, rf = _quiet(P.build)
+    R, D, S, days = run_["R"], run_["D"], run_["S"], run_["days"]
+    rf = pd.Series(rf, dtype=float)
+    rf.index = pd.PeriodIndex(rf.index, freq="M")
+    runs = {"book": run_["bk"]}
+    runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
+    for p in PODS:
+        runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
+    files = card_files(raw_dir)
+    from gm import daily as DLm
+    gspc = _quiet(DLm.yahoo_daily, "^GSPC")
+    ci = card_inputs_live(files)
+    view = card_view(R, D, gspc, ci, days)
+    nets, held, rules = _quiet(HO.card_nets, view)
+    lines = {k: runs[k]["net"] for k in ("book", "base") + PODS}
+    cpos = {}
+    for n, c in CARD_COL.items():
+        lines[c] = nets[n]
+        if n != "card 4 R1":
+            cpos[c] = _quiet(B2.rule_run, rules[n], view)["pos"]
+    lines["spx"] = R["eq_us_spx"]
+    lines["cash"] = rf
+    for k in list(lines):
+        x = pd.Series(lines[k], dtype=float)
+        if not isinstance(x.index, pd.PeriodIndex):
+            x.index = pd.PeriodIndex(x.index, freq="M")
+        lines[k] = x[~x.index.duplicated(keep="last")].sort_index()
+    return {"run": run_, "rf": rf, "lines": lines, "runs": runs, "gspc": gspc,
+            "card": {"view": view, "nets": nets, "held": held, "rules": rules, "pos": cpos},
+            "files": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(files.items())}}
+
+
+# =====================================================================================================================
+# item 3: GATE R
+# =====================================================================================================================
+def read_series(path):
+    s = pd.read_csv(path, dtype={"month": str})
+    s.index = pd.PeriodIndex(s["month"], freq="M")
+    return s
+
+
+def gate_r_line(new, ref, first=R_FIRST, last=R_LAST):
+    """One line: new (this run) vs ref (series.csv column) over first..last. -> dict."""
+    idx = pd.period_range(first, last, freq="M")
+    a = pd.Series(ref, dtype=float).reindex(idx)
+    b = pd.Series(new, dtype=float).reindex(idx)
+    have = a.notna()
+    miss = int((have & b.isna()).sum())
+    nz = int((have & (a != 0)).sum())
+    out = {"months": int(have.sum()), "missing": miss, "nonzero": nz, "corr": None, "maxdiff": None, "meandiff": None,
+           "rule": "corr" if nz >= R_NONZERO else "tolerance", "ok": False}
+    both = have & b.notna()
+    if both.any():
+        d = (a[both] - b[both]).abs()
+        out["maxdiff"], out["meandiff"] = float(d.max()), float(d.mean())
+    if miss or not have.any():
+        return out
+    if out["rule"] == "corr":
+        x, y = a[have].values, b[have].values
+        c = float(np.corrcoef(x, y)[0, 1]) if np.std(x) > 0 and np.std(y) > 0 else float("nan")
+        out["corr"] = c
+        out["ok"] = c == c and c >= R_CORR
+    else:
+        out["ok"] = out["maxdiff"] is not None and out["maxdiff"] <= R_TOL + 1e-12
+    return out
+
+
+def gate_r(lines, ref):
+    return {k: gate_r_line(lines.get(k, pd.Series(dtype=float)), ref[k]) for k in ALL}
+
+
+def gate_r_text(g):
+    out = ["GATE R (returns continuity, %s..%s, each line against series.csv; corr >= %.2f when >= %d non-zero months, "
+           "else every month within %.4f)" % (R_FIRST, R_LAST, R_CORR, R_NONZERO, R_TOL)]
+    for k in ALL:
+        v = g[k]
+        out.append("  %-5s months %3d | missing %d | non-zero %3d | %s | largest diff %s | mean diff %s | %s" % (
+            k, v["months"], v["missing"], v["nonzero"],
+            ("corr %.5f" % v["corr"]) if v["corr"] is not None and v["corr"] == v["corr"] else "rule %s" % v["rule"],
+            "%.5f" % v["maxdiff"] if v["maxdiff"] is not None else "n/a",
+            "%.5f" % v["meandiff"] if v["meandiff"] is not None else "n/a", "PASS" if v["ok"] else "FAIL"))
+    return out
+
+
+# =====================================================================================================================
+# item 4: per-month checks and the returns ledger
+# =====================================================================================================================
+def first_days(days):
+    from gm import execution as EX
+    return EX.month_firsts(pd.DatetimeIndex(days))
+
+
+def month_checks(name, t, res, gate_ok, pos_ok, gate_why=""):
+    """-> (value or None, status, reason) for line `name`, earning month t."""
+    x = res["lines"][name].get(t, np.nan)
+    val = None if x is None or x != x else float(x)
+    why = []
+    if name in EXTRA:
+        return val, (OFFICIAL if val is not None else HELD), ("" if val is not None else "no value")
+    if val is None:
+        why.append("no value")
+    if not gate_ok:
+        why.append("this line failed the returns continuity check (GATE R)%s" % (": " + gate_why if gate_why else ""))
+    if not pos_ok:
+        why.append("the positions continuity check (GATE CONTINUITY) failed this run")
+    held_wo = held_without_return(name, t, res)
+    if held_wo:
+        why.append("held without a return in %s: %s" % (t, ", ".join(held_wo)))
+    fd = first_days(res["run"]["days"])
+    if (t + 1) not in fd.index:
+        why.append("holding cut at the month-end: the next month's first trading day is not in the data")
+    return val, (HELD if why else OFFICIAL), "; ".join(why)
+
+
+def held_without_return(name, t, res):
+    """Markets the line held into month t (position decided at t-1 not zero) with no return in t."""
+    if name == "c4r1":
+        held = res["card"]["held"]["card 4 R1"]
+        on = bool(held.get(t, False)) if hasattr(held, "get") else False
+        r = res["run"]["R"]["eq_us_spx"].get(t, np.nan)
+        return ["eq_us_spx"] if on and (r is None or r != r) else []
+    if name in CARD_COL.values():
+        pos = res["card"]["pos"].get(name)
+        RE = res["card"]["view"]["R1"]
+    else:
+        pos = res["runs"][name]["pos"]
+        RE = res["runs"][name].get("R_earn")
+    if pos is None or RE is None or (t - 1) not in pos.index:
+        return []
+    p = pos.loc[t - 1].fillna(0)
+    held = [k for k in p.index if p[k] != 0]
+    if t not in RE.index:
+        return sorted(held)
+    return sorted(k for k in held if k not in RE.columns or pd.isna(RE.at[t, k]))
+
+
+def fmt_ret(v):
+    return "" if v is None else "%.8f" % v
+
+
+def read_returns(path):
+    if not path or not os.path.exists(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = list(csv.reader(f))
+    if not rd:
+        return []
+    if tuple(rd[0]) != RET_COLS:
+        raise ValueError("the previous returns.csv's columns are not the registered ones")
+    return [list(r) for r in rd[1:] if r]
+
+
+def write_returns(path, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(RET_COLS)
+        w.writerows(rows)
+
+
+def newest(rows):
+    """{(month, line): newest row}."""
+    out = {}
+    for r in rows:
+        out[(r[0], r[2])] = r
+    return out
+
+
+def differs(old, val, status):
+    if old[4] != status:
+        return True
+    a = old[3]
+    if (a == "") != (val is None):
+        return True
+    return val is not None and abs(float(a) - val) > RESTATE_TOL + 1e-12
+
+
+def returns_update(old, computed, run_utc, tool=VERSION):
+    """computed: [(month, line, value, status, reason)] -> (rows = old unchanged + appended, added, restated)."""
+    nw = newest(old)
+    app, added, restated = [], [], []
+    for m, ln, v, st, why in computed:
+        key = (m, ln)
+        if key not in nw:
+            app.append([m, "live", ln, fmt_ret(v), st, why, run_utc, tool])
+            added.append(key)
+        elif differs(nw[key], v, st):
+            app.append([m, "live-restated", ln, fmt_ret(v), st, why, run_utc, tool])
+            restated.append(key)
+    return [list(r) for r in old] + app, added, restated
+
+
+def live_months(dm):
+    if dm is None or dm < P_(LIVE_FIRST):
+        return []
+    return list(pd.period_range(LIVE_FIRST, dm, freq="M"))
+
+
+def compute_returns(res, dm, gr, pos_ok):
+    out = []
+    for t in live_months(dm):
+        for ln in ALL:
+            g = gr.get(ln, {"ok": True})
+            gw = ""
+            if not g.get("ok", True):
+                gw = "corr %.4f" % g["corr"] if g.get("corr") is not None and g["corr"] == g["corr"] else \
+                    ("%d months missing" % g["missing"] if g.get("missing") else "largest difference %s" % (
+                        "%.5f" % g["maxdiff"] if g.get("maxdiff") is not None else "n/a"))
+            v, st, why = month_checks(ln, t, res, g.get("ok", True), pos_ok, gw)
+            out.append((str(t), ln, v, st, why))
+    return out
+
+
+# =====================================================================================================================
+# item 9: health flags
+# =====================================================================================================================
+def rolling_band_a(live, design, n=BAND_N):
+    """7.10 item 5: live rolling n-month mean below the 10th percentile of the design-era rolling n-month means.
+    -> dict (evaluated only with >= n live months)."""
+    live = pd.Series(live, dtype=float).dropna()
+    if len(live) < n:
+        return {"state": "waiting", "live_months": int(len(live)), "need": n}
+    d = pd.Series(design, dtype=float).dropna()
+    ref = d.rolling(n).mean().dropna()
+    lo = float(np.percentile(ref.values, 10)) if len(ref) else float("nan")
+    cur = float(live.iloc[-n:].mean())
+    return {"state": "on" if cur < lo else "off", "live_months": int(len(live)), "value": cur, "band": lo}
+
+
+def boot_sharpe_p10(x, n=BAND_N, reps=BOOT_N, block=BOOT_BLOCK, seed=BOOT_SEED):
+    """7.14 item 2: the 10th percentile of n-month Sharpes from the stationary block bootstrap of x (mean block
+    `block`, `reps` resamples, seed) -- percentile of the drawn n-month paths."""
+    x = np.asarray(pd.Series(x, dtype=float).dropna().values)
+    rng = np.random.default_rng(seed)
+    T, p = len(x), 1.0 / block
+    out = np.empty(reps)
+    for r in range(reps):
+        idx = np.empty(n, dtype=int)
+        i = rng.integers(T)
+        for j in range(n):
+            if j and rng.random() < p:
+                i = rng.integers(T)
+            elif j:
+                i = (i + 1) % T
+            idx[j] = i
+        y = x[idx]
+        sd = y.std(ddof=1)
+        out[r] = y.mean() / sd * math.sqrt(12) if sd > 0 else 0.0
+    return float(np.percentile(out, 10))
+
+
+def rolling_band_b(live, holdout, n=BAND_N):
+    live = pd.Series(live, dtype=float).dropna()
+    if len(live) < n:
+        return {"state": "waiting", "live_months": int(len(live)), "need": n}
+    lo = boot_sharpe_p10(holdout, n)
+    y = live.iloc[-n:]
+    cur = float(y.mean() / y.std(ddof=1) * math.sqrt(12)) if y.std(ddof=1) > 0 else 0.0
+    return {"state": "on" if cur < lo else "off", "live_months": int(len(live)), "value": cur, "band": lo}
+
+
+def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
+    """-> dict: flags [{id, line ('all' or a line), level ('on' / 'info' / 'waiting'), text}], bands, checks."""
+    import card_inputs as CIN
+    P = res["run"]
+    flags = []
+
+    def add(fid, line, level, text):
+        flags.append({"id": fid, "line": line, "level": level, "text": text})
+    R, D, days = P["R"], P["D"], pd.DatetimeIndex(P["days"])
+    today = pd.Timestamp(today).normalize()
+    # (a) data
+    expected = pd.Period(today, "M") - 1
+    if dm is None:
+        add("no_decision", "all", "on", "No complete month in the data.")
+    elif dm < expected:
+        add("behind", "all", "on", "Data behind: the latest complete month is %s, but %s has ended." % (dm, expected))
+    lastd = days.max().normalize() if len(days) else None
+    if lastd is None or (today - lastd).days > STALE_DAYS:
+        add("daily_stale", "all", "on", "Daily prices end %s, more than %d days before this run." % (
+            lastd.date() if lastd is not None else "never", STALE_DAYS))
+    if dm is not None:
+        bk = res["runs"]["book"]["pos"]
+        if dm in bk.index:
+            h = [k for k, v in bk.loc[dm].fillna(0).items() if v != 0]
+            st = sorted(k for k in h if k in R.columns and pd.isna(R.at[dm, k]))
+            if st:
+                add("held_no_return", "all", "on", "Markets held without a return in %s: %s." % (dm, ", ".join(st)))
+    if not pos_gate_ok:
+        add("pos_gate", "all", "on", "The positions continuity check failed this run; no new decision was recorded.")
+    for k, g in gr.items():
+        if not g["ok"]:
+            add("gate_r", k, "on", "This line's returns no longer match the frozen record (returns check failed); its "
+                                   "live months are recorded as held, not verified.")
+    Pm = res["P"]
+    gb = Pm.F("IR3TIB01GBM156N").last_valid_index()
+    if gb is not None and dm is not None and dm > gb:
+        add("gb_rate", "all", "on", "UK 3-month rate: the official series ended %s and is carried forward; the carry "
+                                    "stops after %s (no registered replacement yet)." % (gb, gb + 12))
+    ez = Pm.F("IR3TIB01EZM156N").last_valid_index()
+    de = Pm.F("IR3TIB01DEM156N").last_valid_index()
+    if ez is not None and dm is not None and dm > ez:
+        add("ez_rate", "all", "on", "Euro 3-month rate: the euro-area series ended %s; the German rate is used (it ends "
+                                    "%s). The registered replacement check (D1) failed as written." % (ez, de))
+    if dm is not None:
+        lag = dict(CIN.LAG)
+        stale = []
+        for name in CIN.FILES:
+            if not name.endswith(".csv"):
+                continue
+            sid = os.path.basename(name)[:-4].replace("_FR", "")
+            s = res["card"]["view"]["ci"]._raw.get(name)
+            last = s.index.max().to_period("M") if s is not None and len(s) else None
+            need = dm - lag.get(sid, 0)
+            if name in ENDED_INPUTS:
+                continue
+            if last is None or last < need:
+                stale.append("%s (to %s)" % (name, last))
+        if stale:
+            add("card_inputs", "all", "on", "Card rule inputs older than their release lag allows: %s." % ", ".join(stale))
+    used = [r for r in fills_rows if r["use"] and r["months"]]
+    if used:
+        add("gap_fill", "all", "info", "Filled from daily prices (data entry D3): %s." % "; ".join(
+            "%s %s" % (r["symbol"], ",".join(r["months"])) for r in used))
+    # (c) rule stop conditions (7.10 item 5) and standing notes (7.14 item 4)
+    if dm is not None:
+        w = Pm.F("WALCL")
+        if dm in w.index and (dm - 12) in w.index and pd.notna(w[dm]) and pd.notna(w[dm - 12]):
+            add("c2_walcl", "c2r1", "on" if w[dm] > w[dm - 12] else "off",
+                "Review condition: the Fed's balance sheet is %s than a year earlier." % (
+                    "larger" if w[dm] > w[dm - 12] else "not larger"))
+        ff = Pm.F("FEDFUNDS")
+        x = ff.loc[(ff.index > dm - 12) & (ff.index <= dm)].dropna()
+        if len(x) == 12:
+            rg = float(x.max() - x.min())
+            add("c3_ffrange", "c3r2", "on" if rg < 0.5 else "off",
+                "Review condition: the Fed funds rate moved %.2f points over 12 months (flag below 0.50)." % rg)
+    for ln in ("c3r2", "c4r5"):
+        add("falsifier", ln, "info", "Undecided: the rule's own falsifier held in testing, so it is watched, not trusted.")
+    # (b) bands
+    live_vals = {}
+    for r in returns_rows:
+        live_vals[(r[0], r[2])] = r
+    bands = {}
+    for ln in LINES:
+        ser = {P_(m): float(r[3]) for (m, l2), r in live_vals.items() if l2 == ln and r[3] != ""}
+        live = pd.Series(ser, dtype=float).sort_index()
+        design = ref[ln].loc[ref["period"] == "design"]
+        bands[ln] = {"A": rolling_band_a(live, design)}
+        if ln == "book":
+            bands[ln]["B"] = rolling_band_b(live, ref[ln].loc[ref["period"] == "holdout"])
+        for key, b in bands[ln].items():
+            if b["state"] == "on":
+                add("band_" + key, ln, "on", "Live results below the registered band (%s)." % key)
+    nlive = min((b["A"]["live_months"] for b in bands.values()), default=0)
+    add("bands_wait", "all", "waiting", "Performance bands start after %d live months; %d so far." % (BAND_N, nlive))
+    return {"flags": flags, "bands": bands}
+
+
+def health_text(h):
+    L_ = ["## Health flags", ""]
+    for f in h["flags"]:
+        L_.append("- [%s] %s: %s" % (f["level"], "all lines" if f["line"] == "all" else NAMES.get(f["line"], f["line"]),
+                                     f["text"]))
+    return L_ + [""]
+
+
+# =====================================================================================================================
+# item 10: holdings by line for the pages
+# =====================================================================================================================
+def lines_json(res, dm):
+    """{line: {decision, held_in, markets: [[market, position x volatility]]}} from the engine runs; card rules: the
+    markets and directions held (rule units x the held size; card 4 R1: in its window or not)."""
+    import b2_batch as B2
+    out = {}
+    if dm is None:
+        return out
+    for ln in ("book", "base") + PODS:
+        r = res["runs"][ln]
+        pos, vol = r["pos"], r.get("vol")
+        if dm not in pos.index:
+            continue
+        p = pos.loc[dm].fillna(0)
+        v = vol.loc[dm] if vol is not None and dm in vol.index else None
+        mk = []
+        for k, x in p.items():
+            if x == 0:
+                continue
+            pv = float(x * v[k]) if v is not None and k in v.index and pd.notna(v[k]) else None
+            mk.append([k, round(pv, 6) if pv is not None else None, round(float(x), 6)])
+        mk.sort(key=lambda a: -abs(a[1] if a[1] is not None else a[2]))
+        out[ln] = {"decision": str(dm), "held_in": str(dm + 1), "markets": mk}
+    for c, pos in res["card"]["pos"].items():
+        if dm not in pos.index:
+            continue
+        p = pos.loc[dm].fillna(0)
+        out[c] = {"decision": str(dm), "held_in": str(dm + 1),
+                  "markets": [[k, None, round(float(x) * B2.HELD, 6)] for k, x in p.items() if x != 0]}
+    h = res["card"]["held"]["card 4 R1"]
+    on = bool(h.iloc[-1]) if len(h) else False
+    out["c4r1"] = {"decision": str(dm), "held_in": str(dm + 1), "markets": [["eq_us_spx", None, None]] if on else [],
+                   "window_on_latest_month": str(h.index[-1]) if len(h) else None, "on": on}
+    return out
+
+
+# =====================================================================================================================
+# main
+# =====================================================================================================================
+def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_line, hl, dm, files):
+    out = ["# Global Macro Book: strategy record", "",
+           "Run %s UTC by %s (%s). Free public data only. Paper research only, not investment advice." % (
+               run_utc, VERSION, LIVE_ENGINE), ""]
+    pl = pos_txt.rstrip("\n").split("\n")
+    k0 = next((i for i, x in enumerate(pl) if x.startswith("## Result")), 0)
+    out += pl[k0:] + [""]
+    out += ["## Returns of the ten lines (returns.csv)", "", "```"] + gate_r_text(gr) + ["```", ""]
+    if dm is not None:
+        out += ["Earning months %s..%s. Rows added %d, restated %d. Ledger rows %d." % (
+            LIVE_FIRST, dm, len(added), len(restated), len(rr)), ""]
+        last = {}
+        for r in rr:
+            last[(r[0], r[2])] = r
+        ms = sorted({m for m, _ in last})
+        if ms:
+            out += ["| Month | " + " | ".join(NAMES[k] for k in ALL) + " |", "|---" * (len(ALL) + 1) + "|"]
+            for m in ms[-6:]:
+                cells = []
+                for k in ALL:
+                    r = last.get((m, k))
+                    if r is None:
+                        cells.append("")
+                    else:
+                        cells.append(("%+.2f%%" % (100 * float(r[3])) if r[3] != "" else "n/a") +
+                                     ("" if r[4] == OFFICIAL else " (held)"))
+                out.append("| %s | %s |" % (m, " | ".join(cells)))
+            out.append("")
+            held = [r for (m, k), r in last.items() if r[4] != OFFICIAL]
+            if held:
+                out += ["Held, not verified (newest row of each):"] + ["- %s %s: %s" % (r[0], r[2], r[5]) for r in
+                                                                       sorted(held)] + [""]
+    out += ["## Data entry D3 (gap fill from daily prices, months from %s)" % FILL_FROM, ""]
+    used = [r for r in fills_rows if r["months"]]
+    out += (["- %s %s: match %.1f%% over %d months -> %s %s" % (
+        r["market"], r["symbol"], 100 * r["rate"] if r["rate"] == r["rate"] else float("nan"), r["n_both"],
+        "filled" if r["use"] else "not filled (match below 95%)", ",".join(r["months"])) for r in used] or
+            ["- no month to fill"]) + [""]
+    if compare_line:
+        out += [compare_line, ""]
+    out += health_text(hl)
+    out += ["Card inputs (sha256 of the files read): " + ", ".join("%s %s" % (k, v[:12]) for k, v in files.items()), ""]
+    return "\n".join(out) + "\n"
+
+
+def run(args):
+    os.makedirs(args.out, exist_ok=True)
+    run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+    today = pd.Timestamp(args.today) if args.today else pd.Timestamp(dt.datetime.now(dt.timezone.utc).date())
+    led_in = args.ledger or os.path.join(args.out, "ledger.csv.gz")
+    ret_in = args.returns or os.path.join(args.out, "returns.csv")
+    old_rows = []
+    if os.path.exists(led_in):
+        hdr, old_rows = L.read_csv_gz(led_in)
+        if hdr != L.COLUMNS:
+            raise ValueError("the previous ledger's columns are not the rules_detail columns")
+    old_ret = read_returns(ret_in)
+    ref_hdr, ref_rows = L.read_csv_gz(args.ref_detail)
+    if ref_hdr != L.COLUMNS:
+        raise ValueError("the PC export's columns are not the registered rules_detail columns")
+    ref = read_series(args.ref_series)
+    ref_book = L.read_series_book(args.ref_series)
+
+    M = L.setup(args.raw)
+    from gm import daily as DLm
+    gs = _quiet(DLm.yahoo_daily, "^GSPC")
+    from gm import execution as EX
+    days0 = EX.nyse_days(seal=None, gspc=gs)
+    fills_rows, fills = ([], {}) if args.no_fill else _quiet(fill_plan, M["P"], M["DL"], days0)
+    res = run_lines(M, args.raw, fills)
+    res["P"] = M["P"]
+    run_ = res["run"]
+    R, bk = run_["R"], run_["bk"]
+    dm = L.decision_month(R, run_["days"], bk["pos"], today)
+    print("%s | book %s | engine %s | data through %s | decision month %s | previous ledger rows %d, returns rows %d" % (
+        VERSION, run_["cfg"]["name"], LIVE_ENGINE, pd.DatetimeIndex(run_["days"]).max().date(), dm, len(old_rows),
+        len(old_ret)))
+    # positions (live.py, unchanged)
+    last = str(max(dm, P_(L.GATE_LAST))) if dm is not None else L.GATE_LAST
+    new_rows = L.rows_from_frame(run_["mf"], L.FIRST, last)
+    g = L.gate(ref_rows, new_rows, bk["net"], ref_book)
+    why = list(g["why"]) + ["code path: " + p for p in run_["config_problems"]]
+    if dm is None:
+        why.append("no complete decision month in the data")
+    pos_ok = g["ok"] and not run_["config_problems"] and dm is not None
+    for x in L.gate_lines(g):
+        print(x)
+    changes = {"positions": False, "returns": False, "positions_gate": bool(pos_ok)}
+    if pos_ok:
+        rows, added, restated, later = L.ledger_update(old_rows, new_rows, dm)
+        L.write_csv_gz(os.path.join(args.out, "ledger.csv.gz"), rows)
+        hdr2, back = L.read_csv_gz(os.path.join(args.out, "ledger.csv.gz"))
+        if hdr2 != L.COLUMNS or back[:len(old_rows)] != [list(r) for r in old_rows] or len(back) != len(rows):
+            raise RuntimeError("append-only check failed after writing the ledger")
+        latest = [r for r in new_rows if r[0] == str(dm)]
+        hold = L.holdings(latest)
+        held = [r[2] for r in latest if L._num(r[L.COLUMNS.index("book")]) != 0]
+        stale = sorted(k for k in held if k in R.columns and pd.isna(R.at[dm, k]))
+        pos_txt = L.status_text(run_utc, True, g, why, dm, added, restated, later, hold, stale, rows)
+        from gm import config as CF
+        js = {"tool": VERSION, "run_utc": run_utc, "book": run_["cfg"]["name"], "config_hash": CF.cfg_hash(run_["cfg"]),
+              "engine": LIVE_ENGINE, "decision_month": str(dm), "period": L.period_of(dm),
+              "timing": "positions set at the close of the last NYSE day of the decision month, traded at the close of "
+                        "the first NYSE day of the next month and held through it",
+              "units": "book / trend / carry / value / econ = position x volatility (fraction of capital at risk a year)",
+              "gate": {"ok": True, "corr": g["corr"]["corr"],
+                       "fields": {f: {k: v[k] for k in ("nonzero", "maxdiff", "over", "share")}
+                                  for f, v in g["pos"]["fields"].items()}},
+              "added": added, "restated": restated, "stale_markets": stale, "data_behind": bool(dm < P_(today) - 1),
+              "inputs": dict(zip(("files", "sha256"), L.inputs_digest(args.raw))),
+              "by_type": hold, "columns": list(L.COLUMNS), "markets": [dict(zip(L.COLUMNS, r)) for r in latest]}
+        with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as f:
+            json.dump(js, f, indent=1)
+        changes["positions"] = bool(added or restated)
+    else:
+        if old_rows:
+            L.write_csv_gz(os.path.join(args.out, "ledger.csv.gz"), old_rows)
+        pos_txt = L.status_text(run_utc, False, g, why, None, [], [], [], {}, [], [])
+        for w in why:
+            print("FAIL (positions): " + w)
+    # returns
+    gr = gate_r(res["lines"], ref)
+    for x in gate_r_text(gr):
+        print(x)
+    comp = compute_returns(res, dm, gr, pos_ok)
+    rr, radd, rres = returns_update(old_ret, comp, run_utc)
+    write_returns(os.path.join(args.out, "returns.csv"), rr)
+    if read_returns(os.path.join(args.out, "returns.csv"))[:len(old_ret)] != [list(r) for r in old_ret]:
+        raise RuntimeError("append-only check failed after writing returns.csv")
+    changes["returns"] = bool(radd or rres)
+    # D3: the book's latest month with and without the fill (7.14 item 6 (b))
+    cmp_line = ""
+    if fills and dm is not None:
+        res0 = run_lines(M, args.raw, None)
+        a, b = res["lines"]["book"].get(dm, np.nan), res0["lines"]["book"].get(dm, np.nan)
+        cmp_line = "D3 old beside new: the book's return in %s with the fill %s, without it %s." % (
+            dm, "%+.4f%%" % (100 * a) if a == a else "n/a", "%+.4f%%" % (100 * b) if b == b else "n/a")
+        print(cmp_line)
+    hl = health(res, dm, today, ref, rr, fills_rows, pos_ok, gr)
+    hl.update({"tool": VERSION, "run_utc": run_utc, "decision_month": str(dm) if dm is not None else None,
+               "engine": LIVE_ENGINE})
+    with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:
+        json.dump(hl, f, indent=1, default=str)
+    with open(os.path.join(args.out, "lines.json"), "w", encoding="utf-8") as f:
+        json.dump({"tool": VERSION, "run_utc": run_utc, "lines": lines_json(res, dm)}, f, indent=1)
+    txt = status_text(run_utc, pos_txt, gr, rr, radd, rres, fills_rows, cmp_line, hl, dm, res["files"])
+    with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
+        f.write(txt)
+    with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
+        json.dump(changes, f)
+    print("%s | decision month %s | positions gate %s | returns rows added %d, restated %d | positions changed %s" % (
+        VERSION, dm, "PASS" if pos_ok else "FAIL", len(radd), len(rres), changes["positions"]))
+    return 0
+
+
+def parse_args(argv):
+    ap = argparse.ArgumentParser(prog="python -m tools.gm_live.record")
+    ap.add_argument("out")
+    ap.add_argument("--raw", default=os.path.join(L.REPO, "cache", "macro", "raw"))
+    ap.add_argument("--ledger", default=None)
+    ap.add_argument("--returns", default=None)
+    ap.add_argument("--ref-detail", default=os.path.join(L.REPO, "gm", "site_data", "rules_detail.csv.gz"))
+    ap.add_argument("--ref-series", default=os.path.join(L.REPO, "gm", "site_data", "series.csv"))
+    ap.add_argument("--today", default=None)
+    ap.add_argument("--no-fill", action="store_true", help="data entry D3 off (tests and comparisons only)")
+    return ap.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        return run(args)
+    except Exception as e:                                       # noqa: BLE001
+        traceback.print_exc()
+        os.makedirs(args.out, exist_ok=True)
+        with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
+            f.write("# Global Macro Book: strategy record\n\n## Result: ERROR - nothing written\n\n%s: %s\n\nThe pages "
+                    "keep showing the latest record on file.\n" % (type(e).__name__, str(e)[:300]))
+        with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
+            json.dump({"positions": False, "returns": False, "error": True}, f)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

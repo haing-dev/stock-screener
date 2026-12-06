@@ -1125,6 +1125,12 @@ print("\nMonthly paper portfolio (gm_live 1.2.0, invented rows)")
 import gm_live_smoke  # noqa: E402
 gm_live_smoke.run(check)
 
+# Strategy record (tools/gm_live/record.py, week.py; gm/CHANGES.md "Strategy record ...", 2026-12-06): GATE R, the
+# append-only returns ledger, per-month checks, data entry D3 (truncation, reproduction), bands, weekly estimate, drafts
+print("\nStrategy record (gm_live 2.0.0, invented series)")
+import gm_record_smoke  # noqa: E402
+gm_record_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],

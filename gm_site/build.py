@@ -12,6 +12,17 @@ descriptive statistics, and writes macro_book_site/:
 Refuses to write unencrypted data unless preview=True (local preview only; never published). Outside preview the CSV
 must be the PC job's real export (verify_export: shape + cell-for-cell equal to the committed report's SERIES lines).
 
+Site v5 (gm/CHANGES.md "Strategy record ...", item 10, 2026-12-06): book / trend / carry / value / econ / watch.html =
+one screen per strategy (gm_site/web/page_strategy.html + strategy.js) with the earlier write-up collapsed under it;
+portfolio.html forwards to book.html. The monitor's pages (another track) are composed here, never written here:
+  index.html <- gm_site/web/monitor/home.html, situations.html <- .../situations.html, time-machine.html <-
+  .../time-machine.html, track-record.html <- .../track-record.html, each with gm_site/web/monitor/monitor.js inlined;
+  base.html calls renderMonitor(page) (page = "home", "situations", "time-machine", "track-record"), which monitor.js
+  defines; its data = D.monitor = {file stem: JSON} of macro/site_data/monitor/*.json, inside the encrypted payload.
+  Without a fragment: Home = a short strategies page, the others a plain "being built" page.
+The live record enters as D.live (gm_site/live.py: live_returns.csv, live_lines.json, live_health.json, live_week.json,
+copied in by the site workflow; all optional).
+
 Statistics (closed in the entry, item 5): Sharpe = mean / sd (ddof 1) x sqrt 12; annual return = mean x 12; volatility =
 sd x sqrt 12; worst fall = compounded index from 1 at the period start, the start counted as a peak; alpha vs S&P = 12 x
 the OLS intercept of the strategy's monthly excess return on the S&P's (eq_us_spx), t = Newey-West (Bartlett, 6 lags);
@@ -35,9 +46,15 @@ REPAIRS_PC = os.path.join(REPO, "gm", "site_data", "repairs_pc.json")   # tools/
 REPAIRS_PC2 = os.path.join(REPO, "gm", "site_data", "repairs_pc2.json")  # tools/gm_repairs/pc_results2.py (gm_repairs_v2)
 SALT_PATH = os.path.join(REPO, "data", "gm_site_salt.json")
 BASE = os.path.join(HERE, "web", "base.html")              # site v4: shared head, lock, navigation and script
-PAGES = (("index.html", "page_home.html", "home", ""), ("trend.html", "page_rule.html", "rule", "trend"),
-         ("carry.html", "page_rule.html", "rule", "carry"), ("value.html", "page_rule.html", "rule", "value"),
-         ("econ.html", "page_rule.html", "rule", "econ"), ("portfolio.html", "page_portfolio.html", "portfolio", ""))
+# site v5 (gm/CHANGES.md "Strategy record ...", item 10): one screen per strategy, the write-up collapsed under it; the
+# monitor's pages (another track) composed from gm_site/web/monitor/ when they exist.
+STRATEGY_PAGES = (("book.html", "book", "page_home.html"), ("trend.html", "trend", "page_rule.html"),
+                  ("carry.html", "carry", "page_rule.html"), ("value.html", "value", "page_rule.html"),
+                  ("econ.html", "econ", "page_rule.html"), ("watch.html", "watch", None))
+MONITOR_PAGES = (("index.html", "home", "Home"), ("situations.html", "situations", "Situations"),
+                 ("time-machine.html", "time-machine", "Time machine"), ("track-record.html", "track-record", "Track record"))
+MONITOR_WEB = os.path.join(HERE, "web", "monitor")       # owned by the monitor track: <key>.html + monitor.js
+PAGES = tuple((n, "strategy", r) for n, r, _f in STRATEGY_PAGES) + tuple((n, k, "") for n, k, _t in MONITOR_PAGES)
 ETF_MAP = os.path.join(REPO, "gm", "site_data", "etf_map.csv")                # site v4 item 4
 TREND_COMPARE = os.path.join(REPO, "gm", "site_data", "trend_compare.json")   # site v4 item 3
 RECORD = os.path.join(HERE, "web", "record.html")           # the technical record (the page of site v1)
@@ -46,7 +63,7 @@ REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-4.0.0"
+VERSION = "gm_site-5.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -78,6 +95,16 @@ HEADERS = """/*
 /econ.html
   Cache-Control: no-cache
 /portfolio.html
+  Cache-Control: no-cache
+/book.html
+  Cache-Control: no-cache
+/watch.html
+  Cache-Control: no-cache
+/situations.html
+  Cache-Control: no-cache
+/time-machine.html
+  Cache-Control: no-cache
+/track-record.html
   Cache-Control: no-cache
 /data/*
   Cache-Control: no-cache
@@ -363,6 +390,7 @@ def worst_quarters(s, n=10):
 
 
 def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
+    from gm_site import live as LIVE
     from gm_site import paper as PAPER
     from gm_site import rules as RULES
     macro, positions, pp = PAPER.build(s, strict=paper_strict)
@@ -389,7 +417,8 @@ def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
             "periods": [{"key": k, "label": lab, "from": a, "to": b} for k, lab, a, b in per],
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
             "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules,
-            "etf": _etf_map(), "trend_compare": _json_or_none(TREND_COMPARE)}
+            "etf": _etf_map(), "trend_compare": _json_or_none(TREND_COMPARE), "live": LIVE.load(),
+            "monitor": LIVE.load_monitor()}
 
 
 def _etf_map():
@@ -407,12 +436,37 @@ def _json_or_none(path):
         return json.load(f)
 
 
-def page_html(base, fragment, page, rule, built):
-    """One self-contained page: the shared base with the page's body in place of <!--PAGE-->."""
-    pages_js = open(os.path.join(HERE, "web", "pages.js"), encoding="utf-8").read()
-    html = base.replace("/*__PAGES_JS__*/", pages_js).replace("<!--PAGE-->", fragment)
+def _read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def page_html(base, fragment, page, rule, built, monitor_js=""):
+    """One self-contained page: the shared base with the page's body in place of <!--PAGE--> and the scripts inlined
+    (pages.js + strategy.js always; the monitor's monitor.js on the monitor's pages)."""
+    js = _read(os.path.join(HERE, "web", "pages.js")) + "\n" + _read(os.path.join(HERE, "web", "strategy.js"))
+    html = base.replace("/*__PAGES_JS__*/", js).replace("/*__MONITOR_JS__*/", monitor_js).replace("<!--PAGE-->", fragment)
     html = html.replace("__PAGE__", page).replace("__RULE__", rule)
     return html.replace("__BUILD__", built)
+
+
+def strategy_fragment(rule, more):
+    """The one-screen strategy page with the earlier write-up (page_home / page_rule) collapsed under it."""
+    frag = _read(os.path.join(HERE, "web", "page_strategy.html"))
+    inner = _read(os.path.join(HERE, "web", more)) if more else '<div id="watchMore"></div>'
+    return frag.replace("<!--MORE-->", inner)
+
+
+def monitor_fragment(key, title, monitor_web=MONITOR_WEB):
+    """-> (fragment, monitor.js text, page key). The monitor's own fragment when gm_site/web/monitor/<key>.html exists;
+    else the short strategies page for Home and a plain 'being built' page for the others."""
+    p = os.path.join(monitor_web, key + ".html")
+    if os.path.exists(p):
+        js = os.path.join(monitor_web, "monitor.js")
+        return _read(p), (_read(js) if os.path.exists(js) else ""), key
+    if key == "home":
+        return _read(os.path.join(HERE, "web", "page_landing.html")), "", "landing"
+    return _read(os.path.join(HERE, "web", "page_building.html")).replace("__TITLE__", title), "", key
 
 
 # =====================================================================================================================
@@ -438,11 +492,16 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     info = dict(sealer.info, check=base64.b64encode(sealer.seal({"ok": True})).decode())
     with open(os.path.join(out_dir, "data", "keyinfo.json"), "w", encoding="utf-8") as f:
         json.dump(info, f)
-    base = open(BASE, encoding="utf-8").read()
-    for name, frag, page, rule in PAGES:
-        fragment = open(os.path.join(HERE, "web", frag), encoding="utf-8").read()
+    base = _read(BASE)
+    for name, rule, more in STRATEGY_PAGES:
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
-            f.write(page_html(base, fragment, page, rule, data["meta"]["built"]))
+            f.write(page_html(base, strategy_fragment(rule, more), "strategy", rule, data["meta"]["built"]))
+    for name, key, title in MONITOR_PAGES:
+        frag, mjs, page = monitor_fragment(key, title)
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(page_html(base, frag, page, "", data["meta"]["built"], mjs))
+    with open(os.path.join(out_dir, "portfolio.html"), "w", encoding="utf-8") as f:
+        f.write(_read(os.path.join(HERE, "web", "portfolio_moved.html")))
     for src, name in ((EPISODES, "episodes.html"), (RECORD, "record.html")):
         html = open(src, encoding="utf-8").read().replace("__BUILD__", data["meta"]["built"])
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:

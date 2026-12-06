@@ -1,0 +1,85 @@
+name: Global Macro Book weekly estimate (paper)
+# DRAFT (gm/CHANGES.md "Strategy record ...", item 8, registered 2026-12-06). NOT switched on: copy to
+# .github/workflows/gm_week.yml only after the independent check.
+#
+# Every Saturday: restore the free downloads from branch macro-data, refresh them with the macro fetch steps (each series
+# fails on its own; nothing is pushed back to macro-data), run tools/gm_live/week.py: the latest decision's positions
+# marked with free daily prices. ESTIMATES ONLY: carry income, interest on cash and trading costs are left out; the
+# official monthly figure (gm_live.yml) replaces them. Output week.json + week.md to branch gm-live-week (force-pushed;
+# the previous week.json is read first so the last estimate of each month is kept for the pages). Never touches the
+# ledger branch gm-live-record.
+on:
+  schedule:
+    - cron: "41 13 * * 6"          # Saturdays 13:41 UTC (after Friday's closes and most Friday data)
+  workflow_dispatch:
+
+concurrency:
+  group: gm-week
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write                   # to start the site build
+
+jobs:
+  week:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Libraries
+        run: pip install -r requirements.txt xlrd==2.0.2 pandas==3.0.5 numpy==2.5.3 openpyxl==3.1.5 || pip install -r requirements.txt xlrd
+
+      - name: Free downloads (branch macro-data)
+        run: |
+          git clone -q --depth 1 --branch macro-data "$REPO_URL" md
+          mkdir -p cache/macro/raw && cp -r md/. cache/macro/raw/ && rm -rf cache/macro/raw/.git md
+
+      - name: Refresh the free downloads (fetch + research_fetch; a failed series keeps its old file)
+        continue-on-error: true
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          python -m macro.run fetch,research_fetch > fetch_full.log 2>&1 || echo "fetch step ended with an error"
+          tail -n 60 fetch_full.log | sed -E 's/(api_key=)[^& "]+/\1.../g' > fetch.log
+          rm -f fetch_full.log
+
+      - name: Previous estimate (branch gm-live-week, if it exists)
+        run: |
+          mkdir -p week_out
+          if git clone -q --depth 1 --branch gm-live-week "$REPO_URL" prev 2>/dev/null; then cp prev/week.json prev_week.json 2>/dev/null || true; fi
+          rm -rf prev
+
+      - name: Estimate
+        shell: bash
+        run: |
+          set -o pipefail
+          ARGS=""; [ -f prev_week.json ] && ARGS="--prev prev_week.json"
+          python -m tools.gm_live.week week_out --raw cache/macro/raw $ARGS 2>&1 | tee week_out/run.log
+
+      - name: Publish (branch gm-live-week, force-pushed; estimates only)
+        if: success()
+        shell: bash
+        run: |
+          cp fetch.log week_out/ 2>/dev/null || true
+          cd week_out && git init -q -b gm-live-week
+          git -c user.name=gm-week-bot -c user.email=gm-week-bot@users.noreply.github.com add -A
+          git -c user.name=gm-week-bot -c user.email=gm-week-bot@users.noreply.github.com commit -q -m "gm weekly estimate ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" gm-live-week
+
+      - name: Update the site
+        if: success()
+        run: |
+          curl -s -o /dev/null -w "dispatch gm_site.yml: HTTP %{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/gm_site.yml/dispatches" -d '{"ref":"main"}'

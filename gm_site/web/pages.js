@@ -56,19 +56,14 @@ function twoPeriods(key){
   return `<div class="tw" style="max-width:620px"><table><thead><tr><th></th><th class="n">1975–2010<br><span style="font-weight:400">built on these years</span></th><th class="n">${h ? h.from.slice(0, 4) + "–" + h.to.slice(0, 4) : "2011–"}<br><span style="font-weight:400">never seen while building</span></th></tr></thead><tbody>` +
     row("Return a year above cash", x => pct(x.ann)) + row("Return per unit of risk", x => x.sharpe == null ? "–" : x.sharpe.toFixed(2)) + row("Size of swings", x => pct(x.vol)) + row("Worst fall from a high", x => pct(-Math.abs(x.maxdd), 0)) + `</tbody></table></div>`;
 }
-function etfCell(key){
-  const e = D.etf && D.etf[key]; if (!e) return `<span class="none">–</span>`;
-  if (!e.etf) return `<span class="none" title="${esc(e.differs)}">Futures only</span>`;
-  return `<span class="tk" title="${esc(e.etf_tracks + ". " + e.differs)}">${esc(e.etf)}</span>${e.match === "same index" || e.match === "same market" || e.match === "same currency" || e.match.startsWith("same") ? "" : ` <span class="none">(close)</span>`}`;
-}
 function heldNow(){ const L = DT ? DT.months[DT.months.length - 1] : null; return L ? {set: L, held: addMonth(L, 1), i: DTM[L]} : null; }
-function ruleHoldings(rule, n){
+function ruleHoldings(rule, n){                               // site v5: no fund names on the strategy pages (plan S7)
   const H = heldNow(); if (!H) return "";
   const list = DT.markets.map((d, k) => [k, mPos(rule, k, H.held)]).filter(a => a[1] != null && Math.abs(a[1]) >= 0.0005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n);
   if (!list.length) return `<p>No position.</p>`;
-  return `<div class="tw"><table class="hold"><thead><tr><th>Market</th><th>Decision</th><th>Why</th><th>Hold it with</th></tr></thead><tbody>` + list.map(([k, x]) => {
+  return `<div class="tw"><table class="hold"><thead><tr><th>Market</th><th>Decision</th><th>Why</th></tr></thead><tbody>` + list.map(([k, x]) => {
     const rs = reason(rule, k, H.held);
-    return `<tr><td>${esc(cap1(DT.markets[k].name.replace(/^the /, "")))}</td><td><span class="dc">${dchip(x, SCR[rule])}</span></td><td>${rs ? esc(cap1(rs.short)) : ""}</td><td>${etfCell(DT.markets[k].key)}</td></tr>`; }).join("") + `</tbody></table></div>`;
+    return `<tr><td>${esc(cap1(DT.markets[k].name.replace(/^the /, "")))}</td><td><span class="dc">${dchip(x, SCR[rule])}</span></td><td>${rs ? esc(cap1(rs.short)) : ""}</td></tr>`; }).join("") + `</tbody></table></div>`;
 }
 const signTable = () => `<div class="tw"><table class="mt sg"><thead><tr><th>Reading, when it is rising</th><th>Stocks</th><th>Bonds</th><th>The currency</th><th>Commodities</th></tr></thead><tbody>
   <tr><td><b>Inflation</b></td><td class="ag">against</td><td class="ag">against</td><td class="fo">for</td><td class="fo">for</td></tr>
@@ -115,7 +110,7 @@ function renderRule(){
     <section><h2>What it measures</h2>${mt}${r === "econ" ? signTable() : ""}</section>
     <section><h2>Its record</h2><div class="prose"><p>The rule's line against the S&amp;P 500, and under it what the rule held, market by market. ${DT ? "Point at any square to see the readings behind that decision." : ""}</p></div>${recordFigs(r, t.name)}
       <figure class="ex"><p class="ex-h"><b>Exhibit ${++EX}.</b> The two periods</p><p class="ex-s">The rule on its own, after costs. Only the second column is a fair test.</p>${twoPeriods(r)}</figure></section>
-    <section><h2>What it holds now</h2>${H ? `<p class="asof">Decided at the end of <b>${mlong(H.set)}</b>, held during ${mlong(H.held)}. The ten largest positions.</p>${ruleHoldings(r, 10)}<p class="ex-n">"Hold it with" names the US-listed fund closest to each market. "(close)" means it tracks a similar but not identical index; point at it for what differs. The book itself trades futures.</p>` : ""}</section>
+    <section><h2>What it holds now</h2>${H ? `<p class="asof">Decided at the end of <b>${mlong(H.set)}</b>, held during ${mlong(H.held)}. The ten largest positions.</p>${ruleHoldings(r, 10)}<p class="ex-n">The book trades futures-style positions, long and short, with leverage; it is not built to be copied with funds.</p>` : ""}</section>
     <section><h2>What we found</h2><div class="prose"><ul class="found">${found.map(x => `<li>${x}</li>`).join("")}</ul></div></section>
     ${r === "trend" ? trendVsFunds() : ""}`;
   wireCtl();
@@ -134,35 +129,22 @@ function renderNowHome(H){
   const L = latestSet(), useDT = H && L.grp && H.set > L.grp, setM = useDT ? H.set : L.grp, i = PI[L.grp], held = addMonth(setM, 1);
   const net = c => useDT ? DT.markets.reduce((a, d, k) => a + (d.type === c ? (DT.pos.book[H.i * DT.nk + k] || 0) : 0), 0) : D.positions.x[c + "_net"][i];
   const g = TYPES.map(([c, name]) => { const x = net(c); return `<div class="g"><b>${name}</b><i style="background:var(${x == null || Math.abs(x) < 0.002 ? "--mid" : x > 0 ? "--long" : "--short"})"></i>${x == null || Math.abs(x) < 0.002 ? "about flat" : (x > 0 ? "long" : "short") + ", " + sizeWordR(SCG.book, x)}</div>`; }).join("");
-  $("#nowCard").innerHTML = `<p class="asof">Decided at the end of <b>${mlong(setM)}</b>, held during ${mlong(held)}. ${liveNote(setM)}</p><div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar. <a href="portfolio.html">Every position, with the fund you could hold it through</a>.</p>`;
+  $("#nowCard").innerHTML = `<p class="asof">Decided at the end of <b>${mlong(setM)}</b>, held during ${mlong(held)}. ${liveNote(setM)}</p><div class="gr">${g}</div><p>Currencies are counted against the US dollar: short means the book favours the dollar. Every position is listed at the top of this page.</p>`;
 }
 function liveNote(m){ const stale = (new Date().getFullYear() * 12 + new Date().getMonth()) - ((+m.slice(0, 4)) * 12 + (+m.slice(5, 7) - 1));
   const live = DT && DT.live_months ? `Decisions from October 2026 on come from the monthly run. ` : "";
   return live + (stale > 1 ? "This is the latest decision on file; the monthly run adds each new month a few days after month-end." : ""); }
 
-function renderPortfolio(){
-  EX = 0; const H = heldNow(); if (!H){ $("#holdings").innerHTML = "<p>The market-by-market positions are not on file yet.</p>"; return; }
-  const iPrev = H.i - 1, xs = DT.markets.map((d, k) => DT.pos.book[H.i * DT.nk + k] || 0), tot = xs.reduce((a, x) => a + Math.abs(x), 0) || 1;
-  $("#pAsof").innerHTML = `Decided at the end of <b>${mlong(H.set)}</b>, held during ${mlong(H.held)}. ${liveNote(H.set)}`;
-  const change = (x, p) => { const z = 0.0005; if (Math.abs(p) < z && Math.abs(x) >= z) return "New"; if (Math.abs(x) < z && Math.abs(p) >= z) return "Closed";
-    if (Math.sign(x) !== Math.sign(p)) return x > 0 ? "Switched to long" : "Switched to short"; const r = Math.abs(x) / Math.abs(p); return r > 1.25 ? "Added" : r < 0.8 ? "Cut" : "About the same"; };
-  let rows = "";
-  for (const [c, name] of TYPES){
-    const ks = DT.markets.map((d, k) => k).filter(k => DT.markets[k].type === c && (Math.abs(xs[k]) >= 0.0005 || Math.abs(DT.pos.book[iPrev * DT.nk + k] || 0) >= 0.0005)).sort((a, b) => Math.abs(xs[b]) - Math.abs(xs[a]));
-    if (!ks.length) continue;
-    const net = ks.reduce((a, k) => a + xs[k], 0);
-    rows += `<tr class="grp"><td colspan="6">${name} <span class="none">${Math.abs(net) / tot < 0.02 ? "about flat overall" : (net > 0 ? "net long" : "net short") + ", " + Math.round(Math.abs(net) / tot * 100) + "% of the book's risk"}</span></td></tr>` + ks.map(k => {
-      const x = xs[k], p = DT.pos.book[iPrev * DT.nk + k] || 0, rl = RULES.slice(0, 4).map(r => [r.name, mPos(r.id, k, H.held)]).filter(a => a[1] != null && Math.abs(a[1]) >= 0.0005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-      return `<tr><td>${esc(cap1(DT.markets[k].name.replace(/^the /, "")))}</td><td><span class="dc">${dchip(Math.abs(x) < 0.0005 ? 0 : x, SCR.book)}</span></td><td class="n">${Math.abs(x) < 0.0005 ? "–" : (x < 0 ? MINUS : "") + (Math.abs(x) / tot * 100).toFixed(1) + "%"}</td><td>${change(x, p)}</td><td>${etfCell(DT.markets[k].key)}</td><td class="none">${rl.map(([n, v]) => `${n} ${v > 0 ? "long" : "short"}`).join(", ")}</td></tr>`; }).join("");
+function renderPage(){                                        // site v5: strategy pages, landing, monitor pages
+  const cur = PAGE === "strategy" || PAGE === "rule" ? PRULE : PAGE === "landing" ? "home" : PAGE;
+  $$(".nav nav a").forEach(a => { if (a.dataset.p === cur) a.setAttribute("aria-current", "page"); });
+  if (PAGE === "strategy"){
+    renderStrategy(PRULE);
+    if (PRULE === "book") renderHome(); else if (RT[PRULE]) renderRule(); else renderWatchMore();
+    document.title = (PRULE === "book" ? "Book" : PRULE === "watch" ? "On watch" : RT[PRULE].name) + " - The Macro Book";
+    const mo = $("#more"); if (mo) mo.addEventListener("toggle", () => { if (mo.open) drawAll(); });
   }
-  $("#holdings").innerHTML = `<div class="tw"><table class="hold"><thead><tr><th>Market</th><th>Position</th><th class="n">Share of risk</th><th>Since last month</th><th>Hold it with</th><th>Rules behind it</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  $("#pFigs").innerHTML = recordFigs("book", "The macro book");
-  const b = D.stats.book, M = D.months, c = D.series.cash; let v = 100, vs = 100;
-  const i11 = MI["2011-01"]; for (let i = i11; i < M.length; i++){ v *= 1 + (D.series.book[i] || 0) + (c[i] || 0); vs *= 1 + (spxRet(i) || 0); }
-  $("#pKpis").innerHTML = `<div><b>${money(v)}</b>$100 in the book from January 2011, with interest on cash</div><div><b>${money(vs)}</b>$100 in the S&amp;P 500 over the same years</div><div><b>${pct(-Math.abs(b.holdout.maxdd), 0)}</b>the book's worst fall in those years</div>`;
-  wireCtl();
-}
-function renderPage(){
-  const cur = PAGE === "rule" ? PRULE : PAGE; $$(".nav nav a").forEach(a => { if (a.dataset.p === cur) a.setAttribute("aria-current", "page"); });
-  if (PAGE === "rule") renderRule(); else if (PAGE === "portfolio") renderPortfolio(); else renderHome();
+  else if (PAGE === "rule") renderRule(); else if (PAGE === "home") renderHome();
+  else if (PAGE === "landing") renderLanding();
+  else if (typeof renderMonitor === "function") renderMonitor(PAGE);
 }
