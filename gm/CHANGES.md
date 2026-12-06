@@ -103,6 +103,20 @@ freeze record's gm file hashes and every PC job stay valid. Name of the live eng
    none on positions (the engine has spliced the German rate into the euro rate since 2026-02, as frozen in panel.py);
    the W5 flag "euro 3-month rate: registered replacement check failed (D1)" stays on, and the euro rate is carried 12
    months after the German series ends.
+10. Pages (descriptive). The macro-book site gets one screen each for Book, Trend, Carry, Value, Economic trend and On
+   watch: one sentence on what it does; the tools ("futures-style, long and short, with leverage; not built for funds");
+   a scoreboard (this week* and month so far* from item 8, last month, since going live, last 12 months, 2011-2026),
+   with the S&P 500 beside it, each line plus interest on cash as on the rule pages now; one chart of $100 grown with
+   Live / 1 year / 5 years / All; holdings by market (no fund names); the health flags; the existing write-up collapsed
+   under it. Navigation: Home | Situations | Time machine | Track record || Book | Trend | Carry | Value | Economic trend
+   | On watch | More (Episodes, Technical record). Home, Situations, Time machine and Track record are the monitor's
+   (another track; built from gm_site/web/monitor/ and macro/site_data/monitor/*.json when present, else a plain "being
+   built" page). Fund names leave the strategy pages (plan S7); portfolio.html forwards to book.html. Every number on a
+   page comes from data; losses are shown; no macro commentary, no fund advice.
+11. Tests: smoke tests for the gates, the ledger, the data entries (truncation: cutting the inputs at a date leaves every
+   earlier filled value unchanged; reproduction: with the entries on, every panel cell and every line before 2026-12
+   equals the run with them off), the weekly estimate and the pages; tests/run_tests.py must print ALL TESTS PASSED.
+
 Code and cloud gates (2026-12-06; entry a7cbf2f and D1 result d0b49b0 BEFORE the code; NOT ACTIVE: nothing new in
 .github/workflows, nothing dispatched; gm/ files unchanged). tools/gm_live/record.py gm_live-2.0.0 (sha256
 9c3aa3bffef98465...; live.py 1.2.0 imported unchanged), tools/gm_live/week.py gm_live-week-1.0.0 (eefa8c2664ea3167...),
@@ -129,19 +143,54 @@ missing) and spx / cash official; a re-run appended nothing. D3 reproduction on 
 ledger.csv.gz identical with the fill on and off (nothing is filled before 2026-12). Weekly estimate on the same store
 as of 2026-10-31: works; risk covered 2-35% because FRED daily yields and FX rates lag the latest day (as registered:
 "price on the latest day"). NOT tested: the drafts on GitHub runners, a live month with refreshed data, a real D3 fill.
-10. Pages (descriptive). The macro-book site gets one screen each for Book, Trend, Carry, Value, Economic trend and On
-   watch: one sentence on what it does; the tools ("futures-style, long and short, with leverage; not built for funds");
-   a scoreboard (this week* and month so far* from item 8, last month, since going live, last 12 months, 2011-2026),
-   with the S&P 500 beside it, each line plus interest on cash as on the rule pages now; one chart of $100 grown with
-   Live / 1 year / 5 years / All; holdings by market (no fund names); the health flags; the existing write-up collapsed
-   under it. Navigation: Home | Situations | Time machine | Track record || Book | Trend | Carry | Value | Economic trend
-   | On watch | More (Episodes, Technical record). Home, Situations, Time machine and Track record are the monitor's
-   (another track; built from gm_site/web/monitor/ and macro/site_data/monitor/*.json when present, else a plain "being
-   built" page). Fund names leave the strategy pages (plan S7); portfolio.html forwards to book.html. Every number on a
-   page comes from data; losses are shown; no macro commentary, no fund advice.
-11. Tests: smoke tests for the gates, the ledger, the data entries (truncation: cutting the inputs at a date leaves every
-   earlier filled value unchanged; reproduction: with the entries on, every panel cell and every line before 2026-12
-   equals the run with them off), the weekly estimate and the pages; tests/run_tests.py must print ALL TESTS PASSED.
+Amendment A (registered 2026-12-06 after the independent check docs/research/weakness_check/checks/CHECK_STEP1_RECORD.md,
+BEFORE any code change below and before any number named here; no live return exists yet, so no result is affected;
+the checker is the referee under 7.14 item 6 and approved S1 and the D3 guard in the check):
+A1 (check S1, amends item 4). The run-level checks (GATE R and the positions gate) decide the status only of a (month,
+line) that has no row yet or whose value moved by more than 0.00005 from its newest row. A month whose newest row is
+"official" and whose value is unchanged keeps that row, whatever the run-level checks say this run (a failed run-level
+check is still shown in status.md and health.json). The month's own checks (a market held without a return, the
+holding cut) are evaluated every run.
+A2 (check S2, amends item 4). On a "held, not verified" row a change of the reason text is also a restatement (new row).
+A3 (check S5, amends item 7, D3). A fill also needs the daily file's last close inside the month to be dated on that
+month's last NYSE day or on one of the two NYSE days before it; otherwise no fill. Every filled market-month is named
+in the reason column of the affected months of every line (status unchanged), and the old-beside-new line is printed
+for all ten lines (check S4).
+A4 (check S9, amends item 8). The weekly estimate uses the decision month of gm_live (live.decision_month); if the
+month after it is not the current month, the page says "no estimate yet". The draft schedule moves from Saturday to
+Tuesday 13:41 UTC (FRED's daily yields for Friday and the weekly H.10 rates are then out). "This week" becomes "last
+week" = the most recent complete Monday-Friday week (trading days after the Friday before it through its Friday), not
+before the trade day; "month so far" runs to the latest trading day. Each estimate is shown with its share of risk
+covered (markets with a price on the window's last day); below 50% it is greyed (check M3).
+A5 (check M4). lines.json (latest holdings) is written only when the positions gate passes; otherwise the previous one
+is carried through. It carries "positions_gate" and "decision".
+A6 (check S3, S12). status.md keeps live.py's "DATA BEHIND" and "Inputs: ... sha256" lines; an error run writes a
+health.json with the flag "the last monthly run failed; figures are from the run before".
+A7 (check S7, corrects the D1 result paragraph). The 12-month carry applies only where a market reads the German rate
+directly (bd_de_10y). fx_eur, st_de_2y and eq_eu_stoxx50 read rate3m("EZ") = first(euro area, Germany) with no carry,
+so they lose their excess return the month after the German series stops (or lags two months or more). The ez_rate flag
+names these markets and the German series' last month.
+A8 (check S8). Running count of rule changes made after a result (7.14 item 6 (d)): 7 before this amendment (5 at 7.14,
++1 the 2026-12-03 addendum to "Site v4" item 5, which took the 14 MSCI-source markets out of the gated cells after the
+dry run, +1 D3); 8 with A1 (counted, although no live result existed, as the coordinator asked). REPAIR_PLAN is not
+edited here (it is a record of 2026-12-02); this entry is where the count is kept.
+A9 (D2, UK 3-month rate; TESTING_PROTOCOL 7.10 item 2; deadline: registered before 2027-01). Candidate, chosen by
+availability and definition only: Bank of England series IUMAJNB, "End month level of discount rate, 3 month Treasury
+bills, Sterling" (a 3-month bill rate of sterling; free; download
+https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1970&Dateto=now&SeriesCodes=IUMAJNB&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N ,
+the same service the macro workflow already reads for cb_gb_yields.csv). Known differences by definition, stated
+before any data is read: an end-of-month level, not a monthly average; a bill discount rate, not an interbank rate.
+Check (one-off, in a GitHub Actions run, because the build session cannot reach the Bank's site): (i) available = it
+has observations after 2026-01 and its last observation is within 3 months of the run; (ii) overlap = months up to
+2010-12 where both it and IR3TIB01GBM156N (branch macro-data) have a value; mean absolute difference at most 0.25
+percentage point. Printed: overlap months, first and last, mean and largest absolute difference, last observation; no
+2011+ statistic. PASS -> a later commit (after this result, referee check) switches on the splice in tools/gm_live:
+for months after the OECD series' last month, gm.panel.rate3m("GB") takes IUMAJNB's value of that month (in-process,
+gm/ untouched; the 12-month carry then never applies to GB); D2 is closed. FAIL or not available -> no replacement; the
+health flag stays on with the result; the user is told before 2027-01; from the 2027-02 decision fx_gbp, bd_gb_10y and
+st_gb_5y lose their excess return and eq_gb_ftse falls back to the US rate, as stated in item 6. Another candidate
+would need a new entry naming it before its data is read. The check runs once: workflow .github/workflows/gm_d2_check.yml
+(push to tools/gm_live/d2_check/** or by hand), result to branch gm-d2-check (status.md); it never touches a ledger.
 
 ## Site v4 and the monthly paper portfolio (registered 2026-12-03, BEFORE any code, page or number named here)
 The user's four asks of 2026-12-03 and her "go build" the same day. Items 1-4 are descriptive (no rule, weight,
