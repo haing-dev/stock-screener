@@ -1,0 +1,74 @@
+<style>
+/* market monitor (gm_site/web/monitor/*): scoped to .mon-*, uses the base's colour tokens */
+.mon-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:14px; margin:18px 0 8px; align-items:start; grid-auto-flow:dense}
+.mon-tile:has(details[open]){grid-column:1 / -1}
+.mon-tile{border:1px solid var(--rule); border-left:5px solid var(--tc); border-radius:10px; padding:14px 16px 10px; background:var(--bg); min-width:0}
+.mon-tile.grey{border-left-color:var(--rule)}
+.mon-tile header{display:flex; justify-content:space-between; gap:12px; align-items:flex-start}
+.mon-tile h3{font-size:17px; margin:0}
+.mon-tile .qq{font:13.5px/1.4 var(--sans); color:var(--ink-2); margin:3px 0 0}
+.mon-tile .sc{text-align:right; font-family:var(--display); flex:none}
+.mon-tile .sc b{display:block; font-size:28px; line-height:1; font-weight:650; color:var(--ink)}
+.mon-tile .sc span{font-size:12.5px; color:var(--ink-2)}
+.mon-meter{height:6px; border-radius:3px; background:var(--mid); margin:10px 0 6px; overflow:hidden}
+.mon-meter i{display:block; height:100%; background:var(--tc); border-radius:3px}
+.mon-tile .meta{font:12.5px/1.45 var(--sans); color:var(--ink-3); margin:0 0 6px}
+.mon-tile summary{font:600 13.5px var(--sans); color:var(--link); cursor:pointer; padding:4px 0}
+.mon-t{font-size:13.5px; margin-top:6px}
+.mon-t td{padding:7px 8px 7px 0; vertical-align:top}
+.mon-t th{font-size:12px}
+.mon-t .nm{font-weight:600; color:var(--ink)}
+.mon-t .src{font-size:11.5px; color:var(--ink-3); margin-top:2px}
+.mon-t tr.grey td{color:var(--ink-3)} .mon-t tr.grey .nm{color:var(--ink-2); font-weight:500}
+.mon-t td.rk{min-width:96px}
+.mon-t td.dd{font-size:12.5px; color:var(--ink-2)}
+.mon-bar{display:block; position:relative; height:6px; background:var(--wash); border:1px solid var(--rule); border-radius:3px; margin:4px 0 5px; width:88px}
+.mon-bar i{position:absolute; top:-3px; width:4px; height:10px; margin-left:-2px; border-radius:2px}
+.mon-ch{display:inline-flex; gap:2px; vertical-align:middle}
+.mon-ch i{width:9px; height:9px; border-radius:2px; background:var(--wash); border:1px solid var(--rule)}
+.mon-ch i.on{border-color:transparent}
+.mon-tag{font:600 11px/1 var(--sans); color:var(--ink-2); border:1px solid var(--rule); border-radius:999px; padding:2px 6px; margin-left:4px; white-space:nowrap}
+.mon-tag.warn{color:var(--short); border-color:var(--short)}
+.mon-lic{font-family:var(--sans); color:var(--ink-2)}
+.mon-lg{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font:13px var(--sans); color:var(--ink-2); margin:6px 0}
+.mon-lg .ramp{display:inline-flex} .mon-lg .ramp i{width:22px; height:10px}
+.mon-lg .gr i{display:inline-block; width:12px; height:10px; background:var(--rule); margin-right:5px; vertical-align:-1px; border-radius:2px}
+.mon-top{list-style:none; padding:0; margin:12px 0 0; font:14px/1.4 var(--sans)}
+.mon-top li{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; padding:7px 0; border-top:1px solid var(--rule)}
+.mon-top .dot{width:10px; height:10px; border-radius:50%; flex:none; align-self:center}
+.mon-top .g{color:var(--ink-3); font-size:13px} .mon-top .v{margin-left:auto; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.mon-empty{font:15px var(--sans); color:var(--ink-2)}
+.mon-cls{padding-left:1.2em; font-size:16px}
+@media (max-width:520px){ .mon-t td.rk{min-width:0} .mon-bar{width:64px} }
+</style>
+<section class="open" id="mon-root" data-mon="home">
+  <h1>Market monitor</h1>
+  <p class="sub">What the major indicators say today, each ranked against its own history as it was known at the time.</p>
+  <div class="prose">
+    <p class="lead">Twelve groups of indicators: the economy, inflation, rates, credit, market stress, the health of the market underneath the index, valuation, fuel, tech, the rest of the world, what prices already assume, and who is crowded into what.</p>
+    <p>Each reading is compared with its own past, using only figures that were public at the time, so the same board can be replayed for any month since 1975 in the time machine. A group's colour is the average rank of its indicators that use prices or first-published figures. Nothing here is a forecast: which readings have mattered before, and how often, is the next step.</p>
+  </div>
+  <p class="asof" id="monAsof"></p>
+</section>
+
+<section>
+  <h2>The most stretched readings now</h2>
+  <div class="prose"><p>The six indicators ranked highest against their own history today.</p></div>
+  <div id="monTop"></div>
+</section>
+
+<section>
+  <h2>The board</h2>
+  <div id="monLegend"></div>
+  <div id="monBoard"></div>
+</section>
+
+<section>
+  <h2>How to read it</h2>
+  <div class="prose">
+    <p>A rank of 80 means the reading is higher pressure than in 80% of the months it has been measured, counting only the past as it stood then. A reading is ranked once it has 10 years of its own history; before that it is grey. Readings that drift for decades, such as valuations, are ranked against all of their past and the last 20 years, and the two ranks are averaged.</p>
+    <p>Four kinds of figures, marked on every row:</p>
+    <ul class="mon-cls" id="monClasses"></ul>
+    <p>The full list of indicators, their sources and release delays was fixed before any of this was built (MONITOR_PROTOCOL.md, part 1).</p>
+  </div>
+</section>

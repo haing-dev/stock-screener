@@ -1,4 +1,5 @@
-"""python -m macro.run [all|fetch|build|site|record]   (all = fetch, build, site, record)"""
+"""python -m macro.run [all|fetch|build|site|record]   (all = fetch, build, site, record)
+Market monitor (separate, not in all): monitor_fetch, monitor_build."""
 import os
 import sys
 import time
@@ -30,6 +31,12 @@ def main(step="all"):
         elif s == "research_fetch":                     # research only: wide instrument universe
             from . import fetch_research
             fetch_research.run()
+        elif s == "monitor_fetch":                      # market monitor (macro/monitor, MONITOR_PROTOCOL.md part 1)
+            from .monitor import fetch as mfetch
+            mfetch.run()
+        elif s == "monitor_build":                      # board_now.json + board_history.json -> macro/site_data/monitor
+            from .monitor import board as mboard
+            mboard.run()
         elif s == "stocks":                             # research only: sector calls via sensitive stocks
             from . import research_stocks
             research_stocks.run()

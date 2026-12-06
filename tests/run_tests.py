@@ -1137,6 +1137,14 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "ls
                     capture_output=True, text=True)
 check("lseg_rules smoke", _r.returncode == 0 and "ALL LSEG RULES CHECKS PASSED" in _r.stdout, _r.stdout[-200:])
 
+# Market monitor board + time machine (macro/monitor, MONITOR_PROTOCOL.md part 1): invented raw data for every source,
+# truncation test at eight dates, rank / base-change / SEC / RTDSM rules by hand, parsers, registry = protocol table, no
+# outcome field, LSEG templates + PC fifths lib on a mock workbook, page fragments
+print("\nMarket monitor (monitor-1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "monitor_smoke.py")],
+                    capture_output=True, text=True)
+check("monitor smoke", _r.returncode == 0 and "MONITOR SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Weakness-check repairs part 1 (tools/gm_repairs/reread.py; TESTING_PROTOCOL 7.14): hand-worked statistics + reproduction
 print("\nWeakness-check re-reads (reread 1.0.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_repairs_reread_smoke.py")],

@@ -94,6 +94,19 @@ is registered separately at step 3, before any outcome is computed.
 Any change to an indicator, a source, a delay or a rule = a new monitor version, logged in macro/CHANGES.md before the
 code changes. Indicators are never dropped after looking at how they behaved; the cap is 85.
 
+## 1.8 Build notes (added with the code, 2026-12-06; no rule above changed)
+
+- The time machine stores complete month-ends only; the current, unfinished month appears on the board today only.
+- Board today: each tile shows its latest reading, this month's or else last month's, with its own data date; the group
+  score on the board today is the average of the A and B ranks shown in its tiles (at least two).
+- Raw folders are read in the order monitor/ (weekly fetch), research/, the Macro Compass raw folder; the board never writes
+  to them. Pushes that change macro/ carry "[skip actions]" so the paused Macro Compass workflow does not start.
+- Coverage before and after the history repair, with the review's method (dates and counts only):
+  docs/research/monitor/step2_coverage/coverage_step2.txt; truncation test on the stored free data:
+  truncation_real.txt (0 changed readings at all eight cut dates).
+- LSEG fifths are computed by tools/bbgq/lib/mon_lseg.py (same rank rule; the gm/ 2011 seal does not apply to the
+  monitor, a separate research line).
+
 ## 1.7 The 85 indicators (12 groups)
 
 Classes: 63 A, 11 B, 5 C, 6 L. "New fetch" = a free source added by this step (macro/monitor/fetch.py); its readings

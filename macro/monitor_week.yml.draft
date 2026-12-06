@@ -1,0 +1,84 @@
+# DRAFT, NOT SWITCHED ON (plan v1.1 step 2; MONITOR_PROTOCOL.md 1.5). To switch on: copy to
+# .github/workflows/monitor_week.yml after the independent check, with the user's go.
+#
+# Market monitor weekly refresh: every Saturday fetch the free data the board reads (FRED / ALFRED, Yahoo, Kenneth French,
+# Shiller, World Bank, EIA, AAII, CFTC, the Fed's EBP file, OECD, Cboe VIX / VIX3M / SKEW / VVIX / put-call, SqueezeMetrics,
+# FINRA, Ritter, Treasury, Philadelphia Fed RTDSM, multpl, SEC company facts), rebuild the board JSON, commit it, and
+# dispatch the site build.
+#
+# Where things go (chosen in step 2):
+# - raw downloads: branch 'monitor-data' (one commit, force-pushed; restored at the start of each run so a source that is
+#   down keeps last week's file). The branch 'macro-data' (Macro Compass, paused) is only READ as a fallback layer.
+# - board JSON: macro/site_data/monitor/board_now.json + board_history.json on main, committed with "[skip actions]" in
+#   the message: a push under macro/ would otherwise start the paused Macro Compass workflow (macro.yml listens to
+#   pushes on macro/**). The site build is then started explicitly (gm_site.yml has workflow_dispatch).
+# - run log: branch 'monitor-status' (status.md, force-pushed):
+#   git fetch origin monitor-status && git show origin/monitor-status:status.md
+#
+# Needs: secrets FRED_API_KEY (first-published values; already used by macro.yml) and SEC_USER_AGENT (already a secret;
+# SEC asks for a contact in the user agent); 'actions: write' to dispatch gm_site.yml. LSEG fifths are NOT made here:
+# they come from the PC job mon_lseg_v1 (tools/bbgq) and are committed as macro/site_data/monitor/lseg_buckets.csv.
+name: Monitor weekly
+on:
+  schedule:
+    - cron: "23 13 * * 6"        # Saturdays 13:23 UTC (after Friday's data is published)
+  workflow_dispatch:
+
+concurrency:
+  group: monitor-week
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q pandas numpy requests openpyxl xlrd
+      - name: Restore raw data (macro-data read only, monitor-data as last week's store)
+        run: |
+          mkdir -p cache/macro/raw/monitor
+          if git fetch -q origin macro-data; then git archive origin/macro-data | tar -x -C cache/macro/raw; fi
+          if git fetch -q origin monitor-data; then git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor; fi
+      - name: Fetch free data
+        run: python -m macro.run monitor_fetch 2>&1 | tee fetch.log
+      - name: Build the board
+        run: python -m macro.run monitor_build 2>&1 | tee build.log
+      - name: Check (offline tests of the monitor)
+        run: python tests/monitor_smoke.py 2>&1 | tail -5 | tee test.log
+      - name: Save raw store to branch monitor-data
+        run: |
+          git config user.name "monitor-bot"; git config user.email "monitor-bot@users.noreply.github.com"
+          cd cache/macro/raw/monitor
+          git init -q -b monitor-data && git add -A && git commit -q -m "monitor raw data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-data:monitor-data
+      - name: Commit board JSON to main ([skip actions]) and start the site build
+        run: |
+          git add macro/site_data/monitor/board_now.json macro/site_data/monitor/board_history.json
+          if git diff --cached --quiet; then echo "board unchanged"; exit 0; fi
+          git commit -q -m "Monitor board $(date -u +%F) [skip actions]"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          gh workflow run gm_site.yml --ref main
+      - name: Status to branch monitor-status
+        if: always()
+        run: |
+          mkdir -p /tmp/st && cd /tmp/st
+          { echo "# Monitor weekly run ${{ github.run_id }}"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
+            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null; echo '```'; } > status.md
+          git init -q -b monitor-status && git add status.md && git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-status:monitor-status

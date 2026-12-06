@@ -1,0 +1,111 @@
+monitor monitor-1.0.0 | data fetched 2026-11-01 01:04 UTC | grid from 1950-01 | as of 2026-11-01
+    group     indicator class value_from scored_from  scored_months                  note
+   growth          sahm     B    1961-06     1971-05            667                      
+   growth      payrolls     B    1955-12     1965-11            733                      
+   growth        indpro     B    1950-01     1959-12            804                      
+   growth       housing     B    1961-04     1971-03            669                      
+   growth        claims     A          -           -              0 no data in this store
+   growth         curve     A    1953-04     1963-03            765                      
+   growth           gdp     B    1992-05     2002-08            282                      
+inflation           cpi     A    1951-01     1960-12            792                      
+inflation      core_cpi     A          -           -              0 no data in this store
+inflation     cpi_speed     A    1951-07     1961-06            786                      
+inflation        expect     A    1978-01     1987-12            468                      
+inflation     stockbond     A    1954-04     1964-03            752                      
+    rates      fed_gate     A    1956-07     1966-06            726                      
+    rates       y10_12m     A    1954-04     1964-03            753                      
+    rates     y10_speed     A    1953-07     1963-06            762                      
+    rates     realyield     A    1953-04     1963-03            765                      
+    rates      y10_ngdp     B    1993-02     2003-01            287                      
+    rates       bondvol     A    1962-04     1972-03            657                      
+    rates            m2     B    1981-02     1991-01            431                      
+   credit           baa     A    1953-04     1963-03            765                      
+   credit     baa_speed     A    1953-10     1963-09            759                      
+   credit       quality     A    1953-04     1963-03            765                      
+   credit     hy_vs_tsy     A    2007-07     2017-06            113                      
+   credit         banks     A    1950-06     1960-05            798                      
+   credit       lending     A    1990-06     2000-05            319                      
+   credit           ebp     C    1973-02     1983-01            527                      
+   stress           vol     A    1950-06     1960-05            798                      
+   stress         trend     A    1950-10     1960-09            795                      
+   stress      drawdown     A    1950-12     1960-11            793                      
+   stress  dollar_break     A    1974-01     1983-12            516                      
+   stress   small_large     A    1950-06     1960-05            798                      
+internals       cyc_def     A    1950-06     1960-05            798                      
+internals  staples_disc     A    1950-06     1960-05            798                      
+internals       breadth     A    1950-10     1960-09            795                      
+internals    breakdowns     A    1950-12     1960-11            793                      
+internals  homebuilders     A    1951-12     1961-11            781                      
+valuation          cape     A    1950-01     1959-12            783                      
+valuation        ey_gap     A    1953-04     1963-03            744                      
+valuation      mcap_gdp     B    2013-07     2023-06             41                      
+valuation         rally     A    1950-06     1960-05            798                      
+valuation    leadership     A    1950-12     1960-11            792                      
+     fuel       oil_12m     A    1951-01     1960-12            792                      
+     fuel        oil_6m     A    1950-07     1960-06            798                      
+     fuel      oil_real     A    1950-01     1959-12            804                      
+     fuel    energy_rel     A    1950-06     1960-05            798                      
+     fuel     oil_curve     A    1985-01     1994-12            355                      
+     fuel    fuel_share     C          -           -              0 no data in this store
+     tech     tech_lead     A    1950-12     1960-11            792                      
+     tech    tech_break     A    1951-12     1961-11            781                      
+     tech  tech_breadth     A    1950-10     1960-09            795                      
+     tech   chips_break     A    1950-12     1960-11            793                      
+     tech    tech_capex     B          -           -              0 no data in this store
+     tech     tech_debt     B          -           -              0 no data in this store
+     tech  cap_vs_equal     A    2004-05     2014-04            151                      
+     tech   tech_fwd_pe     L          -           -              0 no data in this store
+   global    dollar_12m     A    1974-01     1983-12            516                      
+   global         em_fx     A    1972-01     1981-12            540                      
+   global    copper_12m     A    1961-02     1971-01            671                      
+   global yields_abroad     A    1957-06     1967-05            715                      
+   global     cli_major     C    1990-08     2000-07            317                      
+   global     cli_china     C    1992-12     2002-11            289                      
+   priced fed_priced_1y     A    1954-07     1964-06            750                      
+   priced fed_priced_2y     A    1976-06     1986-05            487                      
+   priced   infl_priced     A    2003-01     2012-12            168                      
+   priced           erp     A    1953-04     1963-03            744                      
+   priced credit_priced     A    1953-04     1963-03            764                      
+   priced           vix     A    1990-01     1999-12            324                      
+   priced      vix_term     A    2006-07     2016-06            126                      
+   priced          skew     A    1990-01     1999-12            324                      
+   priced          vvix     A          -           -              0 no data in this store
+   priced     spx_iv_1m     L          -           -              0 no data in this store
+   priced  spx_iv_slope     L          -           -              0 no data in this store
+   priced  spx_skew_25d     L          -           -              0 no data in this store
+   priced       fwd_erp     L          -           -              0 no data in this store
+   priced rate_path_fut     L          -           -              0 no data in this store
+    flows      spx_spec     A    1995-01     2004-12            264                      
+    flows        margin     A          -           -              0 no data in this store
+    flows     hh_equity     B    2013-07     2023-06             41                      
+    flows           ipo     A          -           -              0 no data in this store
+    flows    bill_share     A          -           -              0 no data in this store
+    flows        netliq     A    2003-03     2013-02            166                      
+    flows       putcall     A          -           -              0 no data in this store
+    flows          aaii     A    1987-09     1997-08            352                      
+    flows           gex     C          -           -              0 no data in this store
+    flows      calendar     A    1950-01           -              0                      
+
+scored in real time (classes A and B; calendar is not ranked):
+  by 1975: 43 of 73 (all classes: 43 of 85)
+  by 1990: 48 of 73 (all classes: 49 of 85)
+  by 2000: 54 of 73 (all classes: 56 of 85)
+  by 2010: 57 of 73 (all classes: 60 of 85)
+  by 2020: 62 of 73 (all classes: 65 of 85)
+
+by group (A and B): indicators | scored by 1975 | 1990 | 2000 | no data in this store
+  growth      7 |  5 |  5 |  5 | claims
+  inflation   5 |  3 |  4 |  4 | core_cpi
+  rates       7 |  5 |  5 |  6 | -
+  credit      6 |  4 |  4 |  5 | -
+  stress      5 |  4 |  5 |  5 | -
+  internals   5 |  5 |  5 |  5 | -
+  valuation   5 |  4 |  4 |  4 | -
+  fuel        5 |  4 |  4 |  5 | fuel_share
+  tech        7 |  4 |  4 |  4 | tech_capex, tech_debt, tech_fwd_pe
+  global      4 |  2 |  4 |  4 | -
+  priced      9 |  3 |  4 |  6 | vvix, spx_iv_1m, spx_iv_slope, spx_skew_25d, fwd_erp, rate_path_fut
+  flows       8 |  0 |  0 |  1 | margin, ipo, bill_share, putcall, gex
+
+class C (shown only): ebp, fuel_share, cli_major, cli_china, gex
+class L (LSEG fifths from the user's PC): tech_fwd_pe, spx_iv_1m, spx_iv_slope, spx_skew_25d, fwd_erp, rate_path_fut
