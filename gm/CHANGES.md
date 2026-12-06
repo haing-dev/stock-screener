@@ -4,6 +4,36 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: UK and euro-area 3-month rates from the OECD's own data service, second attempt for D2 and a new euro entry (registered 2026-12-06, BEFORE any of these data is read)
+TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). D2's first candidate (BoE IUMAJNB) failed: the series
+ended 2017-06 (gm-d2-check, run 47696156627). This entry names new candidates in a fixed order; for each country the
+first candidate that PASSES is used and later ones are not read for that purpose (they may be printed). D1 is NOT
+reinterpreted: its registered check stays failed; E1 below is a separate entry with its own check.
+1. Source O (OECD data explorer, SDMX REST, free): dataflow OECD.SDD.STES,DSD_STES@DF_FINMARK (dimensions REF_AREA,
+   FREQ, MEASURE, UNIT_MEASURE, ACTIVITY, ADJUSTMENT, TRANSFORMATION, TIME_HORIZ, METHODOLOGY), key
+   <area>.M.IR3TIB...... (monthly 3-month interbank rate, % a year; the same concept and publisher as the FRED copies
+   IR3TIB01GBM156N / IR3TIB01EZM156N the engine reads); URL
+   https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,/<area>.M.IR3TIB......?startPeriod=1970-01&dimensionAtObservation=AllDimensions&format=csvfilewithlabels .
+   If several series come back for one area, the one with the most observations is taken (all are printed).
+2. D2, UK, candidates in order: (a) source O with area GBR; (b) Bank of England Bank Rate, daily series IUDBEDR averaged by
+   calendar month (URL as IUMAJNB's with SeriesCodes=IUDBEDR). (b) is NOT a 3-month interbank or bill rate, so it departs
+   from 7.10 item 2's definition: even on a PASS it is not used until the 7.14 item 6 procedure is complete (referee and
+   the user's yes); it is checked so that the user can decide.
+3. E1, euro area (new entry; D1 untouched): source O with area EA20, else EA19, else EA (the first code that returns
+   data; chosen by availability). Compared with IR3TIB01EZM156N.
+4. Check, the same for every candidate (as 7.10 item 2 and amendment A9): available = observations after 2026-01 and the
+   last one within 3 months of the run; overlap = months up to 2010-12 where both the candidate and the series it
+   replaces have a value; mean absolute difference at most 0.25 percentage point (no overlap: accepted on definition and
+   listed). Printed: overlap months, first and last, mean and largest absolute difference, last observation; no 2011+
+   statistic. Run once in GitHub Actions by .github/workflows/gm_d2_check.yml (re-pointed to these candidates), result to
+   branch gm-d2-check.
+5. Use on a PASS (D2 (a) or E1): in tools/gm_live (in-process, gm/ untouched), gm.panel.rate3m("GB") / rate3m("EZ") takes
+   the candidate's value for earning months from 2026-10 on (the first live month), in place of the carried UK rate /
+   the German stand-in; months up to 2026-09 keep the values of the frozen record. The live workflow (draft) fetches the
+   file each run into the raw store (research/oecd_ir3tib_<area>.csv); a missing file keeps today's behaviour and raises
+   the health flag. Running count of rule changes made after a result: unchanged (8); D2 (b) would add one if adopted.
+6. On FAIL of every candidate of a country: nothing changes for it; its health flag stays on; the user is told.
+
 ## Strategy record: live returns of the ten lines, weekly estimate, health flags, two data entries, simple pages (registered 2026-12-06, BEFORE any code and before any number named here)
 Plan v1.1 step 1 (docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 2, 4, 6, 9; the user's go
 2026-12-06). No rule, weight, threshold, market, label or verdict of any book, pod or card rule changes. The frozen record
