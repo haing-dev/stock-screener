@@ -191,6 +191,23 @@ health flag stays on with the result; the user is told before 2027-01; from the 
 st_gb_5y lose their excess return and eq_gb_ftse falls back to the US rate, as stated in item 6. Another candidate
 would need a new entry naming it before its data is read. The check runs once: workflow .github/workflows/gm_d2_check.yml
 (push to tools/gm_live/d2_check/** or by hand), result to branch gm-d2-check (status.md); it never touches a ledger.
+Code for amendment A (2026-12-06, after 648a70c; NOT ACTIVE except the one-off D2 check): record.py gm_live-2.0.0
+(sha256 bdfd49e95e792d50...; A1 unchanged_official, A2 reason restatement, A3 three-day guard + filled months named +
+all ten lines old beside new, A5 write_lines, A6 status lines + error health.json, A7 flag texts with the deadline and
+the markets at risk), week.py gm_live-week-1.1.0 (bb96c3141235738e...; A4), gm_live.yml.draft (17f4c9b67c0381da...;
+also carries the previous lines.json), gm_week.yml.draft (88ebadce5c2c333f...; Tuesdays 13:41 UTC), gm_site build.py
+(bc2e4c68e8056942...; check M1: both spellings of the two renamed monitor fragments, page key = fragment stem, current
+page marked in the navigation at build; the book's risk shares read from gm.config), web/strategy.js
+(824353576f3ab029...; M3 coverage under each estimate, greyed below 50%; S10 sentences built from the data; S11 "†"
+and "n/a" on the live windows; N7 cash note), tests/gm_record_smoke.py (7f5956b4d27d2154...; 37 checks, incl. A1-A5,
+A9 and the S13 switch-on case) and tests/gm_site_smoke.py (M2: the v5 checks build without the monitor's fragments;
+M1 contract against the real folder). D2 check: tools/gm_d2_check/d2_check.py (cda28ea8bf40bf41...), workflow
+.github/workflows/gm_d2_check.yml (copy of tools/gm_d2_check/gm_d2_check.yml, 26bc65d1440855c9...). Path changed
+before any data was read: the trigger folder is tools/gm_d2_check/** (not tools/gm_live/d2_check/**), because a push to
+tools/gm_live/** also starts the live gm_live.yml. Real store (macro-data 264d0a2 + the invented TB3MS row): record.py
+writes the same 12 rows as before; week.py as of 2026-10-31 gives the same estimates with coverage per window. Not
+changed: S13's switch-on itself; the splice for D2 (only after a PASS). Check N3 applied (the code paragraph follows
+item 11).
 
 ## Site v4 and the monthly paper portfolio (registered 2026-12-03, BEFORE any code, page or number named here)
 The user's four asks of 2026-12-03 and her "go build" the same day. Items 1-4 are descriptive (no rule, weight,

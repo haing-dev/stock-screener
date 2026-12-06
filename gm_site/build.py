@@ -16,9 +16,11 @@ Site v5 (gm/CHANGES.md "Strategy record ...", item 10, 2026-12-06): book / trend
 one screen per strategy (gm_site/web/page_strategy.html + strategy.js) with the earlier write-up collapsed under it;
 portfolio.html forwards to book.html. The monitor's pages (another track) are composed here, never written here:
   index.html <- gm_site/web/monitor/home.html, situations.html <- .../situations.html, time-machine.html <-
-  .../time-machine.html, track-record.html <- .../track-record.html, each with gm_site/web/monitor/monitor.js inlined;
-  base.html calls renderMonitor(page) (page = "home", "situations", "time-machine", "track-record"), which monitor.js
-  defines; its data = D.monitor = {file stem: JSON} of macro/site_data/monitor/*.json, inside the encrypted payload.
+  .../time-machine.html or .../timemachine.html, track-record.html <- .../track-record.html or .../record.html, each
+  with gm_site/web/monitor/monitor.js inlined; the page key (body data-page) = the fragment's file stem (home,
+  situations, time-machine | timemachine, track-record | record); pages.js calls renderMonitor(page) if monitor.js
+  defines it (monitor.js may also replace renderPage / drawAll itself); its data = D.monitor = {file stem: JSON} of
+  macro/site_data/monitor/*.json, inside the encrypted payload.
   Without a fragment: Home = a short strategies page, the others a plain "being built" page.
 The live record enters as D.live (gm_site/live.py: live_returns.csv, live_lines.json, live_health.json, live_week.json,
 copied in by the site workflow; all optional).
@@ -54,6 +56,9 @@ STRATEGY_PAGES = (("book.html", "book", "page_home.html"), ("trend.html", "trend
 MONITOR_PAGES = (("index.html", "home", "Home"), ("situations.html", "situations", "Situations"),
                  ("time-machine.html", "time-machine", "Time machine"), ("track-record.html", "track-record", "Track record"))
 MONITOR_WEB = os.path.join(HERE, "web", "monitor")       # owned by the monitor track: <key>.html + monitor.js
+# check M1: the monitor track first named two fragments timemachine.html and record.html; both spellings are read
+MONITOR_ALT = {"time-machine": ("time-machine", "timemachine"), "track-record": ("track-record", "record"),
+               "home": ("home",), "situations": ("situations",)}
 PAGES = tuple((n, "strategy", r) for n, r, _f in STRATEGY_PAGES) + tuple((n, k, "") for n, k, _t in MONITOR_PAGES)
 ETF_MAP = os.path.join(REPO, "gm", "site_data", "etf_map.csv")                # site v4 item 4
 TREND_COMPARE = os.path.join(REPO, "gm", "site_data", "trend_compare.json")   # site v4 item 3
@@ -418,7 +423,14 @@ def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
             "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules,
             "etf": _etf_map(), "trend_compare": _json_or_none(TREND_COMPARE), "live": LIVE.load(),
-            "monitor": LIVE.load_monitor()}
+            "monitor": LIVE.load_monitor(), "book_shares": _book_shares()}
+
+
+def _book_shares():
+    """The book's risk shares by rule, read from the frozen configuration (gm.config A1_INCUMBENT family weights)."""
+    from gm import config as CF
+    fw = CF.A1_INCUMBENT.get("family_w", {})
+    return {k: fw[k] for k in ("trend", "carry", "value", "econ") if k in fw}
 
 
 def _etf_map():
@@ -441,13 +453,24 @@ def _read(path):
         return f.read()
 
 
-def page_html(base, fragment, page, rule, built, monitor_js=""):
+def page_html(base, fragment, page, rule, built, monitor_js="", nav=None):
     """One self-contained page: the shared base with the page's body in place of <!--PAGE--> and the scripts inlined
     (pages.js + strategy.js always; the monitor's monitor.js on the monitor's pages)."""
     js = _read(os.path.join(HERE, "web", "pages.js")) + "\n" + _read(os.path.join(HERE, "web", "strategy.js"))
     html = base.replace("/*__PAGES_JS__*/", js).replace("/*__MONITOR_JS__*/", monitor_js).replace("<!--PAGE-->", fragment)
     html = html.replace("__PAGE__", page).replace("__RULE__", rule)
+    if nav:                                                     # the current page in the navigation, set at build
+        html = html.replace('data-p="%s">' % nav, 'data-p="%s" aria-current="page">' % nav, 1)
     return html.replace("__BUILD__", built)
+
+
+def monitor_files(monitor_web=MONITOR_WEB):
+    """{page key: fragment file found} for the four monitor pages (for the smoke test and the build log)."""
+    out = {}
+    for _n, key, _t in MONITOR_PAGES:
+        out[key] = next((k + ".html" for k in MONITOR_ALT.get(key, (key,))
+                         if os.path.exists(os.path.join(monitor_web, k + ".html"))), None)
+    return out
 
 
 def strategy_fragment(rule, more):
@@ -460,10 +483,11 @@ def strategy_fragment(rule, more):
 def monitor_fragment(key, title, monitor_web=MONITOR_WEB):
     """-> (fragment, monitor.js text, page key). The monitor's own fragment when gm_site/web/monitor/<key>.html exists;
     else the short strategies page for Home and a plain 'being built' page for the others."""
-    p = os.path.join(monitor_web, key + ".html")
-    if os.path.exists(p):
-        js = os.path.join(monitor_web, "monitor.js")
-        return _read(p), (_read(js) if os.path.exists(js) else ""), key
+    for k in MONITOR_ALT.get(key, (key,)):
+        p = os.path.join(monitor_web, k + ".html")
+        if os.path.exists(p):
+            js = os.path.join(monitor_web, "monitor.js")
+            return _read(p), (_read(js) if os.path.exists(js) else ""), k
     if key == "home":
         return _read(os.path.join(HERE, "web", "page_landing.html")), "", "landing"
     return _read(os.path.join(HERE, "web", "page_building.html")).replace("__TITLE__", title), "", key
@@ -473,7 +497,7 @@ def monitor_fragment(key, title, monitor_web=MONITOR_WEB):
 # writing
 # =====================================================================================================================
 def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES, salt_path=SALT_PATH,
-          preview=False, log=print, built=None, report_path=REPORT, paper_strict=True):
+          preview=False, log=print, built=None, report_path=REPORT, paper_strict=True, monitor_web=MONITOR_WEB):
     """Writes the site into out_dir. Without a password: RefuseUnencrypted unless preview=True. paper_strict=False is
     for the tests on an invented series only (gm_site/paper.py)."""
     if not password and not preview:
@@ -495,11 +519,11 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     base = _read(BASE)
     for name, rule, more in STRATEGY_PAGES:
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
-            f.write(page_html(base, strategy_fragment(rule, more), "strategy", rule, data["meta"]["built"]))
+            f.write(page_html(base, strategy_fragment(rule, more), "strategy", rule, data["meta"]["built"], nav=rule))
     for name, key, title in MONITOR_PAGES:
-        frag, mjs, page = monitor_fragment(key, title)
+        frag, mjs, page = monitor_fragment(key, title, monitor_web)
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
-            f.write(page_html(base, frag, page, "", data["meta"]["built"], mjs))
+            f.write(page_html(base, frag, page, "", data["meta"]["built"], mjs, nav=key))
     with open(os.path.join(out_dir, "portfolio.html"), "w", encoding="utf-8") as f:
         f.write(_read(os.path.join(HERE, "web", "portfolio_moved.html")))
     for src, name in ((EPISODES, "episodes.html"), (RECORD, "record.html")):

@@ -2,7 +2,7 @@ name: Global Macro Book weekly estimate (paper)
 # DRAFT (gm/CHANGES.md "Strategy record ...", item 8, registered 2026-12-06). NOT switched on: copy to
 # .github/workflows/gm_week.yml only after the independent check.
 #
-# Every Saturday: restore the free downloads from branch macro-data, refresh them with the macro fetch steps (each series
+# Every Tuesday (amendment A4; was Saturday): restore the free downloads from branch macro-data, refresh them with the macro fetch steps (each series
 # fails on its own; nothing is pushed back to macro-data), run tools/gm_live/week.py: the latest decision's positions
 # marked with free daily prices. ESTIMATES ONLY: carry income, interest on cash and trading costs are left out; the
 # official monthly figure (gm_live.yml) replaces them. Output week.json + week.md to branch gm-live-week (force-pushed;
@@ -10,7 +10,7 @@ name: Global Macro Book weekly estimate (paper)
 # ledger branch gm-live-record.
 on:
   schedule:
-    - cron: "41 13 * * 6"          # Saturdays 13:41 UTC (after Friday's closes and most Friday data)
+    - cron: "41 13 * * 2"          # Tuesdays 13:41 UTC (amendment A4: Friday's FRED yields and the weekly H.10 rates are out)
   workflow_dispatch:
 
 concurrency:

@@ -1,0 +1,50 @@
+name: D2 check (UK 3-month rate replacement, one-off)
+# gm/CHANGES.md "Strategy record ...", amendment A9 (registered 2026-12-06 in 648a70c, before any data is read).
+# A CHECK, not a live switch-on: it downloads the Bank of England series IUMAJNB, compares it with the OECD UK 3-month
+# rate (branch macro-data) on months up to 2010-12, and force-pushes status.md + result.json to branch gm-d2-check. It
+# never touches a ledger, the site or any other branch. Runs on a push to tools/gm_d2_check/** or by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/gm_d2_check/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: gm-d2-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: OECD UK 3-month rate (branch macro-data)
+        run: |
+          git clone -q --depth 1 --branch macro-data "$REPO_URL" md
+          f=md/IR3TIB01GBM156N.csv; [ -f "$f" ] || f=md/research/IR3TIB01GBM156N.csv
+          cp "$f" oecd_gb.csv && rm -rf md
+
+      - name: Check
+        run: python tools/gm_d2_check/d2_check.py d2_out --oecd oecd_gb.csv
+
+      - name: Result (branch gm-d2-check, force-pushed)
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p d2_out && cd d2_out
+          [ -f status.md ] || printf '# D2 check\n\nThe check did not finish (see the run log).\n' > status.md
+          git init -q -b gm-d2-check
+          git -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com add -A
+          git -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com commit -q -m "D2 check ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" gm-d2-check

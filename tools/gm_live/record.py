@@ -119,6 +119,11 @@ def fill_plan(P, DL, days, first=FILL_FROM):
             lastd = month_complete(days, p)
             if lastd is None or raw.index.max() < lastd or pd.isna(d.get(p)):
                 continue
+            inside = raw.index[raw.index.to_period("M") == p]
+            near = pd.DatetimeIndex(days).normalize()
+            near = near[(near.to_period("M") == p) & (near <= lastd)][-3:]
+            if not len(inside) or inside.max() not in near:            # amendment A3: a close on one of the last 3 days
+                continue
             cand.append(p)
         rows.append({"market": k, "symbol": sym, "kind": kind, "n_both": n, "rate": rate, "use": bool(ok),
                      "months": [str(p) for p in cand]})
@@ -346,8 +351,10 @@ def newest(rows):
     return out
 
 
-def differs(old, val, status):
+def differs(old, val, status, why=None):
     if old[4] != status:
+        return True
+    if status == HELD and why is not None and old[5] != why:      # amendment A2
         return True
     a = old[3]
     if (a == "") != (val is None):
@@ -364,7 +371,7 @@ def returns_update(old, computed, run_utc, tool=VERSION):
         if key not in nw:
             app.append([m, "live", ln, fmt_ret(v), st, why, run_utc, tool])
             added.append(key)
-        elif differs(nw[key], v, st):
+        elif differs(nw[key], v, st, why):
             app.append([m, "live-restated", ln, fmt_ret(v), st, why, run_utc, tool])
             restated.append(key)
     return [list(r) for r in old] + app, added, restated
@@ -376,7 +383,27 @@ def live_months(dm):
     return list(pd.period_range(LIVE_FIRST, dm, freq="M"))
 
 
-def compute_returns(res, dm, gr, pos_ok):
+def unchanged_official(prev, val):
+    """Amendment A1: the newest row is official and the value has not moved beyond the restatement tolerance."""
+    if prev is None or prev[4] != OFFICIAL or (prev[3] == "") != (val is None):
+        return False
+    return val is None or abs(float(prev[3]) - val) <= RESTATE_TOL + 1e-12
+
+
+def filled_by_month(fills_rows):
+    """{month: ['market (symbol)', ...]} of the market-months data entry D3 filled."""
+    out = {}
+    for r in fills_rows or []:
+        if r.get("use"):
+            for m in r["months"]:
+                out.setdefault(m, []).append("%s (%s)" % (r["market"], r["symbol"]))
+    return out
+
+
+def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=()):
+    """Item 4 with amendment A1 (run-level checks decide only new or moved months) and A3 (filled market-months named)."""
+    nw = newest(old_rows)
+    fb = filled_by_month(fills_rows)
     out = []
     for t in live_months(dm):
         for ln in ALL:
@@ -387,6 +414,14 @@ def compute_returns(res, dm, gr, pos_ok):
                     ("%d months missing" % g["missing"] if g.get("missing") else "largest difference %s" % (
                         "%.5f" % g["maxdiff"] if g.get("maxdiff") is not None else "n/a"))
             v, st, why = month_checks(ln, t, res, g.get("ok", True), pos_ok, gw)
+            if unchanged_official(nw.get((str(t), ln)), v):
+                v2, st2, why2 = month_checks(ln, t, res, True, True, "")
+                v, st, why = v2, st2, why2
+            note = ""
+            if ln not in EXTRA and (str(t) in fb or str(t - 1) in fb):
+                note = "filled from daily prices (D3): " + ", ".join(fb.get(str(t), []) + fb.get(str(t - 1), []))
+            if note:
+                why = (why + "; " + note) if why else note
             out.append((str(t), ln, v, st, why))
     return out
 
@@ -476,12 +511,16 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
     gb = Pm.F("IR3TIB01GBM156N").last_valid_index()
     if gb is not None and dm is not None and dm > gb:
         add("gb_rate", "all", "on", "UK 3-month rate: the official series ended %s and is carried forward; the carry "
-                                    "stops after %s (no registered replacement yet)." % (gb, gb + 12))
+                                    "stops after %s. A replacement must be registered before 2027-01 (TESTING_PROTOCOL "
+                                    "7.10 item 2); without it fx_gbp, bd_gb_10y and st_gb_5y lose their return from the "
+                                    "2027-02 decision." % (gb, gb + 12))
     ez = Pm.F("IR3TIB01EZM156N").last_valid_index()
     de = Pm.F("IR3TIB01DEM156N").last_valid_index()
     if ez is not None and dm is not None and dm > ez:
-        add("ez_rate", "all", "on", "Euro 3-month rate: the euro-area series ended %s; the German rate is used (it ends "
-                                    "%s). The registered replacement check (D1) failed as written." % (ez, de))
+        add("ez_rate", "all", "on", "Euro 3-month rate: the euro-area series ended %s; the German rate is used (latest "
+                                    "month %s). fx_eur, st_de_2y and eq_eu_stoxx50 lose their return the month after the "
+                                    "German series stops or lags two months; bd_de_10y carries it 12 months. The "
+                                    "registered replacement check (D1) failed as written." % (ez, de))
     if dm is not None:
         lag = dict(CIN.LAG)
         stale = []
@@ -583,6 +622,23 @@ def lines_json(res, dm):
     return out
 
 
+def write_lines(out_dir, pos_ok, prev=None, make=None):
+    """Amendment A5: lines.json only from a run whose positions gate passed; otherwise the previous file (prev, or the
+    one already in out_dir) is carried through unchanged. -> 'written' / 'carried' / 'none'."""
+    lj = os.path.join(out_dir, "lines.json")
+    if pos_ok:
+        with open(lj, "w", encoding="utf-8") as f:
+            json.dump(make(), f, indent=1)
+        return "written"
+    prev = prev or lj
+    if os.path.exists(prev):
+        if os.path.abspath(prev) != os.path.abspath(lj):
+            with open(prev, encoding="utf-8") as f, open(lj, "w", encoding="utf-8") as g_:
+                g_.write(f.read())
+        return "carried"
+    return "none"
+
+
 # =====================================================================================================================
 # main
 # =====================================================================================================================
@@ -594,7 +650,7 @@ def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_l
     k0 = next((i for i, x in enumerate(pl) if x.startswith("## Result")), 0)
     out += pl[k0:] + [""]
     out += ["## Returns of the ten lines (returns.csv)", "", "```"] + gate_r_text(gr) + ["```", ""]
-    if dm is not None:
+    if dm is not None and dm >= P_(LIVE_FIRST):
         out += ["Earning months %s..%s. Rows added %d, restated %d. Ledger rows %d." % (
             LIVE_FIRST, dm, len(added), len(restated), len(rr)), ""]
         last = {}
@@ -685,6 +741,13 @@ def run(args):
         held = [r[2] for r in latest if L._num(r[L.COLUMNS.index("book")]) != 0]
         stale = sorted(k for k in held if k in R.columns and pd.isna(R.at[dm, k]))
         pos_txt = L.status_text(run_utc, True, g, why, dm, added, restated, later, hold, stale, rows)
+        digest = L.inputs_digest(args.raw)                       # amendment A6: live.py's two extra lines
+        extra = ["Inputs: %d raw files, sha256 %s (the free downloads this month was decided from)." % digest]
+        if dm < P_(today) - 1:
+            extra.insert(0, "DATA BEHIND: the latest complete month in the data is %s, but %s has ended; some data "
+                            "(often the 3-month T-bill rate or month-end prices) is not out yet. The next run adds it."
+                         % (dm, P_(today) - 1))
+        pos_txt = pos_txt.rstrip("\n") + "\n\n" + "\n".join(extra) + "\n"
         from gm import config as CF
         js = {"tool": VERSION, "run_utc": run_utc, "book": run_["cfg"]["name"], "config_hash": CF.cfg_hash(run_["cfg"]),
               "engine": LIVE_ENGINE, "decision_month": str(dm), "period": L.period_of(dm),
@@ -695,7 +758,7 @@ def run(args):
                        "fields": {f: {k: v[k] for k in ("nonzero", "maxdiff", "over", "share")}
                                   for f, v in g["pos"]["fields"].items()}},
               "added": added, "restated": restated, "stale_markets": stale, "data_behind": bool(dm < P_(today) - 1),
-              "inputs": dict(zip(("files", "sha256"), L.inputs_digest(args.raw))),
+              "inputs": dict(zip(("files", "sha256"), digest)),
               "by_type": hold, "columns": list(L.COLUMNS), "markets": [dict(zip(L.COLUMNS, r)) for r in latest]}
         with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as f:
             json.dump(js, f, indent=1)
@@ -710,27 +773,30 @@ def run(args):
     gr = gate_r(res["lines"], ref)
     for x in gate_r_text(gr):
         print(x)
-    comp = compute_returns(res, dm, gr, pos_ok)
+    comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
     rr, radd, rres = returns_update(old_ret, comp, run_utc)
     write_returns(os.path.join(args.out, "returns.csv"), rr)
     if read_returns(os.path.join(args.out, "returns.csv"))[:len(old_ret)] != [list(r) for r in old_ret]:
         raise RuntimeError("append-only check failed after writing returns.csv")
     changes["returns"] = bool(radd or rres)
-    # D3: the book's latest month with and without the fill (7.14 item 6 (b))
+    # D3: every line's latest month with and without the fill (7.14 item 6 (b); amendment A3 / check S4)
     cmp_line = ""
     if fills and dm is not None:
         res0 = run_lines(M, args.raw, None)
-        a, b = res["lines"]["book"].get(dm, np.nan), res0["lines"]["book"].get(dm, np.nan)
-        cmp_line = "D3 old beside new: the book's return in %s with the fill %s, without it %s." % (
-            dm, "%+.4f%%" % (100 * a) if a == a else "n/a", "%+.4f%%" % (100 * b) if b == b else "n/a")
+        parts = []
+        for ln in LINES:
+            a, b = res["lines"][ln].get(dm, np.nan), res0["lines"][ln].get(dm, np.nan)
+            parts.append("%s %s / %s" % (ln, "%+.4f%%" % (100 * a) if a == a else "n/a",
+                                         "%+.4f%%" % (100 * b) if b == b else "n/a"))
+        cmp_line = "D3 old beside new, returns in %s with the fill / without it: %s." % (dm, "; ".join(parts))
         print(cmp_line)
     hl = health(res, dm, today, ref, rr, fills_rows, pos_ok, gr)
     hl.update({"tool": VERSION, "run_utc": run_utc, "decision_month": str(dm) if dm is not None else None,
                "engine": LIVE_ENGINE})
     with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:
         json.dump(hl, f, indent=1, default=str)
-    with open(os.path.join(args.out, "lines.json"), "w", encoding="utf-8") as f:
-        json.dump({"tool": VERSION, "run_utc": run_utc, "lines": lines_json(res, dm)}, f, indent=1)
+    write_lines(args.out, pos_ok, args.lines, lambda: {"tool": VERSION, "run_utc": run_utc, "positions_gate": True,
+                                                       "decision": str(dm), "lines": lines_json(res, dm)})
     txt = status_text(run_utc, pos_txt, gr, rr, radd, rres, fills_rows, cmp_line, hl, dm, res["files"])
     with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
         f.write(txt)
@@ -747,6 +813,7 @@ def parse_args(argv):
     ap.add_argument("--raw", default=os.path.join(L.REPO, "cache", "macro", "raw"))
     ap.add_argument("--ledger", default=None)
     ap.add_argument("--returns", default=None)
+    ap.add_argument("--lines", default=None, help="the previous lines.json (carried through when the positions gate fails)")
     ap.add_argument("--ref-detail", default=os.path.join(L.REPO, "gm", "site_data", "rules_detail.csv.gz"))
     ap.add_argument("--ref-series", default=os.path.join(L.REPO, "gm", "site_data", "series.csv"))
     ap.add_argument("--today", default=None)
@@ -766,6 +833,11 @@ def main(argv=None):
                     "keep showing the latest record on file.\n" % (type(e).__name__, str(e)[:300]))
         with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
             json.dump({"positions": False, "returns": False, "error": True}, f)
+        with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:   # amendment A6
+            json.dump({"tool": VERSION, "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
+                       "decision_month": None, "bands": {},
+                       "flags": [{"id": "error", "line": "all", "level": "on",
+                                  "text": "The last monthly run failed; figures are from the run before."}]}, f, indent=1)
         return 2
 
 

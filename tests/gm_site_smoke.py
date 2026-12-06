@@ -59,6 +59,19 @@ def decrypt(blob, password, info):
     return json.loads(gzip.decompress(AESGCM(key).decrypt(blob[:12], blob[12:], None)))
 
 
+def _monitor_contract(check):
+    """Check M1: every fragment in the real gm_site/web/monitor/ maps to one of the four monitor pages (both spellings
+    of the two renamed pages are read), so no monitor page shows 'being built' while its fragment exists."""
+    web = B.MONITOR_WEB
+    stems = sorted(f[:-5] for f in os.listdir(web) if f.endswith(".html")) if os.path.isdir(web) else []
+    known = {k for v in B.MONITOR_ALT.values() for k in v}
+    found = B.monitor_files(web)
+    check("gm_site monitor contract: every fragment in gm_site/web/monitor/ is read by a page (%s)" % ", ".join(
+          "%s <- %s" % kv for kv in found.items()), all(x in known for x in stems) and
+          all(found[k[:-5] if False else key] is not None for key in found if any(
+              s_ in stems for s_ in B.MONITOR_ALT[key])), stems)
+
+
 def _monitor(check, tmp, ser, salt):
     """Monitor pages are composed from gm_site/web/monitor/<key>.html + monitor.js when they exist; the monitor's JSON
     files go into the encrypted payload under 'monitor'; the live files under 'live'."""
@@ -125,8 +138,10 @@ def _run(check, tmp):
     ser = GM.write(os.path.join(tmp, "series.csv"), live=4)
     salt = os.path.join(tmp, "salt.json")
     out = os.path.join(tmp, "site")
+    empty_mon = os.path.join(tmp, "no_monitor")        # check M2: the v5 checks build without the monitor's fragments
+    os.makedirs(empty_mon)
     B.build("test-pass", out_dir=out, series_path=ser, salt_path=salt, log=lambda x: None, built="test",
-            preview=True)          # the mock is not the PC export: only a preview may build it (encrypted here)
+            preview=True, monitor_web=empty_mon)          # the mock is not the PC export: only a preview may build it (encrypted here)
     files = sorted(os.path.relpath(os.path.join(dp, f), out) for dp, _d, fs in os.walk(out) for f in fs)
     wr = open(os.path.join(out, "wrangler.jsonc"), encoding="utf-8").read()
     wj = json.loads(wr[wr.index("{"):])
@@ -171,6 +186,7 @@ def _run(check, tmp):
           all('href="%s"' % h in html for h in ("situations.html", "time-machine.html", "track-record.html", "book.html",
                                                 "watch.html")))
     _monitor(check, tmp, ser, salt)
+    _monitor_contract(check)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)

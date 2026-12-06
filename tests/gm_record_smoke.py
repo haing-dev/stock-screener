@@ -89,9 +89,11 @@ def _fake_res(stale=False):
     if stale:
         RE.loc[pd.Period("2026-11", "M"), "cm_cattle"] = np.nan
     days = pd.bdate_range("2026-06-01", "2026-12-04")
-    run = {"book": {"pos": pos, "R_earn": RE, "net": pd.Series(0.01, index=idx)}}
-    lines = {"book": pd.Series(0.01, index=idx), "spx": pd.Series(0.02, index=idx), "cash": pd.Series(np.nan, index=idx)}
-    return {"lines": lines, "runs": run, "run": {"days": days, "R": RE}, "card": {"pos": {}, "held": {}}}
+    run = {k: {"pos": pos, "R_earn": RE, "net": pd.Series(0.01, index=idx)} for k in ("book", "base") + RC.PODS}
+    lines = {k: pd.Series(0.01, index=idx) for k in RC.LINES}
+    lines.update(spx=pd.Series(0.02, index=idx), cash=pd.Series(np.nan, index=idx))
+    return {"lines": lines, "runs": run, "run": {"days": days, "R": RE},
+            "card": {"pos": {}, "held": {"card 4 R1": pd.Series(False, index=idx)}, "view": {"R1": RE}}}
 
 
 def _checks(check):
@@ -212,8 +214,73 @@ def _drafts(check):
             ok = False
     wf = os.listdir(os.path.join(ROOT, ".github", "workflows"))
     sha = hashlib.sha256(open(os.path.join(ROOT, ".github", "workflows", "gm_live.yml"), "rb").read()).hexdigest()
-    check("drafts: three draft workflows parse; no gm_week.yml switched on; the live gm_live.yml is unchanged",
-          ok and "gm_week.yml" not in wf and sha.startswith(GM_LIVE_YML_SHA), sha[:16])
+    live_txt = open(os.path.join(ROOT, ".github", "workflows", "gm_live.yml"), encoding="utf-8").read()
+    draft_txt = open(os.path.join(ROOT, "tools", "gm_live", "gm_live.yml.draft"), encoding="utf-8").read()
+    switched = live_txt == draft_txt                              # check S13: after the switch-on commit
+    check("drafts: three draft workflows parse; gm_live.yml is either the 2026-12-03 file or, after the switch-on, the "
+          "draft itself",
+          ok and (sha.startswith(GM_LIVE_YML_SHA) or switched), sha[:16])
+
+
+def _amend(check):
+    """Amendment A (2026-12-06): A1, A2, A3, A5, A9 (D2 check function)."""
+    t = pd.Period("2026-11", "M")
+    res = _fake_res()
+    gr = {k: {"ok": True} for k in RC.ALL}
+    first = RC.compute_returns(res, t, gr, True)
+    old, _a, _r = RC.returns_update([], first, "t1")
+    bad = {k: {"ok": False, "corr": 0.5, "missing": 0, "maxdiff": 0.1} for k in RC.ALL}
+    again = RC.compute_returns(res, t, bad, False, old)
+    rows, add, rest = RC.returns_update(old, again, "t2")
+    check("A1: a later run with failed run-level checks keeps unchanged official months (no restatement)",
+          not rest and rows == old and all(c[3] == RC.OFFICIAL for c in again if c[1] == "book"))
+    res2 = _fake_res()
+    res2["lines"]["book"] = res2["lines"]["book"] + 0.001
+    moved = RC.compute_returns(res2, t, bad, False, old)
+    check("A1: a moved month gets the run-level checks (held)", [c for c in moved if c[1] == "book" and c[0] == "2026-11"]
+          [0][3] == RC.HELD)
+    h = [["2026-11", "live", "book", "0.01000000", RC.HELD, "holding cut", "t", "x"]]
+    _rows, _a2, r2 = RC.returns_update(h, [("2026-11", "book", 0.01, RC.HELD, "holding cut; positions gate failed")], "t3")
+    _rows, _a3, r3 = RC.returns_update(h, [("2026-11", "book", 0.01, RC.HELD, "holding cut")], "t3")
+    check("A2: a changed reason on a held row is a restatement; the same reason is not", r2 and not r3)
+    fr = [{"market": "cm_cattle", "symbol": "LE=F", "use": True, "months": ["2026-12"]}]
+    check("A3: filled market-months are named for the month and the month after",
+          RC.filled_by_month(fr) == {"2026-12": ["cm_cattle (LE=F)"]})
+    grid = pd.period_range("2025-01", "2027-01", freq="M")
+    days = pd.bdate_range("2025-01-01", "2027-01-08")
+    lvl = pd.Series(np.linspace(100, 130, len(days)), index=days)
+    me = lvl.groupby(days.to_period("M")).last().reindex(grid)
+    y = me.copy()
+    y.loc[pd.Period("2026-12", "M"):] = np.nan
+    lv2 = lvl[(lvl.index < pd.Timestamp("2026-12-24")) | (lvl.index > pd.Timestamp("2026-12-31"))]
+    _r, f2 = RC.fill_plan(_P({"LE=F": y, "KC=F": y}), _DL({"LE=F": lv2}), days)
+    check("A3: no fill when the month's last daily close is more than two trading days before its last trading day",
+          "LE=F" not in f2)
+    tmp = tempfile.mkdtemp()
+    open(os.path.join(tmp, "lines.json"), "w").write('{"old": 1}')
+    st1 = RC.write_lines(tmp, False)
+    kept = open(os.path.join(tmp, "lines.json")).read()
+    st2 = RC.write_lines(tmp, True, make=lambda: {"positions_gate": True, "decision": "2026-11"})
+    check("A5: lines.json carried through on a failed positions gate, written on a pass with the gate and decision",
+          st1 == "carried" and kept == '{"old": 1}' and st2 == "written" and
+          '"decision": "2026-11"' in open(os.path.join(tmp, "lines.json")).read())
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("d2c", os.path.join(ROOT, "tools", "gm_d2_check", "d2_check.py"))
+    D2 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(D2)
+    import datetime as dt_
+    boe = D2.read_monthly("DATE,IUMAJNB\n31 Jan 1990,10.00\n28 Feb 1990,10.20\n31 Oct 2026,3.50\n", "IUMAJNB")
+    oecd = D2.read_monthly("date,value\n1990-01-01,10.10\n1990-02-01,10.60\n2026-01-01,3.71\n")
+    r = D2.check(boe, oecd, dt_.date(2026, 12, 10))
+    r_bad = D2.check(boe, {"1990-01": 11.0, "1990-02": 11.0}, dt_.date(2026, 12, 10))
+    r_old = D2.check({"1990-01": 10.0}, oecd, dt_.date(2026, 12, 10))
+    check("A9 D2 check: parse BoE and OECD dates; mean absolute difference on months up to 2010-12 only; 0.25 bar; "
+          "unavailable when no observation after 2026-01", boe.get("2026-10") == 3.5 and r["overlap_months"] == 2 and
+          abs(r["mean_abs_diff"] - 0.25) < 1e-9 and r["pass"] and not r_bad["pass"] and not r_old["pass"] and
+          "not available" in r_old["verdict"])
+    W = WK.windows(pd.bdate_range("2026-12-01", "2026-12-15"), pd.Timestamp("2026-12-16"))
+    check("A4: last complete week = trading days after Friday 2026-12-04 through Friday 2026-12-11 on a Tuesday run",
+          str(W["week_after"].date()) == "2026-12-04" and str(W["week_last"].date()) == "2026-12-11")
 
 
 def run(check):
@@ -224,6 +291,7 @@ def run(check):
     _bands(check)
     _week(check)
     _drafts(check)
+    _amend(check)
 
 
 if __name__ == "__main__":

@@ -5,17 +5,31 @@
    Every figure is computed here from those data; nothing is typed in. */
 const TOOLS_LINE = `<b>Tools:</b> futures-style positions, long and short, with leverage. <b>Not built for funds.</b> Paper only: no money is invested.`;
 const ST = {
-  book: {name: "Macro book", cols: ["book"], one: "Four fixed rules decide once a month whether to be long or short 61 markets: stock indexes, government bonds, currencies and commodities. Trend carries 45% of the risk, carry 25%, value and economic trend 15% each."},
+  book: {name: "Macro book", cols: ["book"], one: null},
   trend: {name: "Trend", cols: ["trend"], one: "Long the markets that have been rising, short the ones that have been falling, in all 61 markets. Shown here on its own, after its own trading costs."},
   carry: {name: "Carry", cols: ["carry"], one: "Long what pays to hold (higher-yielding bonds and currencies, oil and gas priced lower for later delivery), short what costs to hold. Shown on its own, after its own costs."},
   value: {name: "Value", cols: ["value"], one: "Inside each group of markets, long the cheapest and short the dearest, so each group nets to zero. Shown on its own, after its own costs."},
   econ: {name: "Economic trend", cols: ["econ"], one: "Takes the positions that fit where each economy's inflation, currency, interest rates and stock prices have been heading over the past year. Shown on its own, after its own costs."},
-  watch: {name: "On watch", cols: ["c2r1", "c3r2", "c4r1", "c4r5"], one: "Four rules taken from investors' own words. They passed our tests on 1975–2010 but were written down after 2010, so they are only watched: tracked on paper at a small fixed size, never part of the book."},
+  watch: {name: "On watch", cols: ["c2r1", "c3r2", "c4r1", "c4r5"], one: null},
 };
 const LNAME = {book: "Macro book", base: "BASE book", trend: "Trend", carry: "Carry", value: "Value", econ: "Economic trend",
   c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener", spx: "S&P 500"};
 const LIVE0 = "2026-10";
 
+/* sentences whose numbers come from the data (check S10) */
+function bookOne(){
+  const H = heldNow(), n = H ? DT.markets.filter((d, k) => Math.abs(mPos("book", k, H.held) || 0) >= 0.0005).length : null;
+  const w = D.book_shares || {}, sh = k => w[k] == null ? "–" : Math.round(w[k] * 100) + "%";
+  return `Four fixed rules decide once a month whether to be long or short each market: stock indexes, government bonds, currencies and commodities${n ? ` (${n} markets in the latest decision)` : ""}. Trend carries ${sh("trend")} of the risk, carry ${sh("carry")}, value ${sh("value")} and economic trend ${sh("econ")}.`;
+}
+function watchOne(){
+  const S = {}; (D.strategies || []).forEach(x => S[x.key] = x);
+  const cols = ST.watch.cols, nm = c => LNAME[c] || c;
+  const passed = cols.filter(c => S[c] && /incubator/i.test(S[c].status || "")), und = cols.filter(c => S[c] && /undecided/i.test(S[c].status || ""));
+  return `${cols.length === 4 ? "Four" : cols.length} rules taken from investors' own words, tracked on paper at a small fixed size and never part of the book, because they were written down after 2010. ` +
+    (passed.length ? `${passed.length === 2 ? "Two" : passed.length} passed our tests on 1975–2010 (${passed.map(nm).join(", ")}); ` : "") +
+    (und.length ? `${und.length === 2 ? "two" : und.length} are on the watch list as undecided, because their own warning sign held in testing (${und.map(nm).join(", ")}).` : "");
+}
 function liveR(){ return D.live && D.live.returns ? D.live.returns : null; }
 function liveCell(col, m){ const L = liveR(); return L && L.lines[col] ? L.lines[col][m] || null : null; }
 /* frozen record + live months; each value = the line plus interest on cash (the S&P likewise) */
@@ -37,29 +51,36 @@ function scoreboard(cols){
   const hold = D.periods.find(p => p.key === "holdout");
   const row = (col, nm, isSpx) => {
     const C = combined(isSpx ? "spx" : col), n = C.M.length, iLive = C.M.indexOf(LIVE0);
-    const w1 = wk ? (isSpx ? wk.spx && wk.spx.week : wk.lines[col] && wk.lines[col].week) : null;
-    const w2 = wk ? (isSpx ? wk.spx && wk.spx.month_so_far : wk.lines[col] && wk.lines[col].month_so_far) : null;
+    const wl = wk && !isSpx ? wk.lines[col] : null;
+    const w1 = wk ? (isSpx ? wk.spx && wk.spx.week : wl && wl.week) : null;
+    const w2 = wk ? (isSpx ? wk.spx && wk.spx.month_so_far : wl && wl.month_so_far) : null;
+    const estCell = (x, cov) => { if (x == null) return `<td class="n">–</td>`; if (isSpx || cov === undefined) return cellP(x);
+      const low = cov == null || cov < 0.5;
+      return `<td class="n ${low ? "held" : cls(x)}" title="Covers ${cov == null ? "none" : Math.round(cov * 100) + "%"} of the risk: markets with a price on the window's last day">${spct(x, 1)}<br><span class="est">covers ${cov == null ? "–" : Math.round(cov * 100) + "%"}</span></td>`; };
+    const winCell = (i0) => { if (i0 < 0) return `<td class="n">–</td>`; const v = C.v.slice(i0), st = C.st.slice(i0);
+      if (v.some(x => x == null)) return `<td class="n" title="A month in this window has no value yet">n/a</td>`;
+      const h = st.some(x => x !== "official" && x !== "frozen"), x = comp(v);
+      return `<td class="n ${h ? "held" : cls(x)}"${h ? ' title="Includes a month held, not verified"' : ""}>${spct(x, 1)}${h ? " †" : ""}</td>`; };
     let lm = null, lmNote = "";
     if (lastM){ const i = C.M.indexOf(lastM); lm = i >= 0 ? C.v[i] : null; const st = C.st[i];
       if (st && st !== "official" && st !== "frozen"){ const x = liveCell(isSpx ? "spx" : col, lastM); lmNote = ` class="held" title="${esc("Held, not verified: " + (x ? x[2] : ""))}"`; } }
-    const since = iLive >= 0 ? comp(C.v.slice(iLive)) : null;
-    const l12 = comp(C.v.slice(Math.max(0, n - 12)));
+
     const ix = hold ? C.M.map((m, i) => m >= hold.from && m <= hold.to ? i : -1).filter(i => i >= 0) : [];
     const hy = annual(ix.map(i => C.v[i]));
-    return `<tr${isSpx ? ' class="mk"' : ""}><td>${esc(nm)}</td>${cellP(w1)}${cellP(w2)}${lm == null ? `<td class="n">–</td>` : `<td class="n ${lmNote ? "held" : cls(lm)}"${lmNote}>${spct(lm, 1)}${lmNote ? " †" : ""}</td>`}${cellP(since)}${cellP(l12)}${cellP(hy)}</tr>`;
+    return `<tr${isSpx ? ' class="mk"' : ""}><td>${esc(nm)}</td>${estCell(w1, wl ? wl.covered_week : undefined)}${estCell(w2, wl ? wl.covered : undefined)}${lm == null ? `<td class="n">–</td>` : `<td class="n ${lmNote ? "held" : cls(lm)}"${lmNote}>${spct(lm, 1)}${lmNote ? " †" : ""}</td>`}${winCell(iLive)}${winCell(Math.max(0, n - 12))}${cellP(hy)}</tr>`;
   };
-  const head = `<thead><tr><th></th><th class="n">This week<span class="est">*</span></th><th class="n">Month so far<span class="est">*</span></th><th class="n">${lastM ? esc(mlab(lastM)) : "Last month"}</th><th class="n">Since going live<br><span style="font-weight:400">from Oct 2026</span></th><th class="n">Last 12 months</th><th class="n">${hold ? hold.from.slice(0, 4) + "–" + hold.to.slice(0, 4) : "2011–2026"}<br><span style="font-weight:400">a year</span></th></tr></thead>`;
+  const head = `<thead><tr><th></th><th class="n">Last week<span class="est">*</span></th><th class="n">Month so far<span class="est">*</span></th><th class="n">${lastM ? esc(mlab(lastM)) : "Last month"}</th><th class="n">Since going live<br><span style="font-weight:400">from Oct 2026</span></th><th class="n">Last 12 months</th><th class="n">${hold ? hold.from.slice(0, 4) + "–" + hold.to.slice(0, 4) : "2011–2026"}<br><span style="font-weight:400">a year</span></th></tr></thead>`;
   const body = cols.map(c => row(c, LNAME[c] || c, false)).join("") + row("spx", "S&P 500", true);
   const notes = [];
-  notes.push(wk ? `* Estimate for ${esc(mlong(wk.month))} from daily prices to ${esc(wk.latest_day)} (this week from ${esc(wk.week_from)}); it leaves out ${esc(wk.left_out)}. The official figure replaces it after month-end.`
+  notes.push(wk ? `* Estimate for ${esc(mlong(wk.month))} from daily prices to ${esc(wk.latest_day)}${wk.week_from ? ` (last week ${esc(wk.week_from)} to ${esc(wk.week_to)})` : ""}; it leaves out ${esc(wk.left_out)}. "Covers" = the share of the risk in markets with a price on the window's last day; below 50% the estimate is greyed. The official figure replaces it after month-end.`
                 : `* The weekly estimate is not running yet${W && W.state ? " (" + esc(W.state) + ")" : ""}.`);
-  if (L && lastM){ const anyHeld = cols.some(c => { const x = liveCell(c, lastM); return x && x[1] !== "official"; });
+  if (L && lastM){ const anyHeld = cols.some(c => L.months.some(m => { const x = liveCell(c, m); return x && x[1] !== "official"; }));
     if (anyHeld) notes.push("† Held, not verified: a check on this month did not pass yet (point at the figure for the reason). It is corrected by a later row, never dropped."); }
   else notes.push("No live month is on file yet: the monthly job that records returns has not run.");
   const H = W && W.history && lastM ? W.history[lastM] : null;
   if (H && lastM){ const g = cols.filter(c => H[c] && liveCell(c, lastM)).map(c => `${esc(LNAME[c])}: estimate ${spct(H[c].estimate, 1)} (as of ${esc(H[c].as_of)}), official ${spct(liveCell(c, lastM)[0], 1)} before interest on cash`);
     if (g.length) notes.push(`${esc(mlong(lastM))}, last weekly estimate against the official figure. ${g.join("; ")}.`); }
-  notes.push("Returns include interest on cash, as a fund holding the collateral in Treasury bills would earn; the S&P 500 includes dividends. Past results, paper only.");
+  notes.push("Returns include interest on cash, as a fund holding the collateral in Treasury bills would earn" + (cols.length > 1 ? ", so a rule that held nothing still shows the cash rate" : "") + "; the S&P 500 includes dividends. Past results, paper only.");
   return `<div class="sb tw"><table>${head}<tbody>${body}</tbody></table></div><p class="ex-n">${notes.join(" ")}</p>`;
 }
 
@@ -144,7 +165,8 @@ function healthBlock(cols){
 
 function renderStrategy(key){
   const t = ST[key];
-  $("#strat").innerHTML = `<section class="st-open"><p class="kick">Strategies</p><h1>${esc(t.name)}</h1><p class="sub">${esc(t.one)}</p><p class="tools">${TOOLS_LINE}</p></section>
+  const one = key === "book" ? bookOne() : key === "watch" ? watchOne() : t.one;
+  $("#strat").innerHTML = `<section class="st-open"><p class="kick">Strategies</p><h1>${esc(t.name)}</h1><p class="sub">${esc(one)}</p><p class="tools">${TOOLS_LINE}</p></section>
     <section>${scoreboard(t.cols)}${chartBlock(t.cols)}</section>
     <section class="st-grid"><div><h3 style="margin:18px 0 8px">Holdings by market</h3>${key === "watch" ? watchHoldings() : stratHoldings(key)}</div>
       <div><h3 style="margin:18px 0 8px">Health</h3>${healthBlock(t.cols)}</div></section>`;
@@ -162,6 +184,6 @@ function renderLanding(){
   const card = k => { const t = ST[k], c = t.cols[0], C = combined(c), iL = C.M.indexOf(LIVE0), h = D.periods.find(p => p.key === "holdout");
     const ix = h ? C.M.map((m, i) => m >= h.from && m <= h.to ? i : -1).filter(i => i >= 0) : [];
     const live = iL >= 0 ? comp(C.v.slice(iL)) : null, hy = annual(ix.map(i => C.v[i]));
-    return `<a class="card" href="${k}.html"><h3>${esc(t.name)}</h3><p>${esc(t.one)}</p><div class="k"><span><b>${live == null ? "–" : spct(live, 1)}</b>since going live${t.cols.length > 1 ? " (" + esc(LNAME[c]) + ")" : ""}</span><span><b>${hy == null ? "–" : spct(hy, 1)}</b>a year, 2011–2026</span></div><span class="go">Open</span></a>`; };
+    return `<a class="card" href="${k}.html"><h3>${esc(t.name)}</h3><p>${esc(k === "book" ? bookOne() : k === "watch" ? watchOne() : t.one)}</p><div class="k"><span><b>${live == null ? "–" : spct(live, 1)}</b>since going live${t.cols.length > 1 ? " (" + esc(LNAME[c]) + ")" : ""}</span><span><b>${hy == null ? "–" : spct(hy, 1)}</b>a year, 2011–2026</span></div><span class="go">Open</span></a>`; };
   $("#landCards").innerHTML = ["book", "trend", "carry", "value", "econ", "watch"].map(card).join("");
 }

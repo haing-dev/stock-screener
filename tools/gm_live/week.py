@@ -6,10 +6,10 @@ python -m tools.gm_live.week OUT_DIR [--raw RAW_DIR] [--prev PATH] [--today YYYY
   --prev  the previous week.json (its 'history' is carried: the last estimate of each month, so the pages can show the
           gap to the official figure once)
 
-For each line: the positions of the latest decision (the engine on the refreshed data; decision month = the latest
-month whose month-end is in the trading days and whose book position is not zero) marked with free daily price
-returns. month so far = trading days after the trade day (first NYSE day of the next month) through the latest day;
-this week = trading days after the previous Friday through the latest day, not before the trade day. Estimate = held
+For each line: the positions of the latest decision (the engine on the refreshed data; decision month = gm_live's
+live.decision_month, amendment A4) marked with free daily price returns. month so far = trading days after the trade
+day (first NYSE day of the next month) through the latest day; last week = the most recent complete Monday-Friday
+week (trading days after the Friday before it through its Friday), not before the trade day. Estimate = held
 size x sum over markets of position x compounded daily price return. Left out: carry income, interest on cash and
 trading costs (card 4 R1 includes its own costs). Share of risk covered = sum |position x volatility| over markets with
 a price on the latest day / sum over all held markets. The 14 MSCI-source stock markets use their country fund's daily
@@ -28,7 +28,7 @@ from . import record as RC
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-week-1.0.0"
+VERSION = "gm_live-week-1.1.0"   # 1.1.0: amendment A4 (decision month, last complete week, coverage per window)
 LEFT_OUT = "carry income, interest on cash and trading costs (card 4 R1 includes its costs)"
 
 
@@ -77,7 +77,12 @@ def windows(days, today):
     latest = days.max()
     cur = latest.to_period("M")
     prev_fri = latest - pd.Timedelta(days=(latest.dayofweek - 4) % 7 or 7)
-    return {"latest": latest, "cur": cur, "prev_friday": prev_fri, "days": days}
+    # amendment A4: "last week" = the most recent complete Monday-Friday week (its Friday on or before the latest day)
+    wk_end = latest - pd.Timedelta(days=(latest.dayofweek - 4) % 7)
+    wk_start = wk_end - pd.Timedelta(days=7)                 # trading days strictly after it
+    wk_last = days[days <= wk_end].max() if (days <= wk_end).any() else None
+    return {"latest": latest, "cur": cur, "prev_friday": prev_fri, "days": days, "week_end": wk_end,
+            "week_after": wk_start, "week_last": wk_last}
 
 
 def compounded(pr, k, a, b):
@@ -145,21 +150,19 @@ def run(args):
     latest, cur = W["latest"], W["cur"]
     fd = RC.first_days(W["days"])
     pos_b = res["runs"]["book"]["pos"]
-    dec = None
-    for t in sorted(pos_b.index, reverse=True):
-        if t < cur and RC.month_complete(W["days"], t) is not None and (pos_b.loc[t].fillna(0) != 0).any():
-            dec = t
-            break
+    dec = L.decision_month(run_["R"], run_["days"], pos_b, latest + pd.Timedelta(days=1))   # amendment A4
     out = {"tool": VERSION, "run_utc": run_utc, "latest_day": str(latest.date()), "left_out": LEFT_OUT,
            "decision": str(dec) if dec is not None else None, "lines": {}, "notes": {}, "history": prev.get("history", {})}
     if dec is None or (dec + 1) != cur or cur not in fd.index:
-        out["state"] = "no estimate: the latest decision is not for the current month" if dec is not None else \
-            "no estimate: no decision on file"
+        out["state"] = "no estimate yet: the decision for this month is not on file"
     else:
         trade = pd.Timestamp(fd[cur]).normalize()
-        wk_from = max(W["prev_friday"], trade)
+        wk_from = max(W["week_after"], trade)
+        wk_to = W["week_last"] if W["week_last"] is not None else latest
+        has_wk = wk_to > wk_from
         out.update(state="ok", month=str(cur), trade_day=str(trade.date()),
-                   week_from=str((wk_from + pd.Timedelta(days=1)).date()), week_to=str(latest.date()))
+                   week_from=str((wk_from + pd.Timedelta(days=1)).date()) if has_wk else None,
+                   week_to=str(wk_to.date()) if has_wk else None)
         pr, notes = daily_returns(M, run_["D"])
         out["notes"] = notes
         for ln in ("book", "base") + RC.PODS:
@@ -167,24 +170,30 @@ def run(args):
             p = r["pos"].loc[dec].fillna(0) if dec in r["pos"].index else pd.Series(dtype=float)
             v = r["vol"].loc[dec] if r.get("vol") is not None and dec in r["vol"].index else None
             m_est, cov, n, miss = estimate(p, v, pr, trade, latest, 1.0)
-            w_est, _c, _n, _m = estimate(p, v, pr, wk_from, latest, 1.0)
-            out["lines"][ln] = {"month_so_far": m_est, "week": w_est, "covered": cov, "markets": n, "no_price": miss}
+            w_est, wcov, _n, _m = estimate(p, v, pr, wk_from, wk_to, 1.0) if has_wk else (None, None, 0, [])
+            out["lines"][ln] = {"month_so_far": m_est, "week": w_est, "covered": cov, "covered_week": wcov,
+                                "markets": n, "no_price": miss}
         cv = res["card"]["view"]["vol"]
         vrow = cv.loc[dec] if dec in cv.index else None
         for c, pos in res["card"]["pos"].items():
             p = pos.loc[dec].fillna(0) if dec in pos.index else pd.Series(dtype=float)
             m_est, cov, n, miss = estimate(p, vrow, pr, trade, latest, B2.HELD)
-            w_est, _c, _n, _m = estimate(p, vrow, pr, wk_from, latest, B2.HELD)
-            out["lines"][c] = {"month_so_far": m_est, "week": w_est, "covered": cov, "markets": n, "no_price": miss}
+            w_est, wcov, _n, _m = estimate(p, vrow, pr, wk_from, wk_to, B2.HELD) if has_wk else (None, None, 0, [])
+            out["lines"][c] = {"month_so_far": m_est, "week": w_est, "covered": cov, "covered_week": wcov,
+                               "markets": n, "no_price": miss}
         full = c4r1_window(res["card"]["view"], res["gspc"], latest)
-        cut = c4r1_window(res["card"]["view"], res["gspc"], wk_from)
         mf = float(full["net"].get(cur, 0.0))
-        wk = float(sum(full["net"].get(t, 0.0) - cut["net"].get(t, 0.0) for t in full["net"].index if t >= cur))
+        wk = None
+        if has_wk:
+            end = c4r1_window(res["card"]["view"], res["gspc"], wk_to)
+            cut = c4r1_window(res["card"]["view"], res["gspc"], wk_from)
+            wk = float(sum(end["net"].get(t, 0.0) - cut["net"].get(t, 0.0) for t in end["net"].index if t >= cur))
         on = bool(full["held"].get(cur, False))
         out["lines"]["c4r1"] = {"month_so_far": mf, "week": wk, "covered": 1.0 if on else None,
+                                "covered_week": (1.0 if on else None) if has_wk else None,
                                 "markets": 1 if on else 0, "no_price": []}
         spx_m = compounded(pr, "eq_us_spx", trade, latest)
-        spx_w = compounded(pr, "eq_us_spx", wk_from, latest)
+        spx_w = compounded(pr, "eq_us_spx", wk_from, wk_to) if has_wk else None
         out["spx"] = {"month_so_far": spx_m, "week": spx_w}
         hist = out["history"].setdefault(str(cur), {})
         for k, v in out["lines"].items():
@@ -197,9 +206,10 @@ def run(args):
     if out.get("state") == "ok":
         lines += ["", "Month %s, positions decided at the end of %s, traded %s; week %s..%s." % (
             out["month"], out["decision"], out["trade_day"], out["week_from"], out["week_to"]), "",
-            "| Line | This week | Month so far | Risk covered |", "|---|---|---|---|"]
+            "| Line | Last week | Month so far | Risk covered (month) |", "|---|---|---|---|"]
         for k, v in out["lines"].items():
-            lines.append("| %s | %+.2f%% | %+.2f%% | %s |" % (RC.NAMES[k], 100 * v["week"], 100 * v["month_so_far"],
+            lines.append("| %s | %s | %+.2f%% | %s |" % (RC.NAMES[k], "%+.2f%%" % (100 * v["week"]) if v["week"] is not None
+                                                       else "n/a", 100 * v["month_so_far"],
                                                          "%.0f%%" % (100 * v["covered"]) if v["covered"] is not None
                                                          else "n/a"))
         lines.append("| S&P 500 (price) | %+.2f%% | %+.2f%% | |" % (100 * (out["spx"]["week"] or 0),
