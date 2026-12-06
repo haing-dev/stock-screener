@@ -167,7 +167,7 @@ def fetch_live(research_dir, which=("GB", "EZ")):
 
 
 # entries adopted by a PASS of the one-off check (set by the commit that records the result; entry item 5)
-ADOPTED = {"GB": False, "EZ": False}
+ADOPTED = {"GB": False, "EZ": True}      # EZ: E1 PASS (run 47697086958, 2026-12-06); GB: no candidate passed
 
 
 @contextlib.contextmanager

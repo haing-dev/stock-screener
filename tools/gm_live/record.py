@@ -182,9 +182,11 @@ def run_lines(M, raw_dir, fills=None):
     import b2_batch as B2
     from gm import execution as EX
     P, CF = M["P"], M["CF"]
-    with filled(M, fills):
+    from . import rates as RT
+    with filled(M, fills), RT.spliced(M, raw_dir) as spl:       # E1 (21872fd): euro 3-month rate from 2026-10
         run_ = L.compute(M)
         _r, _s, _f, rf = _quiet(P.build)
+    run_["rates_spliced"] = spl
     R, D, S, days = run_["R"], run_["D"], run_["S"], run_["days"]
     rf = pd.Series(rf, dtype=float)
     rf.index = pd.PeriodIndex(rf.index, freq="M")
@@ -516,7 +518,13 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
                                     "2027-02 decision." % (gb, gb + 12))
     ez = Pm.F("IR3TIB01EZM156N").last_valid_index()
     de = Pm.F("IR3TIB01DEM156N").last_valid_index()
-    if ez is not None and dm is not None and dm > ez:
+    from . import rates as RT
+    ea_file = os.path.join(Pm.RD, RT.FILES["EZ"])
+    ea = RT.read_monthly(ea_file) if os.path.exists(ea_file) else {}
+    if RT.ADOPTED.get("EZ") and dm is not None and str(dm) in ea:
+        add("ez_rate", "all", "info", "Euro 3-month rate from the OECD's euro-area series (data entry E1) from 2026-10; "
+                                      "latest month %s." % max(ea))
+    elif ez is not None and dm is not None and dm > ez:
         add("ez_rate", "all", "on", "Euro 3-month rate: the euro-area series ended %s; the German rate is used (latest "
                                     "month %s). fx_eur, st_de_2y and eq_eu_stoxx50 lose their return the month after the "
                                     "German series stops or lags two months; bd_de_10y carries it 12 months. The "

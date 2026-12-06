@@ -33,6 +33,20 @@ reinterpreted: its registered check stays failed; E1 below is a separate entry w
    file each run into the raw store (research/oecd_ir3tib_<area>.csv); a missing file keeps today's behaviour and raises
    the health flag. Running count of rule changes made after a result: unchanged (8); D2 (b) would add one if adopted.
 6. On FAIL of every candidate of a country: nothing changes for it; its health flag stays on; the user is told.
+RESULT (GitHub Actions run 47697086958, 2026-12-06 20:21 UTC, commit 2939e68, d2_check 2.0.0; branch gm-d2-check):
+- D2 (UK): FAIL, no candidate passed. (a) OECD SDMX GBR.M.IR3TIB.PA._Z._Z._Z._Z.N: identical to IR3TIB01GBM156N on the
+  300 overlap months 1986-01..2010-12 (difference 0.000), but its last observation is 2026-02: the OECD itself stopped
+  the UK series, so "not available". (b) Bank Rate IUDBEDR monthly mean: overlap 432 months 1975-01..2010-12, mean
+  absolute difference 0.315 (largest 1.69) > 0.25: FAIL (it would also have needed the user's yes). D2 stays OPEN; the
+  UK flag stays on; a further candidate needs a new entry before 2027-01.
+- E1 (euro area): PASS. OECD SDMX EA20.M.IR3TIB.PA._Z._Z._Z._Z.N, 395 rows to 2026-11; identical to IR3TIB01EZM156N on the
+  204 overlap months 1994-01..2010-12 (difference 0.000). Adopted as registered (item 5): tools/gm_live/rates.py
+  ADOPTED EZ = True; record.py runs the engine inside rates.spliced (rate3m("EZ") takes the EA20 value for months from
+  2026-10; earlier months are the engine's own); the two live drafts fetch research/oecd_ir3tib_EA.csv after the macro
+  refresh (continue-on-error). With the drafts off nothing changes (live.py does not use it). Test on the real store
+  with an invented EA file (scratch only): GATE R and GATE CONTINUITY PASS unchanged; 2026-10 returns identical (the
+  October excess return reads the September rate, which is not spliced). Health flag ez_rate becomes a note when the
+  file covers the decision month. D1 is not reinterpreted.
 
 ## Strategy record: live returns of the ten lines, weekly estimate, health flags, two data entries, simple pages (registered 2026-12-06, BEFORE any code and before any number named here)
 Plan v1.1 step 1 (docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 2, 4, 6, 9; the user's go

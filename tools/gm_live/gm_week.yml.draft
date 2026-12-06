@@ -54,6 +54,10 @@ jobs:
           tail -n 60 fetch_full.log | sed -E 's/(api_key=)[^& "]+/\1.../g' > fetch.log
           rm -f fetch_full.log
 
+      - name: Euro 3-month rate from the OECD (data entry E1; a failed fetch keeps the old file)
+        continue-on-error: true
+        run: python -c "from tools.gm_live import rates as R; print(R.fetch_live('cache/macro/raw/research', ('EZ',)))"
+
       - name: Previous estimate (branch gm-live-week, if it exists)
         run: |
           mkdir -p week_out
