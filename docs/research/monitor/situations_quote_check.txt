@@ -1,0 +1,141 @@
+Situation draft quote check (script: build.py in a private scratch folder; reads branch macro-vault ledger/ and pipeline/docs/)
+macro-vault commit: a09a03693b1e6c1b0df444dbd229aa0c499ee997
+Checks per claim id: (1) id exists in the ledger; (2) the quote shown in the draft is the ledger quote; (3) the quote occurs
+verbatim (exact characters) inside the named chunk [Cnn] of the source text pipeline/docs/<MT>.txt; (4) speaker mapped
+to a canonical name with pipeline/speaker_aliases.json (extra merges listed below).
+
+claim ids checked: 129   verbatim in chunk: 129   failed: 0
+RESULT: ALL OK
+
+Extra speaker merges used (caption spellings missing from the alias table): 'jim kazang' -> Cem Karsan, 'nick bolters' -> Nick Baltas, 'kenneth tropin' -> Ken Tropin, 'yov' -> Yoav Git, 'pat welton' -> Patrick Welton, 'allan' -> Alan Dunne, 'eisman' -> Steve Eisman, 'neils' -> Niels Kaastrup-Larsen, 'neils kaastrup-larsen' -> Niels Kaastrup-Larsen, 'neils kastrup-larsen' -> Niels Kaastrup-Larsen, 'niels costr larson' -> Niels Kaastrup-Larsen, 'neils costr larson' -> Niels Kaastrup-Larsen
+
+id | source | recorded | raw speaker -> canonical (how) | in chunk | ledger quote_check | quote
+MT002-C07-1 | MT002 | 2024-12-27 | unidentified panelist (volatility specialist) -> unidentified panelist | True | exact | the more of all compression you have I think 2017 that was the lowest realized and implied volatility in history in 120 years history by 30% uh because of the amount of B selling
+MT008-C06-2 | MT008 | 2026-02-23 | Alan Dunne -> Alan Dunne | True | exact | the Fed cuts rate aggressively and bonds rally while equities go down and bonds do diversify
+MT008-C11-2 | MT008 | 2026-02-23 | Mark -> Mark Rzepczynski (alias table, uncertain entry) | True | exact | he's going to reduce the amount of uh of of treasuries on the Fed balance sheet that's reducing overall liquidity that's going to cause a major deleveraging
+MT011-C05-2 | MT011 | 2026-05-10 | Alan Dunn -> Alan Dunne (alias table) | True | exact | conflict like that which pushes up oil prices is what economists call an adverse supply shock
+MT016-C02-3 | MT016 | 2026-07-04 | Cem Karsan -> Cem Karsan | True | exact | if the world is long, the odds are are much higher, right, that it will go down. And if the world is short, the odds are much higher that it will go up.
+MT016-C09-3 | MT016 | 2026-07-04 | Cem Karsan -> Cem Karsan | True | exact | They have a implicit if not explicit wink wink nod nod keep going we got your back
+MT021-C06-1 | MT021 | 2024-08-24 | Katy Kaminski -> Katie Kaminski (alias table) | True | exact | stock Bond correlation goes positive when bonds experience inflation
+MT021-C14-X5 | MT021 | 2024-08-24 | Katy Kaminski -> Katie Kaminski (alias table) | True | exact | turned into Japan and sort of a systemic effect of Japan and how many people were in positions related to Japan on Monday
+MT024-C06-1 | MT024 | 2026-01-24 | Yoav Git -> Yoav Git | True | exact | once you start looking at rising inflation, bonds start to underperform. They don't they no longer give you CPI plus, they start giving you CPI minus
+MT029-C08-1 | MT029 | 2025-04-03 | Yav Git -> Yoav Git (alias table) | True | exact | the way I think about what causes trend is sustained imbalance the sustainable imbalance in in the asset class
+MT031-C02-1 | MT031 | 2025-12-23 | Cem Karsan -> Cem Karsan | True | exact | what tends to not be as quick moving is actual positioning, cash positioning. It tends to move a little slower.
+MT031-C02-2 | MT031 | 2025-12-23 | Cem Karsan -> Cem Karsan | True | exact | cash positioning is uh for for uh your average investor is at the lowest ever. Um below 3%. And margin uh for investing is also at record highs.
+MT031-C04-3 | MT031 | 2025-12-23 | Cem Karsan -> Cem Karsan | True | exact | as interest rates go higher, multiple contraction is an issue for equities.
+MT046-C03-6 | MT046 | 2023-06-07 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | treasuries yielding one or two percent and now they're carrying them at five so so their balance sheets are impaired but if we get in a recession then the real losses comes
+MT046-C06-X1 | MT046 | 2023-06-07 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | our Market's up I think you said 12 but it's like seven socks and everything else is not even up
+MT048-C06-3 | MT048 | 2024-08-09 | Brad Gerstner -> Brad Gerstner | True | exact | a recession is almost always underway if the three-month average unemployment rate Rises by half a percentage point from its low of the past year
+MT048-C08-2 | MT048 | 2024-08-09 | Brad Gerstner -> Brad Gerstner | True | exact | they were late the game by the time they started cutting rates in the beginning of 2001 it was clear they were behind that the economy was cascading into a recession and the NASDAQ was down over 20%
+MT049-C06-2 | MT049 | 2025-03-20 | Bob Prince -> Bob Prince | True | exact | when the dollar was super strong like they were doing layoffs and they were getting hurt because the Japanese could undercut them because of the dollar
+MT058-C04-1 | MT058 | 2023-11-02 | Ray Dalio -> Ray Dalio | True | exact | August 1982 um was the exact bottom in the stock market the Dow was at 777
+MT058-C14-2 | MT058 | 2023-11-02 | Ray Dalio -> Ray Dalio | True | exact | rather than a buyer of the bonds they've turned into essentially a seller of those bonds
+MT063-C12-2 | MT063 | 2024-12-07 | Rich Brennan -> Rich Brennan | True | exact | these stable periods encourage risk-taking behaviors as investors extrapolate calm into the future
+MT063-C12-3 | MT063 | 2024-12-07 | Rich Brennan -> Rich Brennan | True | exact | stability reduces a perceived need for protection driving down the cost of insurance like instruments such as options
+MT064-C23-4 | MT064 | 2025-03-18 | Rob Carver -> Rob Carver | True | exact | the equity markets for a long time thought everything was fine yeah um and it was in the the the bond markets and the debt in the you know the CDs markets
+MT066-C03-1 | MT066 | 2022-10-12 | Ken Tropin -> Ken Tropin | True | exact | I think we want to err on the side of getting it comfortably down to Target it's going to be uh painful from for the economy Powell's conceded that
+MT066-C05-4 | MT066 | 2022-10-12 | Ken Tropin -> Ken Tropin | True | exact | one of the reasons I'm concerned about inflation being around for uh you know a longer period Than People expect is our energy policies are green
+MT067-C05-3 | MT067 | 2025-01-07 | Chris McCann -> Chris McCann | True | exact | tail risks tend to be higher because people have higher position sizes to offset the fact that volatility is low
+MT067-C06-2 | MT067 | 2025-01-07 | Katie Woodridge -> Katie Woodridge | True | exact | we're seeing those central banks having to tighten into recessions
+MT068-C05-1 | MT068 | 2025-11-26 | Greg Jensen -> Greg Jensen | True | exact | This is how they're going to get their revenue. Not at all. Nvidia can get as much revenue as it wants.
+MT068-C08-1 | MT068 | 2025-11-26 | Greg Jensen -> Greg Jensen | True | exact | we think the fed is very comfortable above two and a half and probably we're in the three range as a base right now
+MT069-C04-1 | MT069 | 2026-02-27 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | Soros used to say the crowd's right 80% of the time.
+MT077-C05-1 | MT077 | 2023-04-15 | Scott Nations -> Scott Nations | True | exact | the biggest net mutual fund, equity mutual fund outflows in decades happened in February and March of 2009, which was the absolute bottom of the market.
+MT078-C03-3 | MT078 | 2024-06-12 | Howard Marks -> Howard Marks | True | exact | when the market is crazy high or crazy low I think we can uh make a profitable uh forecast
+MT078-C08-2 | MT078 | 2024-06-12 | Howard Marks -> Howard Marks | True | exact | we were very steady buyers in the 15 weeks following the bankruptcy of Leman Brothers 650 million a week on average for 15 weeks that's $10 billion
+MT078-C09-5 | MT078 | 2024-06-12 | Howard Marks -> Howard Marks | True | exact | the markets were acting in a Carefree nonrisk conscious manner which to me is the most dangerous thing
+MT081-C05-2 | MT081 | 2025-10-13 | Steve Eisman -> Steve Eisman | True | exact | they're spending it out of cash flow. So that in itself is much healthier
+MT083-C18-1 | MT083 | 2026-04-06 | Katie Kaminski -> Katie Kaminski | True | exact | oil shocks cause a weak in consumer, they also cause inflation shocks.
+MT086-C08-3 | MT086 | 2024-10-23 | Katy Kaminski -> Katie Kaminski (alias table) | True | exact | a core driver can be um inflation and we've seen that so if you think about bonds from the perspective of of they are basically fixed on long-term cash flows
+MT089-C08-1 | MT089 | 2025-02-14 | Ken Tropin -> Ken Tropin | True | exact | I think the yield curve should steepen more it's it's already steepened some it was as you know it was inverted as much as two1 were 100 basis points inverted now it's about 60
+MT090-C04-2 | MT090 | 2025-12-15 | Ken Tropin -> Ken Tropin | True | exact | I think term premium is underpriced. And so I like the steep nerve as a general statement. Obviously you got to know when to put it on and take it off
+MT090-C07-1 | MT090 | 2025-12-15 | Ken Tropin -> Ken Tropin | True | exact | usually in forex uh you know the the country that has the most hawkish central bank has the strongest currency
+MT092-C02-8 | MT092 | 2025-08-11 | Ken Tropin -> Ken Tropin | True | exact | if you look at the VIX, it's telling us, right, that risk is perceived of to be low, which I I'm not sure I agree with
+MT092-C04-2 | MT092 | 2025-08-11 | Ken Tropin -> Ken Tropin | True | exact | there becomes an inflection point where the market gets spooked and it's very very hard to predict when that happens
+MT094-C06-2 | MT094 | 2025-04-04 | Brad Gerstner -> Brad Gerstner | True | exact | the best opportunities to buy something are when people are a little fearful
+MT095-C03-1 | MT095 | 2025-10-18 | Mark Rzepczynski -> Mark Rzepczynski | True | exact | you expect if real rates are higher gold price should should go down. Okay that works sometimes but not always.
+MT098-C18-2 | MT098 | 2022-10-22 | Cullen Roche -> Cullen Roche | True | exact | the 10 year yield lower than the two year today, the marketplace is basically saying we are not as worried about inflation as the Federal Reserve is
+MT101-C09-3 | MT101 | 2024-11-23 | Mark -> Mark Rzepczynski (alias table, uncertain entry) | True | exact | credit spreads are extreme extremely tight
+MT102-C03-X1 | MT102 | 2026-04-20 | Jeffrey Hirsch -> Jeffrey Hirsch | True | exact | We had a nice textbook October midterm year bottom in 2022.
+MT113-C04-X1 | MT113 | 2025-01-07 | Pablo Calderini -> Pablo Calderini | True | exact | High inflation usually drives correlation up
+MT113-C07-4 | MT113 | 2025-01-07 | Pablo Calderini -> Pablo Calderini | True | exact | we like gold I mean that's the one that we have the most conviction
+MT122-C07-2 | MT122 | 2025-02-26 | Paul Singer -> Paul Singer | True | exact | the long period of time um since the last major Market event has led people into thinking that they'll always be bailed out that there'll never be another uh bare Market
+MT123-C02-5 | MT123 | 2024-05-16 | Pierre Andurand -> Pierre Andurand | True | exact | at first you eat into current inventories until you run out of inventories and then the price can go anywhere
+MT124-C02-2 | MT124 | 2022-03-18 | Pierre Andurand -> Pierre Andurand | True | exact | backwardation means the front end the first contracts are much higher than the back contracts and and it means that the market is very tight physically
+MT125-C11-5 | MT125 | 2022-09-26 | Pierre Andurand -> Pierre Andurand | True | exact | much higher interest rates and still high energy Pisces and the worries about the war and and all that you know makes people want to spend less
+MT126-C05-6 | MT126 | 2025-03-20 | Jim (guest, systematic macro investor; caption "Jim kasang") -> Cem Karsan (alias table, uncertain entry) | True | exact | a massive refinancing uh reinvestment cycle where liquidity is kind of coming off the table
+MT133-C04-2 | MT133 | 2024-06-03 | Pablo Calderini -> Pablo Calderini | True | exact | when the main driver of macroeconomic shocks is growth, right? So inflation is not a concern, then the stock bond correlation tends to be negative
+MT138-C01-4 | MT138 | 2025-05-20 | Rob Citrone -> Rob Citrone | True | exact | global investors are so long corporate America in every kind of asset you can think of
+MT139-C02-1 | MT139 | 2022-07-11 | Rob Citrone -> Rob Citrone | True | exact | the fed came in and just eased liquidity massively it was an interesting time to buy obviously and we could see that and feel that that's why things recovered very quickly
+MT139-C03-2 | MT139 | 2022-07-11 | Rob Citrone -> Rob Citrone | True | exact | as we take three trillion out it has to have a significant impact on asset prices in my view
+MT141-C04-X2 | MT141 | 2024-11-04 | Scott Bessent -> Scott Bessent | True | exact | 89 and 90 were fantastic years to be short financials so it was the end of this financial engineering through
+MT141-C06-1 | MT141 | 2024-11-04 | Scott Bessent -> Scott Bessent | True | exact | if the bank of England raised rates on Wednesday mortgages went up on Friday
+MT147-C04-4 | MT147 | 2022-06-10 | Karen Karniol-Tambour -> Karen Karniol-Tambour | True | exact | if interest rates rose one and a half percent on a 10-year bond and maybe you have a 10-year stream of earnings that's a 15 equity decline
+MT147-C05-1 | MT147 | 2022-06-10 | Karen Karniol-Tambour -> Karen Karniol-Tambour | True | exact | equities have basically fallen in line with the fact that rates have risen that's it that's all that happens
+MT147-C05-2 | MT147 | 2022-06-10 | Karen Karniol-Tambour -> Karen Karniol-Tambour | True | exact | the market is not expecting a very significant slowdown or a very significant change in the path of earnings for companies
+MT148-C03-2 | MT148 | 2022-06-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | if the leading industries are turning up or turning down, that's a signal. And that's worked beautifully historically.
+MT148-C04-3 | MT148 | 2022-06-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | A lot of these things have longer lead times, like 6 months to a year.
+MT148-C04-X1 | MT148 | 2022-06-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | if if it was just trucks, fine, but it's not just trucks. It's housing. It's retail. It's all over the place
+MT148-C11-2 | MT148 | 2022-06-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | I put 350% 10-year equivalent of the fund into um Treasuries betting that Greenspan, who has a tightening directive, will reverse
+MT149-C02-7 | MT149 | 2023-05-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | I look also at the inverted yield curve the timing has always said sort of third to probably fourth quarter of this year to first quarter of 24
+MT149-C03-2 | MT149 | 2023-05-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | the most rapid shrinkage in the money supply we've ever had but it's not that simple because the money supply grew in the high 30s around 40 percent
+MT149-C04-5 | MT149 | 2023-05-10 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | coming out of it um given the move toward EVS um given the usefulness of it and infrastructure spending
+MT150-C04-3 | MT150 | 2025-05-12 | Jim Kasang -> Cem Karsan (alias table) | True | exact | it wasn't a time when the 10-year bond kind of came down and helped with poor equity performance because inflation was sticky
+MT151-C01-5 | MT151 | 2024-11-06 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | to cut 50 basis points with credit spreads tight gold at new highs equity's roaring
+MT151-C03-4 | MT151 | 2024-11-06 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | we've never had a bare Market start without the leadership narrowing
+MT151-C09-2 | MT151 | 2024-11-06 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | this one economy is booming and they need higher rates this other economy is falling apart they need lower rates
+MT151-C12-1 | MT151 | 2024-11-06 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | the dollar is up interest rates are up and oil is up three death nails for markets if you look at history
+MT151-C12-2 | MT151 | 2024-11-06 | Stan Druckenmiller -> Stanley Druckenmiller (alias table) | True | exact | it's 50% I think currency 25% oil and 25% interest rates and it looks one year forward and it predicts earnings
+MT152-C02-1 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | these cyclical elements of the economy particularly the front end sickles have show a completely different picture than the defensive parts
+MT152-C02-3 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | the other thing we've looked at historically is credit tends to lead the economy
+MT152-C03-3 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | we're going to continue to hike until something either starts to break or financial conditions tighten
+MT152-C04-3 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | m-2 growth has gone from about seven and a half percent to four percent over the last couple years it doesn't take a genius to figure out why liquidity is tightening
+MT152-C05-1 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | most recessions were preceded by a very low unemployment rate
+MT152-C07-6 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | I always made it in Treasuries because
+MT152-C13-2 | MT152 | 2020-01-06 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | I've never made a buy at a low that I didn't just feel terrible and scared to death making it
+MT153-C07-5 | MT153 | 2018-11-13 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | I think it was because if you remember we cut in September of 98
+MT153-C08-3 | MT153 | 2018-11-13 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | until the bombs go off in the development markets you would think the tightening will continue
+MT153-C12-2 | MT153 | 2018-11-13 | Stanley Druckenmiller -> Stanley Druckenmiller | True | exact | everything for me has never been about earnings it's never been about politics it's always about liquidity
+MT155-C16-1 | MT155 | 2025-01-01 | Alan Dunn -> Alan Dunne (alias table) | True | exact | in contrast to Europe which is totally in the Dos um rates are definitely going to be cut Europe so that's the kind of the cyclical Dynamic is looking dollar positive
+MT156-C05-1 | MT156 | 2025-12-15 | Jeff Rosenberg -> Jeff Rosenberg | True | exact | negative stock bond correlation with high not great but at least for a while there positive real yields
+MT161-C03-1 | MT161 | 2026-08-17 | Jason Trennert -> Jason Trennert | True | exact | that's kind of the worst sign when when stocks are going straight up, and they don't care at the same time long-term interest rates are going up, and the stock market seems impervious.
+MT161-C06-3 | MT161 | 2026-08-17 | Jason Trennert -> Jason Trennert | True | exact | I don't see how you do it without hitting the bond and and equity markets, right?
+MT161-C08-1 | MT161 | 2026-08-17 | Chris Verrone -> Chris Verrone | True | exact | So, I I think you kind of have to give these the benefit of the doubt on until they you know, attempt to rally, don't make new highs, and fail. And we haven't seen that yet.
+MT167-C08-2 | MT167 | 2026-03-22 | Nick Baltas -> Nick Baltas | True | exact | selling out of the money options you know, to generate some carry for instance, then dealers would typically be like you know, long gamma
+MT182-C07-2 | MT182 | 2026-05-04 | Mark Rzepczynski -> Mark Rzepczynski | True | exact | there's not been the proper discounting of this this large event.
+MT183-C03-X2 | MT183 | 2024-07-10 | Alan Dunne (host) -> Alan Dunne | True | exact | they sell when the index goes up the buy when it goes down that pins it that encourages more volatil selling and it feeds on itself
+MT187-C03-2 | MT187 | 2026-08-23 | Mark Rzepczynski -> Mark Rzepczynski | True | exact | When inventory goes very low, uh then there's a a decrease in what we call the buffer stock.
+MT193-C05-5 | MT193 | 2024-05-28 | Alan Dunne -> Alan Dunne | True | exact | the risk of recession seems to been totally removed from market
+MT203-C08-2 | MT203 | 2024-11-12 | Scott Bessent -> Scott Bessent | True | exact | real rates started going up in the US nominal rates started going up which is normally e even in an uptrend for gold is a signal that you're going to get a 5 10 could be 15% pullback
+MT206-C04-3 | MT206 | 2024-10-06 | Cham -> Cem Karsan (alias table, uncertain entry) | True | exact | Where people have to chase and that chase matters.
+MT206-C08-2 | MT206 | 2024-10-06 | Cham -> Cem Karsan (alias table, uncertain entry) | True | exact | when uh inflation cyclically is declining is exactly the moment uh that we start to see a counterintuitive steepener starts to happen
+MT207-C02-2 | MT207 | 2025-09-15 | Moritz (guest, CTA/commodity trend follower) -> Moritz Seibert (alias table) | True | exact | there is a concern that the you know fiscal positions of these countries the countries we live in um they're no longer strong
+MT208-C03-X2 | MT208 | 2023-04-08 | Luke Gromen -> Luke Gromen | True | exact | if they tighten before they deliver enough um they'll blow up they'll blow up markets they'll blow up the system
+MT208-C19-1 | MT208 | 2023-04-08 | Luke Gromen -> Luke Gromen | True | exact | if a dollar goes up this whole thing is going to implode
+MT211-C09-5 | MT211 | 2025-12-17 | Alan Don -> Alan Dunne (alias table) | True | exact | there are things going on in the debt market that should give investors concern
+MT211-C10-2 | MT211 | 2025-12-17 | Mark -> Mark Rzepczynski (alias table, uncertain entry) | True | exact | the credit markets are uh at a market extreme and we're starting to see cracks in the behavior
+MT211-C13-3 | MT211 | 2025-12-17 | Mark -> Mark Rzepczynski (alias table, uncertain entry) | True | exact | if you look at expectations in fiveyear 5year forward prices it looks like they're fairly well anchored at around 2 and a.5%
+MT214-C07-4 | MT214 | 2025-06-17 | Kenneth Tropin -> Ken Tropin (extra merge (this draft)) | True | exact | to me, that the canary in the room to watch is, is the bond market.
+MT216-C10-1 | MT216 | 2025-02-14 | Nick Baltas -> Nick Baltas | True | exact | positive correlation is more when they both go down primarily driven by inflation shocks
+MT217-C02-2 | MT217 | 2026-05-15 | Steve Eisman -> Steve Eisman | True | exact | The semiconductor sector is now over 18% of the S&P. It was 14% at the start of 2026.
+MT217-C02-7 | MT217 | 2026-05-15 | Steve Eisman -> Steve Eisman | True | exact | The 10-year yield is now flirting with 4 and 1/2%, which in the past has been a Rubicon for markets.
+MT217-C03-X1 | MT217 | 2026-05-15 | Steve Eisman -> Steve Eisman | True | exact | it's been a problematic fund with rising loan losses. And the stock is down 27% this year.
+MT228-C018-3 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | It signals temporary market tightness but frequently marks price peaks, as it incentivizes increased supply or demand adjustments, leading to corrections.
+MT228-C019-1 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Continues to get increasingly backwardated. Keep your on the entire curve, not just front month, that isnt the story as far as how the equities will trade.
+MT228-C038-3 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | higher long rates are a major headwind that lowering FF rate won’t help, private credit is a canary in the
+MT228-C046-1 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | The #1, #2, and #3 biggest bull market enders are new supply (massive dollars of IPOs coming in the “hot” sector), higher energy prices sustained for a period of time, and higher interest rates (which boost the denominator in any
+MT228-C047-1 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | We are dangerously close to the $TLT breaking below its multi-year low from Oct 2023. On the $DXY line in the sand is 100.65. As any technician can see, a breakout in the USD (supported by higher rates) could run
+MT228-C060-6 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Mortgage rates are over 6.5% again…you’ll only understand the meaning associated with the fact that the.$XHB and $ITB peaked in Nov 2024 in hindsight…
+MT228-C073-2 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | housing prices are about to go negative, a pretty rare event over the last 45 or so years as you can see, and one that has been accompanied by recession each time.
+MT228-C080-1 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | 2026 is the complete opposite, you have USD strength and long rates breaking out to new highs around the world. Why on God’s green earth should that be bullish for metals or gold in particular?
+MT228-C090-4 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Long rates up yet again along with the $DXY.
+MT228-C108-3 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Exhibit 13: Adjusted CAPE (cyclically adjusted PE) Ratio At A Record 42x
+MT228-C109-2 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | capital may in fact become scarce relative to the demands on it to finance both deficits and the AI buildout simultaneously.
+MT228-C112-5 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | the Yen carry trade is collapsing, which means risk assets outside of Japan get sold off as spreads narrow.
+MT228-C122-4 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | $USO is crossing the 90% y/y threshold that has historically led to oil becoming its own worst enemy, along with a major contributing factor to the end of s bull cycle.
+MT228-C127-1 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Breadth is terrible, historically bad, if you looked at new highs vs new lows yesterday in the NYSE or the Nasdaq you see that we havent seen anything like that since late December of 1999.
+MT228-C127-2 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | The market simply cannot work for very long once it loses the fins. That was one of the final checkboxes for me. The last one would be deterioration in credit spreads outside of the AI complex.
+MT228-C139-2 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | It has already advanced over 100% y/y which is well above the 90% necessary. It is very late in the game, and the oil bulls are risking a lot for a little imo now.
+MT228-C140-5 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Rare earths aint rare. That’s why these stocks all suck. Wait until the $DXY hits 108-110 and then consider gold, silver, PgMs, copper, and uranium.
+MT228-C145-7 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | To achieve the numbers Elon is talking about next year he’d have to raise $400B in debt, more than the size of the entire junk bond market. Talk about crowding out
+MT228-C147-2 | MT228 | 2026-11-09 | John Galt -> John Galt | True | exact | Look at the $XLP today. God help us all. That is no bueno. And we havent even gotten the USD face ripper yet. That will be goodnight Irene.
