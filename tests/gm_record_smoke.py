@@ -264,20 +264,39 @@ def _amend(check):
     check("A5: lines.json carried through on a failed positions gate, written on a pass with the gate and decision",
           st1 == "carried" and kept == '{"old": 1}' and st2 == "written" and
           '"decision": "2026-11"' in open(os.path.join(tmp, "lines.json")).read())
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("d2c", os.path.join(ROOT, "tools", "gm_d2_check", "d2_check.py"))
-    D2 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(D2)
-    import datetime as dt_
-    boe = D2.read_monthly("DATE,IUMAJNB\n31 Jan 1990,10.00\n28 Feb 1990,10.20\n31 Oct 2026,3.50\n", "IUMAJNB")
-    oecd = D2.read_monthly("date,value\n1990-01-01,10.10\n1990-02-01,10.60\n2026-01-01,3.71\n")
-    r = D2.check(boe, oecd, dt_.date(2026, 12, 10))
-    r_bad = D2.check(boe, {"1990-01": 11.0, "1990-02": 11.0}, dt_.date(2026, 12, 10))
-    r_old = D2.check({"1990-01": 10.0}, oecd, dt_.date(2026, 12, 10))
-    check("A9 D2 check: parse BoE and OECD dates; mean absolute difference on months up to 2010-12 only; 0.25 bar; "
-          "unavailable when no observation after 2026-01", boe.get("2026-10") == 3.5 and r["overlap_months"] == 2 and
-          abs(r["mean_abs_diff"] - 0.25) < 1e-9 and r["pass"] and not r_bad["pass"] and not r_old["pass"] and
-          "not available" in r_old["verdict"])
+    from tools.gm_live import rates as RT
+    boe = RT.parse_boe("DATE,IUDBEDR\n02 Jan 1990,10.00\n03 Jan 1990,10.40\n28 Feb 1990,10.20\n30 Oct 2026,3.50\n",
+                       "IUDBEDR")
+    oecd_txt = ("STRUCTURE,STRUCTURE_ID,ACTION,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,"
+                "TIME_HORIZ,METHODOLOGY,TIME_PERIOD,OBS_VALUE\n" +
+                "".join("D,X,I,GBR,M,IR3TIB,PA,_Z,_Z,_Z,_Z,N,%s,%s\n" % (m, v) for m, v in
+                        (("1990-01", "10.10"), ("1990-02", "10.60"), ("2026-10", "3.80"))) +
+                "D,X,I,GBR,M,IR3TIB,PA,_Z,_Z,_Z,_Z,X,1990-01,9.0\n")
+    om, listed = RT.parse_oecd(oecd_txt)
+    ref = {"1990-01": 10.10, "1990-02": 10.60, "2026-01": 3.71}
+    r = RT.check(boe, ref, "2026-12")
+    r_bad = RT.check(boe, {"1990-01": 11.0, "1990-02": 11.0}, "2026-12")
+    r_old = RT.check({"1990-01": 10.0}, ref, "2026-12")
+    check("D2 / E1 check: BoE daily -> monthly mean, OECD SDMX csv (the longest series of several), mean absolute "
+          "difference on months up to 2010-12 only, 0.25 bar, unavailable without an observation after 2026-01",
+          abs(boe["1990-01"] - 10.2) < 1e-9 and om == {"1990-01": 10.1, "1990-02": 10.6, "2026-10": 3.8} and
+          len(listed) == 2 and abs(r["mean_abs_diff"] - 0.25) < 1e-9 and r["pass"] and not r_bad["pass"] and
+          not r_old["pass"] and "not available" in r_old["verdict"] and RT.check(om, ref, "2026-12")["pass"])
+    import types
+    grid = pd.period_range("2025-06", "2026-12", freq="M")
+    Pm = types.SimpleNamespace(rate3m=lambda cc: pd.Series(3.71, index=grid))
+    tmp2 = tempfile.mkdtemp()
+    os.makedirs(os.path.join(tmp2, "research"))
+    RT.write_monthly(os.path.join(tmp2, "research", RT.FILES["GB"]), {"2026-09": 4.0, "2026-10": 4.1, "2026-11": 4.2})
+    with RT.spliced({"P": Pm}, tmp2, {"GB": True, "EZ": True}):
+        g, e = Pm.rate3m("GB"), Pm.rate3m("EZ")
+    after = Pm.rate3m("GB")
+    with RT.spliced({"P": Pm}, tmp2, {"GB": False}):
+        off = Pm.rate3m("GB")
+    check("D2 / E1 splice: from 2026-10 only (2026-09 keeps the engine's value); a country without a file unchanged; "
+          "not adopted -> unchanged; restored after",
+          g[pd.Period("2026-09", "M")] == 3.71 and g[pd.Period("2026-10", "M")] == 4.1 and
+          g[pd.Period("2026-12", "M")] == 3.71 and (e == 3.71).all() and (off == 3.71).all() and (after == 3.71).all())
     W = WK.windows(pd.bdate_range("2026-12-01", "2026-12-15"), pd.Timestamp("2026-12-16"))
     check("A4: last complete week = trading days after Friday 2026-12-04 through Friday 2026-12-11 on a Tuesday run",
           str(W["week_after"].date()) == "2026-12-04" and str(W["week_last"].date()) == "2026-12-11")
