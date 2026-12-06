@@ -208,6 +208,12 @@ tools/gm_live/** also starts the live gm_live.yml. Real store (macro-data 264d0a
 writes the same 12 rows as before; week.py as of 2026-10-31 gives the same estimates with coverage per window. Not
 changed: S13's switch-on itself; the splice for D2 (only after a PASS). Check N3 applied (the code paragraph follows
 item 11).
+D2 check RESULT (GitHub Actions run 47696156627, 2026-12-06 20:12 UTC, commit 7ba44a7; branch gm-d2-check): FAIL, not
+available. IUMAJNB read (510 rows) but its last observation is 2017-06, so it cannot replace a series that ended
+2026-01. Printed beside it: overlap 1975-01..2010-12, 432 months, mean absolute difference 0.485 point (largest 2.77),
+which would also fail the 0.25 bar. As registered: no replacement; the UK health flag stays on; D2 is OPEN and the user
+is told. A further candidate needs a new entry naming it before its data is read (deadline: registered before
+2027-01).
 
 ## Site v4 and the monthly paper portfolio (registered 2026-12-03, BEFORE any code, page or number named here)
 The user's four asks of 2026-12-03 and her "go build" the same day. Items 1-4 are descriptive (no rule, weight,
