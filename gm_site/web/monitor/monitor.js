@@ -1,17 +1,13 @@
 /* ------------------------------------------------------------------ market monitor pages (MONITOR_PROTOCOL.md part 1)
-   Contract with gm_site/build.py (owned by the site builder):
-   - each monitor page = web/base.html + one fragment of web/monitor/ (home, timemachine, situations, record) + this file;
-   - the encrypted payload carries macro/site_data/monitor/*.json under D.monitor, keyed by file stem
-     (D.monitor.board_now, D.monitor.board_history; "board_now.json" style keys are accepted too).
-   The fragment holds <section id="mon-root" data-mon="home|timemachine|situations|record">. When it is present this file
-   takes over setupRules / renderPage / drawAll (the base calls them after decrypting), so it works whether it replaces
-   pages.js or is added after it. Everything else stays inside this closure. No outcome or return is shown: the only
-   market path is the S&P 500 price level, as context in the time machine. */
-(function(){
+   Contract with gm_site/build.py (gm_site-5.0.0): each monitor page = web/base.html + one fragment of web/monitor/
+   (home, situations, time-machine, track-record) + this file, inlined at the base's MONITOR_JS slot. pages.js calls
+   renderMonitor(PAGE) with PAGE = "home" | "situations" | "time-machine" | "track-record". Data: D.monitor = {file stem:
+   JSON} of macro/site_data/monitor/*.json (board_now, board_history). Only renderMonitor is global; it redraws its own
+   charts on resize and on the theme button and never replaces a function of the strategy pages. No outcome or return is
+   shown: the only market path is the S&P 500 price level, as context in the time machine. */
+var renderMonitor = (function(){
   "use strict";
-  const ROOT = document.getElementById("mon-root");
-  if (!ROOT) return;
-  const MODE = ROOT.dataset.mon || "home";
+  let ROOT = null, MODE = "home";
   const q = s => document.querySelector(s), qq = s => [...document.querySelectorAll(s)];
   const ex = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -184,14 +180,25 @@
   function render(){
     colours();
     if (!data()){ ROOT.insertAdjacentHTML("beforeend", `<p class="mon-empty">The monitor data is not part of this build yet.</p>`); return; }
-    qq(".nav nav a").forEach(a => { if (a.dataset.p === "monitor-" + MODE || a.dataset.p === MODE) a.setAttribute("aria-current", "page"); });
     if (MODE === "home" && NOW) renderHome();
-    else if (MODE === "timemachine" && H) renderTM();
+    else if (MODE === "time-machine" && H) renderTM();
   }
   function draw(){ colours(); if (!M) return; if (MODE === "home" && NOW){ board(q("#monBoard"), null); topList(q("#monTop")); q("#monLegend").innerHTML = legend(); }
-    if (MODE === "timemachine" && H && TM.month){ board(q("#tmBoard"), TM.month); q("#tmLegend").innerHTML = legend(); drawTM(); } }
-  window.MonitorPage = {render, draw, mode: MODE};
-  window.setupRules = function(){};
-  window.renderPage = render;
-  window.drawAll = draw;
+    if (MODE === "time-machine" && H && TM.month){ board(q("#tmBoard"), TM.month); q("#tmLegend").innerHTML = legend(); drawTM(); } }
+  return function(page){
+    ROOT = document.getElementById("mon-root");
+    if (!ROOT) return;
+    MODE = page || ROOT.dataset.mon || "home";
+    render();
+    let t, w0 = innerWidth;
+    addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(t); t = setTimeout(draw, 160); });
+    const th = document.getElementById("theme");
+    if (th) th.addEventListener("click", () => setTimeout(draw, 0));
+  };
 })();
+/* Routing shim, monitor pages only: pages.js (gm_site-5.0.0) sends PAGE "home" to the strategy overview's renderHome()
+   before it reaches renderMonitor, so on the monitor's home page (the one with #mon-root) renderHome hands over to the
+   monitor. Inert on every strategy page (no #mon-root there; book.html renders its own overview). */
+if (document.getElementById("mon-root") && document.body.dataset.page === "home" && typeof renderHome === "function") {
+  renderHome = function(){ renderMonitor("home"); };
+}

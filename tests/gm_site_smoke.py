@@ -104,6 +104,23 @@ def run(check):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def monitor_ok(html, mon):
+    """Monitor pages: the placeholder state while gm_site/web/monitor/<key>.html does not exist, else the monitor's own
+    fragment (its #mon-root) with monitor.js inlined (renderMonitor) - the monitor track writes those files."""
+    web = os.path.join(os.path.dirname(B.__file__), "web", "monitor")
+    pages = {"home": html, **{k: v for k, v in mon.items()}}
+    for key, h in pages.items():
+        if os.path.exists(os.path.join(web, key + ".html")):
+            if 'id="mon-root" data-mon="%s"' % key not in h or "var renderMonitor" not in h or 'data-page="%s"' % key not in h:
+                return False
+        elif key == "home":
+            if 'data-page="landing"' not in h or 'id="landCards"' not in h:
+                return False
+        elif "This page is being built." not in h:
+            return False
+    return True
+
+
 def _run(check, tmp):
     ser = GM.write(os.path.join(tmp, "series.csv"), live=4)
     salt = os.path.join(tmp, "salt.json")
@@ -137,8 +154,7 @@ def _run(check, tmp):
           "with its page marker and the shared scripts; no placeholder left; no fund names in the strategy script",
           all('data-page="strategy" data-rule="%s"' % n in v4[n] and '<details class="more" id="more">' in v4[n]
               for n in v4) and 'id="page"' in v4["trend"] and 'id="nowCard"' in v4["book"] and
-          'id="watchMore"' in v4["watch"] and 'data-page="landing"' in html and 'id="landCards"' in html and
-          all("This page is being built." in h for h in mon.values()) and 'url=book.html' in port and
+          'id="watchMore"' in v4["watch"] and monitor_ok(html, mon) and 'url=book.html' in port and
           all("<!--PAGE-->" not in h and "<!--MORE-->" not in h and "__PAGE" not in h and "__RULE__" not in h and
               "/*__PAGES_JS__*/" not in h and "/*__MONITOR_JS__*/" not in h and "__TITLE__" not in h and
               "function renderRule()" in h and "function renderStrategy(" in h

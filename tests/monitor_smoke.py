@@ -364,7 +364,7 @@ def run(check):
     # --- page fragments
     W = os.path.join(ROOT, "gm_site", "web", "monitor")
     frag_ok = all(re.search(r'id="mon-root" data-mon="%s"' % m, open(os.path.join(W, m + ".html")).read())
-                  for m in ("home", "timemachine", "situations", "record"))
+                  for m in ("home", "time-machine", "situations", "track-record"))
     check("monitor: page fragments carry their mon-root", frag_ok)
     node = shutil.which("node")
     if node:
