@@ -1,5 +1,15 @@
 # Macro Compass changes
 
+## monitor-1.0.0 (2026-12-06) - market monitor: board and time machine (plan v1.1 step 2), registered before code
+- Registration: docs/research/monitor/MONITOR_PROTOCOL.md part 1 (85 indicators in 12 groups with definition, direction,
+  source, release delay, real-time class A/B/C/L, score window, data start; real-time reading rules; score rule = rank in
+  the indicator's own real-time past with 10 years minimum, two windows for drifting levels; group colour from A and B only;
+  time machine from 1975-01; truncation test at eight dates; weekly refresh draft; LSEG fifths computed on the user's PC).
+- New code lives in macro/monitor/ (own version string monitor-1.0.0) and writes macro/site_data/monitor/. Nothing of
+  Macro Compass changes: registry.py VERSION stays 5.0.2, engine.py, its site (branch macro-site) and its paused workflow are
+  untouched. Macro Compass 5.0.2 is kept frozen as a comparison line for step 4.
+- No outcome table, return after a reading, hit rate or situation is computed in this version (part 2, step 3).
+
 ## 5.0.2 (2026-10-29) - page only (user request)
 - Analysis: label "<Month Year> Analysis"; subtitle removed; story step 1 headline = what the three groups say (count
   moved to its text, year-ago count removed). Recommendation: "Recommendation 1: Hold ... in Q4 2026" and
