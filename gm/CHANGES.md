@@ -4,6 +4,110 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## Strategy record: live returns of the ten lines, weekly estimate, health flags, two data entries, simple pages (registered 2026-12-06, BEFORE any code and before any number named here)
+Plan v1.1 step 1 (docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 2, 4, 6, 9; the user's go
+2026-12-06). No rule, weight, threshold, market, label or verdict of any book, pod or card rule changes. The frozen record
+(gm/site_data/series.csv, 1975-01..2026-09) is not touched. Nothing here is switched on by this entry: the new code runs
+only after an independent check and after the draft workflows are copied into .github/workflows (TESTING_PROTOCOL 7.14
+item 6: the checker is the referee; the session lead proposes, never approves). gm/ files are NOT edited: every live
+data entry below enters in-process inside tools/gm_live (as gm_engine.Cut and repairs2 do), so engine_ref.json, the
+freeze record's gm file hashes and every PC job stay valid. Name of the live engine: "gm-2.2.1 + live data entries v1"
+(label gm-2.2.2-live); config.ENGINE_VERSION stays gm-2.2.1 for every design and holdout path.
+1. The ten lines, live (definitions = the frozen record's, tools/bbgq/lib/site_export.py 1.0.0 and the job
+   gm_site_export_v1): book = the A2-final book gm.config.A1_INCUMBENT (gm-2.0.4-candidate-x1) at k = 1
+   (gm.execution.run_k1, seal=None), net; base = gm.config.BASE (gm-1.2.4) at k = 1, net; trend, carry, econ, value =
+   A1_INCUMBENT with parts {"alone": [(pod, "*", "*")]} at k = 1, net (each pod alone, own costs, own 10% scaler);
+   c2r1, c3r2, c4r1, c4r5 = the four watch-list card rules at their B2 held size (holdout.card_nets on holdout._view:
+   b2_batch.card_rules + rule_run at k = 1, card 4 R1 by holdout.card4_r1); spx = the panel's eq_us_spx excess return;
+   cash = the panel's US cash rate (gm.panel.build's fourth value). All in excess of cash, as in series.csv. Inputs: the
+   free data the monthly workflow refreshes (no vendor cell, added = {}; the 14 MSCI-source stock markets on the country
+   fund path, as the "Site v4" item 5 addendum). Card inputs live: the same 19 files card_inputs.FILES names, read from
+   the refreshed raw store and parsed without the 2010-12-31 drop (holdout._parse_open); no lock check (LOCK_CARD_v1 pins
+   the 2026-11-01 files; live months need newer ones); each file's sha256 is written in the run record. The FX values,
+   TB3MS and LSEG forward earnings stay empty, as in the holdout run (the four rules read none of them).
+2. Earning months. Live returns are recorded for earning months 2026-10 (earned by the 2026-09 decision, the last
+   holdout decision) through the run's decision month as gm_live defines it (tools/gm_live/live.py decision_month). A
+   month after the decision month is not recorded.
+3. GATE R, returns continuity (per line, before a line's live months count): over the 189 months 2011-01..2026-09, this
+   run's monthly value against series.csv's column: (i) every month with a value in series.csv has one in this run;
+   (ii) if series.csv's column has at least 24 non-zero months in the window: Pearson correlation >= 0.99 (the bar the
+   book's gate already uses); (iii) otherwise: every month within 0.0005 (0.05 percentage point) of series.csv.
+   Printed with it, not gated: months compared, non-zero months, largest and mean absolute monthly difference. No other
+   2011+ statistic is printed. A line that fails keeps being computed; its live months are recorded "held, not verified"
+   (item 4). The thresholds are not changed after a result.
+4. Ledger of returns: file returns.csv on branch gm-live-record (append-only, never force-pushed; the positions ledger
+   ledger.csv.gz is unchanged in format and rules). Columns month, period, line, ret, status, reason, run_utc, tool; one
+   row per earning month and line (the ten lines + spx + cash); ret printed with 8 decimals, empty when it cannot be
+   computed. status = "official" when all of: the line passed GATE R this run; the positions gate (GATE CONTINUITY of
+   "Site v4" item 5 and its addendum, unchanged) passed this run; every market the line held into that month has a
+   return in it (a market held without a return contributes 0 in the engine); the holding was not cut at month-end for
+   want of the next month's first trading day. Otherwise status = "held, not verified" and reason lists every failed
+   check in plain words. spx and cash: "official" when a value exists. Each run recomputes every recorded live month: a
+   (month, line) with no row gets one (period "live"); one whose newest row differs (status changed, a value appeared or
+   vanished, or the value moved by more than 0.00005) gets a new row (period "live-restated"); old rows are never
+   rewritten; months after this run's decision month are left as they are. A run whose positions gate fails still
+   records returns, all "held, not verified" with that reason (the positions ledger is not written, as now).
+5. Data entry D1, euro-area 3-month rate (TESTING_PROTOCOL 7.10 item 2). Replacement: IR3TIB01DEM156N (OECD via FRED,
+   Germany 3-month interbank rate = a 3-month interbank rate of the euro from 1999; free; already fetched by the macro
+   workflow and continuing past 2026-01). gm.panel.rate3m("EZ") already splices it in where IR3TIB01EZM156N is missing
+   (panel.py: first(EZ, DE)), so it is in force from 2026-02 and no code changes. Check as registered: mean absolute
+   difference against IR3TIB01EZM156N on the overlap months up to 2010-12 only, at most 0.25 percentage point; the
+   result is appended below this entry before any other use. If the check fails, the W5 data flag for the euro rate
+   stays on and the user is told; nothing is switched.
+6. Data entry D2, UK 3-month rate (7.10 item 2): NOT chosen in this entry. Need: a free sterling 3-month interbank or
+   Treasury bill rate, monthly, continuing past 2026-01, with overlap up to 2010-12 for the 0.25-point check (or listed
+   as accepted on definition), fetched by the monthly workflow. The Bank of England and FRED hosts cannot be reached from
+   the build session, so no series code could be checked. Until a later entry registers it, the W5 flag "UK 3-month rate
+   carried forward" is on, with the month the carry stops (the OECD series' last month + 12: 2027-01; from the 2027-02
+   decision fx_gbp, bd_gb_10y and st_gb_5y lose their excess return and eq_gb_ftse falls back to the US rate).
+7. Data entry D3, gap fill from the daily files (tested as R18 in gm_repairs_v2; adopted for the live record under
+   7.14 item 6). For market-months from 2026-12 on only (the first month with no recorded result at this entry), a month
+   that gm.panel.Y reads as missing for a commodity symbol that has a daily file (D_<symbol>.csv) is filled with the last
+   daily close of that month, when (a) the daily file has a close on that month's last NYSE day (the ^GSPC dates) or
+   later, (b) the month is after the monthly file's first bar, and (c) the symbol's match rate is at least 95% within
+   0.5% over all months where both exist (repairs2 MATCH_TOL / MATCH_MIN). Unlike R18 a month after the monthly file's
+   last bar counts as missing (live months are where the gaps now are). Months before 2026-12 are never filled, so the
+   frozen record, both gates and every recorded month stay as they are. Each run prints the filled market-months and the
+   book's latest monthly return with and without the fill (old result beside the new, 7.14 item 6 (b)). Running count of
+   rule changes made after a result (7.14 item 6 (d)): 6 (this one: its effect on history was seen in gm_repairs_v2).
+8. Weekly estimate (draft workflow only). Every Saturday, for each line: the positions of the latest decision on file
+   (the engine run on the refreshed data, decision month = the latest complete month) marked with free daily price
+   returns (gm.daily.build through gm.execution.price_returns; for the 14 MSCI-source stock markets the country fund's
+   daily price, D_<fund>.csv, turned into local currency with the currency's daily change where gm.daily has it, else
+   left in dollars and flagged): "month so far" = trading days after the trade day (the first NYSE day of the month)
+   through the latest day; "this week" = trading days after the previous Friday through the latest day, not before the
+   trade day. Estimate = held size x sum over markets of position x compounded price return (card rules at their B2
+   held size; card 4 R1 from holdout.card4_r1 on the extended days). Left out and said so: carry income, interest on
+   cash and trading costs (card 4 R1 includes its costs). Share of risk covered = sum of |position x volatility| over
+   markets with a price on the latest day / sum over all held markets. Written to branch gm-live-week (force-pushed);
+   never written to the ledger; the official monthly figure replaces it, and the gap between the last estimate of a
+   month and the official figure is shown once.
+9. Health flags (WORKFLOW W5), written each run to the status branch (status.md and health.json): (a) data: markets held
+   without a return in the latest month, daily prices older than 7 days at the run, decision month behind the last
+   ended month, card input files whose latest observation is older than their registered lag allows, the UK and euro
+   3-month rates carried forward (and when the carry stops), days filled by D3; (b) live results against the registered
+   bands of 7.10 item 5 (every line: live rolling 36-month mean net return below the 10th percentile of its design-era
+   rolling 36-month means) and 7.14 item 2 (the book: live rolling 36-month net Sharpe below the 10th percentile of
+   36-month Sharpes drawn by the item 1 bootstrap of the holdout months); evaluated only once 36 live months exist,
+   until then shown as "waiting, n of 36 live months" and not computed; (c) each rule's own stop conditions of 7.10 item 5
+   that apply to a live line: card 2 R1, WALCL higher than 12 months earlier (C2-D1 failed, so no short-rate part);
+   card 3 R2, FEDFUNDS 12-month range below 0.50; the standing notes "undecided (falsifier holds)" for card 3 R2 and
+   card 4 R5 (7.14 item 4); Trend's breakdown line and Carry's funding break were not opened by D6 / D4 (none). A flag
+   leads to a review; it never changes a position.
+10. Pages (descriptive). The macro-book site gets one screen each for Book, Trend, Carry, Value, Economic trend and On
+   watch: one sentence on what it does; the tools ("futures-style, long and short, with leverage; not built for funds");
+   a scoreboard (this week* and month so far* from item 8, last month, since going live, last 12 months, 2011-2026),
+   with the S&P 500 beside it, each line plus interest on cash as on the rule pages now; one chart of $100 grown with
+   Live / 1 year / 5 years / All; holdings by market (no fund names); the health flags; the existing write-up collapsed
+   under it. Navigation: Home | Situations | Time machine | Track record || Book | Trend | Carry | Value | Economic trend
+   | On watch | More (Episodes, Technical record). Home, Situations, Time machine and Track record are the monitor's
+   (another track; built from gm_site/web/monitor/ and macro/site_data/monitor/*.json when present, else a plain "being
+   built" page). Fund names leave the strategy pages (plan S7); portfolio.html forwards to book.html. Every number on a
+   page comes from data; losses are shown; no macro commentary, no fund advice.
+11. Tests: smoke tests for the gates, the ledger, the data entries (truncation: cutting the inputs at a date leaves every
+   earlier filled value unchanged; reproduction: with the entries on, every panel cell and every line before 2026-12
+   equals the run with them off), the weekly estimate and the pages; tests/run_tests.py must print ALL TESTS PASSED.
+
 ## Site v4 and the monthly paper portfolio (registered 2026-12-03, BEFORE any code, page or number named here)
 The user's four asks of 2026-12-03 and her "go build" the same day. Items 1-4 are descriptive (no rule, weight,
 threshold, market, data source, label or verdict changes; no gm/ engine change). Item 5 runs the frozen A2-final book on
