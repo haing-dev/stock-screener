@@ -1,0 +1,5 @@
+{
+ "design": {"episodes": 50, "hits": 13, "usual": 0.261, "ci": [-0.118, 0.129], "placebo_p": 0.4845},
+ "second": {"episodes": 21, "hits": 6, "usual": 0.294, "ci": [-0.136, 0.118], "placebo_p": 0.5672},
+ "move_p_design": 0.8010
+}

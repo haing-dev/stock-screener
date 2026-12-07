@@ -173,3 +173,17 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   runner lib in the session outputs (s17/). tests/monitor_situations_smoke.py passes with the module present.
   Next: the coordinator copies both to the PC runner lib, reads them back, queues mon_s17_pull_v1 (re-queue until ALL
   PULLS COMPLETE), then mon_s17_v1; then s17_result.json -> 2.1 step 6.
+- **T04 run 2026-12-07** (2.23 step 5; S17 on WRDS, statistics only; no code or rule changed). PC runner lib read back
+  before queuing: mon_s17.py sha256 57d267b2..., mon_s17_inputs.py fe5aa7c1... (the T04 package). mon_s17_pull_v1: ALL
+  PULLS COMPLETE (six data sets; report on the PC). mon_s17_v1 (mon_s17-1.1.0; queued 22:10 UTC, ran 22:21-22:50 UTC on a
+  WRDS batch node, 1,739 s) -> docs/research/monitor/results_2026-12/mon_s17_v1_report.txt (sha256 0b4dc0138b23ee96...,
+  as received, no data rows) and s17_result.json (typed from the two DECIDING rows and the k = 1 costs x1 move row; a
+  script compared every typed number with the report text: all equal). Deciding version (annual, with the priced-in
+  reading, 49 industries): 1975-2010 50 episodes, 13 hits (26.0%) against a usual 26.1%, D -0.001 [-0.118, 0.129],
+  placebo p 0.4845 -> undecided before Holm; 2011-2025 21 episodes, 6 hits (28.6%), usual 29.4%, D -0.008 [-0.136,
+  0.118], placebo p 0.5672 -> undecided before Holm. Move test 1975-2010, k = 1, costs x1: dSR -0.001, one-sided p
+  0.8010 (costs x2: 0.9170; move on in 32% of months). Bridge, live-mimicking line (2020-2025): same-state share 0.753
+  (>= 0.70) -> live source validated. Reported, not deciding: without the priced-in reading (80 and 13 episodes) undecided;
+  the 44-industry versions undecided with placebo not computable (0 offsets); quarterly "with" 2011-2025: 29 episodes,
+  5 hits, D -0.126 [-0.229, -0.022] -> "shown not to work" (a reported version; the deciding one is annual).
+  Next: step 6 (`--step select --galt not-counted --s17 s17_result.json`).

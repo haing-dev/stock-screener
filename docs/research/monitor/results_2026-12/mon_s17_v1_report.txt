@@ -1,0 +1,48 @@
+﻿=== WRDSQ REPORT v1.0.7 | job mon_s17_v1 | 2026-12-07 17:21 | metadata and results only ===
+
+## 1. python
+S17 mon_s17-1.1.0 | inputs {'built': '2026-12-07 06:50 UTC', 'industries': 49, 'returns': ['1926-07', '2026-09'], 'monthly': ['1950-01', '2026-11'], 'weight_row': 't+1', 'weight_row_diffs': {'0': 0.0006877951285936811, '1': 0.00044772815971243777}, 'size_title': 'Average Firm Size', 'first_day': ['1950-01', '2026-11'], 'states': [], 'selected': [], 'fund_start': {}} | statistics only (MONITOR_PROTOCOL part 2, 2.15 with 2.22)
+ANNUAL (deciding) firm-periods 266097, SIC source shares {'sich': 0.675, 'crsp': 0.325, 'header': 0.0}
+TRIGGER-ONLY FACTS (annual): counted episodes with a complete window and a line
+  with     1975-2010  50
+  with     2011-2025  21
+  without  1975-2010  80
+  without  2011-2025  13
+BACKFILL (reported, 2.22 S6): firm-years by decade and share in a firm's first two Compustat years: 1950s 38 (1.00); 1960s 12702 (0.08); 1970s 31203 (0.04); 1980s 48276 (0.09); 1990s 64256 (0.06); 2000s 49092 (0.01); 2010s 37351 (0.01); 2020s 23179 (0.02)
+A with 1975-2010 49 DECIDING                 episodes  50 hits  13 rate 0.260 usual 0.261 D -0.001 [-0.118, 0.129] exact upper 0.381 placebo p 0.4845 (offsets 385) lead median 8 (2-12) -> undecided (before Holm)
+    by decade {1980: 20, 1990: 13, 2000: 17}
+    by industry {'Agric': 2, 'Beer': 4, 'BldMt': 1, 'Books': 1, 'Boxes': 1, 'BusSv': 2, 'Clths': 1, 'Cnstr': 2, 'Coal': 1, 'Drugs': 2, 'ElcEq': 2, 'FabPr': 1, 'Fin': 2, 'Food': 1, 'Fun': 2, 'Hardw': 1, 'Hlth': 1, 'Hshld': 1, 'Meals': 2, 'Mines': 1, 'Oil': 2, 'Other': 1, 'Paper': 1, 'Rtail': 1, 'Rubbr': 1, 'Smoke': 2, 'Soda': 1, 'Steel': 2, 'Telcm': 2, 'Trans': 1, 'Txtls': 2, 'Util': 3}
+A with 1975-2010 44 (no Banks, Insur, RlEst, Fin, Other) episodes  47 hits  13 rate 0.277 usual 0.261 D 0.016 [-0.110, 0.152] exact upper 0.403 placebo p not computable (offsets 0) lead median 8 (2-12) -> undecided (before Holm)
+A with 2011-2025 49 DECIDING                 episodes  21 hits   6 rate 0.286 usual 0.294 D -0.008 [-0.136, 0.118] exact upper 0.487 placebo p 0.5672 (offsets 133) lead median 9 (2-11) -> undecided (before Holm)
+    by decade {2010: 18, 2020: 3}
+    by industry {'Aero': 1, 'Agric': 1, 'Chems': 1, 'Chips': 1, 'Clths': 2, 'Coal': 1, 'Food': 1, 'LabEq': 1, 'Meals': 1, 'PerSv': 1, 'RlEst': 2, 'Rubbr': 1, 'Smoke': 1, 'Soda': 1, 'Telcm': 1, 'Toys': 1, 'Trans': 1, 'Txtls': 1, 'Whlsl': 1}
+A with 2011-2025 44 (no Banks, Insur, RlEst, Fin, Other) episodes  19 hits   5 rate 0.263 usual 0.306 D -0.043 [-0.163, 0.094] exact upper 0.476 placebo p not computable (offsets 0) lead median 9 (2-11) -> undecided (before Holm)
+A without 1975-2010 49                       episodes  80 hits  23 rate 0.287 usual 0.261 D 0.026 [-0.066, 0.120] exact upper 0.382 placebo p 0.4249 (offsets 385) lead median 6 (2-12) -> undecided (before Holm)
+A without 1975-2010 44 (no Banks, Insur, RlEst, Fin, Other) episodes  75 hits  23 rate 0.307 usual 0.261 D 0.046 [-0.050, 0.139] exact upper 0.406 placebo p not computable (offsets 0) lead median 6 (2-12) -> undecided (before Holm)
+A without 2011-2025 49                       episodes  13 hits   4 rate 0.308 usual 0.294 D 0.013 [-0.203, 0.206] exact upper 0.573 placebo p 0.5821 (offsets 133) lead median 10 (2-11) -> undecided (before Holm)
+A without 2011-2025 44 (no Banks, Insur, RlEst, Fin, Other) episodes  13 hits   4 rate 0.308 usual 0.306 D 0.002 [-0.215, 0.194] exact upper 0.573 placebo p not computable (offsets 0) lead median 10 (2-11) -> undecided (before Holm)
+MOVE TEST 1975-2010 k = 1 (DECISIVE) costs x1: dSR -0.001 one-sided p 0.8010 90% [-0.002, 0.001] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 1975-2010 k = 1 (DECISIVE) costs x2: dSR -0.001 one-sided p 0.9170 90% [-0.002, 0.000] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 1975-2010 k = 0 (reported) costs x1: dSR -0.001 one-sided p 0.8474 90% [-0.002, 0.000] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 1975-2010 k = 0 (reported) costs x2: dSR -0.001 one-sided p 0.9394 90% [-0.003, 0.000] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 1975-2010 one-month delay (reported) costs x1: dSR -0.001 one-sided p 0.8841 90% [-0.001, 0.000] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 1975-2010 one-month delay (reported) costs x2: dSR -0.001 one-sided p 0.9630 90% [-0.002, -0.000] months 432 (share of months with the move on 0.32; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 k = 1 (DECISIVE) costs x1: dSR -0.000 one-sided p 0.8605 90% [-0.001, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 k = 1 (DECISIVE) costs x2: dSR -0.000 one-sided p 0.8928 90% [-0.001, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 k = 0 (reported) costs x1: dSR -0.000 one-sided p 0.8461 90% [-0.000, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 k = 0 (reported) costs x2: dSR -0.000 one-sided p 0.8945 90% [-0.001, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 one-month delay (reported) costs x1: dSR -0.000 one-sided p 0.8727 90% [-0.001, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+MOVE TEST 2011-2025 one-month delay (reported) costs x2: dSR -0.000 one-sided p 0.9031 90% [-0.001, 0.000] months 180 (share of months with the move on 0.28; first-day legs at month-end 0 months)
+BRIDGE (i) registered (2010-2025, top-10 ranked on full history): industry-leg series 98, mean share of months in the same state 0.863, median rank correlation 0.937 (reported)
+BRIDGE (ii) live-mimicking (2020-2025, top-10 ranked on readings from 2010 only): series 93, same-state share 0.753, median rank correlation 0.922 -> live source validated
+QUARTERLY (reported) firm-periods 764355, SIC source shares {'crsp': 1.0, 'header': 0.0}
+TRIGGER-ONLY FACTS (quarterly): counted episodes with a complete window and a line
+  with     1975-2010  38
+  with     2011-2025  29
+  without  1975-2010  33
+  without  2011-2025  27
+Q with 1975-2010 49                          episodes  38 hits  12 rate 0.316 usual 0.302 D 0.014 [-0.128, 0.151] exact upper 0.461 placebo p 0.2332 (offsets 385) lead median 5 (3-11) -> undecided (before Holm)
+Q with 2011-2025 49                          episodes  29 hits   5 rate 0.172 usual 0.298 D -0.126 [-0.229, -0.022] exact upper 0.329 placebo p 0.9328 (offsets 133) lead median 7 (1-12) -> shown not to work
+done in 1739 s
+
+=== END (1741 s) ===
