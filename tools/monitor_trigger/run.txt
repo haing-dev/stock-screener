@@ -1,1 +1,2 @@
 monitor_week run 1 2026-12-07T05:53:45Z (CHECK_RUNNER M1: first fetch of the monitor store)
+monitor_week run 2 2026-12-07T05:59:17Z (SEC header fix; overwrite the run-1 manifest; retry multpl)
