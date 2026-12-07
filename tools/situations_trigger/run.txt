@@ -1,0 +1,2 @@
+One-off trigger for .github/workflows/situations_inputs.yml (MONITOR_PROTOCOL 2.23 steps 1 and 2b).
+run 1: 2026-12-07 04:54 UTC
