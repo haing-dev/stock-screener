@@ -22,6 +22,14 @@ forecast score or placebo on real data; corrections before a result, so the rule
   without an episode dropped from numerator and denominator; S4 live-mimicking bridge line sets the 70% flag; S5 smoke
   test; S6 backfill line; S7 power and S8 grey deciding versions in 2.19; S9 quarterly gaps dropped; S10 text 1959-2025;
   S11 industry weight row confirmed from the file; S12 k = 1 old holding = drifted weights.
+- Code (after the registration commit): macro/monitor/situations/inputs.py (fetch of the extra free files; targets,
+  menu, first-day returns, foreign scores, Macro Compass frozen line, S17 inputs) and runner.py (one command; stops
+  before outcomes unless --run-outcomes; --truncation, --explain-month, --facts, steps history / select / portfolio);
+  engine (exact bound, one counted-episode definition, placebo offsets, pooled outside checks), portfolio (drifted old
+  holding, 'not applicable' for zero selected, port_stats), galt_admit (pins, span and 2.5th percentile),
+  mon_s17-1.1.0 (k = 1 move test, cluster label, S1, S3, S4, S6, S9, combined portfolio job), build_mon_s17_inputs
+  (first-day file, weight row, port inputs); draft workflow situations_inputs.yml.draft; tests monitor_runner_smoke.py
+  (new) and monitor_situations_smoke.py (strengthened). Runbook: MONITOR_PROTOCOL 2.23. Synthetic data only.
 
 ## monitor-1.1.0 (2026-12-07) - market monitor: situations history test registered (plan v1.1 step 3), before any outcome
 - Registration: docs/research/monitor/MONITOR_PROTOCOL.md part 2, written before any outcome, return, hit rate or

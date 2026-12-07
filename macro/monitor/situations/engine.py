@@ -214,26 +214,32 @@ def boot_d(hv, usual, n=10000, seed=SP.SEED, clusters=None):
 
 
 def placebo_p(path, tg, half, h, actual_d, usual):
-    """Date-shift placebo (2.8): circular shifts of the ON/OFF path over the half's scorable months."""
+    """Date-shift placebo (2.8): circular shifts of the ON/OFF path over the half's scorable months. Offsets that give
+    no counted episode are dropped from numerator and denominator (2.22 S3). -> (p, offsets used); NaN when none."""
     months = [p for p in path.index if in_half(p, half) and not np.isnan(path[p])]
     N = len(months)
     offs = list(range(h + 12, N - h - 12 + 1))
     if not offs or np.isnan(actual_d):
         return float("nan"), 0
     v = np.array([path[p] for p in months])
-    ge = 0
+    ge, used = 0, 0
     for o in offs:
         sh = pd.Series(np.roll(v, o), index=pd.PeriodIndex(months, freq="M"))
         eps = counted(episodes(sh, first=months[0]), h)
         eh, _ = episode_hits(eps, tg, half)
-        d = (np.mean([x[1] for x in eh]) - usual) if eh else -np.inf
-        if d >= actual_d - 1e-12:
+        if not eh:
+            continue
+        used += 1
+        if np.mean([x[1] for x in eh]) - usual >= actual_d - 1e-12:
             ge += 1
-    return (1 + ge) / (1 + len(offs)), len(offs)
+    if not used:
+        return float("nan"), 0
+    return (1 + ge) / (1 + used), used
 
 
 def holm(pvals):
-    items = sorted(pvals.items(), key=lambda kv: (kv[1] if kv[1] == kv[1] else 1.0))
+    """Holm adjusted p-values; NaN counts as 1. Tied p-values get the same adjusted value (2.17 G10)."""
+    items = sorted(pvals.items(), key=lambda kv: ((kv[1] if kv[1] == kv[1] else 1.0), kv[0]))
     m, out, run = len(items), {}, 0.0
     for i, (k, p) in enumerate(items):
         p = 1.0 if p != p else p
@@ -242,13 +248,44 @@ def holm(pvals):
     return out
 
 
-def label(n, lo, hi, p_holm):
-    """Three-way reading + too few cases (2.8). 'shown' takes precedence when both conditions hold."""
+def binom_cdf(k, n, p):
+    return sum(math.comb(n, i) * p ** i * (1.0 - p) ** (n - i) for i in range(int(k) + 1))
+
+
+def cp_upper(k, n, alpha=0.05):
+    """Exact one-sided (1 - alpha) Clopper-Pearson upper bound of a binomial rate: the largest p with
+    P(X <= k | n, p) >= alpha; 1 when k = n (2.22 M4)."""
+    if n <= 0:
+        return float("nan")
+    if k >= n:
+        return 1.0
+    lo, hi = 0.0, 1.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if binom_cdf(k, n, mid) >= alpha:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def not_work(n, k, usual):
+    """'Shown not to work' test of 2.22 M4: exact upper bound of the hit rate minus the usual rate below +0.10."""
+    if n <= 0 or usual != usual:
+        return False
+    return cp_upper(k, n) - usual < SP.NOT_WORK
+
+
+def label(n, k, usual, ci, p_holm):
+    """Three-way reading + too few cases (2.8 with 2.22 M4). n counted episodes, k hits, usual rate, ci = the episode
+    bootstrap 90% interval of D (its lower end decides 'shown'), p_holm = Holm-adjusted placebo p. 'shown' takes
+    precedence when both conditions hold (2.21); strict < 0.05 (2.17 G10)."""
+    lo = ci[0]
     if n < SP.MIN_EPISODES:
         return "too few cases"
     if p_holm == p_holm and p_holm < 0.05 and lo == lo and lo > 0:
         return "shown"
-    if hi == hi and hi < SP.NOT_WORK:
+    if not_work(n, k, usual):
         return "shown not to work"
     return "undecided"
 
@@ -266,8 +303,11 @@ def evaluate(path, first, tg, half, h, with_placebo=True, seed=SP.SEED):
     p, n_off = placebo_p(path, tg, half, h, d, u) if (with_placebo and n) else (float("nan"), 0)
     leads = [x[2] for x in eh if x[2] is not None]
     retrig = sum(1 for e in eps if not e["counted"] and e.get("why") == "re-trigger" and in_half(e["on"], half))
-    return {"episodes": n, "hits": int(sum(hv)), "false_alarms": n - int(sum(hv)), "hit_rate": rate, "usual": u,
+    k = int(sum(hv))
+    return {"episodes": n, "hits": k, "false_alarms": n - k, "hit_rate": rate, "usual": u,
             "eligible_months": n_el, "D": d, "ci": (lo, hi), "placebo_p": p, "placebo_offsets": n_off,
+            "placebo_computable": p == p, "cp_upper": cp_upper(k, n) if n else float("nan"),
+            "not_work": not_work(n, k, u),
             "min_attainable_p": (1.0 / (1 + n_off)) if n_off else float("nan"),
             "lead_median": float(np.median(leads)) if leads else None,
             "lead_range": (min(leads), max(leads)) if leads else None, "re_triggers": retrig, **excl}
@@ -361,6 +401,48 @@ def bae_line(eps, lr, hitmap, expected, half):
             "ci": (float(np.percentile(ds, 5)), float(np.percentile(ds, 95)))}
 
 
+# ------------------------------------------------------------------ pooled units (outside checks 2.10)
+def pooled_eval(units, half, h, with_placebo=True, seed=SP.SEED):
+    """units = {name: (path, first, Target)}. Pooled counted episodes (each unit's own re-trigger rule), usual rate over
+    all units' eligible months, D with the calendar-year cluster bootstrap, placebo = one common circular shift of all
+    units' paths over the half's calendar months (grey kept grey). Descriptive (2.10)."""
+    def collect(paths):
+        eh_all, el = [], []
+        for name, (path, first, tg) in units.items():
+            pth = paths[name] if paths is not None else path
+            eps = counted(episodes(pth, first if paths is None else None), h)
+            eh, _ = episode_hits(eps, tg, half)
+            eh_all += [(name, p, hv) for p, hv, _ in eh]
+            el += [tg.hit[p] for p in eligible(pth, tg, half)]
+        return eh_all, el
+    eh, el = collect(None)
+    u = float(np.mean(el)) if el else float("nan")
+    n = len(eh)
+    k = int(sum(x[2] for x in eh))
+    d = k / n - u if n else float("nan")
+    lo, hi = (boot_d([x[2] for x in eh], u, seed=seed, clusters=[x[1].year for x in eh]) if n
+              else (float("nan"), float("nan")))
+    p, used = float("nan"), 0
+    if with_placebo and n:
+        months = [q for q in pd.period_range(half[0], half[1], freq="M")]
+        N = len(months)
+        ge = 0
+        for o in range(h + 12, N - h - 12 + 1):
+            paths = {}
+            for name, (path, first, tg) in units.items():
+                v = path.reindex(months).values
+                paths[name] = pd.Series(np.roll(v, o), index=pd.PeriodIndex(months, freq="M"))
+            e2, _ = collect(paths)
+            if not e2:
+                continue
+            used += 1
+            if np.mean([x[2] for x in e2]) - u >= d - 1e-12:
+                ge += 1
+        p = (1 + ge) / (1 + used) if used else float("nan")
+    return {"episodes": n, "hits": k, "hit_rate": k / n if n else float("nan"), "usual": u, "D": d, "ci": (lo, hi),
+            "placebo_p": p, "placebo_offsets": used}
+
+
 # ------------------------------------------------------------------ one situation, both halves
 def halves(last):
     return {"design": SP.DESIGN, "second": (SP.SECOND_START, str(last))}
@@ -378,8 +460,31 @@ def run_situation(sit, scores, returns, last, with_placebo=True):
     return res
 
 
-def trigger_facts(sit, scores, last):
-    """Trigger-only facts (2.1 step 3): no return is read."""
+def target_avail(r, h, min_n=SP.MIN_WINDOWS):
+    """Target-only fact (2.22 S2): at which start months a hit can be scored, from the PRESENCE of returns only (no
+    value is used): the window m+1..m+h has every return, and at least min_n earlier windows were complete by m.
+    -> (bool Series, first month with a line or None)."""
+    ok = r.notna().values
+    T = len(ok)
+    win = np.zeros(T, bool)
+    for m in range(T - h):
+        win[m] = ok[m + 1:m + 1 + h].all()
+    done = np.zeros(T, int)
+    c = 0
+    for m in range(T):
+        j = m - h
+        if j >= 0 and win[j]:
+            c += 1
+        done[m] = c
+    line = done >= min_n
+    first = r.index[int(np.argmax(line))] if line.any() else None
+    return pd.Series(win & line, index=r.index), first
+
+
+def trigger_facts(sit, scores, last, avail=None, line_start=None):
+    """Trigger-only facts (2.1 step 3): no return VALUE is read. Counted = counted, switch-on in the half, window
+    complete inside the half and (when `avail` is given: target_avail of the main target) a line and a complete window
+    at the switch-on month (2.22 S2: the definition used everywhere)."""
     h = sit["main"][2]
     out = {}
     for version in ("with", "without"):
@@ -388,11 +493,17 @@ def trigger_facts(sit, scores, last):
         for hname, half in halves(last).items():
             end = pd.Period(half[1], "M")
             c = [e for e in eps if e["counted"] and in_half(e["on"], half)]
+            comp = [e for e in c if e["on"] + h <= end]
+            ok = [e for e in comp if avail is None or bool(avail.get(e["on"], False))]
+            N = int(sum(1 for p in path.index if in_half(p, half) and not np.isnan(path[p])))
+            n_off = max(0, N - 2 * h - 24 + 1)
             out[(version, hname)] = {"first_scorable": str(first) if first is not None else None,
-                                     "scorable_months": int(sum(1 for p in path.index if in_half(p, half)
-                                                                and not np.isnan(path[p]))),
+                                     "line_start": str(line_start) if line_start is not None else None,
+                                     "scorable_months": N,
                                      "episodes": sum(1 for e in eps if in_half(e["on"], half) and not e["censored"]),
                                      "counted": len(c),
-                                     "counted_complete": sum(1 for e in c if e["on"] + h <= end),
-                                     "too_few": sum(1 for e in c if e["on"] + h <= end) < SP.MIN_EPISODES}
+                                     "counted_complete": len(ok),
+                                     "complete_without_line": len(comp) - len(ok),
+                                     "min_attainable_p": (1.0 / (1 + n_off)) if n_off else float("nan"),
+                                     "too_few": len(ok) < SP.MIN_EPISODES}
     return out

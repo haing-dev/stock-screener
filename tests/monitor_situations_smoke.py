@@ -3,6 +3,8 @@ score or forecast is read. Prints SITUATIONS SMOKE OK when every check passes.
 
     python3 tests/monitor_situations_smoke.py"""
 import csv
+import json
+import re
 import importlib
 import math
 import os
@@ -35,7 +37,7 @@ rng = np.random.default_rng(1)
 
 # ------------------------------------------------------------------ spec
 S = SP.load()
-check("version", VERSION == "monitor-1.1.0")
+check("version", VERSION == "monitor-1.1.1")
 check("17 situations", sorted(S) == ["S%02d" % i for i in range(1, 18)], str(sorted(S)))
 check("deciding = with for all", all(s["deciding"] == "with" for s in S.values()))
 check("S04 main claim", S["S04"]["main"] == ("cons_disc", "fall", 6))
@@ -108,18 +110,40 @@ check("planted: D > 0.4 and placebo p small", dp["D"] > 0.4 and dp["placebo_p"] 
 check("planted: interval above 0", dp["ci"][0] > 0)
 check("random: D near 0", abs(dr["D"]) < 0.15, "D %.2f n %d" % (dr["D"], dr["episodes"]))
 adj = E.holm({"T1": dp["placebo_p"], "T2": dr["placebo_p"]})
-check("planted labelled shown", E.label(dp["episodes"], dp["ci"][0], dp["ci"][1], adj["T1"]) == "shown")
-check("random not shown", E.label(dr["episodes"], dr["ci"][0], dr["ci"][1], adj["T2"]) != "shown")
+check("planted labelled shown", E.label(dp["episodes"], dp["hits"], dp["usual"], dp["ci"], adj["T1"]) == "shown")
+check("random not shown", E.label(dr["episodes"], dr["hits"], dr["usual"], dr["ci"], adj["T2"]) != "shown")
 check("open / crossing episodes in the second half counted apart", resP[("with", "second")]["window_crosses_half_end"] >= 0)
-tf = E.trigger_facts(planted, scores, "2026-06")
-check("trigger facts count design episodes", tf[("with", "design")]["counted_complete"] == dp["episodes"],
+# 2.22 S2: one definition: counted with a complete window AND a line, from return PRESENCE only
+av6, ls6 = E.target_avail(rp, 6)
+check("target_avail = hit scorable (presence only)", av6.equals(tgP_av := E.Target(rp, 6, "fall").hit.notna()),
+      "%d vs %d" % (av6.sum(), tgP_av.sum()))
+tf = E.trigger_facts(planted, scores, "2026-06", av6, ls6)
+check("trigger facts count design episodes (= evaluate's)", tf[("with", "design")]["counted_complete"] == dp["episodes"],
       "%d vs %d" % (tf[("with", "design")]["counted_complete"], dp["episodes"]))
+rp_gap = rp.copy()
+rp_gap.iloc[:300] = np.nan                     # target starts late: early episodes have no line
+avg, lsg = E.target_avail(rp_gap, 6)
+tfg = E.trigger_facts(planted, scores, "2026-06", avg, lsg)
+eg = E.evaluate(*E.state_path(scores, planted["legs"]), E.Target(rp_gap, 6, "fall"), SP.DESIGN, 6, with_placebo=False)
+check("S2: late target -> facts count only episodes with a line, equal to evaluate's",
+      tfg[("with", "design")]["counted_complete"] == eg["episodes"] and tfg[("with", "design")]["complete_without_line"] > 0,
+      "%d vs %d" % (tfg[("with", "design")]["counted_complete"], eg["episodes"]))
 
 check("holm", E.holm({"a": 0.01, "b": 0.04, "c": 0.03}) == {"a": 0.03, "c": 0.06, "b": 0.06})
-check("label: too few", E.label(4, 0.5, 0.9, 0.0) == "too few cases")
-check("label: shown wins over not-to-work", E.label(10, 0.01, 0.08, 0.01) == "shown")
-check("label: not to work", E.label(10, -0.2, 0.08, 0.5) == "shown not to work")
-check("label: undecided", E.label(10, -0.1, 0.3, 0.5) == "undecided")
+check("holm: ties get the same adjusted value", len(set(E.holm({"a": 0.02, "b": 0.02, "c": 0.5}).values())) == 2
+      and E.holm({"a": 0.02, "b": 0.02})["a"] == E.holm({"a": 0.02, "b": 0.02})["b"])
+check("label: too few", E.label(4, 0, 0.25, (0.5, 0.9), 0.0) == "too few cases")
+check("label: shown wins over not-to-work", E.label(10, 1, 0.25, (0.01, 0.08), 0.01) == "shown")
+check("label: strict < 0.05 (G10)", E.label(10, 5, 0.25, (0.1, 0.4), 0.05) != "shown")
+# 2.22 M4: exact Clopper-Pearson bound (the check's examples at usual rate 0.25)
+cp = {(k, n): round(E.cp_upper(k, n), 3) for k, n in ((0, 5), (0, 8), (0, 10), (1, 10), (1, 15))}
+check("exact bound values", cp == {(0, 5): 0.451, (0, 8): 0.312, (0, 10): 0.259, (1, 10): 0.394, (1, 15): 0.279}, str(cp))
+fires = {(k, n): E.label(n, k, 0.25, (-0.25, -0.25), 0.9) == "shown not to work"
+         for k, n in ((0, 5), (0, 8), (0, 10), (1, 10), (1, 15))}
+check("not-to-work fires as the check lists (bootstrap upper end ignored)",
+      fires == {(0, 5): False, (0, 8): True, (0, 10): True, (1, 10): False, (1, 15): True}, str(fires))
+check("label: undecided", E.label(10, 4, 0.25, (-0.1, 0.3), 0.5) == "undecided")
+check("label: k = n never 'not to work'", E.label(6, 6, 0.25, (0.5, 0.75), 0.5) == "undecided")
 
 # yardstick, misses, behaving line
 ma = E.ma_path(rp, "fall")
@@ -163,7 +187,11 @@ moved_out = 0.6 - sum(v for k, v in wt.items() if k in SP.STOCK_FUNDS)
 check("five moves on: each 12%, stocks never above 60%", n == 5 and sum(v for k, v in wt.items() if k in SP.STOCK_FUNDS) <= 0.6 + 1e-9)
 check("weights sum to 1", abs(sum(wt.values()) - 1) < 1e-9)
 wt4, _ = P.target_weights(st_on, ["S01", "S02", "S07", "S10"], IDX[300])
-check("cap 60%: four risk moves move 60% in all", abs((0.6 - wt4["us_stocks"]) - 0.6) < 1e-9 or wt4["us_stocks"] >= -1e-12)
+check("cap 60%: four risk moves move 60% in all (US stocks 60% -> 0)", abs(wt4["us_stocks"]) < 1e-9
+      and abs(wt4.get("tbills", 0) + wt4.get("tsy_7_10", 0) - 1.0) < 1e-9, str(wt4))
+wt6, n6 = P.target_weights(st_on, ["S01", "S02", "S07", "S10", "S11", "S06"], IDX[300])
+check("cap 60%: six risk moves still move 60% in all", n6 == 6 and abs(wt6["us_stocks"]) < 1e-9
+      and abs(sum(wt6.values()) - 1) < 1e-9, str(wt6))
 pb = P.run_portfolio(R, st_on, [])
 manual = 0.6 * R["us_stocks"] + 0.4 * R["tsy_7_10"]
 check("baseline = 60/40 minus rebalancing costs", (pb["ret"] - manual.reindex(pb.index)).abs().max() < 0.002)
@@ -173,9 +201,32 @@ check("move changes returns and turnover", (pm["turnover"] > 0.15).sum() > 20)
 fd = R * 0.05
 pk1 = P.run_portfolio(R, half_on, ["S01"], first_day=fd)
 pk0 = P.run_portfolio(R, half_on, ["S01"], lag="k0")
-check("k1 differs from k0 only in switch months", ((pk1["ret"] - pk0["ret"]).abs() > 1e-12).sum() <= (pm["turnover"] > 0.15).sum())
+dk = (pk1["ret"] - pk0["ret"]).abs()
+sw = pm["turnover"] > 0.15
+check("k1 vs k0: large only in switch months (elsewhere drift rebalancing only)",
+      dk[sw].mean() > 5 * dk[~sw].mean() and dk[~sw].max() < 1e-3, "%.2e vs %.2e" % (dk[sw].mean(), dk[~sw].mean()))
+# hand-worked k = 1 month (2.13 with 2.22 S12): S01 switches ON at month-end t
+j1 = next(j for j in range(30, len(IDX)) if half_on["S01"].iloc[j - 1] == 1.0 and half_on["S01"].iloc[j - 2] == 0.0)
+t, t1 = IDX[j1 - 1], IDX[j1]
+w0 = {"us_stocks": 0.6, "tsy_7_10": 0.4}                    # held through month t (OFF at t-1)
+g0 = 1 + sum(w0[k] * R.at[t, k] for k in w0)
+wd = {k: w0[k] * (1 + R.at[t, k]) / g0 for k in w0}       # drifted to the close of t
+wn = {"us_stocks": 0.4, "tsy_7_10": 0.4, "tbills": 0.2}   # S01 alone: US stocks -> T-bills
+hand = sum(wn[k] * R.at[t1, k] for k in wn) + sum((wd.get(k, 0) - wn[k]) * fd.at[t1, k] for k in wn) \
+    - 0.5 * sum(abs(wn[k] - wd.get(k, 0)) for k in wn) * P.era_cost(t1)
+check("hand-worked k = 1 month equals run_portfolio (drifted old holding)", abs(hand - pk1.at[t1, "ret"]) < 1e-12,
+      "%.10f vs %.10f" % (hand, pk1.at[t1, "ret"]))
 same = P.paired_sr_test(pb["ret"], pb["ret"])
 check("paired test: identical -> p 1", same["p"] == 1.0)
+# zero selected (2.17 G8): select() returns none and the out-of-sample reading is 'not applicable'
+sel0, _ = P.select({"S01": "undecided"}, {"S01": 0.4, "S02": 0.9}, {"S01": 8, "S02": 6})
+pz = P.run_portfolio(R, half_on, sel0, first_day=fd)
+pzb = P.run_portfolio(R, half_on, [], first_day=fd)
+tz = P.paired_sr_test(pzb["ret"], pz["ret"])
+check("zero selected -> 'not applicable', never 'shown not to work'", sel0 == [] and
+      P.oos_from_test(tz, sel0) == P.NOT_APPLICABLE and P.oos_reading(0.0, 0.0, identical=True) == P.NOT_APPLICABLE)
+ps = P.port_stats(pm, R["tbills"])
+check("port_stats fields", set(ps) >= {"annual_return", "volatility", "sharpe", "worst_fall", "investable_share"})
 better = P.paired_sr_test(pb["ret"], pb["ret"] + 0.004)
 check("paired test: planted gain -> small p", better["p"] < 0.01 and better["ci90"][0] > 0, str(better))
 sel, adjp = P.select({"S01": "undecided", "S02": "shown not to work", "S03": "shown"},
@@ -197,13 +248,36 @@ def rows(n, months, hit_p, base):
     return out
 
 
-mo = ["2025-%02d" % k for k in range(8, 13)] + ["2026-%02d" % k for k in range(1, 11)]
-check("galt: too few rows -> not counted", G.decide(rows(15, mo, 0.9, 0.3))["decision"] == "not counted")
-check("galt: strong record -> counted", G.decide(rows(60, mo, 0.95, 0.3))["decision"] == "counted")
-check("galt: base-rate record -> not counted", G.decide(rows(60, mo, 0.3, 0.3))["decision"] == "not counted")
+mo = ["2025-%02d" % k for k in range(8, 13)] + ["2026-%02d" % k for k in range(1, 11)]       # 15 months
+mo40 = [str(p) for p in pd.period_range("2022-01", periods=40, freq="M")]                    # 40 months
+check("galt: too few rows -> not counted", G.decide(rows(15, mo40, 0.9, 0.3))["decision"] == "not counted")
+check("galt: strong record over 40 months -> counted", G.decide(rows(80, mo40, 0.95, 0.3))["decision"] == "counted")
+og = G.decide(rows(60, mo, 0.95, 0.3))
+check("galt: strong record over 15 months -> not counted (span < 36, 2.22 M5)",
+      og["decision"] == "not counted" and "too short" in og["why"] and og["span_months"] == 15, og["why"])
+check("galt: base-rate record -> not counted", G.decide(rows(80, mo40, 0.3, 0.3))["decision"] == "not counted")
 check("galt: few months -> not counted", G.decide(rows(40, mo[:4], 0.95, 0.3))["decision"] == "not counted")
-check("galt: other speakers ignored", G.decide([dict(r, who="X") for r in rows(60, mo, 0.95, 0.3)])["n"] == 0)
-check("galt report prints no row", "MT228-" not in G.report(G.decide(rows(60, mo, 0.95, 0.3))))
+check("galt: other speakers ignored", G.decide([dict(r, who="X") for r in rows(60, mo40, 0.95, 0.3)])["n"] == 0)
+check("galt: other sources ignored", G.decide([dict(r, source_id="MT999") for r in rows(60, mo40, 0.95, 0.3)])["n"] == 0)
+check("galt report prints no row", "MT228-" not in G.report(G.decide(rows(60, mo40, 0.95, 0.3))))
+import scorecard as SCC  # noqa: E402
+_m = [r["start_date"][:7] for r in rows(80, mo40, 0.6, 0.3)]
+_v = list(rng.normal(0, 1, len(_m)))
+check("galt: boot_q(5, 95) equals scorecard.boot_ci exactly", G.boot_q(_m, _v) == SCC.boot_ci(_m, _v))
+_q = G.boot_q(_m, _v, qs=(2.5, 5))
+check("galt: 2.5th percentile below the 5th", _q[0] <= _q[1])
+# pinned inputs (2.22 M3): a vault whose ledger differs from the pin -> PinError (run impossible, G1)
+_vt = tempfile.mkdtemp(prefix="galt_vault_")
+os.makedirs(os.path.join(_vt, "pipeline", "forecasts"))
+with open(os.path.join(_vt, "pipeline", "forecasts", "ledger.csv"), "w") as _f:
+    _f.write("forecast_id,source_id,who\nX1,MT228,John Galt\n")
+try:
+    G.pins(_vt, [])
+    check("galt: wrong ledger refused", False)
+except G.PinError as e:
+    check("galt: wrong ledger refused (G1)", "ledger_sha256" in str(e) and "galt_rows" in str(e), str(e))
+check("galt: pinned script hashes match the repo", G.sha256(os.path.join(ROOT, "tools", "fcast", "score.py")) ==
+      G.PIN["score_py"] and G.sha256(os.path.join(ROOT, "tools", "fcast", "scorecard.py")) == G.PIN["scorecard_py"])
 
 # ------------------------------------------------------------------ S17 module (synthetic panel, no WRDS)
 import mon_s17 as M  # noqa: E402
@@ -239,23 +313,43 @@ smap = M.sic_map(sic)
 check("SIC map", smap(150) == "Agric" and smap(260) == "Food" and smap(9999) is None)
 mm = pd.period_range("1960-01", "2025-12", freq="M")
 hdr = "," + ",".join(names)
-vw = "\n".join("%d%02d," % (p.year, p.month) + ",".join("%.2f" % v for v in rng.normal(0.8, 5, 49)) for p in mm)
-nf = "\n".join("%d%02d," % (p.year, p.month) + ",".join(str(int(v)) for v in rng.integers(5, 200, 49)) for p in mm)
-sz = "\n".join("%d%02d," % (p.year, p.month) + ",".join("%.1f" % v for v in rng.uniform(10, 900, 49)) for p in mm)
-be = "\n".join("%d," % y + ",".join("%.2f" % v for v in rng.uniform(0.2, 1.5, 49)) for y in range(1960, 2026))
+VW = np.round(rng.normal(0.8, 5, (len(mm), 49)), 2)
+NF = rng.integers(5, 200, (len(mm), 49))
+SZ = np.round(rng.uniform(10, 900, (len(mm), 49)), 1)
+BE = np.round(rng.uniform(0.2, 1.5, (66, 49)), 2)
+fmt = lambda A, f: "\n".join("%d%02d," % (p.year, p.month) + ",".join(f % v for v in row) for p, row in zip(mm, A))
 ftxt = ("This file was created by a synthetic test.\n\n  Average Value Weighted Returns -- Monthly\n%s\n%s\n\n"
         "  Number of Firms in Portfolios\n%s\n%s\n\n  Average Firm Size\n%s\n%s\n\n  Sum of BE / Sum of ME\n%s\n%s\n"
-        % (hdr, vw, hdr, nf, hdr, sz, hdr, be))
-mon = pd.DataFrame({"month": [str(p) for p in mm], "mkt": rng.normal(0.008, 0.04, len(mm)), "rf": 0.003,
-                    "us_stocks": rng.normal(0.008, 0.04, len(mm)), "tsy_7_10": rng.normal(0.005, 0.02, len(mm)),
+        % (hdr, fmt(VW, "%.2f"), hdr, fmt(NF, "%d"), hdr, fmt(SZ, "%.1f"), hdr,
+           "\n".join("%d," % y + ",".join("%.2f" % v for v in BE[k]) for k, y in enumerate(range(1960, 2026)))))
+CAP = NF * SZ
+WN = CAP / CAP.sum(axis=1, keepdims=True)
+# French convention planted: the market return of month t+1 is weighted by the row dated t+1 (2.22 S11 must pick it)
+MKT = (WN * VW / 100.0).sum(axis=1)
+mon = pd.DataFrame({"month": [str(p) for p in mm], "mkt": MKT, "rf": 0.003,
+                    "us_stocks": MKT + rng.normal(0, 0.002, len(mm)), "tsy_7_10": rng.normal(0.005, 0.02, len(mm)),
                     "credit_leg": np.r_[np.full(40, np.nan), rng.uniform(30, 95, len(mm) - 40)]})
-txt = B.assemble(ftxt, sic, mon)
+FDAY = pd.DataFrame({"month": [str(p) for p in mm], "mkt": rng.normal(0, 0.01, len(mm)), "rf": 0.00015,
+                     "us_stocks": rng.normal(0, 0.01, len(mm)), "tsy_7_10": rng.normal(0, 0.004, len(mm))})
+for n_ in names:
+    FDAY[n_] = rng.normal(0, 0.012, len(mm))
+logs = []
+txt = B.assemble(ftxt, sic, mon, FDAY, log=logs.append)
 mod = types.ModuleType("mon_s17_inputs")
 exec(compile(txt, "mon_s17_inputs", "exec"), mod.__dict__)
 sys.modules["mon_s17_inputs"] = mod
 I = M.inputs()
 check("inputs decode", I["ind_ret"].shape == (len(mm), 49) and I["ind_beme"].shape[1] == 49
-      and abs(I["ind_w"].iloc[5].sum() - 1) < 1e-4, str(I["ind_ret"].shape))
+      and abs(I["ind_w"].iloc[5].sum() - 1) < 1e-4 and I["first_day"].shape == (len(mm), 53), str(I["ind_ret"].shape))
+check("S11: weight row t+1 chosen and shipped as the row for a state at t", I["meta"]["weight_row"] == "t+1"
+      and np.allclose(I["ind_w"].iloc[10].values, WN[11], atol=1e-5) and any("S11 weight row" in x for x in logs),
+      str(I["meta"]["weight_row_diffs"]))
+mon_t = mon.copy()
+mon_t["mkt"] = np.r_[np.nan, (WN[:-1] * VW[1:] / 100.0).sum(axis=1)]          # other convention -> row t
+txt_t = B.assemble(ftxt, sic, mon_t, FDAY, log=lambda *a: None)
+mod_t = types.ModuleType("m_t")
+exec(compile(txt_t, "m_t", "exec"), mod_t.__dict__)
+check("S11: the other convention picks row t", M.inputs(mod_t)["meta"]["weight_row"] == "t")
 
 # synthetic firm-years: 49 industries x 12 firms, 1960-2025
 recs = []
@@ -275,17 +369,167 @@ check("annual value usable 6 months after year end", cg["Agric"].first_valid_ind
       str(cg["Agric"].first_valid_index()))
 res = M.build(I, cg.iloc[:], dg)
 s49 = M.half_stats(res, "with", M.DESIGN, with_placebo=False)
-check("S17 pooled statistics run", s49["episodes"] >= 0 and s49["usual"] == s49["usual"], str({k: s49[k] for k in ("episodes", "usual")}))
-sh, ex = M.move_series(res, I)
-rb = M.move_portfolio(I, sh, ex, active=False)
-rc = M.move_portfolio(I, sh, ex, active=True)
-check("S17 move portfolio runs", rb.notna().sum() > 500 and (rc - rb).abs().max() >= 0)
+check("S17 pooled statistics run", s49["episodes"] > 20 and s49["usual"] == s49["usual"],
+      str({k: s49[k] for k in ("episodes", "usual")}))
+
+# S17 move at k = 1 (2.22 M2): one switch-on month worked by hand
+sh, ex, exf = M.move_series(res, I)
+tl = []
+rb = M.move_portfolio(I, sh, ex, exf, active=False)
+rc = M.move_portfolio(I, sh, ex, exf, active=True, tally=tl)
+check("S17 move portfolio runs (k = 1)", rb.notna().sum() > 500 and (rc - rb).abs().max() > 0)
+jj = next(j for j in range(200, len(mm) - 1) if sh.iloc[j] > 0 and sh.iloc[j - 1] == 0 and sh.iloc[j - 2] == 0)
+t, t1 = mm[jj], mm[jj + 1]
+mo_ = I["monthly"]
+on_ = [i for i in res if res[i]["with"].get(t) == 1.0]
+s_ = float(sum(I["ind_w"].at[t, i] for i in on_))
+ex_hand = mo_.at[t1, "us_stocks"] + ((mo_.at[t1, "mkt"] - sum(I["ind_w"].at[t, i] * I["ind_ret"].at[t1, i] for i in on_))
+                                     / (1 - s_) - mo_.at[t1, "mkt"])
+fd_ = I["first_day"]
+exf_hand = fd_.at[t1, "us_stocks"] + ((fd_.at[t1, "mkt"] - sum(I["ind_w"].at[t, i] * fd_.at[t1, i] for i in on_))
+                                      / (1 - s_) - fd_.at[t1, "mkt"])
+check("S17 'US stocks without ON industries' month and first day by hand", abs(ex_hand - ex[t1]) < 1e-12
+      and abs(exf_hand - exf[t1]) < 1e-12)
+r_t = {"us_stocks": mo_.at[t, "us_stocks"], "tsy_7_10": mo_.at[t, "tsy_7_10"]}
+g_ = 1 + 0.6 * r_t["us_stocks"] + 0.4 * r_t["tsy_7_10"]
+wd_ = {"us_stocks": 0.6 * (1 + r_t["us_stocks"]) / g_, "us_ex": 0.0, "tsy_7_10": 0.4 * (1 + r_t["tsy_7_10"]) / g_}
+size_ = min(0.2, s_ * 0.6)
+wn_ = {"us_stocks": 0.6 - size_, "us_ex": size_, "tsy_7_10": 0.4}
+r1 = {"us_stocks": mo_.at[t1, "us_stocks"], "us_ex": ex[t1], "tsy_7_10": mo_.at[t1, "tsy_7_10"]}
+f1 = {"us_stocks": fd_.at[t1, "us_stocks"], "us_ex": exf[t1], "tsy_7_10": fd_.at[t1, "tsy_7_10"]}
+hand17 = sum(wn_[k] * r1[k] for k in wn_) + sum((wd_[k] - wn_[k]) * f1[k] for k in wn_) \
+    - 0.5 * sum(abs(wn_[k] - wd_[k]) for k in wn_) * M.era_cost(t1) - mo_.at[t1, "rf"]
+check("S17 hand-worked k = 1 month equals move_portfolio", abs(hand17 - rc[t1]) < 1e-12, "%.10f vs %.10f" % (hand17, rc[t1]))
+rc0 = M.move_portfolio(I, sh, ex, exf, active=True, lag="k0")
+check("S17 k = 0 differs from k = 1 in the switch month", abs(rc0[t1] - rc[t1]) > 1e-9)
+sh2, ex2, _ = M.move_series(res, I, delay=2)
+check("S17 one-month delay: same signal share by signal month", np.allclose(sh.iloc[:-2], sh2.iloc[:-2]))
+share_t, tests = M.move_tests(res, I)
+check("S17 move tests: k1 / k0 / m1 x costs 1, 2", set(tests) == {(l, c) for l in ("k1", "k0", "m1") for c in (1.0, 2.0)})
+
+# S17 labels (2.22 M4, cluster form)
+check("S17 label: not-to-work needs >= 10 episodes", M.label(9, 0, 0.25, (-0.25, -0.2)) != "shown not to work"
+      and M.label(12, 0, 0.25, (-0.25, -0.2)) == "shown not to work"
+      and M.label(12, 0, 0.25, (-0.25, 0.15)) != "shown not to work"
+      and M.label(12, 3, 0.25, (-0.25, 0.05)) != "shown not to work")
+
+# bridge: two lines, the live-mimicking one sets the flag (2.22 S4)
 lines_out = []
 M._bridge(fy, mm, names[:5], lines_out.append)
-check("S17 bridge prints statistics only", len(lines_out) == 1 and "BRIDGE" in lines_out[0] and "gvkey" not in lines_out[0])
-small_res = {k: res[k] for k in names[:4]}
-sp = M.half_stats(small_res, "with", M.DESIGN, with_placebo=True)
-check("S17 placebo runs", sp["placebo_p"] != sp["placebo_p"] or 0 < sp["placebo_p"] <= 1, str(sp["placebo_p"]))
+check("S17 bridge prints two statistics-only lines", len(lines_out) == 2 and "(ii) live-mimicking" in lines_out[1]
+      and "gvkey" not in " ".join(lines_out), str(lines_out)[:200])
+
+# quarterly gaps (2.22 S9)
+qq = pd.DataFrame({"gvkey": 1, "fyearq": [2000] * 4 + [2001] * 3 + [2002] * 4, "fqtr": [1, 2, 3, 4, 1, 2, 4, 1, 2, 3, 4],
+                   "capxy": [1, 2, 3, 4, 1, 2, 4, 1, 2, 3, 4.0]})
+qc_ = M.quarterly_capx(qq)
+check("S9: quarter after a gap not differenced, 4-quarter sums need consecutive quarters",
+      np.isnan(qc_["cq"].iloc[6]) and qc_["cq"].iloc[1] == 1 and qc_["c4"].iloc[3] == 4
+      and (qc_["c4"].iloc[3:6] == 4).all() and qc_["c4"].iloc[6:10].isna().all() and qc_["c4"].iloc[10] == 4, str(list(qc_["c4"])))
+
+# S17 placebo: offsets without an episode dropped (S3); planted effect found, null not (S5)
+six = names[:6]
+def _plant(pi, seed):
+    rr = np.random.default_rng(seed)
+    I2 = dict(I)
+    I2["ind_ret"] = I["ind_ret"].copy()
+    r0 = M.build(I2, cg[six], dg[six])
+    for i in six:
+        for p in M.counted_on(r0[i]["with"]):
+            if M.DESIGN[0] <= str(p) <= "2009-06" and rr.random() < pi:
+                for k in (2, 3, 4):
+                    q = p + k
+                    I2["ind_ret"].at[q, i] = I["monthly"].at[q, "mkt"] - 0.10
+    return M.build(I2, cg[six], dg[six])
+rp_ = M.half_stats(_plant(0.7, 5), "with", M.DESIGN, with_placebo=True)
+rn_ = M.half_stats(_plant(0.0, 6), "with", M.DESIGN, with_placebo=True)
+check("S17 planted effect: D > 0.2, placebo p < 0.05, cluster interval above 0",
+      rp_["D"] > 0.2 and rp_["placebo_p"] == rp_["placebo_p"] and rp_["placebo_p"] < 0.05 and rp_["ci"][0] > 0,
+      "D %.2f p %s lo %.2f n %d" % (rp_["D"], rp_["placebo_p"], rp_["ci"][0], rp_["episodes"]))
+check("S17 null: not shown, placebo p computable and > 0.05", rn_["placebo_p"] == rn_["placebo_p"]
+      and rn_["placebo_p"] > 0.05 and rn_["label_before_holm"] != "shown",
+      "D %.2f p %s n %d" % (rn_["D"], rn_["placebo_p"], rn_["episodes"]))
+empty = {i: dict(res[i], **{"with": pd.Series(0.0, index=res[i]["with"].index)}) for i in six}
+pe, ne = M.placebo(empty, "with", M.DESIGN, 0.1, 0.25)
+check("S17 placebo with no episode at any offset -> not computable (G3)", pe != pe and ne == 0)
+
+# combined portfolio inside WRDS equals the repo's run_portfolio (2.13 re-implementation)
+SPECJ = json.loads(json.dumps(B.spec_json()))
+assets = sorted(set(assets) | {"us_ex_s17"})
+Rm = pd.DataFrame({a: rng.normal(0.006, 0.03, len(mm)) for a in assets}, index=mm)
+Rm["tbills"] = 0.003
+FDm = Rm * 0.04
+FDm.loc[FDm.index[:100], "gold"] = np.nan
+stz = {k: pd.Series(np.where(rng.random(len(mm)) < 0.3, 1.0, 0.0), index=mm) for k in ("S01", "S10", "S13", "S17")}
+s17sz = pd.Series(rng.uniform(0, 0.25, len(mm)), index=mm)
+same_all = True
+for lag in ("k1", "k0", "m1"):
+    a_ = M.run_combined(Rm, stz, ["S01", "S10", "S13", "S17"], SPECJ, FDm, 1.0, s17sz, lag, {"gold": "2004-12"})
+    b_ = P.run_portfolio(Rm, stz, ["S01", "S10", "S13", "S17"], FDm, 1.0, s17sz, lag, {"gold": "2004-12"})
+    same_all &= bool(np.allclose(a_["ret"].values, b_["ret"].values, equal_nan=True)) and a_["k0_legs"].equals(b_["k0_legs"])
+check("WRDS combined portfolio = repo run_portfolio (k1, k0, m1)", same_all)
+
+# mon_s17_port_v1 dry run on the synthetic panel (2.22 M1 d)
+menu_df = Rm.drop(columns=["us_ex_s17"]).copy()
+menu_df.insert(0, "month", [str(p) for p in mm])
+mf_df = FDm.drop(columns=["us_ex_s17"]).copy()
+mf_df.insert(0, "month", [str(p) for p in mm])
+st_df = pd.DataFrame({"month": [str(p) for p in mm], "S01": stz["S01"].values, "S10": stz["S10"].values})
+txt_p = B.assemble(ftxt, sic, mon, FDAY, st_df, menu_df, mf_df, {"gold": "2004-12", "us_stocks": "1993-02"},
+                   ["S01", "S10", "S17"], B.spec_json(), log=lambda *a: None)
+mod_p = types.ModuleType("m_p")
+exec(compile(txt_p, "m_p", "exec"), mod_p.__dict__)
+Ip = M.inputs(mod_p)
+pl = []
+M.portfolio_stats(Ip, res, pl.append)
+check("mon_s17_port_v1 dry run: 12 portfolio lines (3 timings x 2 costs x 2 halves), statistics only",
+      sum(1 for x in pl if x.startswith("PORTFOLIO")) == 12 and all("gvkey" not in x and "permno" not in x for x in pl),
+      str(pl[:1])[:200])
+pl0 = []
+Ip0 = dict(Ip, meta=dict(Ip["meta"], selected=["S01"]))
+M.portfolio_stats(Ip0, res, pl0.append)
+check("port job: S17 not selected -> nothing to do", len(pl0) == 1 and "nothing to do" in pl0[0])
+
+
+# mon_s17_v1 dry run on synthetic WRDS tables (2.22 M1 d): trigger facts first, statistics only
+def _wrds_tables():
+    fa, fq, comp, link, nm_, msf = [], [], [], [], [], []
+    gk = 0
+    for i, n in enumerate(names):
+        sic_i = 100 + i * 150 + 5
+        for f in range(3):
+            gk += 1
+            permno = 10000 + gk
+            comp.append((gk, sic_i))
+            link.append((gk, permno, "1955-01-01", None))
+            nm_.append((permno, "1955-01-01", "2099-12-31", sic_i))
+            c0, d0 = rng.uniform(5, 50), rng.uniform(20, 200)
+            for y in range(1959, 2026):
+                fa.append((gk, "%d-12-31" % y, y, c0 * math.exp(rng.normal(0, 0.2)), d0 * math.exp(rng.normal(0, 0.2)),
+                           d0 * 0.1, sic_i if y >= 1990 else np.nan))
+                for mth in (3, 6, 9, 12):
+                    msf.append((permno, y * 100 + mth, rng.uniform(1, 1000)))
+                if y >= 1983:
+                    for q in range(1, 5):
+                        fq.append((gk, "%d-%02d-28" % (y, 3 * q), y, q, "%d-%02d-15" % (y + (q == 4), (3 * q + 1) % 12 + 1),
+                                   c0 * q / 4 * math.exp(rng.normal(0, 0.1)), d0, d0 * 0.1))
+    return {"mon_s17_funda": pd.DataFrame(fa, columns=["gvkey", "datadate", "fyear", "capx", "dltt", "dlc", "sich"]),
+            "mon_s17_fundq": pd.DataFrame(fq, columns=["gvkey", "datadate", "fyearq", "fqtr", "rdq", "capxy", "dlttq",
+                                                       "dlcq"]),
+            "mon_s17_company": pd.DataFrame(comp, columns=["gvkey", "sic"]),
+            "mon_s17_link": pd.DataFrame(link, columns=["gvkey", "permno", "linkdt", "linkenddt"]),
+            "mon_s17_names": pd.DataFrame(nm_, columns=["permno", "namedt", "nend", "siccd"]),
+            "mon_s17_msf": pd.DataFrame(msf, columns=["permno", "yyyymm", "me"])}
+WT = _wrds_tables()
+rep = []
+M.report(lambda n: WT[n].copy(), rep.append, with_placebo=False, mod=mod)
+first_stat = next(k for k, x in enumerate(rep) if x.startswith("A with"))
+first_fact = next(k for k, x in enumerate(rep) if x.startswith("TRIGGER-ONLY FACTS (annual)"))
+check("mon_s17_v1 dry run: trigger facts printed before any statistic", first_fact < first_stat)
+check("mon_s17_v1 dry run: k = 1 decisive move test, backfill, two bridge lines, quarterly version",
+      any("k = 1 (DECISIVE)" in x for x in rep) and any(x.startswith("BACKFILL") for x in rep)
+      and any("BRIDGE (ii)" in x for x in rep) and any(x.startswith("Q with") for x in rep), "\n".join(rep[-5:])[:300])
+check("mon_s17_v1 dry run prints no identifier", not any("gvkey" in x or "permno" in x for x in rep))
 
 print("\nSITUATIONS SMOKE OK" if not fails else "\n%d FAILED: %s" % (len(fails), ", ".join(fails)))
 sys.exit(0 if not fails else 1)

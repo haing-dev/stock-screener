@@ -1,0 +1,76 @@
+# DRAFT, NOT SWITCHED ON (MONITOR_PROTOCOL.md part 2, 2.22 M1 and 2.23). One-off (manual) workflow. To use: copy to
+# .github/workflows/situations_inputs.yml with the user's go, then start it by hand (workflow_dispatch).
+#
+# What it does (NO outcome is computed: the runner stops before outcomes; --run-outcomes is never passed here):
+# 1. restores the raw store the committed board was built from (branch macro-data, read only; branch monitor-data =
+#    the weekly monitor raw store) and last run's extra files (branch situations-data);
+# 2. fetches the extra free files the cloud sandbox cannot reach (Kenneth French daily / size / international files,
+#    Siccodes49, Yahoo funds, FRED yields): macro/monitor/situations/inputs.py fetch -> cache/macro/raw/situations;
+# 3. saves them to branch situations-data (force-pushed, public free data);
+# 4. runs the runner (inputs only) and its truncation test, builds the S17 WRDS public inputs module, and pushes the
+#    output folder to branch situations-inputs (force-pushed) for the runner check (2.1 step 2b) and the PC WRDS runner:
+#    git fetch origin situations-inputs && git show origin/situations-inputs:runner_facts.md
+#
+# Needs: FRED_API_KEY (FRED csv works without it), 'contents: write'. Commits nothing to main (no push under macro/).
+name: Situations inputs (one-off)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q pandas numpy requests openpyxl xlrd
+      - name: Restore raw data (macro-data, monitor-data, situations-data)
+        run: |
+          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations
+          git fetch -q origin macro-data && git archive origin/macro-data | tar -x -C cache/macro/raw
+          if git fetch -q origin monitor-data; then git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor; fi
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+      - name: Fetch the extra free files
+        run: |
+          set -o pipefail
+          python -c "from macro.monitor.situations import inputs; inputs.fetch('cache/macro/raw')" 2>&1 | tee fetch.log
+      - name: Save them to branch situations-data
+        run: |
+          cd cache/macro/raw/situations
+          git init -q -b situations-data && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "situations raw data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations-data:situations-data
+      - name: Runner (inputs only; stops before any outcome) and truncation test
+        run: |
+          set -o pipefail
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out situations_out 2>&1 | tee runner.log
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out situations_out --truncation 2>&1 | tee truncation.log
+          python tools/wrdsq/build_mon_s17_inputs.py \
+            --french49 cache/macro/raw/situations/french/49_Industry_Portfolios_CSV.zip \
+            --siccodes cache/macro/raw/situations/french/Siccodes49.zip \
+            --monthly situations_out/s17_monthly.csv --first-day situations_out/s17_first_day.csv \
+            --out situations_out/mon_s17_inputs.py 2>&1 | tee s17_inputs.log
+      - name: Push the inputs to branch situations-inputs
+        if: always()
+        run: |
+          mkdir -p situations_out && cp fetch.log runner.log truncation.log s17_inputs.log situations_out/ 2>/dev/null || true
+          cd situations_out
+          git init -q -b situations-inputs && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "situations inputs $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations-inputs:situations-inputs

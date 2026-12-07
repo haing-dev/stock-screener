@@ -8,6 +8,9 @@ Status: registered = not run. Rule changes made after a result: 0.
 registered BEFORE any outcome was computed; corrections before a result, so the rule-change count stays 0. Changes to
 the rows below: T00 inputs pinned and stricter rule (M3, M5); new T01c runner check (M1); T02 / T04b "shown not to
 work" by the exact bound (M4) and one counted-episode definition (S2); T04b k = 1 decisive (M2); 2.17 rows G1-G10 (M6).
+Code commit of monitor-1.1.1 (same day, after the registration commit 7c08726): galt_admit.py sha256
+c870a2e419282083d95d93340409f547d0458cd4f1b8f8148dea82da4abab165 (pinned for T00); runner macro/monitor/situations/
+inputs.py + runner.py; mon_s17-1.1.0. Synthetic tests only; no outcome computed. Runbook: MONITOR_PROTOCOL 2.23.
 
 ## T00 Galt admission (2.14) - runs first
 
@@ -80,6 +83,12 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
 |---|---|---|
 | T06a | Baseline and monitor portfolio (selected moves), 1975-2010 (in-sample, labelled) and 2011-last (out-of-sample reading); k = 1 decisive, k = 0 and one-month delay reported, 2x costs reported, investable share | registered |
 | T06b | Macro Compass 5.0.2 frozen comparison line (labelled tuned on the whole history) | registered |
+
+## T07 Final check (2.1 step 8)
+
+| id | what | status |
+|---|---|---|
+| T07 | Independent check of steps 3-7 by a separate agent before the pages | registered |
 
 ## Run record
 

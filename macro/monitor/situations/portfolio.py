@@ -119,19 +119,21 @@ def run_portfolio(R, states, ids, first_day=None, cost_mult=1.0, s17_size=None, 
                 x = 0.0
             ret += v * x
         k0 = 0
-        if lag == "k1" and first_day is not None:
-            fd = first_day.iloc[j]
+        if lag == "k1":
+            # one trading day late (2.13): until the close of the first trading day the portfolio still holds the
+            # weights drifted to the close of month t (2.22 S12); the changed part earns the old holding's first-day
+            # return instead of the new one's. A leg without a daily value -> month-end execution for it; the
+            # tally counts legs whose TARGET weight changed and lack a first-day value.
+            fd = first_day.iloc[j] if first_day is not None else None
             for k in keys:
-                dw = prev_target.get(k, 0.0) - w_new.get(k, 0.0)
-                if abs(dw) < 1e-12:
-                    continue
-                f = fd.get(k, np.nan) if k in fd.index else np.nan
+                dw = w_drift.get(k, 0.0) - w_new.get(k, 0.0)
+                f = fd.get(k, np.nan) if (fd is not None and k in fd.index) else np.nan
+                changed = abs(prev_target.get(k, 0.0) - w_new.get(k, 0.0)) > 1e-12
                 if f != f:
-                    k0 += 1
+                    k0 += int(changed)
                     continue
-                ret += dw * f
-        elif lag == "k1":
-            k0 = sum(1 for k in keys if abs(prev_target.get(k, 0.0) - w_new.get(k, 0.0)) > 1e-12)
+                if abs(dw) > 1e-15:
+                    ret += dw * f
         ret -= cost
         inv = True
         if fund_start is not None:
@@ -202,8 +204,14 @@ def move_test(R, states, sid, rf, half, first_day=None, s17_size=None, context=N
     return paired_sr_test(sel(eb), sel(ec))
 
 
-def oos_reading(lo, hi):
-    """Reading of a dSR interval on 2011-2026 (2.12 item 6)."""
+NOT_APPLICABLE = "not applicable (no move selected)"
+
+
+def oos_reading(lo, hi, identical=False):
+    """Reading of a dSR interval on 2011-2026 (2.12 item 6). identical=True (the portfolio IS the baseline: zero
+    selected, or no move ever on) -> 'not applicable' (2.17 G8), never 'shown not to work'."""
+    if identical:
+        return NOT_APPLICABLE
     if lo != lo:
         return "no interval"
     if lo > 0:
@@ -211,6 +219,28 @@ def oos_reading(lo, hi):
     if hi < 0.05:
         return "shown not to work"
     return "undecided"
+
+
+def oos_from_test(test, selected):
+    """2.12 item 6 reading of a paired test result dict; zero selected -> not applicable (G8)."""
+    if not selected or test.get("identical"):
+        return NOT_APPLICABLE
+    return oos_reading(test["ci90"][0], test["ci90"][1])
+
+
+def port_stats(port, rf):
+    """Printed figures of 2.13 for one portfolio series (DataFrame of run_portfolio) on its months."""
+    r = port["ret"].dropna()
+    if not len(r):
+        return {}
+    ex = r - rf.reindex(r.index)
+    lv = (1 + r).cumprod()
+    return {"months": int(len(r)), "annual_return": float(lv.iloc[-1] ** (12.0 / len(r)) - 1),
+            "volatility": float(r.std(ddof=1) * np.sqrt(12)), "sharpe": sharpe(ex.dropna()),
+            "worst_fall": float((lv / lv.cummax().clip(lower=1.0) - 1).min()), "worst_month": float(r.min()),
+            "share_move_on": float((port["n_on"].reindex(r.index) > 0).mean()),
+            "investable_share": float(port["investable"].reindex(r.index).mean()),
+            "k0_legs_months": int((port["k0_legs"].reindex(r.index) > 0).sum())}
 
 
 def select(design_labels, move_p, counted_design):

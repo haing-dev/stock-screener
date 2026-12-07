@@ -986,3 +986,76 @@ code: with zero situations selected the out-of-sample reading is "not applicable
   used, and the runner check confirms it. The last month, where row t+1 is not yet published, uses row t (marked).
 - S12: at k = 1 the "old holding" whose first-day return is earned is the weights drifted to the close of month t
   (2.13 text), not the previous target weights; code corrected.
+
+**Note recorded at the code commit (synthetic data only; no rule changed).** Simulated false admission of the final
+Galt rule (M5; the check's design: no-edge forecaster, hit probability = base rate 0.5 plus a common month shock with
+sd 0.25, AR(1) across months rho 0 or 0.8, 40-180 rows, 400 records per cell, galt_admit.decide as committed):
+
+| start months spanned | 13 | 24 | 36 | 48 | 60 |
+|---|---|---|---|---|---|
+| rho 0 | 0.000 | 0.000 | 0.080 | 0.055 | 0.060 |
+| rho 0.8 | 0.000 | 0.000 | 0.152 | 0.122 | 0.060 |
+| (beside: rule (3) at the 5th percentile, span rule kept) rho 0 / 0.8 | 0 / 0 | 0 / 0 | 0.105 / 0.168 | 0.075 / 0.155 | 0.087 / 0.090 |
+
+Reading: the span rule removes the short-record problem entirely; at 36-60 months the rule still admits a no-edge
+forecaster in about 6-15% of synthetic records (nominal 2.5%), most with strongly persistent month shocks. Recorded, not
+tuned (a further change would be a new registered entry before any Galt score; the first possible admission is a
+re-score from mid-2028).
+
+**Runner details fixed at the code commit (before any outcome; 2.22 M1, within N3 of the check):**
+- Targets tech, banks, consumer discretionary, energy and the S&P 500 use the board's own splice (ETF return where
+  present, the French proxy where the ETF has no return); every other target and every menu fund uses "fund where it
+  trades, stand-in before its first full month" (later gaps stay missing). The splice table prints both.
+- Par bonds (2.5, 2.13): semiannual coupon, bought at par at month-end t-1's yield, repriced at month t's yield with
+  n - 1/12 years left, plus one month's coupon (monthly yields are FRED's monthly averages, as registered). First day:
+  bought at par at the last daily yield of month t, repriced at the first trading day's yield, coupon accrued over the
+  calendar days; only when the yield's first date in t+1 is the first NYSE trading day (French daily market dates, then
+  ^GSPC). 20 yr+ stand-in on the first day: DGS30 priced as a 20-year par bond (the monthly stand-in's maturity).
+- T-bills on the first day: monthly RF / 21 (2.13). Gold, broad commodities and emerging markets have no first-day
+  stand-in before their funds (month-end execution, tallied).
+- Foreign CPI: CPALTT01<cc>M661N (index, 12-month change, 1-month delay); Australia CPALTT01AUQ661N (quarterly, part 1's
+  quarterly rule); the growth-rate series M659N only where no index exists. Country returns: Kenneth French
+  international country file (one column per country, or one section per country; the runner prints which countries
+  it found).
+- S12's context (2.12 item 5) = the admitted risk situations S01-S11 (and S16 if admitted) without S17, whose states
+  never leave WRDS; printed with the S12 line.
+- The Macro Compass line is read, never recomputed, from out/compass.json.gz of branch macro-data.
+
+## 2.23 Runbook (the order of 2.1, exact commands)
+
+Paths: repo root; RAW = cache/macro/raw restored as in situations_inputs.yml.draft (branches macro-data, monitor-data,
+situations-data); OUT = the runner's output folder (branch situations-inputs once the draft workflow runs); VAULT = a
+macro-vault worktree. Every result file is committed and logged in TRIAL_LOG before the next step.
+
+1. Galt scoring (T00): refresh the forecast cache (all series fetched within 7 days), then
+   `git -C VAULT checkout a09a036 -- pipeline/forecasts/ledger.csv` (the pinned rows),
+   `python3 tools/fcast/score.py VAULT`, then
+   `python3 tools/fcast/galt_admit.py VAULT --write YYYY-MM-DD` (exit code 2 = run impossible as registered, G1).
+   Commit docs/research/monitor/GALT_ADMISSION_YYYY-MM-DD.md; the decision sets --galt counted|not-counted below.
+2. Board re-check (T01a): done by RECHECK_STEP2_BOARD (approved); the runner records the board version and hash.
+2b. Runner and its check (T01c): run the draft workflow situations_inputs.yml (copied to .github/workflows with the
+   user's go) or, with RAW present locally:
+   `python -m macro.monitor.situations.runner --raw RAW --out OUT` (inputs only; prints the splice table, line starts,
+   tally) and `python -m macro.monitor.situations.runner --raw RAW --out OUT --truncation`;
+   one month by hand: `python -m macro.monitor.situations.runner --raw RAW --out OUT --skip-build --explain-month 1998-09`;
+   S17 dry runs: `python3 tests/monitor_situations_smoke.py` (mon_s17_v1 and mon_s17_port_v1 on the synthetic panel);
+   then the separate check agent writes docs/research/weakness_check/checks/CHECK_RUNNER.md.
+3. Trigger-only facts (T01b): `python -m macro.monitor.situations.runner --raw RAW --out OUT --skip-build --facts
+   --galt GALT` -> OUT/trigger_facts.md (commit).
+4. History test S01-S16 (T02, T03, T05a): `python -m macro.monitor.situations.runner --raw RAW --out OUT --skip-build
+   --run-outcomes --step history --galt GALT` -> OUT/history.json, states_deciding.csv.
+5. S17 on WRDS (T04): build the public inputs
+   `python3 tools/wrdsq/build_mon_s17_inputs.py --french49 RAW/situations/french/49_Industry_Portfolios_CSV.zip
+   --siccodes RAW/situations/french/Siccodes49.zip --monthly OUT/s17_monthly.csv --first-day OUT/s17_first_day.csv`,
+   copy tools/wrdsq/lib/mon_s17.py and lib/mon_s17_inputs.py to the PC runner lib (read them back), then queue
+   tools/wrdsq/jobs/mon_s17_pull_v1.json (re-queue until ALL PULLS COMPLETE), then mon_s17_v1.json. Type the deciding
+   statistics of its report into s17_result.json: {"design": {"episodes", "hits", "usual", "ci": [lo, hi],
+   "placebo_p"}, "second": {...}, "move_p_design": the k = 1 costs x1 one-sided p}.
+6. Holm and selection (T05b): `python -m macro.monitor.situations.runner --raw RAW --out OUT --skip-build
+   --run-outcomes --step select --galt GALT --s17 s17_result.json` (after 60 days without a WRDS result:
+   `--s17-missing`) -> OUT/selected.json, selection.md (commit before step 7).
+7. Monitor portfolio (T06): `python -m macro.monitor.situations.runner --raw RAW --out OUT --skip-build --run-outcomes
+   --step portfolio --galt GALT` -> OUT/portfolio.md. If S17 is selected: rebuild the inputs module with
+   `--states OUT/port_states.csv --menu OUT/menu.csv --menu-first OUT/menu_first.csv --fund-start OUT/fund_start.json
+   --selected <ids incl. S17>`, copy to the PC runner lib, queue tools/wrdsq/jobs/mon_s17_port_v1.json.
+8. Final check (T07): a separate agent checks steps 3-7 against this protocol before the pages.
