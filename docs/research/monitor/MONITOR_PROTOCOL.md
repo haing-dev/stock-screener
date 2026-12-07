@@ -370,28 +370,29 @@ Before step 4, a separate agent lists every outcome of steps 4-7 and confirms ea
 ## 2.2 The situations (cap 17)
 
 Legs and priced-in legs as in the draft json (board ids; "(m)" = mirror, 100 minus the score). Deciding version =
-the version whose labels and move test count (2.9). Main claim = one target, one direction, one horizon; it decides
+the version whose labels and move test count (2.9): for every situation the version WITH the priced-in leg (for S17,
+price-to-book inside leg 3). Main claim = one target, one direction, one horizon; it decides
 the label. Other targets are descriptive.
 
-| # | Situation | Main legs | Priced-in leg | Deciding version | Main claim | Galt needed? |
-|---|---|---|---|---|---|---|
-| S01 | Credit squeeze | baa + baa_speed + quality; banks + lending | credit_priced | with | S&P 500 fall, 6 m | no (3 without him) |
-| S02 | Tightening into a slowdown | fed_gate; housing + indpro | (m)fed_priced_1y + (m)fed_priced_2y | with | S&P 500 fall, 12 m | no |
-| S03 | Rate shock | y10_speed + y10_12m; realyield + y10_ngdp | erp | with | S&P 500 fall, 6 m | no (4) |
-| S04 | Fuel shock | oil_12m + oil_6m; oil_real | vix | with | consumer discretionary fall, 6 m | no (3) |
-| S05 | Inflation flare-up: bonds stop hedging | core_cpi + cpi_speed + expect | infl_priced | with | long Treasuries fall, 12 m | no |
-| S06 | Recession onset | sahm + claims + payrolls; curve | credit_priced + vix | with | S&P 500 fall, 6 m | no (4) |
-| S07 | Liquidity drain | m2 | erp | with | S&P 500 fall, 12 m | no |
-| S08 | Froth narrowing | cape; leadership; breadth + breakdowns | skew + vix | with | S&P 500 fall, 12 m | no (3) |
-| S09 | Dollar squeeze | dollar_12m + dollar_break; y10_12m | (m)em_fx | with | S&P 500 fall, 12 m | no (2) |
-| S10 | Fragile calm | (m)vol + vix | skew | with | S&P 500 fall, 12 m | no |
-| S11 | Crowded long | aaii | erp | with | S&P 500 fall, 3 m | no |
-| S12 | Washout (opportunity) | drawdown + vol + breakdowns; (m)aaii + (m)vix | (m)erp | with | S&P 500 rise, 12 m | no |
-| S13 | Fed turns to easing in a weak economy (opportunity) | fed_priced_1y + fed_priced_2y; sahm + claims | y10_12m | with | long Treasuries rise, 12 m | no |
-| S14 | Tight commodity supply (opportunity) | oil_curve; oil_12m + (m)copper_12m | (m)energy_rel | with | oil rise, 12 m | no |
-| S15 | Gold tailwind (opportunity) | (m)realyield; (m)dollar_12m | infl_priced | with | gold rise, 12 m | YES (1 without him: Bessent) |
-| S16 | Leading industries roll over | cyc_def + homebuilders + banks; staples_disc | erp | with | S&P 500 fall, 12 m | YES (1 without him: Druckenmiller) |
-| S17 | Borrowed-money boom in one sector (new, 2.15) | per industry: capex growth; debt growth; rel12 + price-to-book; credit leg = S01 leg 1 | price-to-book inside leg 3 | with (price-to-book in leg 3) | that industry against the market fall, 12 m | no (2: Rzepczynski, Karsan) |
+| # | Situation | Main legs | Priced-in leg | Main claim | Galt needed? |
+|---|---|---|---|---|---|
+| S01 | Credit squeeze | baa + baa_speed + quality; banks + lending | credit_priced | S&P 500 fall, 6 m | no (3 without him) |
+| S02 | Tightening into a slowdown | fed_gate; housing + indpro | (m)fed_priced_1y + (m)fed_priced_2y | S&P 500 fall, 12 m | no |
+| S03 | Rate shock | y10_speed + y10_12m; realyield + y10_ngdp | erp | S&P 500 fall, 6 m | no (4) |
+| S04 | Fuel shock | oil_12m + oil_6m; oil_real | vix | consumer discretionary fall, 6 m | no (3) |
+| S05 | Inflation flare-up: bonds stop hedging | core_cpi + cpi_speed + expect | infl_priced | long Treasuries fall, 12 m | no |
+| S06 | Recession onset | sahm + claims + payrolls; curve | credit_priced + vix | S&P 500 fall, 6 m | no (4) |
+| S07 | Liquidity drain | m2 | erp | S&P 500 fall, 12 m | no |
+| S08 | Froth narrowing | cape; leadership; breadth + breakdowns | skew + vix | S&P 500 fall, 12 m | no (3) |
+| S09 | Dollar squeeze | dollar_12m + dollar_break; y10_12m | (m)em_fx | S&P 500 fall, 12 m | no (2) |
+| S10 | Fragile calm | (m)vol + vix | skew | S&P 500 fall, 12 m | no |
+| S11 | Crowded long | aaii | erp | S&P 500 fall, 3 m | no |
+| S12 | Washout (opportunity) | drawdown + vol + breakdowns; (m)aaii + (m)vix | (m)erp | S&P 500 rise, 12 m | no |
+| S13 | Fed turns to easing in a weak economy (opportunity) | fed_priced_1y + fed_priced_2y; sahm + claims | y10_12m | long Treasuries rise, 12 m | no |
+| S14 | Tight commodity supply (opportunity) | oil_curve; oil_12m + (m)copper_12m | (m)energy_rel | oil rise, 12 m | no |
+| S15 | Gold tailwind (opportunity) | (m)realyield; (m)dollar_12m | infl_priced | gold rise, 12 m | YES (1 without him: Bessent) |
+| S16 | Leading industries roll over | cyc_def + homebuilders + banks; staples_disc | erp | S&P 500 fall, 12 m | YES (1 without him: Druckenmiller) |
+| S17 | Borrowed-money boom in one sector (new, 2.15) | per industry: capex growth; debt growth; rel12 + price-to-book; credit leg = S01 leg 1 | price-to-book inside leg 3 | that industry against the market fall, 12 m | no (2: Rzepczynski, Karsan) |
 
 Counts in brackets = firms whose quoted words state the mechanism, without Galt (from the draft, frozen now). Other
 targets (descriptive): as listed in the draft json for S01-S16; S13's "S&P 500 (rise later) / fall" is shown both
@@ -811,3 +812,19 @@ print only these agreement statistics, never live states.
 - S17: tools/wrdsq/lib/mon_s17.py, tools/wrdsq/build_mon_s17_inputs.py, jobs tools/wrdsq/jobs/mon_s17_pull_v1.json,
   mon_s17_v1.json, mon_s17_port_v1.json; local dry run on a synthetic panel in the smoke test.
 - An independent check of this part and of the code by a separate agent is due before step 1 of 2.1 runs.
+
+## 2.21 Clarifications written with the code (2026-12-07, before any outcome; no rule above changed)
+
+- Labels (2.8): when both the "shown" and the "shown not to work" conditions hold (a claim that beats chance by less
+  than 10 points), the label is "shown", printed with a note.
+- Placebo (2.8, 2.15): an offset that yields no counted episode counts as below the actual D.
+- S17 (2.15): a firm's latest fiscal year counts for at most 12 months after it became available (a firm that stops
+  filing leaves the sums); in the quarterly version a quarter counts for at most 4 months, the prior year is the same
+  firm's quarter four back, and capital spending is the sum of the last four quarters; firms whose SIC matches no
+  Siccodes49 range are left out; the placebo shifts all industries by one common offset over the half's calendar
+  months; the move test inside WRDS uses month-end execution for both legs (no daily industry returns are shipped),
+  printed as such.
+- Code: macro/monitor/situations/ (spec.py, engine.py, portfolio.py), tools/fcast/galt_admit.py,
+  tools/wrdsq/lib/mon_s17.py, tools/wrdsq/build_mon_s17_inputs.py, jobs mon_s17_pull_v1 / mon_s17_v1 / mon_s17_port_v1,
+  tests/monitor_situations_smoke.py (synthetic data). The runner that wires the real board and target series into the
+  engine (and writes the MONTHLY_CSV of the S17 input builder) is the next build step; it reads nothing until 2.1 steps 1-2 are done.

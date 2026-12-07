@@ -1,0 +1,9 @@
+{
+ "name": "mon_s17_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import mon_s17\nmon_s17.report(load, out)"
+  }
+ ]
+}

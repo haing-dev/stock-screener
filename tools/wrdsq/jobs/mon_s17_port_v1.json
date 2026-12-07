@@ -1,0 +1,9 @@
+{
+ "name": "mon_s17_port_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import mon_s17\nmon_s17.portfolio(load, out)"
+  }
+ ]
+}

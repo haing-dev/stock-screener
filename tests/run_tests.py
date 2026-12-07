@@ -1145,6 +1145,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "mo
                     capture_output=True, text=True)
 check("monitor smoke", _r.returncode == 0 and "MONITOR SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Monitor situations (macro/monitor/situations, MONITOR_PROTOCOL.md part 2): states, episodes, lines, placebo, labels,
+# moves and the monitor portfolio, Galt admission, S17 WRDS module and input builder; synthetic data only
+print("\nMonitor situations (monitor-1.1.0, synthetic data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "monitor_situations_smoke.py")],
+                    capture_output=True, text=True)
+check("monitor situations smoke", _r.returncode == 0 and "SITUATIONS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Weakness-check repairs part 1 (tools/gm_repairs/reread.py; TESTING_PROTOCOL 7.14): hand-worked statistics + reproduction
 print("\nWeakness-check re-reads (reread 1.0.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_repairs_reread_smoke.py")],

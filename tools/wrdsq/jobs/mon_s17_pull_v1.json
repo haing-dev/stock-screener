@@ -1,0 +1,12 @@
+{
+ "name": "mon_s17_pull_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import mon_s17\nmon_s17.pull(sql, save, load, out, budget=7800)"
+  },
+  {
+   "do": "datasets"
+  }
+ ]
+}
