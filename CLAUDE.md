@@ -738,6 +738,16 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   back), mon_s17_pull_v1 QUEUED 2026-12-07 (re-queue until ALL PULLS COMPLETE), then mon_s17_v1 -> s17_result.json ->
   runner --step select, --step portfolio -> final check (T07) -> step 5 write-up. SEC user agent leaked once into public
   branch monitor-data commit 5b3c669 (replaced; fetch fixed 4266a7d); user told.
+  2026-12-07 STEPS 5-8 DONE (monitor history test COMPLETE; results docs/research/monitor/results_2026-12/, Final section
+  of HISTORY_SUMMARY.md): S17 on WRDS (mon_s17_v1; mon_s17_v1_report.txt + s17_result.json) undecided in both halves
+  (1975-2010 13 of 50 = 26.0% vs usual 26.1%; move dSR -0.001, p 0.801; the quarterly reported version reads 'shown not
+  to work' on 2011-25, not deciding; bridge to the live source 75%, valid). T05b selection: family S01 S03 S11 S17,
+  Holm move p 1.0 / 0.755 / 1.0 / 1.0 -> SELECTED SET NONE -> monitor portfolio = the 60/40 baseline (Sharpe 0.549 in
+  1975-2010, 0.874 in 2011-01..2026-11), out-of-sample reading 'not applicable' (G8), live rule (January review at 5
+  live episodes) continues. T07 final check CHECK_T07_FINAL.md: APPROVED WITH CORRECTIONS, no must-fix (record fixes
+  applied in TRIAL_LOG; rule-change count 0). OPEN: history.json key order not byte-reproducible (sort keys in the next
+  logged code version); S17 misses count not computed. NEXT: situation pages (records, 'no move passed', S17 quarterly
+  reading shown as reported) + plan step 5 (monthly write-up, forward-view box, monitor-record ledger, live scoring).
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript

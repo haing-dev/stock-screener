@@ -551,3 +551,10 @@ Move test: not in the family (3 counted design-half episodes, fewer than 5): no 
 | S10 | JP | second | 6 | 0 | 0% | 10% | -10 pts | [-10, -10] pts | 1.000 |
 | S10 | pooled | design | 52 | 14 | 27% | 28% | -1 pts | [-10, +9] pts | 0.622 |
 | S10 | pooled | second | 31 | 10 | 32% | 28% | +5 pts | [-12, +21] pts | 0.269 |
+
+## Final note, added by hand 2026-12-07 after steps 5-7 (the report above is as generated at step 4)
+
+The Holm values printed above are provisional (without S17). Final, with S17 in the families (selection.md,
+selected.json): placebo 1975-2010 S01, S03, S11, S17 = 1.0 each; placebo second half S04, S12, S17 = 0.581 each (was
+0.387); no label changed. Move family S01, S03, S11, S17: Holm-adjusted p 1.0, 0.755, 1.0, 1.0; selected set none;
+monitor portfolio = the baseline (portfolio.md). S17's record: mon_s17_v1_report.txt; summary in HISTORY_SUMMARY.md.

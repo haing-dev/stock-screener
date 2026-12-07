@@ -78,3 +78,33 @@ squeeze, rate shock, crowded long) did not beat chance: after they fired, stocks
 any month, or less. Acting on them would not have improved a plain 60/40 portfolio. Nothing was proven useless either:
 the records are simply too short. So, unless the borrowed-money-boom signal (S17, being tested on WRDS) passes on its
 own, the monitor will hold the plain 60/40 portfolio and keep scoring the signals live until they have enough cases.
+
+## Final (steps 5-7 and the final check), added 2026-12-07; the text above is kept as written
+
+Files: mon_s17_v1_report.txt and s17_result.json (step 5), selection.md and selected.json (step 6), portfolio.md
+(step 7), ../../weakness_check/checks/CHECK_T07_FINAL.md (step 8: APPROVED WITH CORRECTIONS, no must-fix).
+
+| # | situation | main claim | label 1975-2010 | label 2011-2025 | episodes | hit rate vs usual 1975-2010 | hit rate vs usual 2011-2025 | move p (raw) |
+|---|---|---|---|---|---|---|---|---|
+| S17 | Borrowed-money boom in one sector | that industry lags the market, 12 m | undecided | undecided | 50 / 21 | 13 of 50 = 26.0% vs 26.1% | 6 of 21 = 28.6% vs 29.4% | 0.801 |
+
+- S17's second half ends 2025-12 (the company data end); S01-S14 run to 2026-11.
+- S17, reported versions (they decide nothing): without the price-to-book reading 80 and 13 episodes, undecided; the
+  quarterly version (report-date timing) reads "shown not to work" on 2011-2025 (29 episodes, 5 hits = 17% vs a usual
+  30%, D -0.126 [-0.229, -0.022]) and undecided on 1975-2010 (38 episodes, 12 hits). The 44-industry rows had no
+  placebo run. S17 misses: not computed. Bridge to the live source: 75% of months in the same state (bar 70%): valid.
+- Final Holm values. Placebo, 1975-2010 family S01, S03, S11, S17: 1.0 each. Placebo, second-half family S04, S12, S17:
+  0.581 each (the 0.387 printed in HISTORY_REPORT.md was provisional, without S17). No label changed.
+- Move family S01, S03, S11, S17: Holm-adjusted p 1.0, 0.755, 1.0, 1.0. **Selected set: none.**
+- Consequence (2.17): the monitor portfolio is the 60/40 baseline; the page says no move passed; the out-of-sample
+  reading is "not applicable (no move selected)"; every situation stays on the page with its record and on the live
+  rule (January review once a situation has at least 5 counted live episodes).
+- The baseline itself (k = 1, costs x1): 1975-2010 11.0% a year, volatility 10.2%, Sharpe 0.549, worst fall -29.2%;
+  2011-01..2026-11 9.2% a year, volatility 8.8%, Sharpe 0.874, worst fall -20.5%.
+- Correction of wording above ("In plain words"): "Acting on them would not have improved a plain 60/40 portfolio"
+  should read "no improvement could be shown" (S03's move: dSR +0.010, raw p 0.189; S01 -0.013; S11 0.000; S17 -0.001).
+
+In plain words: the borrowed-money-boom signal did no better than chance either (26 hits in 100 against the usual 26),
+and avoiding the flagged industries did not help the portfolio. None of the 15 signals earned a move, so the monitor
+holds the plain 60/40 mix and keeps scoring every signal live. Zero moves was the outcome the protocol named as
+likely before the test: 36 years hold too few cases for most of these signals. It does not show the signals are useless.

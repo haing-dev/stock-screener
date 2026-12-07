@@ -209,3 +209,31 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   -7.4%, investable share 1.00. dSR 0.0 in every line; out-of-sample reading "not applicable (no move selected)" (G8).
   Printed beside, not a test: Macro Compass 5.0.2 Sharpe 0.798 (1975-2010) and 0.797 (2011 on). mon_s17_port_v1 not
   needed (S17 not selected). Next: step 8 (T07, final check by a separate agent) before the pages.
+- **T07 final check 2026-12-07** (2.1 step 8; separate agent, did not build or run steps 3-7):
+  docs/research/weakness_check/checks/CHECK_T07_FINAL.md. **APPROVED WITH CORRECTIONS**, no must-fix. Verified: hashes
+  of history.json, states_deciding.csv and the S17 report; commit order T04 -> T05b -> T06; no situation code changed
+  since the history run; selected.json, selection.md, portfolio.md and states_deciding.csv reproduced byte for byte
+  from the committed files; selection and all 30 labels recomputed by hand with own code (same result); S17 typing
+  (deciding version, every number, the interval of D); own 60/40 Sharpe 0.5503 and 0.8722 against the printed 0.549
+  and 0.874; every outcome got its written 2.17 consequence; rule-change count 0; the S17 report holds aggregates only.
+  The run record supersedes the status column of the tables above: T01a, T01c, T01b, T02 (S01-S14, misses, behaving
+  line), T03, T04a, T04b, T05a, T05b, T06a, T06b and T07 RAN on 2026-12-07; T02-S15 and T02-S16 were not run (T00 not
+  counted); **T04c (mon_s17_port_v1): not needed** (S17 not selected); **T05c: not applicable** (no move selected; G8).
+  Corrections recorded from the check (no result, label or selection changes; rule-change count stays 0):
+  (S1) 2.15 lists "the misses count" among mon_s17_v1's printed statistics; mon_s17-1.1.0 has no such line and the
+  report prints none: S17 misses = NOT COMPUTED (descriptive only; a later logged re-run may add it, marked reported).
+  (S2) The T04 entry's "placebo not computable (0 offsets)" for the 44-industry rows is wrong in wording: the code runs
+  the placebo only for the 49-industry set, so for those reported rows the placebo was NOT RUN; their "undecided"
+  could not be "shown" without it. G3 does not apply (reported rows, not in a family).
+  (S3, S4) The quarterly S17 version (reported, not deciding) reads "shown not to work" on 2011-2025 (29 episodes, 5
+  hits, D -0.126 [-0.229, -0.022]); it decides nothing (2.2, 2.9) and is shown beside S17's record in the summary and
+  on the page. S17's second half is 2011-2025 (data end) while S01-S14 run to 2026-11; stated where both appear.
+  (S5) HISTORY_SUMMARY.md and HISTORY_REPORT.md got a dated "Final (steps 5-7)" note (old text kept): final
+  second-half placebo Holm 0.581 for S04, S12 and S17 (the provisional 0.387 was without S17), and the wording "acting
+  on them would not have improved" is corrected to "no improvement could be shown" (S03's move: dSR +0.010, raw p
+  0.189).
+  (S7, OPEN, code) history.json is not byte-reproducible: runner.history builds the misses dict from a set, so the key
+  order changes between runs (a re-run gave equal data, other bytes). The logged hash f6c12516... holds for the
+  committed bytes. Fix (sorted keys) belongs to the next logged code version; not changed now.
+  Notes of the check: git timestamps show only the commit order; select_run.log carries no exit code; zero moves
+  selected is the outcome 2.19 named as likely. Next: the pages and step 5 of the plan (write-up, live record).
