@@ -1077,6 +1077,19 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-12-07 GENERALISTS tab (book 'generalist', SPY, top 25 shown): eq_shf_v2 ran; 41 candidates (hedge funds and
   concentrated pickers; quant, ETF/fund sponsors, wealth managers, insurers, pensions, PE and other-tab funds removed by
   name; run record in the registration). funds.py: optional prev_cik column for funds that changed 13F filer (Greenlight, Contrarius).
+- 2026-12-07 FUND TRACKER REVIEW (user asked: would a top manager collect this intelligence this way; FINDINGS ONLY, nothing
+  changed, awaits her go): docs/research/equity/fund_tracker/review_2026-12-07/REVIEW.md (+ 5 check scripts, output.txt;
+  project doc claude/fund_tracker_review_2026-12-07.md). Verdict: retail method (rank on trailing copied top-20 return +
+  buyer counts), no table ever tested; the 3 Dec audit covered biotech only. LIVE ERRORS outside biotech: funds.py
+  close_on() has no age limit and T: price files are unguarded -> Glendon #1 Special (161.9 -> 21.5%/yr without the DBD
+  row), L1 #1 Mining (39.6 -> 26.3%, third); 33 of 61 shown funds have a quarter under 80% priced (retired CUSIPs lose
+  their history incl. Exxon; prices still loading; no coverage floor); price-only (Energy tab empty); peers mislabelled
+  (QVT = Roivant, Tontine = IESC control stake, King Street = credit ETFs, Cevian 3 positions); accumulation = headcount
+  (42% of buyer entries under 1% of the book; NEW HOLDINGS amendments ignored); no tests, deploy even after a failed
+  book, password hides nothing (funds.json in the public repo). PROPOSED ORDER: 1 fixes (price guards, 90% coverage rule,
+  dated security list, dividends, build gate + tests, peer rules; Special loses its rank), 2 entry by structure + skill
+  profile from the filing date + conviction-based accumulation with financing flags, 3 13D/13G/Form 4 feed, 4 one
+  registered WRDS test of the tables, 5 specialist panel on the triage company pages, 6 split funds.py + SEC bulk 13F sets.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf

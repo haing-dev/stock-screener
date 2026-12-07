@@ -1,0 +1,342 @@
+######## sweep.py biotech
+== biotech: candidates with 13F 49, top-20 position-quarters 17980, unpriced 662 (3.7%), weight unpriced avg 2.9%
+   stale START price (>7 days before quarter end) used in a return: 9 rows; stale END only (stopped trading, last close): 248 rows; |quarter return| > 300% or < -90%: 64 rows
+     STALE-START Duquesne Family Office LLC         2025-06-30 CCC    w 0.021 ret +0.00 start 2021-09-20 end 2021-09-20
+     STALE-START SR One Capital Management, LP      2022-03-31 EFTR   w 0.319 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2022-06-30 EFTR   w 0.140 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2022-09-30 EFTR   w 0.047 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2022-12-31 EFTR   w 0.018 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2023-03-31 EFTR   w 0.011 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2023-06-30 EFTR   w 0.009 ret +0.00 start 2021-08-26 end 2021-08-26
+     STALE-START SR One Capital Management, LP      2023-09-30 EFTR   w 0.024 ret +0.00 start 2021-08-26 end 2021-08-26
+     EXTREME     TCG Crossover Management, LLC      2025-09-30 ABVX   w 0.061 ret +10.10 start 2025-06-30 end 2025-09-30
+     EXTREME     Samsara BioCapital, LLC            2024-12-31 SRRK   w 0.113 ret +4.40 start 2024-09-30 end 2024-12-31
+     EXTREME     Caligan Partners LP                2025-09-30 ABVX   w 0.025 ret +10.10 start 2025-06-30 end 2025-09-30
+     EXTREME     Octagon Capital Advisors LP        2025-09-30 ABVX   w 0.023 ret +10.10 start 2025-06-30 end 2025-09-30
+     EXTREME     Vivo Capital, LLC                  2025-12-31 TERN   w 0.052 ret +4.38 start 2025-09-30 end 2025-12-31
+     EXTREME     ARCH Venture Management, LLC       2026-03-31 ERAS   w 0.063 ret +3.35 start 2025-12-31 end 2026-03-31
+     EXTREME     Soleus Capital Management, L.P.    2025-12-31 TERN   w 0.047 ret +4.38 start 2025-09-30 end 2025-12-31
+     EXTREME     Saturn V Capital Management LP     2025-09-30 ABVX   w 0.020 ret +10.10 start 2025-06-30 end 2025-09-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  Fairmount Funds Management LLC         33.4% |   33.4% |   31.1% | 0.88 / 1.00 | 0.17  [best: COGT 2025-12-31 +147% w 0.12]
+     #2  Commodore Capital LP                   26.5% |   26.5% |   23.8% | 0.91 / 0.98 | 0.13  [best: VERA 2024-03-31 +180% w 0.08]
+     #3  SilverArc Capital Management, LLC      18.5% |   18.5% |   17.2% | 0.72 / 0.95 | 0.10 LOWCOV  [best: IMGN 2023-12-31 +87% w 0.12]
+     #4  Sofinnova Investments, Inc.            17.4% |   17.4% |   14.2% | 0.96 / 0.98 | 0.23  [best: KRTX 2022-09-30 +78% w 0.28]
+     #5  Tri Locum Partners LP                  14.6% |   14.6% |   13.7% | 0.79 / 1.00 | 0.12 LOWCOV  [best: VERA 2025-12-31 +74% w 0.08]
+     #6  Octagon Capital Advisors LP            13.7% |   13.7% |   10.4% | 0.95 / 0.98 | 0.20  [best: ABVX 2025-09-30 +1010% w 0.02]
+     #7  Baker Bros. Advisors LP                13.6% |   13.6% |    8.2% | 0.99 / 1.00 | 0.30  [best: SGEN 2023-03-31 +58% w 0.39]
+     #8  Avoro Capital Advisors LLC             13.5% |   13.5% |   12.1% | 0.95 / 0.98 | 0.14  [best: MDGL 2022-12-31 +347% w 0.02]
+     #9  Integral Health Asset Management, LL   12.5% |   12.5% |   10.5% | 0.88 / 0.95 | 0.11  [best: RVMD 2026-06-30 +93% w 0.12]
+######## sweep.py resources
+== resources: candidates with 13F 14, top-20 position-quarters 4910, unpriced 643 (13.1%), weight unpriced avg 12.2%
+   stale START price (>7 days before quarter end) used in a return: 2 rows; stale END only (stopped trading, last close): 1 rows; |quarter return| > 300% or < -90%: 4 rows
+     STALE-START L1 Capital Pty Ltd                 2025-03-31 SLSR   w 0.019 ret +32.90 start 2022-07-12 end 2025-03-31  SHOWN
+     STALE-START L1 Capital Pty Ltd                 2024-12-31 SLSR   w 0.015 ret +0.00 start 2022-07-12 end 2022-07-12  SHOWN
+     EXTREME     L1 Capital Pty Ltd                 2025-03-31 SLSR   w 0.019 ret +32.90 start 2022-07-12 end 2025-03-31
+     EXTREME     L1 Capital Pty Ltd                 2022-12-31 MDGL   w 0.020 ret +3.47 start 2022-09-30 end 2022-12-30
+     EXTREME     SailingStone Capital Partners LLC  2025-09-30 NRGV   w 0.016 ret +3.14 start 2025-06-30 end 2025-09-30
+     EXTREME     Aegis Financial Corp               2024-09-30 DLAPQ  w 0.004 ret -1.00 start 2024-06-28 end 2024-09-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  L1 Capital Pty Ltd                     39.6% |   26.3% |   26.3% | 0.83 / 0.95 | 0.16  [best: SLSR 2025-03-31 +3290% w 0.02]
+     #2  Helikon Investments Ltd                37.9% |   37.9% |   37.4% | 0.98 / 1.00 | 0.33  [best: EGO 2022-12-31 +39% w 0.39]
+     #3  Kopernik Global Investors, LLC         29.3% |   29.3% |   27.7% | 0.64 / 0.73 | 0.14 LOWCOV  [best: SA 2025-09-30 +66% w 0.12]
+     #4  SailingStone Capital Partners LLC      20.4% |   20.4% |   16.2% | 0.65 / 0.90 | 0.23 LOWCOV  [best: CMP 2025-06-30 +116% w 0.21]
+######## sweep.py energy
+== energy: candidates with 13F 27, top-20 position-quarters 9953, unpriced 1304 (13.1%), weight unpriced avg 12.7%
+   stale START price (>7 days before quarter end) used in a return: 0 rows; stale END only (stopped trading, last close): 3 rows; |quarter return| > 300% or < -90%: 0 rows
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+######## sweep.py financials
+== financials: candidates with 13F 27, top-20 position-quarters 9868, unpriced 1770 (17.9%), weight unpriced avg 14.1%
+   stale START price (>7 days before quarter end) used in a return: 1 rows; stale END only (stopped trading, last close): 5 rows; |quarter return| > 300% or < -90%: 3 rows
+     STALE-START Siena Capital Partners GP, LLC     2023-03-31 SBNC   w 0.074 ret +0.16 start 2022-12-16 end 2023-03-31
+     EXTREME     Azora Capital LP                   2023-06-30 FRCB   w 0.033 ret -0.96 start 2023-03-31 end 2023-06-30
+     EXTREME     QVT Financial LP                   2023-06-30 IMGN   w 0.003 ret +3.91 start 2023-03-31 end 2023-06-30
+     EXTREME     QVT Financial LP                   2022-12-31 CLVS   w 0.004 ret -0.96 start 2022-09-30 end 2022-12-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  QVT Financial LP                       27.1% |   27.1% |   14.3% | 0.94 / 0.99 | 0.62  [best: ROIV 2022-12-31 +148% w 0.42]
+     #2  INCA Investments LLC                   16.3% |   16.3% |   15.5% | 0.91 / 1.00 | 0.21  [best: BAP 2022-03-31 +41% w 0.42]
+######## sweep.py tech
+== tech: candidates with 13F 68, top-20 position-quarters 24781, unpriced 1903 (7.7%), weight unpriced avg 6.0%
+   stale START price (>7 days before quarter end) used in a return: 23 rows; stale END only (stopped trading, last close): 10 rows; |quarter return| > 300% or < -90%: 6 rows
+     STALE-START Pennant Investors, LP              2025-12-31 CCC    w 0.020 ret -0.66 start 2021-09-20 end 2025-12-31
+     STALE-START Dragoneer Investment Group, LLC    2025-12-31 CCC    w 0.019 ret -0.66 start 2021-09-20 end 2025-12-31
+     STALE-START Shannon River Fund Management LLC  2025-12-31 CCC    w 0.016 ret -0.66 start 2021-09-20 end 2025-12-31  SHOWN
+     STALE-START Shannon River Fund Management LLC  2025-09-30 CCC    w 0.016 ret +0.00 start 2021-09-20 end 2021-09-20  SHOWN
+     STALE-START Pennant Investors, LP              2025-06-30 CCC    w 0.029 ret +0.00 start 2021-09-20 end 2021-09-20
+     STALE-START Pennant Investors, LP              2025-09-30 CCC    w 0.025 ret +0.00 start 2021-09-20 end 2021-09-20
+     STALE-START Thames Capital Management LLC      2025-12-31 BLCM   w 0.049 ret +0.00 start 2024-03-04 end 2024-03-04
+     STALE-START Dragoneer Investment Group, LLC    2021-12-31 CCC    w 0.054 ret +0.00 start 2021-09-20 end 2021-09-20
+     EXTREME     Atreides Management, LP            2026-06-30 ALAB   w 0.118 ret +3.41 start 2026-03-31 end 2026-06-30
+     EXTREME     Atreides Management, LP            2025-06-30 CRWV   w 0.030 ret +3.40 start 2025-03-31 end 2025-06-30
+     EXTREME     Coatue Management LLC              2025-06-30 CRWV   w 0.030 ret +3.40 start 2025-03-31 end 2025-06-30
+     EXTREME     Analog Century Management LP       2026-06-30 ALAB   w 0.029 ret +3.41 start 2026-03-31 end 2026-06-30
+     EXTREME     Altimeter Capital Management, LP   2025-06-30 CRWV   w 0.022 ret +3.40 start 2025-03-31 end 2025-06-30
+     EXTREME     Fred Alger Management, LLC         2026-06-30 ALAB   w 0.018 ret +3.41 start 2026-03-31 end 2026-06-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  FengHe Fund Management Pte. Ltd.       64.0% |   64.0% |   60.4% | 0.79 / 0.97 | 0.24 LOWCOV  [best: ALAB 2025-09-30 +117% w 0.18]
+     #2  Analog Century Management LP           41.6% |   41.6% |   40.0% | 0.92 / 1.00 | 0.08  [best: ALAB 2026-06-30 +341% w 0.03]
+     #3  Peconic Partners LLC                   32.2% |   32.2% |   33.2% | 0.95 / 1.00 | 0.56  [best: PWR 2025-06-30 +49% w 0.69]
+     #4  Keywise Capital Management (HK) Ltd    31.2% |   31.2% |   24.8% | 0.75 / 1.00 | 0.31 LOWCOV  [best: PLTR 2024-12-31 +103% w 0.29]
+     #5  Polar Capital Holdings Plc             30.7% |   30.7% |   29.1% | 0.53 / 0.98 | 0.18 LOWCOV  [best: SNDK 2026-06-30 +258% w 0.05]
+     #6  Oak Grove Capital LLC                  29.5% |   29.5% |   23.4% | 0.75 / 0.97 | 0.18 LOWCOV  [best: MU 2026-06-30 +242% w 0.16]
+     #7  Shannon River Fund Management LLC      27.0% |   27.4% |   24.4% | 0.73 / 0.86 | 0.13 LOWCOV  [best: MRVL 2026-06-30 +201% w 0.12]
+     #8  Trybe Capital Management LP            26.7% |   26.7% |   23.4% | 0.91 / 1.00 | 0.21  [best: SNDK 2026-06-30 +258% w 0.10]
+     #9  Whale Rock Capital Management LLC      22.8% |   22.8% |   20.1% | 0.86 / 1.00 | 0.11  [best: SNDK 2026-06-30 +258% w 0.08]
+######## sweep.py special
+== special: candidates with 13F 58, top-20 position-quarters 16458, unpriced 5111 (31.1%), weight unpriced avg 24.6%
+   stale START price (>7 days before quarter end) used in a return: 15 rows; stale END only (stopped trading, last close): 154 rows; |quarter return| > 300% or < -90%: 7 rows
+     STALE-START Hein Park Capital Management LP    2024-09-30 DBD    w 0.867 ret +557.25 start 2023-07-28 end 2024-09-30
+     STALE-START Irenic Capital Management LP       2024-09-30 DBD    w 0.055 ret +557.25 start 2023-07-28 end 2024-09-30
+     STALE-START Glendon Capital Management LP      2024-09-30 DBD    w 0.040 ret +557.25 start 2023-07-28 end 2024-09-30  SHOWN
+     STALE-START ValueAct Holdings, L.P.            2025-09-30 CCC    w 0.005 ret +0.00 start 2021-09-20 end 2021-09-20
+     STALE-START Irenic Capital Management LP       2023-12-31 DBD    w 0.025 ret +0.00 start 2023-07-28 end 2023-07-28
+     STALE-START Irenic Capital Management LP       2024-03-31 DBD    w 0.033 ret +0.00 start 2023-07-28 end 2023-07-28
+     STALE-START Irenic Capital Management LP       2024-06-30 DBD    w 0.048 ret +0.00 start 2023-07-28 end 2023-07-28
+     STALE-START Hein Park Capital Management LP    2023-12-31 DBD    w 0.898 ret +0.00 start 2023-07-28 end 2023-07-28
+     EXTREME     Hein Park Capital Management LP    2024-09-30 DBD    w 0.867 ret +557.25 start 2023-07-28 end 2024-09-30
+     EXTREME     Irenic Capital Management LP       2024-09-30 DBD    w 0.055 ret +557.25 start 2023-07-28 end 2024-09-30
+     EXTREME     Glendon Capital Management LP      2024-09-30 DBD    w 0.040 ret +557.25 start 2023-07-28 end 2024-09-30
+     EXTREME     Magnetar Financial LLC             2025-06-30 CRWV   w 0.724 ret +3.40 start 2025-03-31 end 2025-06-30
+     EXTREME     Lion Point Capital, LP             2026-06-30 CUE    w 0.038 ret +3.57 start 2026-03-31 end 2026-06-30
+     EXTREME     Nantahala Capital Management, LLC  2025-09-30 QURE   w 0.038 ret +3.19 start 2025-06-30 end 2025-09-30
+     EXTREME     Lion Point Capital, LP             2022-12-31 TCDA   w 0.036 ret -0.99 start 2022-09-30 end 2022-12-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  Glendon Capital Management LP         161.9% |   21.5% |   21.5% | 0.46 / 0.51 | 0.48 LOWCOV  [best: DBD 2024-09-30 +55725% w 0.04]
+     #2  Elliott Investment Management L.P.     25.2% |   25.2% |   22.8% | 0.66 / 0.97 | 0.25 LOWCOV  [best: PSX 2026-09-30 +51% w 0.23]
+     #3  Appaloosa LP                           23.9% |   23.9% |   19.9% | 0.95 / 1.00 | 0.14  [best: MU 2026-06-30 +242% w 0.10]
+     #4  Sessa Capital IM, L.P.                 23.7% |   23.7% |   20.2% | 0.54 / 0.74 | 0.17 LOWCOV  [best: HUM 2026-06-30 +129% w 0.13]
+     #5  Magnetar Financial LLC                 22.4% |   22.4% |   -8.8% | 0.20 / 0.53 | 0.09 LOWCOV  [best: CRWV 2025-06-30 +340% w 0.72]
+     #6  Glenview Capital Management, LLC       18.1% |   18.1% |   17.5% | 0.88 / 0.96 | 0.17  [best: CVS 2026-06-30 +44% w 0.19]
+     #7  King Street Capital Management, L.P.   16.2% |   16.2% |   10.1% | 0.16 / 0.79 | 0.41 LOWCOV  [best: AVAH 2024-09-30 +88% w 0.47]
+     #8  Silver Point Capital, L.P.             16.2% |   16.2% |   10.5% | 0.63 / 0.90 | 0.54 LOWCOV  [best: ECHO 2025-09-30 +176% w 0.15]
+     #9  Cevian Capital II GP LTD               15.6% |   15.6% |    nan% | 0.60 / 1.00 | 0.61 LOWCOV  [best: ALV 2023-03-31 +22% w 1.00]
+     #10 Mangrove Partners IM, LLC              14.6% |   14.6% |   13.5% | 0.41 / 0.79 | 0.10 LOWCOV  [best: WDC 2025-09-30 +88% w 0.08]
+     #11 Owl Creek Asset Management, L.P.       13.7% |   13.7% |    3.3% | 0.71 / 0.95 | 0.26 LOWCOV  [best: ATEX 2026-06-30 +170% w 0.40]
+     #12 Solus Alternative Asset Management L   13.0% |   13.0% |   12.8% | 0.56 / 0.71 | 0.36 LOWCOV  [best: VTOL 2026-03-31 +28% w 0.38]
+######## sweep.py generalist
+== generalist: candidates with 13F 41, top-20 position-quarters 15214, unpriced 2336 (15.4%), weight unpriced avg 12.7%
+   stale START price (>7 days before quarter end) used in a return: 7 rows; stale END only (stopped trading, last close): 18 rows; |quarter return| > 300% or < -90%: 1 rows
+     STALE-START Prescott Group Capital Management, 2024-09-30 DBD    w 0.056 ret +557.25 start 2023-07-28 end 2024-09-30
+     STALE-START PointState Capital LP              2025-12-31 CCC    w 0.034 ret -0.66 start 2021-09-20 end 2025-12-31  SHOWN
+     STALE-START Duquesne Family Office LLC         2025-06-30 CCC    w 0.021 ret +0.00 start 2021-09-20 end 2021-09-20  SHOWN
+     STALE-START PointState Capital LP              2025-09-30 CCC    w 0.026 ret +0.00 start 2021-09-20 end 2021-09-20  SHOWN
+     STALE-START Prescott Group Capital Management, 2024-03-31 DBD    w 0.040 ret +0.00 start 2023-07-28 end 2023-07-28
+     STALE-START Prescott Group Capital Management, 2024-06-30 DBD    w 0.051 ret +0.00 start 2023-07-28 end 2023-07-28
+     STALE-START Clearline Capital LP               2024-03-31 DBD    w 0.030 ret +0.00 start 2023-07-28 end 2023-07-28  SHOWN
+     EXTREME     Prescott Group Capital Management, 2024-09-30 DBD    w 0.056 ret +557.25 start 2023-07-28 end 2024-09-30
+   shown funds: a5 as built | a5 with stale-start rows dropped | a5 without best single position-quarter | min / median coverage | max single-position weight (median)
+     #1  Tontine (Jeffrey L. Gendell)           44.4% |   44.4% |   28.2% | 0.77 / 0.93 | 0.58 LOWCOV  [best: IESC 2025-06-30 +79% w 0.84]
+     #2  Madison Avenue Partners, LP            32.4% |   32.4% |   24.3% | 0.39 / 0.85 | 0.22 LOWCOV  [best: SNDK 2026-06-30 +258% w 0.18]
+     #3  Slate Path Capital LP                  28.6% |   28.6% |   27.5% | 0.67 / 0.90 | 0.10 LOWCOV  [best: HPE 2026-06-30 +89% w 0.10]
+     #4  Maple Rock Capital Partners Inc.       28.2% |   28.2% |   25.4% | 0.65 / 0.79 | 0.13 LOWCOV  [best: WDC 2026-06-30 +136% w 0.16]
+     #5  NWI Management LP                      27.8% |   27.8% |   24.7% | 0.85 / 1.00 | 0.20  [best: NVDA 2024-03-31 +82% w 0.23]
+     #6  Duquesne Family Office LLC             27.6% |   27.6% |   23.8% | 0.92 / 0.99 | 0.18  [best: NTRA 2026-09-30 +52% w 0.27]
+     #7  Donald Smith & Co., Inc.               27.3% |   27.3% |   26.2% | 0.72 / 0.79 | 0.11 LOWCOV  [best: MHO 2023-12-31 +64% w 0.08]
+     #8  Castle Hook Partners LP                25.6% |   25.6% |   23.9% | 0.85 / 0.96 | 0.12  [best: SNDK 2026-06-30 +258% w 0.04]
+     #9  Clearline Capital LP                   25.5% |   25.6% |   23.6% | 0.55 / 0.78 | 0.09 LOWCOV  [best: MU 2026-06-30 +242% w 0.05]
+     #10 Rubric Capital Management LP           20.1% |   20.1% |   17.5% | 0.63 / 0.85 | 0.13 LOWCOV  [best: TLN 2025-06-30 +46% w 0.29]
+     #11 Pacific Heights Asset Management LLC   19.9% |   19.9% |   18.4% | 0.88 / 0.97 | 0.16  [best: PLTR 2025-06-30 +62% w 0.13]
+     #12 Sanders Capital, LLC                   18.8% |   18.8% |   17.0% | 1.00 / 1.00 | 0.12  [best: STX 2026-06-30 +146% w 0.07]
+     #13 Greenlight Capital (DME Capital Mana   18.5% |   18.5% |   13.6% | 0.66 / 0.81 | 0.29 LOWCOV  [best: GRBK 2023-06-30 +62% w 0.33]
+     #14 Contrarius Investment Management       18.2% |   18.2% |   16.4% | 0.63 / 0.72 | 0.12 LOWCOV  [best: TSLA 2024-12-31 +54% w 0.11]
+     #15 PointState Capital LP                  18.0% |   18.6% |   17.5% | 0.92 / 0.99 | 0.11  [best: TEVA 2025-12-31 +55% w 0.10]
+     #16 Abrams Bison Investments, LLC          17.5% |   17.5% |   15.8% | 0.85 / 0.96 | 0.24  [best: AMAT 2026-06-30 +112% w 0.10]
+     #17 AltraVue Capital, LLC                  16.4% |   16.4% |   14.9% | 0.77 / 0.89 | 0.11 LOWCOV  [best: PLTR 2024-12-31 +103% w 0.06]
+     #18 Voss Capital, LP                       16.3% |   16.3% |   15.0% | 0.47 / 0.74 | 0.13 LOWCOV  [best: GFF 2023-12-31 +54% w 0.16]
+     #19 Cartenna Capital, LP                   15.5% |   15.5% |   14.6% | 0.77 / 0.89 | 0.08 LOWCOV  [best: META 2023-03-31 +76% w 0.07]
+     #20 Kensico Capital Management Corp        15.5% |   15.5% |   11.1% | 0.82 / 1.00 | 0.13  [best: APP 2025-09-30 +105% w 0.20]
+     #21 Portolan Capital Management, LLC       15.3% |   15.3% |   13.0% | 0.32 / 0.71 | 0.10 LOWCOV  [best: VPG 2026-06-30 +245% w 0.05]
+     #22 Lyrical Asset Management LP            14.9% |   14.9% |   12.7% | 0.90 / 0.99 | 0.09  [best: FLEX 2026-06-30 +148% w 0.09]
+     #23 Hill City Capital, LP                  14.8% |   14.8% |   12.3% | 0.44 / 0.69 | 0.20 LOWCOV  [best: MTZ 2026-03-31 +48% w 0.18]
+     #24 Metropolis Capital Ltd                 14.3% |   14.3% |   13.2% | 0.94 / 1.00 | 0.14  [best: MSFT 2026-09-30 +37% w 0.14]
+     #25 Junto Capital Management LP            12.7% |   12.7% |   12.3% | 0.87 / 0.96 | 0.09  [best: ARMK 2026-06-30 +40% w 0.07]
+######## why_unpriced.py biotech
+== biotech top-20 position-quarters 17980 unpriced 662
+     398 (2.2%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. EXACT SCIENCES CORP, BIOLIFE SOLUTIONS INC, MIND MEDICINE MINDMED , MASIMO CORP, Ikena Oncology, Inc., SURMODICS INC
+     209 (1.2%)  universe file without a close on/before the dates   e.g. RNA, DICE, INBX, CCXI, BHVN, PNT
+      55 (0.3%)  ticker known, vendor has no price series   e.g. BLU, ZIMV, AUGX, LJPC, WBA, CVAC
+######## why_unpriced.py resources
+== resources top-20 position-quarters 4910 unpriced 643
+     588 (12.0%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. BARRICK GOLD CORP, OSISKO GOLD ROYALTIES , SOUTHWESTERN ENERGY CO, SANDSTORM GOLD LTD, NOVAGOLD RES INC, MAG SILVER CORP
+      41 (0.8%)  ticker known, vendor has no price series   e.g. CIVI, CLCO, PCH, KOR, KL, WLL
+      13 (0.3%)  price file exists but no close on/before the dates   e.g. NESR, STLN, OKLO, RDS.A, GEV
+       1 (0.0%)  ticker known, price not fetched yet (daily budget)   e.g. MTAL.WS
+######## why_unpriced.py energy
+== energy top-20 position-quarters 9953 unpriced 1304
+    1183 (11.9%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. MARATHON OIL CORP, ENLINK MIDSTREAM LLC, EXXON MOBIL CORP, EQUITRANS MIDSTREAM CO, WEATHERFORD INTL PLC, NEW FORTRESS ENERGY IN
+      85 (0.9%)  ticker known, vendor has no price series   e.g. CIVI, HES, WLL, NOVAQ, HYMCL, PLL
+      19 (0.2%)  price file exists but no close on/before the dates   e.g. NESR, MPT, RDS.A, OKLO, TLN, GEV
+      16 (0.2%)  ticker known, price not fetched yet (daily budget)   e.g. OXY.WS, IAUX.WS
+       1 (0.0%)  universe file without a close on/before the dates   e.g. AEON
+######## why_unpriced.py financials
+== financials top-20 position-quarters 9868 unpriced 1770
+    1031 (10.4%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. WEBSTER FINL CORP, PINNACLE FINL PARTNERS, SYNOVUS FINL CORP, FIRST BANCSHARES INC M, PACWEST BANCORP DEL, SWK HLDGS CORP COM
+     590 (6.0%)  ticker known, price not fetched yet (daily budget)   e.g. TXCP, WCCB, ORPB, GIC, OXY.WS, CSHX
+     119 (1.2%)  ticker known, vendor has no price series   e.g. CMA, FNBT, LNKB, MOFG, DNB, ATH
+      29 (0.3%)  price file exists but no close on/before the dates   e.g. HTB, SBNY, INFQ
+       1 (0.0%)  universe file without a close on/before the dates   e.g. TRIL
+######## why_unpriced.py tech
+== tech top-20 position-quarters 24781 unpriced 1903
+    1308 (5.3%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. CONFLUENT INC, GRAB HOLDINGS LIMITED, AIRSPAN NETWORKS HOLDI, JAMF HLDG CORP, SUPER MICRO COMPUTER I, SPLUNK INC
+     522 (2.1%)  ticker known, price not fetched yet (daily budget)   e.g. NOVT, CCOI, MIR, HLIT, VMI, SNBRQ
+      54 (0.2%)  ticker known, vendor has no price series   e.g. CYBR, CIVI, HES, TGNA, CCMP, CLDR
+      18 (0.1%)  price file exists but no close on/before the dates   e.g. AD, CNXX, SBNY, HTZWW, NBIS
+       1 (0.0%)  universe file without a close on/before the dates   e.g. RNA
+######## why_unpriced.py special
+== special top-20 position-quarters 16458 unpriced 5111
+    4068 (24.7%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. FRONTIER COMMUNICATION, LIBERTY MEDIA CORP DEL, LIBERTY BROADBAND CORP, ACTIVISION BLIZZARD IN, CLEAR CHANNEL OUTDOOR , WARNER BROS DISCOVERY 
+     642 (3.9%)  ticker known, price not fetched yet (daily budget)   e.g. AOUT, OXY.WS, SMRT, VMRK, COOK, ICMB
+     297 (1.8%)  ticker known, vendor has no price series   e.g. HES, TGNA, EXEEL, CIVI, CYBR, HTOOW
+      75 (0.5%)  price file exists but no close on/before the dates   e.g. HTZWW, VISN, CRMTQ, KDK, NWS, SBNY
+      29 (0.2%)  universe file without a close on/before the dates   e.g. VREOF, RNA, NTBL, BHVN, CRGX, CCXI
+######## why_unpriced.py generalist
+== generalist top-20 position-quarters 15214 unpriced 2336
+    1315 (8.6%)  no ticker for the CUSIP (OpenFIGI has no US listing: delisted / foreign / fund unit)   e.g. WARNER BROS DISCOVERY , ARCH RESOURCES INC, TRIUMPH GROUP INC NEW, SPIRIT AEROSYSTEMS HLD, PARAMOUNT GLOBAL, ELECTRONIC ARTS INC
+     910 (6.0%)  ticker known, price not fetched yet (daily budget)   e.g. APEI, LXU, GPI, IIIV, IMXI, LEGH
+      72 (0.5%)  ticker known, vendor has no price series   e.g. CIVI, HES, CYBR, AZEK, STKL, MGP
+      36 (0.2%)  price file exists but no close on/before the dates   e.g. NWS, XPER, CRMTQ, SBNY, OKLO, TLN
+       3 (0.0%)  universe file without a close on/before the dates   e.g. VREOF, CLDI
+######## unmapped.py energy
+== energy unmapped CUSIPs in top-20: 152
+   29336T100 x69  last held 2024-12-31  ENLINK MIDSTREAM LLC           COM UNIT REP L figi={"k": "", "n": "", "t": "", "v": 3}
+   559080106 x54  last held 2023-06-30  MAGELLAN MIDSTREAM PRTNRS LP   COM UNIT RP LP figi={"k": "", "n": "", "t": "", "v": 3}
+   565849106 x48  last held 2024-06-30  MARATHON OIL CORP              COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   294600101 x44  last held 2024-06-30  EQUITRANS MIDSTREAM CORP       COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   30231G102 x41  last held 2026-06-30  EXXON MOBIL CORP               COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   G48833118 x38  last held 2026-06-30  WEATHERFORD INTL PLC ORD SHS   ORD SHS        figi={"k": "", "n": "", "t": "", "v": 4}
+   23311P100 x32  last held 2023-03-31  DCP MIDSTREAM LP               COM UT LTD PTN figi={"k": "", "n": "", "t": "", "v": 3}
+   644393100 x32  last held 2025-03-31  NEW FORTRESS ENERGY INC        COM CL A       figi={"k": "", "n": "", "t": "", "v": 3}
+   03940R107 x32  last held 2024-12-31  ARCH RESOURCES INC             CL A           figi={"k": "", "n": "", "t": "", "v": 3}
+   292766102 x30  last held 2024-03-31  ENERPLUS CORP                  COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   723787107 x29  last held 2024-03-31  PIONEER NAT RES CO             COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   226344208 x29  last held 2023-09-30  CRESTWOOD EQUITY PARTNERS LP   UNIT LTD PARTN figi={"k": "", "n": "", "t": "", "v": 3}
+   24790A101 x28  last held 2023-06-30  DENBURY INC                    COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   845467109 x27  last held 2024-09-30  SOUTHWESTERN ENERGY CO         COM            figi={"k": "", "n": "", "t": "", "v": 3}
+######## unmapped.py generalist
+== generalist unmapped CUSIPs in top-20: 238
+   934423104 x41  last held 2026-06-30  WARNER BROS DISCOVERY INC      COM SER A      figi={"k": "", "n": "", "t": "", "v": 3}
+   912909108 x35  last held 2025-03-31  UNITED STATES STL CORP NEW     COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   03940R107 x31  last held 2024-12-31  ARCH RESOURCES INC             CL A           figi={"k": "", "n": "", "t": "", "v": 3}
+   896818101 x30  last held 2024-12-31  TRIUMPH GROUP INC NEW          COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   848574109 x29  last held 2025-09-30  SPIRIT AEROSYSTEMS HLDGS INC   COM CL A       figi={"k": "", "n": "", "t": "", "v": 3}
+   92556H206 x29  last held 2025-06-30  PARAMOUNT GLOBAL               CLASS B COM    figi={"k": "", "n": "", "t": "", "v": 3}
+   01626W101 x24  last held 2025-09-30  ALIGHT INC                     COM CL A       figi={"k": "", "n": "", "t": "", "v": 3}
+   20854L108 x23  last held 2024-12-31  CONSOL ENERGY INC NEW          COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   285512109 x21  last held 2026-06-30  ELECTRONIC ARTS INC            COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   530307305 x20  last held 2025-06-30  LIBERTY BROADBAND CORP         COM SER C      figi={"k": "", "n": "", "t": "", "v": 3}
+   62482R107 x20  last held 2025-09-30  MR COOPER GROUP INC            COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   35045V100 x20  last held 2026-06-30  General Motors Co (GM)         COMMON         figi={"k": "", "n": "", "t": "", "v": 3}
+   047649108 x19  last held 2026-06-30  ATKORE INC                     COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   87724P106 x18  last held 2026-03-31  Taylor Morrison Home Corp (TMH COMMON         figi={"k": "", "n": "", "t": "", "v": 3}
+######## unmapped.py special
+== special unmapped CUSIPs in top-20: 672
+   35909D109 x104 last held 2025-12-31  FRONTIER COMMUNICATIONS PARE   COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   00507V109 x61  last held 2023-09-30  ACTIVISION BLIZZARD INC        COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   934423104 x61  last held 2026-06-30  WARNER BROS DISCOVERY INC      COM SER A      figi={"k": "", "n": "", "t": "", "v": 3}
+   18453H106 x60  last held 2026-06-30  CLEAR CHANNEL OUTDOOR HLDGS    COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   08579W103 x55  last held 2025-03-31  BERRY GLOBAL GROUP INC         COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   530307305 x52  last held 2026-06-30  LIBERTY BROADBAND CORP         COM SER C      figi={"k": "", "n": "", "t": "", "v": 3}
+   487836108 x39  last held 2025-09-30  KELLANOVA                      COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   82028K200 x38  last held 2023-03-31  SHAW COMMUNICATIONS INC        CL B CONV      figi={"k": "", "n": "", "t": "", "v": 3}
+   48203R104 x37  last held 2025-06-30  JUNIPER NETWORKS INC           COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   29260Y109 x35  last held 2024-12-31  ENDEAVOR GROUP HLDGS INC       CL A COM       figi={"k": "", "n": "", "t": "", "v": 3}
+   24790A101 x35  last held 2023-09-30  DENBURY INC                    COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   928563402 x35  last held 2023-09-30  VMWARE INC                     CL A COM       figi={"k": "", "n": "", "t": "", "v": 3}
+   912909108 x34  last held 2025-03-31  UNITED STATES STL CORP NEW     COM            figi={"k": "", "n": "", "t": "", "v": 3}
+   49177J102 x30  last held 2026-06-30  KENVUE INC                     COM            figi={"k": "", "n": "", "t": "", "v": 3}
+######## turnover.py biotech
+== biotech | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  Fairmount Funds Management LLC     exited   10%  new    7%  top20  100%  n 12
+   #2  Commodore Capital LP               exited    9%  new   12%  top20   90%  n 37
+   #3  SilverArc Capital Management, LLC  exited   14%  new   16%  top20   69%  n 63
+   #4  Sofinnova Investments, Inc.        exited   16%  new   13%  top20   81%  n 60
+   #5  Tri Locum Partners LP              exited   36%  new   40%  top20   97%  n 18
+   #6  Octagon Capital Advisors LP        exited   10%  new    9%  top20   93%  n 25
+   #7  Baker Bros. Advisors LP            exited    1%  new    1%  top20   90%  n 79
+   #8  Avoro Capital Advisors LLC         exited    4%  new    2%  top20   92%  n 30
+   #9  Integral Health Asset Management,  exited   24%  new   23%  top20   60%  n 96
+   book median exited 10% (range 1-36%)
+######## turnover.py resources
+== resources | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  L1 Capital Pty Ltd                 exited   18%  new   16%  top20  100%  n 19
+   #2  Helikon Investments Ltd            exited    1%  new    4%  top20  100%  n 19
+   #3  Kopernik Global Investors, LLC     exited    3%  new    5%  top20   99%  n 28
+   #4  SailingStone Capital Partners LLC  exited    0%  new    4%  top20  100%  n 18
+   book median exited 2% (range 0-18%)
+######## turnover.py financials
+== financials | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  QVT Financial LP                   exited    2%  new    1%  top20   98%  n 81
+   #2  INCA Investments LLC               exited    1%  new    1%  top20  100%  n 10
+   book median exited 1% (range 1-2%)
+######## turnover.py tech
+== tech | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  FengHe Fund Management Pte. Ltd.   exited   19%  new   37%  top20  100%  n 33
+   #2  Analog Century Management LP       exited    8%  new   10%  top20   94%  n 24
+   #3  Peconic Partners LLC               exited    4%  new    4%  top20  100%  n 5
+   #4  Keywise Capital Management (HK) Lt exited    2%  new    4%  top20  100%  n 10
+   #5  Polar Capital Holdings Plc         exited    4%  new    5%  top20   48%  n 243
+   #6  Oak Grove Capital LLC              exited    1%  new    3%  top20   86%  n 104
+   #7  Shannon River Fund Management LLC  exited   24%  new   20%  top20  100%  n 27
+   #8  Trybe Capital Management LP        exited    5%  new    7%  top20  100%  n 9
+   #9  Whale Rock Capital Management LLC  exited   13%  new   16%  top20   83%  n 40
+   book median exited 5% (range 1-24%)
+######## turnover.py special
+== special | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  Glendon Capital Management LP      exited    0%  new    0%  top20  100%  n 26
+   #2  Elliott Investment Management L.P. exited    4%  new    3%  top20  100%  n 17
+   #3  Appaloosa LP                       exited    4%  new    5%  top20   90%  n 24
+   #4  Sessa Capital IM, L.P.             exited    7%  new   13%  top20   99%  n 26
+   #5  Magnetar Financial LLC             exited   24%  new   22%  top20   44%  n 1455
+   #6  Glenview Capital Management, LLC   exited    8%  new    5%  top20   84%  n 135
+   #7  King Street Capital Management, L. exited   15%  new   28%  top20  100%  n 7
+   #8  Silver Point Capital, L.P.         exited    3%  new    4%  top20  100%  n 11
+   #9  Cevian Capital II GP LTD           exited    0%  new    0%  top20  100%  n 3
+   #10 Mangrove Partners IM, LLC          exited   23%  new   17%  top20   49%  n 376
+   #11 Owl Creek Asset Management, L.P.   exited   15%  new   15%  top20   95%  n 22
+   #12 Solus Alternative Asset Management exited    0%  new    0%  top20  100%  n 10
+   book median exited 6% (range 0-24%)
+######## turnover.py generalist
+== generalist | per fund: median share of the book (by value) fully exited by the next 13F | share that is new names | top-20 share of 13F value | holdings
+   #1  Tontine (Jeffrey L. Gendell)       exited    2%  new    2%  top20   89%  n 100
+   #2  Madison Avenue Partners, LP        exited    9%  new   19%  top20  100%  n 26
+   #3  Slate Path Capital LP              exited   10%  new   14%  top20   80%  n 43
+   #4  Maple Rock Capital Partners Inc.   exited   14%  new   15%  top20   91%  n 51
+   #5  NWI Management LP                  exited   10%  new   10%  top20   88%  n 55
+   #6  Duquesne Family Office LLC         exited   16%  new   18%  top20   83%  n 60
+   #7  Donald Smith & Co., Inc.           exited    2%  new    2%  top20   70%  n 66
+   #8  Castle Hook Partners LP            exited   30%  new   32%  top20   87%  n 75
+   #9  Clearline Capital LP               exited   15%  new   17%  top20   56%  n 115
+   #10 Rubric Capital Management LP       exited    9%  new   11%  top20   67%  n 88
+   #11 Pacific Heights Asset Management L exited    0%  new    0%  top20   59%  n 75
+   #12 Sanders Capital, LLC               exited    0%  new    1%  top20   86%  n 46
+   #13 Greenlight Capital (DME Capital Ma exited    6%  new    7%  top20   94%  n 45
+   #14 Contrarius Investment Management   exited   12%  new   16%  top20   88%  n 25
+   #15 PointState Capital LP              exited   27%  new   25%  top20   81%  n 37
+   #16 Abrams Bison Investments, LLC      exited    2%  new    6%  top20  100%  n 12
+   #17 AltraVue Capital, LLC              exited    2%  new    2%  top20   89%  n 25
+   #18 Voss Capital, LP                   exited    6%  new   10%  top20   89%  n 40
+   #19 Cartenna Capital, LP               exited   46%  new   49%  top20   85%  n 28
+   #20 Kensico Capital Management Corp    exited    7%  new    5%  top20   98%  n 23
+   #21 Portolan Capital Management, LLC   exited   15%  new   19%  top20   44%  n 152
+   #22 Lyrical Asset Management LP        exited    3%  new    2%  top20   78%  n 38
+   #23 Hill City Capital, LP              exited    2%  new    4%  top20   99%  n 24
+   #24 Metropolis Capital Ltd             exited    0%  new    0%  top20  100%  n 16
+   #25 Junto Capital Management LP        exited   42%  new   39%  top20   50%  n 80
+   book median exited 9% (range 0-46%)
+######## signals_check.py
+biotech    shown  9 | rows 40 | buyer entries  88: under 1% of the fund's book  47; 'add' while the weight fell 10; 'add' that moved the weight < 0.25 pt 19; new 43 | top rows: KRSA x3 (18.3%+2.2%+0.2%) | ABVX x3 (2.1%+0.5%+0.3%) | OBX x3 (4.5%+0.7%+0.1%) | SGMT x3 (4.5%+2.1%+1.7%) | GLUE x3 (4.5%+1.4%+0.2%)
+resources  shown  4 | rows  4 | buyer entries   9: under 1% of the fund's book   4; 'add' while the weight fell  1; 'add' that moved the weight < 0.25 pt  2; new  3 | top rows: VGZ x3 (2.2%+0.4%+0.0%) | AAUC x2 (12.4%+0.9%) | IE x2 (10.0%+0.7%) | MOS x2 (6.1%+1.4%)
+energy     shown  0 | rows  0 | buyer entries   0: under 1% of the fund's book   0; 'add' while the weight fell  0; 'add' that moved the weight < 0.25 pt  0; new  0 | top rows: 
+financials shown  2 | rows  0 | buyer entries   0: under 1% of the fund's book   0; 'add' while the weight fell  0; 'add' that moved the weight < 0.25 pt  0; new  0 | top rows: 
+tech       shown  9 | rows 38 | buyer entries  99: under 1% of the fund's book  26; 'add' while the weight fell 26; 'add' that moved the weight < 0.25 pt 25; new 24 | top rows: NVDA x4 (13.6%+9.7%+3.1%+0.4%) | MRVL x4 (4.5%+3.7%+2.0%+1.3%) | INTC x4 (10.3%+2.5%+1.2%+0.4%) | SITM x4 (4.4%+4.3%+2.9%+0.2%) | CLS x4 (8.5%+5.6%+2.8%+1.3%)
+special    shown 12 | rows 40 | buyer entries  88: under 1% of the fund's book  61; 'add' while the weight fell  6; 'add' that moved the weight < 0.25 pt 12; new 62 | top rows: PCG x5 (8.3%+8.2%+2.6%+0.4%+0.0%) | PODD x3 (10.0%+0.0%+0.0%) | ORCL x3 (2.3%+1.3%+0.0%) | AMAT x3 (1.5%+1.0%+0.0%) | EAT x3 (0.0%+0.0%+0.0%)
+generalist shown 25 | rows 40 | buyer entries 103: under 1% of the fund's book  24; 'add' while the weight fell 11; 'add' that moved the weight < 0.25 pt 15; new 44 | top rows: MSFT x4 (7.1%+5.2%+1.8%+1.4%) | AMZN x4 (6.0%+5.7%+4.6%+3.9%) | ORCL x4 (5.1%+2.3%+1.4%+0.5%) | SGI x4 (3.2%+1.5%+0.6%+0.2%) | TTMI x4 (3.0%+1.2%+0.7%+0.7%)
+ALL        shown 61 | buyer entries 387: under 1% of the book 162 (42%); 'add' while the weight fell 54 (14%)
+biotech 'accumulated' (2026-09-30): 40 names, 33 in the biotech universe; priced offering filed in the quarter 7; first traded in the quarter (IPO) 4; either 8
+financials #1  QVT Financial LP                       n  81 | ROIV 55% ECO 6% ALLT 3% QQQ 2% GS 2% BRK.B 2%
+tech       #3  Peconic Partners LLC                   n   5 | PWR 56% DY 26% MTZ 14% AMC 4% AMZN 1%
+generalist #1  Tontine (Jeffrey L. Gendell)           n 100 | IESC 69% SNDK 2% WTM 2% ORCL 1% TPC 1% OC 1%
+special    #7  King Street Capital Management, L.P.   n   7 | HYG 27% NEW FORTRESS 26% BKLN 21% USHY 20% TLN 4% VST 2%
+special    #9  Cevian Capital II GP LTD               n   3 | UBS 57% ALV 23% CRH 20%
+resources  #2  Helikon Investments Ltd                n  19 | SKE 13% AAUC 12% ABVX 12% CAAP 10% PPLI 9% SGHC 8%
+energy: XLE 18.7%/yr, SPY 12.2%/yr; not shown: Merewether Investment Ma 26.4%/yr, ahead in 2 of 5; Recurrent Investment Adv 22.3%/yr, ahead in 2 of 5; Chickasaw Capital Manage 19.4%/yr, ahead in 2 of 5; RR Advisors, LLC 18.4%/yr, ahead in 3 of 5
