@@ -1,0 +1,25 @@
+month,period,line,ret,status,reason,run_utc,tool
+2026-10,live,book,-0.02354283,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,base,-0.02749985,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,trend,-0.04718575,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,carry,0.01449422,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,econ,-0.02860604,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,value,0.05596990,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,c2r1,0.00000000,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,c3r2,-0.01614459,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,c4r1,-0.00003894,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,c4r5,-0.00074052,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,spx,-0.01243579,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live,cash,0.00337500,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,book,-0.00029158,"held, not verified","held without a return in 2026-11: cm_cattle, cm_coffee, cm_gasoline, cm_heatoil, cm_soybeans, cm_sugar",2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,base,-0.00316606,"held, not verified","held without a return in 2026-11: cm_cattle, cm_coffee, cm_gasoline, cm_heatoil, cm_soybeans, cm_sugar",2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,trend,0.00271641,"held, not verified","held without a return in 2026-11: cm_cattle, cm_coffee, cm_gasoline, cm_heatoil, cm_soybeans, cm_sugar",2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,carry,-0.00648806,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,econ,-0.00271914,"held, not verified","held without a return in 2026-11: cm_cattle, cm_coffee, cm_gasoline, cm_heatoil, cm_soybeans, cm_sugar",2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,value,0.00097493,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,c2r1,0.00000000,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,c3r2,-0.01816735,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,c4r1,-0.01310945,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,c4r5,0.00000000,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,spx,-0.03360322,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-11,live,cash,0.00343333,official,,2026-12-07 03:46,gm_live-2.1.0
