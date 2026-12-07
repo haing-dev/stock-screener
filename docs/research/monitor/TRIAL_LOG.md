@@ -157,3 +157,19 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   history.json (sha256 f6c125168e8b8171...), states_deciding.csv (sha256 ac87b42e1563f6bf...), history_run.log.
   Committed as produced, before any report was written. Not run: --step select and --step portfolio (they wait for the
   S17 WRDS result, T04). Labels in the report that follows are provisional (Holm without S17).
+- **Step 4 report 2026-12-07** (from the committed history.json; nothing recomputed): docs/research/monitor/results_2026-12/
+  HISTORY_REPORT.md (every cell; written by make_report.py in the same folder, which reads history.json and only
+  applies E.label with a provisional Holm over S01-S14) and HISTORY_SUMMARY.md (plain table + 2.17 consequences).
+  Deciding labels 1975-2010: S01, S03, S11 undecided; all others too few cases; none "shown not to work". 2011-2026: S04,
+  S12 undecided; all others too few cases. Every raw placebo p in a family cell is >= 0.194, so no label can change
+  when S17 joins Holm. Move family (>= 5 design episodes): S01 dSR -0.013 p 0.886, S03 +0.010 p 0.189, S11 0.000 p
+  0.492 (k = 1, costs x1, raw); none can pass Holm at 5%. One label display fix in make_report.py before the report was
+  committed (consumer discretionary key name); no number affected.
+- **T04 package prepared 2026-12-07** (2.23 step 5; nothing queued): tools/wrdsq/lib/mon_s17_inputs.py = the module
+  built by situations_inputs run 47766652696 (situations-inputs 8a941ad), sha256 fe5aa7c19271edb1e3fe97106a108390e6cd8e2d561022d67e24224b58a80446
+  (a local rebuild from the same raw files gives identical decoded tables; only the build stamp, gzip headers and
+  float noise in two META diagnostics differ, so the run's copy is shipped); tools/wrdsq/lib/mon_s17.py sha256
+  57d267b239d09eafa368334e1dbd213b120bac59ae780c7d2d73199efea1cd59 (mon_s17-1.1.x as committed). Copies for the PC
+  runner lib in the session outputs (s17/). tests/monitor_situations_smoke.py passes with the module present.
+  Next: the coordinator copies both to the PC runner lib, reads them back, queues mon_s17_pull_v1 (re-queue until ALL
+  PULLS COMPLETE), then mon_s17_v1; then s17_result.json -> 2.1 step 6.
