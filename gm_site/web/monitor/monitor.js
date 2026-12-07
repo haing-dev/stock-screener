@@ -111,7 +111,7 @@ var renderMonitor = (function(){
   function renderHome(){
     const asof = NOW.asof, built = NOW.built;
     const dl = /^\d{4}-\d{2}-\d{2}$/.test(asof || "") ? (+asof.slice(8)) + " " + MONL[+asof.slice(5, 7) - 1] + " " + asof.slice(0, 4) : asof;
-    q("#monAsof").innerHTML = `Board as known on <b>${ex(dl)}</b>. Each reading is ranked against its own history as it was known at the time: 0 is the calmest it has been, 100 the most pressure. Data sources are refreshed every Saturday; each row shows the month its data comes from. Built ${ex(built)}.`;
+    q("#monAsof").innerHTML = `Board as known on <b>${ex(dl)}</b>. Each reading is ranked against its own history as it was known at the time: 0 is the calmest it has been, 100 the most pressure. ${NOW.refresh === "weekly" ? "Data sources are refreshed every Saturday" : "The data is not refreshed automatically yet"}; each row shows the month its data comes from. Built ${ex(built)}.`;
     q("#monLegend").innerHTML = legend();
     topList(q("#monTop"));
     board(q("#monBoard"), null);
@@ -125,7 +125,7 @@ var renderMonitor = (function(){
     TM.month = m; q("#tmMonth").value = m;
     q("#tmTitle").textContent = "The board as known at the end of " + mlo(m);
     const st = H.stops.find(s => s.start <= m && m <= s.end);
-    q("#tmStop").innerHTML = st ? `Inside the episode <b>${ex(st.title)}</b> (${ml(st.start)} to ${ml(st.end)}).` : "";
+    q("#tmStop").innerHTML = st ? `Inside the episode <b>${ex(st.title)}</b> (${TM.next || st.end <= m ? ml(st.start) + " to " + ml(st.end) : "from " + ml(st.start)}).` : "";
     qq(".tm-stops button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
     board(q("#tmBoard"), m);
     drawTM();
@@ -152,7 +152,8 @@ var renderMonitor = (function(){
     if (!ok.length){ host.innerHTML = ""; return; }
     const lo = Math.min(...ok), hi = Math.max(...ok), x = i => mL + (W - mL - mR) * i / (n - 1), y = v => mT + (Hh - mT - mB) * (1 - (v - lo) / (hi - lo || 1));
     const seg = (a, b) => { let d = "", pen = false; for (let i = a; i <= b; i++){ const v = vals[i]; if (v == null){ pen = false; continue; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; } return d; };
-    const bands = H.stops.map(s => { const a = ms.indexOf(s.start < ms[0] ? ms[0] : s.start), b = ms.indexOf(s.end > ms[n - 1] ? ms[n - 1] : s.end); return a < 0 || b < 0 ? "" : `<rect x="${x(a).toFixed(1)}" y="${mT}" width="${Math.max(1, x(b) - x(a)).toFixed(1)}" height="${Hh - mT - mB}" fill="var(--band)"><title>${ex(s.title)}</title></rect>`; }).join("");
+    const lastM = TM.next ? ms[n - 1] : TM.month;           /* episode bands only up to the chosen month unless asked (check S7) */
+    const bands = H.stops.filter(s => s.start <= lastM).map(s => { const a = ms.indexOf(s.start < ms[0] ? ms[0] : s.start), b = ms.indexOf(s.end > lastM ? lastM : s.end); return a < 0 || b < 0 ? "" : `<rect x="${x(a).toFixed(1)}" y="${mT}" width="${Math.max(1, x(b) - x(a)).toFixed(1)}" height="${Hh - mT - mB}" fill="var(--band)"><title>${ex(s.title)}</title></rect>`; }).join("");
     const ticks = []; for (let yr = +ms[0].slice(0, 4); yr <= +ms[n - 1].slice(0, 4); yr += (W < 560 ? 10 : 5)){ const i = ms.indexOf(yr + "-01"); if (i >= 0) ticks.push(`<line class="g" x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${mT}" y2="${Hh - mB}"/><text class="ax" x="${x(i).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${yr}</text>`); }
     const lv = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].filter(v => Math.log(v) >= lo && Math.log(v) <= hi).map(v => `<text class="ax" x="${mL - 6}" y="${(y(Math.log(v)) + 4).toFixed(1)}" text-anchor="end">${v.toLocaleString("en-US")}</text>`).join("");
     const after = TM.next && j < n - 1 ? `<path class="ln" d="${seg(j, n - 1)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>` : "";
@@ -160,7 +161,7 @@ var renderMonitor = (function(){
     host.innerHTML = `<svg width="${W}" height="${Hh}" role="img" aria-label="S&P 500 price level to ${mlo(TM.month)}">${bands}${ticks.join("")}${lv}
       <path class="ln" d="${seg(0, j)}" stroke="var(--ink)"/>${after}
       <line class="xh" x1="${x(j).toFixed(1)}" x2="${x(j).toFixed(1)}" y1="${mT}" y2="${Hh - mB}"/>${vals[j] != null ? `<circle cx="${x(j).toFixed(1)}" cy="${y(vals[j]).toFixed(1)}" r="3.5" fill="var(--ink)"/>` : ""}</svg>
-      <p class="ex-n">S&amp;P 500 price level at each month-end (log scale), shaded at the 14 episodes. ${val == null ? "" : "At the end of " + mlo(TM.month) + ": " + Math.round(val).toLocaleString("en-US") + "."}${TM.next ? " The dashed line is what came next." : ""}</p>`;
+      <p class="ex-n">S&amp;P 500 price level at each month-end (log scale), shaded at the episodes${TM.next ? "" : " up to the chosen month"}. ${val == null ? "" : "At the end of " + mlo(TM.month) + ": " + Math.round(val).toLocaleString("en-US") + "."}${TM.next ? " The dashed line is what came next." : ""}</p>`;
   }
   function drawStrip(host){
     const W = host.clientWidth; if (!W) return;

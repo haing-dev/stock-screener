@@ -64,6 +64,7 @@ def make_raw(raw, seed=11):
     for sid, st in (("finra_margin", "1997-01"), ("ritter_ipo", "1960-01"), ("mspd_bills", "2001-01"),
                     ("mspd_marketable", "2001-01")):
         monthly(sid, st, lv=1000 if sid != "mspd_bills" else 200, s=10, where=M_)
+    monthly("A191RL1Q225SBEA_FR", "1991-10", lv=2.5, s=0.5, q=True)       # BEA growth rate, first release (1.0.1)
     for sid, st, lv in (("GDPC1_FR", "1991-10", 8000), ("GDPC1", "1947-01", 8000), ("NCBEILQ027S_FR", "2013-04", 30000),
                         ("HNOCEAQ027S_FR", "2013-04", 20000), ("TFAABSHNO_FR", "2013-04", 70000)):
         monthly(sid, st, lv=lv, s=lv / 200, q=True)
@@ -223,6 +224,86 @@ def run(check):
     r = B._sec_ttm(f, pd.Timestamp("2024-09-30"), ["PaymentsToAcquirePropertyPlantAndEquipment"])
     check("monitor: SEC trailing year = FY + YTD - prior YTD, first-filed values", r is not None and r[0] == 130 and r[1] == 90,
           str(r))
+
+    # --- monitor-1.0.1 corrections (CHECK_STEP2_BOARD)
+    # S5: each company's change inside one XBRL concept
+    f5 = pd.DataFrame([
+        (2, "LongTermDebt", None, "2023-06-30", 100, "2023-08-01"),             # old concept, a year earlier only
+        (2, "LongTermDebtNoncurrent", None, "2023-06-30", 90, "2023-08-01"),
+        (2, "LongTermDebtNoncurrent", None, "2024-06-30", 99, "2024-08-01"),
+    ], columns=["cik", "concept", "start", "end", "val", "filed"])
+    for c in ("start", "end", "filed"):
+        f5[c] = pd.to_datetime(f5[c])
+    r5 = B._sec_ttm(f5, pd.Timestamp("2024-09-30"), ["LongTermDebt", "LongTermDebtNoncurrent"], inst=True)
+    check("monitor: SEC change computed inside one concept, never across two (S5)", r5 == (99.0, 90.0, 1), str(r5))
+    # S3: an average over 21 readings never spans a gap
+    di = list(pd.bdate_range("2019-09-02", periods=30)) + list(pd.bdate_range("2026-01-05", periods=25))
+    sm = B.span_mean(pd.Series(1.0, index=pd.DatetimeIndex(di)), 21, 35)
+    check("monitor: put/call average missing across a gap, back after 21 new days (S3)",
+          sm.iloc[25] == 1.0 and sm.iloc[30:50].isna().all() and sm.iloc[51] == 1.0)
+    # M2: unit rule and the x10 build stop
+    qi = pd.date_range("2013-04-01", periods=12, freq="QS")
+    tf = pd.Series([70000.0 * 1.01 ** k for k in range(12)], index=qi)
+    tf.iloc[8:] = tf.iloc[8:] * 1000                                         # billions -> millions at observation 9
+    uf = B.unit_fix(tf)
+    check("monitor: unit change x1000 rescaled to the first unit, earlier values untouched (M2)",
+          np.allclose(uf.values, [70000.0 * 1.01 ** k for k in range(12)]) and np.allclose(B.unit_fix(tf.iloc[:6]), tf.iloc[:6]))
+    raw2 = os.path.join(tempfile.mkdtemp(prefix="mon1_"), "raw")
+    os.makedirs(os.path.join(raw2, "research"))
+    _w(os.path.join(raw2, "research", "HNOCEAQ027S_FR.csv"), [(d.strftime("%Y-%m-%d"), 21000000.0 * 1.01 ** k) for k, d in enumerate(qi)])
+    _w(os.path.join(raw2, "research", "TFAABSHNO_FR.csv"), [(d.strftime("%Y-%m-%d"), v) for d, v in tf.items()])
+    st2 = ST.Store(raw2, R.GRID_START, asof="2016-06-30")
+    hh = B.CALC["hh_equity"](B.Ctx(st2))
+    hv = hh.v.dropna()
+    check("monitor: hh_equity in % on one unit across the source's unit change (M2)",
+          len(hv) and np.allclose(hv.values, 30.0) and hv.index[0] == pd.Period("2013-09", "M"), str(hv.head(3).to_dict()))
+    _w(os.path.join(raw2, "research", "PAYEMS_FR.csv"), [("2015-01-01", 140000), ("2015-02-01", 140200), ("2015-03-01", 1402)])
+    try:
+        B.check_jumps(ST.Store(raw2, R.GRID_START, asof="2016-06-30"))
+        check("monitor: a x100 one-step change in a B level input stops the build (M2)", False)
+    except B.BuildRefused:
+        check("monitor: a x100 one-step change in a B level input stops the build (M2)", True)
+    os.remove(os.path.join(raw2, "research", "PAYEMS_FR.csv"))
+    # M1: real GDP growth inside one vintage (RTDSM), else BEA's first-release growth rate; never two vintages' levels
+    os.makedirs(os.path.join(raw2, "monitor"))
+    _w(os.path.join(raw2, "research", "A191RL1Q225SBEA_FR.csv"), [("2024-04-01", 3.0), ("2024-07-01", 2.8)])
+    _w(os.path.join(raw2, "research", "GDPC1_FR.csv"), [("2024-04-01", 22918.7), ("2024-07-01", 23386.2)])  # 8.4%: mixed
+    st3 = ST.Store(raw2, R.GRID_START, asof="2025-01-31")
+    gg = B.gdp_growth(B.Ctx(st3), True)
+    check("monitor: gdp without RTDSM = ALFRED first-release growth rate, 2 months after the quarter (M1)",
+          np.isnan(gg.v[pd.Period("2024-07", "M")]) and gg.v[pd.Period("2024-08", "M")] == 3.0
+          and gg.v[pd.Period("2024-11", "M")] == 2.8, str(gg.v.dropna().to_dict()))
+    check("monitor: y10_ngdp has no ALFRED fallback (RTDSM only; M1)", B.gdp_growth(B.Ctx(st3), False).v.isna().all())
+    pd.DataFrame({"DATE": ["2023:Q1", "2023:Q2", "2023:Q3", "2023:Q4", "2024:Q1", "2024:Q2", "2024:Q3"],
+                  "ROUTPUT24M8": [96.0, 97.0, 98.0, 99.0, 100.0, 101.0, None],
+                  "ROUTPUT24M11": [96.0, 97.0, 98.0, 99.0, 100.0, 103.0, 105.0]}).to_excel(
+        os.path.join(raw2, "monitor", "routputmvqd.xlsx"), index=False)
+    gr = B.gdp_growth(B.Ctx(ST.Store(raw2, R.GRID_START, asof="2025-01-31")), True)
+    want = ((105.0 / 103.0) ** 4 - 1) * 100                                  # Q2 revised 101 -> 103 in the later vintage
+    check("monitor: RTDSM growth computed inside one vintage across a revision of the previous quarter (M1)",
+          abs(gr.v[pd.Period("2024-11", "M")] - want) < 1e-9 and abs(gr.v[pd.Period("2024-08", "M")] - ((101 / 100) ** 4 - 1) * 100) < 1e-9,
+          str(gr.v.dropna().to_dict()))
+    shutil.rmtree(os.path.dirname(raw2), ignore_errors=True)
+    # S4: the fetch never replaces a stored file with less or different history; N7: no query string in stored errors
+    fo = tempfile.mkdtemp(prefix="monf_")
+    F.OUT, out0 = fo, F.OUT
+    _w(os.path.join(fo, "GS10.csv"), [("2000-01-01", 6.5), ("2000-02-01", 6.6)])
+    res = []
+    for rows, nm in (([("2000-01-01", 6.5)], "fewer"), ([("2000-02-01", 6.6), ("2000-03-01", 6.0)], "later"),
+                     ([("2000-01-01", 70.0), ("2000-02-01", 6.6), ("2000-03-01", 6.0)], "x10")):
+        try:
+            F.guard("GS10.csv", rows)
+            res.append(nm + " passed")
+        except F.Refused:
+            pass
+    F.guard("GS10.csv", [("2000-01-01", 6.5), ("2000-02-01", 6.6), ("2000-03-01", 6.0)])
+    _w(os.path.join(fo, "Y_SMH.csv"), [("2000-01-01", 6.5), ("2000-02-01", 6.6)])
+    F.guard("Y_SMH.csv", [("2000-01-01", 65.0), ("2000-02-01", 66.0)], values=False)
+    F.OUT = out0
+    shutil.rmtree(fo, ignore_errors=True)
+    check("monitor: fetch refuses fewer rows, a later start or a x10 value change; keeps adjusted prices (S4)", not res, str(res))
+    ce = F.clean_error(RuntimeError("Max retries exceeded with url: /fred/series/observations?series_id=GDP&api_key=SECRET1"))
+    check("monitor: stored fetch errors drop query strings (N7)", "SECRET1" not in ce and "series_id" not in ce, ce)
     # --- parsers
     s = ST.parse_cboe("Disclaimer line\nDATE,OPEN,HIGH,LOW,CLOSE\n01/02/1990,17.24,17.24,17.24,17.24\n01/03/1990,18,18,18,18.19\n")
     check("monitor: Cboe parser", s is not None and len(s) == 2 and s.iloc[-1] == 18.19)
@@ -267,6 +348,21 @@ def run(check):
     have = [i["id"] for i in R.INDICATORS if i["cls"] != "L" and V[i["id"]].notna().any()]
     check("monitor: every non-L indicator gives readings on the invented data", len(have) == 79,
           str(sorted(set(i["id"] for i in R.INDICATORS if i["cls"] != "L") - set(have))))
+
+    # --- release delays (check S11): the newest reading of each indicator is exactly its registered delay old
+    D_ = full["dates"]
+    gord = pd.Series([p.ordinal for p in D_.index], index=D_.index)
+    bad_delay = []
+    for i in R.INDICATORS:
+        m_ = re.match(r"^(\d+) months?( after the quarter)?$", i["delay"])
+        want = 0 if i["delay"] == "none" else int(m_.group(1)) if m_ else None
+        if want is None or i["cls"] == "L" or i["id"] == "calendar":
+            continue
+        age = (gord - D_[i["id"]]).dropna()
+        if not len(age) or int(age.min()) != want:
+            bad_delay.append("%s %s/%s" % (i["id"], None if not len(age) else int(age.min()), want))
+    check("monitor: each reading enters exactly its registered delay after its data month (S11)", not bad_delay,
+          str(bad_delay[:6]))
     mism = []
     for cut in CUTS:
         r = B.compute(raw, cut=cut)
@@ -339,27 +435,92 @@ def run(check):
                     ws.cell(6 + k, c).value = d
                     ws.cell(6 + k, c + 1).value = float(abs(val) + 5)
         wb.save(p)
+    nokey = ML.report(lo, LD, asof="2026-12-05")                            # no site_key.txt in the folder
+    check("monitor: PC job without the site key writes no fifths (M5)",
+          any(ln.startswith("SITE KEY MISSING") for ln in nokey) and not any(ln.startswith(("ENC", "BUCKET", "SEALED"))
+                                                                              for ln in nokey)
+          and not os.path.exists(os.path.join(lo, ML.ENC_FILE)))
+    TEST_PW = "test-only password 7"                                         # never the real site password
+    open(os.path.join(lo, ML.KEY_FILE), "w", encoding="utf-8").write("\ufeff" + TEST_PW + "\r\n")
     lines = ML.report(lo, LD, asof="2026-12-05")
-    bk = [ln for ln in lines if ln.startswith("BUCKET")]
-    num_leak = [ln for ln in lines if ln.startswith(("BUCKET", "IND", "BLOCK")) and re.search(r"\d+\.\d{2,}", ln)]
-    check("monitor: PC lib prints fifths, flags, counts and dates only", bk and not num_leak, str(num_leak[:2]))
-    rows_, ch = MR.parse("\n".join(lines))
-    check("monitor: report parser -> buckets for all six licensed indicators",
-          {r[1] for r in rows_} == {i["id"] for i in R.INDICATORS if i["cls"] == "L"} and len(ch) >= 6)
+    plain = [ln for ln in lines if not ln.startswith("ENC ")]
+    num_leak = [ln for ln in plain if ln.startswith(("IND", "BLOCK", "SEALED")) and re.search(r"\d+\.\d{2,}", ln)]
+    check("monitor: PC report holds counts, dates and ciphertext only: no BUCKET line, no value, no password (M5)",
+          any(ln.startswith("ENC ") for ln in lines) and not any(ln.startswith("BUCKET") for ln in lines) and not num_leak
+          and not any(TEST_PW in ln for ln in lines) and os.path.exists(os.path.join(lo, ML.ENC_FILE)), str(num_leak[:2]))
+    blob, ch = MR.parse("\n".join(lines))
+    check("monitor: report parser rebuilds the sealed file (ENC parts, size and sha256 of the SEALED line)",
+          blob == open(os.path.join(lo, ML.ENC_FILE), "rb").read() and len(ch) >= 6)
+    import mon_seal as MS
+    got = MS.open_sealed(blob, TEST_PW)["buckets"]
+    check("monitor: sealed file holds fifths and flags for all six licensed indicators, nothing else",
+          set(got) == {i["id"] for i in R.INDICATORS if i["cls"] == "L"}
+          and all(len(r) == 3 and r[1] in (None, 1, 2, 3, 4, 5) and r[2] in (0, 1) for v in got.values() for r in v))
+    # pure-Python AES-GCM (PC, standard library only) = the cryptography package (site build)
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    rk = MS._expand(bytes(range(32)))
+    gcm_ok = MS._encrypt_block(rk, bytes.fromhex("00112233445566778899aabbccddeeff")).hex() == "8ea2b7ca516745bfeafc49904b496089"
+    rg = np.random.default_rng(3)
+    for nbytes in (0, 1, 16, 31, 1000):
+        k_, iv, pt, ad = (bytes(rg.integers(0, 256, n).tolist()) for n in (32, 12, nbytes, nbytes % 29))
+        gcm_ok &= MS.gcm_encrypt(k_, iv, pt, ad) == AESGCM(k_).encrypt(iv, pt, ad)
+    check("monitor: PC AES-256-GCM matches FIPS-197 and the cryptography package", gcm_ok)
+    try:
+        MS.open_sealed(blob, "wrong password")
+        check("monitor: sealed file refuses a wrong password", False)
+    except ValueError:
+        check("monitor: sealed file refuses a wrong password", True)
     tt = [None if i < 3 else float(i % 7) for i in range(200)]
     rr = ML.rank(tt, -1)
     bs = B.rank_series(pd.Series([np.nan if v is None else v for v in tt]), -1, "all")
     check("monitor: PC rank rule = board rank rule", np.allclose(np.array([np.nan if v is None else v for v in rr], float),
                                                                   bs.values, equal_nan=True))
-    try:
-        MR.parse("BUCKET spx_iv_1m 2020-01 17.25 0")
-        check("monitor: report parser refuses a value in a BUCKET line", False)
-    except ValueError:
-        check("monitor: report parser refuses a value in a BUCKET line", True)
-    bpath = os.path.join(tmp, "lseg_buckets.csv")
-    MR.main(_write_report(tmp, lines), bpath, os.path.join(tmp, "choices.csv"))
-    lb = B.lseg_buckets(bpath)
-    check("monitor: board reads the LSEG fifths file", set(lb) == {i["id"] for i in R.INDICATORS if i["cls"] == "L"})
+    for bad in ("BUCKET spx_iv_1m 2020-01 17.25 0", "BUCKET spx_iv_1m 2020-01 3 0"):
+        try:
+            MR.parse(bad)
+            check("monitor: report parser refuses any BUCKET line (M5)", False)
+        except ValueError:
+            pass
+    check("monitor: report parser refuses any BUCKET line (M5)", True)
+    epath = os.path.join(tmp, "lseg_buckets.enc")
+    MR.main(_write_report(tmp, lines), epath, os.path.join(tmp, "choices.csv"))
+    check("monitor: board JSON holds no LSEG fifths (placeholders only; M5)",
+          all(x == [None, False] for v in h["lseg"].values() for x in v)
+          and all(t["fifth"] is None and not t["flag"] for t in n["tiles"] if t["cls"] == "L"))
+    import gm_site.build as GB
+    logs = []
+    mon = GB.merge_lseg({"board_history": json.loads(json.dumps(h)), "board_now": json.loads(json.dumps(n))}, TEST_PW,
+                        epath, log=logs.append)
+    hl = mon["board_history"]["lseg"]
+    lt = [t for t in mon["board_now"]["tiles"] if t["cls"] == "L"]
+    check("monitor: site build opens the sealed fifths into its payload (history and today's tiles)",
+          set(hl) == {i["id"] for i in R.INDICATORS if i["cls"] == "L"} and all(len(v) == len(h["months"]) for v in hl.values())
+          and any(x[0] is not None for v in hl.values() for x in v) and all(t["fifth"] in (1, 2, 3, 4, 5) for t in lt),
+          str(logs))
+    logs = []
+    same = GB.merge_lseg({"board_history": json.loads(json.dumps(h))}, "not the password", epath, log=logs.append)
+    check("monitor: site build with a wrong password leaves the fifths out and goes on",
+          same["board_history"]["lseg"] == h["lseg"] and logs and "not merged" in logs[0])
+    check("monitor: preview build (no password) merges nothing",
+          GB.merge_lseg({"board_history": json.loads(json.dumps(h))}, None, epath, log=lambda *a: None)["board_history"]["lseg"]
+          == h["lseg"])
+    gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read().splitlines()
+    check("monitor: readable fifths file and site_key.txt are git-ignored",
+          "macro/site_data/monitor/lseg_buckets.csv" in gi and "site_key.txt" in gi
+          and not os.path.exists(os.path.join(ROOT, "macro", "site_data", "monitor", "lseg_buckets.csv")))
+    # weekly template from --choices keeps the daily form of the history formula that worked (check S10)
+    lo2 = os.path.join(tmp, "lseg2")
+    cpath = os.path.join(tmp, "choices_s10.csv")
+    first = next(it for it in BL.ITEMS if it[1] == "spx_iv_1m")
+    with open(cpath, "w", newline="") as f:
+        csv.writer(f).writerows([["indicator", "role", "formula"], [first[1], first[2], first[4]("M")[1:]]])
+    BL.OUT = lo2
+    made2 = BL.main([lo2, "--choices", cpath])
+    wbw = openpyxl.load_workbook([p for p in made2 if "MONW" in p][0])
+    iv = [ws.cell(4, c).value for ws in wbw.worksheets[1:] for c in range(1, ws.max_column + 1)
+          if str(ws.cell(3, c).value or "").startswith("[spx_iv_1m:iv1m]")]
+    check("monitor: weekly template from --choices = the daily form of the chosen history formula (S10)",
+          len(iv) == 1 and "Frq=D" in iv[0] and "SDate=-90" in iv[0], str(iv[:3]))
 
     # --- page fragments
     W = os.path.join(ROOT, "gm_site", "web", "monitor")

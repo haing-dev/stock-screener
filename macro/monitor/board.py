@@ -21,8 +21,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(REPO, "macro", "site_data", "monitor")
 EPISODES = os.path.join(REPO, "gm", "site_data", "episodes.json")
-LSEG_BUCKETS = os.path.join(OUT, "lseg_buckets.csv")
+# LSEG fifths (class L) never enter these JSON files: the PC job encrypts them (macro/site_data/monitor/lseg_buckets.enc)
+# and the site build merges them into its encrypted payload (MONITOR_PROTOCOL.md 1.5, monitor-1.0.1, check M5).
 BREAK = 0.05                # base change: first-release monthly log change differs from the latest series' by >= 0.05
+# 1.3 item 4b (monitor-1.0.1): first unit of the first-release level series read in money terms (dollars per unit)
+UNIT_FIRST = {"NCBEILQ027S_FR": 1e6, "HNOCEAQ027S_FR": 1e6, "TFAABSHNO_FR": 1e9, "GDP_FR": 1e9}
+B_LEVEL = ("PAYEMS_FR", "INDPRO_FR", "HOUST_FR", "M2SL_FR", "GDP_FR", "NCBEILQ027S_FR", "HNOCEAQ027S_FR", "TFAABSHNO_FR",
+           "UNRATE_FR")
+JUMP_MAX = 1.0              # base-10 log: a one-step change of more than x10 in a B level input stops the build
 TECH_COS = {"AAPL": 320193, "MSFT": 789019, "GOOGL": 1652044, "AMZN": 1018724, "META": 1326801, "NVDA": 1045810,
             "ORCL": 1341439}
 
@@ -59,6 +65,48 @@ def chained_change(fr, latest, k):
     return out.where(full.notna())
 
 
+class BuildRefused(RuntimeError):
+    """A class B level input has a one-step jump of more than x10 after the unit rule (1.3 item 4b): no board."""
+
+
+def _log10_steps(s):
+    return np.log10(s.where(s > 0) / s.shift(1).where(s.shift(1) > 0))
+
+
+def unit_fix(s):
+    """1.3 item 4b: a one-step change of x1000 (log10 within 0.5 of +-3) between consecutive first releases is a unit
+    change; the values from that observation on are rescaled to the series' FIRST unit (later data never changes an
+    earlier value)."""
+    if s is None or len(s) < 2:
+        return s
+    lr = _log10_steps(s)
+    step = pd.Series(0.0, index=s.index)
+    step[(lr - 3).abs() < 0.5] = -3.0
+    step[(lr + 3).abs() < 0.5] = 3.0
+    return s * 10.0 ** step.cumsum()
+
+
+def check_jumps(st):
+    """Stops the build (BuildRefused) when a class B level input still has a one-step change of more than x10."""
+    for name in B_LEVEL:
+        s = st.series(name)
+        if s is None or len(s) < 2:
+            continue
+        x = unit_fix(s) if name in UNIT_FIRST else s
+        lr = _log10_steps(x).abs()
+        bad = lr[lr > JUMP_MAX]
+        if len(bad):
+            raise BuildRefused("%s: one-step change of x%.0f at %s (MONITOR_PROTOCOL 1.3 item 4b): board not built"
+                               % (name, 10 ** float(bad.iloc[0]), bad.index[0].date()))
+
+
+def span_mean(s, n, max_days):
+    """1.3 item 9 (monitor-1.0.1): mean of the last n readings of a daily file, missing unless they fall within
+    max_days calendar days (never an average across a gap in the stored file)."""
+    span = pd.Series(s.index, index=s.index).diff(n - 1).dt.days
+    return s.rolling(n, min_periods=n).mean().where(span <= max_days)
+
+
 def to_month(s):
     """Series with Timestamp index -> monthly (Period) index, last value of the month."""
     return pd.Series(s.values, index=s.index.to_period("M")).groupby(level=0).last()
@@ -86,6 +134,15 @@ class Ctx:
 
     def fred(self, sid, lag=0, quarterly=False):
         return self.c(("f", sid, lag, quarterly), lambda: self.st.monthly(sid, lag=lag, quarterly=quarterly))
+
+    def fr_money(self, sid, lag=0, quarterly=False):
+        """First-release level series in dollars: unit rule (1.3 item 4b) and the series' declared first unit."""
+        def f():
+            s = self.st.series(sid)
+            if s is None:
+                return self.st.monthly("__none__")
+            return self.st.monthly(None, lag=lag, quarterly=quarterly, s=unit_fix(s) * UNIT_FIRST[sid])
+        return self.c(("fr$", sid, lag, quarterly), f)
 
     def daily(self, name, lag_days=0):
         return self.c(("d", name, lag_days), lambda: self.st.asof_daily(self.st.series(name), lag_days))
@@ -187,53 +244,57 @@ def _sec_ttm(facts, asof, concept_list, inst=False):
     f = facts[facts["concept"].isin(concept_list)]
     if not len(f):
         return None
-    f = f.sort_values("filed", kind="stable").drop_duplicates(["cik", "start", "end"], keep="first")  # first filed
-    f = f[f["filed"] <= asof]
+    f = f.sort_values("filed", kind="stable").drop_duplicates(["cik", "concept", "start", "end"], keep="first")
+    f = f[f["filed"] <= asof]                                           # first filed, known by asof
     if not len(f):
         return None
-    day = pd.Timedelta(days=1)
-    tol = 10
     now_tot = prev_tot = 0.0
     n = 0
-    for cik, g in f.groupby("cik"):
-        rec = list(zip(g["start"], g["end"], g["val"]))
-        near = lambda a, b: a is not None and b is not None and not pd.isna(a) and abs((a - b).days) <= tol  # noqa: E731
-        if inst:
-            rec.sort(key=lambda r: r[1])
-            e = rec[-1][1]
-            back = [r for r in rec if near(r[1], e - pd.DateOffset(years=1))]
-            if not back:
-                continue
-            now_tot += float(rec[-1][2])
-            prev_tot += float(back[-1][2])
-            n += 1
-            continue
-        rec = [r for r in rec if not pd.isna(r[0])]
-        if not rec:
-            continue
-
-        def ttm(end):
-            rows = [r for r in rec if near(r[1], end)]
-            if not rows:
-                return None
-            ann = [r for r in rows if 350 < (r[1] - r[0]).days < 380]
-            if ann:
-                return float(ann[0][2])
-            ytd = min(rows, key=lambda r: r[0])                         # longest year-to-date figure ending then
-            s0 = ytd[0]
-            fy = [r for r in rec if near(r[1], s0 - day) and 350 < (r[1] - r[0]).days < 380]
-            py = [r for r in rec if near(r[1], end - pd.DateOffset(years=1)) and near(r[0], s0 - pd.DateOffset(years=1))]
-            if not fy or not py:
-                return None
-            return float(fy[0][2]) + float(ytd[2]) - float(py[0][2])
-        e = max(r[1] for r in rec)
-        a, b = ttm(e), ttm(e - pd.DateOffset(years=1))
-        if a is None or b is None or b == 0:
-            continue
-        now_tot += a
-        prev_tot += b
-        n += 1
+    for _cik, g in f.groupby("cik"):
+        e = g["end"].max()                       # the company's latest period end over the registered concepts
+        for c in concept_list:                   # 1.3 item 6 (1.0.1): each company's change inside one concept
+            gc = g[g["concept"] == c]
+            r = _sec_one(list(zip(gc["start"], gc["end"], gc["val"])), e, inst) if len(gc) else None
+            if r is not None:
+                now_tot += r[0]
+                prev_tot += r[1]
+                n += 1
+                break
     return (now_tot, prev_tot, n) if n and prev_tot else None
+
+
+def _sec_one(rec, e, inst, tol=10):
+    """(figure for the period ending e, figure a year earlier) of one company in one concept, or None."""
+    day = pd.Timedelta(days=1)
+    near = lambda a, b: a is not None and b is not None and not pd.isna(a) and abs((a - b).days) <= tol  # noqa: E731
+    if inst:
+        now = [r for r in rec if near(r[1], e)]
+        back = [r for r in rec if near(r[1], e - pd.DateOffset(years=1))]
+        if not now or not back:
+            return None
+        return float(now[-1][2]), float(back[-1][2])
+    rec = [r for r in rec if not pd.isna(r[0])]
+    if not rec:
+        return None
+
+    def ttm(end):
+        rows = [r for r in rec if near(r[1], end)]
+        if not rows:
+            return None
+        ann = [r for r in rows if 350 < (r[1] - r[0]).days < 380]
+        if ann:
+            return float(ann[0][2])
+        ytd = min(rows, key=lambda r: r[0])                         # longest year-to-date figure ending then
+        s0 = ytd[0]
+        fy = [r for r in rec if near(r[1], s0 - day) and 350 < (r[1] - r[0]).days < 380]
+        py = [r for r in rec if near(r[1], end - pd.DateOffset(years=1)) and near(r[0], s0 - pd.DateOffset(years=1))]
+        if not fy or not py:
+            return None
+        return float(fy[0][2]) + float(ytd[2]) - float(py[0][2])
+    a, b = ttm(e), ttm(e - pd.DateOffset(years=1))
+    if a is None or b is None or b == 0:
+        return None
+    return a, b
 
 
 def sec_facts(st):
@@ -311,6 +372,7 @@ def calc_rtdsm(cx, var, yoy):
         if cur is None:
             continue
         s = vint[cur].dropna()
+        s = s[s.index.asfreq("M", "end") <= per - 2]      # registered delay: 2 months after the quarter (check S11)
         if len(s) < 5:
             continue
         last = s.index[-1]
@@ -323,39 +385,23 @@ def calc_rtdsm(cx, var, yoy):
     return RT(v, d)
 
 
-def quarterly_fr_growth(cx, sid, latest_sid, yoy):
-    """ALFRED first-release quarterly level -> growth (yoy: 4 quarters; else latest quarter annualised), base-change rule
-    for real GDP (latest-revised series only to find base changes). Enters 2 months after the quarter."""
+def alfred_growth(cx, sid):
+    """ALFRED first release of a published quarterly growth rate (A191RL1Q225SBEA: BEA's % change at an annual rate,
+    computed inside one vintage) -> reading 2 months after the quarter (monitor-1.0.1, check M1)."""
     fr = cx.st.series(sid)
     if fr is None:
         return cx.st.monthly("__none__")
-    q = pd.Series(fr.values, index=fr.index.to_period("Q")).groupby(level=0).last()
-    lat = cx.st.series(latest_sid) if latest_sid else None
-    latq = pd.Series(lat.values, index=lat.index.to_period("Q")).groupby(level=0).last() if lat is not None else None
-    lr = np.log(q).diff()
-    if latq is not None:
-        ll = np.log(latq.reindex(q.index)).diff()
-        brk = ((lr - ll).abs() >= BREAK) & ll.notna()
-    else:
-        brk = pd.Series(False, index=q.index)
-    k = 4 if yoy else 1
-    ok = lr.notna() & ~brk
-    s = lr.where(ok, 0.0).rolling(k, min_periods=k).sum()
-    n = ok.astype(float).rolling(k, min_periods=k).sum()
-    full = lr.notna().astype(float).rolling(k, min_periods=k).sum() >= k - 0.5
-    if yoy:
-        out = (np.exp(s * k / n.where(n > 0)) - 1) * 100
-    else:
-        out = (np.exp(s * 4 / n.where(n > 0)) - 1) * 100
-    out = out.where(full)
-    m = pd.Series(out.values, index=q.index.asfreq("M", "start"))
-    return m_rt(cx.st, m.dropna(), lag=2, quarterly=True)
+    return cx.st.monthly(None, lag=2, quarterly=True, s=fr)
 
 
 def gdp_growth(cx, real):
+    """Growth as first published: RTDSM inside one vintage; real growth falls back on ALFRED's first-release growth
+    rate where no RTDSM vintage covers the month; nominal 4-quarter growth is RTDSM only (1.0.1)."""
     a = calc_rtdsm(cx, "ROUTPUT" if real else "NOUTPUT", yoy=not real)
-    b = quarterly_fr_growth(cx, "GDPC1_FR" if real else "GDP_FR", "GDPC1" if real else None, yoy=not real)
-    return RT(a.v.combine_first(b.v), a.d.combine_first(b.d))
+    if not real:
+        return a
+    b = alfred_growth(cx, "A191RL1Q225SBEA_FR")
+    return RT(a.v.combine_first(b.v), a.d.where(a.v.notna()).combine_first(b.d))
 
 
 def cftc_sp(cx):
@@ -750,8 +796,8 @@ def build_calc():
 
     @reg("mcap_gdp")
     def _(cx):
-        a, b = cx.fred("NCBEILQ027S_FR", lag=1, quarterly=True), cx.fred("GDP_FR", lag=1, quarterly=True)
-        return RT.of(a.v / b.v, a, b)
+        a, b = cx.fr_money("NCBEILQ027S_FR", lag=3, quarterly=True), cx.fr_money("GDP_FR", lag=3, quarterly=True)
+        return RT.of(a.v / b.v * 100, a, b)                     # % (1.3 item 4b); 3 months after the quarter
 
     @reg("rally")
     def _(cx):
@@ -854,7 +900,7 @@ def build_calc():
             rts.append(RT.of((x.v.shift(12) / x.v - 1) * 100, x))
         v = pd.concat([r.v for r in rts], axis=1)
         dd = pd.concat([r.d for r in rts], axis=1)
-        return RT(v.mean(axis=1), dd.max(axis=1).where(v.notna().any(axis=1)))
+        return RT(v.mean(axis=1), dd.min(axis=1).where(v.notna().any(axis=1)))     # oldest input month (1.3 item 3)
 
     @reg("copper_12m")
     def _(cx):
@@ -866,7 +912,7 @@ def build_calc():
         a, b = cx.fred("IRLTLT01DEM156N", lag=1), cx.fred("IRLTLT01GBM156N", lag=1)
         ca, cb = a.v - a.v.shift(12), b.v - b.v.shift(12)
         v = pd.concat([ca, cb], axis=1).mean(axis=1)
-        dd = pd.concat([a.d.where(ca.notna()), b.d.where(cb.notna())], axis=1).max(axis=1)
+        dd = pd.concat([a.d.where(ca.notna()), b.d.where(cb.notna())], axis=1).min(axis=1)    # oldest input month
         return RT(v, dd.where(v.notna()))
 
     @reg("cli_major")
@@ -913,7 +959,7 @@ def build_calc():
         b = cx.fred("BAA10YM")
         m = cx.mkt_rt()
         vol = m.v.rolling(6).std() * math.sqrt(12) * 100
-        return RT.of(b.v / vol, b, m)
+        return RT.of(b.v / (vol / 100), b, m)                   # registered: the 'vol' indicator / 100 (check N1)
 
     @reg("vix")
     def _(cx):
@@ -945,8 +991,8 @@ def build_calc():
 
     @reg("hh_equity")
     def _(cx):
-        a, b = cx.fred("HNOCEAQ027S_FR", lag=1, quarterly=True), cx.fred("TFAABSHNO_FR", lag=1, quarterly=True)
-        return RT.of(a.v / b.v * 100, a, b)
+        a, b = cx.fr_money("HNOCEAQ027S_FR", lag=3, quarterly=True), cx.fr_money("TFAABSHNO_FR", lag=3, quarterly=True)
+        return RT.of(a.v / b.v * 100, a, b)                     # % (1.3 item 4b); 3 months after the quarter
 
     @reg("ipo")
     def _(cx):
@@ -979,7 +1025,7 @@ def build_calc():
             return cx.st.monthly("__none__")
         if cx.st.cut is not None:
             s = s[s.index <= cx.st.cut]
-        return cx.st.asof_daily(s.rolling(21, min_periods=21).mean().dropna(), 0)
+        return cx.st.asof_daily(span_mean(s, 21, 35).dropna(), 0)
 
     @reg("aaii")
     def _(cx):
@@ -1039,22 +1085,11 @@ def rank_series(x, d, window="all", seg=None, min_n=R.MIN_READINGS, last_n=R.LAS
     return pd.Series(out, index=x.index)
 
 
-def lseg_buckets(path=LSEG_BUCKETS):
-    """month,indicator,bucket,flag CSV written from the PC job report (tools/bbgq/mon_lseg_from_report.py)."""
-    if not os.path.exists(path):
-        return {}
-    df = pd.read_csv(path, dtype=str)
-    out = {}
-    for _, r in df.iterrows():
-        out.setdefault(r["indicator"], {})[r["month"]] = (int(r["bucket"]) if str(r["bucket"]).isdigit() else None,
-                                                          r.get("flag") == "1")
-    return out
-
-
 # =================================================================== the board
 def compute(raw, cut=None, asof=None):
     """-> dict with grid, values, data months, scores, group scores (all DataFrames on the grid) and S&P level."""
     st = Store(raw, R.GRID_START, cut=cut, asof=asof)
+    check_jumps(st)                                   # 1.3 item 4b: refuse a board built on a broken level series
     cx = Ctx(st)
     vals, dmon, scs, segs = {}, {}, {}, {}
     for i in R.INDICATORS:
@@ -1119,7 +1154,6 @@ def history_json(res, built=None, fetched=None):
     ix = [g.get_loc(p) for p in show]
     groups, inds = meta()
     V, D, S, G = res["values"], res["dates"], res["scores"], res["groups"]
-    lb = lseg_buckets()
     out = {"version": R.VERSION, "built": built or time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
            "data_asof": str(st.asof.date()), "fetched": fetched, "months": [str(p) for p in show],
            "groups": groups, "indicators": inds, "score": {}, "value": {}, "age": {}, "segment": {}, "group_score": {},
@@ -1129,7 +1163,7 @@ def history_json(res, built=None, fetched=None):
     for i in R.INDICATORS:
         k = i["id"]
         if i["cls"] == "L":
-            out["lseg"][k] = [list(lb.get(k, {}).get(str(p), (None, False))) for p in show]
+            out["lseg"][k] = [[None, False] for _p in show]      # placeholders: fifths only in the site payload
             continue
         out["value"][k] = [_r(V[k].iloc[j]) for j in ix]
         out["score"][k] = [None if pd.isna(S[k].iloc[j]) else int(round(S[k].iloc[j])) for j in ix]
@@ -1147,16 +1181,12 @@ def now_json(res, built=None, fetched=None):
     j = len(g) - 1
     groups, inds = meta()
     V, D, S, G = res["values"], res["dates"], res["scores"], res["groups"]
-    lb = lseg_buckets()
     tiles = []
     for i in R.INDICATORS:
         k = i["id"]
         t = {"id": k, "group": i["group"], "cls": i["cls"]}
         if i["cls"] == "L":
-            months = sorted(lb.get(k, {}))
-            last = months[-1] if months else None
-            b = lb[k][last] if last else (None, False)
-            t.update({"fifth": b[0], "flag": bool(b[1]), "data_month": last, "value": None, "score": None})
+            t.update({"fifth": None, "flag": False, "data_month": None, "value": None, "score": None})  # site merges
         else:
             jj = j if not pd.isna(V[k].iloc[j]) or j == 0 else j - 1      # latest reading: this month, else last month
             v, s, dm = V[k].iloc[jj], S[k].iloc[jj], D[k].iloc[jj]
@@ -1179,6 +1209,7 @@ def now_json(res, built=None, fetched=None):
                        n_total=sum(1 for t in tiles if t["group"] == gm["id"])))
     return {"version": R.VERSION, "built": built or time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
             "asof": str(st.asof.date()), "month": str(g[j]), "fetched": fetched, "groups": gr, "tiles": tiles,
+            "refresh": os.environ.get("MONITOR_REFRESH") or None,     # "weekly" only from the switched-on workflow
             "indicators": inds}
 
 

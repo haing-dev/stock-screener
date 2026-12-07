@@ -1,7 +1,8 @@
 """LSEG workbooks for the market monitor (MONITOR_PROTOCOL.md part 1, class L; plan v1.1 sections 5.6 and 9).
 Empty formula templates only: the user opens each file in Excel with Workspace signed in, waits until the Check sheet's
 B4 stops changing, saves (Ctrl+S). Values never leave her PC: the PC job tools/bbgq/jobs/mon_lseg_v1.py turns them into
-real-time fifths (1-5) and on/off flags, and prints only those, counts and dates.
+real-time fifths (1-5) and on/off flags, prints only counts and dates, and seals the fifths with the site password that
+the user saved once in site_key.txt in the same folder (monitor-1.0.1, check M5).
 
 USER RULE 2026-11-26: chopped small (at most ~360 monthly or ~60 daily series per file), one small block per formula
 (here: one code and one field per formula), one sheet per market, no stray sheets.
@@ -17,6 +18,7 @@ usage: python3 docs/data_requests/build_lseg_monitor.py [out dir] [--choices CHO
   that worked.
 """
 import csv
+import datetime as dt
 import os
 import sys
 
@@ -27,6 +29,8 @@ from openpyxl.utils import get_column_letter as L
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "lseg_monitor_2026-12-06")
 END = "2026-12-04"
+# monitor-1.0.1 (check S10): the weekly HistoricalPricing blocks start 90 days before the build day and end far ahead
+WEEK_START = (dt.date.today() - dt.timedelta(days=90)).strftime("%d-%b-%Y")
 ROW0, ROWN, W = 6, 12000, 4
 MAX = {"M": 360, "D": 60}
 DSOPT = ("RowHeader=true;TimeSeriesList=true;ColHeader=true;DispSeriesDescription=false;YearlyTSFormat=false;"
@@ -96,7 +100,7 @@ for root, near, far, st in (("ED", "<EDc1>", "<EDc5>", "1981-12-31"), ("SOFR", "
                       lambda per, c=code, st=st: ds(c, "", st, frq=per) if per == "M" else ds(c, "", "-3M", frq="D")))
 for role, ric in (("sofr_near", "SRAc1"), ("sofr_far", "SRAc5")):
     ITEMS.append(("SOFR", "rate_path_fut", role, "SOFR futures %s via historical pricing (%s)" % (role.split("_")[1], ric),
-                  lambda per, r=ric: hp(r) if per == "M" else hp(r, "01-Sep-2026", "31-Dec-2026", "P1D")))
+                  lambda per, r=ric: hp(r) if per == "M" else hp(r, WEEK_START, "31-Dec-2030", "P1D")))
 
 FILES = {"MON1_spx_options": ("SPX_IV", "SPX_SKEW", "SPX_PCR"), "MON2_forward_eps": ("SP500", "US_RATES", "SECTORS"),
          "MON3_rate_futures": ("ED", "SOFR")}
@@ -173,13 +177,20 @@ def main(argv):
                           [it for it in ITEMS if it[0] in sheets], "M"))
     weekly = [it for it in ITEMS if it[1] != "probe"]
     if ch:
+        # check S10: keep, per role, the weekly (daily) form of the history formula that worked, so history and weekly
+        # read the same field; a chosen text that matches no item is used as written
         seen, weekly2 = set(), []
         for sh, ind, role, what, f in weekly:
-            if (ind, role) in ch and (ind, role) not in seen:
-                seen.add((ind, role))
-                weekly2.append((sh, ind, role, what + " (chosen)", lambda per, t=ch[(ind, role)]: "=" + t.lstrip("=")))
-            elif (ind, role) not in ch:
+            want = ch.get((ind, role))
+            if want is None:
                 weekly2.append((sh, ind, role, what, f))
+            elif (ind, role) not in seen and f("M").lstrip("=") == want.lstrip("="):
+                seen.add((ind, role))
+                weekly2.append((sh, ind, role, what + " (chosen)", f))
+        for (ind, role), t in ch.items():
+            if (ind, role) not in seen and ind != "probe" and any(it[1] == ind and it[2] == role for it in weekly):
+                sh = next(it[0] for it in weekly if it[1] == ind and it[2] == role)
+                weekly2.append((sh, ind, role, "chosen formula as written", lambda per, t=t: "=" + t.lstrip("=")))
         weekly = weekly2
     made.append(write("MONW_weekly", "Market monitor LSEG weekly file (daily, last 3 months; refresh every week)",
                       weekly, "D"))
@@ -187,7 +198,9 @@ def main(argv):
         f.write("Market monitor LSEG files (empty formula templates, built by docs/data_requests/build_lseg_monitor.py).\n"
                 "Copy to G:\\My Drive\\Screener project\\LSEG\\11_monitor on the PC. Refresh MON1-MON3 once (history), and\n"
                 "MONW_weekly every week before the Saturday run: open with Workspace signed in, wait until Check!B4 stops\n"
-                "changing, Ctrl+S. Then the job mon_lseg_v1 (tools/bbgq/jobs) turns them into fifths 1-5 and flags only.\n"
+                "changing, Ctrl+S. Then the job mon_lseg_v1 (tools/bbgq/jobs) turns them into fifths 1-5 and flags only,\n"
+                "and seals them with the site password: save that password ONCE in site_key.txt in the same folder (one\n"
+                "line, nothing else); without that file the job writes no fifths. Never paste the password into a chat.\n"
                 "Nothing in these files may be committed or pasted anywhere (licence: values stay on the PC).\n")
     return made
 

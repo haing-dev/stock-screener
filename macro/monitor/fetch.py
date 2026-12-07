@@ -9,6 +9,7 @@ SEC_USER_AGENT for SEC company facts)
 import csv
 import io
 import json
+import math
 import os
 import re
 import time
@@ -26,8 +27,11 @@ OUT = os.path.join(FT.RAW, "monitor")
 FRED_LATEST = ["ICNSA", "CPIAUCNS", "CPILFENS", "MICH", "GS10", "TB3MS", "GS1", "GS2", "FEDFUNDS", "BAA10YM", "AAA10YM",
                "DRTSCILM", "WTISPLC", "DGS10", "T10YIE", "VIXCLS", "WALCL", "WTREGEN", "RRPONTSYD", "EXSFUS", "EXINUS",
                "EXKOUS", "EXMXUS", "EXBZUS", "IRLTLT01DEM156N", "IRLTLT01GBM156N", "TWEXMMTH", "DTWEXBGS",
-               "DNRGRC1M027SBEA", "PCE", "INDPRO", "GDPC1"]
-FRED_FIRST = ["UNRATE", "PAYEMS", "INDPRO", "HOUST", "GDPC1", "GDP", "M2SL", "NCBEILQ027S", "HNOCEAQ027S", "TFAABSHNO"]
+               "DNRGRC1M027SBEA", "PCE", "INDPRO"]
+# monitor-1.0.1 (check M1): real GDP growth as first published = ALFRED first release of A191RL1Q225SBEA (BEA's growth
+# rate, inside one vintage); GDPC1 levels are no longer read
+FRED_FIRST = ["UNRATE", "PAYEMS", "INDPRO", "HOUST", "A191RL1Q225SBEA", "GDP", "M2SL", "NCBEILQ027S", "HNOCEAQ027S",
+              "TFAABSHNO"]
 YAHOO_M = sorted(set(["SPY", "HYG", "IEF", "KBE", "XLE", "XLK", "SMH", "IGV", "VOX", "IWM", "RSP", "DX-Y.NYB", "XLP", "XLY"]
                      + [i["etf"] for i in MC.INDUSTRIES]))
 YAHOO_D = ["^GSPC", "^VIX3M"]
@@ -52,6 +56,57 @@ SEC_CONCEPTS = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquire
                 "LongTermDebtNoncurrent"]
 
 
+class Refused(RuntimeError):
+    """The new download would replace a stored file with less or different history (check S4): old file kept."""
+
+
+def _rows_of(name):
+    p = os.path.join(OUT, name)
+    if not os.path.exists(p):
+        return None
+    with open(p, newline="", encoding="utf-8", errors="replace") as f:
+        return [r for r in list(csv.reader(f))[1:] if r]
+
+
+def _num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v > 0 else None
+
+
+def guard(name, new_rows, dated=True, values=True):
+    """monitor-1.0.1 (check S4): refuse (raise Refused) to replace a stored file when the new download has fewer rows,
+    starts later, ends earlier, or an overlapping value differs by more than x10 (values=False: not checked, e.g.
+    Yahoo adjusted prices, which are rescaled whole at each split). No stored file: nothing to compare."""
+    old = _rows_of(name)
+    if not old:
+        return
+    new = [[str(c) for c in r] for r in new_rows if len(r)]
+    if len(new) < len(old):
+        raise Refused("refused: %d rows < %d stored" % (len(new), len(old)))
+    if not dated:
+        return
+    od, nd = sorted(r[0] for r in old), sorted(r[0] for r in new)
+    if nd[0] > od[0]:
+        raise Refused("refused: starts %s, stored file starts %s" % (nd[0], od[0]))
+    if nd[-1] < od[-1]:
+        raise Refused("refused: ends %s, stored file ends %s" % (nd[-1], od[-1]))
+    if values:
+        ov = {r[0]: _num(r[1]) for r in old if len(r) > 1}
+        for r in new:
+            a, b = ov.get(r[0]), _num(r[1]) if len(r) > 1 else None
+            if a and b and abs(math.log10(b / a)) > 1:
+                raise Refused("refused: value at %s differs by more than x10 from the stored one" % r[0])
+
+
+def clean_error(e):
+    """Stored fetch errors keep no query string (an API key could sit in a URL; check N7)."""
+    t = re.sub(r"\?[^\s'\"]+", "?...", str(e))                     # any query string, full or relative URL
+    return re.sub(r"(?i)(api_key|key|token)=[^&\s'\"]+", r"\1=***", t)[:160]
+
+
 def _save(name, content):
     os.makedirs(OUT, exist_ok=True)
     mode = "wb" if isinstance(content, (bytes, bytearray)) else "w"
@@ -59,7 +114,9 @@ def _save(name, content):
         f.write(content)
 
 
-def _csv_rows(name, rows, header=("date", "value")):
+def _csv_rows(name, rows, header=("date", "value"), check=True):
+    if check:
+        guard(name, rows, dated=header[0].lower() == "date", values=not name.startswith("Y_"))
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(header)
@@ -174,7 +231,7 @@ def run(log=print, today=None):
             info = fn()
             S[name] = dict({"ok": True}, **(info or {}))
         except Exception as e:  # noqa: BLE001
-            S[name] = {"ok": False, "error": str(e)[:160], "kept_old_file": os.path.exists(os.path.join(OUT, name))
+            S[name] = {"ok": False, "error": clean_error(e), "kept_old_file": os.path.exists(os.path.join(OUT, name))
                        or os.path.exists(os.path.join(OUT, name + ".csv"))}
 
     for sid in FRED_LATEST:
@@ -212,8 +269,13 @@ def run(log=print, today=None):
     for name, idx in CBOE.items():
         def f(name=name, idx=idx):
             txt = FT._get(CBOE_URL % idx).text
-            if parse_cboe(txt) is None:
+            new = parse_cboe(txt)
+            if new is None:
                 raise RuntimeError("no rows parsed")
+            p = os.path.join(OUT, name)
+            old = parse_cboe(open(p, encoding="utf-8", errors="replace").read()) if os.path.exists(p) else None
+            if old is not None:
+                guard_series(old, new)
             _save(name, txt)
             return {"bytes": len(txt)}
         attempt(name, f)
@@ -236,6 +298,37 @@ def run(log=print, today=None):
     return man
 
 
+def guard_series(old, new, values=True):
+    """guard() for parsed date-indexed Series (Cboe history files, SqueezeMetrics)."""
+    old, new = old.dropna(), new.dropna()
+    if not len(old):
+        return
+    rows = lambda x: [[d.strftime("%Y-%m-%d"), v] for d, v in x.items() if not pd.isna(d)]  # noqa: E731
+    o = rows(old)
+    if len(new) < len(o):
+        raise Refused("refused: %d rows < %d stored" % (len(new), len(o)))
+    n = rows(new)
+    od, nd = sorted(r[0] for r in o), sorted(r[0] for r in n)
+    if nd[0] > od[0] or nd[-1] < od[-1]:
+        raise Refused("refused: new file covers %s..%s, stored %s..%s" % (nd[0], nd[-1], od[0], od[-1]))
+    if values:
+        ov = {r[0]: _num(r[1]) for r in o}
+        for d, v in n:
+            a, b = ov.get(d), _num(v)
+            if a and b and abs(math.log10(b / a)) > 1:
+                raise Refused("refused: value at %s differs by more than x10 from the stored one" % d)
+
+
+def putcall_days(path, end, cap=90):
+    """Business days to fetch: from the day after the last stored date, at most `cap` calendar days back."""
+    start = end - pd.Timedelta(days=cap)
+    if os.path.exists(path):
+        s = parse_putcall(open(path, encoding="utf-8", errors="replace").read())
+        if s is not None and len(s):
+            start = max(start, s.index.max() + pd.Timedelta(days=1))
+    return pd.bdate_range(start, end)
+
+
 def _bytes_to(name, content):
     if len(content) < 200 or content[:1] == b"<":
         raise RuntimeError("not a data file (%d bytes)" % len(content))
@@ -249,12 +342,18 @@ def _squeeze():
     df.columns = [c.strip().lower() for c in df.columns]
     if not {"date", "gex"} <= set(df.columns):
         raise RuntimeError("columns %s" % list(df.columns)[:6])
+    p = os.path.join(OUT, "squeeze_dix.csv")
+    if os.path.exists(p):
+        o = pd.read_csv(p)
+        guard_series(pd.Series(o["gex"].values, index=pd.to_datetime(o["date"], errors="coerce")),
+                     pd.Series(df["gex"].values, index=pd.to_datetime(df["date"], errors="coerce")), values=False)
     _save("squeeze_dix.csv", df.to_csv(index=False))
     return {"rows": len(df)}
 
 
 def _putcall(today=None):
-    """Archive file (2006-2019) once, then each run the Cboe daily statistics of the last 10 calendar days, appended."""
+    """Archive file (2006-2019) once, then each run the Cboe daily statistics from the day after the last stored date
+    (at most 90 days back; check S3: a missed week is filled at the next run), appended."""
     p = os.path.join(OUT, "cboe_equity_pc.csv")
     new = {}
     if not os.path.exists(p):
@@ -262,7 +361,7 @@ def _putcall(today=None):
         if s is not None:
             new.update({d.strftime("%Y-%m-%d"): v for d, v in s.items()})
     end = pd.Timestamp(today or time.strftime("%Y-%m-%d"))
-    for d in pd.bdate_range(end - pd.Timedelta(days=10), end):
+    for d in putcall_days(p, end):
         try:
             js = FT._get("https://cdn.cboe.com/data/us/options/market_statistics/daily/%s_daily_options"
                          % d.strftime("%Y-%m-%d"), tries=1).json()
@@ -337,7 +436,7 @@ def _ritter():
 
 def _mspd():
     url = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_1"
-           "?fields=record_date,security_type_desc,security_class_desc,total_mil_amt&page[size]=10000")
+           "?fields=record_date,security_type_desc,security_class_desc,total_mil_amt&sort=-record_date&page[size]=10000")
     js = FT._get(url).json()
     bills, tot = parse_mspd(js)
     if not bills or not tot:

@@ -51,6 +51,8 @@ Code brought to the registration (no definition change):
 - M3 mcap_gdp, hh_equity enter 3 months after the quarter (code had 1).
 - N1 credit_priced value = Baa spread / (vol / 100) as registered (code divided by vol in %; ranks unchanged).
 - N2 em_fx, yields_abroad store the OLDEST input month as data month (1.3 item 3).
+- (added with the code, found by the new delay test S11) RTDSM readings use only quarters at least 2 months old at the
+  month-end, as registered (real vintages already respect this; invented test vintages did not).
 Licensed fifths (M5; protocol 1.5): the LSEG fifths never reach git in readable form. The PC job (mon_lseg-1.1.0)
 encrypts them (gzip JSON, AES-256-GCM, key PBKDF2-SHA256 250,000 iterations with a random salt in the file header: the
 scheme of the site payload) with the site password that the user saves once in a text file on her PC

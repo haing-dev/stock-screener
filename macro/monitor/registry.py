@@ -2,7 +2,7 @@
 registered 2026-12-06 before this code). Declarations only; the calculations are in macro/monitor/board.py (CALC), one per id.
 Change = new VERSION + macro/CHANGES.md entry first. Macro Compass (macro/registry.py 5.0.2) is a separate, frozen module.
 """
-VERSION = "monitor-1.0.0"
+VERSION = "monitor-1.0.1"
 GRID_START = "1950-01"          # first month of the monthly grid
 SHOW_FROM = "1975-01"           # first month of the time machine
 MIN_READINGS = 120              # 10 years of the indicator's own readings before a score
@@ -52,8 +52,10 @@ ind("curve", "growth", "Yield curve (10-year minus 3-month)",
     "10-year Treasury yield minus the 3-month Treasury bill rate (monthly averages)", -1, "A", "1953-04",
     "FRED GS10, TB3MS", "none", ref=0.0, unit="pts")
 ind("gdp", "growth", "Real GDP growth as first published",
-    "Real GDP growth in the latest quarter at an annual rate, as first published", -1, "B", "1965-11 (RTDSM) / 1991-10 (ALFRED)",
-    "Philadelphia Fed real-time data set ROUTPUT vintages (new fetch); ALFRED first release of GDPC1 where RTDSM has no vintage",
+    "Real GDP growth in the latest quarter at an annual rate, as first published", -1, "B",
+    "1965-11 (RTDSM) / ALFRED vintages of A191RL1Q225SBEA",
+    "Philadelphia Fed real-time data set ROUTPUT vintages, growth inside one vintage (new fetch); where RTDSM has no "
+    "vintage, the ALFRED first release of A191RL1Q225SBEA (BEA's published % change at an annual rate; new fetch) (1.0.1)",
     "2 months after the quarter", unit="%")
 # ---------------------------------------------------------------- inflation
 ind("cpi", "inflation", "Consumer prices vs a year ago",
@@ -84,8 +86,9 @@ ind("realyield", "rates", "Real 10-year yield",
     "1953-04", "FRED GS10, CPIAUCNS", "1 month (CPI)", unit="pts")
 ind("y10_ngdp", "rates", "10-year yield against growth in money terms",
     "10-year Treasury yield minus nominal GDP against 4 quarters earlier as known at the time, points", +1, "B",
-    "1965-11 (RTDSM) / 1991-10 (ALFRED)",
-    "GS10; Philadelphia Fed RTDSM NOUTPUT vintages (new fetch); ALFRED first release of GDP where RTDSM has no vintage",
+    "1965-11 (RTDSM)",
+    "GS10; Philadelphia Fed RTDSM NOUTPUT vintages, growth inside one vintage (new fetch); missing where RTDSM has no "
+    "vintage (1.0.1)",
     "2 months after the quarter", ref=0.0, unit="pts")
 ind("bondvol", "rates", "Swings in the 10-year yield",
     "Standard deviation of daily changes in the 10-year Treasury yield over the last 63 trading days, annualised, points",
@@ -152,8 +155,8 @@ ind("ey_gap", "valuation", "Earnings yield against the 10-year yield",
     "Last 12 months' earnings (counted 6 months late) over the S&P 500 price, minus the 10-year Treasury yield, points", -1,
     "A", "1953-04", "Shiller / multpl earnings, S&P 500, GS10", "earnings 6 months", unit="pts")
 ind("mcap_gdp", "valuation", "Stock market value against the economy",
-    "Market value of US corporate equity against GDP (Fed financial accounts), as first published", +1, "B", "2013-04",
-    "ALFRED first release of NCBEILQ027S and GDP", "3 months after the quarter", window="two")
+    "Market value of US corporate equity against GDP (Fed financial accounts), as first published, % (units: 1.3 item 4b)",
+    +1, "B", "2013-04", "ALFRED first release of NCBEILQ027S and GDP", "3 months after the quarter", window="two", unit="%")
 ind("rally", "valuation", "Speed of the rally",
     "6-month S&P 500 return divided by its swings (standard deviation of the 6 monthly returns times the square root of 6)",
     +1, "A", "1926-07", "market returns", "none")
@@ -267,7 +270,8 @@ ind("spx_spec", "flows", "Speculators' net position in S&P 500 futures",
 ind("margin", "flows", "Margin debt vs a year ago", "Margin debt (FINRA customer debit balances) against 12 months earlier, %",
     +1, "A", "1997-01", "FINRA margin statistics (new fetch)", "1 month", unit="%")
 ind("hh_equity", "flows", "Households' share in stocks",
-    "Share of household financial assets held in corporate equities (Fed financial accounts), as first published", +1, "B",
+    "Share of household financial assets held in corporate equities (Fed financial accounts), as first published, % "
+    "(units: 1.3 item 4b)", +1, "B",
     "2013-04", "ALFRED first release of HNOCEAQ027S, TFAABSHNO", "3 months after the quarter", window="two", unit="%")
 ind("ipo", "flows", "New stock issues",
     "Number of US IPOs over the last 12 months against the monthly average of the previous 5 years, ratio", +1, "A",

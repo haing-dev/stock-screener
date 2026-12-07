@@ -32,6 +32,7 @@ beta = the OLS slope; correlation = Pearson; rolling = 36-month windows with all
 """
 import base64
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -56,6 +57,7 @@ STRATEGY_PAGES = (("book.html", "book", "page_home.html"), ("trend.html", "trend
 MONITOR_PAGES = (("index.html", "home", "Home"), ("situations.html", "situations", "Situations"),
                  ("time-machine.html", "time-machine", "Time machine"), ("track-record.html", "track-record", "Track record"))
 MONITOR_WEB = os.path.join(HERE, "web", "monitor")       # owned by the monitor track: <key>.html + monitor.js
+LSEG_ENC = os.path.join(REPO, "macro", "site_data", "monitor", "lseg_buckets.enc")   # monitor-1.0.1 check M5 (sealed)
 # check M1: the monitor track first named two fragments timemachine.html and record.html; both spellings are read
 MONITOR_ALT = {"time-machine": ("time-machine", "timemachine"), "track-record": ("track-record", "record"),
                "home": ("home",), "situations": ("situations",)}
@@ -493,6 +495,39 @@ def monitor_fragment(key, title, monitor_web=MONITOR_WEB):
     return _read(os.path.join(HERE, "web", "page_building.html")).replace("__TITLE__", title), "", key
 
 
+def merge_lseg(monitor, password, path=LSEG_ENC, log=print):
+    """Monitor track (MONITOR_PROTOCOL.md 1.5, monitor-1.0.1, check M5): the licensed fifths arrive only as a sealed file
+    (tools/bbgq/lib/mon_seal.py: AES-256-GCM, key PBKDF2-SHA256 of the site password with the salt in its header). They
+    are opened here with the site password and put into D.monitor, i.e. only inside the encrypted payload; the board
+    JSON in the repository never holds them. No file, no password or a wrong password: monitor unchanged, one log line."""
+    if not monitor or not os.path.exists(path):
+        return monitor
+    if not password:
+        log("monitor: LSEG fifths not merged (no password: preview)")
+        return monitor
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        blob = open(path, "rb").read()
+        magic = b"MONSEAL1\n"
+        end = blob.index(b"\n", len(magic)) + 1
+        head = json.loads(blob[len(magic):end].decode()) if blob.startswith(magic) else {}
+        key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), base64.b64decode(head["salt"]), int(head["iter"]), 32)
+        bk = json.loads(gzip.decompress(AESGCM(key).decrypt(blob[end:end + 12], blob[end + 12:], blob[:end])))["buckets"]
+    except Exception as e:  # noqa: BLE001
+        log("monitor: LSEG fifths not merged (%s: wrong password or damaged file)" % type(e).__name__)
+        return monitor
+    by = {k: {r[0]: [r[1], bool(r[2])] for r in rows} for k, rows in bk.items()}
+    hist, now = monitor.get("board_history"), monitor.get("board_now")
+    if hist:
+        hist["lseg"] = {k: [by[k].get(m, [None, False]) for m in hist["months"]] for k in by}
+    for t in (now or {}).get("tiles", []):
+        if t.get("cls") == "L" and by.get(t["id"]):
+            last = max(by[t["id"]])
+            t.update({"fifth": by[t["id"]][last][0], "flag": by[t["id"]][last][1], "data_month": last})
+    log("monitor: LSEG fifths merged into the encrypted payload (%d indicators)" % len(by))
+    return monitor
+
+
 # =====================================================================================================================
 # writing
 # =====================================================================================================================
@@ -507,6 +542,7 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
     with open(strategies_path, encoding="utf-8") as f:
         strat = json.load(f)
     data = payload(s, strat, built, series_path, paper_strict)
+    data["monitor"] = merge_lseg(data.get("monitor"), password, log=log)     # sealed LSEG fifths: payload only
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "data"))

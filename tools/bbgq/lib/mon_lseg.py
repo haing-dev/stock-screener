@@ -1,8 +1,12 @@
 """Market monitor, LSEG part (MONITOR_PROTOCOL.md part 1, class L): saved MON*.xlsx workbooks (built by
 docs/data_requests/build_lseg_monitor.py, refreshed by the user) -> six licensed indicators -> real-time fifths (1-5) and
 on/off flags with the registered rank rule (1.4). Runs ON THE PC only (tools/bbgq/jobs/mon_lseg_v1.py); reads the
-workbooks with lsegdata.read_workbook (tools/lseg/lsegdata.py, deployed in local\\lib). It returns and prints only fifths,
-flags, counts, dates and formula texts: never a value (licence: docs/research/lseg/LICENCE_STATEMENT.md).
+workbooks with lsegdata.read_workbook (tools/lseg/lsegdata.py, deployed in local\\lib). Never a value leaves the PC
+(licence: docs/research/lseg/LICENCE_STATEMENT.md). Since 1.1.0 (monitor-1.0.1, check M5) the fifths and flags do not
+leave it in readable form either: the report prints counts, dates and formula texts, and the fifths only as a sealed
+file (tools/bbgq/lib/mon_seal.py: AES-256-GCM, key from the site password that the user saves once in site_key.txt in
+the monitor folder). Without that file no fifths are written at all. The sealed bytes are printed as ENC lines (base64,
+safe to commit) and also saved as lseg_buckets.enc in the folder.
 The gm/ 2011 seal does not apply here: the monitor is a separate research line (plan v1.1 section 2).
 """
 import bisect
@@ -13,7 +17,10 @@ import re
 import numpy as np
 import pandas as pd
 
-VERSION = "mon_lseg-1.0.0"
+VERSION = "mon_lseg-1.1.0"
+KEY_FILE = "site_key.txt"         # the site password, saved once by the user (never printed)
+ENC_FILE = "lseg_buckets.enc"
+ENC_CHUNK = 1000
 MIN_READINGS = 120            # = macro/monitor/registry.py MIN_READINGS
 FLAG_AT = 80
 LABEL = re.compile(r"^\[([a-z0-9_]+):([a-z0-9_]+)\]")
@@ -163,8 +170,18 @@ def buckets(ind):
     return out
 
 
-def report(folder, LD, asof=None):
-    """-> list of report lines (metadata, fifths, flags; no value)."""
+def sealed_payload(bk, made):
+    """The sealed content: {indicator: [[month, fifth or None, flag], ...]} (fifths and flags only)."""
+    return {"version": VERSION, "made": made, "buckets": {k: [[m, f, fl] for m, f, fl in bk.get(k, [])] for k in DIRS}}
+
+
+def report(folder, LD, asof=None, key_path=None):
+    """-> list of report lines: metadata (files, blocks, formula texts, counts, dates) and, when the site key file
+    exists, the sealed fifths as ENC lines (ciphertext only). Never a value, a fifth or the password in readable form."""
+    import base64
+    import datetime as _dt
+    import hashlib
+    import mon_seal as MS
     ents, info = read_dir(folder, LD)
     lines = ["VERSION %s | folder %s" % (VERSION, folder)]
     for f in info:
@@ -188,7 +205,20 @@ def report(folder, LD, asof=None):
         scored = [m for m, f, _ in b if f is not None]
         lines.append("IND %s | months %d | first %s | last %s | scored from %s" % (
             k, len(b), b[0][0] if b else "-", b[-1][0] if b else "-", scored[0] if scored else "-"))
-    for k in DIRS:
-        for m, f, fl in bk.get(k, []):
-            lines.append("BUCKET %s %s %s %d" % (k, m, f if f is not None else "-", fl))
+    kp = key_path or os.path.join(folder, KEY_FILE)
+    pw = MS.read_key(kp)
+    if not pw:
+        lines.append("SITE KEY MISSING | %s | no fifths written (save the site password in that file, one line)" % kp)
+        return lines
+    blob = MS.seal(sealed_payload(bk, _dt.date.today().isoformat()), pw)
+    pw = None
+    with open(os.path.join(folder, ENC_FILE), "wb") as f:
+        f.write(blob)
+    txt = base64.b64encode(blob).decode()
+    parts = [txt[i:i + ENC_CHUNK] for i in range(0, len(txt), ENC_CHUNK)]
+    lines.append("SEALED %s | bytes %d | sha256 %s | indicators %d | rows %d | parts %d" % (
+        ENC_FILE, len(blob), hashlib.sha256(blob).hexdigest(), sum(1 for k in DIRS if bk.get(k)),
+        sum(len(bk.get(k, [])) for k in DIRS), len(parts)))
+    for i, c in enumerate(parts, 1):
+        lines.append("ENC %d/%d %s" % (i, len(parts), c))
     return lines

@@ -17,7 +17,11 @@
 #
 # Needs: secrets FRED_API_KEY (first-published values; already used by macro.yml) and SEC_USER_AGENT (already a secret;
 # SEC asks for a contact in the user agent); 'actions: write' to dispatch gm_site.yml. LSEG fifths are NOT made here:
-# they come from the PC job mon_lseg_v1 (tools/bbgq) and are committed as macro/site_data/monitor/lseg_buckets.csv.
+# they come from the PC job mon_lseg_v1 (tools/bbgq) as a SEALED file, macro/site_data/monitor/lseg_buckets.enc
+# (monitor-1.0.1, check M5); only the site build opens it, into its encrypted payload. Nothing here reads or writes it.
+#
+# monitor-1.0.1 (check M4): every step runs in bash with -eo pipefail (defaults below), so a failed fetch, build or test
+# stops the job before anything is committed; the raw-store commit carries its own author identity.
 name: Monitor weekly
 on:
   schedule:
@@ -31,6 +35,10 @@ concurrency:
 permissions:
   contents: write
   actions: write
+
+defaults:
+  run:
+    shell: bash                  # GitHub runs this as: bash --noprofile --norc -eo pipefail {0}
 
 jobs:
   monitor:
@@ -56,19 +64,28 @@ jobs:
           if git fetch -q origin macro-data; then git archive origin/macro-data | tar -x -C cache/macro/raw; fi
           if git fetch -q origin monitor-data; then git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor; fi
       - name: Fetch free data
-        run: python -m macro.run monitor_fetch 2>&1 | tee fetch.log
+        run: |
+          set -o pipefail
+          python -m macro.run monitor_fetch 2>&1 | tee fetch.log
       - name: Build the board
-        run: python -m macro.run monitor_build 2>&1 | tee build.log
+        env:
+          MONITOR_REFRESH: weekly          # the page says "refreshed every Saturday" only for a board built here
+        run: |
+          set -o pipefail
+          python -m macro.run monitor_build 2>&1 | tee build.log
       - name: Check (offline tests of the monitor)
-        run: python tests/monitor_smoke.py 2>&1 | tail -5 | tee test.log
+        run: |
+          set -o pipefail
+          python tests/monitor_smoke.py 2>&1 | tail -5 | tee test.log
       - name: Save raw store to branch monitor-data
         run: |
-          git config user.name "monitor-bot"; git config user.email "monitor-bot@users.noreply.github.com"
           cd cache/macro/raw/monitor
-          git init -q -b monitor-data && git add -A && git commit -q -m "monitor raw data $(date -u +%F)"
+          git init -q -b monitor-data && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "monitor raw data $(date -u +%F)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-data:monitor-data
       - name: Commit board JSON to main ([skip actions]) and start the site build
         run: |
+          git config user.name monitor-bot; git config user.email monitor-bot@users.noreply.github.com   # outer checkout (commit + rebase)
           git add macro/site_data/monitor/board_now.json macro/site_data/monitor/board_history.json
           if git diff --cached --quiet; then echo "board unchanged"; exit 0; fi
           git commit -q -m "Monitor board $(date -u +%F) [skip actions]"
