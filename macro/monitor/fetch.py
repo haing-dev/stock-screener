@@ -101,9 +101,19 @@ def guard(name, new_rows, dated=True, values=True):
                 raise Refused("refused: value at %s differs by more than x10 from the stored one" % r[0])
 
 
-def clean_error(e):
-    """Stored fetch errors keep no query string (an API key could sit in a URL; check N7)."""
-    t = re.sub(r"\?[^\s'\"]+", "?...", str(e))                     # any query string, full or relative URL
+def clean_error(e, *private):
+    """Stored fetch errors keep no query string (an API key could sit in a URL; check N7) and no private value (the SEC
+    user agent is a private contact: an error that quotes a header is replaced by a generic text)."""
+    t = str(e)
+    for p in private:
+        if not p:
+            continue
+        for part in [p] + p.split():
+            if len(part) >= 3 and part in t:
+                return "%s (message withheld: it quoted a private header)" % type(e).__name__
+    if re.search(r"(?i)header value|user-agent", t):
+        return "%s (message withheld: header error)" % type(e).__name__
+    t = re.sub(r"\?[^\s'\"]+", "?...", t)                          # any query string, full or relative URL
     return re.sub(r"(?i)(api_key|key|token)=[^&\s'\"]+", r"\1=***", t)[:160]
 
 
@@ -221,7 +231,7 @@ def parse_cboe_daily_json(js):
 # ---------------------------------------------------------------- run
 def run(log=print, today=None):
     key = os.environ.get("FRED_API_KEY", "").strip()
-    ua = os.environ.get("SEC_USER_AGENT", "").strip()
+    ua = " ".join(os.environ.get("SEC_USER_AGENT", "").split())   # one line: a newline in the secret broke the header
     os.makedirs(OUT, exist_ok=True)
     man = {"fetched": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "fred_key": bool(key), "series": {}}
     S = man["series"]
@@ -231,7 +241,7 @@ def run(log=print, today=None):
             info = fn()
             S[name] = dict({"ok": True}, **(info or {}))
         except Exception as e:  # noqa: BLE001
-            S[name] = {"ok": False, "error": clean_error(e), "kept_old_file": os.path.exists(os.path.join(OUT, name))
+            S[name] = {"ok": False, "error": clean_error(e, ua), "kept_old_file": os.path.exists(os.path.join(OUT, name))
                        or os.path.exists(os.path.join(OUT, name + ".csv"))}
 
     for sid in FRED_LATEST:
