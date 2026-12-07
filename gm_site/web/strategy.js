@@ -6,7 +6,7 @@
 const TOOLS_LINE = `<b>Tools:</b> futures-style positions, long and short, with leverage. <b>Not built for funds.</b> Paper only: no money is invested.`;
 const ST = {
   book: {name: "Macro book", cols: ["book"], one: null},
-  trend: {name: "Trend", cols: ["trend"], one: "Long the markets that have been rising, short the ones that have been falling, in all 61 markets. Shown here on its own, after its own trading costs."},
+  trend: {name: "Trend", cols: ["trend"], one: "Long the markets that have been rising, short the ones that have been falling, in all the book's markets. Shown here on its own, after its own trading costs."},
   carry: {name: "Carry", cols: ["carry"], one: "Long what pays to hold (higher-yielding bonds and currencies, oil and gas priced lower for later delivery), short what costs to hold. Shown on its own, after its own costs."},
   value: {name: "Value", cols: ["value"], one: "Inside each group of markets, long the cheapest and short the dearest, so each group nets to zero. Shown on its own, after its own costs."},
   econ: {name: "Economic trend", cols: ["econ"], one: "Takes the positions that fit where each economy's inflation, currency, interest rates and stock prices have been heading over the past year. Shown on its own, after its own costs."},

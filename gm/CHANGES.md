@@ -47,6 +47,7 @@ RESULT (GitHub Actions run 47697086958, 2026-12-06 20:21 UTC, commit 2939e68, d2
   with an invented EA file (scratch only): GATE R and GATE CONTINUITY PASS unchanged; 2026-10 returns identical (the
   October excess return reads the September rate, which is not spliced). Health flag ez_rate becomes a note when the
   file covers the decision month. D1 is not reinterpreted.
+- RECHECK R-M1 (2026-12-07, RECHECK_STEP1_RECORD.md a7a0e08): label bumped to gm_live-2.1.0 (the E1 code state). sha256 now: record.py e6117e09892d955f, rates.py 90b9859ee875d945, week.py bb96c3141235738e, gm_live.yml.draft 72ea5b4981697c38, gm_week.yml.draft f3e14c11c8662b54, gm_site.yml.draft 6e977197dffd5d85, tests/gm_record_smoke.py 84cc4430c315a6da, tools/gm_d2_check/d2_check.py d0d012a80a7891aa. R-S3: the swap starts with rate months from 2026-10, so it first changes earning month 2026-11 (the October excess return reads the September rate). Trend page text no longer types the market count (R-S2).
 
 ## Strategy record: live returns of the ten lines, weekly estimate, health flags, two data entries, simple pages (registered 2026-12-06, BEFORE any code and before any number named here)
 Plan v1.1 step 1 (docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 2, 4, 6, 9; the user's go

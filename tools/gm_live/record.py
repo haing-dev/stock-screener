@@ -38,7 +38,7 @@ for _p in (os.path.join(L.REPO, "tools", "lseg"),):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-2.0.0"
+VERSION = "gm_live-2.1.0"
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
 LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 EXTRA = ("spx", "cash")
