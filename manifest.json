@@ -1,0 +1,475 @@
+{
+ "fetched": "2026-12-07 05:59 UTC",
+ "fred_key": true,
+ "series": {
+  "ICNSA": {
+   "ok": true,
+   "rows": 3126,
+   "last": "2026-11-28",
+   "how": "api"
+  },
+  "CPIAUCNS": {
+   "ok": true,
+   "rows": 1365,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "CPILFENS": {
+   "ok": true,
+   "rows": 837,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "MICH": {
+   "ok": true,
+   "rows": 586,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "GS10": {
+   "ok": true,
+   "rows": 884,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "TB3MS": {
+   "ok": true,
+   "rows": 1115,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "GS1": {
+   "ok": true,
+   "rows": 884,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "GS2": {
+   "ok": true,
+   "rows": 606,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "FEDFUNDS": {
+   "ok": true,
+   "rows": 869,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "BAA10YM": {
+   "ok": true,
+   "rows": 884,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "AAA10YM": {
+   "ok": true,
+   "rows": 884,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "DRTSCILM": {
+   "ok": true,
+   "rows": 147,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "WTISPLC": {
+   "ok": true,
+   "rows": 971,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "DGS10": {
+   "ok": true,
+   "rows": 16215,
+   "last": "2026-12-03",
+   "how": "api"
+  },
+  "T10YIE": {
+   "ok": true,
+   "rows": 5985,
+   "last": "2026-12-04",
+   "how": "api"
+  },
+  "VIXCLS": {
+   "ok": true,
+   "rows": 9331,
+   "last": "2026-12-03",
+   "how": "api"
+  },
+  "WALCL": {
+   "ok": true,
+   "rows": 1251,
+   "last": "2026-12-02",
+   "how": "api"
+  },
+  "WTREGEN": {
+   "ok": true,
+   "rows": 1251,
+   "last": "2026-12-02",
+   "how": "api"
+  },
+  "RRPONTSYD": {
+   "ok": true,
+   "rows": 3381,
+   "last": "2026-12-04",
+   "how": "api"
+  },
+  "EXSFUS": {
+   "ok": true,
+   "rows": 671,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "EXINUS": {
+   "ok": true,
+   "rows": 647,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "EXKOUS": {
+   "ok": true,
+   "rows": 548,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "EXMXUS": {
+   "ok": true,
+   "rows": 397,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "EXBZUS": {
+   "ok": true,
+   "rows": 383,
+   "last": "2026-11-01",
+   "how": "api"
+  },
+  "IRLTLT01DEM156N": {
+   "ok": true,
+   "rows": 846,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "IRLTLT01GBM156N": {
+   "ok": true,
+   "rows": 802,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "TWEXMMTH": {
+   "ok": true,
+   "rows": 564,
+   "last": "2019-12-01",
+   "how": "api"
+  },
+  "DTWEXBGS": {
+   "ok": true,
+   "rows": 5240,
+   "last": "2026-11-27",
+   "how": "api"
+  },
+  "DNRGRC1M027SBEA": {
+   "ok": true,
+   "rows": 814,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "PCE": {
+   "ok": true,
+   "rows": 814,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "INDPRO": {
+   "ok": true,
+   "rows": 1294,
+   "last": "2026-10-01",
+   "how": "api"
+  },
+  "UNRATE_FR": {
+   "ok": true,
+   "rows": 800,
+   "last": "2026-11-01",
+   "how": "first release"
+  },
+  "PAYEMS_FR": {
+   "ok": true,
+   "rows": 859,
+   "last": "2026-11-01",
+   "how": "first release"
+  },
+  "INDPRO_FR": {
+   "ok": true,
+   "rows": 1198,
+   "last": "2026-10-01",
+   "how": "first release"
+  },
+  "HOUST_FR": {
+   "ok": true,
+   "rows": 796,
+   "last": "2026-10-01",
+   "how": "first release"
+  },
+  "A191RL1Q225SBEA_FR": {
+   "ok": true,
+   "rows": 49,
+   "last": "2026-07-01",
+   "how": "first release"
+  },
+  "GDP_FR": {
+   "ok": true,
+   "rows": 140,
+   "last": "2026-07-01",
+   "how": "first release"
+  },
+  "M2SL_FR": {
+   "ok": true,
+   "rows": 562,
+   "last": "2026-10-01",
+   "how": "first release"
+  },
+  "NCBEILQ027S_FR": {
+   "ok": true,
+   "rows": 53,
+   "last": "2026-04-01",
+   "how": "first release"
+  },
+  "HNOCEAQ027S_FR": {
+   "ok": true,
+   "rows": 53,
+   "last": "2026-04-01",
+   "how": "first release"
+  },
+  "TFAABSHNO_FR": {
+   "ok": true,
+   "rows": 65,
+   "last": "2026-04-01",
+   "how": "first release"
+  },
+  "Y_DX_Y_NYB": {
+   "ok": true,
+   "rows": 505
+  },
+  "Y_GDX": {
+   "ok": true,
+   "rows": 249
+  },
+  "Y_HYG": {
+   "ok": true,
+   "rows": 238
+  },
+  "Y_IEF": {
+   "ok": true,
+   "rows": 295
+  },
+  "Y_IGV": {
+   "ok": true,
+   "rows": 307
+  },
+  "Y_ITA": {
+   "ok": true,
+   "rows": 249
+  },
+  "Y_ITB": {
+   "ok": true,
+   "rows": 249
+  },
+  "Y_IWM": {
+   "ok": true,
+   "rows": 321
+  },
+  "Y_IYR": {
+   "ok": true,
+   "rows": 320
+  },
+  "Y_IYT": {
+   "ok": true,
+   "rows": 277
+  },
+  "Y_KBE": {
+   "ok": true,
+   "rows": 255
+  },
+  "Y_KIE": {
+   "ok": true,
+   "rows": 255
+  },
+  "Y_KRE": {
+   "ok": true,
+   "rows": 248
+  },
+  "Y_RSP": {
+   "ok": true,
+   "rows": 285
+  },
+  "Y_SMH": {
+   "ok": true,
+   "rows": 320
+  },
+  "Y_SPY": {
+   "ok": true,
+   "rows": 409
+  },
+  "Y_VOX": {
+   "ok": true,
+   "rows": 269
+  },
+  "Y_XBI": {
+   "ok": true,
+   "rows": 252
+  },
+  "Y_XLB": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLE": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLI": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLK": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLP": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLU": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLV": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XLY": {
+   "ok": true,
+   "rows": 338
+  },
+  "Y_XME": {
+   "ok": true,
+   "rows": 248
+  },
+  "Y_XRT": {
+   "ok": true,
+   "rows": 248
+  },
+  "D__GSPC": {
+   "ok": true,
+   "rows": 14354
+  },
+  "D__VIX3M": {
+   "ok": true,
+   "rows": 5130
+  },
+  "FR_IND": {
+   "ok": true,
+   "last": "2026-09"
+  },
+  "FR_FF": {
+   "ok": true,
+   "last": "2026-09"
+  },
+  "shiller_ie_data.xls": {
+   "ok": true,
+   "bytes": 1623552
+  },
+  "ebp_gz.csv": {
+   "ok": true,
+   "bytes": 44669
+  },
+  "oecd_cli.csv": {
+   "ok": true,
+   "bytes": 1839680
+  },
+  "eia_cl1.xls": {
+   "ok": true,
+   "bytes": 494592
+  },
+  "eia_cl2.xls": {
+   "ok": true,
+   "bytes": 468480
+  },
+  "aaii_sentiment.xls": {
+   "ok": true,
+   "bytes": 1321472
+  },
+  "squeeze_dix_raw.csv": {
+   "ok": true,
+   "bytes": 225107
+  },
+  "cboe_equitypc_archive.csv": {
+   "ok": true,
+   "bytes": 135696
+  },
+  "cboe_vix_history.csv": {
+   "ok": true,
+   "bytes": 475624
+  },
+  "cboe_vix3m_history.csv": {
+   "ok": true,
+   "bytes": 220855
+  },
+  "cboe_skew_history.csv": {
+   "ok": true,
+   "bytes": 204258
+  },
+  "cboe_vvix_history.csv": {
+   "ok": true,
+   "bytes": 109844
+  },
+  "squeeze_dix.csv": {
+   "ok": true,
+   "rows": 3923
+  },
+  "cboe_equity_pc.csv": {
+   "ok": true,
+   "rows": 3316
+  },
+  "wb_pinksheet_monthly.xlsx": {
+   "ok": true,
+   "bytes": 588632
+  },
+  "cftc_cot_selected.csv": {
+   "ok": true,
+   "rows": 3153
+  },
+  "finra_margin.csv": {
+   "ok": true,
+   "rows": 358
+  },
+  "ritter_ipo.csv": {
+   "ok": false,
+   "error": "no monthly IPO table found (1 links)",
+   "kept_old_file": false
+  },
+  "mspd": {
+   "ok": false,
+   "error": "no rows",
+   "kept_old_file": false
+  },
+  "multpl_earnings.csv": {
+   "ok": false,
+   "error": "HTTPSConnectionPool(host='www.multpl.com', port=443): Max retries exceeded with url: /s-p-500-earnings/table/by-month (C",
+   "kept_old_file": false
+  },
+  "routputmvqd.xlsx": {
+   "ok": true,
+   "bytes": 701567
+  },
+  "noutputmvqd.xlsx": {
+   "ok": true,
+   "bytes": 692086
+  },
+  "sec_tech_facts.csv": {
+   "ok": true,
+   "rows": 2133
+  }
+ }
+}
