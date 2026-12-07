@@ -842,6 +842,19 @@ print only these agreement statistics, never live states.
 - Galt's rows were model-coded with knowledge of history to mid-2026.
 - The board's own known limits (part 1, 1.9) carry into every situation, e.g. monthly-average yields of month m used at
   the end of m (the replay is slightly better informed than a live reader was).
+- Sources that failed or stopped when the monitor store was first fetched (2026-12-07, written before 2.1 step 3; CHECK_RUNNER
+  M1; board_history.json sha256 4f6fe7ca..., monitor-data d28d93a, monitor_week runs 47759651528 and 47760290771):
+  - multpl.com refused the connection from GitHub Actions in both runs, and Shiller's ie_data file (fetched fresh) has
+    earnings only to 2024-06 (prices to 2024-09). So cape, ey_gap and erp end 2025-02 (registered carry of earnings).
+    Their legs are grey from 2025-03: S03 (erp, priced-in leg), S07, S11, S12 (erp) and S08 (cape). This shortens the
+    second half by 21 months for those versions; the design half is untouched.
+  - EIA's NYMEX crude futures files (eia_cl1 / eia_cl2, fetched fresh) end 2024-04-05: EIA no longer updates them. So
+    oil_curve ends 2024-06 and S14 (oil_curve alone) is grey from 2024-07 (29 months of the second half).
+  - Ritter's IPO table and the Treasury MSPD file failed; no situation reads them (descriptive board rows only).
+  - Present now over the whole history: claims (from 1978-01), core_cpi, y10_ngdp (from 1975-10), gdp, and the
+    infl_priced stand-in (GS10 minus core CPI; scored 1975-01..2002-12). The breakeven segment (from 2003) is ranked
+    only within itself (registered "segments" rule, 120 readings), so infl_priced is grey 2003-01..2012-11 and S05's
+    deciding version is grey there; S05's design half now has 1975-2002.
 
 ## 2.20 Code and checks
 
@@ -1059,3 +1072,48 @@ macro-vault worktree. Every result file is committed and logged in TRIAL_LOG bef
    `--states OUT/port_states.csv --menu OUT/menu.csv --menu-first OUT/menu_first.csv --fund-start OUT/fund_start.json
    --selected <ids incl. S17>`, copy to the PC runner lib, queue tools/wrdsq/jobs/mon_s17_port_v1.json.
 8. Final check (T07): a separate agent checks steps 3-7 against this protocol before the pages.
+
+## 2.24 Runner check corrections (monitor-1.1.2; written 2026-12-07 BEFORE any outcome)
+
+Source: docs/research/weakness_check/checks/CHECK_RUNNER.md (APPROVED WITH CORRECTIONS: M1, M2, S1-S6, N1). Written
+after that check and before 2.1 step 3; no state, hit, outcome or placebo has been computed on real data. These are
+code and data-source fixes; no rule of 2.0-2.23 changes (rule-change count 2.18 stays 0). Where this section and an
+earlier one differ, this section wins.
+
+- M1 (board): the monitor store was fetched (workflow monitor_week.yml, now also started by a push to
+  tools/monitor_trigger/**) and the board rebuilt with the unchanged monitor-1.0.1 code: board_history.json sha256
+  4f6fe7ca4b832062124fddc072787252c272f9890cf7ec2c1d8dbea191732ac3, 1975-01..2026-11, from macro-data 264d0a2 +
+  monitor-data d28d93a. Board truncation re-run: 0 changes at the eight dates (step2_coverage/
+  truncation_real_2026-12-07.txt). The board is not rebuilt again before steps 3-7 have run (the weekly Saturday run
+  of monitor_week.yml rebuilds it: steps 3-7 use the raw store pinned on branch monitor-data-2026-12-07 (= d28d93a)
+  and this board_history.json, or run before 2026-12-12 13:23 UTC; the runner stops if the scores differ from the board
+  it was given). Sources still missing: 2.19.
+- M2 (long Treasuries, 2.5): each monthly return of the 20-year par bond is priced from ONE yield series in both
+  months: the GS20 return where GS20 has both months, else the GS30 return. Changes 1987-01 and 1993-10 only.
+- S1: runner --truncation also compares T-bills and the S17 inputs (MONTHLY_CSV with the credit leg from a board built
+  on the cut store; FIRST_DAY_CSV).
+- S2 (gold, 2.5 "month-end gold price"): before GLD, month-end LBMA gold price PM in US dollars (free daily file of the
+  LBMA, from 1968-04) where it has a return; before its first return, and in every month if the LBMA file cannot be
+  fetched, the named Macro Compass gold file, which holds MONTHLY AVERAGES (like WTISPLC for oil), labelled so in the
+  splice table. Gold is a descriptive other target only (S15 dropped).
+- S3 (foreign CPI, 2.10 "or the OECD equivalent"): FRED's index series (CPALTT01..661N) return HTTP 400; the
+  registered fallback, FRED's growth-rate copies (CPALTT01..659N, Australia ..Q659N), is used where it has a value,
+  and after it the OECD equivalent (OECD consumer prices, national, not seasonally adjusted, growth over 1 year:
+  same quantity), monthly for GB, DE, JP, CA, quarterly for Australia with the registered quarterly rule (the figure
+  for a quarter enters at the end of the quarter's last month plus the 1-month delay, carried at most 3 months).
+  runner_facts.md prints the source and the scored months per country and indicator. Countries or months still
+  without a CPI stay grey (2.19).
+- S4 (first day, 2.22 M2): a first-day return compounds a file's rows from the day after month-end through the NYSE
+  first trading day (a non-US file has rows on US holidays). Unchanged for files on NYSE days.
+- S5 (high yield, 2.5 "VWEHX ... where Yahoo has it"): before the monthly Yahoo file's first return (1985-02), month-end
+  to month-end of Yahoo's daily adjusted close of VWEHX (from 1980-01). In 1980-1984 the daily file changes once a
+  month, on a day between the 25th and the month's last day (recorded). hy's first return moves from 1985-02 to
+  1980-02 (12-month line from 1990-12 instead of 1995-12). No registered start date is involved.
+- S6: tsy_1_3 uses the GS2 return from 1976-07 (its first month with GS2 in both months) and the GS1-priced return
+  before (the 1976-06 gap is closed).
+- N1: the first-day stand-in of a sector fund averages the French industries that have data that day, like the board's
+  monthly proxy (before: all had to be present; only months before 1970 change).
+- Also fixed (fetch only, no rule): the monitor fetch sends the SEC user agent on one line, and a stored fetch error
+  never quotes a private header (run 47759651528 had written the contact into monitor-data's manifest; run 47760290771
+  replaced it).
+

@@ -40,6 +40,13 @@ FRED = ["GS20", "GS30", "GS10", "GS2", "GS1", "TB3MS", "DGS1", "DGS2", "DGS10", 
         "TWEXMMTH", "DTWEXBGS"]
 COUNTRIES = {"GB": ("UK", "United Kingdom", "U.K.", "Britain"), "DE": ("Germany", "German"), "JP": ("Japan",),
              "CA": ("Canada",), "AU": ("Australia",)}
+ISO3 = {"GB": "GBR", "DE": "DEU", "JP": "JPN", "CA": "CAN", "AU": "AUS"}
+# monitor-1.1.2 (CHECK_RUNNER S3): the "OECD equivalent" of 2.10 = OECD consumer prices, national, not seasonally adjusted,
+# growth over 1 year (the quantity of FRED's CPALTT01..659N copies, which end 2025-03); Australia quarterly
+OECD_CPI = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,/%s.%s.N.CPI.PA._T.N.GY"
+            "?startPeriod=%s&dimensionAtObservation=AllDimensions&format=csvfilewithlabels")
+# monitor-1.1.2 (CHECK_RUNNER S2): month-end gold before GLD = LBMA gold price PM in US dollars (free daily file, 1968 on)
+LBMA_GOLD = "https://prices.lbma.org.uk/json/gold_pm.json"
 FOREIGN_IDS = ("y10_speed", "y10_12m", "realyield", "vol")
 
 # menu (2.13): (fund, French 49 proxy columns) for the sector funds
@@ -96,15 +103,72 @@ def fetch(raw, log=print):
         attempt("D_" + nm, lambda sym=sym, nm=nm: rows_to("D_%s.csv" % nm, FR.yahoo_daily(sym)))
         time.sleep(0.6)
     sids = FRED + ["IRLTLT01%sM156N" % c for c in COUNTRIES] + ["CPALTT01%sM661N" % c for c in COUNTRIES] + \
-        ["CPALTT01AUQ661N"]
+        ["CPALTT01AUQ661N"] + ["CPALTT01%sM659N" % c for c in COUNTRIES if c != "AU"] + ["CPALTT01AUQ659N"]
     for sid in sids:
         attempt(sid, lambda sid=sid: rows_to(sid + ".csv", FT.fred(sid, {}, key)[0]))
         time.sleep(0.5)
+    for freq, ccs, start in (("M", [c for c in COUNTRIES if c != "AU"], "1950-01"), ("Q", ["AU"], "1950-Q1")):
+        def f(freq=freq, ccs=ccs, start=start):
+            txt = FT._get(OECD_CPI % ("+".join(ISO3[c] for c in ccs), freq, start)).text
+            got = oecd_rows(txt)
+            info = {}
+            for c in ccs:
+                rows = got.get(ISO3[c], [])
+                if len(rows) >= 12:
+                    info[c] = rows_to(oecd_name(c), rows)
+            if not info:
+                raise RuntimeError("no OECD rows for %s" % ccs)
+            return {"countries": info}
+        attempt("OECD_CPI_GY_%s" % freq, f)
+    attempt("LBMA_GOLD_PM", lambda: rows_to("LBMA_GOLD_PM.csv", lbma_rows(FT._get(LBMA_GOLD).json())))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(man, f, indent=1)
     bad = [k for k, v in man["files"].items() if not v["ok"]]
     log("situations fetch: %d ok, %d failed %s" % (len(man["files"]) - len(bad), len(bad), bad))
     return man
+
+
+def oecd_name(cc):
+    return "OECD_CPI_GY_%s.csv" % (cc + "_Q" if cc == "AU" else cc)
+
+
+def oecd_rows(text):
+    """OECD SDMX csv (labels) -> {ISO3: [(date, value)]}, dates = the period's first day (quarters: first month)."""
+    import csv as _csv
+    out = {}
+    rd = _csv.DictReader(io.StringIO(text))
+    for r in rd:
+        cc, tp, v = r.get("REF_AREA"), (r.get("TIME_PERIOD") or "").strip(), (r.get("OBS_VALUE") or "").strip()
+        if not cc or not tp or v in ("", "NaN"):
+            continue
+        m = re.match(r"^(\d{4})-Q([1-4])$", tp)
+        if m:
+            d = "%s-%02d-01" % (m.group(1), 3 * int(m.group(2)) - 2)
+        elif re.match(r"^\d{4}-\d{2}$", tp):
+            d = tp + "-01"
+        else:
+            continue
+        try:
+            out.setdefault(cc, []).append((d, float(v)))
+        except ValueError:
+            continue
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def lbma_rows(js):
+    """LBMA json [{"d": "YYYY-MM-DD", "v": [USD, GBP, EUR]}, ...] -> [(date, USD)] (USD > 0 only)."""
+    rows = []
+    for x in js:
+        try:
+            d, v = x["d"], x["v"][0]
+        except (KeyError, IndexError, TypeError):
+            continue
+        if v is not None and re.match(r"^\d{4}-\d{2}-\d{2}$", str(d)) and float(v) > 0:
+            rows.append((d, float(v)))
+    rows.sort()
+    if len(rows) < 1000:
+        raise RuntimeError("LBMA gold: only %d rows" % len(rows))
+    return rows
 
 
 # ================================================================== French CSV parser (monthly, daily, annual)
@@ -356,15 +420,26 @@ def first_day_from_levels(px, first_days):
 
 
 def first_day_from_returns(df, first_days):
-    """Daily return table (decimal) -> the return of the first trading day of each month, by month."""
+    """Daily return table (decimal) -> by month t+1, the return from the close of month t through the close of the first
+    NYSE trading day of t+1: the file's rows dated in t+1 up to that day, compounded (monitor-1.1.2, CHECK_RUNNER S4: a
+    non-US file has rows on US holidays). For a file on NYSE days that is the first day's row itself. A month whose rows
+    start after the NYSE first day has no value. A NaN in any compounded row gives NaN."""
     if df is None or not len(df):
         return None
     per = df.index.to_period("M")
-    f = df.groupby(per).head(1)
-    keep = [first_days.get(d.to_period("M")) == d for d in f.index]
-    f = f[keep]
-    f.index = f.index.to_period("M")
-    return f
+    rows, idx = [], []
+    for m1, grp in df.groupby(per):
+        d1 = first_days.get(m1)
+        if d1 is None:
+            continue
+        sub = grp[grp.index <= d1]
+        if not len(sub):
+            continue
+        rows.append(np.prod(1.0 + sub.values, axis=0) - 1.0)
+        idx.append(m1)
+    if not rows:
+        return pd.DataFrame(columns=df.columns, index=pd.PeriodIndex([], freq="M"), dtype=float)
+    return pd.DataFrame(np.vstack(rows), index=pd.PeriodIndex(idx, freq="M"), columns=df.columns)
 
 
 # ================================================================== the build
@@ -428,10 +503,10 @@ class Inputs:
             seg(self.splices, k, etf, e)
             seg(self.splices, k, "French %s (where %s has no return)" % ("+".join(proxy), etf), T[k].where(e.isna()))
         T["small"] = self._spl("small", "IWM", self._small_m(), "French 6 portfolios: average of the three Small")
-        T["tsy_long"] = self._spl("tsy_long", "TLT", self._par20(), "20-year par bond (GS20; GS30 where GS20 is missing)")
-        T["hy"] = self._spl("hy", "HYG", s.etf_m("VWEHX").reindex(g), "VWEHX")
-        gold = on_grid(s.monthly("GOLD", carry=0), g).pct_change(fill_method=None)
-        T["gold"] = self._spl("gold", "GLD", gold, "gold price (Macro Compass GOLD file, price only)")
+        T["tsy_long"] = self._spl("tsy_long", "TLT", self._par20(),
+                                  "20-year par bond (GS20 return; GS30 return where GS20 has none)")
+        T["hy"] = self._spl("hy", "HYG", self._vwehx(), "VWEHX")
+        T["gold"] = self._spl("gold", "GLD", self._gold(), "gold price, price only")
         wti = on_grid(s.month_end("DCOILWTICO"), g).pct_change(fill_method=None)
         spl = on_grid(s.monthly("WTISPLC", carry=0), g).pct_change(fill_method=None)
         T["oil"], fv = before(wti, spl)
@@ -459,9 +534,44 @@ class Inputs:
         return on_grid(p6.iloc[:, :3].mean(axis=1, skipna=False), self.g)
 
     def _par20(self):
-        y = on_grid(self.s.monthly("GS20", carry=0), self.g)
+        """monitor-1.1.2 (CHECK_RUNNER M2): each monthly return is priced from ONE yield series in both months: the GS20
+        return where GS20 has both months, else the GS30 return (GS30 priced as a 20-year par bond)."""
+        y20 = on_grid(self.s.monthly("GS20", carry=0), self.g)
         y30 = on_grid(self.s.monthly("GS30", carry=0), self.g)
-        return par_monthly(y.where(y.notna(), y30), 20)
+        r20, r30 = par_monthly(y20, 20), par_monthly(y30, 20)
+        seg(self.splices, "tsy_long (stand-in)", "GS20 return", r20)
+        seg(self.splices, "tsy_long (stand-in)", "GS30 return (where GS20 has none)", r30.where(r20.isna()))
+        return r20.where(r20.notna(), r30)
+
+    def _vwehx(self):
+        """VWEHX (Yahoo adjusted close): the monthly file's returns; before its first return, month-end to month-end of
+        Yahoo's daily adjusted close (monitor-1.1.2, CHECK_RUNNER S5; 1980-1984 the daily file changes once a month,
+        between the 25th and the month's last day)."""
+        g, s = self.g, self.s
+        ym = s.etf_m("VWEHX").reindex(g)
+        d = s.etf_d("VWEHX")
+        dm = (d.groupby(d.index.to_period("M")).last().pct_change(fill_method=None).reindex(g)
+              if d is not None and len(d) else pd.Series(np.nan, index=g))
+        out, fv = before(ym, dm)
+        seg(self.splices, "hy (stand-in)", "VWEHX monthly file", ym)
+        seg(self.splices, "hy (stand-in)", "VWEHX daily file, month-end to month-end (before)",
+            dm[dm.index < fv] if fv is not None else dm)
+        return out
+
+    def _gold(self):
+        """monitor-1.1.2 (CHECK_RUNNER S2): month-end gold = the LBMA gold price PM (US dollars, last fixing of the month)
+        where the LBMA file has it; before its first return (or if the file is absent) the Macro Compass GOLD file, which
+        holds MONTHLY AVERAGES (labelled so)."""
+        g, s = self.g, self.s
+        lb = s.series("LBMA_GOLD_PM")
+        lbm = (on_grid(s.month_end("LBMA_GOLD_PM"), g).pct_change(fill_method=None) if lb is not None
+               else pd.Series(np.nan, index=g))
+        avg = on_grid(s.monthly("GOLD", carry=0), g).pct_change(fill_method=None)
+        out, fv = before(lbm, avg)
+        seg(self.splices, "gold (stand-in)", "LBMA gold price PM, month-end", lbm)
+        seg(self.splices, "gold (stand-in)", "Macro Compass GOLD file, MONTHLY AVERAGE (before)",
+            avg[avg.index < fv] if fv is not None else avg)
+        return out
 
     def intl_countries(self):
         """French international country returns (US dollars) -> DataFrame by month, one column per country found."""
@@ -557,8 +667,8 @@ class Inputs:
         y2 = on_grid(s.monthly("GS2", carry=0), g)
         y1 = on_grid(s.monthly("GS1", carry=0), g)
         par2 = par_monthly(y2, 2)
-        par2 = par2.where(par2.notna() | (par2.index >= pd.Period("1976-06", "M")), par_monthly(y1, 2))
-        M["tsy_1_3"] = self._spl("tsy_1_3", "SHY", par2, "2-year par bond (GS2; GS1 before 1976-06)")
+        par2 = par2.where(par2.notna() | (par2.index >= pd.Period("1976-07", "M")), par_monthly(y1, 2))   # CHECK_RUNNER S6
+        M["tsy_1_3"] = self._spl("tsy_1_3", "SHY", par2, "2-year par bond (GS2 return from 1976-07; GS1-priced before)")
         start["tsy_1_3"] = s.etf_m("SHY").first_valid_index()
         M["tsy_7_10"] = self._spl("tsy_7_10", "IEF", par_monthly(on_grid(s.monthly("GS10", carry=0), g), 10),
                                   "10-year par bond (GS10)")
@@ -594,7 +704,7 @@ class Inputs:
             out[m] = e[m]
             return out
 
-        avg = lambda cols: (ind[[c for c in cols if c in ind.columns]].mean(axis=1, skipna=False)
+        avg = lambda cols: (ind[[c for c in cols if c in ind.columns]].mean(axis=1)      # like board.proxy (CHECK_RUNNER N1)
                             if ind is not None else pd.Series(dtype=float))
         F = {"us_stocks": etf("SPY", mkt_fd),
              "small": etf("IWM", p6.iloc[:, :3].mean(axis=1, skipna=False) if p6 is not None else pd.Series(dtype=float))}
@@ -619,15 +729,10 @@ class Inputs:
         s, g = self.s, self.g
         win = {i["id"]: i["window"] for i in MR.INDICATORS}
         S, Rr = {}, {}
+        self.cpi_source = {}
         for cc in COUNTRIES:
             y = on_grid(s.monthly("IRLTLT01%sM156N" % cc, lag=1), g)
-            idx = s.monthly("CPALTT01%sM661N" % cc, lag=1)
-            if idx.notna().sum() == 0 and cc == "AU":
-                idx = s.monthly("CPALTT01AUQ661N", lag=1, quarterly=True)
-            if idx.notna().sum():
-                cpi = on_grid((idx / idx.shift(12) - 1) * 100, g)
-            else:
-                cpi = on_grid(s.monthly("CPALTT01%sM659N" % cc, lag=1), g)
+            cpi, self.cpi_source[cc] = self.foreign_cpi(cc)
             r = self.country(cc)
             Rr[cc] = r
             vals = {"y10_speed": y - y.shift(3), "y10_12m": y - y.shift(12), "realyield": y - cpi,
@@ -635,6 +740,28 @@ class Inputs:
             for k, v in vals.items():
                 S["%s:%s" % (cc, k)] = B.rank_series(v, 1, win[k])
         return pd.DataFrame(S, index=g), pd.DataFrame(Rr, index=g)
+
+    def foreign_cpi(self, cc):
+        """12-month consumer-price change, percent, on the grid (1-month delay; Australia quarterly with part 1's 3-month
+        rule), 2.10 / 2.22: the index series (CPALTT01..661N) where FRED serves it; else the growth-rate series FRED
+        CPALTT01..659N, and where it has no value the OECD equivalent (same quantity; monitor-1.1.2, CHECK_RUNNER S3)."""
+        s, g = self.s, self.g
+        q = cc == "AU"
+        idx = s.monthly("CPALTT01%s%s661N" % (cc, "Q" if q else "M"), lag=1, quarterly=q)
+        if idx.notna().sum():
+            return on_grid((idx / idx.shift(12) - 1) * 100, g), "FRED CPALTT01%s%s661N (index)" % (cc, "Q" if q else "M")
+        fred = on_grid(s.monthly("CPALTT01%s%s659N" % (cc, "Q" if q else "M"), lag=1, quarterly=q), g)
+        oecd = on_grid(s.monthly(oecd_name(cc)[:-4], lag=1, quarterly=q), g)
+        src = []
+        if fred.notna().any():
+            src.append("FRED CPALTT01%s%s659N %s..%s" % (cc, "Q" if q else "M", fred.first_valid_index(),
+                                                          fred.last_valid_index()))
+        fill = oecd.where(fred.isna())
+        if fill.notna().any():
+            src.append("OECD growth over 1 year%s where FRED has none %s..%s" % (" (quarterly)" if q else "",
+                                                                               fill.first_valid_index(),
+                                                                               fill.last_valid_index()))
+        return fred.where(fred.notna(), oecd), "; ".join(src) or "none"
 
     # ---------------------------------------------------------- S17 public inputs (2.15, 2.22 M2)
     def s17_monthly(self, scores):
@@ -695,6 +822,24 @@ def line_starts(targets):
             _, first = target_avail(r, h)
             cells.append(str(first) if first is not None else "never")
         L.append("| %s | %s | %s |" % (k, fv, " | ".join(cells)))
+    return "\n".join(L)
+
+
+def foreign_coverage(fs, fr, cpi_source=None):
+    """Per country and indicator: first and last scored month and the count (2.10; CHECK_RUNNER S3). No outcome."""
+    L = ["| country | CPI source | return months | %s |" % " | ".join(FOREIGN_IDS), "|---|---|---|%s" % ("---|" * len(FOREIGN_IDS))]
+    for cc in COUNTRIES:
+        cells = []
+        for k in FOREIGN_IDS:
+            c = fs.get("%s:%s" % (cc, k))
+            if c is None or not c.notna().any():
+                cells.append("none")
+            else:
+                cells.append("%s..%s (%d)" % (c.first_valid_index(), c.last_valid_index(), int(c.notna().sum())))
+        r = fr[cc] if cc in fr else pd.Series(dtype=float)
+        L.append("| %s | %s | %s | %s |" % (cc, (cpi_source or {}).get(cc, "?"),
+                                            "%s..%s (%d)" % (r.first_valid_index(), r.last_valid_index(), int(r.notna().sum()))
+                                            if r.notna().any() else "none", " | ".join(cells)))
     return "\n".join(L)
 
 

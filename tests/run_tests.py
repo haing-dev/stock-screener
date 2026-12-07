@@ -1147,14 +1147,14 @@ check("monitor smoke", _r.returncode == 0 and "MONITOR SMOKE OK" in _r.stdout, (
 
 # Monitor situations (macro/monitor/situations, MONITOR_PROTOCOL.md part 2): states, episodes, lines, placebo, labels,
 # moves and the monitor portfolio, Galt admission, S17 WRDS module and input builder; synthetic data only
-print("\nMonitor situations (monitor-1.1.1, synthetic data)")
+print("\nMonitor situations (monitor-1.1.2, synthetic data)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "monitor_situations_smoke.py")],
                     capture_output=True, text=True)
 check("monitor situations smoke", _r.returncode == 0 and "SITUATIONS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 # Situations runner (inputs.py + runner.py, MONITOR_PROTOCOL 2.22 M1) on an invented raw store: splices, par bonds,
 # first-day returns, foreign scores, S17 inputs, truncation, a hand-worked k = 1 month, outcome steps behind the flag
-print("\nSituations runner (monitor-1.1.1, invented raw store)")
+print("\nSituations runner (monitor-1.1.2, invented raw store)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "monitor_runner_smoke.py")],
                     capture_output=True, text=True)
 check("monitor runner smoke", _r.returncode == 0 and "RUNNER SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])

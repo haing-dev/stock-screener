@@ -37,7 +37,7 @@ rng = np.random.default_rng(1)
 
 # ------------------------------------------------------------------ spec
 S = SP.load()
-check("version", VERSION == "monitor-1.1.1")
+check("version", VERSION == "monitor-1.1.2")
 check("17 situations", sorted(S) == ["S%02d" % i for i in range(1, 18)], str(sorted(S)))
 check("deciding = with for all", all(s["deciding"] == "with" for s in S.values()))
 check("S04 main claim", S["S04"]["main"] == ("cons_disc", "fall", 6))

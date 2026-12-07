@@ -129,7 +129,9 @@ def build_inputs(raw, out, last=None, scores=None, log=print):
              "## First-day returns missing (month-end execution in those months)", "",
              IN.first_day_tally(inp.first_day, inp.menu), "",
              "Foreign scores: %d columns; countries with a return series: %s." % (
-                 fs.shape[1], [c for c in fr.columns if fr[c].notna().any()]),
+                 fs.shape[1], [c for c in fr.columns if fr[c].notna().any()]), "",
+             "## Foreign scores per country (2.10; first..last scored month, count)", "",
+             IN.foreign_coverage(fs, fr, getattr(inp, "cpi_source", None)), "",
              "Macro Compass frozen line: %s." % ("present (%s)" % mcv if mc is not None else "MISSING (out/compass.json.gz)")]
     _w(out, "runner_facts.md", "\n".join(facts) + "\n")
     meta["seconds"] = round(time.time() - t0)
@@ -139,20 +141,40 @@ def build_inputs(raw, out, last=None, scores=None, log=print):
     return inp, sc, meta
 
 
+def _board_cut(raw, cut=None):
+    """Board scores rounded like board_history.json, from the raw store cut at `cut` (None = full)."""
+    from .. import board as B
+    res = B.compute(raw, cut=cut)
+    return res["scores"].apply(lambda c: c.map(lambda x: np.nan if pd.isna(x) else float(int(round(x)))))
+
+
+def _monthly_frame(df):
+    d = df.copy()
+    d.index = pd.PeriodIndex(d.pop("month").astype(str), freq="M")
+    return d
+
+
 def truncation(raw, last=None, cuts=CUTS, log=print):
     """2.22 M1 (a): every series built here, rebuilt from the raw store cut at each date, equals the full build in every
-    month before the cut month."""
+    month before the cut month: targets, menu, first-day returns, T-bills, foreign scores and returns, and the S17 public
+    inputs (MONTHLY_CSV with the credit leg from a board built on the cut store; FIRST_DAY_CSV) (monitor-1.1.2,
+    CHECK_RUNNER S1)."""
     full = IN.Inputs(IN.Src(raw), last=last)
     ffs, ffr = full.foreign()
+    fsc = _board_cut(raw)
+    f17m, f17f = _monthly_frame(full.s17_monthly(fsc)), _monthly_frame(full.s17_first_day())
     ok_all = True
     for c in cuts:
         cut_inp = IN.Inputs(IN.Src(raw, cut=c), last=last)
         cfs, cfr = cut_inp.foreign()
+        csc = _board_cut(raw, c)
+        c17m, c17f = _monthly_frame(cut_inp.s17_monthly(csc)), _monthly_frame(cut_inp.s17_first_day())
         cm = pd.Period(c, "M")
         bad = []
         for name, a, b in (("targets", full.targets, cut_inp.targets), ("menu", full.menu, cut_inp.menu),
-                           ("first_day", full.first_day, cut_inp.first_day), ("foreign_scores", ffs, cfs),
-                           ("foreign_returns", ffr, cfr)):
+                           ("first_day", full.first_day, cut_inp.first_day), ("rf", full.rf.to_frame(), cut_inp.rf.to_frame()),
+                           ("foreign_scores", ffs, cfs), ("foreign_returns", ffr, cfr),
+                           ("s17_monthly", f17m, c17m), ("s17_first_day", f17f, c17f)):
             m = [p for p in b.index if p < cm]
             x, y = a.reindex(m), b.reindex(m)
             diff = ~((x - y).abs().fillna(0) < 1e-12) | (x.isna() != y.isna())

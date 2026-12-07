@@ -71,6 +71,8 @@ for sym, st in ETF_START.items():
     dfd = pd.Series(lv, index=days)
     wcsv("D_%s.csv" % nm, [str(d.date()) for d in days], lv, "situations")
     me = dfd.groupby(days.to_period("M")).last()                 # Yahoo monthly bar dated the 1st, close of the month
+    if sym == "VWEHX":                                           # monthly file from 1985 only, daily from 1980 (S5)
+        me = me[me.index >= pd.Period("1985-01", "M")]
     wcsv("Y_%s.csv" % nm, mdates(me.index), me.values, "situations")
 gsp = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, len(BD))))
 wcsv("D__GSPC.csv", [str(d.date()) for d in BD], gsp, "research")
@@ -92,17 +94,25 @@ for sid, lvl in (("DGS1", 4.0), ("DGS2", 4.5), ("DGS10", 5.5), ("DGS30", 6.0), (
     wcsv(sid + ".csv", [str(d.date()) for d in days], y, "situations")
 gold = 35 * np.exp(np.cumsum(rng.normal(0.004, 0.04, len(MM))))
 wcsv("GOLD.csv", mdates(MM), gold)
+LB = BD[BD >= pd.Timestamp("1968-04-01")]                       # LBMA gold PM, daily (S2)
+wcsv("LBMA_GOLD_PM.csv", [str(d.date()) for d in LB], 38 * np.exp(np.cumsum(rng.normal(0.0002, 0.01, len(LB)))),
+     "situations")
 wcsv("AQR_COMMOD.csv", mdates(MM[MM >= pd.Period("1960-01", "M")]),
      rng.normal(0.004, 0.04, int((MM >= pd.Period("1960-01", "M")).sum())))
 for cc in IN.COUNTRIES:
     wcsv("IRLTLT01%sM156N.csv" % cc, mdates(MY[MY >= pd.Period("1960-01", "M")]),
          np.clip(7 + np.cumsum(rng.normal(0, 0.2, int((MY >= pd.Period("1960-01", "M")).sum()))), 0.1, None), "situations")
-    if cc != "AU":
+    if cc in ("GB", "DE", "JP"):                                 # index series (registered first choice)
         wcsv("CPALTT01%sM661N.csv" % cc, mdates(MY[MY >= pd.Period("1955-01", "M")]),
              50 * np.exp(np.cumsum(rng.normal(0.003, 0.003, int((MY >= pd.Period("1955-01", "M")).sum())))), "situations")
+# Canada: FRED growth-rate copy ends 2010-12, OECD growth rate from 2005 fills after it; Australia: OECD quarterly only (S3)
+CAF = MY[(MY >= pd.Period("1956-01", "M")) & (MY <= pd.Period("2010-12", "M"))]
+wcsv("CPALTT01CAM659N.csv", mdates(CAF), 3 + np.cumsum(rng.normal(0, 0.2, len(CAF))), "research")
+CAO = MY[MY >= pd.Period("2005-01", "M")]
+wcsv("OECD_CPI_GY_CA.csv", mdates(CAO), 2 + np.cumsum(rng.normal(0, 0.2, len(CAO))), "situations")
 QY = pd.period_range("1955Q1", "2025Q4", freq="Q")
-wcsv("CPALTT01AUQ661N.csv", [str(q.to_timestamp().date()) for q in QY],
-     40 * np.exp(np.cumsum(rng.normal(0.01, 0.005, len(QY)))), "situations")
+wcsv("OECD_CPI_GY_AU_Q.csv", [str(q.to_timestamp().date()) for q in QY], 4 + np.cumsum(rng.normal(0, 0.3, len(QY))),
+     "situations")
 
 
 def fzip(name, sections):
@@ -195,7 +205,58 @@ a_, b_ = spyd[spyd.index.to_period("M") == m2 - 1].iloc[-1], spyd[spyd.index.to_
 check("first day with SPY = SPY close-to-close from the last day of the month", abs(FD.at[m2, "us_stocks"] - (b_ / a_ - 1)) < 1e-12)
 check("first day: T-bills = RF / 21; gold before GLD missing (tallied)", abs(FD.at[m2, "tbills"] - Mn.at[m2, "tbills"] / 21) < 1e-15
       and np.isnan(FD.at[pd.Period("1990-01", "M"), "gold"]))
+# ---- runner check corrections (monitor-1.1.2, CHECK_RUNNER)
+y20 = IN.on_grid(IN.Src(RAW).monthly("GS20", carry=0), T.index)
+y30 = IN.on_grid(IN.Src(RAW).monthly("GS30", carry=0), T.index)
+r30, r20 = IN.par_monthly(y30, 20), IN.par_monthly(y20, 20)
+j1, j2, j3 = pd.Period("1987-01", "M"), pd.Period("1993-10", "M"), pd.Period("1993-11", "M")
+check("M2: splice months priced from ONE series (1987-01 and 1993-10 = GS30 return, 1993-11 = GS20 return)",
+      abs(T.at[j1, "tsy_long"] - r30[j1]) < 1e-15 and abs(T.at[j2, "tsy_long"] - r30[j2]) < 1e-15
+      and abs(T.at[j3, "tsy_long"] - r20[j3]) < 1e-15 and np.isnan(r20[j2]),
+      "%s %s %s" % (T.at[j1, "tsy_long"], T.at[j2, "tsy_long"], T.at[j3, "tsy_long"]))
+mixed = IN.par_price(y20[j2 + 0] / 100, y30[j2 - 1] / 100, 20 - 1 / 12) - 1 + y30[j2 - 1] / 1200 if y20[j2] == y20[j2] else None
+check("M2: the old mixed-series value is not used at 1993-10", mixed is None or abs(mixed - T.at[j2, "tsy_long"]) > 1e-9)
+vd = IN.Src(RAW).etf_d("VWEHX")
+vme = vd.groupby(vd.index.to_period("M")).last()
+vy = IN.Src(RAW).etf_m("VWEHX").reindex(T.index)
+p82, p86 = pd.Period("1982-06", "M"), pd.Period("1986-06", "M")
+check("S5: hy before the monthly file = VWEHX daily month-end to month-end; monthly file after",
+      abs(T.at[p82, "hy"] - (vme[p82] / vme[p82 - 1] - 1)) < 1e-12 and abs(T.at[p86, "hy"] - vy[p86]) < 1e-15
+      and T["hy"].first_valid_index() == pd.Period("1980-02", "M"), str(T["hy"].first_valid_index()))
+lb = IN.Src(RAW).series("LBMA_GOLD_PM")
+lme = lb.groupby(lb.index.to_period("M")).last()
+gav = IN.on_grid(IN.Src(RAW).monthly("GOLD", carry=0), T.index)
+p90, p60 = pd.Period("1990-05", "M"), pd.Period("1960-05", "M")
+check("S2: gold = LBMA month-end PM where it has a return, the monthly-average file before",
+      abs(T.at[p90, "gold"] - (lme[p90] / lme[p90 - 1] - 1)) < 1e-12 and abs(T.at[p60, "gold"] - (gav[p60] / gav[p60 - 1] - 1)) < 1e-12)
+p76a, p76b = pd.Period("1976-06", "M"), pd.Period("1976-07", "M")
+check("S6: tsy_1_3 has a return at 1976-06 (GS1-priced) and the GS2 return from 1976-07",
+      Mn.at[p76a, "tsy_1_3"] == Mn.at[p76a, "tsy_1_3"] and abs(Mn.at[p76b, "tsy_1_3"] - IN.par_monthly(
+          IN.on_grid(IN.Src(RAW).monthly("GS2", carry=0), T.index), 2)[p76b]) < 1e-15)
+hd = pd.DataFrame({"a": [0.01, 0.02, 0.03, 0.04], "b": [0.0, np.nan, 0.01, 0.0]},
+                  index=pd.DatetimeIndex(["1995-12-29", "1996-01-01", "1996-01-02", "1996-01-03"]))
+fdh = IN.first_day_from_returns(hd, {pd.Period("1996-01", "M"): pd.Timestamp("1996-01-02"),
+                                     pd.Period("1995-12", "M"): pd.Timestamp("1995-12-01")})
+check("S4: a holiday row before the NYSE first day is compounded into the first-day return",
+      abs(fdh.at[pd.Period("1996-01", "M"), "a"] - (1.02 * 1.03 - 1)) < 1e-15 and np.isnan(fdh.at[pd.Period("1996-01", "M"), "b"])
+      and pd.Period("1995-12", "M") not in fdh.index)
+ind_d = IN.first_day_from_returns(IN.Src(RAW).ftab("ind49_d", "D"), inp.first_days)
+pN = pd.Period("1990-03", "M")
+check("N1: sector first-day stand-in = mean of the industries with data (like board.proxy)",
+      abs(FD.at[pN, "XLK"] - ind_d.loc[pN, ["Chips", "Hardw", "Softw"]].mean()) < 1e-15)
 fs, fr = inp.foreign()
+cpi_ca, src_ca = inp.foreign_cpi("CA")
+cpi_au, src_au = inp.foreign_cpi("AU")
+oca = IN.on_grid(IN.Src(RAW).monthly("OECD_CPI_GY_CA", lag=1), T.index)
+fca = IN.on_grid(IN.Src(RAW).monthly("CPALTT01CAM659N", lag=1), T.index)
+pc1, pc2 = pd.Period("2008-06", "M"), pd.Period("2015-06", "M")
+check("S3: FRED growth rate where it has a value, the OECD equivalent after it; sources printed",
+      cpi_ca[pc1] == fca[pc1] and cpi_ca[pc2] == oca[pc2] and "FRED CPALTT01CAM659N" in src_ca and "OECD" in src_ca, src_ca)
+qa = IN.Src(RAW).series("OECD_CPI_GY_AU_Q")
+check("S3: Australia quarterly OECD growth rate, quarter's last month + 1 month delay, carried 3 months",
+      cpi_au[pd.Period("2000-04", "M")] == qa[pd.Timestamp("2000-01-01")] and cpi_au[pd.Period("2000-06", "M")] == qa[
+          pd.Timestamp("2000-01-01")] and cpi_au[pd.Period("2000-07", "M")] == qa[pd.Timestamp("2000-04-01")]
+      and "quarterly" in src_au, src_au)
 check("foreign scores for 5 countries x 4 indicators", fs.shape[1] == 20 and all(fs[c].notna().sum() > 100 for c in fs.columns),
       str({c: int(fs[c].notna().sum()) for c in fs.columns[:4]}))
 check("country returns found (layout: one column per country)", set(fr.columns) == set(IN.COUNTRIES) and fr.notna().sum().min() > 500)
@@ -205,6 +266,8 @@ for f_ in ("scores.csv.gz", "targets.csv", "menu.csv", "menu_first.csv", "fund_s
            "foreign_returns.csv", "compass_line.csv", "s17_monthly.csv", "s17_first_day.csv", "runner_facts.md", "manifest.json"):
     check("written: " + f_, os.path.exists(os.path.join(OUT, f_)))
 facts_txt = open(os.path.join(OUT, "runner_facts.md")).read()
+check("runner facts: foreign coverage per country (S3)", "## Foreign scores per country" in facts_txt
+      and "| AU | OECD growth over 1 year (quarterly)" in facts_txt, facts_txt.split("## Foreign scores per country")[-1][:300])
 check("runner facts: splice table, line starts, tally; no outcome", "## Splice table" in facts_txt and "| spx | SPY |" in facts_txt
       and "## First month with a line" in facts_txt and "hit" not in facts_txt.lower().replace("with a line", ""))
 s17m = pd.read_csv(os.path.join(OUT, "s17_monthly.csv"))
@@ -215,9 +278,21 @@ check("S17 MONTHLY_CSV / FIRST_DAY_CSV columns", list(s17m.columns) == ["month",
 check("nothing beyond the inputs was computed", not os.path.exists(os.path.join(OUT, "history.json")))
 
 # ---------------------------------------------------------------- 2. truncation (2.22 M1 a)
+from macro.monitor import board as BB  # noqa: E402
+_orig = BB.compute
+BB.compute = lambda raw, cut=None, asof=None: {"scores": SC if cut is None else SC[SC.index <= pd.Period(cut, "M")]}
 logs = []
 ok = RU.truncation(RAW, "2025-12", cuts=("1990-12-31", "2005-06-30", "2018-06-30"), log=logs.append)
-check("truncation: series before each cut month unchanged", ok, "; ".join(logs)[:400])
+check("truncation: series before each cut month unchanged (incl. rf and the S17 inputs, S1)", ok, "; ".join(logs)[:400])
+s01c = [c for lg in S["S01"]["legs"][:1] for c, _ in lg]     # a cut board that differs in the credit leg's months
+SCb = SC.copy()
+SCb.loc[SCb.index >= pd.Period("2000-01", "M"), s01c[0]] = 0.0
+BB.compute = lambda raw, cut=None, asof=None: {"scores": SC if cut is None else SCb[SCb.index <= pd.Period(cut, "M")]}
+logs2 = []
+ok2 = RU.truncation(RAW, "2025-12", cuts=("2005-06-30",), log=logs2.append)
+check("truncation: a cut board with a different credit leg is caught in s17_monthly", not ok2 and "s17_monthly" in " ".join(logs2),
+      " ".join(logs2)[:300])
+BB.compute = _orig
 
 # ---------------------------------------------------------------- 3. hand-worked k = 1 month (2.22 M1 c)
 h_, r_ = RU.explain_month(Mn, FD, "2003-05", log=lambda *a: None)
