@@ -57,7 +57,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -q pandas numpy requests openpyxl xlrd
+        run: pip install -q pandas numpy requests openpyxl xlrd cryptography
       - name: Restore raw data (macro-data read only, monitor-data as last week's store)
         run: |
           mkdir -p cache/macro/raw/monitor
