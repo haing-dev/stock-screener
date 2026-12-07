@@ -1,4 +1,7 @@
 name: Macro book site
+# DRAFT v2 (gm/CHANGES.md "Strategy record ...", item 10, 2026-12-06): also copies returns.csv and lines.json
+# (gm-live-record), health.json (gm-live-status) and week.json (gm-live-week) into gm/site_data/live_* (git-ignored),
+# and rebuilds when the monitor data changes. Replaces .github/workflows/gm_site.yml only after the independent check.
 # Password-protected, descriptive site of the gm/ macro book (gm/CHANGES.md "Site export (descriptive, after the spent
 # holdout)"): python -m gm_site builds macro_book_site/ from gm/site_data/series.csv + strategies.json, encrypted with the
 # repository secret MACRO_BOOK_PASSWORD (PBKDF2-SHA256 + AES-256-GCM; the browser decrypts). Output: branch 'gm-site'
@@ -7,7 +10,7 @@ name: Macro book site
 on:
   push:
     branches: [main]
-    paths: ["gm/site_data/**", "gm_site/**", ".github/workflows/gm_site.yml"]
+    paths: ["gm/site_data/**", "gm_site/**", "macro/site_data/monitor/**", ".github/workflows/gm_site.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -53,7 +56,14 @@ jobs:
           if git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null && [ -f rec/ledger.csv.gz ]; then
             cp rec/ledger.csv.gz gm/site_data/live_ledger.csv.gz && echo "live ledger found"
           else echo "no live ledger yet"; fi
+          for f in returns.csv lines.json; do [ -f rec/$f ] && cp rec/$f gm/site_data/live_$f && echo "live $f found"; done
           rm -rf rec
+          if git clone -q --depth 1 --branch gm-live-status "$REPO_URL" st 2>/dev/null && [ -f st/health.json ]; then
+            cp st/health.json gm/site_data/live_health.json && echo "health flags found"; fi
+          rm -rf st
+          if git clone -q --depth 1 --branch gm-live-week "$REPO_URL" wk 2>/dev/null && [ -f wk/week.json ]; then
+            cp wk/week.json gm/site_data/live_week.json && echo "weekly estimate found"; fi
+          rm -rf wk
 
       - name: Build (encrypted)
         if: steps.pw.outputs.go == 'yes'

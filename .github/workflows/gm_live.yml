@@ -1,5 +1,8 @@
 name: Global Macro Book live (paper)
-# gm/CHANGES.md "Site v4 and the monthly paper portfolio", item 5 + addendum (the 14 MSCI-source markets reported, not gated).
+# DRAFT v2 (gm/CHANGES.md "Strategy record ...", registered 2026-12-06): replaces .github/workflows/gm_live.yml only after
+# the independent check. Runs tools/gm_live/record.py (gm_live-2.0.0) instead of live.py: the same positions and gate,
+# plus returns.csv (the ten lines), health.json and lines.json. Earlier: "Site v4 and the monthly paper portfolio", item 5
+# + addendum (the 14 MSCI-source markets reported, not gated).
 #
 # Monthly paper portfolio of the A2-final book gm-2.0.4-candidate-x1 at k = 1 (TESTING_PROTOCOL 7.10). Paper research
 # only; free public data only (no vendor data in the cloud). gm.yml stays disabled.
@@ -57,19 +60,25 @@ jobs:
           rm -f fetch_full.log
           cat fetch.log
 
+      - name: Euro 3-month rate from the OECD (data entry E1; a failed fetch keeps the old file)
+        continue-on-error: true
+        run: python -c "from tools.gm_live import rates as R; print(R.fetch_live('cache/macro/raw/research', ('EZ',)))"
+
       - name: Previous ledger (branch gm-live-record, if it exists)
         run: |
           mkdir -p live_out
           if git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
             cp rec/ledger.csv.gz live_out/ 2>/dev/null || true
+            cp rec/returns.csv live_out/ 2>/dev/null || true
+            cp rec/lines.json live_out/ 2>/dev/null || true
           fi
           rm -rf rec
 
-      - name: Run (continuity gate, then the ledger)
+      - name: Run (continuity gates, then the ledgers)
         shell: bash
         run: |
           set -o pipefail
-          python -m tools.gm_live.live live_out --raw cache/macro/raw 2>&1 | tee live_out/run.log
+          python -m tools.gm_live.record live_out --raw cache/macro/raw 2>&1 | tee live_out/run.log
 
       - name: Record (branch gm-live-record, append-only, never force-pushed)
         id: record
@@ -77,8 +86,7 @@ jobs:
         shell: bash
         run: |
           echo "changed=no" >> "$GITHUB_OUTPUT"
-          [ -f live_out/ledger.csv.gz ] || { echo "no ledger written"; exit 0; }
-          python3 -c "import json,sys; j=json.load(open('live_out/latest.json')); sys.exit(0 if (j.get('added') or j.get('restated')) else 1)" \
+          python3 -c "import json,sys; j=json.load(open('live_out/changes.json')); sys.exit(0 if (j.get('positions') or j.get('returns')) else 1)" \
             || { echo "no month added or restated: nothing to record"; exit 0; }
           if ! git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
             rm -rf rec && mkdir rec && cd rec && git init -q -b gm-live-record && git remote add origin "$REPO_URL" && cd ..
@@ -86,10 +94,14 @@ jobs:
           if [ -f rec/ledger.csv.gz ]; then
             python3 -c "import csv,gzip,sys; r=lambda p: list(csv.reader(gzip.open(p,'rt',encoding='utf-8'))); a=r('rec/ledger.csv.gz'); b=r('live_out/ledger.csv.gz'); sys.exit(0 if b[:len(a)]==a else 'append-only check failed: the new ledger does not start with the recorded rows')"
           fi
-          cp live_out/ledger.csv.gz live_out/status.md live_out/latest.json rec/
+          if [ -f rec/returns.csv ]; then
+            python3 -c "import csv,sys; r=lambda p: list(csv.reader(open(p,encoding='utf-8'))); a=r('rec/returns.csv'); b=r('live_out/returns.csv'); sys.exit(0 if b[:len(a)]==a else 'append-only check failed: the new returns.csv does not start with the recorded rows')"
+          fi
+          for f in ledger.csv.gz latest.json returns.csv lines.json; do [ -f live_out/$f ] && cp live_out/$f rec/; done
+          cp live_out/status.md rec/
           cd rec
           git config user.name gm-live-bot; git config user.email gm-live-bot@users.noreply.github.com
-          git add ledger.csv.gz status.md latest.json
+          git add -A
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -q -m "gm live $(date -u +%Y-%m-%dT%H:%MZ)"
           ok=0; for i in 1 2 3; do if git push -q origin HEAD:gm-live-record; then ok=1; break; fi; sleep 5; done
@@ -98,7 +110,7 @@ jobs:
           echo "changed=yes" >> "$GITHUB_OUTPUT"
 
       - name: Update the site (start gm_site.yml; a push by this job's token would not start it)
-        if: success() && steps.record.outputs.changed == 'yes'
+        if: always() && steps.record.outputs.changed == 'yes'
         run: |
           curl -s -o /dev/null -w "dispatch gm_site.yml: HTTP %{http_code}\n" -X POST \
             -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
@@ -112,7 +124,7 @@ jobs:
           if [ "${{ steps.record.outcome }}" = "failure" ]; then printf '# LEDGER PUSH FAILED: the new month was NOT recorded (see the run log)\n\n' > st/status.md; fi
           if [ -f live_out/status.md ]; then cat live_out/status.md >> st/status.md; else
             printf '# Global Macro Book: monthly paper portfolio\n\n## Result: ERROR - the run did not finish (see run.log)\n\nThe page keeps showing the latest decision on file.\n' > st/status.md; fi
-          cp live_out/run.log st/ 2>/dev/null || true
+          cp live_out/run.log live_out/health.json st/ 2>/dev/null || true
           cp fetch.log st/ 2>/dev/null || true
           cd st && git init -q -b gm-live-status
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com add -A
