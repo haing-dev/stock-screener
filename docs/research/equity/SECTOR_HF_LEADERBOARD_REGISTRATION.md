@@ -79,3 +79,25 @@ equity, ETF sponsors, trading firms, index/quant books). Job eq_shf_v2. Site tab
     filers: Alkeon, Twin Oaks, Noked, Mondrian, Greenbriar, Trivest, Night Owl, Cypress, Quilter, Avalon, Milestone,
     Altshuler Shaham, Abacus.
   The site applies its own rolling 5-year rule on public data.
+- 2026-12-07: eq_shf_v2 ran (generalists, report part 10, eq_shf 1.1.0; report on the PC only). 3,722 filers with a
+  5-year record; 802 at >= $1bn with 10-300 holdings and top 20 >= 40%; 149 sector specialists out; 653 generalists;
+  151 beat SPY over 5 years, 124 also ahead of SPY in >= 3 of 5 years. User rule: show the top 25, no quant funds, no
+  ETF funds. Generalists candidate list written to crash-triage (41, the consistent rows only):
+  * Kept: hedge funds and concentrated stock pickers (incl. Sanders, Harris/Oakmark, Eagle Capital, Independent
+    Franchise, Lyrical, Donald Smith, Greenhaven as concentrated long-only pickers).
+  * Removed by name: quant / systematic (Systematic Alpha), ETF and fund sponsors (Motley Fool Asset Mgmt, Parnassus,
+    Saturna), closed-end funds (General American Investors, Central Securities, Adams Funds), wealth managers and trust
+    companies (Greenwich Wealth, Adell Harriman & Carpenter, Kinneret, Philadelphia Trust, ZWJ, Woodstock, Private
+    Advisory Group, Moody Lynn & Lieberson, Edgemoor, KLCM, Navis, Heritage, Cornerstone x2, Community Trust, Maple
+    Capital, Arnhold, United Asset Strategies, Marco, Franklin Street, Weatherly, KMG, Howard, Narwhal, Alpha Cubed,
+    Quilter Cheviot, Golub Group, Southeast Asset, NS Partners, Connors, Timucuan, Trust Asset Mgmt, Smith Salley,
+    Private Capital Mgmt, R. M. Davis, Beck Mack & Oliver, Levin, Asset Mgmt Investors, Bollard, Waycross, Blackhill
+    (unclear, likely private wealth)), diversified institutional managers (Hood River, Aristotle Atlantic, Atalanta
+    Sosnoff, Montrusco Bolton, Lee Munder, Kempen, Ninety One, Capital International x2, Eagle Global), banks
+    (Scotia Fondos), insurers (Achmea, Fairfax, Menora, Taiyo Life, Zurich, Nippon Life, Factory Mutual), pensions
+    (AMF, AustralianSuper), holding companies (Exor), private equity / venture (Apollo, KKR, Greenoaks), funds on other
+    tabs (Kopernik and L1 on Mining & materials; Glendon, Sessa, Elliott, Appaloosa, ValueAct, Glenview, Abrams Capital
+    on Special situations), energy specialist (Electron). Duquesne kept (generalist; Biotech tab shows only its biotech part).
+  * Changed 13F filer: Greenlight (Greenlight Capital Inc to 2023 -> DME Capital Management from 2024) and Contrarius
+    (Contrarius Investment Management to 2024-09 -> Contrarius Group Holdings from 2024-12): crash-triage funds.py now
+    reads a prev_cik column and takes earlier quarters from the previous filer.
