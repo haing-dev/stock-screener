@@ -7,6 +7,9 @@ ticker list for fintech and AI-infrastructure names coded elsewhere). Seal-exemp
 
 Jobs: eq_shf_pull_v1 (re-run as v1b ... until ALL PULLS COMPLETE): pull(sql, save, out, DATA, budget=N)
       eq_shf_v1: report(load, out, PART, 9): part 1 overview, parts 2-9 = (energy, materials, financials, tech) x (5y, 3y)
+      eq_shf_v2 (1.1.0, no new pull): report(load, out, 10, 10): generalists = filers below 50% in every sector above
+      and in biotech (eq_bhf data sets), 13F >= $1bn, 10-300 holdings, top 20 >= 40% of 13F value, ranked on the 5y
+      START return; benchmark SPY (consistent = beat SPY over 5y and in >= 3 of 5 calendar years)
 """
 import math
 import os
@@ -15,7 +18,7 @@ import time
 import numpy as np
 import pandas as pd
 
-VERSION = "eq_shf 1.0.0"
+VERSION = "eq_shf 1.1.0"
 QENDS = ["%d-%s" % (y, d) for y in range(2020, 2026) for d in ("03-31", "06-30", "09-30", "12-31")][3:]  # 2020-12..2025-12
 Q3Y = QENDS[8:]
 LAST13F = "2026-03-31"
@@ -47,6 +50,9 @@ TOP = 20
 YEARS = (2021, 2022, 2023, 2024, 2025)
 MIN_YEARS_BEAT = 3
 QPRE = "eq_shf_q_"
+GEN_MIN_VAL = 1e9
+GEN_POS = (10, 300)
+GEN_TOP20 = 0.40
 
 
 def _ym(d):
@@ -291,7 +297,63 @@ def _row(r, win, both):
     return s
 
 
+def _bio_med(load):
+    """Median biotech share per filer over QENDS from the eq_bhf quarter data sets (None when they are gone)."""
+    try:
+        rows = []
+        for d in QENDS:
+            f = load("eq_bhf_q_%s" % d[:7].replace("-", ""))
+            f = f[["mgrno", "vbio", "vcrsp"]].copy()
+            f["s"] = pd.to_numeric(f.vbio, errors="coerce") / pd.to_numeric(f.vcrsp, errors="coerce")
+            rows.append(f[["mgrno", "s"]])
+        b = pd.concat(rows)
+        b["mgrno"] = b.mgrno.astype("int64")
+        return b.groupby("mgrno").s.median()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _generalists(load, out):
+    shares = {}
+    tab = None
+    for s in ORDER:
+        names, q, bench, info, tabs = _prep(load, s)
+        st = tabs["5y"]["all"]
+        shares[s] = st.set_index("mgrno").bio_med
+        if tab is None:
+            tab = st.copy()
+    tab = tab.set_index("mgrno")
+    for s in ORDER:
+        tab["sh_" + s] = shares[s].reindex(tab.index)
+    bio = _bio_med(load)
+    tab["sh_bio"] = bio.reindex(tab.index) if bio is not None else np.nan
+    spy = bench["SPY"]
+    tab["beat_spy"] = sum((tab["y%d" % y] > spy["y%d" % y]).astype(int) for y in YEARS)
+    tab["consistent"] = (tab.ann > spy["a5"]) & (tab.beat_spy >= MIN_YEARS_BEAT)
+    spec = (tab[["sh_" + s for s in ORDER]].max(axis=1) >= BIO_RULE) | (tab.sh_bio.fillna(0) >= BIO_RULE)
+    size = (tab.val25 >= GEN_MIN_VAL) & tab.nall25.between(*GEN_POS) & (tab.top20w >= GEN_TOP20)
+    out("biotech shares from eq_bhf: %s" % ("found" if bio is not None else "NOT FOUND (biotech specialists not removed)"))
+    out("5y filers %d; >= $1bn with 10-300 holdings and top 20 >= 40%%: %d; of these sector specialists (>= 50%% in "
+        "energy, materials, financials, tech or biotech): %d; generalists: %d; beat SPY over 5y: %d; consistent: %d" % (
+            len(tab), int(size.sum()), int((size & spec).sum()), int((size & ~spec).sum()),
+            int((size & ~spec & (tab.ann > spy["a5"])).sum()), int((size & ~spec & tab.consistent).sum())))
+    g = tab[size & ~spec & (tab.ann > spy["a5"])].sort_values("ann", ascending=False).reset_index()
+    out("SPY years " + " ".join(_p(spy["y%d" % y], 6) for y in YEARS) + "; 5y %s%%/yr" % _p(spy["a5"]))
+    out("rank mgrno    name                               ctry   val25  hold top20 | 5y ann  3y ann | "
+        "  2021   2022   2023   2024   2025 | S C | max sector share")
+    for i, r in g.iterrows():
+        top = max(ORDER + ("bio",), key=lambda s: -1 if pd.isna(r["sh_" + s]) else r["sh_" + s])
+        out("%4d %-8d %-34s %-5s %6.1f %5d %5.0f | %6s  %6s | %s | %d %s | %s %s" % (
+            i + 1, r.mgrno, str(r["name"])[:34], str(r.country)[:5], r.val25 / 1e9, r.nall25, 100 * r.top20w,
+            _p(r.ann), _p(r.ann3), " ".join(_p(r["y%d" % y], 6) for y in YEARS), r.beat_spy,
+            "C" if r.consistent else " ", top, _p(r["sh_" + top])))
+
+
 def report(load, out, part=1, parts=9):
+    if part == 10:
+        out("%s report part 10: GENERALISTS (not specialists in any tab), 5-year table vs SPY" % VERSION)
+        _generalists(load, out)
+        return
     if part == 1:
         out("%s report part 1 of %d: universe per sector, benchmarks" % (VERSION, parts))
         info = bench = None

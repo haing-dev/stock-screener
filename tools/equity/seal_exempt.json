@@ -366,7 +366,7 @@
   {
    "registered_job": "sector_hf_leaderboard",
    "module": "eq_shf",
-   "code_sha256": "e96c587e540ca950f8cf3dddb6514e54fb7445b6960201e2a864a8c81ed78386",
+   "code_sha256": "cd757c2daa6093adcfaa86a7a473792d9ab8528e59a5c4c9d7245df9c64cdfda",
    "registration": "docs/research/equity/SECTOR_HF_LEADERBOARD_REGISTRATION.md",
    "output": "per-filer statistics and calendar-year returns per sector (energy, materials, financials, tech) (registration)",
    "names": [
@@ -379,11 +379,11 @@
     {
      "pattern": "eq_shf_v\\d+[a-z]?",
      "functions": {
-      "report": "load, out, [1-9], [1-9]"
+      "report": "load, out, (?:[1-9]|10), (?:9|10)"
      }
     }
    ],
-   "code_history": []
+   "code_history": [{"version": "eq_shf 1.0.0", "code_sha256": "e96c587e540ca950f8cf3dddb6514e54fb7445b6960201e2a864a8c81ed78386", "until": "2026-12-07"}]
   }
  ]
 }

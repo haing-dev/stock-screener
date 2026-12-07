@@ -1,0 +1,9 @@
+{
+ "name": "eq_shf_v2",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import eq_shf\neq_shf.report(load, out, 10, 10)"
+  }
+ ]
+}

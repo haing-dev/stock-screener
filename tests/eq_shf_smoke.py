@@ -27,9 +27,9 @@ D["eq_shf_etf"] = pd.concat([pd.DataFrame({"permno": 80000 + i, "ticker": t, "yy
 D["eq_shf_last"] = pd.DataFrame({"mgrno": ids, "nall": 30, "vall": 2e9})
 for d in eq_shf.QENDS:
     vc = np.array([1e9] * 5)
-    f = {"mgrno": ids, "nall": 30, "vall": 2e9, "ncrsp": 25, "vcrsp": vc, "n20": 20, "v20": vc * 0.7,
+    f = {"mgrno": ids, "nall": 30, "vall": 1.2e9, "ncrsp": 25, "vcrsp": vc, "n20": 20, "v20": vc * 0.7,
          "mw_end": rng.normal(0.05, 0.1, 5), "ew_end": rng.normal(0.03, 0.1, 5), "n_end": 20,
-         "mw_next": [0.08, 0.08, 0.08, 0.08, 0.0], "ew_next": rng.normal(0.03, 0.1, 5), "n_next": 20}
+         "mw_next": [0.08, 0.08, 0.08, 0.08, 0.06], "ew_next": rng.normal(0.03, 0.1, 5), "n_next": 20}
     for j, s in enumerate(eq_shf.ORDER):
         f["vb_" + s] = np.array([share[k][j] for k in ids]) * vc
         f["v20b_" + s] = f["vb_" + s] * 0.7
@@ -47,5 +47,12 @@ for k, nm in ((2, "OIL ALPHA"), (4, "MINER BETA"), (6, "BANK GAMMA"), (8, "TECH 
     line = [l for l in p.splitlines() if nm in l][0]
     assert line.rstrip().endswith("5 5 C"), line
 assert "XLK permno [80004] months 63" in txt
-print(txt[:1800])
+g = []
+eq_shf.report(lambda nm: D[nm].copy(), g.append, 10, 10)
+gt = "\n".join(g)
+assert "GENERALIST" in gt and "NOT FOUND" in gt, gt[:500]
+rows = [l for l in g if l[:4].strip().isdigit()]
+assert len(rows) == 1 and "GENERALIST" in rows[0] and " 5 C " in rows[0], gt
+print(txt[:1200])
+print(gt)
 print("EQ_SHF SMOKE PASSED")

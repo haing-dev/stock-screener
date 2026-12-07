@@ -45,6 +45,17 @@ eq_shf 1.0.0 (seal entry sector_hf_leaderboard): eq_shf_pull_v1 (one pull, four 
 re-run as v1b until ALL PULLS COMPLETE), eq_shf_v1 (9 parts: overview, then 5y and 3y tables per sector).
 Smoke test tests/eq_shf_smoke.py.
 
+## Addendum 1.1 (2026-12-07, user request): Generalists tab
+"A ranking for generalist investors: any US-equity fund except the specialists covered so far." eq_shf 1.1.0 adds report
+part 10 on the SAME pulled data (no new pull): filers below 50% (median share 2020-12..2025-12) in each of energy,
+materials, financials and tech, and in biotech (eq_bhf 1.0.0 quarter data sets; if they are gone the report says so and
+biotech specialists are removed by name), 13F value >= $1bn at 2025-12, 10-300 holdings, top 20 >= 40% of 13F value
+(keeps out broad index-like and wealth-manager books), all 21 quarter-ends present. Listed: those beating SPY over 5y,
+ranked on the 5y START return; consistent = beat SPY over 5y and in >= 3 of 5 calendar years. Benchmark SPY only (no
+sector ETF). Removals by name as in rule 7 above (wealth managers, banks, pensions, charities, corporates, private
+equity, ETF sponsors, trading firms, index/quant books). Job eq_shf_v2. Site tab "Generalists" (crash-triage book
+'generalist', benchmark SPY). Decided with sight of the sector tables (descriptive page).
+
 ## Run record
 - 2026-12-04: eq_shf_pull_v1 complete (WRDS connection reset twice while waiting for a batch node; the resumable pull
   kept every data set; v1b found ALL PULLS COMPLETE), eq_shf_v1 ran (report on the PC only). Universe at 50%: energy 29
