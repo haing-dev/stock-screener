@@ -16,7 +16,7 @@ inputs.py + runner.py; mon_s17-1.1.0. Synthetic tests only; no outcome computed.
 
 | id | what | status | run date | code | inputs | result |
 |---|---|---|---|---|---|---|
-| T00 | John Galt forecast record: pools A+B resolved rows with base rate; counted if n >= 20, >= 6 start months, start months span >= 36 months, and the 2.5th percentile of the block bootstrap of hit - base rate above 0 (2.22 M5; 90% interval reported) | registered | | tools/fcast/score.py (sha256 60151341...8d76) + scorecard.py (bcc1c559...40d2) + galt_admit.py (sha256 recorded with the code commit, below) | macro-vault a09a036 pipeline/forecasts/ledger.csv sha256 355d5deb...3aab, 2,102 rows, 239 with who = John Galt and source_id = MT228 (2.22 M3); cache refreshed <= 7 days | |
+| T00 | John Galt forecast record: pools A+B resolved rows with base rate; counted if n >= 20, >= 6 start months, start months span >= 36 months, and the 2.5th percentile of the block bootstrap of hit - base rate above 0 (2.22 M5; 90% interval reported) | run | 2026-12-07 | tools/fcast/score.py (sha256 60151341...8d76) + scorecard.py (bcc1c559...40d2) + galt_admit.py (sha256 recorded with the code commit, below) | macro-vault a09a036 pipeline/forecasts/ledger.csv sha256 355d5deb...3aab, 2,102 rows, 239 with who = John Galt and source_id = MT228 (2.22 M3); cache refreshed <= 7 days | NOT COUNTED (n 6 < 20); GALT_ADMISSION_2026-12-07.md |
 
 ## T01 Board re-check and trigger-only facts (2.1 steps 2-3)
 
@@ -92,4 +92,32 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
 
 ## Run record
 
-(none yet)
+- **T00 run 2026-12-07** (2.1 step 1; GitHub Actions workflow .github/workflows/situations_inputs.yml, run 47752445532,
+  triggered by a push to tools/situations_trigger/; the step ran BEFORE the runner and was committed alone as the first
+  commit of branch situations-inputs, 0bbbab9 at 2026-12-07 05:11:01 UTC). Cache: a separate copy of the macro raw store
+  (macro-data 264d0a2) refreshed in the run by `python -m macro.run fetch,research_fetch` (stamps raw 2026-12-07 04:54
+  UTC, research 04:56 UTC; 0 series older than 7 days; not refreshed because the source failed: 30 research series, the
+  same 30 that failed in the 2026-11-01 snapshot, and raw CAPE, which score.py does not read; list in situations-inputs
+  galt/fcast_cache.md). The
+  runner kept reading the restored store the board was built from. Vault worktree at the pinned a09a036; score.py exit 0
+  (`rows 2102 ... newly frozen 10`; the frozen rows stay in the run's worktree, the vault branch is unchanged); galt_admit.py
+  exit 0, pins all as registered (ledger sha256 355d5deb..., 2,102 rows, 239 Galt rows; score.py 60151341..., scorecard.py
+  bcc1c559..., galt_admit.py c870a2e4...). Result: pools A + B 161 rows (resolved 6, open 28, duplicate 94, unscored 30,
+  excluded 3); resolved with a base rate n = 6 from 2 start months spanning 2 months; hit rate 33%; hit - base rate -1.3 pp
+  (no interval: span <= 12 months); hit - trend -16.7 pp (n 6). **Decision: NOT COUNTED** (fewer than 20 resolved rows
+  with a base rate; the span rule would also fail). Consequence (2.14, 2.17): S15 and S16 are dropped before the history
+  test (no outcome of theirs is computed), listed with the near misses ("second investor not established"); later
+  admission only by the 2.14 routes (quarterly re-score, rule unchanged). The decision does not depend on the 31 failed
+  series (n 6 and a 2-month span are far below 20 rows and 36 months). Record: docs/research/monitor/
+  GALT_ADMISSION_2026-12-07.md (copied unchanged from situations-inputs 0bbbab9; sha256 6b64652a...). Next step's flag:
+  `--galt not-counted`.
+- **T01c inputs built 2026-12-07** (2.1 step 2b, inputs only; the separate runner check is still due). Run 1 (47752445532)
+  stopped in the runner: the French international file now holds one fixed-width .Dat file per country (no .csv).
+  Code fix 9f8471e (inputs.py layout C: each country's Mkt column of its first Dollar-returns monthly table; the workflow
+  keeps the committed Galt record on a re-run; no rule changed). Run 2 (47755117801, 05:18 UTC) passed: board
+  monitor-1.0.1, board_history.json sha256 249e743f..., 0 mismatches 1975-01..2026-10; truncation PASS at all 8 dates;
+  S17 public inputs built (S11: row t+1 used). Outputs on branch situations-inputs (85153ad): runner_facts.md (splice table,
+  line starts, fund starts, first-day tally), status.md, truncation.log, mon_s17_inputs.py and the input files. Data gaps
+  printed for the check: the CPALTT01<cc>M661N CPI index series return HTTP 400 on FRED for all five countries (the
+  registered M659N fallback is present for GB, DE, JP, CA in the macro-data research store; Australia has none, so its
+  realyield score is empty). No outcome computed.
