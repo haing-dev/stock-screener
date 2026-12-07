@@ -730,6 +730,14 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (MONITOR_PROTOCOL part 2 2.0-2.21, monitor-1.1.0, TRIAL_LOG): 17 situations (S17 borrowed-money boom via WRDS
   mon_s17_*), Galt rule (tools/fcast/galt_admit.py), move selection on 1975-2010 only; check CHECK_STEP3_REGISTRATION
   running. NEXT: check -> Galt scoring -> runner -> history test -> S17 WRDS -> selection -> portfolio -> step 5 write-up.
+  2026-12-07 later: CHECK_STEP3_REGISTRATION + CHECK_RUNNER corrections applied (monitor-1.1.1/1.1.2); Galt NOT COUNTED
+  (GALT_ADMISSION_2026-12-07.md; S15/S16 dropped); board rebuilt with monitor-data (sha 4f6fe7ca..., pinned branch
+  monitor-data-2026-12-07); HISTORY TEST RAN (docs/research/monitor/results_2026-12/HISTORY_SUMMARY.md): S01-S14 none
+  'shown', none 'shown not to work'; only S01/S03/S11 have >= 5 design episodes and their move tests cannot pass Holm ->
+  unless S17 passes, the monitor portfolio stays 60/40. S17 WRDS: lib mon_s17.py + mon_s17_inputs.py on the PC (read
+  back), mon_s17_pull_v1 QUEUED 2026-12-07 (re-queue until ALL PULLS COMPLETE), then mon_s17_v1 -> s17_result.json ->
+  runner --step select, --step portfolio -> final check (T07) -> step 5 write-up. SEC user agent leaked once into public
+  branch monitor-data commit 5b3c669 (replaced; fetch fixed 4266a7d); user told.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
