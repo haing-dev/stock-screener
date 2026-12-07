@@ -1,0 +1,143 @@
+# DRAFT, NOT SWITCHED ON (MONITOR_PROTOCOL.md part 2, 2.22 M1 and 2.23). One-off (manual) workflow. To use: copy to
+# .github/workflows/situations_inputs.yml with the user's go (done 2026-12-07), then start it (push trigger below).
+#
+# What it does (NO outcome is computed: the runner stops before outcomes; --run-outcomes is never passed here):
+# 1. restores the raw store the committed board was built from (branch macro-data, read only; branch monitor-data =
+#    the weekly monitor raw store) and last run's extra files (branch situations-data);
+# 2. fetches the extra free files the cloud sandbox cannot reach (Kenneth French daily / size / international files,
+#    Siccodes49, Yahoo funds, FRED yields): macro/monitor/situations/inputs.py fetch -> cache/macro/raw/situations;
+# 3. saves them to branch situations-data (force-pushed, public free data);
+# 4. runs the runner (inputs only) and its truncation test, builds the S17 WRDS public inputs module, and pushes the
+#    output folder to branch situations-inputs (force-pushed) for the runner check (2.1 step 2b) and the PC WRDS runner:
+#    git fetch origin situations-inputs && git show origin/situations-inputs:runner_facts.md
+#
+# 0. (added 2026-12-07, T00 = 2.1 step 1, BEFORE the runner) Galt scoring: refreshes a SEPARATE copy of the macro raw
+#    store (fetch + research_fetch, so every series the forecast scorer reads is fetched in this run; the runner keeps
+#    reading the restored store the board was built from), checks out macro-vault at the pinned commit a09a036, runs
+#    tools/fcast/score.py and tools/fcast/galt_admit.py --write <run date> (exit 2 = G1, recorded), and pushes
+#    GALT_ADMISSION_<date>.md + the admission report (galt/) to branch situations-inputs as its own first commit,
+#    before the runner starts. No forecast row and no situation outcome is pushed.
+#
+# Needs: FRED_API_KEY (FRED csv works without it), 'contents: write'. Commits nothing to main (no push under macro/).
+# Switched on 2026-12-07 as .github/workflows/situations_inputs.yml (user's go: "execute the build for the rest"); it
+# starts on a push to tools/situations_trigger/** (the sandbox cannot dispatch) or by hand. status.md on the output
+# branch carries the log tails even when a step fails.
+name: Situations inputs (one-off)
+on:
+  push:
+    branches: [main]
+    paths: ["tools/situations_trigger/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q pandas numpy requests openpyxl xlrd
+      - name: Restore raw data (macro-data, monitor-data, situations-data)
+        run: |
+          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations
+          git fetch -q origin macro-data && git archive origin/macro-data | tar -x -C cache/macro/raw
+          if git fetch -q origin monitor-data; then git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor; fi
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+      - name: Galt scoring (T00; 2.14, 2.22 M3/M5, 2.23 step 1) - committed to situations-inputs BEFORE the runner
+        id: galt
+        run: |
+          RUN_DATE=$(date -u +%F); echo "RUN_DATE=$RUN_DATE" >> "$GITHUB_ENV"
+          mkdir -p fcast_work/cache/macro/raw situations_out/galt
+          git archive origin/macro-data | tar -x -C fcast_work/cache/macro/raw
+          # refresh the scorer's cache (separate copy; a failed series keeps its old file and is listed below)
+          ( cd fcast_work && PYTHONPATH="$GITHUB_WORKSPACE" timeout 75m python -m macro.run fetch,research_fetch ) \
+            > fcast_fetch_full.log 2>&1 && FE=0 || FE=$?
+          tail -n 60 fcast_fetch_full.log | sed -E 's/(api_key=)[^& "]+/\1.../g' > situations_out/galt/fcast_fetch.log
+          python - fcast_work/cache/macro/raw > situations_out/galt/fcast_cache.md <<'PY'
+          import json, os, sys, time
+          raw = sys.argv[1]
+          print("# Forecast-scorer cache refresh (%s)" % time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))
+          for sub in ("", "research"):
+              p = os.path.join(raw, sub, "manifest.json")
+              try:
+                  m = json.load(open(p))
+              except Exception as e:  # noqa: BLE001
+                  print("\n%s: manifest missing (%s)" % (sub or "raw", e)); continue
+              s = m.get("series", {})
+              bad = sorted(k for k, v in s.items() if not (isinstance(v, dict) and v.get("ok")))
+              old = sorted(k for k, v in s.items() if isinstance(v, dict) and v.get("at") and time.time() - v["at"] > 7 * 86400)
+              print("\n%s: fetched %s; series %d, ok %d, not ok %d, ok but older than 7 days %d" % (
+                  sub or "raw", m.get("fetched"), len(s), len(s) - len(bad), len(bad), len(old)))
+              print("not ok: %s" % bad)
+              print("older than 7 days: %s" % old)
+          PY
+          # pinned vault (2.22 M3)
+          git fetch -q origin macro-vault
+          git worktree add -q --detach vault a09a036
+          set +e
+          python3 tools/fcast/score.py vault --raw fcast_work/cache/macro/raw > situations_out/galt/score.log 2>&1; SC=$?
+          if [ $SC -eq 0 ]; then
+            python3 tools/fcast/galt_admit.py vault --write "$RUN_DATE" > situations_out/galt/galt_admit.log 2>&1; GA=$?
+          else
+            GA=skipped; echo "score.py failed (exit $SC): run impossible as registered (2.17 G1); galt_admit.py not run" \
+              > situations_out/galt/galt_admit.log
+          fi
+          set -e
+          printf 'run date %s\nfetch exit %s\nscore.py exit %s\ngalt_admit.py exit %s (2 = G1)\n' "$RUN_DATE" "$FE" "$SC" "$GA" \
+            | tee situations_out/galt/exit_codes.txt
+          cp "docs/research/monitor/GALT_ADMISSION_${RUN_DATE}.md" situations_out/ 2>/dev/null || true
+          cd situations_out
+          git init -q -b situations-inputs && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "T00 Galt admission ${RUN_DATE} (committed before the runner)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations-inputs:situations-inputs
+      - name: Fetch the extra free files
+        run: |
+          set -o pipefail
+          python -c "from macro.monitor.situations import inputs; inputs.fetch('cache/macro/raw')" 2>&1 | tee fetch.log
+      - name: Save them to branch situations-data
+        run: |
+          cd cache/macro/raw/situations
+          git init -q -b situations-data && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "situations raw data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations-data:situations-data
+      - name: Runner (inputs only; stops before any outcome) and truncation test
+        run: |
+          set -o pipefail
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out situations_out 2>&1 | tee runner.log
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out situations_out --truncation 2>&1 | tee truncation.log
+          python tools/wrdsq/build_mon_s17_inputs.py \
+            --french49 cache/macro/raw/situations/french/49_Industry_Portfolios_CSV.zip \
+            --siccodes cache/macro/raw/situations/french/Siccodes49.zip \
+            --monthly situations_out/s17_monthly.csv --first-day situations_out/s17_first_day.csv \
+            --out situations_out/mon_s17_inputs.py 2>&1 | tee s17_inputs.log
+      - name: Push the inputs to branch situations-inputs
+        if: always()
+        run: |
+          mkdir -p situations_out && cp fetch.log runner.log truncation.log s17_inputs.log situations_out/ 2>/dev/null || true
+          {
+            echo "# Situations inputs run ${{ github.run_id }} (finished $(date -u '+%F %H:%M UTC'), job ${{ job.status }})"
+            echo; echo "Galt step: ${{ steps.galt.outcome }}"; cat situations_out/galt/exit_codes.txt 2>/dev/null || true
+            for f in fetch.log runner.log truncation.log s17_inputs.log; do
+              echo; echo "## $f (last 60 lines)"; echo '```'; tail -n 60 "$f" 2>/dev/null | sed -E 's/(api_key=)[^& "]+/\1.../g' || true; echo '```'
+            done
+          } > situations_out/status.md
+          cd situations_out
+          git init -q -b situations-inputs && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "situations inputs $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations-inputs:situations-inputs
