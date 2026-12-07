@@ -1,0 +1,15 @@
+{
+ "runner": "monitor-1.1.2",
+ "built": "2026-12-07 06:49 UTC",
+ "raw": "cache/macro/raw",
+ "board_version": "monitor-1.0.1",
+ "board_history_sha256": "4f6fe7ca4b832062124fddc072787252c272f9890cf7ec2c1d8dbea191732ac3",
+ "mismatches": 0,
+ "history_months": [
+  "1975-01",
+  "2026-11"
+ ],
+ "last_month": "2026-11",
+ "compass_version": "5.0.2",
+ "seconds": 12
+}

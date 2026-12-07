@@ -1,0 +1,3 @@
+French size section title: 'Average Firm Size'
+S11 weight row: mean |weights x returns of t+1 - market of t+1| row t 0.00069, row t+1 0.00045 -> row t+1 used for a state at t (last month falls back to row t)
+written situations_out/mon_s17_inputs.py 586 kB
