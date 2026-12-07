@@ -200,3 +200,12 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   Correction of a log line (no number in any result file affected): the T01b entry above lists S07 with 3 counted
   design-half episodes; trigger_facts.md and history.json say 3 counted of which 2 have a complete window and a line,
   and 2 is the count that decides ("too few cases" either way). Next: step 7 (`--step portfolio`).
+- **T06 run 2026-12-07** (2.1 step 7; monitor portfolio, 2.13). Code 38f7a0a (runner monitor-1.1.2 unchanged), same OUT
+  as T05b, selected.json as committed there (selected set NONE). Command: `runner --out OUT --skip-build --run-outcomes
+  --step portfolio --galt not-counted` (exit 0) -> results_2026-12/portfolio.md, portfolio_run.log. With no move
+  selected the monitor portfolio IS the baseline (60% US stocks, 40% 7-10 year Treasuries): 1975-2010 (432 months,
+  k = 1, costs x1) 11.0% a year, volatility 10.2%, Sharpe 0.549, worst fall -29.2%, worst month -13.5%, investable
+  share 0.23; 2011-01..2026-11 (191 months) 9.2% a year, volatility 8.8%, Sharpe 0.874, worst fall -20.5%, worst month
+  -7.4%, investable share 1.00. dSR 0.0 in every line; out-of-sample reading "not applicable (no move selected)" (G8).
+  Printed beside, not a test: Macro Compass 5.0.2 Sharpe 0.798 (1975-2010) and 0.797 (2011 on). mon_s17_port_v1 not
+  needed (S17 not selected). Next: step 8 (T07, final check by a separate agent) before the pages.
