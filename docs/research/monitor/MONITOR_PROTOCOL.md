@@ -4,7 +4,7 @@ Part 1: the board and the time machine. Registered 2026-12-06, before any code o
 docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 3.1, 3.4, 5 and 9). Monitor version
 **monitor-1.0.1** (macro/CHANGES.md; 1.0.1 of 2026-12-07 = the corrections of the independent check
 docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md, registered before their code). Part 2 (situations, history test by episode, outcome tables, moves, live scoring)
-is registered separately at step 3, before any outcome is computed.
+is registered separately at step 3, before any outcome is computed (done 2026-12-07: Part 2 below, monitor-1.1.0).
 
 ## 1.1 What part 1 covers, and what it does not
 
@@ -296,3 +296,518 @@ appear after the first weekly fetch.
 | aaii | AAII survey: bulls minus bears, average of the last 8 weeks, points | higher | A | 1987-07 | AAII sentiment file | none | all |
 | gex | Estimated dealer gamma exposure in S&P 500 options, 21-day average (low or negative: dealers add to moves) | lower | C - vendor model: shown only | 2011-05 (expected) | SqueezeMetrics public DIX/GEX file (new fetch) | none | all |
 | calendar | Trading days to the next monthly option expiry (third Friday); quarter-end and year-end windows (last 5 trading days of March, June, September, December) | not ranked | A - not ranked: shown as days and on/off windows | any date | calendar | none | none |
+
+
+---
+
+# Part 2: situations, history test by episode, moves, monitor portfolio, live scoring
+
+Registered 2026-12-07, BEFORE any outcome of any situation was computed (plan v1.1, sections 3.2, 3.3, 3.5, 3.7, 3.8
+and 9; the user's answers of 2026-12-07 in 2.0). Monitor version **monitor-1.1.0** (macro/CHANGES.md). Part 1 is
+unchanged; the board fixes M1-M5 of docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md are the board version
+monitor-1.0.1 (registered the same day by another session) and must be built and re-checked before the history test
+runs (2.1). Part 2 reads the board version that passes that re-check.
+
+What was seen when this was written: the plan, part 1, the situation draft (docs/research/monitor/SITUATIONS_DRAFT_2026-12-06.md
+and situations_draft.json, itself written blind to results), TESTING_PROTOCOL 7.14, the forecast-ledger rules and code,
+the weakness register, the WRDS job conventions and the board code. No return, hit rate, outcome, chart of what
+followed a reading, or forecast score was computed or opened for this part. Metadata only were read from the forecast
+ledger (239 ledger rows by John Galt, all from MT228, made 2025-08 to 2026-11; 161 of them in pools A or B by the
+pool rule; no outcome column was opened). The author had seen the project notes (CLAUDE.md), which summarise earlier
+Macro Compass, card-rule and book results: a recorded limit (2.19).
+
+## 2.0 The user's answers (2026-12-07), as given
+
+1. AI/tech example: "Add via WRDS". Register S17 "Borrowed-money boom in one sector": for each of the 49 Fama-French
+   industries, legs = industry capital spending growth and industry debt growth high against the industry's own
+   real-time past (Compustat quarterly/annual aggregates, point in time with report-date lags), industry leading the
+   market and priced high, AND credit starting to tighten (board credit leg); target = that industry's return against
+   the market (Ken French 49 industries, free) at 12 months; tested across all industries from the 1970s (episodes:
+   industry-months). Specify the WRDS job (statistics only return: episode counts, hit rates, intervals; no company or
+   industry-month rows leave WRDS) and the live source (SEC company facts for the largest companies of each industry
+   from 2009, or a quarterly WRDS job), with the source switch stated. Cap becomes 17.
+2. John Galt (pseudonymous X account counted as the second investor for S15 and S16): "decide quantitatively whether
+   he is right". Register: score his dated forecasts (macro-vault MT228, 188 dated forecasts) with the existing
+   forecast-ledger rules (SCORING_RULES v1: base rate 1990-2010, trend baseline, 90% block-bootstrap interval) fixed
+   now; he counts as an independent investor only if >= 20 resolved rows and hit rate minus base rate has its 90%
+   interval above zero; otherwise S15 and S16 are kept only if another independent investor supports them, else they
+   are dropped before the history test. The Galt scoring must be run and recorded BEFORE any situation outcome is
+   computed.
+3. Strike or add: "decide quantitatively, based on return". Register a selection rule that is honest about selection:
+   all admitted situations are tested; the decision about which situations get a live MOVE (and enter the monitor
+   portfolio) is made ONLY on 1975-2010 (design half): a situation qualifies if (a) its main claim is not 'shown not to
+   work' on 1975-2010 and (b) its pre-set move improves the baseline (60/40) portfolio's return per unit of risk on
+   1975-2010, by paired whole-month (or block) bootstrap, one-sided, Holm across all tested situations at 5%, with >= 5
+   episodes; 2011-2026 is then reported as the out-of-sample check of the SELECTED set and of the monitor portfolio
+   built from it (no re-selection on 2011-2026). Situations with too few design-half episodes are 'too few cases':
+   shown with their record, no move until the live record decides (state the live rule). Every situation stays on the
+   page with its full record whatever the result.
+
+Nothing was struck from the draft. Items 1-3 are implemented in 2.15, 2.14 and 2.12.
+
+## 2.1 Order of work (each step recorded in docs/research/monitor/TRIAL_LOG.md before the next starts)
+
+1. **Galt scoring** (2.14): refresh the forecast data cache, score, print the admission line, commit the result.
+   Nothing of any situation is computed before this commit.
+2. **Board fixes re-check**: the board version with M1-M5 fixed is checked by a separate agent (truncation test at
+   eight dates passes; CHECK_STEP2_BOARD items closed). The history test reads that board version and records its
+   version string and the hash of board_history.json it used.
+3. **Trigger-only facts** (no outcome): for S01-S16 (S15, S16 only if admitted) and both versions, the months each can
+   be on, its episodes and counted episodes per half, and which are "too few cases". Printed and committed first.
+4. **History test S01-S16** (2.4-2.11): read-outs, placebo, intervals, both halves, outside checks, behaving-as-expected
+   line; per-situation move test on 1975-2010 with its raw one-sided p (2.12). The Holm step for the move decision
+   is NOT applied yet (S17 is still missing).
+5. **S17 WRDS job** (2.15): same statistics for S17, run on WRDS Cloud, statistics only.
+6. **Holm and selection** (2.12): the family of all tested situations (S01-S17) is completed, Holm is applied, the
+   selected set is fixed and committed.
+7. **Monitor portfolio** (2.13): built from the selected set; 1975-2010 (in-sample, labelled) and 2011-2026 (the
+   out-of-sample check). If S17 is selected, the portfolio history runs inside WRDS (job mon_s17_port_v1).
+8. Independent check of 3-7 by a separate agent, then the pages.
+
+Before step 4, a separate agent lists every outcome of steps 4-7 and confirms each has a written consequence in 2.17
+(TESTING_PROTOCOL 7.14 item 6a).
+
+## 2.2 The situations (cap 17)
+
+Legs and priced-in legs as in the draft json (board ids; "(m)" = mirror, 100 minus the score). Deciding version =
+the version whose labels and move test count (2.9). Main claim = one target, one direction, one horizon; it decides
+the label. Other targets are descriptive.
+
+| # | Situation | Main legs | Priced-in leg | Deciding version | Main claim | Galt needed? |
+|---|---|---|---|---|---|---|
+| S01 | Credit squeeze | baa + baa_speed + quality; banks + lending | credit_priced | with | S&P 500 fall, 6 m | no (3 without him) |
+| S02 | Tightening into a slowdown | fed_gate; housing + indpro | (m)fed_priced_1y + (m)fed_priced_2y | with | S&P 500 fall, 12 m | no |
+| S03 | Rate shock | y10_speed + y10_12m; realyield + y10_ngdp | erp | with | S&P 500 fall, 6 m | no (4) |
+| S04 | Fuel shock | oil_12m + oil_6m; oil_real | vix | with | consumer discretionary fall, 6 m | no (3) |
+| S05 | Inflation flare-up: bonds stop hedging | core_cpi + cpi_speed + expect | infl_priced | with | long Treasuries fall, 12 m | no |
+| S06 | Recession onset | sahm + claims + payrolls; curve | credit_priced + vix | with | S&P 500 fall, 6 m | no (4) |
+| S07 | Liquidity drain | m2 | erp | with | S&P 500 fall, 12 m | no |
+| S08 | Froth narrowing | cape; leadership; breadth + breakdowns | skew + vix | with | S&P 500 fall, 12 m | no (3) |
+| S09 | Dollar squeeze | dollar_12m + dollar_break; y10_12m | (m)em_fx | with | S&P 500 fall, 12 m | no (2) |
+| S10 | Fragile calm | (m)vol + vix | skew | with | S&P 500 fall, 12 m | no |
+| S11 | Crowded long | aaii | erp | with | S&P 500 fall, 3 m | no |
+| S12 | Washout (opportunity) | drawdown + vol + breakdowns; (m)aaii + (m)vix | (m)erp | with | S&P 500 rise, 12 m | no |
+| S13 | Fed turns to easing in a weak economy (opportunity) | fed_priced_1y + fed_priced_2y; sahm + claims | y10_12m | with | long Treasuries rise, 12 m | no |
+| S14 | Tight commodity supply (opportunity) | oil_curve; oil_12m + (m)copper_12m | (m)energy_rel | with | oil rise, 12 m | no |
+| S15 | Gold tailwind (opportunity) | (m)realyield; (m)dollar_12m | infl_priced | with | gold rise, 12 m | YES (1 without him: Bessent) |
+| S16 | Leading industries roll over | cyc_def + homebuilders + banks; staples_disc | erp | with | S&P 500 fall, 12 m | YES (1 without him: Druckenmiller) |
+| S17 | Borrowed-money boom in one sector (new, 2.15) | per industry: capex growth; debt growth; rel12 + price-to-book; credit leg = S01 leg 1 | price-to-book inside leg 3 | with (price-to-book in leg 3) | that industry against the market fall, 12 m | no (2: Rzepczynski, Karsan) |
+
+Counts in brackets = firms whose quoted words state the mechanism, without Galt (from the draft, frozen now). Other
+targets (descriptive): as listed in the draft json for S01-S16; S13's "S&P 500 (rise later) / fall" is shown both
+ways; S17: none. The near misses of the draft stay near misses except the borrowed-money boom (now S17).
+
+## 2.3 Draft points settled (draft section 1.3) and other conventions
+
+1. **Mirror scores are allowed**: a mirrored indicator enters a leg as 100 minus its registered score (same month).
+2. **Leg score** = the average of the leg's indicators that have a score that month, provided at least half of them
+   are scored (count >= n / 2: 1 of 1, 1 of 2, 2 of 3, 3 of 5); otherwise the leg is unscored and the situation is
+   grey that month. A priced-in leg follows the same rule.
+3. **Grey**: a situation is grey in a month when any of its legs (in the version read) is unscored. Grey ends an
+   episode at that month-end like a switch-off; the next switch-on needs every leg at 65 or more.
+4. **The two approximations stay as written**: S06 reads "curve low against its past" (not "steepening after an
+   inversion"); S12 ends when any leg falls below 55 (not "then the first improvement").
+5. **Horizons** are the draft's: main claims as in 2.2; every other cell is computed at 3, 6 and 12 months.
+6. **On-from dates** in the draft were estimates from the store of 2026-11-01. The binding dates are the ones the
+   history test computes from the re-checked board (step 3 of 2.1), printed before any outcome.
+7. **Licensed versions** (rate_path_fut for S02, fwd_erp for S03): not run at monitor-1.1.0 (only fifths 1-5 leave
+   the PC; the 65/55 rule needs scores). They can be added later only as reported versions, by a new registered entry.
+8. **Class C readings** never enter a leg (part 1, 1.2).
+
+## 2.4 States and episodes
+
+- Month-end grid, the board's real-time scores as stored for each month-end (board_history.json of the re-checked
+  board version; scores before 1975-01 come from the same board computation on the full grid).
+- State machine per situation and version, from its first scorable month: OFF; switches ON at a month-end when every
+  leg is 65 or more; stays ON until a month-end when any leg is below 55 or unscored (OFF or grey). If the situation
+  is already ON at its first scorable month, that episode is left-censored and never counted.
+- **Episode** = switch-on month-end to switch-off month-end. **Counted episode**: an episode whose switch-on is more
+  than h months after the switch-on of the previous counted episode of the same situation (h = the main claim's
+  horizon); otherwise it is a re-trigger (shown, not counted). Episodes are dated by their switch-on month.
+- **Halves**: design 1975-01..2010-12; second 2011-01..the last complete month at the run. An episode belongs to the
+  half of its switch-on month. A design-half episode whose horizon window ends after 2010-12 is left out of every
+  design-half count and statistic (listed as "window crosses 2010"); no design-half number reads a 2011+ return.
+- An episode whose window is not yet complete at the run is "open" and left out of the statistics until it is.
+- "Too few cases" = fewer than 5 counted episodes with complete windows in that half (deciding version). Counts are
+  trigger-only facts and are printed before any outcome (2.1 step 3).
+
+## 2.5 Targets (fixed list) and their return series
+
+Total return in US dollars, month-end to month-end, ETF where it trades (adjusted close), the stand-in before. A
+target's first month is the first month of its series; months without a value are missing (never filled).
+
+| Target | Series |
+|---|---|
+| S&P 500 | SPY from 1993-02; Kenneth French market (Mkt-RF + RF) before (same splice as the board's market) |
+| tech | XLK from 1999-01; average of French Chips, Hardw, Softw before |
+| small caps | IWM from 2000-06; average of the three Small portfolios of French's 6 size/book-to-market portfolios before |
+| banks | KBE from 2005-12; French Banks before |
+| consumer discretionary | XLY from 1999-01; average of French Rtail, Autos, Clths, Meals before (the board's proxy) |
+| energy | XLE from 1999-01; French Oil before |
+| long Treasuries | TLT from 2002-08; before: a 20-year par bond priced from the 20-year constant-maturity yield (FRED GS20; GS30 where GS20 is missing), monthly return = coupon accrual plus price change at the new yield |
+| high-yield bonds | HYG from 2007-05; VWEHX (Vanguard High-Yield Corporate, Yahoo adjusted close) before where Yahoo has it |
+| gold | GLD from 2004-12; month-end gold price (Macro Compass gold history file, price only) before |
+| oil | WTI spot month-end (FRED DCOILWTICO from 1986), WTISPLC monthly average before (price only, no roll) |
+| the dollar | the board's dollar level (DXY; Fed trade-weighted before), price only |
+| non-US developed stocks | EFA from 2001-09; French Developed ex US market (Mkt-RF + RF) from 1990-07; before: equal-weighted average of the French international country returns available that month |
+| emerging-market stocks | EEM from 2003-05; French Emerging markets market (Mkt-RF + RF) from 1989-07; none before |
+| broad commodities (S14 descriptive only) | DBC from 2006-03; AQR commodity index (excess return) plus French RF before |
+| S17: industry against the market | French 49 industries, value-weighted, against the French market (2.15) |
+
+The first full month after an ETF's first trading day is its first month.
+
+## 2.6 Hit lines (fixed per target from its own real-time past)
+
+- For a start month m and horizon h: window statistic W(m) = the lowest (fall claims) or highest (rise claims)
+  cumulative total return of the target from month-end m to month-ends m+1, ..., m+h.
+- Line at m = the 25th percentile (fall) or 75th percentile (rise) of W over all earlier start months whose windows
+  were complete by month-end m (start month + h <= m), at least 120 such windows; otherwise no line (cell not scored).
+- **Hit** = W(m) at or beyond the line at m. **Lead time** of a hit = months from m to the first month-end at which the
+  cumulative return crosses the line.
+- The same rule serves every target, horizon and both halves; nothing in it is tuned to a situation. By construction
+  about a quarter of all start months are hits; the usual rate (2.7) measures it exactly.
+
+## 2.7 Read-outs per situation, version and half
+
+- Main claim: counted episodes, hits, false alarms (= counted episodes without a hit), hit rate, lead time (median and
+  range), re-triggers, episodes left out because their window crosses 2010.
+- **Usual rate** = share of eligible month-ends followed by a hit; eligible = in the half, the version scorable (not
+  grey), the line exists, the window complete inside the half.
+- **Yardstick 2**: the same read-outs for the plain rule "the target is below its 10-month average" (fall claims) or
+  "above its 10-month average" (rise claims): ON at a month-end close below (above) the average of the last 10
+  month-end total-return levels, OFF when back above (below), counted with the same re-trigger rule. Shown, not
+  tested.
+- Other cells (descriptive): each other target and the main target at 3, 6 and 12 months: counted episodes, hit rate,
+  usual rate.
+- **Misses** (per fall target and half, descriptive): fall episodes of the target = from a month-end peak of its
+  total-return level to the lowest month-end before the level regains that peak, kept when the fall is at least the
+  target's own annualised volatility at the peak (standard deviation of the previous 120 monthly returns times
+  sqrt(12)). For each: the situations (deciding versions) that list the target as falling (main or other) and switched
+  on within the 12 months before the peak ("early"), between peak and trough ("late"), or none ("miss").
+
+## 2.8 Better than chance, and the labels
+
+- Statistic D = hit rate of the counted episodes minus the usual rate (main claim, deciding version, one half).
+- **Date-shift placebo**: the version's month-by-month ON/OFF path over its scorable months inside the half (N
+  months, taken in order) is shifted circularly by every offset from h + 12 to N - h - 12 months; switch-ons,
+  counted episodes and D are recomputed at each offset on the same months with the same lines and usual rate. p = (1 + number of offsets
+  with D at or above the actual D) / (1 + number of offsets).
+- **Episode resampling**: 10,000 bootstrap draws of the counted episodes (with replacement; seed 20261207); 90%
+  percentile interval of D (usual rate held fixed).
+- **Holm** at 5% across the situations with at least 5 counted episodes in that half (deciding versions), on the
+  placebo p. S17 joins the family when its WRDS statistics return (2.1 step 6); labels are final only then.
+- **Labels** (one per situation and half, deciding version; the three-way reading of TESTING_PROTOCOL 7.14 item 3
+  adapted to a hit-rate claim):
+  - "too few cases": fewer than 5 counted episodes;
+  - "shown": Holm-adjusted placebo p below 0.05 AND the 90% interval of D above 0;
+  - "shown not to work": the upper end of the 90% interval of D below +0.10 (10 points over the usual rate: the
+    smallest gain treated as worth a warning);
+  - otherwise "undecided".
+- Both halves are shown side by side with the same rules; neither is a clean test (the indicators and situations
+  were chosen in 2026). The design half decides moves (2.12); the second half is the out-of-sample check.
+- Known power limit: with N scorable months the smallest attainable placebo p is about 1 / (N - 2h - 22); a situation
+  scorable only from 2000 cannot be "shown" on the design half if Holm asks for less than that. Printed per situation.
+
+## 2.9 Priced-in versions
+
+- Two versions per situation run side by side: with the priced-in leg (as an extra leg under the same 65/55 rule) and
+  without it. Deciding version: with the leg where its data start by 1990 (plan 3.2); every priced-in leg of S01-S16
+  starts by 1990, so every deciding version is the "with" version.
+- Data start is not score start: a priced-in leg whose indicators are scored only later (vix and skew from about 1999,
+  infl_priced breakeven segment from 2012 unless the stand-in segment is in the store) makes the deciding version grey
+  until then. This is applied as written (no switch to the "without" version); the "without" version's longer record
+  is shown beside it, never deciding.
+- Both versions are in the trial log; the "without" version gets labels too, marked "not deciding".
+
+## 2.10 Outside checks (other countries, descriptive)
+
+- Run where every main leg can be read with at least half of its indicators from market prices (a yield minus that
+  country's not-seasonally-adjusted consumer prices counts as a market price): S03 (y10_speed, y10_12m; realyield) and
+  S10 ((m)vol), "without" versions (no foreign priced-in readings). Countries: United Kingdom, Germany, Japan, Canada,
+  Australia.
+- Data: 10-year government yields (FRED IRLTLT01{GB,DE,JP,CA,AU}M156N, monthly averages, 1-month delay); consumer
+  prices (FRED CPALTT01{GB,DE,JP,CA,AU}M661N or the OECD equivalent, not seasonally adjusted, 1-month delay;
+  Australia quarterly with the 3-month rule of part 1); country stock market total return in US dollars (Kenneth
+  French international country returns, from 1975). Same definitions, same 120-reading minimum, same 65/55 rule,
+  same line rule; target = that country's stock market falling at the situation's main-claim horizon.
+- Printed per country and pooled (episodes of all five; bootstrap over calendar-year clusters of switch-on months):
+  counted episodes, hit rate, usual rate, D with interval, placebo p. Descriptive: never changes a label or a move.
+- S17's own cross-section of 49 industries is its outside check (2.15).
+
+## 2.11 Behaving as expected (plan 3.8), replayed as a reported line
+
+- For each counted episode (deciding version), the first item of the situation's "behaving as expected" list in the
+  draft json is read at month-ends 1 and 2 after switch-on: the cumulative move of that series (relative to the
+  S&P 500 or to T-bills where the item says so) against its standard deviation, sd = monthly sd of the same series
+  over the 36 months before switch-on times sqrt(k). "Going the wrong way" = beyond one sd against the expected
+  direction at month 1 or month 2.
+- Reported per situation and pooled: share of "wrong way" episodes that ended without a main-claim hit, against the
+  same share among the other episodes, with the episode-bootstrap 90% interval of the difference. S05's correlation
+  item cannot be read from two monthly points: its second item is skipped and its first is used.
+- It never switches a move off; that would need a new registered version (rule-change procedure, 2.18).
+
+## 2.12 Which situations get a live move (the user's answer 3)
+
+1. **Every admitted situation is tested** (S01-S14, S17; S15 and S16 if admitted by 2.14) and stays on the page with
+   its full record (both halves, every cell, its label) whatever the result.
+2. **Move test on 1975-2010 only.** Test portfolio = the baseline (60% US stocks, 40% 7-10 year Treasuries, rebalanced
+   monthly) plus the situation's pre-set move while its deciding version is ON, with the timing, costs and fallbacks of
+   2.13 ("alone" column). Return per unit of risk = annualised Sharpe ratio of monthly net returns in excess of
+   T-bills (French RF), 1975-01..2010-12. dSR = Sharpe (baseline plus move) minus Sharpe (baseline), same months.
+   One-sided p for H0 dSR <= 0 from a paired stationary block bootstrap of whole months (both portfolios' months move
+   together; mean block 12 months, 10,000 resamples, seed 20261207, centred: p = (1 + number of resamples with dSR* - dSR
+   at or above dSR) / 10,001); the same algorithm as gm/stats.py paired_sr_test with block 12, re-implemented in the
+   monitor code (the monitor imports nothing from gm/).
+3. **Family and Holm**: all admitted situations with at least 5 counted design-half episodes (deciding version),
+   S17 included; Holm at 5% on the move-test p.
+4. **A situation qualifies for a live move** if all three hold: (a) its main-claim label on 1975-2010 is not "shown
+   not to work"; (b) its Holm-adjusted move-test p is below 0.05; (c) at least 5 counted design-half episodes.
+   The selected set is fixed and committed at step 6 of 2.1, before any 2011+ statistic of the monitor portfolio is
+   printed. 2011-2026 never re-selects.
+5. **S12 (washout) is tested in context**: its move only puts back stock weight that risk moves took out (it reads
+   "up to the baseline stock weight"), so alone on the baseline it does nothing. Its test portfolio = baseline plus the
+   moves of all admitted risk situations (combined rules of 2.13) with S12, against the same without S12. Printed
+   beside it, not deciding: S12 alone as "20% from 7-10 year Treasuries into US stocks".
+6. **Out-of-sample check (reported, never re-selects)**: for every selected situation, its 2011-2026 main-claim label
+   (Holm across the selected set) and its move's dSR with the 90% interval; for the monitor portfolio built from the
+   selected set (2.13), dSR against the baseline on 2011-2026 with the 90% interval (same bootstrap) and the reading
+   "shown" (lower end above 0), "shown not to work" (upper end below 0.05, the protocol's smallest dSR of interest),
+   else "undecided". The non-selected situations' 2011-2026 records are shown too, marked "no move".
+7. **Too few cases** (fewer than 5 counted design-half episodes): shown with their record, no move. **Live rule**: at
+   the first monthly run of each January, every situation without a move that is not "shown not to work" on
+   1975-2010 and has at least 5 counted LIVE episodes with complete windows (switch-on after the monitor-record launch)
+   is reviewed: it gets its move if (a) its main-claim label on live episodes alone is not "shown not to work" and (b)
+   its move's live dSR against the baseline (live months only, same bootstrap) passes Holm at 5% across the situations
+   reviewed that January. Situations that failed on 1975-2010 but are not "shown not to work" follow the same live
+   rule. A situation "shown not to work" on 1975-2010 never gets a move without the rule-change procedure (2.18).
+8. Losing a move: a selected situation keeps its move; if its live record later reads "shown not to work" (at least 5
+   counted live episodes), the page flags it and a change needs the rule-change procedure.
+
+## 2.13 The monitor portfolio (plan 3.5)
+
+- **Baseline** (choice 1): 60% US stocks, 40% 7-10 year Treasuries, rebalanced monthly to these weights.
+- **Menu and series** (index or stand-in before the fund; months before a fund's first full month are "not
+  investable"): US stocks (SPY / French market), small caps (IWM / French small), the 11 sector funds (XLK, XLF, XLE,
+  XLV, XLY, XLP, XLI, XLB, XLU from 1999-01, XLRE 2015-11, XLC 2018-07; before: averages of French industries: XLK
+  Chips+Hardw+Softw; XLF Banks+Insur+Fin+RlEst; XLE Oil+Coal; XLV Hlth+MedEq+Drugs; XLY Rtail+Autos+Clths+Meals;
+  XLP Food+Soda+Beer+Smoke+Hshld; XLI Aero+Mach+ElcEq+Trans; XLB Chems+Steel+Paper+Boxes+Mines; XLU Util; XLRE RlEst;
+  XLC Telcm), non-US developed and emerging markets (2.5), Treasuries 1-3 year (SHY from 2002-08; 2-year par bond from
+  GS2, GS1 before 1976-06), 7-10 year (IEF from 2002-08; 10-year par bond from GS10), 20 year+ (TLT; 2.5), T-bills
+  (French RF; TB3MS / 12 where French has not published), gold (2.5), broad commodities (2.5).
+- **Moves** (each 20% of the portfolio; the "combined" text is the draft's; "alone" = what it does on the baseline):
+
+| # | Combined (draft) | Alone on the 60/40 baseline |
+|---|---|---|
+| S01 | out of small caps and the tech fund, rest from US stocks -> T-bills | US stocks -> T-bills |
+| S02 | US stocks -> 7-10 yr Treasuries | same |
+| S03 | 10% from 20 yr+ Treasuries, 10% from US stocks -> T-bills | 10% 7-10 yr -> T-bills, 10% US stocks -> T-bills |
+| S04 | consumer discretionary and industrials funds, rest from US stocks -> energy fund | US stocks -> energy fund |
+| S05 | out of 7-10 yr and 20 yr+: 10% -> T-bills, 10% -> broad commodities | from 7-10 yr: 10% -> T-bills, 10% -> commodities |
+| S06 | small caps and US stocks -> 7-10 yr | US stocks -> 7-10 yr |
+| S07 | US stocks (tech fund first) -> T-bills | US stocks -> T-bills |
+| S08 | tech fund, rest from US stocks -> T-bills | US stocks -> T-bills |
+| S09 | emerging, non-US developed, broad commodities (in that order) -> T-bills | US stocks -> T-bills |
+| S10 | US stocks -> T-bills | same |
+| S11 | US stocks -> T-bills | same |
+| S12 | T-bills (then 1-3 yr Treasuries) -> US stocks, up to the baseline stock weight | tested in context (2.12 item 5) |
+| S13 | T-bills (then US stocks) -> 20 yr+ | US stocks -> 20 yr+ |
+| S14 | US stocks -> energy fund 10% + broad commodities 10% | same |
+| S15 | T-bills (then 7-10 yr) -> gold | 7-10 yr -> gold |
+| S16 | consumer discretionary, financials, industrials funds -> consumer staples, health care, utilities funds (equal thirds) | US stocks -> the three defensive funds |
+| S17 | the ON industries' share of the US stock holding moved pro rata into the rest of US stocks ("US stocks without those industries"; French industry weights), at most 20% of the portfolio | same |
+
+- **Fallback rule** (both columns): a named source that holds less than needed gives what it holds; the rest comes
+  from the same kind of baseline holding (stock funds -> US stocks; Treasury funds -> 7-10 yr Treasuries); T-bills and
+  1-3 yr Treasuries have no fallback except where the move names one. A move that cannot be filled is partly filled
+  and the month is logged.
+- **Combined portfolio**: each month start from the baseline weights and apply the ON moves of the selected
+  situations in id order (S01 ... S17). With n moves ON, each move's size is 20% x min(1, 3 / n), so all moves together
+  move at most 60%. S12 never lifts the stock weight above the baseline's 60%.
+- **Timing (decisive, one trading day late)**: a state read at month-end t changes the weights from the close of the
+  first trading day after t. Monthly approximation: in month t+1 the changed part earns the new holding's month return
+  minus its first-day return plus the old holding's first-day return, from daily series where both have a daily value
+  (Yahoo daily ETFs; French daily market and industries; daily Treasury yields DGS2, DGS10, DGS30 priced as par bonds;
+  T-bills RF / 21). Where a leg has no daily value that day, its first-day return is 0 (month-end execution) and the
+  month is counted in a printed tally. Printed beside, never deciding: month-end execution (k = 0) and a one-month
+  delay.
+- **Costs by era** (per 100% of the portfolio traded one way, stock and bond funds; gold and commodities twice):
+  1975-1989 0.30%, 1990-2002 0.15%, 2003 on 0.05%. A convention, not sourced; every dSR is also printed at twice the
+  costs (reported). Monthly rebalancing of the baseline is charged the same way in both portfolios.
+- **Investable-years marking**: a month is "investable" when every holding with a non-zero weight has its fund in
+  that month; the share of investable months is printed beside every portfolio figure, and the page marks the rest
+  "index or stand-in, not investable".
+- **Printed** for baseline and monitor portfolio, each half: annual return, volatility, Sharpe, worst fall, worst
+  month, share of months with any move on, investable share; dSR with its 90% interval. Macro Compass 5.0.2's tuned
+  rule is printed beside as a frozen line, labelled "tuned on the whole history: not a test".
+- 1975-2010 figures of the monitor portfolio are labelled "in-sample: these years chose the moves".
+
+## 2.14 John Galt: admitted as an independent investor only by his record (the user's answer 2)
+
+- **Rows**: forecast-ledger rows (macro-vault pipeline/forecasts/ledger.csv) with who = "John Galt" (source MT228),
+  scored by tools/fcast/score.py under SCORING_RULES v1 unchanged (pools, horizons, bands, levels, duplicates, base
+  rate 1990-2010, trend baseline, freezing of resolved rows).
+- **Run**: refresh the macro research cache (all series the scorer uses fetched within 7 days of the run), run
+  `python3 tools/fcast/score.py <vault>` (freezing on), then `python3 tools/fcast/galt_admit.py <vault>`. The script
+  prints counts and statistics only (no row), the cache stamps and the decision line; the report is committed as
+  docs/research/monitor/GALT_ADMISSION_<date>.md and logged before step 2 of 2.1.
+- **Decisive set**: pools A and B (kind = forecast, coder resolvable yes or partly), resolved, not duplicates, with a
+  base rate. **Counted** if all hold: (1) at least 20 such rows; (2) from at least 6 distinct start months (the
+  ledger's cell minimum, SCORING_RULES 5); (3) mean (hit - base rate) has its 90% interval above 0 (circular block
+  bootstrap over start months, blocks of 12, 2,000 draws, seed 20261112, SCORING_RULES 5). An interval that cannot be
+  formed (start months spanning 12 months or fewer) = not counted.
+- **Reported beside, not deciding**: hit rate with interval; mean (hit - trend hit) with interval; pools C, D, E
+  separately; open rows by expected resolution quarter; the MT228 share of the blind 20% recode and its agreement.
+- **Consequences**: counted -> S15 and S16 are admitted (Galt is their second independent investor). Not counted ->
+  S15 and S16 are dropped before the history test: no outcome of theirs is computed, they are listed with the near
+  misses ("second investor not established"), and their supporter counts without Galt stay as frozen in 2.2 (1 each;
+  no new search of the library for them before this decision). They can be admitted later only by (i) a later Galt
+  re-score that reaches "counted" (re-run after a forecast-cache refresh, at most once a quarter), or (ii) a second
+  independent investor stating the mechanism in quoted words in transcripts added to the library after 2026-12-07;
+  either is logged with its date. A late-admitted situation is tested by these same rules in a family of its own
+  (Holm within the late family) and its move decision still reads only 1975-2010.
+- The other situations Galt supports (S01, S03, S04, S06, S08, S09, S17) keep at least two investors without him; his
+  result does not change their admission.
+- Known limits: his rows were coded by a model that knew history to mid-2026 (weakness R29); most rows were made in
+  2026-06..11 with default 12-month horizons, so many will still be open at the run; a single X account's posts
+  selected by one extraction.
+
+## 2.15 S17 Borrowed-money boom in one sector (the user's answer 1)
+
+**Mechanism** (near-miss entry of the draft: Galt, Rzepczynski, Karsan, Dunne relaying Marks; against: Eisman,
+Jensen): an industry that borrows to build fast, is priced for success and leads the market is exposed when credit
+starts to tighten; it then lags the market.
+
+**Units**: each of the 49 Kenneth French industries (SIC definitions of Siccodes49), all 49 deciding. Reported beside:
+the same without Banks, Insur, RlEst, Fin and Other (balance sheets are the business).
+
+**Legs** (each scored per industry against that industry's own real-time past with the part 1 rank rule: expanding
+percentile, ties half, at least 120 monthly readings; ON when every leg is 65 or more, OFF when any leg is below 55):
+
+1. **Capital spending growth** (higher = pressure): sum of capital expenditure (Compustat annual CAPX) of the
+   industry's firms in their latest fiscal year available at the month-end against the sum of the same firms' prior
+   fiscal year, %; firms with both years only; at least 5 such firms, else unscored.
+2. **Debt growth** (higher = pressure): the same with total debt (DLTT + DLC).
+3. **Leading and priced high**: average of (a) industry 12-month total return minus the market's (French VW, French
+   market; higher = pressure) and (b) industry price-to-book = 1 / (Sum of BE / Sum of ME) from French's 49-industry
+   file (annual, value for year t used from July of year t, Fama-French timing; score window "two"). Half rule of
+   2.3. Version "without" = (a) only (not deciding).
+4. **Credit starting to tighten**: S01 leg 1 of the board (baa, baa_speed, quality; half rule), the same for every
+   industry.
+
+**Point in time**: an annual Compustat value is used from 6 months after its fiscal year end (Fama-French lag, covers
+the 10-K deadline); industry membership from Compustat historical SIC (SICH) where present, else CRSP SICCD at the
+fiscal year end (CRSP names history), else the Compustat header SIC (marked); US common stocks (CRSP share codes 10,
+11; exchange codes 1-3) linked through the CCM link table (LC, LU; primary P, C). Compustat is not a point-in-time
+snapshot (restated values can sit in it): recorded limit. Reported version, not deciding: quarterly Compustat (CAPXY
+year-to-date differenced, DLTTQ + DLCQ; last four quarters; available from the report date RDQ + 1 day) from 1985.
+
+**Target**: the industry's total return against the market, 12 months, fall: W = lowest value of (cumulative industry
+return / cumulative market return - 1) over month-ends m+1..m+12; line = 25th percentile of the industry's own completed
+past W (at least 120 windows); hit = W at or below the line.
+
+**Tests**: as 2.4-2.8 with these changes: counted episodes per industry (re-trigger rule per industry); usual rate over
+eligible industry-months; placebo = one common circular shift of all industries' state paths (keeps the clustering in
+time that the shared credit leg creates); episode resampling by calendar-year clusters of switch-on months (10,000
+draws, seed 20261207); halves 1975-2010 and 2011 to the last month of Compustat/CRSP on WRDS. Move test (2.12, "alone"
+column of 2.13) computed inside WRDS with public inputs shipped in (US stocks, 7-10 yr Treasuries, T-bills, French
+industry weights).
+
+**WRDS jobs** (runner tools/wrdsq; module tools/wrdsq/lib/mon_s17.py; public inputs in tools/wrdsq/lib/mon_s17_inputs.py
+built by tools/wrdsq/build_mon_s17_inputs.py from the free files: French 49 industries, industry weights and BE/ME, the
+board's S01 leg-1 score, baseline asset returns):
+- `mon_s17_pull_v1`: pulls Compustat annual (and quarterly for the reported version) items, CRSP names and
+  share/exchange codes, CCM links, CRSP month-end market values (for the bridge size ranks), into ~/wrdsq/data
+  (prefix mon_s17_); reports row counts and date ranges only.
+- `mon_s17_v1`: builds the industry legs on WRDS and prints statistics only: per half and version, counted
+  episodes, hits, hit rate, usual rate, D with 90% interval, placebo p, lead-time median and range, episodes by decade
+  and by industry (counts only, no dates), the move test (dSR, p, 90% interval), the misses count, the bridge check
+  below, and the trigger-only facts first. No company, industry-month or date-level row leaves WRDS.
+- `mon_s17_port_v1` (only if S17 is selected at step 6 of 2.1): the combined monitor portfolio history (2.13) computed
+  inside WRDS with the other selected situations' public states shipped in; statistics only.
+- S17 is a monitor research line, not an equity pod: job names do not start with eq_, read US data 1963-2025 only and
+  no equity data set; the equity seal (non-US and 2026 months) is not touched.
+
+**Live source and the switch**: legs 1-2 cannot be shown live from WRDS (industry-month rows may not leave WRDS).
+Live S17 reads SEC company facts (free, public): for each industry the 10 largest SEC filers by dei:EntityPublicFloat
+of their latest 10-K, industry from the SEC submissions SIC (current, not historical: recorded limit) mapped to the 49;
+capital spending = PaymentsToAcquirePropertyPlantAndEquipment, debt = LongTermDebt (else LongTermDebtNoncurrent) plus
+LongTermDebtCurrent where filed, annual values as first filed, usable from the filing date (part 1, 1.3 item 6); same
+firms in both years, at least 5. The SEC series is its own series, ranked only against its own past (first readings
+from FY2009 filings; scorable after 120 monthly readings); it is never spliced with the WRDS series. Legs 3-4 are
+public and identical in history and live. **Switch**: history (both halves) = WRDS legs 1-2; live (from the
+monitor-record launch) = SEC legs 1-2. **Bridge check** (inside mon_s17_v1, statistics only): the Compustat legs
+recomputed on the 10 largest firms per industry by CRSP market value, 2010-2025, against the full-universe legs:
+share of industry-months in the same leg state (65 or more / below 55 / between) and the median rank correlation. If
+the share is below 70%, live S17 is shown with the flag "live source not validated". A quarterly WRDS re-run may
+print only these agreement statistics, never live states.
+
+**On the page**: S17's record as statistics only (no history of which industry was ON when); live states from SEC.
+
+## 2.16 Live scoring (plan 3.7)
+
+- Ledger branch monitor-record, appended every Saturday before the week starts: board scores, situation states (both
+  versions), moves, monitor-portfolio weights, and the stated odds.
+- Odds per situation, target and horizon at switch-on = (H + 5u) / (E + 5): H hits among E resolved counted episodes
+  known before that date (history plus live), u = the as-of usual rate. Weekly odds are shown; only the odds stated in
+  the week of a counted switch-on are scored.
+- Scored as they come due: hits and false alarms per situation (live episodes only, same rules); Brier score of the
+  scored odds against the usual rate's Brier; checkpoints every 200 resolved odds (TESTING_PROTOCOL 7.10 item 6);
+  monitor portfolio against the baseline (monthly, own ledger).
+- Weekly behaving-as-expected state (plan 3.8) for every situation that is ON, from daily data since switch-on; shown,
+  never acts (2.11).
+
+## 2.17 Every outcome and its written consequence
+
+| Step | Outcome | Consequence |
+|---|---|---|
+| Galt | counted | S15, S16 admitted and tested |
+| Galt | not counted (any reason, incl. too few rows or no interval) | S15, S16 dropped before the history test; near-miss list; later admission only by 2.14 routes |
+| Board re-check | fails | history test waits; nothing computed |
+| Trigger facts | a situation has < 5 counted design episodes | "too few cases"; outside the move family; no move; live rule 2.12 item 7 |
+| Trigger facts | a situation is never scorable in a half | that half shows "not scorable"; same as too few cases |
+| Labels | shown / undecided | eligible for a move if the move test passes |
+| Labels | shown not to work (design half) | no move; never a move without the rule-change procedure; stays on the page |
+| Move test | Holm-adjusted p < 0.05 and label not "shown not to work" and >= 5 episodes | selected: live move, enters the monitor portfolio |
+| Move test | otherwise | no move; record shown; live rule 2.12 item 7 unless "shown not to work" |
+| Selection | no situation selected | the monitor portfolio = the baseline; the page says no move passed; live rule continues |
+| S17 job | fails to run or WRDS unavailable | S17 enters the family with p = 1 (Holm counts it) only after 60 days without a result; until then step 6 waits |
+| OOS check | monitor portfolio "shown" / "undecided" | reported; moves stay |
+| OOS check | monitor portfolio "shown not to work" on 2011-2026 | reported first on the page; moves stay (no re-selection); any change only by the rule-change procedure with the user's yes |
+| OOS check | a selected situation "shown not to work" on 2011-2026 | flagged on the page; move stays unless changed by the rule-change procedure |
+| Outside checks | any result | reported only |
+| Behaving line | any result | reported only |
+| Bridge check | agreement < 70% | live S17 flagged "live source not validated"; still shown |
+
+## 2.18 Trial log and rule changes
+
+- docs/research/monitor/TRIAL_LOG.md lists every registered cell before it is computed: situation x version x target
+  x horizon x half, the move tests, the outside checks, the Galt admission, the S17 jobs. Every run appends its date,
+  code version, board version and the result file; nothing is deleted after a result.
+- Rule changes follow TESTING_PROTOCOL 7.14 item 6 (written before the affected result, referee agent, old result
+  printed beside the new, the user's yes when a decision or a pass mark changes). The monitor keeps its own count of
+  rule changes made after a result: 0 at this entry.
+
+## 2.19 Known limits
+
+- Hindsight: the indicators, legs and situations were chosen in 2026 by people and models who know 1975-2026; the
+  design half is not clean, and the second half is only cleaner for the moves (selection reads 1975-2010 only). The
+  author of this part had read summaries of earlier tests in the project notes.
+- Ten main claims are "S&P 500 falls": they are not independent; Holm treats them as separate claims.
+- Few episodes: big moves are rare; intervals will be wide and many labels "undecided" or "too few cases".
+- The move test compares Sharpe ratios of a baseline and a 20% overlay; small dSRs are hard to detect (power was not
+  simulated for this design).
+- Stand-in returns before the funds (index returns without fees; synthetic Treasury returns from yields; gold and oil
+  price only; non-US developed stand-in before 1990 equal-weighted).
+- Compustat restatements and French's recomputed BE/ME are not strictly point in time (S17).
+- Galt's rows were model-coded with knowledge of history to mid-2026.
+- The board's own known limits (part 1, 1.9) carry into every situation, e.g. monthly-average yields of month m used at
+  the end of m (the replay is slightly better informed than a live reader was).
+
+## 2.20 Code and checks
+
+- Situation engine: macro/monitor/situations/ (new files only: spec.py, engine.py, portfolio.py), version
+  monitor-1.1.0; smoke test tests/monitor_situations_smoke.py on synthetic data only (in tests/run_tests.py).
+- Galt admission: tools/fcast/galt_admit.py (statistics only; tested on synthetic rows in the same smoke test).
+- S17: tools/wrdsq/lib/mon_s17.py, tools/wrdsq/build_mon_s17_inputs.py, jobs tools/wrdsq/jobs/mon_s17_pull_v1.json,
+  mon_s17_v1.json, mon_s17_port_v1.json; local dry run on a synthetic panel in the smoke test.
+- An independent check of this part and of the code by a separate agent is due before step 1 of 2.1 runs.

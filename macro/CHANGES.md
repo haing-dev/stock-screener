@@ -1,5 +1,31 @@
 # Macro Compass changes
 
+## monitor-1.1.0 (2026-12-07) - market monitor: situations history test registered (plan v1.1 step 3), before any outcome
+- Registration: docs/research/monitor/MONITOR_PROTOCOL.md part 2, written before any outcome, return, hit rate or
+  forecast score of any situation was computed. The user's answers of 2026-12-07 are in part 2 section 2.0.
+- 17 situations (cap 17): the draft's 16 (none struck) plus S17 "Borrowed-money boom in one sector" (49 French
+  industries; capital spending and debt growth from Compustat on WRDS, statistics only; live legs from SEC company facts,
+  never spliced with the WRDS series). S15 and S16 are admitted only if John Galt's forecast record counts (>= 20
+  resolved pool A/B rows from >= 6 start months, hit minus base rate with its 90% interval above 0; SCORING_RULES v1),
+  scored and committed before any situation outcome; otherwise dropped before the history test.
+- History test: real time, unit = counted episode (re-triggers within the horizon not counted), main claim per
+  situation, hit lines = 25th / 75th percentile of the target's own completed past windows (>= 120), usual rate and
+  10-month-average yardstick, date-shift placebo, episode bootstrap, Holm at 5%, labels shown / undecided / shown not
+  to work (upper end of the interval below +10 points) / too few cases (< 5); both halves; outside checks S03, S10 on
+  five countries; behaving-as-expected line reported only; deciding version = with the priced-in leg (grey until it is
+  scored).
+- Moves: decided on 1975-2010 only: main claim not "shown not to work", >= 5 counted design episodes, move improves the
+  60/40 baseline's Sharpe (paired stationary block bootstrap, block 12, one-sided, Holm at 5% across S01-S17).
+  2011-2026 = out-of-sample check of the selected set and of the monitor portfolio, never re-selects. Live rule for
+  "too few cases". Monitor portfolio: 20% per move, at most 60% in all, one-day-late execution, costs by era,
+  investable-month marking.
+- Settled draft points: mirror scores allowed; a leg averages its scored indicators and needs at least half of them;
+  S06 / S12 approximations as written; horizons from the draft; licensed versions not run at this version.
+- Run order: Galt scoring -> board monitor-1.0.1 (M1-M5) built and re-checked -> trigger-only facts -> history test S01-S16 -> S17 WRDS job
+  -> Holm and selection -> monitor portfolio -> independent check. Trial log: docs/research/monitor/TRIAL_LOG.md.
+- Code (new files only; macro/monitor/*.py of part 1 unchanged): macro/monitor/situations/, tools/fcast/galt_admit.py,
+  tools/wrdsq/lib/mon_s17.py + jobs mon_s17_*; tested on synthetic data only.
+
 ## monitor-1.0.1 (2026-12-07) - corrections of the independent check (CHECK_STEP2_BOARD), registered before code
 Source: docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md (APPROVED WITH CORRECTIONS). Protocol text changed in
 the same commit: docs/research/monitor/MONITOR_PROTOCOL.md 1.2, 1.3 (items 4b, 6, 9), 1.5, 1.9 (new) and the rows gdp,
