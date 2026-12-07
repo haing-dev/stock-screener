@@ -1,5 +1,48 @@
 # Macro Compass changes
 
+## monitor-1.0.1 (2026-12-07) - corrections of the independent check (CHECK_STEP2_BOARD), registered before code
+Source: docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md (APPROVED WITH CORRECTIONS). Protocol text changed in
+the same commit: docs/research/monitor/MONITOR_PROTOCOL.md 1.2, 1.3 (items 4b, 6, 9), 1.5, 1.9 (new) and the rows gdp,
+y10_ngdp, mcap_gdp, hh_equity. No indicator is added or dropped (85), no direction, class, window or registered delay changes.
+Definitions changed (they change readings):
+- M1 gdp: where no RTDSM vintage covers a month, the reading is the ALFRED FIRST RELEASE of A191RL1Q225SBEA (real GDP,
+  percent change at an annual rate, as BEA published it: computed inside one vintage), no longer the ratio of two
+  first-release GDPC1 levels (two vintages: e.g. 8.4% for Q3 2024 after the annual revision). New fetch (FRED key).
+- M1 y10_ngdp: nominal GDP growth over 4 quarters from RTDSM NOUTPUT only (inside one vintage); where RTDSM has no
+  vintage the reading is missing (grey). The ALFRED first-release GDP fallback is dropped (it mixed vintages).
+- M2 unit rule (1.3 item 4b): the Fed financial-accounts and GDP level series used by mcap_gdp and hh_equity are read in
+  their source's first unit (declared per series); a one-step change of x1000 (log10 within 0.5 of +-3) between
+  consecutive first releases is a unit change and the later values are rescaled to the first unit (later data never
+  changes an earlier reading). After that, any one-step change of more than x10 in a class B level input stops the build
+  (no board is written). hh_equity and mcap_gdp are shown in % (registered meaning unchanged; mcap_gdp ranks unchanged,
+  hh_equity ranks corrected: TFAABSHNO switched from billions to millions at the 2025-07 observation).
+- S3 putcall: the 21 readings of the average must fall within 35 calendar days, else the reading is missing (no average
+  across a gap in the stored file); the fetch fills missed days from the last stored date (at most 90 days back).
+- S5 tech_capex, tech_debt: each company's change is computed inside one XBRL concept (the first in the registered list
+  with figures at both dates: PaymentsToAcquirePropertyPlantAndEquipment before PaymentsToAcquireProductiveAssets;
+  LongTermDebt before LongTermDebtNoncurrent); concepts are never mixed inside one company's change.
+Code brought to the registration (no definition change):
+- M3 mcap_gdp, hh_equity enter 3 months after the quarter (code had 1).
+- N1 credit_priced value = Baa spread / (vol / 100) as registered (code divided by vol in %; ranks unchanged).
+- N2 em_fx, yields_abroad store the OLDEST input month as data month (1.3 item 3).
+Licensed fifths (M5; protocol 1.5): the LSEG fifths never reach git in readable form. The PC job (mon_lseg-1.1.0)
+encrypts them (gzip JSON, AES-256-GCM, key PBKDF2-SHA256 250,000 iterations with a random salt in the file header: the
+scheme of the site payload) with the site password that the user saves once in a text file on her PC
+(G:\My Drive\Screener project\LSEG\11_monitor\site_key.txt); without that file it writes no fifths. The report carries
+counts, dates, formula texts and the ciphertext only (no BUCKET lines; the report parser refuses them). The ciphertext
+goes to macro/site_data/monitor/lseg_buckets.enc; the site build (gm_site, secret MACRO_BOOK_PASSWORD) decrypts it
+and merges the fifths into the encrypted site payload only. board_now.json / board_history.json on main never hold
+LSEG fifths (placeholders only). lseg_buckets.csv is git-ignored.
+Operational (no reading changes): S4 the fetch refuses to replace a stored file when the new download has fewer rows,
+starts later, ends earlier, or (FRED and other date,value files, not Yahoo adjusted prices) an overlapping value differs
+by more than x10 (old file kept, manifest marks it); N7 stored fetch errors drop query strings; N8 Treasury MSPD request
+sorted newest first; M4 draft weekly workflow: bash with pipefail, raw-store commit with its own identity; S6/S7/S8 page
+text (no refresh claim before switch-on; episode bands only up to the chosen month; flows grey before about 2000);
+S9 PC job prints exception type and line only; S10 weekly LSEG template: SOFR blocks run from 90 days before the build
+day to 31-Dec-2030.
+Known limits recorded, not fixed in this version (protocol 1.9): S1 monthly averages with delay "none", S2 vintage
+mixing in other class B changes, N3 weekdays for trading days, S8 per-group coverage target not met before 2000.
+
 ## monitor-1.0.0 (2026-12-06) - market monitor: board and time machine (plan v1.1 step 2), registered before code
 - Registration: docs/research/monitor/MONITOR_PROTOCOL.md part 1 (85 indicators in 12 groups with definition, direction,
   source, release delay, real-time class A/B/C/L, score window, data start; real-time reading rules; score rule = rank in

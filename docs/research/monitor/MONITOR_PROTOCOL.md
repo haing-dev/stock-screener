@@ -2,7 +2,8 @@
 
 Part 1: the board and the time machine. Registered 2026-12-06, before any code of step 2 was written (plan v1.1,
 docs/research/monitor/MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md, sections 3.1, 3.4, 5 and 9). Monitor version
-**monitor-1.0.0** (macro/CHANGES.md). Part 2 (situations, history test by episode, outcome tables, moves, live scoring)
+**monitor-1.0.1** (macro/CHANGES.md; 1.0.1 of 2026-12-07 = the corrections of the independent check
+docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md, registered before their code). Part 2 (situations, history test by episode, outcome tables, moves, live scoring)
 is registered separately at step 3, before any outcome is computed.
 
 ## 1.1 What part 1 covers, and what it does not
@@ -21,6 +22,8 @@ is registered separately at step 3, before any outcome is computed.
 
 - **A**: a market price, a survey or a count that is never revised (or never revised in practice), or a published
   accounting figure used only after a registered delay long enough for it to be final (earnings: 6 months).
+  "In practice" accepts small later corrections that are not stored as vintages (1.0.1): jobless claims (advance figure
+  revised the next week), Ritter's IPO counts, Shiller's earnings, Kenneth French's industry returns.
 - **B**: first-published values. The vintage start is recorded (the "Data from" column); months before the first
   published value are not read, and a B reading is scored only after 10 years of its own first-published readings.
 - **C**: a model estimate, or a series revised later without stored vintages. Shown with its rank and marked
@@ -43,17 +46,28 @@ is registered separately at step 3, before any outcome is computed.
    only to find this month, never as a value). Applies to INDPRO and to quarterly real GDP from ALFRED. A change over k
    months that spans a base change leaves out the base-change month and scales the other monthly changes to k months.
    RTDSM readings are computed inside one vintage and need no such rule.
+4b. Units of first-published level series (1.0.1): the series used by mcap_gdp and hh_equity are read in their source's
+   first unit, declared per series (NCBEILQ027S and HNOCEAQ027S millions of dollars, TFAABSHNO and GDP billions). A
+   one-step change of x1000 between consecutive first releases (base-10 log of the ratio within 0.5 of +3 or -3) is a
+   unit change: the values from that observation on are rescaled to the first unit, so later data never changes an
+   earlier reading. After this, any one-step change of more than x10 in a class B level input (first-release PAYEMS,
+   INDPRO, HOUST, M2SL, GDP, NCBEILQ027S, HNOCEAQ027S, TFAABSHNO, UNRATE) stops the build: no board is written.
 5. Philadelphia Fed real-time data set (RTDSM): at month-end m the latest vintage dated in month m or earlier is used,
    and growth is computed within that vintage. ALFRED first releases are used for months that no RTDSM vintage covers.
 6. SEC company facts (tech capital spending and debt): a figure enters on its filing date; a later filing of the same
    period (an amendment or the next year's comparative) does not replace the first-filed value. The 4-quarter sum needs
    all four quarters filed (fourth quarter = fiscal year minus the first three); a company with a missing quarter is left
-   out of that month and the change is computed on the companies present in both periods.
+   out of that month and the change is computed on the companies present in both periods. Each company's change is
+   computed inside one XBRL concept (1.0.1): the first in the registered order with figures at both dates (capital
+   spending: PaymentsToAcquirePropertyPlantAndEquipment, then PaymentsToAcquireProductiveAssets; debt: LongTermDebt,
+   then LongTermDebtNoncurrent).
 7. Splices: industry, tech and market returns use the ETF where it trades and the Kenneth French industry (or market)
    return before; months French has not yet published use the ETF. A level indicator spliced from two sources is ranked
    as one series. The inflation stand-in is the one exception (window "segments", item 1.4).
 8. Earnings: Shiller's monthly earnings; after Shiller's last month, multpl.com trailing earnings; both counted 6 months
    after their month. S&P 500 price: month-end close (Yahoo ^GSPC daily) from 1970, Shiller's monthly price before.
+9. Averages over a number of trading days of a daily file (put/call, 1.0.1): the readings averaged must fall within 35
+   calendar days of each other, else the reading is missing (an average never spans a gap in the stored file).
 
 ## 1.4 Score (rank) rule
 
@@ -86,8 +100,14 @@ is registered separately at step 3, before any outcome is computed.
 - Weekly refresh (draft workflow macro/monitor_week.yml.draft, not switched on): Saturdays; fetch free data incl. the Cboe
   files; rebuild the board JSON; commit it; dispatch gm_site.yml.
 - LSEG fifths: the user refreshes small workbooks on her PC (docs/data_requests/lseg_monitor_2026-12-06/); a PC job turns
-  them into real-time fifths and flags with the rule of 1.4 and prints only fifths, flags, counts and dates. The fifths
-  reach the repo as macro/site_data/monitor/lseg_buckets.csv.
+  them into real-time fifths and flags with the rule of 1.4. Since 1.0.1 the fifths never reach git in readable form
+  (the repository is public; licence statement: results only on the password-protected site): the job encrypts them
+  (gzip JSON, AES-256-GCM, key PBKDF2-SHA256 with 250,000 iterations and a random salt in the file header, as the site
+  payload) with the site password that the user saves once in a text file on her PC
+  (G:\My Drive\Screener project\LSEG\11_monitor\site_key.txt) and writes no fifths without it. The report holds
+  counts, dates, formula texts and the ciphertext only. The ciphertext is committed as
+  macro/site_data/monitor/lseg_buckets.enc; the site build decrypts it with its password and merges the fifths into the
+  encrypted site payload. board_now.json and board_history.json on main hold no LSEG fifths.
 
 ## 1.6 Changes
 
@@ -107,6 +127,26 @@ code changes. Indicators are never dropped after looking at how they behaved; th
 - LSEG fifths are computed by tools/bbgq/lib/mon_lseg.py (same rank rule; the gm/ 2011 seal does not apply to the
   monitor, a separate research line).
 
+## 1.9 Known limits (recorded at 1.0.1, not fixed; a later version that fixes one is registered first)
+
+- Monthly averages with delay "none" (GS10, TB3MS, GS1, GS2, FEDFUNDS, BAA10YM, AAA10YM, the H.10 exchange rates,
+  TWEXMMTH: rows curve, y10_*, fed_*, realyield, stockbond, baa*, quality, em_fx, dollar_*, credit_priced, erp, ey_gap,
+  fed_priced_*, infl_priced stand-in) are published 1-3 business days after the month ends. The time machine uses
+  month m's average at the end of m, while the live board built on the first days of m + 1 shows m - 1's; the last
+  time-machine row changes at the next rebuild. The replay is slightly better informed than the live board was.
+- Other class B changes (payrolls, housing, m2, indpro, sahm) take each level from its own first release, so annual
+  benchmark and seasonal revisions (payrolls about 0.3-0.5% of the level each February; industrial production 1-2%)
+  fall inside "now against k months earlier"; the 0.05 rule of 1.3 item 4 catches re-basings only. m2's "as known at
+  the time" is met only in this sense.
+- calendar counts weekdays; exchange holidays are not taken out.
+- 12-month (and longer) changes start in 1951 because the grid starts in 1950-01; "Data from" describes the source,
+  not the first board reading.
+- Plan v1.1 section 3.1 asks for at least four real-time indicators per group from 1975. Scored by 1975: inflation 3
+  (4 once core_cpi is fetched), global 2, priced in 3, positioning and flows 0 (1 by 2000): "Positioning and flows" is
+  grey before about 2000 (docs/research/monitor/step2_coverage/coverage_step2.txt).
+- Some sources are fetched from pages whose links are found by pattern (Ritter, FINRA): the first weekly manifest shows
+  whether they matched; each source fails on its own and keeps the old file.
+
 ## 1.7 The 85 indicators (12 groups)
 
 Classes: 63 A, 11 B, 5 C, 6 L. "New fetch" = a free source added by this step (macro/monitor/fetch.py); its readings
@@ -122,7 +162,7 @@ appear after the first weekly fetch.
 | housing | Housing starts, average of the last 3 months against the 3 months ending 6 months earlier, % | lower | B | 1960-07 | ALFRED first release of HOUST | 1 month | all |
 | claims | Initial jobless claims (not seasonally adjusted), last 4 weeks against the same 4 weeks a year earlier, % | higher | A | 1967-01 | FRED ICNSA (new fetch) | 5 days after the week ends | all |
 | curve | 10-year Treasury yield minus the 3-month Treasury bill rate (monthly averages) | lower (reference line 0.0) | A | 1953-04 | FRED GS10, TB3MS | none | all |
-| gdp | Real GDP growth in the latest quarter at an annual rate, as first published | lower | B | 1965-11 (RTDSM) / 1991-10 (ALFRED) | Philadelphia Fed real-time data set ROUTPUT vintages (new fetch); ALFRED first release of GDPC1 where RTDSM has no vintage | 2 months after the quarter | all |
+| gdp | Real GDP growth in the latest quarter at an annual rate, as first published | lower | B | 1965-11 (RTDSM) / ALFRED vintages of A191RL1Q225SBEA | Philadelphia Fed real-time data set ROUTPUT vintages, growth inside one vintage (new fetch); where RTDSM has no vintage, the ALFRED first release of A191RL1Q225SBEA (BEA's published % change at an annual rate; new fetch) (1.0.1) | 2 months after the quarter | all |
 
 **Inflation** (Are prices speeding up?)
 
@@ -142,7 +182,7 @@ appear after the first weekly fetch.
 | y10_12m | 10-year Treasury yield, change over 12 months, points | higher | A | 1953-04 | FRED GS10 | none | all |
 | y10_speed | 10-year Treasury yield, change over 3 months, points | higher | A | 1953-04 | FRED GS10 | none | all |
 | realyield | 10-year Treasury yield minus consumer-price inflation over the past year (CPI not seasonally adjusted), points | higher | A | 1953-04 | FRED GS10, CPIAUCNS | 1 month (CPI) | all |
-| y10_ngdp | 10-year Treasury yield minus nominal GDP against 4 quarters earlier as known at the time, points | higher (reference line 0.0) | B | 1965-11 (RTDSM) / 1991-10 (ALFRED) | GS10; Philadelphia Fed RTDSM NOUTPUT vintages (new fetch); ALFRED first release of GDP where RTDSM has no vintage | 2 months after the quarter | all |
+| y10_ngdp | 10-year Treasury yield minus nominal GDP against 4 quarters earlier as known at the time, points | higher (reference line 0.0) | B | 1965-11 (RTDSM) | GS10; Philadelphia Fed RTDSM NOUTPUT vintages, growth inside one vintage (new fetch); missing where RTDSM has no vintage (1.0.1) | 2 months after the quarter | all |
 | bondvol | Standard deviation of daily changes in the 10-year Treasury yield over the last 63 trading days, annualised, points | higher | A | 1962-01 | FRED DGS10 (daily) | none | all |
 | m2 | M2 money supply against 12 months earlier, %, as known at the time | lower | B | 1980-01 | ALFRED first release of M2SL | 1 month | all |
 
@@ -184,7 +224,7 @@ appear after the first weekly fetch.
 |---|---|---|---|---|---|---|---|
 | cape | S&P 500 price over the 10-year average of earnings after inflation, earnings counted 6 months after their month | higher | A - published earnings used only after 6 months, when final | 1881-01 | Shiller ie_data (P, E, CPI); S&P 500 month-end close; multpl earnings after Shiller's last month (new fetch) | earnings 6 months | two |
 | ey_gap | Last 12 months' earnings (counted 6 months late) over the S&P 500 price, minus the 10-year Treasury yield, points | lower | A | 1953-04 | Shiller / multpl earnings, S&P 500, GS10 | earnings 6 months | all |
-| mcap_gdp | Market value of US corporate equity against GDP (Fed financial accounts), as first published | higher | B | 2013-04 | ALFRED first release of NCBEILQ027S and GDP | 3 months after the quarter | two |
+| mcap_gdp | Market value of US corporate equity against GDP (Fed financial accounts), as first published, % (units: 1.3 item 4b) | higher | B | 2013-04 | ALFRED first release of NCBEILQ027S and GDP | 3 months after the quarter | two |
 | rally | 6-month S&P 500 return divided by its swings (standard deviation of the 6 monthly returns times the square root of 6) | higher | A | 1926-07 | market returns | none | all |
 | leadership | S&P 500 12-month return minus that of the median of the 20 industries, points | higher | A | 1926-07 | market and industry returns | none | all |
 
@@ -248,7 +288,7 @@ appear after the first weekly fetch.
 |---|---|---|---|---|---|---|---|
 | spx_spec | Large non-commercial traders' net long position in all S&P 500 futures contracts, % of open interest (CFTC) | higher | A | 1995-01 (1986 after the new fetch) | CFTC legacy futures-only reports | 3 days after the Tuesday report date | all |
 | margin | Margin debt (FINRA customer debit balances) against 12 months earlier, % | higher | A | 1997-01 | FINRA margin statistics (new fetch) | 1 month | all |
-| hh_equity | Share of household financial assets held in corporate equities (Fed financial accounts), as first published | higher | B | 2013-04 | ALFRED first release of HNOCEAQ027S, TFAABSHNO | 3 months after the quarter | two |
+| hh_equity | Share of household financial assets held in corporate equities (Fed financial accounts), as first published, % (units: 1.3 item 4b) | higher | B | 2013-04 | ALFRED first release of HNOCEAQ027S, TFAABSHNO | 3 months after the quarter | two |
 | ipo | Number of US IPOs over the last 12 months against the monthly average of the previous 5 years, ratio | higher | A | 1960-01 (expected) | J. Ritter IPO statistics (new fetch) | 1 month | all |
 | bill_share | Bills as a share of marketable Treasury debt, change over 12 months, points (falling: more long-dated supply) | lower | A | 2001-01 | US Treasury monthly statement of the public debt (fiscaldata, new fetch) | 1 month | all |
 | netliq | Fed balance sheet minus the Treasury's cash account minus reverse repos, change over 3 months, $bn | lower | A | 2002-12 | FRED WALCL, WTREGEN, RRPONTSYD | none | all |
