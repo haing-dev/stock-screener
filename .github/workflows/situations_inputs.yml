@@ -62,6 +62,15 @@ jobs:
       - name: Galt scoring (T00; 2.14, 2.22 M3/M5, 2.23 step 1) - committed to situations-inputs BEFORE the runner
         id: galt
         run: |
+          # T00 runs once: a re-run (after a runner fix) keeps the committed Galt record as the first commit and skips it
+          if git fetch -q origin situations-inputs 2>/dev/null && git cat-file -e FETCH_HEAD:galt/exit_codes.txt 2>/dev/null; then
+            G=$(git rev-list --reverse FETCH_HEAD | head -n 1)
+            git clone -q --no-checkout --single-branch --branch situations-inputs "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" situations_out
+            git -C situations_out checkout -q -B situations-inputs "$G"
+            echo "Galt record already committed ($G, $(git -C situations_out log -1 --format=%ci)); T00 not re-run" \
+              | tee -a situations_out/galt_rerun.txt
+            exit 0
+          fi
           RUN_DATE=$(date -u +%F); echo "RUN_DATE=$RUN_DATE" >> "$GITHUB_ENV"
           mkdir -p fcast_work/cache/macro/raw situations_out/galt
           git archive origin/macro-data | tar -x -C fcast_work/cache/macro/raw
@@ -132,7 +141,7 @@ jobs:
           mkdir -p situations_out && cp fetch.log runner.log truncation.log s17_inputs.log situations_out/ 2>/dev/null || true
           {
             echo "# Situations inputs run ${{ github.run_id }} (finished $(date -u '+%F %H:%M UTC'), job ${{ job.status }})"
-            echo; echo "Galt step: ${{ steps.galt.outcome }}"; cat situations_out/galt/exit_codes.txt 2>/dev/null || true
+            echo; echo "Galt step: ${{ steps.galt.outcome }}"; cat situations_out/galt/exit_codes.txt situations_out/galt_rerun.txt 2>/dev/null || true
             for f in fetch.log runner.log truncation.log s17_inputs.log; do
               echo; echo "## $f (last 60 lines)"; echo '```'; tail -n 60 "$f" 2>/dev/null | sed -E 's/(api_key=)[^& "]+/\1.../g' || true; echo '```'
             done

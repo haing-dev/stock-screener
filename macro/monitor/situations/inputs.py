@@ -153,6 +153,38 @@ def french_tables(text):
     return out
 
 
+DAT_NAMES = {"Austrlia": "Australia", "Nethrlnd": "Netherlands", "NewZland": "New Zealand", "Singapor": "Singapore",
+             "Swtzrlnd": "Switzerland", "HongKong": "Hong Kong"}
+
+
+def dat_market(text):
+    """One country's .Dat file of F-F_International_Countries.zip -> its 'Mkt' column (percent) of the FIRST monthly
+    table whose title says Dollar returns (value-weight US-dollar returns, 'All 4 Data Items Not Reqd'), PeriodIndex.
+    -99.99 / -999 -> NaN. None if no such table."""
+    title, header, rows = "", None, []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        t = s.split()
+        if re.match(r"^\d{6}$", t[0]) and header:
+            rows.append((t[0], t[1:len(header) + 1]))
+            continue
+        if rows:
+            break                                         # the first monthly table under a Dollar title has ended
+        if t[0] == "Mkt" and "dollar" in title.lower():
+            header = t
+            continue
+        if not s.startswith("--"):
+            title, header = s, None
+    if not rows:
+        return None
+    i = header.index("Mkt")
+    idx = pd.PeriodIndex([pd.Period("%s-%s" % (k[:4], k[4:]), "M") for k, _ in rows])
+    v = pd.Series([float(x[i]) if len(x) > i else np.nan for _, x in rows], index=idx)
+    return v.replace([-99.99, -999.0, -999.99], np.nan)
+
+
 def first_table(tables, freq, words=()):
     for t, df in tables:
         if words and not all(w in t.lower() for w in words):
@@ -189,8 +221,13 @@ class Src:
                 p = os.path.join(self.raw, SUB, "french", nm)
                 if os.path.exists(p):
                     with zipfile.ZipFile(p) as z:
-                        name = [n for n in z.namelist() if n.lower().endswith((".csv", ".txt"))][0]
-                        return z.read(name).decode("latin-1")
+                        names = [n for n in z.namelist() if n.lower().endswith((".csv", ".txt"))]
+                        if names:
+                            return z.read(names[0]).decode("latin-1")
+                        dat = [n for n in z.namelist() if n.lower().endswith(".dat")]
+                        if dat:                   # one fixed-width file per country (F-F_International_Countries.zip)
+                            return {os.path.splitext(os.path.basename(n))[0]: z.read(n).decode("latin-1") for n in dat}
+                        raise ValueError("%s: no .csv, .txt or .dat member" % nm)
             return None
         return self.c(("ff", key), f)
 
@@ -432,6 +469,18 @@ class Inputs:
             txt = self.s.french_file("intl")
             if txt is None:
                 return None
+            if isinstance(txt, dict):                     # layout C: one .Dat file per country
+                cols = {}
+                for stem, body in sorted(txt.items()):
+                    m = dat_market(body)
+                    if m is not None:
+                        cols[DAT_NAMES.get(stem, stem)] = m / 100.0
+                if not cols:
+                    return None
+                out = pd.DataFrame(cols)
+                if self.s.cut is not None:
+                    out = out[out.index <= pd.Period(self.s.cut, "M")]
+                return out
             tabs = french_tables(txt)
             cols = {}
             for t, df in tabs:
