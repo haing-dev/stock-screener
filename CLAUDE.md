@@ -718,6 +718,18 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   MONITOR_AND_STRATEGY_PLAN_v1.1_2026-12-06.md (v1.0 renamed + A-D folded in; option data sources in 5.6: free Cboe
   indexes + SqueezeMetrics public DIX/GEX + OCC; probe LSEG/Bloomberg; ask UBC library for OptionMetrics; paid Cboe
   Open-Close C1 2005+ only if step 3 shows it matters). NEXT: step 0 registration; the 3 choices still at defaults.
+  2026-12-07 BUILD STATUS (user: Cboe + LSEG for options, 'execute the build'): STEP 1 strategy record LIVE (gm_live-2.1.0
+  tools/gm_live/record.py + week.py; checks CHECK/RECHECK_STEP1_RECORD; workflows gm_live.yml 4th/10th, gm_week.yml Tue;
+  returns.csv on gm-live-record, first run 2026-12-07: Oct/Nov recorded, Nov book 'held, not verified' (6 commodities no
+  free return); E1 euro = OECD EA20 adopted; D2 UK 3m rate OPEN (no candidate passed; user asked to choose a/b/c, default:
+  test BoE SONIA OIS 3m + DMO T-bill yield, else set fx_gbp/bd_gb_10y/st_gb_5y to zero; must register before 2027-01).
+  STEP 2 monitor board LIVE (macro/monitor monitor-1.0.1, 85 indicators, MONITOR_PROTOCOL part 1; checks CHECK/RECHECK_
+  STEP2_BOARD; workflow monitor_week.yml Sat 13:23; site gm_site-5.0.0 home = board + time machine). LSEG files placed in
+  G:\My Drive\Screener project\LSEG\11_monitor (MON1-3 once, MONW weekly); PC lib mon_lseg.py + mon_seal.py deployed
+  (read back); user must create site_key.txt there, then queue tools/bbgq/jobs/mon_lseg_v1.py. STEP 3 registered
+  (MONITOR_PROTOCOL part 2 2.0-2.21, monitor-1.1.0, TRIAL_LOG): 17 situations (S17 borrowed-money boom via WRDS
+  mon_s17_*), Galt rule (tools/fcast/galt_admit.py), move selection on 1975-2010 only; check CHECK_STEP3_REGISTRATION
+  running. NEXT: check -> Galt scoring -> runner -> history test -> S17 WRDS -> selection -> portfolio -> step 5 write-up.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
