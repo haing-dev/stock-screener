@@ -121,3 +121,22 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   printed for the check: the CPALTT01<cc>M661N CPI index series return HTTP 400 on FRED for all five countries (the
   registered M659N fallback is present for GB, DE, JP, CA in the macro-data research store; Australia has none, so its
   realyield score is empty). No outcome computed.
+- **T01c rerun 2026-12-07** (2.1 step 2b closed; CHECK_RUNNER APPROVED WITH CORRECTIONS, items M1, M2, S1-S6, N1 closed;
+  MONITOR_PROTOCOL 2.24, sources in 2.19, written before step 3). M1: monitor_week.yml got a push trigger
+  (tools/monitor_trigger/**); run 47759651528 fetched the monitor store for the first time; the SEC user agent broke the
+  header and its error text quoted the private contact into monitor-data's manifest, so the fetch was fixed (4266a7d)
+  and run 47760290771 replaced the store (monitor-data d28d93a, pinned on branch monitor-data-2026-12-07) and rebuilt
+  the board with the unchanged monitor-1.0.1 code: **board_history.json sha256 4f6fe7ca4b832062124fddc072787252c272f9890cf7ec2c1d8dbea191732ac3**
+  (main 9bb32f3; 1975-01..2026-11; was 249e743f..., 1975-01..2026-10). Now present: claims (from 1978-01), core_cpi,
+  y10_ngdp (from 1975-10), gdp, infl_priced stand-in (scored 1975-01..2002-12; breakeven segment from 2012-12).
+  Still failed: multpl (cape, ey_gap, erp end 2025-02), EIA futures files end 2024-04 (oil_curve ends 2024-06), Ritter,
+  MSPD (unused). Board truncation re-run: 0 changes at the 8 dates (step2_coverage/truncation_real_2026-12-07.txt).
+  Runner monitor-1.1.2 (code bb1bbe8; tests ALL TESTS PASSED), situations_inputs run 47766652696 (situations-inputs
+  8a941ad; Galt record kept, not re-run): board check 0 mismatches against 4f6fe7ca...; truncation PASS at all 8
+  dates (now incl. rf and the S17 inputs); S17 public inputs built (row t+1). Changes against run 2 in months to
+  2026-09 (the only ones): tsy_long / tsy_20 1987-01 and 1993-10 (M2: +0.41% and +1.20%), hy 1980-02..1985-01 added
+  (S5; 12-month line 1990-12, was 1995-12), tsy_1_3 1976-06 (S6), first-day tallies XLK 186 -> 0, XLV 234 -> 0, XLP
+  162 -> 0 (N1), non_us 200 -> 186 (S4). Foreign realyield now scored for AU (1979-07 on; was none); JP ends 2021-09.
+  Gold stays the monthly-average file (LBMA HTTP 403). Deciding versions' first scorable month (from the committed
+  scores, trigger-only): S05 2012-12 -> 1968-01; S01-S04, S06-S14 unchanged. No outcome computed (--run-outcomes
+  never passed). Next: 2.1 step 3 (`--facts --galt not-counted`) on this board and raw store.

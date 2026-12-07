@@ -851,6 +851,10 @@ print only these agreement statistics, never live states.
   - EIA's NYMEX crude futures files (eia_cl1 / eia_cl2, fetched fresh) end 2024-04-05: EIA no longer updates them. So
     oil_curve ends 2024-06 and S14 (oil_curve alone) is grey from 2024-07 (29 months of the second half).
   - Ritter's IPO table and the Treasury MSPD file failed; no situation reads them (descriptive board rows only).
+  - Gold before GLD (2004-12) is a monthly-average price, not month-end: the LBMA daily file answered HTTP 403 from
+    GitHub Actions (2.24 S2). Descriptive other target only.
+  - Japan's consumer prices end 2021-06 in both FRED's copy and the OECD file: Japan's realyield is grey from 2021-10,
+    so the S03 outside check has 4 countries from then on (descriptive).
   - Present now over the whole history: claims (from 1978-01), core_cpi, y10_ngdp (from 1975-10), gdp, and the
     infl_priced stand-in (GS10 minus core CPI; scored 1975-01..2002-12). The breakeven segment (from 2003) is ranked
     only within itself (registered "segments" rule, 120 readings), so infl_priced is grey 2003-01..2012-11 and S05's
@@ -1095,14 +1099,19 @@ earlier one differ, this section wins.
 - S2 (gold, 2.5 "month-end gold price"): before GLD, month-end LBMA gold price PM in US dollars (free daily file of the
   LBMA, from 1968-04) where it has a return; before its first return, and in every month if the LBMA file cannot be
   fetched, the named Macro Compass gold file, which holds MONTHLY AVERAGES (like WTISPLC for oil), labelled so in the
-  splice table. Gold is a descriptive other target only (S15 dropped).
+  splice table. Gold is a descriptive other target only (S15 dropped). Run 47766652696 (2026-12-07): the LBMA file
+  answered HTTP 403, so the gold stand-in before GLD is the named file's MONTHLY AVERAGE in every month (clarification
+  of 2.5: "month-end gold price" reads "the Macro Compass gold history file as stored, monthly averages"); recorded in
+  2.19.
 - S3 (foreign CPI, 2.10 "or the OECD equivalent"): FRED's index series (CPALTT01..661N) return HTTP 400; the
   registered fallback, FRED's growth-rate copies (CPALTT01..659N, Australia ..Q659N), is used where it has a value,
   and after it the OECD equivalent (OECD consumer prices, national, not seasonally adjusted, growth over 1 year:
   same quantity), monthly for GB, DE, JP, CA, quarterly for Australia with the registered quarterly rule (the figure
   for a quarter enters at the end of the quarter's last month plus the 1-month delay, carried at most 3 months).
   runner_facts.md prints the source and the scored months per country and indicator. Countries or months still
-  without a CPI stay grey (2.19).
+  without a CPI stay grey (2.19). Run 47766652696: realyield scored GB 1970-01..2026-11, DE 1966-05..2026-11, CA
+  1965-01..2026-11, AU 1979-07..2026-11 (FRED Q659N to 2025-07, OECD quarterly after), JP 1999-01..2021-09 (both FRED
+  and OECD end 2021-06).
 - S4 (first day, 2.22 M2): a first-day return compounds a file's rows from the day after month-end through the NYSE
   first trading day (a non-US file has rows on US holidays). Unchanged for files on NYSE days.
 - S5 (high yield, 2.5 "VWEHX ... where Yahoo has it"): before the monthly Yahoo file's first return (1985-02), month-end
