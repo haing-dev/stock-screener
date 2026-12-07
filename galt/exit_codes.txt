@@ -1,0 +1,4 @@
+run date 2026-12-07
+fetch exit 0
+score.py exit 0
+galt_admit.py exit 0 (2 = G1)
