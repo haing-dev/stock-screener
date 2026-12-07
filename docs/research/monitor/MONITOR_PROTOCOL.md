@@ -303,7 +303,9 @@ appear after the first weekly fetch.
 # Part 2: situations, history test by episode, moves, monitor portfolio, live scoring
 
 Registered 2026-12-07, BEFORE any outcome of any situation was computed (plan v1.1, sections 3.2, 3.3, 3.5, 3.7, 3.8
-and 9; the user's answers of 2026-12-07 in 2.0). Monitor version **monitor-1.1.0** (macro/CHANGES.md). Part 1 is
+and 9; the user's answers of 2026-12-07 in 2.0). Monitor version **monitor-1.1.0** (macro/CHANGES.md), corrected by
+**monitor-1.1.1** (section 2.22: the corrections of the independent check CHECK_STEP3_REGISTRATION, registered before
+any outcome; where 2.22 and an earlier section differ, 2.22 wins). Part 1 is
 unchanged; the board fixes M1-M5 of docs/research/weakness_check/checks/CHECK_STEP2_BOARD.md are the board version
 monitor-1.0.1 (registered the same day by another session) and must be built and re-checked before the history test
 runs (2.1). Part 2 reads the board version that passes that re-check.
@@ -352,6 +354,9 @@ Nothing was struck from the draft. Items 1-3 are implemented in 2.15, 2.14 and 2
 2. **Board fixes re-check**: the board version with M1-M5 fixed is checked by a separate agent (truncation test at
    eight dates passes; CHECK_STEP2_BOARD items closed). The history test reads that board version and records its
    version string and the hash of board_history.json it used.
+2b. **Runner and its independent check** (2.22 M1): the runner that builds every input of steps 3-7 is written and
+   checked by a separate agent (truncation test, splice table and line starts, one month worked by hand at k = 1, dry
+   runs of mon_s17_v1 and mon_s17_port_v1 on the synthetic panel). No step from 3 on runs before this check passes.
 3. **Trigger-only facts** (no outcome): for S01-S16 (S15, S16 only if admitted) and both versions, the months each can
    be on, its episodes and counted episodes per half, and which are "too few cases". Printed and committed first.
 4. **History test S01-S16** (2.4-2.11): read-outs, placebo, intervals, both halves, outside checks, behaving-as-expected
@@ -363,6 +368,8 @@ Nothing was struck from the draft. Items 1-3 are implemented in 2.15, 2.14 and 2
 7. **Monitor portfolio** (2.13): built from the selected set; 1975-2010 (in-sample, labelled) and 2011-2026 (the
    out-of-sample check). If S17 is selected, the portfolio history runs inside WRDS (job mon_s17_port_v1).
 8. Independent check of 3-7 by a separate agent, then the pages.
+
+Exact commands for every step: 2.23 (runbook).
 
 Before step 4, a separate agent lists every outcome of steps 4-7 and confirms each has a written consequence in 2.17
 (TESTING_PROTOCOL 7.14 item 6a).
@@ -494,7 +501,7 @@ The first full month after an ETF's first trading day is its first month.
   counted episodes and D are recomputed at each offset on the same months with the same lines and usual rate. p = (1 + number of offsets
   with D at or above the actual D) / (1 + number of offsets).
 - **Episode resampling**: 10,000 bootstrap draws of the counted episodes (with replacement; seed 20261207); 90%
-  percentile interval of D (usual rate held fixed).
+  percentile interval of D (usual rate held fixed). (Placebo offsets without a counted episode: 2.22 S3.)
 - **Holm** at 5% across the situations with at least 5 counted episodes in that half (deciding versions), on the
   placebo p. S17 joins the family when its WRDS statistics return (2.1 step 6); labels are final only then.
 - **Labels** (one per situation and half, deciding version; the three-way reading of TESTING_PROTOCOL 7.14 item 3
@@ -502,7 +509,8 @@ The first full month after an ETF's first trading day is its first month.
   - "too few cases": fewer than 5 counted episodes;
   - "shown": Holm-adjusted placebo p below 0.05 AND the 90% interval of D above 0;
   - "shown not to work": the upper end of the 90% interval of D below +0.10 (10 points over the usual rate: the
-    smallest gain treated as worth a warning);
+    smallest gain treated as worth a warning); **amended by 2.22 M4**: the upper end is the exact one-sided 95%
+    Clopper-Pearson bound of the hit rate, not the bootstrap;
   - otherwise "undecided".
 - Both halves are shown side by side with the same rules; neither is a clean test (the indicators and situations
   were chosen in 2026). The design half decides moves (2.12); the second half is the out-of-sample check.
@@ -624,7 +632,8 @@ The first full month after an ETF's first trading day is its first month.
 - **Combined portfolio**: each month start from the baseline weights and apply the ON moves of the selected
   situations in id order (S01 ... S17). With n moves ON, each move's size is 20% x min(1, 3 / n), so all moves together
   move at most 60%. S12 never lifts the stock weight above the baseline's 60%.
-- **Timing (decisive, one trading day late)**: a state read at month-end t changes the weights from the close of the
+- **Timing (decisive, one trading day late; S17 included, 2.22 M2; the "old holding" = the weights drifted to the close
+  of month t, 2.22 S12)**: a state read at month-end t changes the weights from the close of the
   first trading day after t. Monthly approximation: in month t+1 the changed part earns the new holding's month return
   minus its first-day return plus the old holding's first-day return, from daily series where both have a daily value
   (Yahoo daily ETFs; French daily market and industries; daily Treasury yields DGS2, DGS10, DGS30 priced as par bonds;
@@ -651,6 +660,7 @@ The first full month after an ETF's first trading day is its first month.
   `python3 tools/fcast/score.py <vault>` (freezing on), then `python3 tools/fcast/galt_admit.py <vault>`. The script
   prints counts and statistics only (no row), the cache stamps and the decision line; the report is committed as
   docs/research/monitor/GALT_ADMISSION_<date>.md and logged before step 2 of 2.1.
+- **Pinned inputs and the stricter rule: 2.22 M3 and M5** (they add to the items below).
 - **Decisive set**: pools A and B (kind = forecast, coder resolvable yes or partly), resolved, not duplicates, with a
   base rate. **Counted** if all hold: (1) at least 20 such rows; (2) from at least 6 distinct start months (the
   ledger's cell minimum, SCORING_RULES 5); (3) mean (hit - base rate) has its 90% interval above 0 (circular block
@@ -725,8 +735,11 @@ board's S01 leg-1 score, baseline asset returns):
   below, and the trigger-only facts first. No company, industry-month or date-level row leaves WRDS.
 - `mon_s17_port_v1` (only if S17 is selected at step 6 of 2.1): the combined monitor portfolio history (2.13) computed
   inside WRDS with the other selected situations' public states shipped in; statistics only.
-- S17 is a monitor research line, not an equity pod: job names do not start with eq_, read US data 1963-2025 only and
-  no equity data set; the equity seal (non-US and 2026 months) is not touched.
+- S17 is a monitor research line, not an equity pod: job names do not start with eq_, read US data 1959-2025 only
+  (Compustat fiscal years from 1959 and CRSP months from 1960, so that growth exists from 1960 and 120 readings by
+  about 1975; 2.22 S10) and no equity data set; the equity seal (non-US and 2026 months) is not touched.
+- 2.22 changes for S17: one-day-late move test (M2), "shown not to work" (M4), US-incorporated filter (S1), bridge
+  (S4), backfill line (S6), quarterly gaps (S9), industry weight row (S11).
 
 **Live source and the switch**: legs 1-2 cannot be shown live from WRDS (industry-month rows may not leave WRDS).
 Live S17 reads SEC company facts (free, public): for each industry the 10 largest SEC filers by dei:EntityPublicFloat
@@ -777,7 +790,20 @@ print only these agreement statistics, never live states.
 | OOS check | a selected situation "shown not to work" on 2011-2026 | flagged on the page; move stays unless changed by the rule-change procedure |
 | Outside checks | any result | reported only |
 | Behaving line | any result | reported only |
-| Bridge check | agreement < 70% | live S17 flagged "live source not validated"; still shown |
+| Bridge check | agreement < 70% (the live-mimicking line, 2.22 S4) | live S17 flagged "live source not validated"; still shown; its move does not act (G7) |
+| Runner check (2.1 step 2b) | fails | steps from 3 wait; nothing computed |
+| Galt (G1) | run impossible as registered (cache refresh fails, ledger or script hash differs, row counts differ, script error) | no decision; steps from 3 wait for a valid run for at most 30 days (the pinned ledger is in git at a09a036 and can be restored); after 30 days without one, S15 and S16 are treated as not counted (dropped; the 2.14 routes stay) |
+| Trigger facts (G2) | >= 5 counted episodes but < 5 with a complete window AND a line | cannot occur: one definition everywhere (2.22 S2); a situation below 5 by it is "too few cases" |
+| Labels (G3) | placebo not computable (no offset, or no offset with a counted episode) with >= 5 episodes | p = 1 in Holm (counted in the family); cannot be "shown"; "shown not to work" still possible (M4); printed "placebo not computable" |
+| S12 (G4) | selected while no risk move is selected | stays selected; inert in the monitor portfolio (the page says so) while no risk move is active |
+| S17 job (G5) | result arrives after the selection was committed with S17 at p = 1 | selection unchanged; S17's statistics reported ("arrived after selection"); S17 then follows the late-family route of 2.14 (own family, move decided on 1975-2010) and G9 |
+| S17 (G6) | selected and mon_s17_port_v1 fails or cannot run | portfolio history printed without S17, labelled "S17 move not included (port job failed)"; the job is retried; the live portfolio includes S17's move (the selection stands; G7 applies) |
+| Bridge (G7) | live-mimicking bridge line (2.22 S4) below 70% | live S17 state shown with the flag; its move does NOT act in the live monitor portfolio until a quarterly bridge re-run reaches 70% |
+| Selection (G8) | zero situations selected | monitor portfolio = baseline; the out-of-sample reading is "not applicable (no move selected)", never "shown not to work" (code fixed) |
+| Late admission (G9) | a late-admitted situation (S15/S16 by the 2.14 routes, or S17 by G5) passes its own family | its move joins the live monitor portfolio from the first month after its admission is committed, never back-dated; the committed 1975-2010 and 2011-2026 portfolio lines stay frozen; a second line "with late additions" is printed beside, labelled |
+| Holm (G10) | adjusted p exactly 0.05, or tied p-values | not selected / not "shown" (strictly below 0.05); tied p-values get the same adjusted value, so their order does not matter |
+| OOS check | a selected situation "too few cases" or not scorable on 2011-2026 | reported as such; move stays |
+| Live rule | January review; a selected situation later "shown not to work" live | 2.12 items 7-8 ("shown not to work" by 2.22 M4) |
 
 ## 2.18 Trial log and rule changes
 
@@ -795,8 +821,21 @@ print only these agreement statistics, never live states.
   author of this part had read summaries of earlier tests in the project notes.
 - Ten main claims are "S&P 500 falls": they are not independent; Holm treats them as separate claims.
 - Few episodes: big moves are rare; intervals will be wide and many labels "undecided" or "too few cases".
-- The move test compares Sharpe ratios of a baseline and a 20% overlay; small dSRs are hard to detect (power was not
-  simulated for this design).
+- The move test compares Sharpe ratios of a baseline and a 20% overlay; small dSRs are hard to detect. Expected power
+  (synthetic, from CHECK_STEP3_REGISTRATION; 2.22 S7): with 10 episodes of 6 months ON (14% of months), a stock mean 2
+  points per month lower while ON passes Holm's first step (0.05/14) in 41% of samples and raw 0.05 in 94%; 1 point
+  lower: 3% and 38%; with 6 episodes and 2 points: 4% and 75%; under no effect the raw rejection rate is 0.05-0.06.
+  Labels: an effect that matters (hit rate 20-40 points above the usual quarter) is "shown" in only 10-40% of samples
+  at Holm's first step and 35-77% at its last with 5-12 episodes; under no effect "shown" occurs in 0-7% before Holm.
+  So most labels will read "undecided", the selected set will most likely be empty or one to two situations, and
+  "zero selected" is a probable outcome, not a corner case.
+- Deciding versions grey for most of the design half (2.22 S8, known before any outcome): S04 (vix), S08 (skew +
+  vix), S10 (skew) and S11 (aaii, main leg) are scorable only from about 1997-2000 (data 1987-1990 plus 120 readings);
+  with 6-12 month claims they will likely be "too few cases" on 1975-2010, i.e. no move from history, only by the live
+  rule. Printed with the trigger facts.
+- Compustat backfill (2.22 S6): firms added to Compustat with earlier years filled in (mainly before about 1980) are
+  not point in time; the CRSP-at-fiscal-year-end filter limits but does not remove it. mon_s17_v1 prints the firm-year
+  counts by decade and the share that are a firm's first or second Compustat year (reported only).
 - Stand-in returns before the funds (index returns without fees; synthetic Treasury returns from yields; gold and oil
   price only; non-US developed stand-in before 1990 equal-weighted).
 - Compustat restatements and French's recomputed BE/ME are not strictly point in time (S17).
@@ -811,20 +850,139 @@ print only these agreement statistics, never live states.
 - Galt admission: tools/fcast/galt_admit.py (statistics only; tested on synthetic rows in the same smoke test).
 - S17: tools/wrdsq/lib/mon_s17.py, tools/wrdsq/build_mon_s17_inputs.py, jobs tools/wrdsq/jobs/mon_s17_pull_v1.json,
   mon_s17_v1.json, mon_s17_port_v1.json; local dry run on a synthetic panel in the smoke test.
-- An independent check of this part and of the code by a separate agent is due before step 1 of 2.1 runs.
+- An independent check of this part and of the code by a separate agent is due before step 1 of 2.1 runs (done:
+  docs/research/weakness_check/checks/CHECK_STEP3_REGISTRATION.md, APPROVED WITH CORRECTIONS; corrections 2.22).
+- Runner (2.22 M1): macro/monitor/situations/inputs.py (fetch of the extra free files and the series builders) and
+  runner.py (one command; stops before any outcome unless --run-outcomes); its own independent check at 2.1 step 2b.
 
 ## 2.21 Clarifications written with the code (2026-12-07, before any outcome; no rule above changed)
 
 - Labels (2.8): when both the "shown" and the "shown not to work" conditions hold (a claim that beats chance by less
   than 10 points), the label is "shown", printed with a note.
-- Placebo (2.8, 2.15): an offset that yields no counted episode counts as below the actual D.
+- Placebo (2.8, 2.15): an offset that yields no counted episode counts as below the actual D. (Replaced by 2.22 S3.)
 - S17 (2.15): a firm's latest fiscal year counts for at most 12 months after it became available (a firm that stops
   filing leaves the sums); in the quarterly version a quarter counts for at most 4 months, the prior year is the same
   firm's quarter four back, and capital spending is the sum of the last four quarters; firms whose SIC matches no
   Siccodes49 range are left out; the placebo shifts all industries by one common offset over the half's calendar
   months; the move test inside WRDS uses month-end execution for both legs (no daily industry returns are shipped),
-  printed as such.
+  printed as such. (Withdrawn by 2.22 M2: S17's move test is one trading day late like S01-S16; it was a departure,
+  not a clarification.)
 - Code: macro/monitor/situations/ (spec.py, engine.py, portfolio.py), tools/fcast/galt_admit.py,
   tools/wrdsq/lib/mon_s17.py, tools/wrdsq/build_mon_s17_inputs.py, jobs mon_s17_pull_v1 / mon_s17_v1 / mon_s17_port_v1,
   tests/monitor_situations_smoke.py (synthetic data). The runner that wires the real board and target series into the
   engine (and writes the MONTHLY_CSV of the S17 input builder) is the next build step; it reads nothing until 2.1 steps 1-2 are done.
+
+## 2.22 Corrections of the independent check (monitor-1.1.1; registered 2026-12-07 BEFORE any outcome)
+
+Source: docs/research/weakness_check/checks/CHECK_STEP3_REGISTRATION.md (APPROVED WITH CORRECTIONS: must-fix M1-M6,
+should-fix S1-S12). Written after the check and before any outcome, return of a situation, hit rate, forecast score or
+placebo was computed on real data (none has been computed; the Galt scoring has not run). Each item corrects a defect
+the check found; none changes the user's answers (2.0). They are corrections before a result, not rule changes after
+one: the monitor's rule-change count (2.18) stays 0. Where this section and an earlier one differ, this section wins.
+
+**M1. The runner and its independent check come before step 3.**
+- Runner = macro/monitor/situations/inputs.py + runner.py, one command (2.23). Given the raw store it builds, and
+  writes to an output folder: (1) the board scores on the full grid from 1950 (macro.monitor.board.compute, rounded to
+  whole numbers as board_history.json stores them; for 1975-01 on they must equal board_history.json, whose version
+  string and sha256 are recorded, else the runner stops); (2) the target return series of 2.5 with every splice; (3)
+  the menu series of 2.13, the fund first months and the first-trading-day returns of every menu asset; (4) the
+  10-month-average yardstick inputs (the targets' own levels); (5) the foreign scores of 2.10 (y10_speed, y10_12m,
+  realyield, vol for the United Kingdom, Germany, Japan, Canada, Australia, same definitions and rank rule as the
+  board, the delays of 2.10) and the country stock returns; (6) the Macro Compass 5.0.2 comparison line, read from its
+  frozen output (out/compass.json.gz on branch macro-data: derisk.backtest.curves.strategy), never recomputed or
+  retuned; (7) the S17 MONTHLY_CSV and FIRST_DAY_CSV (and, for mon_s17_port_v1, the states, menu and fund-start
+  files). It then STOPS. Outcomes are computed only with the flag --run-outcomes, at the registered step (history,
+  select, portfolio).
+- It prints, as trigger-only or target-only facts (no outcome): the splice table (target or menu asset, segment,
+  source, first month, last month), the first month with a line (120 complete windows) for every target, horizon (3,
+  6, 12) and direction, the fund first months, and per asset the number of months without a first-day return.
+- The extra free files (Kenneth French daily and international files, Siccodes49, Yahoo funds not yet stored, FRED
+  series not yet stored) cannot be fetched from the cloud sandbox: inputs.fetch() runs in GitHub Actions (draft
+  workflow macro/monitor/situations/situations_inputs.yml.draft) or on the PC and writes <raw>/situations/; every file
+  is public.
+- The runner's independent check (separate agent; TRIAL_LOG T01c; before 2.1 step 3): (a) truncation test: the runner
+  rebuilt with the raw store cut at 1985-06-30, 1990-12-31, 1995-06-30, 2000-12-31, 2005-06-30, 2008-09-30,
+  2010-12-31 and 2018-06-30 gives every target, menu, first-day, foreign and S17 input series identical to the full
+  build in every month before the cut month (runner --truncation); (b) the splice table and line starts read against
+  2.5 and 2.13; (c) one month worked by hand at k = 1 for one switch (runner --explain-month YYYY-MM, which assumes
+  S10's alone move switches ON at that month-end: an assumed switch, not a situation's state); (d) mon_s17_v1 and
+  mon_s17_port_v1 dry-run on the synthetic panel of tests/monitor_situations_smoke.py. Until it passes, no step from 3
+  on runs (2.17).
+
+**M2. S17's move test is one trading day late, like S01-S16 (decisive).** 2.21's month-end execution is withdrawn.
+The public inputs ship the first trading day's return (the first trading day after month-end t, used in month t+1) of
+the 49 French industries (49_Industry_Portfolios_daily, value weighted), of the French market (daily Mkt-RF + RF), of
+US stocks (SPY daily from its first full month; the French daily market before), of 7-10 year Treasuries (IEF daily
+from its first full month; DGS10 priced as a 10-year par bond before) and of T-bills (French daily RF). The first-day
+return of "US stocks without the ON industries" is built like its monthly return: US stocks' first day + ((market's
+first day - sum of the ON industries' weights x first-day returns) / (1 - their share) - market's first day). The same
+k = 1 formula as portfolio.run_portfolio applies (with S12 below). A leg without a daily value that day has first-day
+return 0 (month-end execution) and the month is counted in a printed tally (as in 2.13). k = 0 and a one-month delay
+are printed beside, never deciding; for S01-S16 they are printed beside k = 1 as in 2.13.
+
+**M3. Galt's input rows are pinned.** Macro-vault commit a09a036; pipeline/forecasts/ledger.csv sha256
+355d5debe1272a24ee584c376af14d9295a195680d77572f223ece24509a3aab, 2,102 rows, 239 with who = "John Galt", all with
+source_id = "MT228". The row filter is who = "John Galt" AND source_id = "MT228" (the same 239 rows at the pin; both
+are checked). Script hashes at this registration (sha256): tools/fcast/score.py
+60151341a9b5b78cbf4aa80be8924288035166550d500d0bf1a523b35ce68d76, tools/fcast/scorecard.py
+bcc1c559aa92f7def6c583f0d9ab178afccc65cd9f849664b72a97c797b540d2. galt_admit.py changes with M3 and M5; its sha256 is
+recorded in TRIAL_LOG T00 with the code commit, before the run. galt_admit.py hashes the vault's ledger.csv, score.py,
+scorecard.py and itself, counts the ledger rows and the Galt rows, checks that every Galt row of outcomes.csv is one of
+the 239 pinned forecast ids, prints all of it, and STOPS without a decision if anything differs (outcome G1 of 2.17).
+A change of the coded rows before the run needs the rule-change procedure (2.18). SCORING_RULES v1 is unchanged.
+
+**M4. "Shown not to work" uses an exact bound.** For S01-S16 (both halves), the outside checks, the live labels
+(2.12 items 7-8) and late families (2.14): "shown not to work" = U - u below +0.10, where U is the one-sided 95%
+Clopper-Pearson upper bound of the hit rate given k hits in n counted episodes (the largest p with P(X <= k | n, p)
+>= 0.05; U = 1 when k = n) and u is the usual rate, held fixed. The 10,000-draw episode bootstrap stays for the
+reported 90% interval of D and for "shown". Examples at u = 0.25: 0 of 5 -> U 0.451 (does not fire); 0 of 8 -> 0.312
+(fires); 0 of 10 -> 0.259 (fires); 1 of 10 -> 0.394 (does not); 1 of 15 -> 0.279 (fires). S17 (episodes clustered in
+time): "shown not to work" needs at least 10 counted episodes, the upper end of the year-cluster bootstrap 90% interval
+of D below +0.10, AND the Clopper-Pearson condition above (added as the more conservative reading, since episodes
+clustered in time make the exact bound too narrow on its own). The precedence of 2.21 is unchanged ("shown" wins).
+
+**M5. The Galt rule is stricter on short records.** Counted only if all hold: (1) at least 20 rows; (2) at least 6
+distinct start months; (3) the lower end of the circular block bootstrap of mean (hit - base rate) (blocks of 12, 2,000
+draws, seed 20261112: the SCORING_RULES 5 algorithm, unchanged) taken at the 2.5th percentile is above 0 (replacing the
+5th percentile; the check calls it "the 95% one-sided bound (2.5th percentile)": the 2.5th percentile, the stricter
+reading, is used); (4) the resolved rows' start months span at least 36 months (last minus first start month + 1).
+The registered 90% interval (5th-95th) is reported beside. The simulated false-admission rate of this final rule
+(the check's design: synthetic rows, a forecaster with no edge, galt_admit.decide unchanged) is recorded in the note
+below at the code commit, before the run. Foreseeable from the dates alone, before any score: his rows were made from
+2025-08, so a 36-month span cannot be reached before mid-2028; at step 1 Galt will read "not counted (record too
+short)" and S15 and S16 are dropped before the history test; the quarterly re-score route of 2.14 stays, and the rule
+above applies unchanged at every re-score.
+
+**M6. Every outcome has a written consequence.** Rows G1-G10 (and the minor rows) are added to the table of 2.17. In
+code: with zero situations selected the out-of-sample reading is "not applicable (no move selected)".
+
+**Should-fix items registered here (code follows in the same version):**
+- S1: mon_s17_pull_v1 keeps only US-incorporated common stocks (CRSP v2 usincflg = 'Y', in addition to the share and
+  exchange filter).
+- S2: one definition of a counted episode everywhere (trigger facts, family membership, too-few-cases, labels):
+  counted, switch-on inside the half, window complete inside the half, AND a line at the switch-on month. The first
+  month with a line is a target-only fact (it counts completed windows); the trigger facts print it and use it.
+- S3: placebo offsets that give no counted episode are dropped from both the numerator and the denominator: p = (1 +
+  number of offsets with a counted episode and D at or above the actual D) / (1 + number of offsets with a counted
+  episode); none left = "placebo not computable" (G3). Known approximation, stated: the shifted path runs over the
+  half's scorable months only (grey months are left out, so episodes can join across a grey gap) and its re-trigger
+  rule counts within the half only, while the actual path counts across the half start.
+- S4: the bridge check prints two lines: (i) as registered (Compustat top 10 per industry ranked against their full
+  history); (ii) LIVE-MIMICKING: the top-10 series ranked only against their own readings from 2010-01 (scorable after
+  120 readings, about 2020), compared with the full-universe legs over 2020-2025. Line (ii) sets the 70% flag (G7).
+- S5: smoke test strengthened (code): the tautological cap check, a NaN placebo no longer passes, an S17 planted-effect
+  test, a hand-worked k = 1 month, zero selected in select() and the out-of-sample reading.
+- S6: Compustat backfill recorded in 2.19; mon_s17_v1 prints firm-year counts by decade and the share that are a
+  firm's first or second Compustat year (reported only, no filter).
+- S7, S8: written into 2.19.
+- S9: quarterly S17 version (reported): CAPXY is differenced only against the immediately preceding quarter of the
+  same fiscal year; the four-quarter sum and the prior-year quarter need four consecutive quarter ids; any gap leaves
+  the value missing.
+- S10: text aligned with the pull (2.15: US data 1959-2025).
+- S11: industry weights for a state read at month-end t = number of firms x average firm size from the row of French's
+  file that weights month t+1's value-weighted returns. The input builder prints the file's section title and, for
+  rows t and t+1, how closely their weights reproduce the French market return of month t+1 (mean absolute
+  difference); the row that reproduces it more closely (expected: row t+1, i.e. market values at the end of t) is
+  used, and the runner check confirms it. The last month, where row t+1 is not yet published, uses row t (marked).
+- S12: at k = 1 the "old holding" whose first-day return is earned is the weights drifted to the close of month t
+  (2.13 text), not the previous target weights; code corrected.

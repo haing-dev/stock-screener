@@ -1,5 +1,28 @@
 # Macro Compass changes
 
+## monitor-1.1.1 (2026-12-07) - corrections of the independent check of step 3 (CHECK_STEP3_REGISTRATION), registered before any outcome
+Source: docs/research/weakness_check/checks/CHECK_STEP3_REGISTRATION.md (APPROVED WITH CORRECTIONS). Protocol text:
+docs/research/monitor/MONITOR_PROTOCOL.md section 2.22 (new; wins over earlier sections) with pointers in 2.1, 2.8,
+2.13, 2.14, 2.15, 2.17 (rows G1-G10), 2.19, 2.20, 2.21. Written before any outcome, return of a situation, hit rate,
+forecast score or placebo on real data; corrections before a result, so the rule-change count stays 0.
+- M1 runner (inputs.py + runner.py, one command that stops before outcomes unless --run-outcomes) and its independent
+  check (truncation at 8 dates, splice table and line starts, one k = 1 month by hand, S17 dry runs) BEFORE step 3.
+- M2 S17's move test at one-trading-day-late execution (decisive) from French daily 49 industries, daily market, SPY /
+  IEF daily (par-bond DGS10 before) and daily RF; k = 0 and one-month delay beside. 2.21's month-end clarification
+  withdrawn.
+- M3 Galt inputs pinned: macro-vault a09a036, ledger.csv sha256 355d5deb...3aab, 2,102 rows, 239 who = John Galt
+  (source MT228); filter who AND source_id; score.py / scorecard.py hashes recorded; galt_admit.py refuses on any
+  mismatch (outcome G1).
+- M4 "shown not to work" = exact one-sided 95% Clopper-Pearson upper bound of the hit rate minus the usual rate below
+  +0.10; S17 also needs >= 10 counted episodes and the year-cluster bootstrap upper end below +0.10.
+- M5 Galt counted only if, in addition, start months span >= 36 months and the 2.5th percentile of the block bootstrap
+  is above 0 (90% interval reported). Foreseeable: not counted at step 1 (record too short); quarterly re-score stays.
+- M6 2.17 rows G1-G10 written; zero selected -> out-of-sample reading "not applicable".
+- Should-fix: S1 usincflg = 'Y'; S2 one counted-episode definition (complete window AND a line); S3 placebo offsets
+  without an episode dropped from numerator and denominator; S4 live-mimicking bridge line sets the 70% flag; S5 smoke
+  test; S6 backfill line; S7 power and S8 grey deciding versions in 2.19; S9 quarterly gaps dropped; S10 text 1959-2025;
+  S11 industry weight row confirmed from the file; S12 k = 1 old holding = drifted weights.
+
 ## monitor-1.1.0 (2026-12-07) - market monitor: situations history test registered (plan v1.1 step 3), before any outcome
 - Registration: docs/research/monitor/MONITOR_PROTOCOL.md part 2, written before any outcome, return, hit rate or
   forecast score of any situation was computed. The user's answers of 2026-12-07 are in part 2 section 2.0.

@@ -4,18 +4,24 @@ Every registered computation of the monitor's situation work, listed BEFORE it i
 deleted; each run adds its date, code version, board version (and board_history.json hash), and the result file.
 Status: registered = not run. Rule changes made after a result: 0.
 
+2026-12-07: monitor-1.1.1 = corrections of CHECK_STEP3_REGISTRATION (MONITOR_PROTOCOL 2.22, M1-M6 and S1-S12)
+registered BEFORE any outcome was computed; corrections before a result, so the rule-change count stays 0. Changes to
+the rows below: T00 inputs pinned and stricter rule (M3, M5); new T01c runner check (M1); T02 / T04b "shown not to
+work" by the exact bound (M4) and one counted-episode definition (S2); T04b k = 1 decisive (M2); 2.17 rows G1-G10 (M6).
+
 ## T00 Galt admission (2.14) - runs first
 
 | id | what | status | run date | code | inputs | result |
 |---|---|---|---|---|---|---|
-| T00 | John Galt forecast record: pools A+B resolved rows with base rate; counted if n >= 20, >= 6 start months, 90% interval of hit - base rate above 0 | registered | | tools/fcast/score.py + galt_admit.py | macro-vault ledger.csv; cache refreshed <= 7 days | |
+| T00 | John Galt forecast record: pools A+B resolved rows with base rate; counted if n >= 20, >= 6 start months, start months span >= 36 months, and the 2.5th percentile of the block bootstrap of hit - base rate above 0 (2.22 M5; 90% interval reported) | registered | | tools/fcast/score.py (sha256 60151341...8d76) + scorecard.py (bcc1c559...40d2) + galt_admit.py (sha256 recorded with the code commit, below) | macro-vault a09a036 pipeline/forecasts/ledger.csv sha256 355d5deb...3aab, 2,102 rows, 239 with who = John Galt and source_id = MT228 (2.22 M3); cache refreshed <= 7 days | |
 
 ## T01 Board re-check and trigger-only facts (2.1 steps 2-3)
 
 | id | what | status | run date | board version / hash | result |
 |---|---|---|---|---|---|
 | T01a | Board monitor-1.0.1 (M1-M5 fixed): built, independent re-check, truncation test at 8 dates | registered | | | |
-| T01b | Trigger-only facts: scorable months, episodes, counted episodes per half and version, too-few-cases list (S01-S16; S15, S16 only if T00 counted) | registered | | | |
+| T01c | Runner (2.22 M1) built and checked by a separate agent: truncation at 8 dates, splice table + line starts, one k = 1 month by hand, mon_s17_v1 / mon_s17_port_v1 dry runs on the synthetic panel | registered | | | |
+| T01b | Trigger-only facts (after T01c; counted = complete window AND a line, 2.22 S2): scorable months, episodes, counted episodes per half and version, too-few-cases list (S01-S16; S15, S16 only if T00 counted) | registered | | | |
 
 ## T02 History test S01-S16 (2.4-2.11)
 
@@ -57,7 +63,7 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
 | id | job | what | status |
 |---|---|---|---|
 | T04a | mon_s17_pull_v1 | Compustat annual + quarterly items, CRSP names/codes, CCM links, CRSP month-end market values (row counts only) | registered |
-| T04b | mon_s17_v1 | S17 trigger-only facts first; then labels per half and version (W = price-to-book in leg 3, deciding; O = rel12 only); 49 industries (deciding) and 44 without Banks, Insur, RlEst, Fin, Other (reported); quarterly version from 1985 (reported); move test on 1975-2010 and 2011-last; bridge check 2010-2025 | registered |
+| T04b | mon_s17_v1 | S17 trigger-only facts first; then labels per half and version (W = price-to-book in leg 3, deciding; O = rel12 only); 49 industries (deciding) and 44 without Banks, Insur, RlEst, Fin, Other (reported); quarterly version from 1985 (reported); move test on 1975-2010 and 2011-last at k = 1 (decisive; k = 0 and one-month delay beside; 2.22 M2); bridge check 2010-2025, two lines, the live-mimicking line sets the flag (2.22 S4); US-incorporated filter (S1); backfill line (S6) | registered |
 | T04c | mon_s17_port_v1 | only if S17 selected: combined monitor portfolio inside WRDS | registered (conditional) |
 
 ## T05 Move tests and selection (2.12)
