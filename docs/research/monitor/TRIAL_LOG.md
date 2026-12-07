@@ -187,3 +187,16 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   the 44-industry versions undecided with placebo not computable (0 offsets); quarterly "with" 2011-2025: 29 episodes,
   5 hits, D -0.126 [-0.229, -0.022] -> "shown not to work" (a reported version; the deciding one is annual).
   Next: step 6 (`--step select --galt not-counted --s17 s17_result.json`).
+- **T05b run 2026-12-07** (2.1 step 6; Holm and selection, 2.12). Code ed2dd39 (runner monitor-1.1.2 unchanged since
+  bb1bbe8; no code or rule changed). OUT rebuilt from the committed files: the inputs of situations-inputs 8a941ad
+  (board 4f6fe7ca..., the pinned store) + history.json (sha256 f6c125168e8b8171...) and states_deciding.csv (ac87b42e...)
+  as committed at T02. Command: `runner --out OUT --skip-build --run-outcomes --step select --galt not-counted --s17
+  docs/research/monitor/results_2026-12/s17_result.json` (exit 0) -> results_2026-12/selected.json, selection.md,
+  select_run.log. Move family (>= 5 counted design-half episodes): S01, S03, S11, S17. Holm-adjusted move p: S03 0.755
+  (raw 0.189), S01 1.0 (0.886), S11 1.0 (0.492), S17 1.0 (0.801). Design labels: S01, S03, S11, S17 undecided; all
+  others too few cases; none "shown", none "shown not to work". Second half: S04, S12, S17 undecided; others too few
+  cases. **SELECTED SET: NONE** -> by 2.17 the monitor portfolio = the baseline, the page says no move passed, the
+  live rule (2.12 item 7) continues; out-of-sample reading "not applicable (no move selected)" (G8).
+  Correction of a log line (no number in any result file affected): the T01b entry above lists S07 with 3 counted
+  design-half episodes; trigger_facts.md and history.json say 3 counted of which 2 have a complete window and a line,
+  and 2 is the count that decides ("too few cases" either way). Next: step 7 (`--step portfolio`).
