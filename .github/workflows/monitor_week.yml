@@ -26,6 +26,9 @@ name: Monitor weekly
 on:
   schedule:
     - cron: "23 13 * * 6"        # Saturdays 13:23 UTC (after Friday's data is published)
+  push:                          # one-off starts from the sandbox (it cannot dispatch): commit to tools/monitor_trigger/
+    branches: [main]
+    paths: ["tools/monitor_trigger/**"]
   workflow_dispatch:
 
 concurrency:
