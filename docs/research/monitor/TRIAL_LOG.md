@@ -150,3 +150,10 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   fd678a5c...). S15, S16 dropped (Galt not counted). Deciding versions with >= 5 counted design-half episodes (complete
   window and a line): S01 (5), S03 (7), S11 (7); all others "too few cases" on 1975-2010 (S02 3, S04 2, S05 2, S06 0,
   S07 3, S08 0, S09 1, S10 2, S12 1, S13 3, S14 3). Second half >= 5: S04 (6), S12 (5). Next: step 4 (T02, T03, T05a).
+- **T02, T03, T05a run 2026-12-07** (2.1 step 4; history test S01-S14, outside checks, per-situation move tests with
+  RAW one-sided p). Code 7216239 (runner monitor-1.1.2 unchanged; no code or rule changed), same OUT and RAW as T01b
+  (board 4f6fe7ca..., inputs identical to situations-inputs 8a941ad). Command: `runner --raw RAW --out OUT --skip-build
+  --run-outcomes --step history --galt not-counted` (exit 0, 89 s, no crash) -> docs/research/monitor/results_2026-12/
+  history.json (sha256 f6c125168e8b8171...), states_deciding.csv (sha256 ac87b42e1563f6bf...), history_run.log.
+  Committed as produced, before any report was written. Not run: --step select and --step portfolio (they wait for the
+  S17 WRDS result, T04). Labels in the report that follows are provisional (Holm without S17).
