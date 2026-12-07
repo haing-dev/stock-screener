@@ -328,6 +328,7 @@ def run(check):
 
     # --- registry = protocol table
     prot = open(os.path.join(ROOT, "docs", "research", "monitor", "MONITOR_PROTOCOL.md"), encoding="utf-8").read()
+    prot = prot.split("\n# Part 2")[0]                     # the indicator table is in part 1 (part 2 has its own tables)
     rows = {r.split("|")[1].strip(): [c.strip() for c in r.split("|")[1:-1]] for r in prot.splitlines()
             if r.startswith("| ") and not r.startswith("| id") and len(r.split("|")) > 8}
     bad = []
