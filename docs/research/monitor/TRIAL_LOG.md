@@ -140,3 +140,13 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   Gold stays the monthly-average file (LBMA HTTP 403). Deciding versions' first scorable month (from the committed
   scores, trigger-only): S05 2012-12 -> 1968-01; S01-S04, S06-S14 unchanged. No outcome computed (--run-outcomes
   never passed). Next: 2.1 step 3 (`--facts --galt not-counted`) on this board and raw store.
+- **T01b run 2026-12-07** (2.1 step 3, trigger-only facts; no return value read). Code a95907a (runner monitor-1.1.2,
+  unchanged). RAW restored as situations_inputs run 47766652696 did: macro-data 264d0a2, monitor-data-2026-12-07 d28d93a
+  (pinned branch; not monitor-data), situations-data c264bb9 (the files that run saved). Inputs rebuilt locally
+  (`runner --raw RAW --out OUT`): board monitor-1.0.1 accepted, board_history.json sha256 4f6fe7ca..., 0 mismatches
+  1975-01..2026-11; every input file byte-identical to situations-inputs 8a941ad (targets, menu, menu_first, fund_start,
+  foreign scores/returns, compass line, S17 MONTHLY/FIRST_DAY, scores, runner_facts). Command: `runner --raw RAW --out OUT
+  --skip-build --facts --galt not-counted` (exit 0) -> docs/research/monitor/results_2026-12/trigger_facts.md (sha256
+  fd678a5c...). S15, S16 dropped (Galt not counted). Deciding versions with >= 5 counted design-half episodes (complete
+  window and a line): S01 (5), S03 (7), S11 (7); all others "too few cases" on 1975-2010 (S02 3, S04 2, S05 2, S06 0,
+  S07 3, S08 0, S09 1, S10 2, S12 1, S13 3, S14 3). Second half >= 5: S04 (6), S12 (5). Next: step 4 (T02, T03, T05a).
