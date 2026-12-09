@@ -884,3 +884,37 @@ what's the result in simple terms", for the Kantesaria and Nygren/Fitch screens.
    (planted screen ahead of the random portfolios; fresh start = stored run after the first quarter). Reads only stored
    data sets, cut at 2025-12-31 on load; stores nothing; prints counts, rates and returns of portfolios only. Self-
    reviewed, no independent code review (small descriptive addition; the plumbing check in item 7 is the cross-check).
+
+## Addendum A16 (2026-12-08): the whole record re-read without a chosen window (corrections to A15's reading)
+
+User request 2026-12-08: "correct all the fallacies and weakness before proceeding with other investors materials".
+The five-year replay (A15) was read with five weaknesses named in its own note (hindsight in the rules, best stretch,
+thin margin over the market, thin margin over the plain quant portfolio, survivors only). This addendum registers the
+re-reading that can be done on the stored runs; the rule changes for future investors are in
+CORRECTIONS_2026-12-08.md (written the same day, before the run). Registered before the run.
+
+1. **What it is.** A descriptive re-reading of T003 and T004 (already run; A14). No new trial, no test slot, no
+   verdict, no class change: both stay Incubator. Nothing in the recipes or the engine changes.
+2. **Whole period, every year.** Calendar-year returns 2010-2025 and whole-period end value, return a year, worst
+   fall, worst month and Sharpe for: broad form (the STORED registered run hs_series, not recomputed), investor form
+   (the C2 ranked run recomputed from the stored pass panel; same code), sector-matched universe, reference book
+   (T001), eligible universe value-weighted and equal weight, Fama-French market. Years ahead of each benchmark.
+3. **No chosen window.** All 133 rolling 60-month windows 2010-01 .. 2025-12: share in which each form ends ahead of
+   the market, the sector-matched universe and the reference book; median, worst and best gap a year; the place of the
+   last window (2021-2025, the one A15 showed) among them. Windows overlap (about 3 separate ones): descriptive.
+4. **Selection window.** Roster rule v3 (A12 b) chose investors on 2021-2025. Mean excess a year (Newey-West s.e.)
+   over each benchmark for 2010-01 .. 2020-12 against 2021-01 .. 2025-12, and for the months after the recipe's
+   thesis date (T003: after 2021-12; T004: after 2025-06).
+5. **Style.** Regression of each form's monthly return over the risk-free rate on the six Fama-French factors
+   (market, size, value, profitability, investment, momentum; ff.fivefactors_monthly as pulled for T001): alpha a year
+   with Newey-West t (6 lags), betas, R squared; whole period and the two halves of item 4; also for the form minus
+   its sector-matched universe.
+6. **Survivors.** No computation: the note states every p-value of T003/T004 beside a Bonferroni bar for the nine
+   investors read (0.025 / 9 = 0.0028), since two of nine reached a return test.
+7. **Not run (and why).** kantesaria v1 (the recipe before the revision): never run on returns; running it now, with
+   v2's result known, would be a second look at the same history. The live record carries v2 only.
+8. **Code.** eq_score 1.2.0: `audit(load, out, pod)` and `ols_nw` added; `run_pod`, `summary`, `recent` unchanged.
+   Code 3610d2ff...; input block unchanged. Job `eq_score_v3` (two steps: T003, T004). Smoke test extended (16 years, 133
+   windows, broad form equal to the stored run, OLS on a known line, planted screen ahead in every window). Reads only
+   stored data sets cut at 2025-12-31; stores nothing; prints portfolio-level returns, shares and regression
+   coefficients and one JSON line of the same numbers for the site. Self-reviewed; no independent code review.

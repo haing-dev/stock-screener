@@ -326,4 +326,36 @@ except Exception as e_:  # noqa: BLE001
     raise AssertionError("recent on the book must return quietly: %r" % e_)
 print("1.1.0 recent(): 5-year fresh start runs; planted screen ahead of %.0f%% of random portfolios (random screen %.0f%%), "
       "random screen's 36-month flags p %.3f; outputs %d / %d chars: OK" % (a3, a4, p4, len(rec["T003"]), len(rec["T004"])))
+
+# ------------------------------------------------------------------- 1.2.0 (A16): audit(), the whole record re-read
+import json as _json
+aud = {}
+for pod in ("T003", "T004"):
+    lines = []
+    S.audit(make_load(dict(st1)), lambda *a: lines.append(" ".join(str(x) for x in a)), pod=pod)
+    txt = "\n".join(lines)
+    assert "done" in txt and "nothing stored" in txt and "Traceback" not in txt, txt[-1500:]
+    assert len(txt) < 60000, len(txt)
+    assert not (set(re.findall(r"[A-Za-z0-9]+", txt.split("\nJSON ")[0])) & ID_TOKENS), pod
+    j = _json.loads([l for l in lines if l.startswith("\nJSON ") or l.startswith("JSON ")][0].split("JSON ", 1)[1])
+    aud[pod] = j
+    assert j["years"] == list(range(2010, 2026)), j["years"]
+    assert set(j["series"]) >= {"broad", "inv", "secm", "vw", "ew"}, sorted(j["series"])
+    assert all(len(v["y"]) == 16 for v in j["series"].values())
+    hsx = st1["hs_series_" + pod]
+    w = float(np.prod(1 + hsx.net.to_numpy(float)))
+    assert abs(j["series"]["broad"]["end"] - 100 * w) < 0.06, (j["series"]["broad"]["end"], 100 * w)   # = the stored run
+    assert j["roll"]["broad_secm"]["n"] == 133 and 1 <= j["roll"]["broad_secm"]["last_place"] <= 133
+    assert set(j["split"]["broad_secm"]) >= {"before", "inside"}
+    assert j["split"]["broad_secm"]["before"][2] == 132 and j["split"]["broad_secm"]["inside"][2] == 60
+b_, t_, r2_ = S.ols_nw(np.arange(50.0) * 0.5 + 2.0, np.arange(50.0).reshape(-1, 1))
+assert abs(b_[0] - 2.0) < 1e-8 and abs(b_[1] - 0.5) < 1e-8 and r2_ > 0.999999, (b_, r2_)
+assert aud["T003"]["roll"]["broad_secm"]["ahead"] >= 0.9, aud["T003"]["roll"]["broad_secm"]     # planted screen
+assert aud["T003"]["years_ahead"]["broad_secm"][0] >= 13, aud["T003"]["years_ahead"]
+if "broad_secm_all" in aud["T003"]["alpha"]:
+    assert aud["T003"]["alpha"]["broad_secm_all"]["t"] > 2, aud["T003"]["alpha"]["broad_secm_all"]
+    assert abs(aud["T004"]["alpha"]["broad_secm_all"]["t"]) < 3.5, aud["T004"]["alpha"]["broad_secm_all"]
+print("1.2.0 audit(): 16 calendar years, 133 rolling windows, splits and factor alpha run; broad form = the stored run; "
+      "planted screen ahead in %.0f%% of windows (random screen %.0f%%): OK" % (
+          100 * aud["T003"]["roll"]["broad_secm"]["ahead"], 100 * aud["T004"]["roll"]["broad_secm"]["ahead"]))
 print("SCORE SMOKE OK")

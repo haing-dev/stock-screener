@@ -32,8 +32,19 @@ recent(load, out, pod="T003")          A15 (user request 2026-12-02; descriptive
                                        random portfolios / draws; first flags 2020-12 .. 2022-12 (36 months) and
                                        .. 2024-12 (12 months) against the matched placebo. Stores nothing.
 
+audit(load, out, pod="T003")           A16 (user request 2026-12-08: correct the weaknesses of the five-year reading;
+                                       descriptive, no verdict, no class change): the whole 2010-2025 record by
+                                       calendar year (broad form = the stored T003 / T004 run, investor form = the C2
+                                       ranked run, sector-matched universe, reference book, eligible universe, FF
+                                       market); every rolling 60-month window against the market, the sector-matched
+                                       universe and the reference book, with the place of 2021-2025 among them; the
+                                       return left after the six Fama-French factors (NW t); the years before the
+                                       window the roster rule judged investors on (A12 b: 2021-25) against that window;
+                                       months after the thesis date. One JSON line per pod for the site. Stores nothing.
+
 1.0.0 (2026-11-28): first version (A14).
 1.1.0 (2026-12-02): recent() added (A15); run_pod and summary unchanged.
+1.2.0 (2026-12-08): audit() added (A16); run_pod, summary and recent unchanged.
 """
 import json
 import math
@@ -47,7 +58,7 @@ CFG = json.loads("{\"y0\": 2007, \"y1\": 2025, \"form0\": 200901, \"form1\": 202
 PODS = json.loads("{\"T002\": {\"name\": \"reference book v1 (pass set = top tenth by book score, A8 2b)\", \"kind\": \"book\", \"set\": \"house\", \"step\": 1, \"flag0\": 201001, \"src\": [], \"batch\": \"T002\", \"labels\": [\"the bar every pod is shown against; plumbing test of the scorecard; no verdict (A10 item 13)\"], \"thesis\": null, \"curve_cap\": \"2.5/N\", \"filler\": \"ew\", \"trim\": \"spread\"}, \"T003\": {\"name\": \"kantesaria_v2 paper screen\", \"kind\": \"screen\", \"recipe\": \"kantesaria_v2\", \"set\": \"house\", \"step\": 3, \"flag0\": 201012, \"src\": [14460], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: recall passed after revision, not independent (kantesaria_v2)\", \"held-out failed\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202112, \"thesis_txt\": \"2021-10-22 (K065, cited by decisive B2 and B3)\", \"N\": 10, \"entry\": 0.1, \"cap\": 0.32, \"cap_src\": \"eq_prof_v1: 90th percentile of the largest 13F weight (32%); the recipe states no maximum\", \"filler\": \"vw\", \"trim\": \"spread\", \"max_new\": 3, \"size_src\": \"recipe SIZE Z1 N = 10, Z2 1/N at entry, no rebalancing, Z3 empty slots in the value-weighted eligible universe\"}, \"T004\": {\"name\": \"nygren_v1 paper screen\", \"kind\": \"screen\", \"recipe\": \"nygren_v1\", \"set\": \"all\", \"step\": 3, \"flag0\": 201012, \"src\": [43485], \"batch\": \"screens\", \"labels\": [\"Incubator paper screen: thin, 13F firm-wide (nygren_v1)\", \"house exclusions do not apply (recipe section 3)\", \"no class above Incubator on history (plan v0.5 section 7)\"], \"thesis\": 202506, \"thesis_txt\": \"2025-06-21 (NYG1, the only document cited by decisive B1 and B2)\", \"N\": 50, \"entry\": 0.02, \"cap\": 0.04, \"cap_src\": \"recipe S3: trim above 4% (2 x the 2% entry weight)\", \"filler\": \"cash\", \"trim\": \"cash\", \"max_new\": null, \"size_src\": \"recipe SIZE Z1 N = 50, Z2 2% at entry, empty slots in cash; S3 trim to 4%, proceeds to cash\"}}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_score-1.1.0"
+VERSION = "eq_score-1.2.0"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 MEASURES = ["ey", "bp", "mom", "roe", "acc", "pio", "rev"]
 GROUPS = {"value": ["ey", "bp"], "momentum": ["mom"], "quality": ["roe", "acc", "pio"], "expectations": ["rev"]}
@@ -1745,6 +1756,185 @@ def recent(load, out, pod="T003"):
             "winners %s (placebo %s), big losers %s (placebo %s), lost half or more %s" % (
                 H, pct(float(np.mean(ex))), pct(float(np.median(ex))), pct(float((ex > 0).mean()), 0), pct(bw[0]),
                 pct(bw[1]), pct(bl[0]), pct(bl[1]), pct(float(((codes & BITS["perm"]) > 0).mean()))))
+    out("\nnothing stored")
+    out("done %.0f s" % (time.time() - t0))
+
+
+# ------------------------------------------------------------------- A16: the whole record, read without the window
+A16_SEL0 = 202101                  # roster rule v3 (A12 b) judged investors on 2021-2025: the selection window
+A16_WIN = 60                       # rolling window, months
+A16_FAC = ["mktrf", "smb", "hml", "rmw", "cma", "umd"]
+
+
+def ols_nw(y, X, lags=6):
+    """OLS of y on [1, X] with Newey-West (Bartlett) standard errors: coefficients, t statistics, R squared"""
+    y = np.asarray(y, float)
+    Z = np.column_stack([np.ones(len(y)), np.asarray(X, float)])
+    b = np.linalg.lstsq(Z, y, rcond=None)[0]
+    e = y - Z @ b
+    G = Z * e[:, None]
+    S = G.T @ G
+    for l in range(1, min(lags, len(y) - 1) + 1):
+        w = 1.0 - l / (lags + 1.0)
+        C = G[l:].T @ G[:-l]
+        S += w * (C + C.T)
+    A = np.linalg.pinv(Z.T @ Z)
+    V = A @ S @ A
+    se = np.sqrt(np.maximum(np.diag(V), 0))
+    tss = float(((y - y.mean()) ** 2).sum())
+    return b, b / np.where(se > 0, se, np.nan), (1 - float((e ** 2).sum()) / tss) if tss > 0 else float("nan")
+
+
+def _ann(r):
+    r = np.asarray(r, float)
+    return float(np.prod(1 + r) ** (12.0 / len(r)) - 1)
+
+
+def audit(load, out, pod="T003"):
+    """A16: the whole 2010-2025 record of a screen read without picking a window (descriptive; no verdict)"""
+    t0 = time.time()
+    spec = PODS[pod]
+    if spec["kind"] != "screen":
+        out("audit: screens only")
+        return
+    out("%s  A16 the whole record without the window (%d..%d): %s %s" % (VERSION, CFG["ret0"], CFG["ret1"], pod, spec["name"]))
+    out("labels: descriptive re-reading of %s (already run); no new trial, no verdict, no class change; the recipe was "
+        "written in 2026-11 with sight of the investor's words and purchases to 2025 (every month here is a backcast); "
+        "accounts are Compustat as restated with the registered reporting lags" % pod)
+    D, miss = load_inputs(load, pod, out)
+    if D is None:
+        out("PULLS INCOMPLETE (%s): nothing computed" % ", ".join(miss))
+        return
+    try:
+        hs = load("hs_series_" + pod)
+    except Exception:  # noqa: BLE001
+        out("STOP: hs_series_%s (the stored registered run) is not on WRDS" % pod)
+        return
+    E, rets, q, agree = pod_panel(D, pod, out)
+    setname = spec["set"]
+    ms = months(CFG["ret0"], CFG["ret1"])
+    hs["ym"] = pd.to_numeric(hs.ym).astype(int)
+    hs = hs.drop_duplicates("ym").set_index("ym")
+    net = pd.to_numeric(hs.net, errors="coerce").reindex(ms).to_numpy(float)
+    secm = pd.to_numeric(hs.secm, errors="coerce").reindex(ms).to_numpy(float)
+    if not (np.isfinite(net).all() and np.isfinite(secm).all()):
+        out("STOP: the stored run does not cover %d..%d" % (ms[0], ms[-1]))
+        return
+    dates = sorted(E.t.unique())
+    I = inv_inputs(E, spec, dates)
+    N, entry, cap = spec["N"], spec["entry"], spec["cap"]
+    inv = np.asarray(sim_inv(rets, spec, dates, I, N, entry, cap), float)
+    if len(inv) != len(ms):
+        out("STOP: investor form has %d months, %d expected" % (len(inv), len(ms)))
+        return
+    idx = np.array([rets.mi[m] for m in ms])
+    vw, ew = rets.VW[setname][idx], rets.EW[setname][idx]
+    book = D["series"].copy()
+    book["ym"] = pd.to_numeric(book.ym).astype(int)
+    bk = pd.to_numeric(book.drop_duplicates("ym").set_index("ym").book, errors="coerce").reindex(ms).to_numpy(float)
+    f = D["ff"].copy()
+    f["ym"] = [int(d.year * 100 + d.month) for d in pd.to_datetime(f.date)]
+    f = f.drop_duplicates("ym").set_index("ym")
+    F = np.column_stack([pd.to_numeric(f[c], errors="coerce").reindex(ms).to_numpy(float) for c in A16_FAC])
+    rf = pd.to_numeric(f.rf, errors="coerce").reindex(ms).to_numpy(float)
+    mkt = F[:, 0] + rf
+    ffok = bool(np.isfinite(F).all() and np.isfinite(rf).all())
+    bkok = bool(np.isfinite(bk).all())
+    out("months %d; factors complete: %s; reference book complete: %s" % (len(ms), ffok, bkok))
+    yy = np.array(ms) // 100
+    years = sorted(set(yy.tolist()))
+    S = [("broad", "broad form: all passers, equal weight", net), ("inv", "investor form: N = %d, ranked" % N, inv),
+         ("secm", "sector-matched universe (same sectors)", secm), ("book", "reference book (plain quant portfolio)", bk),
+         ("vw", "eligible universe, value-weighted", vw), ("ew", "eligible universe, equal weight", ew),
+         ("mkt", "FF market (all US stocks, value-weighted)", mkt)]
+    js = {"pod": pod, "name": spec["name"], "years": years, "series": {}, "N": N}
+    out("\n## 1. Every calendar year (net of the registered costs; total returns)")
+    half = len(years) // 2
+    for part in (years[:half], years[half:]):
+        out("%-46s %s" % ("", " ".join("%7d" % y for y in part)))
+        for key, lbl, r in S:
+            if not np.isfinite(r).all():
+                out("%-46s not available for all months" % lbl)
+                continue
+            out("%-46s %s" % (lbl, " ".join("%7s" % pct(float(np.prod(1 + r[yy == y]) - 1)) for y in part)))
+    out("%-46s %8s %8s %9s %9s %8s" % ("whole period", "100 ->", "a year", "worst fall", "worst mo", "Sharpe"))
+    for key, lbl, r in S:
+        if not np.isfinite(r).all():
+            continue
+        st = path_stats(r)
+        ex = r - rf if ffok else r
+        sh = float(ex.mean() / ex.std(ddof=1) * np.sqrt(12)) if ex.std(ddof=1) > 0 else float("nan")
+        out("%-46s %8.0f %8s %9s %9s %8s" % (lbl, 100 * st["end"], pct(st["ann"]), pct(st["fall"]), pct(st["worst"]), num(sh, 2)))
+        js["series"][key] = {"y": [round(float(np.prod(1 + r[yy == y]) - 1), 4) for y in years],
+                             "end": round(100 * st["end"], 1), "ann": round(st["ann"], 4), "fall": round(st["fall"], 4),
+                             "worst": round(st["worst"], 4), "sharpe": round(sh, 3) if np.isfinite(sh) else None}
+    bench = [("mkt", "the market (FF)", mkt, ffok), ("secm", "the sector-matched universe", secm, True),
+             ("book", "the reference book", bk, bkok)]
+    forms = [("broad", "broad form", net), ("inv", "investor form", inv)]
+    js["years_ahead"], js["roll"], js["split"], js["alpha"] = {}, {}, {}, {}
+    out("\n## 2. Calendar years ahead")
+    for fk, fl, a in forms:
+        for bkey, bl, b, ok in bench:
+            if not ok:
+                continue
+            ya = int(sum(1 for y in years if np.prod(1 + a[yy == y]) > np.prod(1 + b[yy == y])))
+            js["years_ahead"][fk + "_" + bkey] = [ya, len(years)]
+            out("%-14s ahead of %-30s in %2d of %d years" % (fl, bl, ya, len(years)))
+    nwin = len(ms) - A16_WIN + 1
+    out("\n## 3. Every rolling %d-month window (%d overlapping windows = about %d separate ones; the last is %d..%d)" % (
+        A16_WIN, nwin, len(ms) // A16_WIN, ms[-A16_WIN], ms[-1]))
+    for fk, fl, a in forms:
+        for bkey, bl, b, ok in bench:
+            if not ok:
+                continue
+            g = np.array([_ann(a[i:i + A16_WIN]) - _ann(b[i:i + A16_WIN]) for i in range(nwin)])
+            place = int((g > g[-1]).sum()) + 1
+            js["roll"][fk + "_" + bkey] = {"ahead": round(float((g > 0).mean()), 3), "median": round(float(np.median(g)), 4),
+                                           "worst": round(float(g.min()), 4), "best": round(float(g.max()), 4),
+                                           "last": round(float(g[-1]), 4), "last_place": place, "n": nwin}
+            out("%-14s vs %-30s ahead in %s of windows; gap a year: median %s, worst %s, best %s; the last window %s = "
+                "place %d of %d (1 = best)" % (fl, bl, pct(float((g > 0).mean()), 0), pct(float(np.median(g))),
+                                               pct(float(g.min())), pct(float(g.max())), pct(float(g[-1])), place, nwin))
+    out("\n## 4. Before and inside the window the investors were chosen on (roster rule A12 b: 2021-2025)")
+    pre = np.array(ms) < A16_SEL0
+    thm = np.array(ms) > spec["thesis"] if spec.get("thesis") else np.zeros(len(ms), bool)
+    for fk, fl, a in forms:
+        for bkey, bl, b, ok in bench:
+            if not ok:
+                continue
+            d = a - b
+            row = {}
+            for nm_, mk in (("before", pre), ("inside", ~pre), ("after_thesis", thm)):
+                if mk.sum() >= 6:
+                    row[nm_] = [round(float(d[mk].mean() * 12), 4), round(float(nw_se(d[mk]) * 12), 4), int(mk.sum())]
+            js["split"][fk + "_" + bkey] = row
+            out("%-14s minus %-30s %d..%d: %s a year (NW se %s, %d months); %d..%d: %s a year (NW se %s, %d months)%s" % (
+                fl, bl, ms[0], ym_add(A16_SEL0, -1), pct(row["before"][0]), pct(row["before"][1]), row["before"][2],
+                A16_SEL0, ms[-1], pct(row["inside"][0]), pct(row["inside"][1]), row["inside"][2],
+                ("; after the thesis date %s: %s a year (NW se %s, %d months)" % (
+                    spec.get("thesis_txt", ""), pct(row["after_thesis"][0]), pct(row["after_thesis"][1]),
+                    row["after_thesis"][2])) if "after_thesis" in row else "; months after the thesis date: fewer than 6"))
+    out("\n## 5. What is left after the six Fama-French factors (market, size, value, profitability, investment, momentum)")
+    if not ffok:
+        out("factors incomplete: not computed")
+    else:
+        out("%-30s %-10s %9s %6s  %s  %5s" % ("series", "months", "alpha/yr", "t", "betas " + " ".join("%5s" % c for c in A16_FAC), "R2"))
+        per = [("all", np.ones(len(ms), bool)), ("before", pre), ("inside", ~pre)]
+        for key, lbl, r in [("broad", "broad form", net), ("inv", "investor form", inv),
+                            ("secm", "sector-matched universe", secm), ("book", "reference book", bk),
+                            ("broad_secm", "broad minus sector-matched", net - secm + rf),
+                            ("inv_secm", "investor minus sector-matched", inv - secm + rf)]:
+            if not np.isfinite(r).all():
+                continue
+            for pn, mk in per:
+                b, tt, r2 = ols_nw((r - rf)[mk], F[mk])
+                js["alpha"][key + "_" + pn] = {"a": round(float(b[0] * 12), 4), "t": round(float(tt[0]), 2),
+                                               "b": [round(float(x), 2) for x in b[1:]], "r2": round(float(r2), 3),
+                                               "n": int(mk.sum())}
+                out("%-30s %-10s %9s %6s  %s  %5s" % (lbl, "%s %d" % (pn, int(mk.sum())), pct(float(b[0] * 12)),
+                                                     num(float(tt[0]), 2), "      " + " ".join("%5.2f" % x for x in b[1:]),
+                                                     num(float(r2), 2)))
+    out("\nJSON " + json.dumps(js, sort_keys=True))
     out("\nnothing stored")
     out("done %.0f s" % (time.time() - t0))
 
