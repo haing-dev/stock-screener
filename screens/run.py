@@ -53,28 +53,71 @@ def load_facts(cik):
     return lf(cik)
 
 
-def treasury_10y():
-    """[(ISO day, yield as a fraction)] from FRED's public CSV (DGS10); Y10 in the environment overrides (tests)."""
-    if os.environ.get("Y10"):
-        return [("1900-01-01", float(os.environ["Y10"]))]
+def _get(url, params=None, tries=2, timeout=40):
     import requests
     last = None
-    for i in range(3):
+    for i in range(tries):
         try:
-            r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
-                             headers={"User-Agent": "Mozilla/5.0 (screens)"}, timeout=60)
+            r = requests.get(url, params=params, headers={"User-Agent": "Mozilla/5.0 (investor-screens)"}, timeout=timeout)
             if r.status_code == 200:
-                rows = []
-                for row in list(csv.reader(io.StringIO(r.text)))[1:]:
-                    if len(row) >= 2 and row[1] not in (".", ""):
-                        rows.append((row[0], float(row[1]) / 100.0))
-                if rows:
-                    return rows
+                return r
             last = "HTTP %s" % r.status_code
         except Exception as e:  # noqa: BLE001
             last = type(e).__name__
         time.sleep(3 * (i + 1))
-    raise RuntimeError("10-year Treasury yield unavailable (%s)" % last)
+    raise RuntimeError(last or "failed")
+
+
+def _y10_fred_api(start):
+    key = (os.environ.get("FRED_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("no FRED_API_KEY")
+    js = _get("https://api.stlouisfed.org/fred/series/observations",
+              {"series_id": "DGS10", "api_key": key, "file_type": "json", "observation_start": start}).json()
+    return [(o["date"], float(o["value"]) / 100.0) for o in js.get("observations", []) if o.get("value") not in (".", "", None)]
+
+
+def _y10_fred_csv(start):
+    txt = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", {"id": "DGS10", "cosd": start}).text
+    return [(row[0], float(row[1]) / 100.0) for row in list(csv.reader(io.StringIO(txt)))[1:]
+            if len(row) >= 2 and row[1] not in (".", "")]
+
+
+def _y10_treasury(start):
+    """The Treasury's own daily par yield curve, one CSV per year (dates as MM/DD/YYYY, a '10 Yr' column)."""
+    rows = []
+    for y in range(int(start[:4]), date.today().year + 1):
+        txt = _get("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+                   "%d/all" % y, {"type": "daily_treasury_yield_curve", "field_tdr_date_value": str(y), "_format": "csv"}).text
+        rd = list(csv.reader(io.StringIO(txt)))
+        col = rd[0].index("10 Yr")
+        for row in rd[1:]:
+            if len(row) > col and row[col] not in ("", "N/A"):
+                m, d, yy = row[0].split("/")
+                rows.append(("%s-%s-%s" % (yy, m.zfill(2), d.zfill(2)), float(row[col]) / 100.0))
+    return sorted(rows)
+
+
+def treasury_10y(today=None):
+    """[(ISO day, yield as a fraction)], oldest first, for the last three years: FRED's API (secret FRED_API_KEY),
+    else FRED's public CSV, else the Treasury's own files. A source is used only if it is plausible and current
+    (a value within the last 10 days). Y10 in the environment overrides (tests)."""
+    if os.environ.get("Y10"):
+        return [("1900-01-01", float(os.environ["Y10"]))]
+    today = today or date.today().isoformat()
+    start = "%d-01-01" % (int(today[:4]) - 3)
+    errs = []
+    for name, fn in (("FRED API", _y10_fred_api), ("FRED public CSV", _y10_fred_csv), ("US Treasury", _y10_treasury)):
+        try:
+            rows = fn(start)
+            age = (date.fromisoformat(today) - date.fromisoformat(rows[-1][0])).days if rows else 999
+            if len(rows) >= 200 and all(0 < v < 0.25 for _d, v in rows) and age <= 10:
+                log("10-year Treasury yield from %s: %d days to %s" % (name, len(rows), rows[-1][0]))
+                return rows
+            errs.append("%s: %d rows, last %s" % (name, len(rows), rows[-1][0] if rows else "none"))
+        except Exception as e:  # noqa: BLE001 - try the next source
+            errs.append("%s: %s" % (name, str(e)[:60] or type(e).__name__))
+    raise RuntimeError("10-year Treasury yield unavailable (%s)" % "; ".join(errs))
 
 
 def y10_at(series, day):
@@ -151,7 +194,7 @@ def picks(today=None):
     today = today or date.today().isoformat()
     closes = mark.get("closes") if (mark.get("day") or "") > panel["d"] else None
     rows = universe(panel["companies"], closes)
-    ys = treasury_10y()
+    ys = treasury_10y(today)
     yd, y10 = y10_at(ys, today)
     med = run_screen(rows, today, y10)
     elig = [r for r in rows if not r["house"]]
