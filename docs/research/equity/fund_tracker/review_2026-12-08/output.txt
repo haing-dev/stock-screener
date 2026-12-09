@@ -1,0 +1,516 @@
+Fund Tracker second review 2026-12-08: output of the check scripts on crash-triage cde51cd15 (public data only).
+Run from the crash-triage pipeline folder: python3 <script> <book>
+
+######## scan.py
+
+=== biotech: 17980 top-20 position-quarters in the 20-quarter window (49 funds with filings)
+   95.1% of weight   17061 rows  priced normally
+    1.9% of weight     398 rows  missing: no ticker for the CUSIP
+    1.8% of weight     248 rows  priced to a last close before the quarter end (stopped trading)
+    0.9% of weight     209 rows  missing: price file does not cover the quarter start
+    0.3% of weight      55 rows  missing: ticker known, no price file (provider has none)
+    0.1% of weight       9 rows  priced from a STALE start price (>7 days old)
+  largest unpriced names (sum of weights over fund-quarters):
+      2.96  AVIDITY BIOSCIENCES IN RNA    price file does not c
+      2.58  BIOLIFE SOLUTIONS INC  -      no ticker for the CUS
+      1.62  BELLUS HEALTH INC NEW  BLU    ticker known, no pric
+      1.14  EXACT SCIENCES CORP    -      no ticker for the CUS
+      1.12  DICE THERAPEUTICS INC  DICE   price file does not c
+      1.12  BRIGHT HEALTH GROUP IN -      no ticker for the CUS
+      0.85  BIOHAVEN PHARMACTL HLD BHVN   price file does not c
+      0.81  MASIMO CORP            -      no ticker for the CUS
+      0.72  SURMODICS INC          -      no ticker for the CUS
+      0.67  THE BEAUTY HEALTH COMP -      no ticker for the CUS
+      0.65  INHIBRX INC            INBX   price file does not c
+      0.63  INARI MED INC          -      no ticker for the CUS
+      0.60  ABIOMED INC            -      no ticker for the CUS
+      0.55  MIND MEDICINE MINDMED  -      no ticker for the CUS
+  STALE starts: 9
+     ('Duquesne Family Office', '2025-03-31', 'Ccc Intelligent So', 'CCC', '2021-09-20', '2021-09-20', 0, 2.1)
+     ('SR One Capital Managem', '2021-12-31', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 31.9)
+     ('SR One Capital Managem', '2022-03-31', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 14.0)
+     ('SR One Capital Managem', '2022-06-30', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 4.7)
+     ('SR One Capital Managem', '2022-09-30', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 1.8)
+     ('SR One Capital Managem', '2022-12-31', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 1.1)
+     ('SR One Capital Managem', '2023-03-31', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 0.9)
+     ('SR One Capital Managem', '2023-06-30', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 2.4)
+     ('SR One Capital Managem', '2023-09-30', 'EFFECTOR THERAPEUT', 'EFTR', '2021-08-26', '2021-08-26', 0, 2.1)
+  quarter returns above +300% or below -300%: 33
+     ('Affinity Asset Advisor', '2022-09-30', 'MADRIGAL PHARMACEU', 'MDGL', '65@2022-09-30', '290@2022-12-30', 347, 4.2)
+     ('ARCH Venture Managemen', '2025-12-31', 'ERASCA INC.', 'ERAS', '3.72@2025-12-31', '16.2@2026-03-31', 335, 6.3)
+     ('Artia Global Partners ', '2023-12-31', 'VIKING THERAPEUTIC', 'VKTX', '18.6@2023-12-29', '82@2024-03-28', 341, 2.9)
+     ('Atlas Venture Life Sci', '2025-03-31', 'Vigil Neuroscience', 'VIGL', '1.78@2025-03-31', '7.95@2025-06-30', 347, 2.0)
+     ('Atlas Venture Life Sci', '2025-03-31', 'Spero Therapeutics', 'SPRO', '0.72@2025-03-31', '2.9@2025-06-30', 303, 0.0)
+     ('Avoro Capital Advisors', '2022-09-30', 'MADRIGAL PHARMACEU', 'MDGL', '65@2022-09-30', '290@2022-12-30', 347, 2.0)
+     ('Baker Bros. Advisors L', '2022-09-30', 'Madrigal Pharmaceu', 'MDGL', '65@2022-09-30', '290@2022-12-30', 347, 0.7)
+     ('Caligan Partners LP', '2025-06-30', 'ABIVAX SA', 'ABVX', '7.65@2025-06-30', '84.9@2025-09-30', 1010, 2.5)
+     ('Commodore Capital LP', '2025-09-30', 'TERNS PHARMACEUTIC', 'TERN', '7.51@2025-09-30', '40.4@2025-12-31', 438, 2.4)
+     ('Cormorant Asset Manage', '2025-06-30', 'ABIVAX SA', 'ABVX', '7.65@2025-06-30', '84.9@2025-09-30', 1010, 1.4)
+     ('Cormorant Asset Manage', '2025-09-30', 'PRAXIS PRECISION M', 'PRAX', '53@2025-09-30', '295@2025-12-31', 456, 4.1)
+     ('Deep Track Capital, LP', '2025-09-30', 'TERNS PHARMACEUTIC', 'TERN', '7.51@2025-09-30', '40.4@2025-12-31', 438, 2.0)
+
+=== resources: 4910 top-20 position-quarters in the 20-quarter window (14 funds with filings)
+   87.6% of weight    4264 rows  priced normally
+   11.7% of weight     588 rows  missing: no ticker for the CUSIP
+    0.5% of weight      41 rows  missing: ticker known, no price file (provider has none)
+    0.1% of weight      13 rows  missing: price file does not cover the quarter start
+    0.0% of weight       2 rows  priced from a STALE start price (>7 days old)
+    0.0% of weight       1 rows  priced to a last close before the quarter end (stopped trading)
+    0.0% of weight       1 rows  missing: ticker known, no price file (not fetched yet)
+  largest unpriced names (sum of weights over fund-quarters):
+      3.19  BARRICK GOLD CORP      -      no ticker for the CUS
+      2.30  TURQUOISE HILL RES LTD -      no ticker for the CUS
+      1.85  SOUTHWESTERN ENERGY CO -      no ticker for the CUS
+      1.78  EXXON MOBIL            -      no ticker for the CUS
+      1.68  OSISKO GOLD ROYALTIES  -      no ticker for the CUS
+      1.35  PDC ENERGY INC         -      no ticker for the CUS
+      1.23  NEW FORTRESS ENERGY IN -      no ticker for the CUS
+      1.03  MAG SILVER CORP        -      no ticker for the CUS
+      1.03  NOVAGOLD RES INC       -      no ticker for the CUS
+      1.00  SILVERCREST METALS INC -      no ticker for the CUS
+      0.83  FREYR BATTERY          -      no ticker for the CUS
+      0.67  METALS ACQUISITION LIM -      no ticker for the CUS
+      0.63  CONSOL ENERGY INC NEW  -      no ticker for the CUS
+      0.63  CIVITAS RESOURCES INC  CIVI   ticker known, no pric
+  STALE starts: 2
+     ('L1 Capital Pty Ltd', '2024-09-30', 'SOLARIS RES INC', 'SLSR', '2022-07-12', '2022-07-12', 0, 1.5)
+     ('L1 Capital Pty Ltd', '2024-12-31', 'SOLARIS RES INC', 'SLSR', '2022-07-12', '2025-03-31', 3290, 1.9)
+  quarter returns above +300% or below -300%: 3
+     ('SailingStone Capital P', '2025-06-30', 'ENERGY VAULT HOLDI', 'NRGV', '0.717@2025-06-30', '2.97@2025-09-30', 314, 1.6)
+     ('L1 Capital Pty Ltd', '2022-09-30', 'MADRIGAL PHARMACEU', 'MDGL', '65@2022-09-30', '290@2022-12-30', 347, 2.0)
+     ('L1 Capital Pty Ltd', '2024-12-31', 'SOLARIS RES INC', 'SLSR', '0.1@2022-07-12', '3.39@2025-03-31', 3290, 1.9)
+
+=== energy: 9953 top-20 position-quarters in the 20-quarter window (27 funds with filings)
+   87.4% of weight    8646 rows  priced normally
+   11.3% of weight    1183 rows  missing: no ticker for the CUSIP
+    1.1% of weight      85 rows  missing: ticker known, no price file (provider has none)
+    0.1% of weight      20 rows  missing: price file does not cover the quarter start
+    0.1% of weight      16 rows  missing: ticker known, no price file (not fetched yet)
+    0.0% of weight       3 rows  priced to a last close before the quarter end (stopped trading)
+  largest unpriced names (sum of weights over fund-quarters):
+      3.04  ARCH RESOURCES INC     -      no ticker for the CUS
+      2.76  CIVITAS RESOURCES INC  CIVI   ticker known, no pric
+      2.53  MARATHON OIL CORP      -      no ticker for the CUS
+      2.30  WEATHERFORD INTL PLC   -      no ticker for the CUS
+      2.21  NEW FORTRESS ENERGY IN -      no ticker for the CUS
+      2.20  MAGELLAN MIDSTREAM PRT -      no ticker for the CUS
+      2.14  AVANGRID INC           -      no ticker for the CUS
+      2.08  DENBURY INC            -      no ticker for the CUS
+      2.01  EXXON MOBIL CORP       -      no ticker for the CUS
+      1.99  ENLINK MIDSTREAM LLC   -      no ticker for the CUS
+      1.87  CALUMET SPECIALTY PROD -      no ticker for the CUS
+      1.70  PIONEER NAT RES CO     -      no ticker for the CUS
+      1.62  ENERPLUS CORP          -      no ticker for the CUS
+      1.56  EQUITRANS MIDSTREAM CO -      no ticker for the CUS
+  STALE starts: 0
+  quarter returns above +300% or below -300%: 0
+
+=== financials: 9868 top-20 position-quarters in the 20-quarter window (27 funds with filings)
+   87.9% of weight    8381 rows  priced normally
+    8.6% of weight    1031 rows  missing: no ticker for the CUSIP
+    1.8% of weight     290 rows  missing: ticker known, no price file (not fetched yet)
+    1.3% of weight     124 rows  missing: ticker known, no price file (provider has none)
+    0.3% of weight      36 rows  missing: price file does not cover the quarter start
+    0.0% of weight       5 rows  priced to a last close before the quarter end (stopped trading)
+    0.0% of weight       1 rows  priced from a STALE start price (>7 days old)
+  largest unpriced names (sum of weights over fund-quarters):
+      5.37  WEBSTER FINL CORP      -      no ticker for the CUS
+      3.24  COMERICA INC           CMA    ticker known, no pric
+      2.48  PINNACLE FINL PARTNERS -      no ticker for the CUS
+      2.00  SYNOVUS FINL CORP      -      no ticker for the CUS
+      1.67  TEXAS CAP BANCSHARES I TXCP   ticker known, no pric
+      1.42  West Coast Community B WCCB   ticker known, no pric
+      1.17  HOMETRUST BANCSHARES I HTB    price file does not c
+      1.08  PACWEST BANCORP DEL    -      no ticker for the CUS
+      1.04  FineMark Holdings, Inc FNBT   ticker known, no pric
+      1.02  FIRST BANCSHARES INC M -      no ticker for the CUS
+      1.02  DISCOVER FINL SVCS     -      no ticker for the CUS
+      0.87  BROOKFIELD ASSET MGMT  -      no ticker for the CUS
+      0.87  CODORUS VY BANCORP INC -      no ticker for the CUS
+      0.86  SWK HLDGS CORP COM     -      no ticker for the CUS
+  STALE starts: 1
+     ('Siena Capital Partners', '2022-12-31', 'Southern BancShare', 'SBNC', '2022-12-16', '2023-03-31', 16, 7.4)
+  quarter returns above +300% or below -300%: 1
+     ('QVT Financial LP', '2023-03-31', 'IMMUNOGEN INC', 'IMGN', '3.84@2023-03-31', '18.9@2023-06-30', 391, 0.3)
+
+=== tech: 24781 top-20 position-quarters in the 20-quarter window (68 funds with filings)
+   94.7% of weight   23142 rows  priced normally
+    4.6% of weight    1308 rows  missing: no ticker for the CUSIP
+    0.4% of weight     215 rows  missing: ticker known, no price file (not fetched yet)
+    0.2% of weight      59 rows  missing: ticker known, no price file (provider has none)
+    0.1% of weight      23 rows  priced from a STALE start price (>7 days old)
+    0.0% of weight      24 rows  missing: price file does not cover the quarter start
+    0.0% of weight      10 rows  priced to a last close before the quarter end (stopped trading)
+  largest unpriced names (sum of weights over fund-quarters):
+      2.98  LIBERTY MEDIA CORP DEL -      no ticker for the CUS
+      2.57  FERGUSON PLC NEW       -      no ticker for the CUS
+      2.39  JAMF HLDG CORP         -      no ticker for the CUS
+      2.25  SUPER MICRO COMPUTER I -      no ticker for the CUS
+      2.20  CONFLUENT INC          -      no ticker for the CUS
+      1.91  DISH NETWORK CORPORATI -      no ticker for the CUS
+      1.66  Super Micro Computer I -      no ticker for the CUS
+      1.49  SMARTSHEET INC         -      no ticker for the CUS
+      1.47  ACTIVISION BLIZZARD IN -      no ticker for the CUS
+      1.44  WARNER BROS DISCOVERY  -      no ticker for the CUS
+      1.34  MERIDIANLINK INC       -      no ticker for the CUS
+      1.14  SPLUNK INC             -      no ticker for the CUS
+      1.11  ZENDESK INC            -      no ticker for the CUS
+      1.03  CLEARWATER ANALYTICS H -      no ticker for the CUS
+  STALE starts: 23
+     ('Shannon River Fund Man', '2025-06-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 1.6)
+     ('Shannon River Fund Man', '2025-09-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2025-12-31', -66, 1.6)
+     ('Pennant Investors, LP', '2025-03-31', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 2.9)
+     ('Pennant Investors, LP', '2025-06-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 2.5)
+     ('Pennant Investors, LP', '2025-09-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2025-12-31', -66, 2.0)
+     ('Thames Capital Managem', '2025-09-30', 'BITFARMS LTD', 'BLCM', '2024-03-04', '2024-03-04', 0, 4.9)
+     ('Dragoneer Investment G', '2021-09-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 5.4)
+     ('Dragoneer Investment G', '2021-12-31', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 5.1)
+     ('Dragoneer Investment G', '2022-03-31', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 5.2)
+     ('Dragoneer Investment G', '2022-06-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 6.5)
+     ('Dragoneer Investment G', '2022-09-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 3.6)
+     ('Dragoneer Investment G', '2022-12-31', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 4.0)
+  quarter returns above +300% or below -300%: 7
+     ('Analog Century Managem', '2026-03-31', 'ASTERA LABS INC', 'ALAB', '110@2026-03-31', '483@2026-06-30', 341, 2.9)
+     ('Atreides Management, L', '2025-03-31', 'COREWEAVE INC', 'CRWV', '37.1@2025-03-31', '163@2025-06-30', 340, 3.0)
+     ('Atreides Management, L', '2026-03-31', 'ASTERA LABS INC', 'ALAB', '110@2026-03-31', '483@2026-06-30', 341, 11.8)
+     ('Fred Alger Management,', '2026-03-31', 'Astera Labs, Inc.', 'ALAB', '110@2026-03-31', '483@2026-06-30', 341, 1.8)
+     ('G2 Investment Partners', '2025-03-31', 'SEZZLE INC', 'SEZL', '34.9@2025-03-31', '179@2025-06-30', 414, 8.0)
+     ('Coatue Management LLC', '2025-03-31', 'COREWEAVE INC', 'CRWV', '37.1@2025-03-31', '163@2025-06-30', 340, 3.0)
+     ('Altimeter Capital Mana', '2025-03-31', 'COREWEAVE INC', 'CRWV', '37.1@2025-03-31', '163@2025-06-30', 340, 2.2)
+
+=== special: 16458 top-20 position-quarters in the 20-quarter window (58 funds with filings)
+   75.1% of weight   11463 rows  priced normally
+   21.1% of weight    4068 rows  missing: no ticker for the CUSIP
+    1.4% of weight     318 rows  missing: ticker known, no price file (provider has none)
+    0.7% of weight     154 rows  priced to a last close before the quarter end (stopped trading)
+    0.7% of weight     105 rows  missing: price file does not cover the quarter start
+    0.6% of weight     335 rows  missing: ticker known, no price file (not fetched yet)
+    0.4% of weight      15 rows  priced from a STALE start price (>7 days old)
+  largest unpriced names (sum of weights over fund-quarters):
+     18.12  FRONTIER COMMUNICATION -      no ticker for the CUS
+      7.89  BERRY GLOBAL GROUP INC -      no ticker for the CUS
+      7.44  MASIMO CORP            -      no ticker for the CUS
+      6.94  DENBURY INC            -      no ticker for the CUS
+      5.19  ACTIVISION BLIZZARD IN -      no ticker for the CUS
+      4.93  WARNER BROS DISCOVERY  -      no ticker for the CUS
+      4.89  CLEAR CHANNEL OUTDOOR  -      no ticker for the CUS
+      4.88  Janus Henderson Group  -      no ticker for the CUS
+      4.02  LIBERTY BROADBAND CORP -      no ticker for the CUS
+      3.95  HESS CORP              HES    ticker known, no pric
+      3.43  DIGITALBRIDGE GROUP IN -      no ticker for the CUS
+      3.08  KELLANOVA              -      no ticker for the CUS
+      3.03  LIBERTY MEDIA CORP DEL -      no ticker for the CUS
+      2.98  Ferguson Plc New       -      no ticker for the CUS
+  STALE starts: 15
+     ('ValueAct Holdings, L.P', '2025-06-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 0.5)
+     ('Irenic Capital Managem', '2023-09-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 2.5)
+     ('Irenic Capital Managem', '2023-12-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 3.3)
+     ('Irenic Capital Managem', '2024-03-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 4.8)
+     ('Irenic Capital Managem', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2024-09-30', 55725, 5.5)
+     ('Hein Park Capital Mana', '2023-09-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 89.8)
+     ('Hein Park Capital Mana', '2023-12-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 86.2)
+     ('Hein Park Capital Mana', '2024-03-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 82.1)
+     ('Hein Park Capital Mana', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2024-09-30', 55725, 86.7)
+     ('Aurelius Capital Manag', '2025-09-30', 'BITFARMS LTD', 'BLCM', '2024-03-04', '2024-03-04', 0, 34.4)
+     ('Monarch Alternative Ca', '2026-03-31', 'BITFARMS LTD', 'BLCM', '2024-03-04', '2024-03-04', 0, 3.8)
+     ('Glendon Capital Manage', '2023-09-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 2.2)
+  quarter returns above +300% or below -300%: 6
+     ('Irenic Capital Managem', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '0.08@2023-07-28', '44.7@2024-09-30', 55725, 5.5)
+     ('Lion Point Capital, LP', '2026-03-31', 'CUE BIOPHARMA INC', 'CUE', '6.9@2026-03-31', '31.6@2026-06-30', 357, 3.8)
+     ('Nantahala Capital Mana', '2025-06-30', 'UNIQURE NV', 'QURE', '13.9@2025-06-30', '58.4@2025-09-30', 319, 3.8)
+     ('Hein Park Capital Mana', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '0.08@2023-07-28', '44.7@2024-09-30', 55725, 86.7)
+     ('Glendon Capital Manage', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '0.08@2023-07-28', '44.7@2024-09-30', 55725, 4.0)
+     ('Magnetar Financial LLC', '2025-03-31', 'COREWEAVE INC', 'CRWV', '37.1@2025-03-31', '163@2025-06-30', 340, 72.4)
+
+=== generalist: 15614 top-20 position-quarters in the 20-quarter window (41 funds with filings)
+   89.6% of weight   13750 rows  priced normally
+    8.1% of weight    1322 rows  missing: no ticker for the CUSIP
+    1.5% of weight     403 rows  missing: ticker known, no price file (not fetched yet)
+    0.4% of weight      73 rows  missing: ticker known, no price file (provider has none)
+    0.2% of weight      41 rows  missing: price file does not cover the quarter start
+    0.1% of weight      18 rows  priced to a last close before the quarter end (stopped trading)
+    0.0% of weight       7 rows  priced from a STALE start price (>7 days old)
+  largest unpriced names (sum of weights over fund-quarters):
+      2.84  General Motors Co (GM) -      no ticker for the CUS
+      2.76  PERFORMANT FINL CORP   -      no ticker for the CUS
+      2.65  SPIRIT AEROSYSTEMS HLD -      no ticker for the CUS
+      2.63  WARNER BROS DISCOVERY  -      no ticker for the CUS
+      1.84  ATLAS AIR WORLDWIDE HL -      no ticker for the CUS
+      1.59  TRIUMPH GROUP INC NEW  -      no ticker for the CUS
+      1.57  ARCH RESOURCES INC     -      no ticker for the CUS
+      1.52  CIVITAS RESOURCES INC  CIVI   ticker known, no pric
+      1.50  PARAMOUNT GLOBAL       -      no ticker for the CUS
+      1.44  NIELSEN HLDGS PLC      -      no ticker for the CUS
+      1.23  CHART INDS INC         -      no ticker for the CUS
+      1.11  PIONEER NAT RES CO     -      no ticker for the CUS
+      1.10  CONSOL ENERGY INC NEW  -      no ticker for the CUS
+      1.09  ELECTRONIC ARTS INC    -      no ticker for the CUS
+  STALE starts: 7
+     ('Duquesne Family Office', '2025-03-31', 'Ccc Intelligent So', 'CCC', '2021-09-20', '2021-09-20', 0, 2.1)
+     ('PointState Capital LP', '2025-06-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2021-09-20', 0, 2.6)
+     ('PointState Capital LP', '2025-09-30', 'CCC INTELLIGENT SO', 'CCC', '2021-09-20', '2025-12-31', -66, 3.4)
+     ('Prescott Group Capital', '2023-12-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 4.0)
+     ('Prescott Group Capital', '2024-03-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 5.1)
+     ('Prescott Group Capital', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2024-09-30', 55725, 5.6)
+     ('Clearline Capital LP', '2023-12-31', 'DIEBOLD NIXDORF IN', 'DBD', '2023-07-28', '2023-07-28', 0, 3.0)
+  quarter returns above +300% or below -300%: 1
+     ('Prescott Group Capital', '2024-06-30', 'DIEBOLD NIXDORF IN', 'DBD', '0.08@2023-07-28', '44.7@2024-09-30', 55725, 5.6)
+
+######## recalc.py
+
+=== biotech: bench XBI a5 4.6%  SPY 12.2% | funds with 20 quarters 34 | consistent as built 9, with staleness guard 9
+  shown now 9 | guard only 9 | guard + every quarter >=80% priced 7 | guard + median >=90% and every quarter >=75% 8
+  funds whose 5y/yr changes by >0.5 pt with the guard: []
+  shown now but dropped by guard + >=80% every quarter: [('SilverArc Capital Manageme', 'a5 18', 'covmin 0.72'), ('Tri Locum Partners LP', 'a5 15', 'covmin 0.79')]
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    Fairmount Funds Management LLC       a5   33.4  beat 4  cov med 1.00 min 0.88
+    Commodore Capital LP                 a5   26.5  beat 4  cov med 0.98 min 0.91
+    SilverArc Capital Management, LLC    a5   18.5  beat 3  cov med 0.95 min 0.72  <-- below 80% in a quarter
+    Sofinnova Investments, Inc.          a5   17.4  beat 3  cov med 0.98 min 0.96
+    Tri Locum Partners LP                a5   14.6  beat 4  cov med 1.00 min 0.79  <-- below 80% in a quarter
+    Octagon Capital Advisors LP          a5   13.7  beat 4  cov med 0.98 min 0.95
+    Baker Bros. Advisors LP              a5   13.6  beat 3  cov med 1.00 min 0.99
+    Avoro Capital Advisors LLC           a5   13.5  beat 3  cov med 0.98 min 0.95
+    Integral Health Asset Management, LL a5   12.5  beat 3  cov med 0.95 min 0.88
+
+=== resources: bench XME a5 19.9%  SPY 12.2% | funds with 20 quarters 9 | consistent as built 4, with staleness guard 4
+  shown now 4 | guard only 4 | guard + every quarter >=80% priced 2 | guard + median >=90% and every quarter >=75% 2
+  funds whose 5y/yr changes by >0.5 pt with the guard: [('L1 Capital Pty Ltd', '39.6->26.3')]
+  shown now but dropped by guard + >=80% every quarter: [('Kopernik Global Investors,', 'a5 29', 'covmin 0.64'), ('SailingStone Capital Partn', 'a5 20', 'covmin 0.65')]
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    Helikon Investments Ltd              a5   37.9  beat 4  cov med 1.00 min 0.98
+    Kopernik Global Investors, LLC       a5   29.3  beat 4  cov med 0.73 min 0.64  <-- below 80% in a quarter
+    L1 Capital Pty Ltd                   a5   26.3  beat 3  cov med 0.95 min 0.83
+    SailingStone Capital Partners LLC    a5   20.4  beat 3  cov med 0.90 min 0.65  <-- below 80% in a quarter
+
+=== energy: bench XLE a5 18.7%  SPY 12.2% | funds with 20 quarters 22 | consistent as built 0, with staleness guard 0
+  shown now 0 | guard only 0 | guard + every quarter >=80% priced 0 | guard + median >=90% and every quarter >=75% 0
+  funds whose 5y/yr changes by >0.5 pt with the guard: []
+  shown now but dropped by guard + >=80% every quarter: []
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+
+=== financials: bench XLF a5 7.3%  SPY 12.2% | funds with 20 quarters 24 | consistent as built 2, with staleness guard 2
+  shown now 2 | guard only 2 | guard + every quarter >=80% priced 2 | guard + median >=90% and every quarter >=75% 2
+  funds whose 5y/yr changes by >0.5 pt with the guard: []
+  shown now but dropped by guard + >=80% every quarter: []
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    QVT Financial LP                     a5   27.1  beat 3  cov med 0.99 min 0.94
+    INCA Investments LLC                 a5   16.0  beat 3  cov med 1.00 min 0.91
+
+=== tech: bench XLK a5 21.3%  SPY 12.2% | funds with 20 quarters 64 | consistent as built 9, with staleness guard 9
+  shown now 9 | guard only 9 | guard + every quarter >=80% priced 5 | guard + median >=90% and every quarter >=75% 6
+  funds whose 5y/yr changes by >0.5 pt with the guard: [('Dragoneer Investment Gro', '-13.2->-14.0'), ('Pennant Investors, LP', '19.2->19.8')]
+  shown now but dropped by guard + >=80% every quarter: [('Keywise Capital Management', 'a5 31', 'covmin 0.75'), ('Polar Capital Holdings Plc', 'a5 31', 'covmin 0.53'), ('Oak Grove Capital LLC', 'a5 29', 'covmin 0.75'), ('Shannon River Fund Managem', 'a5 26', 'covmin 0.73')]
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    FengHe Fund Management Pte. Ltd.     a5   62.5  beat 5  cov med 0.98 min 0.88
+    Analog Century Management LP         a5   41.3  beat 4  cov med 1.00 min 0.94
+    Peconic Partners LLC                 a5   32.2  beat 3  cov med 1.00 min 0.95
+    Keywise Capital Management (HK) Ltd  a5   31.2  beat 3  cov med 1.00 min 0.75  <-- below 80% in a quarter
+    Polar Capital Holdings Plc           a5   30.7  beat 4  cov med 0.98 min 0.53  <-- below 80% in a quarter
+    Oak Grove Capital LLC                a5   29.5  beat 4  cov med 0.97 min 0.75  <-- below 80% in a quarter
+    Trybe Capital Management LP          a5   26.2  beat 4  cov med 1.00 min 0.91
+    Shannon River Fund Management LLC    a5   25.9  beat 4  cov med 0.89 min 0.73  <-- below 80% in a quarter
+    Whale Rock Capital Management LLC    a5   22.8  beat 3  cov med 1.00 min 0.86
+
+=== special: bench IWM a5 4.9%  SPY 12.2% | funds with 20 quarters 39 | consistent as built 12, with staleness guard 12
+  shown now 12 | guard only 12 | guard + every quarter >=80% priced 2 | guard + median >=90% and every quarter >=75% 2
+  funds whose 5y/yr changes by >0.5 pt with the guard: [('Glendon Capital Manageme', '161.9->21.5')]
+  shown now but dropped by guard + >=80% every quarter: [('Glendon Capital Management', 'a5 162', 'covmin 0.42'), ('Elliott Investment Managem', 'a5 25', 'covmin 0.66'), ('Sessa Capital IM, L.P.', 'a5 23', 'covmin 0.55'), ('Magnetar Financial LLC', 'a5 22', 'covmin 0.20'), ('King Street Capital Manage', 'a5 16', 'covmin 0.16'), ('Silver Point Capital, L.P.', 'a5 16', 'covmin 0.63'), ('Cevian Capital II GP LTD', 'a5 16', 'covmin 0.60'), ('Owl Creek Asset Management', 'a5 14', 'covmin 0.71'), ('Mangrove Partners IM, LLC', 'a5 14', 'covmin 0.48'), ('Solus Alternative Asset Ma', 'a5 13', 'covmin 0.56')]
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    Elliott Investment Management L.P.   a5   25.2  beat 4  cov med 0.97 min 0.66  <-- below 80% in a quarter
+    Appaloosa LP                         a5   23.9  beat 5  cov med 1.00 min 0.95
+    Sessa Capital IM, L.P.               a5   23.5  beat 5  cov med 0.74 min 0.55  <-- below 80% in a quarter
+    Magnetar Financial LLC               a5   22.4  beat 3  cov med 0.53 min 0.20  <-- below 80% in a quarter
+    Glendon Capital Management LP        a5   21.5  beat 4  cov med 0.51 min 0.42  <-- below 80% in a quarter
+    Glenview Capital Management, LLC     a5   18.1  beat 5  cov med 0.96 min 0.88
+    King Street Capital Management, L.P. a5   16.2  beat 3  cov med 0.79 min 0.16  <-- below 80% in a quarter
+    Silver Point Capital, L.P.           a5   16.2  beat 4  cov med 0.90 min 0.63  <-- below 80% in a quarter
+    Cevian Capital II GP LTD             a5   15.6  beat 4  cov med 1.00 min 0.60  <-- below 80% in a quarter
+    Owl Creek Asset Management, L.P.     a5   13.7  beat 4  cov med 0.95 min 0.71  <-- below 80% in a quarter
+    Mangrove Partners IM, LLC            a5   13.7  beat 4  cov med 0.83 min 0.48  <-- below 80% in a quarter
+    Solus Alternative Asset Management L a5   13.0  beat 4  cov med 0.71 min 0.56  <-- below 80% in a quarter
+
+=== generalist: bench SPY a5 12.2%  SPY 12.2% | funds with 20 quarters 38 | consistent as built 24, with staleness guard 24
+  shown now 24 | guard only 24 | guard + every quarter >=80% priced 13 | guard + median >=90% and every quarter >=75% 14
+  funds whose 5y/yr changes by >0.5 pt with the guard: [('Prescott Group Capital M', '145.7->16.5'), ('PointState Capital LP', '18.0->18.6')]
+  shown now but dropped by guard + >=80% every quarter: [('Prescott Group Capital Man', 'a5 146', 'covmin 0.48'), ('Madison Avenue Partners, L', 'a5 36', 'covmin 0.67'), ('Slate Path Capital LP', 'a5 29', 'covmin 0.67'), ('Maple Rock Capital Partner', 'a5 28', 'covmin 0.65'), ('Donald Smith & Co., Inc.', 'a5 27', 'covmin 0.74'), ('Clearline Capital LP', 'a5 24', 'covmin 0.60'), ('Rubric Capital Management ', 'a5 19', 'covmin 0.67'), ('Greenlight Capital (DME Ca', 'a5 18', 'covmin 0.66'), ('Contrarius Investment Mana', 'a5 18', 'covmin 0.63'), ('Cartenna Capital, LP', 'a5 15', 'covmin 0.77'), ('Hill City Capital, LP', 'a5 15', 'covmin 0.45')]
+  new entrants under that rule: []
+  consistent funds, coverage (median / worst quarter):
+    Tontine (Jeffrey L. Gendell)         a5   42.9  beat 3  cov med 0.95 min 0.84
+    Madison Avenue Partners, LP          a5   35.8  beat 4  cov med 0.92 min 0.67  <-- below 80% in a quarter
+    Slate Path Capital LP                a5   28.9  beat 4  cov med 0.90 min 0.67  <-- below 80% in a quarter
+    Maple Rock Capital Partners Inc.     a5   28.0  beat 3  cov med 0.79 min 0.65  <-- below 80% in a quarter
+    Duquesne Family Office LLC           a5   27.6  beat 4  cov med 0.98 min 0.92
+    NWI Management LP                    a5   27.6  beat 4  cov med 1.00 min 0.90
+    Donald Smith & Co., Inc.             a5   27.3  beat 5  cov med 0.79 min 0.74  <-- below 80% in a quarter
+    Clearline Capital LP                 a5   24.6  beat 3  cov med 0.79 min 0.60  <-- below 80% in a quarter
+    Castle Hook Partners LP              a5   24.5  beat 4  cov med 0.97 min 0.85
+    Pacific Heights Asset Management LLC a5   19.6  beat 3  cov med 0.98 min 0.91
+    Rubric Capital Management LP         a5   19.0  beat 3  cov med 0.90 min 0.67  <-- below 80% in a quarter
+    Sanders Capital, LLC                 a5   18.8  beat 4  cov med 1.00 min 1.00
+    PointState Capital LP                a5   18.6  beat 4  cov med 0.97 min 0.92
+    Greenlight Capital (DME Capital Mana a5   18.2  beat 3  cov med 0.81 min 0.66  <-- below 80% in a quarter
+    Contrarius Investment Management     a5   17.6  beat 3  cov med 0.75 min 0.63  <-- below 80% in a quarter
+    Abrams Bison Investments, LLC        a5   17.5  beat 4  cov med 0.96 min 0.85
+    AltraVue Capital, LLC                a5   16.6  beat 4  cov med 0.94 min 0.81
+    Prescott Group Capital Management, L a5   16.5  beat 3  cov med 0.66 min 0.48  <-- below 80% in a quarter
+    Kensico Capital Management Corp      a5   15.8  beat 4  cov med 1.00 min 0.84
+    Cartenna Capital, LP                 a5   15.1  beat 3  cov med 0.91 min 0.77  <-- below 80% in a quarter
+    Lyrical Asset Management LP          a5   14.9  beat 4  cov med 1.00 min 0.90
+    Hill City Capital, LP                a5   14.8  beat 3  cov med 0.69 min 0.45  <-- below 80% in a quarter
+    Metropolis Capital Ltd               a5   14.3  beat 3  cov med 1.00 min 0.94
+    Junto Capital Management LP          a5   12.4  beat 3  cov med 1.00 min 0.90
+
+######## implied.py
+
+=== biotech: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 15710 rows priced both ways: median gap 0.00 pt, within 2 pt 99%, within 5 pt 99%, beyond 20 pt 0.7%
+  holes: 644 rows; filled from the filings 576 rows = 90% of the unpriced weight
+  funds with 20 quarters 34 | every quarter >=80% priced: before 26, after the fill 34 | >=90%: before 18, after 33
+  consistent: before 9, after the fill 10; leave []; enter ['Affinity Asset Advisor']
+  largest moves in 5y %/yr after the fill: [('NEA Management Compa', -5.1), ('Soleus Capital Manag', -1.9), ('Vivo Capital, LLC', -1.4), ('Redmile Group, LLC', -1.0)] ... [('Affinity Asset Advis', 1.0), ('Integral Health Asse', 1.1), ('Logos Global Managem', 1.2), ('Eversept Partners, L', 2.3)]
+  mean move -0.08 pt, median -0.04 pt
+
+=== resources: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 4243 rows priced both ways: median gap 0.00 pt, within 2 pt 98%, within 5 pt 99%, beyond 20 pt 0.4%
+  holes: 645 rows; filled from the filings 583 rows = 90% of the unpriced weight
+  funds with 20 quarters 9 | every quarter >=80% priced: before 2, after the fill 8 | >=90%: before 1, after 4
+  consistent: before 4, after the fill 4; leave []; enter []
+  largest moves in 5y %/yr after the fill: [('Encompass Capital Ad', -4.1), ('L1 Capital Pty Ltd', -3.0), ('Foundation Resource ', -0.7), ('Helikon Investments ', -0.1)] ... [('CoreCommodity Manage', 0.3), ('Sprott Inc.', 0.5), ('SailingStone Capital', 2.2), ('Kopernik Global Inve', 2.9)]
+  mean move -0.22 pt, median +0.03 pt
+
+=== energy: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 8632 rows priced both ways: median gap 0.00 pt, within 2 pt 100%, within 5 pt 100%, beyond 20 pt 0.3%
+  holes: 1304 rows; filled from the filings 1183 rows = 92% of the unpriced weight
+  funds with 20 quarters 22 | every quarter >=80% priced: before 7, after the fill 20 | >=90%: before 2, after 15
+  consistent: before 0, after the fill 2; leave []; enter ['Merewether Investment ', 'Chickasaw Capital Mana']
+  largest moves in 5y %/yr after the fill: [('Encompass Capital Ad', -4.1), ('HITE Hedge Asset Man', -2.0), ('Sourcerock Group LLC', -1.9), ('Yaupon Capital Manag', -1.6)] ... [('Zimmer Partners, LP', 0.8), ('W. H. Reaves & Co., ', 0.8), ('Contrarian Capital M', 1.4), ('Condire Management, ', 6.9)]
+  mean move -0.16 pt, median -0.10 pt
+
+=== financials: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 8006 rows priced both ways: median gap 0.00 pt, within 2 pt 99%, within 5 pt 99%, beyond 20 pt 0.4%
+  holes: 1438 rows; filled from the filings 1353 rows = 94% of the unpriced weight
+  funds with 20 quarters 24 | every quarter >=80% priced: before 9, after the fill 24 | >=90%: before 7, after 20
+  consistent: before 2, after the fill 2; leave []; enter []
+  largest moves in 5y %/yr after the fill: [('Philadelphia Financi', -3.8), ('Azora Capital LP', -2.5), ('Rhino Investment Par', -1.9), ('Stieven Capital Advi', -1.6)] ... [('Prana Capital Manage', 0.0), ('BloombergSen Inc.', 0.5), ('Brave Warrior Adviso', 1.0), ('Fourthstone LLC', 2.7)]
+  mean move -0.51 pt, median -0.36 pt
+
+=== tech: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 21835 rows priced both ways: median gap 0.00 pt, within 2 pt 99%, within 5 pt 99%, beyond 20 pt 0.7%
+  holes: 1509 rows; filled from the filings 1312 rows = 88% of the unpriced weight
+  funds with 20 quarters 64 | every quarter >=80% priced: before 45, after the fill 61 | >=90%: before 34, after 53
+  consistent: before 9, after the fill 9; leave []; enter []
+  largest moves in 5y %/yr after the fill: [('Pennant Investors, L', -6.5), ('Permit Capital, LLC', -3.4), ('FengHe Fund Manageme', -3.1), ('Keenan Capital, LLC', -3.0)] ... [('Analog Century Manag', 3.6), ('Light Street Capital', 4.1), ('Divisar Capital Mana', 4.2), ('Needham Investment M', 10.3)]
+  mean move -0.04 pt, median +0.00 pt
+
+=== special: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 9899 rows priced both ways: median gap 0.00 pt, within 2 pt 97%, within 5 pt 98%, beyond 20 pt 1.4%
+  holes: 4015 rows; filled from the filings 2946 rows = 76% of the unpriced weight
+  funds with 20 quarters 39 | every quarter >=80% priced: before 9, after the fill 25 | >=90%: before 2, after 17
+  consistent: before 12, after the fill 11; leave ['King Street Capital Ma', 'Owl Creek Asset Manage']; enter ['Engine Capital Managem']
+  largest moves in 5y %/yr after the fill: [('Glendon Capital Mana', -7.6), ('Engaged Capital LLC', -7.1), ('King Street Capital ', -6.7), ('Baupost Group LLC', -2.8)] ... [('Mason Capital Manage', 7.1), ('Water Island Capital', 11.3), ('TIG Advisors, LLC', 13.5), ('Pentwater Capital Ma', 16.0)]
+  mean move +1.17 pt, median +0.23 pt
+
+=== generalist: 8842 stored filings, 14114 CUSIPs with an implied price
+  accuracy on 12727 rows priced both ways: median gap 0.00 pt, within 2 pt 99%, within 5 pt 99%, beyond 20 pt 0.6%
+  holes: 1659 rows; filled from the filings 1564 rows = 94% of the unpriced weight
+  funds with 20 quarters 38 | every quarter >=80% priced: before 19, after the fill 35 | >=90%: before 11, after 32
+  consistent: before 24, after the fill 21; leave ['Maple Rock Capital Par', 'Prescott Group Capital', 'Cartenna Capital, LP', 'Hill City Capital, LP', 'Junto Capital Manageme']; enter ['Portolan Capital Manag', 'WindAcre Partnership L']
+  largest moves in 5y %/yr after the fill: [('Prescott Group Capit', -5.5), ('Contrarius Investmen', -5.0), ('Clearline Capital LP', -3.6), ('Cooper Creek Partner', -3.5)] ... [('No Street GP LP', 1.9), ('Madison Avenue Partn', 3.3), ('WindAcre Partnership', 3.6), ('Portolan Capital Man', 7.2)]
+  mean move -0.57 pt, median -0.46 pt
+
+######## follower.py
+
+=== biotech (vs XBI): 32 funds with 20 quarters; ahead of XBI on the page's quarter-end basis in 5y and 3 of 5 years: 18; median days from quarter end to filing 45
+  those ahead : excess over XBI, %/yr: quarter-end basis mean +9.2 median +8.4 | bought after filing mean +7.4 median +6.2 | still ahead after filing 17 of 18
+  all funds   : excess over XBI, %/yr: quarter-end basis mean +1.9 median +2.2 | bought after filing mean +1.4 median +1.7 | still ahead after filing 19 of 32
+    Fairmount Funds Management LLC     quarter-end   33.6%/yr (excess +28.9)   after filing   35.3%/yr (excess +32.2)
+    Commodore Capital LP               quarter-end   26.7%/yr (excess +22.0)   after filing   17.2%/yr (excess +14.1)
+    Sofinnova Investments, Inc.        quarter-end   19.6%/yr (excess +15.0)   after filing    9.5%/yr (excess  +6.4)
+    SilverArc Capital Management, LLC  quarter-end   17.1%/yr (excess +12.5)   after filing   12.8%/yr (excess  +8.9)
+    Tri Locum Partners LP              quarter-end   14.3%/yr (excess  +9.6)   after filing   15.8%/yr (excess +12.7)
+    Baker Bros. Advisors LP            quarter-end   14.2%/yr (excess  +9.6)   after filing   11.7%/yr (excess  +8.6)
+    Avoro Capital Advisors LLC         quarter-end   13.9%/yr (excess  +9.2)   after filing   13.9%/yr (excess +10.8)
+    Affinity Asset Advisors, LLC       quarter-end   13.5%/yr (excess  +8.9)   after filing   11.6%/yr (excess  +8.3)
+    Octagon Capital Advisors LP        quarter-end   13.3%/yr (excess  +8.6)   after filing    3.5%/yr (excess  +0.4)
+    Vivo Capital, LLC                  quarter-end   12.8%/yr (excess  +8.1)   after filing    4.2%/yr (excess  +1.0)
+    Integral Health Asset Management,  quarter-end   12.5%/yr (excess  +7.8)   after filing    9.3%/yr (excess  +6.1)
+    Logos Global Management LP         quarter-end   11.5%/yr (excess  +6.9)   after filing    7.8%/yr (excess  +4.7)
+ROW biotech 32 18 9.22 7.41 17
+
+=== resources (vs XME): 9 funds with 20 quarters; ahead of XME on the page's quarter-end basis in 5y and 3 of 5 years: 4; median days from quarter end to filing 45
+  those ahead : excess over XME, %/yr: quarter-end basis mean +8.6 median +7.9 | bought after filing mean +8.9 median +8.6 | still ahead after filing 4 of 4
+  all funds   : excess over XME, %/yr: quarter-end basis mean +1.0 median -1.3 | bought after filing mean +1.2 median -1.3 | still ahead after filing 4 of 9
+    Helikon Investments Ltd            quarter-end   37.9%/yr (excess +18.0)   after filing   32.5%/yr (excess +16.1)
+    Kopernik Global Investors, LLC     quarter-end   29.3%/yr (excess  +9.4)   after filing   25.4%/yr (excess +10.7)
+    L1 Capital Pty Ltd                 quarter-end   26.3%/yr (excess  +6.4)   after filing   16.6%/yr (excess  +2.2)
+    SailingStone Capital Partners LLC  quarter-end   20.4%/yr (excess  +0.4)   after filing   21.5%/yr (excess  +6.5)
+ROW resources 9 4 8.56 8.88 4
+
+=== energy (vs XLE): 22 funds with 20 quarters; ahead of XLE on the page's quarter-end basis in 5y and 3 of 5 years: 0; median days from quarter end to filing 45
+  all funds   : excess over XLE, %/yr: quarter-end basis mean -4.2 median -4.3 | bought after filing mean -4.3 median -3.9 | still ahead after filing 3 of 22
+ROW energy 22 0   0
+
+=== financials (vs XLF): 24 funds with 20 quarters; ahead of XLF on the page's quarter-end basis in 5y and 3 of 5 years: 5; median days from quarter end to filing 45
+  those ahead : excess over XLF, %/yr: quarter-end basis mean +7.1 median +3.9 | bought after filing mean +6.2 median +1.8 | still ahead after filing 5 of 5
+  all funds   : excess over XLF, %/yr: quarter-end basis mean +1.3 median +0.6 | bought after filing mean +0.0 median +0.1 | still ahead after filing 12 of 24
+    QVT Financial LP                   quarter-end   25.7%/yr (excess +18.4)   after filing   23.3%/yr (excess +15.7)
+    INCA Investments LLC               quarter-end   16.0%/yr (excess  +8.7)   after filing   18.3%/yr (excess +10.6)
+    Himalaya Capital Management LLC    quarter-end   11.2%/yr (excess  +3.9)   after filing    8.8%/yr (excess  +1.5)
+    GoodHaven Capital Management, LLC  quarter-end   10.7%/yr (excess  +3.4)   after filing    9.4%/yr (excess  +1.5)
+    Prana Capital Management, LP       quarter-end    8.7%/yr (excess  +1.3)   after filing    9.1%/yr (excess  +1.8)
+ROW financials 24 5 7.14 6.22 5
+
+=== tech (vs XLK): 64 funds with 20 quarters; ahead of XLK on the page's quarter-end basis in 5y and 3 of 5 years: 9; median days from quarter end to filing 45
+  those ahead : excess over XLK, %/yr: quarter-end basis mean +12.3 median +9.4 | bought after filing mean +7.5 median +6.9 | still ahead after filing 7 of 9
+  all funds   : excess over XLK, %/yr: quarter-end basis mean -6.0 median -6.9 | bought after filing mean -5.3 median -5.1 | still ahead after filing 11 of 64
+    FengHe Fund Management Pte. Ltd.   quarter-end   62.5%/yr (excess +41.3)   after filing   38.9%/yr (excess +22.6)
+    Analog Century Management LP       quarter-end   41.3%/yr (excess +20.1)   after filing   26.9%/yr (excess +11.7)
+    Peconic Partners LLC               quarter-end   32.2%/yr (excess +11.0)   after filing   27.1%/yr (excess +13.0)
+    Keywise Capital Management (HK) Lt quarter-end   31.2%/yr (excess  +9.9)   after filing   30.2%/yr (excess +16.1)
+    Polar Capital Holdings Plc         quarter-end   30.7%/yr (excess  +9.4)   after filing   15.2%/yr (excess  +1.1)
+    Oak Grove Capital LLC              quarter-end   29.5%/yr (excess  +8.2)   after filing   25.5%/yr (excess  +6.9)
+    Trybe Capital Management LP        quarter-end   26.2%/yr (excess  +4.9)   after filing   10.9%/yr (excess  -3.2)
+    Shannon River Fund Management LLC  quarter-end   25.9%/yr (excess  +4.6)   after filing   19.6%/yr (excess  +5.3)
+    Whale Rock Capital Management LLC  quarter-end   22.8%/yr (excess  +1.5)   after filing    8.7%/yr (excess  -5.6)
+ROW tech 64 9 12.33 7.55 7
+
+=== special (vs IWM): 39 funds with 20 quarters; ahead of IWM on the page's quarter-end basis in 5y and 3 of 5 years: 23; median days from quarter end to filing 45
+  those ahead : excess over IWM, %/yr: quarter-end basis mean +8.7 median +8.1 | bought after filing mean +8.2 median +6.5 | still ahead after filing 22 of 23
+  all funds   : excess over IWM, %/yr: quarter-end basis mean -0.4 median +2.0 | bought after filing mean +0.1 median +2.7 | still ahead after filing 23 of 39
+    Elliott Investment Management L.P. quarter-end   25.2%/yr (excess +20.3)   after filing   24.8%/yr (excess +22.4)
+    Appaloosa LP                       quarter-end   23.9%/yr (excess +19.0)   after filing   13.7%/yr (excess +11.3)
+    Sessa Capital IM, L.P.             quarter-end   23.5%/yr (excess +18.6)   after filing   17.1%/yr (excess +14.7)
+    Magnetar Financial LLC             quarter-end   22.4%/yr (excess +17.5)   after filing   -4.6%/yr (excess  -7.4)
+    Glendon Capital Management LP      quarter-end   21.5%/yr (excess +16.6)   after filing   21.2%/yr (excess +18.5)
+    Glenview Capital Management, LLC   quarter-end   18.1%/yr (excess +13.2)   after filing   12.5%/yr (excess +10.1)
+    King Street Capital Management, L. quarter-end   16.2%/yr (excess +11.3)   after filing   34.1%/yr (excess +31.7)
+    Silver Point Capital, L.P.         quarter-end   16.2%/yr (excess +11.3)   after filing   16.8%/yr (excess +14.4)
+    Cevian Capital II GP LTD           quarter-end   15.6%/yr (excess +10.7)   after filing   11.6%/yr (excess  +9.2)
+    Mangrove Partners IM, LLC          quarter-end   14.1%/yr (excess  +9.2)   after filing   10.5%/yr (excess  +8.1)
+    Owl Creek Asset Management, L.P.   quarter-end   13.7%/yr (excess  +8.8)   after filing    9.0%/yr (excess  +6.6)
+    Solus Alternative Asset Management quarter-end   13.0%/yr (excess  +8.1)   after filing   11.6%/yr (excess  +9.2)
+ROW special 39 23 8.72 8.21 22
+
+=== generalist (vs SPY): 38 funds with 20 quarters; ahead of SPY on the page's quarter-end basis in 5y and 3 of 5 years: 24; median days from quarter end to filing 45
+  those ahead : excess over SPY, %/yr: quarter-end basis mean +9.4 median +6.5 | bought after filing mean +6.7 median +5.1 | still ahead after filing 22 of 24
+  all funds   : excess over SPY, %/yr: quarter-end basis mean +5.2 median +3.3 | bought after filing mean +4.3 median +2.8 | still ahead after filing 30 of 38
+    Tontine (Jeffrey L. Gendell)       quarter-end   43.0%/yr (excess +30.8)   after filing   23.1%/yr (excess +13.5)
+    Madison Avenue Partners, LP        quarter-end   36.2%/yr (excess +24.0)   after filing   31.8%/yr (excess +22.5)
+    Slate Path Capital LP              quarter-end   28.9%/yr (excess +16.7)   after filing   33.1%/yr (excess +23.8)
+    Maple Rock Capital Partners Inc.   quarter-end   28.0%/yr (excess +15.9)   after filing   21.8%/yr (excess +12.4)
+    Duquesne Family Office LLC         quarter-end   27.8%/yr (excess +15.6)   after filing   19.8%/yr (excess +10.5)
+    NWI Management LP                  quarter-end   27.7%/yr (excess +15.5)   after filing   13.8%/yr (excess  +4.2)
+    Donald Smith & Co., Inc.           quarter-end   27.3%/yr (excess +15.1)   after filing   23.0%/yr (excess +13.4)
+    Clearline Capital LP               quarter-end   24.6%/yr (excess +12.4)   after filing   11.9%/yr (excess  +2.6)
+    Castle Hook Partners LP            quarter-end   24.5%/yr (excess +12.3)   after filing   10.8%/yr (excess  +1.4)
+    Pacific Heights Asset Management L quarter-end   19.6%/yr (excess  +7.4)   after filing   13.4%/yr (excess  +2.8)
+    Rubric Capital Management LP       quarter-end   19.0%/yr (excess  +6.8)   after filing   17.7%/yr (excess  +8.3)
+    Sanders Capital, LLC               quarter-end   18.8%/yr (excess  +6.6)   after filing   15.2%/yr (excess  +5.2)
+ROW generalist 38 24 9.37 6.7 22

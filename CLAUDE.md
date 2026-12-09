@@ -1100,6 +1100,22 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   dated security list, dividends, build gate + tests, peer rules; Special loses its rank), 2 entry by structure + skill
   profile from the filing date + conviction-based accumulation with financing flags, 3 13D/13G/Form 4 feed, 4 one
   registered WRDS test of the tables, 5 specialist panel on the triage company pages, 6 split funds.py + SEC bulk 13F sets.
+- 2026-12-08 FUND TRACKER SECOND REVIEW (user asked again: logic, metric calculations, code, what a top manager tracks; FINDINGS
+  ONLY, nothing changed, awaits her go): docs/research/equity/fund_tracker/review_2026-12-08/SECOND_REVIEW.md (+ scan /
+  recalc / implied / follower / null_sim scripts, output.txt; project doc biotech-research/fund-tracker-second-review-2026-12-08.md).
+  Checks were run before the 7 Dec file was read and reproduce it (Glendon 161.9 -> 21.5, L1 39.6 -> 26.3, 57 stale rows;
+  now 29 of 60 shown funds have a quarter under 80% priced). NEW: (1) third wrong number one: Prescott, Generalists, 145.7
+  -> 16.5%/yr (same Diebold file); (2) a no-skill fund gets 'consistent' 41% of the time (5-27% where the sector fund
+  trailed SPY); 3-of-5 passes 82% of no-skill 5-year winners; (3) bought after the filing (45 days), the lead of funds
+  ahead falls: Biotech +9.2 -> +7.4 pts/yr, Tech +12.3 -> +7.5, Generalists +9.4 -> +6.7 (Mining, Special unchanged);
+  (4) FREE PRICE FIX TESTED: 13F value / shares = quarter-end price (median over filings; 97-100% of 81,052 rows within
+  2 pts of the vendor return): fills 76-94% of the unpriced weight, funds with every quarter 90%+ priced 75 -> 174 of
+  230, 13 changes in who is shown (Energy gets Merewether, Chickasaw); (5) OpenFIGI live: retired CUSIPs return nothing
+  under the US composite code; the retry finds FYBR only on venue codes UB / UX that US_EXCH filters out; (6) manager
+  sources the tracker lacks: Canada 10% early warning + Australia 5% substantial holder notices (Mining, Energy), EU
+  named shorts from 0.5% (UK totals only since 2026-07-13; US Form SHO from 2028-02), N-PORT, Form ADV. Changes proposed
+  to the 7 Dec order: price from the filings first, show quarter-end AND after-filing returns, drop rank tags and
+  'consistent' until the registered test, non-US holder notices for Mining / Energy.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
