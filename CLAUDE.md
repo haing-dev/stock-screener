@@ -802,9 +802,14 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   0.0028, none clears it -> NO PROVEN EDGE; both = frozen paper screens judged only on the live record (quarterly
   formations from 2026-12-31, first reading after 12). Continuing with other investors overrides the registered stop
   rule (M7) and must follow P1-P8.
-  LIVE ENGINE + SITE (section 6 of that file): `screens/` (run.py screens-1.0.0, kan.py kan-live-1.0.0 = the frozen
-  Kantesaria recipe on PUBLIC data: Triage cache panel + SEC facts as filed + FRED DGS10; site.py; web/; data/
-  criteria.json + history.json (A16 numbers)). Workflow `.github/workflows/screens.yml` (after every Triage run, push to
+  LIVE ENGINE + SITE (section 6 of that file): `screens/` (run.py screens-1.0.1, kan.py kan-live-1.0.0 = the frozen
+  Kantesaria recipe on PUBLIC data: Triage cache panel + SEC facts as filed + 10-year yield (FRED API with
+  FRED_API_KEY, else FRED public CSV, which TIMES OUT on GitHub runners, else Treasury CSV); universe = the 1,180
+  largest companies outside the house exclusions (the triage panel lacks most banks/insurers/REITs, so 'top 1,500'
+  cannot be counted there; back-test average 1,182 eligible); site.py; web/; data/criteria.json + history.json (A16
+  numbers)). FIRST RUN 2026-12-09 LIVE: 14 of 1,180 pass; replay of the 8 quarter-end lists 31 Dec 2024 - 30 Nov
+  2026 (as filed, equal weight, before costs): list +14.7%, eligible universe +24.6%, SPY +27.2% (ahead of the
+  universe in 3 of 8 quarters) = the screen LAGGED after the back-test years; pre-freeze check, not the live record. Workflow `.github/workflows/screens.yml` (after every Triage run, push to
   screens/, or by hand; restores the Triage cache read-only) -> branch `screens-site` -> Cloudflare Worker
   "investor-screens" (https://investor-screens.haing-penn.workers.dev); sealed ledger branch `screens-record`
   (formations = quarter-end lists as of that day, sealed once; never force-pushed); `screens-status` (counts only:

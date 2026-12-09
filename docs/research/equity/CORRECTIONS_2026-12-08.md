@@ -116,8 +116,13 @@ small to tell from luck. The screens are frozen and will be judged on what they 
 **Engine** `screens/` (`screens-1.0.0`; rules `screens/kan.py`, `kan-live-1.0.0`): the decisive form of the frozen
 Kantesaria recipe on public data only. It reads the Triage workflow's cache (US companies that file a 10-K, with
 price, market value and traded value at each scan day; SEC XBRL accounts with their filing dates) and the 10-year
-Treasury yield from FRED. Universe: the 1,500 largest by market value with a price of $5 or more and $2m or more
-traded a day; banks, insurers, real estate and biotech are outside the screen.
+Treasury yield (FRED's API, else FRED's public file, else the Treasury's own file). Universe: the 1,180 largest
+companies outside banking, insurance, real estate and biotech, with a price of $5 or more and $2m or more traded a
+day (`screens-1.0.1`). The recipe says "the 1,500 largest less those industries", which was 1,182 companies a
+quarter in the back-test (75,658 eligible stock-quarters over 64 quarter-ends). The triage data never screens most
+of those industries, so the 1,500 cannot be counted there; the cut-off is set on the eligible side instead. The first
+run (1.0.0, top 1,500 of the triage data) had 1,413 eligible, which reached about 230 companies too far down in
+size; the rule was changed on that count, before the first formation, not on any return.
 
 Where it differs from the WRDS back-test (so the live list is not the back-test's list re-run):
 - industries from SEC SIC codes, not GICS history;
@@ -144,6 +149,19 @@ number it is, how many pass today), Track record (the corrected reading of secti
 the replay and the live record). The repository is public, so every company-level figure is encrypted with the
 password in the repository secret `SCREENER_PASSWORD` (until that secret exists: `PORTAL_PASSWORD`; the ledger is
 carried over when the password changes). Logs and branch `screens-status` hold counts only.
+
+**First run, 2026-12-09** (run 48207447770, counts on branch `screens-status`): 14 of 1,180 companies pass all
+eight rules (scan 2026-11-30, prices 2026-12-07, 10-year Treasury 5.01%). Passes by rule: long record 905, no loss
+454, growth on both lines 193, margins 702, capital-light 559, cash yield above the bond 380, industry 711, not a
+serial acquirer 898. The back-test passed 35 a quarter on average (2,266 passes over 64 quarter-ends); the public
+engine passes fewer, partly because the bond yield is higher than in most back-test years.
+
+Replay of the eight quarter-end lists the public data cover (31 Dec 2024 to 30 Nov 2026; accounts as filed, equal
+weight, before costs; lists of 13 to 30 stocks): the list +14.7%, the eligible universe +24.6%, an S&P 500 fund
++27.2%. The list was ahead of the universe in 3 of 8 quarters and of the S&P 500 fund in 2 of 8. These months lie
+after the years the investors were chosen on (most of them after the back-test data end) and before the freeze:
+a check on a different data source, not the live record. It agrees with the reading of section 5: outside
+2021-2025 the screen shows no lead.
 
 **Nygren/Fitch screen**: rules and back-test are on the site; live picks are not, because the recipe needs analysts'
 consensus estimates (not public data). To switch it on: a small LSEG file (about 350 companies, four fields, each
