@@ -1144,6 +1144,28 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   named shorts from 0.5% (UK totals only since 2026-07-13; US Form SHO from 2028-02), N-PORT, Form ADV. Changes proposed
   to the 7 Dec order: price from the filings first, show quarter-end AND after-filing returns, drop rank tags and
   'consistent' until the registered test, non-US holder notices for Mining / Energy.
+- 2026-12-09 FUND TRACKER FIXES DONE (user 'go' on: price guards + coverage rule, prices from the filings, after-filing
+  column): crash-triage bccae9c6a + 5eea08f43 (pipeline/funds.py, tests/test_funds.py = 12 synthetic tests run by
+  funds.yml before any build, fundsite/web/app.js). Record: docs/research/equity/fund_tracker/fixes_2026-12-09/FIXES.md
+  (+ check scripts, before_after.txt, checks.txt; project doc biotech-research/fund-tracker-fixes-2026-12-09.md).
+  RULES NOW: (1) qret: quarter-end price at most 7 days old, stopped trading = last close, no 20x up / 50x down day;
+  (2) fits(): a price file must match the filings' own quarterly returns (under half of 4+ quarters = dropped; a file
+  reached only by CUSIP prefix under another name must have matched); (3) repair(): split missing from the vendor file
+  applied from the filings (IES Holdings 2:1, Willis Lease 3:1, Mueller); (4) filing_prices(): 13F value / shares when
+  2+ filers agree within 3% (single filer NOT used: 3.3% off by over 5%); splits from holders' share counts
+  (filing_split, exact ratios; unclear = no price); (5) ranked only with 80%+ of top-20 value priced in EVERY one of
+  the 20 quarters (MIN_COV), others named on the page; (6) last_quarter(): newest quarter used once ticker files are
+  refetched after it (or 25 days); (7) after_filing(): same top 20 from the first close after each filing, benchmark on
+  the same dates, daily prices only. RESULT: shown 58 -> 55; false number ones gone (Glendon 161.9 -> 14.6, Prescott
+  137.1 -> 11.6, L1 39.6 -> 26.5); Energy now has Merewether + Chickasaw; Special 12 -> 6 (merger funds fail coverage);
+  Tontine 56.7 is number one of Generalists (one stock, IES); 204 of 233 funds pass coverage; unpriced top-20 value
+  3-24% -> 0.7-6.9%. FOUND ON THE WAY: 45 wrong CUSIP-to-file matches (data/holdings/cusips.json also holds companies'
+  stakes in OTHER companies: Galapagos -> Gilead, CVRx -> J&J, Intellia -> Caribou; warrants / preferred priced as
+  common); Twelve Data leaves recent splits out of its files. LIMITS: holdings that vanish in the quarter (takeovers)
+  and single-holder names stay unpriced (needs delisted price history); filing prices are price only (spin-offs
+  understated; 8 of 47,489 checked quarters hide a split); Primoris 2026-05-06 (-50% in a day) unresolved. NOT DONE
+  (review items still open): 'consistent' label / rank tags / luck odds, peer groups, dividends, venue codes in
+  US_EXCH, 13D/13G and non-US holder notices, registered WRDS test.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf

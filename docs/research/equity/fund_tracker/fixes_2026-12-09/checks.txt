@@ -1,0 +1,74 @@
+filing return vs market return, each CUSIP-quarter once (top-20 rows of all books):
+  filers agreeing = 1 :   3368 quarters | within 2%  94.2% | within 5%  96.7% | beyond 20% 1.87%
+  filers agreeing = 2 :   4198 quarters | within 2%  99.3% | within 5%  99.8% | beyond 20% 0.10%
+  filers agreeing = 3+:  30273 quarters | within 2%  99.8% | within 5%  99.8% | beyond 20% 0.10%
+single-filer misses beyond 5%: 112
+
+biotech: unpriced 0.66% of top-20 weight; by reason (share of all weight):
+    0.32%  nobody holds it at the end
+    0.31%  one filer only
+    0.03%  filers disagree at start
+    0.01%  filing return out of bounds
+    0.00%  filers disagree at end
+
+resources: unpriced 1.84% of top-20 weight; by reason (share of all weight):
+    1.26%  nobody holds it at the end
+    0.30%  one filer only
+    0.17%  filers disagree at start
+    0.12%  filers disagree at end
+
+energy: unpriced 1.80% of top-20 weight; by reason (share of all weight):
+    1.03%  nobody holds it at the end
+    0.47%  one filer only
+    0.22%  filers disagree at start
+    0.07%  filers disagree at end
+
+financials: unpriced 2.13% of top-20 weight; by reason (share of all weight):
+    1.40%  one filer only
+    0.59%  nobody holds it at the end
+    0.06%  filers disagree at start
+    0.04%  filing return out of bounds
+    0.03%  filers disagree at end
+    0.01%  split unclear
+
+tech: unpriced 0.91% of top-20 weight; by reason (share of all weight):
+    0.62%  nobody holds it at the end
+    0.25%  one filer only
+    0.02%  filers disagree at end
+    0.01%  split unclear
+    0.01%  filers disagree at start
+
+special: unpriced 6.94% of top-20 weight; by reason (share of all weight):
+    5.68%  nobody holds it at the end
+    1.08%  one filer only
+    0.12%  filers disagree at start
+    0.03%  filers disagree at end
+    0.03%  filing return out of bounds
+    0.01%  split unclear
+
+generalist: unpriced 1.44% of top-20 weight; by reason (share of all weight):
+    0.81%  one filer only
+    0.59%  nobody holds it at the end
+    0.02%  filers disagree at start
+    0.01%  filers disagree at end
+    0.01%  split unclear
+    0.00%  filing return out of bounds
+refused price files: 45 | weight share of all top-20 rows: 0.36%
+  with proof required (found by CUSIP prefix under another name): 32 | on the evidence alone: 13
+     6.39 366505204 GARRETT MOTION INC         -> T:GTX                      quarters compared  5 matching  1; with single filers  5 matching  1 
+  47359  no split -> right
+     32  no split -> unclear
+     11  set aside: file adjusted by a factor, holders unchanged (spin-off)
+    102  set aside: file and filings differ, no factor explains it
+      8  split -> missed
+     49  split -> right
+     41  split -> unclear
+missed:
+    ('2026-03-31', 'SBS', 'factor', 5.0, "filings' price ratio", 0.189, 'holders', [4.5304])
+    ('2023-03-31', 'CR', 'factor', 1.5, "filings' price ratio", 0.785, 'holders', [2.3])
+    ('2024-09-30', 'LRCX', 'factor', 10.0, "filings' price ratio", 0.089, 'holders', [9.3333, 9.6427, 20.9108])
+    ('2021-12-31', 'LUXE', 'factor', 1.5, "filings' price ratio", 0.577, 'holders', [0.9126, 1.1217, 1.4535])
+    ('2022-03-31', 'GOLD', 'factor', 2.0, "filings' price ratio", 0.417, 'holders', [1.9059, 2.71, 4.7379])
+    ('2024-09-30', 'TSCO', 'factor', 5.0, "filings' price ratio", 0.182, 'holders', [0.5032, 4.2701, 4.798, 6.561])
+    ('2024-12-31', 'SNEX', 'factor', 1.5, "filings' price ratio", 0.78, 'holders', [1.1068, 1.4425])
+    ('2025-12-31', 'SNEX', 'factor', 1.5, "filings' price ratio", 0.848, 'holders', [1.242, 1.4357, 1.448, 1.7123])

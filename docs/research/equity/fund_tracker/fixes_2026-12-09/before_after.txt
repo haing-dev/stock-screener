@@ -1,0 +1,107 @@
+
+=== biotech vs XBI: last_q 2026-09-30 -> 2026-09-30 | XBI a5    4.6 ->    4.6 | SPY   12.2 ->   12.2
+  shown 9 -> 11 | with 20 quarters 34 -> 34 | consistent 9 -> 11 | pass coverage 33 | unranked-but-consistent 0
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 Fairmount Funds Management LLC          33.4    33.6    4     100      94      2  -12.0/ -12.0 |   36.1    3.1   32.9 (  29.9)     81
+   2 Commodore Capital LP                    26.5    27.3    4     100      92      3  -10.0/ -10.0 |   17.2    3.1   14.1 (  21.9)     91
+   3 SilverArc Capital Management, LLC       18.5    19.6    3     100      95      7   -6.5/  -6.5 |   12.5    3.9    8.6 (  13.9)     67
+   4 Sofinnova Investments, Inc.             17.4    17.1    3     100      96      1    6.0/   6.0 |    9.1    3.1    6.0 (  12.8)     93
+   5 Tri Locum Partners LP                   14.6    15.2    4     100      96      5   -0.1/  -0.1 |   16.1    3.1   12.9 (  10.2)     79
+   6 Avoro Capital Advisors LLC              13.5    14.2    3     100      96      1  -12.3/ -12.3 |   13.5    3.1   10.3 (   9.4)     86
+   7 Integral Health Asset Management,       12.5    13.7    3     100      94      4   -7.4/  -7.4 |    9.7    3.2    6.5 (   8.2)     88
+   8 Baker Bros. Advisors LP                 13.6    13.3    3     100      99      0   12.0/  12.0 |   12.3    3.1    9.1 (   8.9)     97
+   9 Affinity Asset Advisors, LLC            11.9    12.9    3     100      97      4    –  /  -9.1 |   11.6    3.3    8.3 (   8.9)     79  NEW
+  10 Octagon Capital Advisors LP             13.7    12.7    4     100      96      2  -24.4/ -24.4 |    4.1    3.1    0.9 (   9.3)     84
+  11 Vivo Capital, LLC                       10.7    12.3    3      99      82      1    –  / -20.5 |    4.3    3.2    1.1 (   8.5)     74  NEW
+  largest a5 moves (pts/yr): [('NEA Management Company', -5.2), ('Soleus Capital Managem', -1.9), ('Tang Capital Managemen', -1.1), ('Octagon Capital Adviso', -1.1), ('Redmile Group, LLC', -1.0)] ... [('Logos Global Managemen', 1.1), ('Integral Health Asset ', 1.3), ('Venrock (VR Adviser, L', 1.6), ('Vivo Capital, LLC', 1.7), ('Eversept Partners, LP', 2.9)]
+   H Caligan Partners LP                a5    –   ->    –    cov    100 min    100
+   H Duquesne Family Office LLC         a5   27.6 ->   28.2  cov    100 min    100
+   H Opaleye Management Inc.            a5    7.5 ->    6.5  cov    100 min     93
+
+=== resources vs XME: last_q 2026-09-30 -> 2026-09-30 | XME a5   19.9 ->   19.9 | SPY   12.2 ->   12.2
+  shown 4 -> 3 | with 20 quarters 9 -> 9 | consistent 4 -> 4 | pass coverage 8 | unranked-but-consistent 1
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 Helikon Investments Ltd                 37.9    37.9    4     100      98      0   -2.8/  -2.8 |   32.0   16.1   15.9 (  18.0)     98
+   2 Kopernik Global Investors, LLC          29.3    32.2    5     100      87     20    3.1/   3.2 |   25.3   14.6   10.7 (   9.4)     64
+   3 L1 Capital Pty Ltd                      39.6    26.5    3     100      88      3   11.5/  11.5 |   16.6   14.5    2.2 (   6.4)     83
+   - LEFT: SailingStone Capital Partners LLC        a5   20.4 ->   22.4  (coverage 65%)
+  not ranked for coverage (consistent otherwise): [('SailingStone Capital Partner', '22.4', '65% 2022-12-31')]
+  largest a5 moves (pts/yr): [('L1 Capital Pty Ltd', -13.1), ('Encompass Capital Advi', -3.6), ('Foundation Resource Ma', -0.7), ('Helikon Investments Lt', -0.1), ('Euro Pacific Asset Man', 0.3)] ... [('Euro Pacific Asset Man', 0.3), ('CoreCommodity Manageme', 0.4), ('Sprott Inc.', 0.5), ('SailingStone Capital P', 2.1), ('Kopernik Global Invest', 2.9)]
+
+=== energy vs XLE: last_q 2026-09-30 -> 2026-09-30 | XLE a5   18.7 ->   18.7 | SPY   12.2 ->   12.2
+  shown 0 -> 2 | with 20 quarters 22 -> 22 | consistent 0 -> 2 | pass coverage 20 | unranked-but-consistent 0
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 Merewether Investment Management,       26.4    25.2    3     100      92     14    –  /   3.6 |   22.8   16.9    5.9 (   7.6)     62  NEW
+   2 Chickasaw Capital Management LLC        19.4    19.8    3     100      90     11    –  /   1.7 |   19.7   19.0    0.7 (   0.6)     72  NEW
+  largest a5 moves (pts/yr): [('Encompass Capital Advi', -3.6), ('HITE Hedge Asset Manag', -2.0), ('Sourcerock Group LLC', -1.9), ('Yaupon Capital Managem', -1.4), ('Merewether Investment ', -1.2)] ... [('Chickasaw Capital Mana', 0.5), ('Zimmer Partners, LP', 0.8), ('W. H. Reaves & Co., In', 0.8), ('Contrarian Capital Man', 1.3), ('Condire Management, LP', 7.3)]
+
+=== financials vs XLF: last_q 2026-09-30 -> 2026-09-30 | XLF a5    7.3 ->    7.3 | SPY   12.2 ->   12.2
+  shown 2 -> 3 | with 20 quarters 24 -> 24 | consistent 2 -> 3 | pass coverage 23 | unranked-but-consistent 0
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 QVT Financial LP                        27.1    26.5    3     100      98      1    3.9/   3.9 |   24.1    7.6   16.5 (  20.5)     86
+   2 INCA Investments LLC                    16.0    16.0    3     100      91      0   -9.7/  -9.7 |   18.4    7.7   10.7 (   8.7)     91
+   3 M3F, Inc.                                9.8    14.0    3      95      89     17    –  / -15.6 |   12.6    7.2    5.4 (   7.3)     68  NEW
+  largest a5 moves (pts/yr): [('Azora Capital LP', -2.0), ('Rhino Investment Partn', -2.0), ('Stieven Capital Adviso', -1.7), ('Algebris (UK) Ltd', -1.3), ('FJ Capital Management ', -0.9)] ... [('GoodHaven Capital Mana', 0.1), ('BloombergSen Inc.', 0.5), ('Brave Warrior Advisors', 1.0), ('Fourthstone LLC', 1.7), ('M3F, Inc.', 4.2)]
+
+=== tech vs XLK: last_q 2026-09-30 -> 2026-09-30 | XLK a5   21.3 ->   21.3 | SPY   12.2 ->   12.2
+  shown 9 -> 8 | with 20 quarters 64 -> 64 | consistent 9 -> 9 | pass coverage 61 | unranked-but-consistent 1
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 FengHe Fund Management Pte. Ltd.        62.3    59.7    5     100      90      2  -22.4/ -22.4 |   38.7   16.3   22.4 (  41.0)     88
+   2 Analog Century Management LP            41.3    44.9    4     100      97      2   -9.0/  -9.0 |   26.6   15.0   11.5 (  20.1)     94
+   3 Peconic Partners LLC                    32.3    32.0    3     100      99      1  -27.8/ -27.8 |   27.2   14.1   13.1 (  11.0)     96
+   4 Polar Capital Holdings Plc              30.7    31.9    4     100     100     14   -4.5/  -4.5 |   15.2   14.1    1.1 (   9.4)     53
+   5 Oak Grove Capital LLC                   29.3    29.1    4     100      88      4   -3.6/  -3.6 |   25.8   19.0    6.8 (   8.1)     75
+   6 Trybe Capital Management LP             25.1    25.1    4     100     100      0  -10.2/ -10.2 |   10.6   14.1   -3.5 (   3.9)    100
+   7 Shannon River Fund Management LLC       25.0    23.4    4     100      89     10  -13.7/ -13.7 |   19.1   14.3    4.8 (   4.1)     73
+   8 Whale Rock Capital Management LLC       22.8    22.4    3     100      95      3  -15.3/ -15.3 |    8.7   14.3   -5.6 (   1.5)     86
+   - LEFT: Keywise Capital Management (HK) Ltd      a5   31.2 ->   29.6  (coverage 80%)
+  not ranked for coverage (consistent otherwise): [('Keywise Capital Management (', '29.6', '80% 2022-06-30')]
+  largest a5 moves (pts/yr): [('Pennant Investors, LP', -5.8), ('Permit Capital, LLC', -3.4), ('FengHe Fund Management', -2.6), ('Nishkama Capital, LLC', -2.6), ('Atreides Management, L', -2.5)] ... [('Ashe Capital Managemen', 3.2), ('Analog Century Managem', 3.6), ('Light Street Capital M', 4.5), ('Divisar Capital Manage', 4.8), ('Needham Investment Man', 10.2)]
+
+=== special vs IWM: last_q 2026-09-30 -> 2026-09-30 | IWM a5    4.9 ->    4.9 | SPY   12.2 ->   12.2
+  shown 12 -> 6 | with 20 quarters 39 -> 42 | consistent 12 -> 12 | pass coverage 25 | unranked-but-consistent 6
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 Sessa Capital IM, L.P.                  23.2    24.3    4     100      87     26   -1.0/   1.5 |   17.1    2.4   14.7 (  19.2)     55
+   2 Appaloosa LP                            23.9    23.6    5     100      98      0   -3.8/  -3.8 |   13.7    2.4   11.3 (  19.0)     95
+   3 Elliott Investment Management L.P.      25.2    23.3    4     100      89      7   15.5/  15.5 |   24.8    2.4   22.4 (  20.3)     66
+   4 Glenview Capital Management, LLC        18.1    16.7    4     100      96      4   10.1/  10.1 |   12.4    2.4   10.1 (  13.2)     88
+   5 Silver Point Capital, L.P.              16.2    16.3    4     100      93     13  -15.0/ -15.0 |   15.9    2.4   13.5 (  11.4)     63
+   6 Solus Alternative Asset Management      13.0    13.7    4     100      95     27   18.1/  18.2 |   11.6    2.4    9.2 (   8.1)     56
+   - LEFT: Glendon Capital Management LP            a5  161.9 ->   14.6  (coverage 52%)
+   - LEFT: Magnetar Financial LLC                   a5   22.4 ->   22.9  (coverage 58%)
+   - LEFT: King Street Capital Management, L.P.     a5   15.7 ->   10.7  (coverage 63%)
+   - LEFT: Cevian Capital II GP LTD                 a5   15.6 ->   17.3  (coverage 60%)
+   - LEFT: Mangrove Partners IM, LLC                a5   13.3 ->   19.1  (coverage 79%)
+   - LEFT: Owl Creek Asset Management, L.P.         a5   13.3 ->   11.7  (no longer consistent)
+  not ranked for coverage (consistent otherwise): [('Monarch Alternative Capital ', '26.4', '64% 2022-12-31'), ('Magnetar Financial LLC', '22.9', '58% 2023-09-30'), ('Mangrove Partners IM, LLC', '19.1', '79% 2022-06-30'), ('Engine Capital Management, L', '18.0', '68% 2022-06-30'), ('Cevian Capital II GP LTD', '17.3', '60% 2022-06-30'), ('Glendon Capital Management L', '14.6', '52% 2026-03-31')]
+  largest a5 moves (pts/yr): [('Glendon Capital Manage', -147.3), ('Engaged Capital LLC', -6.9), ('King Street Capital Ma', -5.0), ('Baupost Group LLC', -4.2), ('Whitebox Advisors LLC', -2.0)] ... [('Anchorage Capital Grou', 6.7), ('Mason Capital Manageme', 7.1), ('Water Island Capital L', 10.2), ('TIG Advisors, LLC', 14.1), ('Pentwater Capital Mana', 16.6)]
+
+=== generalist vs SPY: last_q 2026-09-30 -> 2026-09-30 | SPY a5   12.2 ->   12.2 | SPY   12.2 ->   12.2
+  shown 22 -> 22 | with 20 quarters 38 -> 38 | consistent 22 -> 23 | pass coverage 34 | unranked-but-consistent 1
+   # fund                               a5 before  a5 now beat cov med cov min  fil%     lastq b/a | after-filing: fund  bench  excess (qtr-end same rows excess)  cov
+   1 Tontine (Jeffrey L. Gendell)            42.2    56.7    5     100      98      5  -46.2/ -11.9 |   32.7    9.6   23.1 (  44.8)     84
+   2 Madison Avenue Partners, LP             35.0    38.9    5     100      92      9   -6.3/  -7.2 |   31.3    9.3   22.0 (  23.6)     67
+   3 Slate Path Capital LP                   28.9    29.0    4     100      95     12   -3.3/  -3.3 |   33.1    9.3   23.8 (  16.7)     67
+   4 Duquesne Family Office LLC              27.6    28.2    4     100     100      2   11.1/  11.1 |   19.8    9.3   10.5 (  15.6)     92
+   5 NWI Management LP                       27.6    28.2    4     100     100      2   11.6/  11.6 |   13.8    9.5    4.2 (  15.5)     90
+   6 Donald Smith & Co., Inc.                27.3    25.5    5      97      93     14    3.7/   3.7 |   23.0    9.6   13.4 (  15.1)     74
+   7 Maple Rock Capital Partners Inc.        25.8    24.5    3     100      96     18  -13.8/ -13.8 |   20.6    9.3   11.3 (  13.7)     66
+   8 Castle Hook Partners LP                 24.1    22.0    4     100      94      4   -6.6/  -6.6 |   10.9    9.4    1.5 (  11.9)     87
+   9 Clearline Capital LP                    21.0    20.5    3     100      93     15  -10.3/ -10.3 |   10.0    9.3    0.7 (   8.9)     60
+  10 Pacific Heights Asset Management L      19.6    19.4    3     100      93      2    2.3/   2.7 |   13.4   10.7    2.8 (   7.4)     91
+  11 Sanders Capital, LLC                    18.8    18.8    4     100     100      0    2.7/   2.7 |   15.3   10.1    5.2 (   6.6)    100
+  12 PointState Capital LP                   18.0    18.7    4     100     100      3   -3.3/  -3.3 |   15.2    9.3    5.9 (   6.4)     92
+  13 Abrams Bison Investments, LLC           17.5    18.3    4     100      93      4   -6.4/  -6.4 |   15.0    9.3    5.7 (   5.4)     85
+  14 Greenlight Capital (DME Capital Ma      17.7    17.4    3     100      84     14  -10.6/ -10.6 |   13.6    9.3    4.3 (   5.5)     66
+  15 Portolan Capital Management, LLC         7.0    16.3    3     100      91     13    –  / -18.3 |    2.7    9.3   -6.6 (  -5.6)     69  NEW
+  16 Rubric Capital Management LP            18.9    16.1    3     100      94     11   -7.1/  -7.1 |   17.3    9.4    7.9 (   6.8)     67
+  17 AltraVue Capital, LLC                   16.0    16.1    4     100      88      3  -22.5/ -20.1 |   14.0   10.3    3.6 (   4.5)     84
+  18 Cartenna Capital, LP                    15.2    15.8    3     100      95      6    –  /  -7.2 |   11.1    9.4    1.7 (   3.0)     80  NEW
+  19 Kensico Capital Management Corp         15.9    15.5    4     100      96      3  -18.6/ -18.6 |   14.6    9.3    5.3 (   3.7)     84
+  20 Lyrical Asset Management LP             14.9    14.3    4     100      97      2   -1.5/  -1.5 |   12.5    9.6    2.9 (   2.8)     90
+  21 Metropolis Capital Ltd                  14.3    13.3    3     100     100      2    5.8/   5.8 |   14.4   12.0    2.5 (   2.1)     94
+  22 Contrarius Investment Management        17.1    12.8    3     100      88     22   -4.4/  -4.4 |   18.9   10.2    8.7 (   6.3)     63
+   - LEFT: Prescott Group Capital Management, L.L.C a5  137.1 ->   11.6  (coverage 72%)
+   - LEFT: Hill City Capital, LP                    a5   13.8 ->   14.9  (coverage 74%)
+  not ranked for coverage (consistent otherwise): [('WindAcre Partnership LLC', '13.2', '54% 2022-12-31')]
+  largest a5 moves (pts/yr): [('Prescott Group Capital', -125.5), ('Contrarius Investment ', -4.3), ('Rubric Capital Managem', -2.8), ('Castle Hook Partners L', -2.1), ('Invenomic Capital Mana', -2.0)] ... [('No Street GP LP', 1.5), ('WindAcre Partnership L', 3.6), ('Madison Avenue Partner', 3.9), ('Portolan Capital Manag', 9.3), ('Tontine (Jeffrey L. Ge', 14.5)]
