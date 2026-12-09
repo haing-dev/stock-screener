@@ -1145,7 +1145,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   to the 7 Dec order: price from the filings first, show quarter-end AND after-filing returns, drop rank tags and
   'consistent' until the registered test, non-US holder notices for Mining / Energy.
 - 2026-12-09 FUND TRACKER FIXES DONE (user 'go' on: price guards + coverage rule, prices from the filings, after-filing
-  column): crash-triage bccae9c6a + 5eea08f43 (pipeline/funds.py, tests/test_funds.py = 12 synthetic tests run by
+  column): crash-triage bccae9c6a + 5eea08f43 (pipeline/funds.py, tests/test_funds.py = synthetic tests run by
   funds.yml before any build, fundsite/web/app.js). Record: docs/research/equity/fund_tracker/fixes_2026-12-09/FIXES.md
   (+ check scripts, before_after.txt, checks.txt; project doc biotech-research/fund-tracker-fixes-2026-12-09.md).
   RULES NOW: (1) qret: quarter-end price at most 7 days old, stopped trading = last close, no 20x up / 50x down day;
@@ -1166,6 +1166,17 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   understated; 8 of 47,489 checked quarters hide a split); Primoris 2026-05-06 (-50% in a day) unresolved. NOT DONE
   (review items still open): 'consistent' label / rank tags / luck odds, peer groups, dividends, venue codes in
   US_EXCH, 13D/13G and non-US holder notices, registered WRDS test.
+  DATA JOB (same day, crash-triage c9ccf706c + 4d96966d5; 13 tests): (8) prices(): ONE try per Twelve Data call;
+  out of credits (HTTP 429) ends that book's price step at once, three other failures in a row end it; a refused
+  call never becomes 'none:' (known_to() reads 'none:' as stopped trading); TD_DAY 450 -> 400 (plan 800 a day, the
+  screener's prices.yml takes up to 380). WHY: the first run after the push ran 2h21m (stopped by hand): refused
+  calls were retried 5x (~90 s a ticker) without counting, the day's credits ran out, and the run overlapped the
+  screener's prices-and-episodes job, which hit its 70-minute limit and saved nothing (re-run by hand with
+  twelvedata=0: OK). Final runs 10 and 6 minutes; runner output identical to a local build in all 7 tabs.
+  LESSON: a push to pipeline/funds.py starts a fund run that shares Twelve Data's 8 calls a minute with the
+  screener's price job; check `gh run list` first. OPEN (screener, reported, not changed): prices.py massive_daily
+  raises on Massive's 403 for the current day after saving the earlier days -> the job falls back to up to 380
+  Twelve Data calls a day; its state is written only inside the ticker loops.
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf

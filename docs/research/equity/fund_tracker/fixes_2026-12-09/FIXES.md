@@ -2,8 +2,9 @@
 
 Follows the second review (`../review_2026-12-08/SECOND_REVIEW.md`). Done on the user's "go": price guards and a
 coverage rule, prices from the filings, an after-filing return column.
-Code: crash-triage `bccae9c6a` and `5eea08f43` (`pipeline/funds.py`, `tests/test_funds.py`, `fundsite/web/app.js`,
-`.github/workflows/funds.yml`). All numbers below: seven tabs, 20 quarters to 2026-09-30, repo data of 2026-12-09.
+Code: crash-triage `bccae9c6a`, `5eea08f43`, and for the data job `c9ccf706c`, `4d96966d5` (`pipeline/funds.py`,
+`tests/test_funds.py`, `fundsite/web/app.js`, `.github/workflows/funds.yml`).
+All numbers below: seven tabs, 20 quarters to 2026-09-30, repo data of 2026-12-09.
 
 ## 1. Rules now in force
 
@@ -16,6 +17,7 @@ Code: crash-triage `bccae9c6a` and `5eea08f43` (`pipeline/funds.py`, `tests/test
 | 5 | Still unpriced = left out of that quarter. A fund is ranked only if 80% or more of its top-20 value is priced in every one of the 20 quarters. Others are named on the page with the failing quarter. | A return resting on half a book. |
 | 6 | The newest quarter is used once the ticker files have been refetched after it (under 1% of top-20 value waiting), or 25 days after the quarter end. | Blank or wrong tables in the week after each quarter end. |
 | 7 | New column "Bought after filing": the same top 20 bought at the first close after each 13F was filed, held to the first close after the next filing; the sector fund over the same dates. Daily prices only; marked * when they cover under 80% of the top 20 in a quarter. | Reading a quarter-end return as something a follower could have earned. |
+| 8 | Price download: one try per vendor call. Out of credits ends a tab's price step at once; three other failures in a row end it. A refused call never marks a ticker "vendor has no data". Daily budget 400 calls (was 450). | A run that retried every due ticker for hours (section 6); a refusal read as "stopped trading" by rule 1. |
 
 ## 2. What changed on the page
 
@@ -59,7 +61,7 @@ Full before / after per fund: `before_after.txt`.
 
 | Check | Result |
 |---|---|
-| Tests (`tests/test_funds.py`, synthetic data, run by the workflow before any build) | 12 pass, also on the GitHub runner. Breaking any one rule (stale limit, two-filer rule, coverage floor, jump limit, fit tolerance) fails at least one test. |
+| Tests (`tests/test_funds.py`, synthetic data, run by the workflow before any build) | 13 pass, also on the GitHub runner. Breaking any one rule (stale limit, two-filer rule, coverage floor, jump limit, fit tolerance, the price-download rules) fails at least one test. |
 | Filing price against daily price, each CUSIP-quarter once (`acc.py`) | 2 filers agreeing: 99.8% within 5% (4,198 quarters). 3+: 99.8% (30,273). One filer: 96.7% (3,368), 1.9% off by more than 20%: not used. |
 | Split read from share counts, against the daily files (47,489 CUSIP-quarters, `splits_score.py`) | No split: right 47,359, called unclear 32. Split: right 49, unclear 41, missed 8 (3:2 splits, or every holder traded). |
 | Refused price files (`fitlist.py`) | 45, each checked by name; no correct file among those refused on evidence. |
@@ -67,6 +69,7 @@ Full before / after per fund: `before_after.txt`.
 | After-filing chain recomputed quarter by quarter for one fund (Tontine) | Same result as the function (32.7% a year against SPY 9.6%). |
 | Days after a quarter end, simulated on the real data | Nothing refetched: tables stay on the previous quarter. All refetched: move to the new quarter. |
 | Page | Renders on all seven tabs and a fund page, no console errors; old data files still render. |
+| Workflow output against a local build of the same code and data (final run, 10:12 UTC) | Identical in all seven tabs: same funds, order and figures. |
 
 Outputs: `checks.txt`. Scripts run from `crash-triage/pipeline` (`python3 <script> <book>`).
 
@@ -86,6 +89,22 @@ Outputs: `checks.txt`. Scripts run from `crash-triage/pipeline` (`python3 <scrip
 - Tontine is number one of Generalists at 56.7% a year on one stock (IES Holdings, a control stake): right by the
   method, a peer-group question.
 
+## 6. The data job after the push
+
+- The first run after the push ran 2 h 21 min and was stopped by hand. Cause: the price step. A call the price
+  vendor refuses (HTTP 429) was retried five times, about 90 seconds a ticker, and not counted against the run's
+  budget. The run overlapped the screener's daily price job (same vendor key, 8 calls a minute) and the day's
+  credits then ran out (fund job 422 calls, the screener's job up to 380, plan 800). The Special situations tab
+  alone took 87 minutes.
+- The screener's price job passed its 70-minute limit in that overlap and saved nothing. Re-run by hand without
+  vendor calls: closes of 8 Dec for 597 companies, three new crashes and four new slides saved.
+- Fix: rule 8. The next two runs took 10 and 6 minutes. The share of tickers marked "no data" that day (14 of 182
+  calls) is in the usual range; by ticker they read as delisted shares, warrants and units.
+- Open, screener side, not changed: `pipeline/prices.py` `massive_daily` stops with an error when Massive refuses
+  the current day (403 before that day's bars exist), after it has saved the earlier days. The job then falls
+  back to the vendor for up to 380 tickers, which is what makes the shared credits tight. Its state is written
+  only inside the ticker loops.
+
 ## In plain terms
 
 The tables no longer rest on broken prices. Three funds that looked like the best in their tab were artefacts of a
@@ -93,3 +112,4 @@ bad price file and are gone from the top. Holdings that used to be skipped becau
 are now priced from what the funds themselves reported, and a fund is ranked only when at least 80% of its top 20
 has a price in every quarter. A new column shows what someone copying the filings would have earned. What still
 cannot be priced is mostly takeover targets in the quarter the deal closes, so merger funds stay off the ranking.
+The job that feeds the page now stops asking the price vendor when credits run out, instead of retrying for hours.
