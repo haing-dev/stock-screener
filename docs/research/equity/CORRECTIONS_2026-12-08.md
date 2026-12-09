@@ -65,4 +65,48 @@ is connected (its record starts at its first live formation, not before).
 
 ## 5. Results of the re-reading (A16)
 
-Added after the run.
+Job `eq_score_v3` ran 2026-12-08 20:01 PC time (eq_score 1.2.0; report `scorecard_v1/eq_score_v3_report.txt`; the
+numbers for the site are in `screens/data/history.json`). The broad form is the stored registered run, unchanged.
+
+| 2010-2025, all passers held equally | Kantesaria screen | Nygren/Fitch screen | Market |
+|---|---|---|---|
+| Return a year | 15.2% | 13.1% | 14.1% |
+| 100 became | 964 | 718 | 821 |
+| Worst fall | -23.0% | -40.1% | -24.8% |
+| Similar stocks (same sectors), a year | 12.7% | 12.4% | |
+| Plain quant portfolio, a year | 13.3% | 13.3% | |
+| Calendar years ahead of the market | 10 of 16 | 8 of 16 | |
+| Five-year windows ahead of the market (133 windows) | 56%, median gap +0.2% a year | 36%, median gap -1.1% a year | |
+| Place of 2021-2025 among the 133 windows, against the market | 37th | 8th | |
+| Place of 2021-2025, against similar stocks | 14th | 1st (the best of all) | |
+| 2010-2020 against the market, a year | +0.5% (s.e. 1.4%) | -1.7% (s.e. 2.6%) | |
+| 2010-2020 against similar stocks, a year | -0.6% (s.e. 1.1%) | -1.6% (s.e. 1.6%) | |
+| 2021-2025 against the market, a year | +4.0% (s.e. 3.4%) | +3.7% (s.e. 4.9%) | |
+| 2021-2025 against similar stocks, a year | +8.0% (s.e. 2.1%) | +6.6% (s.e. 3.2%) | |
+| Left after six style factors, whole period, a year | +1.0% (t 0.6) | +0.1% (t 0.0) | |
+| Left after six style factors, 2010-2020 | -0.1% (t -0.1) | -0.1% (t -0.1) | |
+| Main style tilt | profitable companies (0.30), smaller size (0.51) | cheap companies (0.57) | |
+
+Concentrated forms: Kantesaria 10 stocks 15.9% a year, worst fall -34.9%, ahead of the market in 40% of five-year
+windows, -1.8% a year after factors in 2010-2020; Nygren/Fitch 50 stocks 13.0% a year, worst fall -39.5%.
+
+Reading, by weakness:
+- **R1 best window.** The five years shown in A15 were among the best five the screens ever had: 37th and 8th of
+  133 against the market, 14th and 1st against similar stocks. Over the whole record the Kantesaria screen is about
+  one point a year ahead of the market and the Nygren/Fitch screen one point behind, with far deeper falls.
+- **R2 selection window.** Before the years the investors were chosen on, neither screen beat the market or
+  similar stocks (all four differences inside one standard error of zero, three of them negative). The whole
+  advantage sits in 2021-2025.
+- **R3 style.** After the six factors nothing is left that can be told from zero (t 0.6 and 0.0). The Kantesaria
+  screen is a profitable-company list held at equal weight; the Nygren/Fitch screen is a cheap-company list.
+- **R4 survivors.** Bar for nine tries 0.0028. T003: portfolio test 0.0136, winners 0.097. T004: winners 0.020,
+  portfolio 0.372. None clears it.
+- **R5 noise.** Only one margin in the table is more than two standard errors from zero outside 2021-2025: none.
+
+What the history supports: the Kantesaria screen is a sensible quality list that kept up with the market with a
+similar worst fall; the Nygren/Fitch screen lagged. What it does not support: an edge for either. Both stay paper
+screens; the live record from 2026-12-31 decides.
+
+Plain-terms summary: read properly, the history shows no proven advantage. The strong five years were the best
+stretch, they were the years the investors were picked on, and what is left after ordinary style effects is too
+small to tell from luck. The screens are frozen and will be judged on what they pick from here.

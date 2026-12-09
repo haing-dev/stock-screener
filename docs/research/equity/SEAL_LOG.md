@@ -113,3 +113,4 @@ conviction holdings job (R2) will be the fourth, with its code hash entered befo
 - 2026-12-04 eq_shf 1.0.0 (e96c587e...): sector fund leaderboards (energy XLE, materials XME, financials XLF, tech XLK) for the Fund Tracker tabs (SECTOR_HF_LEADERBOARD_REGISTRATION.md); jobs eq_shf_pull_v1, eq_shf_v1.
 - 2026-12-07 eq_shf 1.1.0: report part 10 generalists (no new pull; registration addendum 1.1); job eq_shf_v2.
 - 2026-12-08: A16: eq_score 1.2.0 (code 3610d2ff..., `audit` + `ols_nw` added; run_pod / summary / recent unchanged). `eq_score_v3` queued (T003, T004: the whole 2010-2025 record re-read without a chosen window; reads the stored ref_*, rc_*, eq_conv_panel and hs_series data sets cut at 2025-12-31; stores nothing; descriptive, user request 2026-12-08).
+- 2026-12-08: eq_score_v3 RAN 20:01 PC (1.2.0, 113 s): A16 whole-record re-reading of T003 and T004; nothing stored; CORRECTIONS_2026-12-08.md section 5.
