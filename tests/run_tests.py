@@ -1179,6 +1179,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_score smoke", _r.returncode == 0 and "SCORE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Investor screens (screens/: frozen Kantesaria recipe on public data, replay, sealed record, private site;
+# docs/research/equity/CORRECTIONS_2026-12-08.md): rules by hand, real SEC samples, planted rows, ledger, site build
+print("\nInvestor screens (screens 1.0.0, real SEC samples + planted rows)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "screens_smoke.py")],
+                    capture_output=True, text=True)
+check("screens smoke", _r.returncode == 0 and "SCREENS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}")
 sys.exit(1 if failures else 0)

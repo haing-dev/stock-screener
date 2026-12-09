@@ -1,0 +1,263 @@
+"""Smoke test of the investor screens (screens/): the frozen Kantesaria rules on real SEC samples, the screen logic on
+planted rows, the as-filed replay, the sealed record and the site build. No network.
+
+  python3 tests/screens_smoke.py              run the checks
+  python3 tests/screens_smoke.py --demo DIR   also build an UNENCRYPTED preview site with 1,500 invented companies
+"""
+import gzip
+import json
+import os
+import random
+import sys
+import tempfile
+import types
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.environ["Y10"] = "0.02"
+
+from qs.extract import CompanyData          # noqa: E402
+from qs.pit import facts_as_of              # noqa: E402
+from qs.portal import Sealer                # noqa: E402
+from screens import kan, run, site          # noqa: E402
+
+SAMPLES = os.path.join(ROOT, "tests", "real_samples")
+SIC = {"msft": 7372, "aapl": 3571, "ma": 7389, "mco": 7320, "spgi": 7320, "fico": 7372, "adp": 7374, "cost": 5399,
+       "ko": 2080, "hsy": 2060, "jnj": 2834, "intc": 3674, "lrcx": 3559, "odfl": 4213, "pool": 5090, "tjx": 5651,
+       "dhi": 1531, "tol": 1531, "ggg": 3561, "fls": 3561, "ait": 5080, "fix": 1700, "rrc": 1311, "veev": 7372,
+       "alab": 3674, "allo": 2836}
+MC = {"msft": 3.6e12, "aapl": 3.5e12, "ma": 4.9e11, "mco": 8.8e10, "spgi": 1.6e11, "fico": 4.2e10, "adp": 1.1e11,
+      "cost": 4.2e11, "ko": 3.0e11, "hsy": 3.6e10, "jnj": 4.0e11, "intc": 1.2e11, "lrcx": 1.3e11, "odfl": 3.6e10,
+      "pool": 1.2e10, "tjx": 1.5e11, "dhi": 4.5e10, "tol": 1.3e10, "ggg": 1.4e10, "fls": 8e9, "ait": 9e9, "fix": 2.5e10,
+      "rrc": 9e9, "veev": 4.5e10, "alab": 2.5e10, "allo": 4e9}
+FACTS, CIK = {}, {}
+for i, nm in enumerate(sorted(SIC)):
+    with gzip.open(os.path.join(SAMPLES, "%s_companyfacts_subset.json.gz" % nm), "rt") as f:
+        sub = json.load(f)
+    c = int(sub.get("cik") or (900000 + i))
+    FACTS[c], CIK[nm] = sub, c
+
+# ---------------------------------------------------------------------------------- 1. industries and helpers
+assert kan.exclusion(6022) == (True, "Banks") and kan.exclusion(6331) == (True, "Insurance")
+assert kan.exclusion(2836)[0] is True and kan.exclusion(2836)[1].startswith("Health care")
+assert kan.exclusion(7372) == (False, None) and kan.exclusion(4953) == (False, None)       # software, waste: in
+assert kan.exclusion(4911) == (False, "Utilities") and kan.exclusion(1311) == (False, "Energy")
+assert kan.exclusion(3571)[1].startswith("Technology hardware") and kan.exclusion(3674) == (False, None)
+assert kan.exclusion(None) == (True, "Industry code unknown")
+assert kan.sector_of(7372) == "Software and IT services" and kan.sector_of(99999) == "Other"
+assert kan._median([3, None, 1, 2]) == 2 and kan._median([1, 2, 3, 4]) == 2.5 and kan._median([None]) is None
+pr = kan._pct_rank([10, None, 30, 20, 20])
+assert pr[0] == 0 and pr[2] == 1 and abs(pr[3] - 0.5) < 1e-9 and pr[3] == pr[4] and 1 not in pr
+assert abs(kan._cagr(200, 100, 5) - (2 ** 0.2 - 1)) < 1e-12 and kan._cagr(-5, 100, 5) == -1.0 and kan._cagr(5, 0, 5) is None
+print("industries, medians, percentile ranks, growth: OK")
+
+# ---------------------------------------------------------------------------------- 2. measures on real filings
+M = {}
+for nm, c in CIK.items():
+    M[nm] = kan.measures(CompanyData(facts_as_of(FACTS[c], "2026-12-09")), "2026-12-09")
+ma = M["ma"]
+assert ma["yrs"] >= 15 and ma["loss"] == 0 and 0.10 < ma["g_rev"] < 0.25 and 0.10 < ma["g_eps"] < 0.35, ma
+assert ma["d_opm"] is not None and 0 < ma["capex"] < 0.05 and ma["fcf"] > 1e10 and ma["acq"] is not None, ma
+assert M["intc"]["loss"] >= 1 and M["intc"]["g_eps"] == -1.0, M["intc"]                     # loss years, EPS gone
+assert M["alab"]["yrs"] < 10 and M["alab"]["loss"] is None, M["alab"]                       # a short record
+assert M["msft"]["capex"] > 0.15, M["msft"]                                                 # heavy capital spending
+old = kan.measures(CompanyData(facts_as_of(FACTS[CIK["ma"]], "2021-03-01")), "2021-03-01")  # point in time
+assert old["fy"] == 2020 and old["fy"] < ma["fy"] and old["g_rev"] != ma["g_rev"], old
+stale = kan.measures(CompanyData(facts_as_of(FACTS[CIK["ma"]], "2021-03-01")), "2026-12-09")
+assert stale["stale"] and stale["yrs"] == 0
+print("measures on real SEC samples (Mastercard %d years, sales +%.1f%%, EPS +%.1f%% a year; point in time 2021 = FY%d): OK"
+      % (ma["yrs"], 100 * ma["g_rev"], 100 * ma["g_eps"], old["fy"]))
+
+# ---------------------------------------------------------------------------------- 3. the screen on planted rows
+def planted(i, **kw):
+    m = {"fy": 2025, "fy_end": "2025-12-31", "yrs": 12, "loss": 0, "g_rev": 0.05 + 0.001 * i, "g_eps": 0.05 + 0.001 * i,
+         "d_opm": 0.01, "capex": 0.10 - 0.0005 * i, "fcf": 5e8, "acq": 0.1, "acq_prev": 0.1, "stale": False, "notes": []}
+    m.update(kw)
+    return {"cik": str(1000 + i), "tk": "T%d" % i, "nm": "Test %d" % i, "sic": 7372, "mc": 1e10, "px": 50.0, "m": m}
+
+
+rows = [planted(i) for i in range(100)]
+rows[99]["sic"] = 6022                                   # a bank with the best numbers: house-excluded
+rows[98]["m"]["loss"] = 1                                # one loss year
+rows[97]["m"]["acq"], rows[97]["m"]["acq_prev"] = 0.9, 0.8   # a serial acquirer
+rows[96]["m"]["acq"], rows[96]["m"]["acq_prev"] = 0.9, 0.1   # one large deal: passes A5
+rows[95]["m"]["fcf"] = 1e8                               # cash yield 1%: below the 2% bond
+rows[94]["m"]["g_eps"] = None                            # a missing measure fails
+rows[93]["sic"] = 2834                                   # pharma
+med = kan.screen(rows, 0.02)
+by = {r["tk"]: r for r in rows}
+assert by["T99"]["house"] and not by["T99"]["pass"]
+assert by["T98"]["fails"] == ["B2"] and by["T97"]["fails"] == ["A5"] and by["T95"]["fails"] == ["P1"]
+assert by["T96"]["pass"] and by["T94"]["fails"] == ["B3"] and by["T93"]["fails"] == ["AX"]
+assert by["T10"]["fails"] == ["B3", "B6"], by["T10"]["fails"]         # below the median on growth and capital
+ps = sorted((r for r in rows if r["pass"]), key=lambda r: r["rank"])
+assert [r["rank"] for r in ps] == list(range(1, len(ps) + 1)) and 40 <= len(ps) <= 50, len(ps)
+assert all(a["third"] <= b["third"] for a, b in zip(ps, ps[1:]))
+assert min(r["q"] for r in ps if r["third"] == 0) >= max(r["q"] for r in ps if r["third"] == 2)
+row = run.company_row(by["T96"])
+assert len(row["f"]) == len(kan.RULES) and set(row["f"]) == {"1"} and row["rank"] == by["T96"]["rank"]
+print("screen on planted rows (%d pass; house, loss, acquirer, yield, missing, industry each caught): OK" % len(ps))
+
+# ---------------------------------------------------------------------------------- 4. picks, replay, record, site
+tmp = tempfile.mkdtemp()
+RET = os.path.join(tmp, "returns")
+os.makedirs(RET)
+SCANS = ["2026-06-30", "2026-07-15", "2026-09-30", "2026-10-15", "2026-11-30"]
+
+
+def panel_for(d):
+    comp = {}
+    for nm, c in CIK.items():
+        mc = MC[nm] * (0.12 if nm in ("ma", "veev") else 1.0)           # two names made cheap enough to pass
+        comp[str(c)] = {"tk": nm.upper(), "nm": FACTS[c].get("entityName") or nm, "sic": str(SIC[nm]), "sym": nm.upper(),
+                        "px": 100.0, "mc": mc, "adv": 5e7}
+    comp["777"] = {"tk": "PENNY", "nm": "Penny Co", "sic": "7372", "sym": "PENNY", "px": 2.0, "mc": 9e9, "adv": 5e7}
+    comp["778"] = {"tk": "THIN", "nm": "Thin Co", "sic": "7372", "sym": "THIN", "px": 50.0, "mc": 9e9, "adv": 1e5}
+    return {"ym": d, "d": d, "e": d, "companies": comp}
+
+
+def wj(path, obj):
+    with gzip.open(path, "wt") as f:
+        json.dump(obj, f)
+
+
+for s in SCANS[:-1]:
+    wj(os.path.join(RET, "%s.json.gz" % s), {str(c): [0.10 if nm in ("ma", "veev") else 0.01, "ok"] for nm, c in CIK.items()})
+wj(os.path.join(RET, "index.json.gz"), {s: {"SPY": 0.02, "IWM": 0.0} for s in SCANS[:-1]})
+PN = types.SimpleNamespace(months=lambda: list(SCANS), load=panel_for,
+                           load_mark=lambda: {"day": "2026-12-08", "closes": {"MA": 110.0, "MSFT": 900.0}})
+P = types.SimpleNamespace(RETURNS=RET)
+run._triage = lambda: (PN, P)
+run.load_facts = lambda cik: FACTS.get(int(cik))
+run.run_screen.__defaults__ = (lambda cik: FACTS.get(int(cik)),)
+run.OUT = os.path.join(tmp, "out")
+out = run.picks(today="2026-12-09")
+tk = {c["t"]: c for c in out["companies"]}
+assert "PENNY" not in tk and "THIN" not in tk and out["n_universe"] == len(CIK)       # price and volume floors
+assert out["scan"] == "2026-11-30" and out["price_day"] == "2026-12-08" and out["y10"] == 0.02
+assert abs(tk["MA"]["px"] - 110.0) < 1e-9 and abs(tk["MSFT"]["px"] - 100.0) < 1e-9    # mark applied; a 9x jump is not
+passed = sorted(c["t"] for c in out["companies"] if c["rank"])
+assert "MA" in passed and all(set(tk[t]["f"]) == {"1"} for t in passed), passed
+assert tk["JNJ"]["ex"].startswith("Health care") and tk["ALLO"]["house"] and tk["AAPL"]["ex"].startswith("Technology")
+assert out["n_pass"] == len(passed) and out["n_eligible"] == sum(1 for c in out["companies"] if not c["house"])
+q = out["replay"]["quarters"]
+assert [x["from"] for x in q] == ["2026-06-30", "2026-09-30"] and q[0]["complete"] and q[0]["to"] == "2026-09-30"
+assert abs(q[0]["spy"] - (1.02 ** 2 - 1)) < 1e-4 and abs(q[0]["univ"] - q[1]["univ"]) < 0.02
+assert q[0]["n"] >= 1 and q[0]["picks"] > q[0]["univ"], q[0]                         # the planted 10% names
+assert q[1]["through"] == "2026-11-30" and q[1]["to"] is None and not q[1]["complete"]
+print("picks from the triage cache layout (%s pass), mark prices, replay of 2 quarter-ends: OK" % ", ".join(passed))
+
+rd = os.path.join(tmp, "rec")
+rec1 = run.record(out, "pw-one", rd)
+assert rec1["snapshots"] == [{"scan": "2026-11-30", "n": len(passed)}] and rec1["changes"] is None and rec1["formations"] == []
+assert "lists" in out["replay"] and out["replay"]["lists"] == {}                       # no quarter-end of the live record yet
+# the next scan is the quarter-end 2026-12-31: its list (accounts as filed by that day) is the first formation
+SCANS.append("2026-12-31")
+wj(os.path.join(RET, "2026-11-30.json.gz"), {str(c): [0.01, "ok"] for nm, c in CIK.items()})
+wj(os.path.join(RET, "index.json.gz"), {s: {"SPY": 0.02, "IWM": 0.0} for s in SCANS[:-1]})
+out2 = run.picks(today="2027-01-05")
+q2 = out2["replay"]["quarters"]
+assert q2[-1]["from"] == "2026-12-31" and q2[-1]["live"] and q2[-1]["picks"] is None and q2[-1]["n"] >= 1, q2[-1]
+assert not q2[0]["live"] and q2[1]["complete"] and q2[1]["to"] == "2026-12-31"
+formed = [x["t"] for x in out2["replay"]["lists"]["2026-12-31"]["picks"]]
+assert "MA" in formed and len(formed) == q2[-1]["n"]
+out2["companies"] = [c for c in out2["companies"] if c["t"] != "MA"]                  # the list as shown lost a name
+rec2 = run.record(out2, "pw-one", rd)
+assert [x["scan"] for x in rec2["snapshots"]] == ["2026-11-30", "2026-12-31"] and rec2["changes"]["dropped"] == ["MA"]
+assert rec2["formations"] == [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(formed)}]
+with open(os.path.join(rd, "ledger.bin"), "rb") as f:
+    blob = f.read()
+led = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(blob)
+assert b"MA" not in blob[:2000] and len(led["snapshots"]) == 2
+assert [x["t"] for x in led["formations"][0]["picks"]] == formed                      # as of the quarter-end, not as shown
+out3 = json.loads(json.dumps(out2))
+out3["asof"] = "2027-02-01"
+out3["replay"]["lists"]["2026-12-31"]["picks"] = out3["replay"]["lists"]["2026-12-31"]["picks"][:1]   # later data differs
+rec3 = run.record(out3, "pw-one", rd)
+with open(os.path.join(rd, "ledger.bin"), "rb") as f:
+    assert f.read() == blob                                                           # sealed once, never rewritten
+assert rec3["formations"] == rec2["formations"] and rec3["snapshots"] == rec2["snapshots"]
+rec4 = run.record(out3, "new-password", rd, old=["pw-one"])                            # a new site password, old one known
+assert rec4["formations"] == rec2["formations"] and rec4["snapshots"] == rec2["snapshots"]
+with open(os.path.join(rd, "ledger.bin"), "rb") as f:
+    led4 = Sealer("new-password", os.path.join(run.DATA, "site_salt.json")).open(f.read())
+assert [x["t"] for x in led4["formations"][0]["picks"]] == formed and not any(f.startswith("ledger_before_") for f in os.listdir(rd))
+rec5 = run.record(out2, "another-password", rd)                                       # a password nobody can bridge
+assert len(rec5["snapshots"]) == 1 and any(f.startswith("ledger_before_") for f in os.listdir(rd))
+st = run.status()
+assert "pass all rules" in st and "(live record)" in st and not any(t in st for t in ("MSFT", "Mastercard", "VEEV"))
+print("sealed record: snapshots, changes, first formation sealed as of the quarter-end, never rewritten, unreadable "
+      "without the password, carried over to a new password, status text without names: OK")
+
+data = run.site_data(out, rec2)
+assert data["order"] == ["kan", "nyg"] and data["screens"]["nyg"].get("live") is None and data["screens"]["nyg"]["pending"]
+assert "lists" not in data["screens"]["kan"]["live"]["replay"] and len(data["screens"]["kan"]["live"]["replay"]["quarters"]) == 2
+for k in ("kan", "nyg"):
+    h = data["screens"][k]["history"]
+    assert h["years"] == list(range(2010, 2026)) and len(h["series"]["broad"]["y"]) == 16 and h["roll"]["broad_mkt"]["n"] == 133
+    ids = [r["id"] for r in data["screens"][k]["rules"]]
+    assert len(ids) == len(set(ids)) and all(r["source"] in ("his words", "our reading") for r in data["screens"][k]["rules"])
+assert [r["id"] for r in data["screens"]["kan"]["rules"]] == kan.RULES
+sd = os.path.join(tmp, "site")
+try:
+    site.build(data, "", out_dir=sd)
+    raise AssertionError("an unencrypted build must be refused")
+except SystemExit:
+    pass
+site.build(data, "pw-one", out_dir=sd, log=lambda *a: None)
+info = json.load(open(os.path.join(sd, "data", "keyinfo.json")))
+assert info["plain"] is False and info["cipher"] == "AES-256-GCM"
+with open(os.path.join(sd, "data", "data.bin"), "rb") as f:
+    blob = f.read()
+assert b"Mastercard" not in blob and b"MASTERCARD" not in blob
+back = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(blob)
+assert back["screens"]["kan"]["live"]["n_pass"] == out["n_pass"]
+for fn in ("index.html", "app.js", "style.css", "wrangler.jsonc", "_headers", "robots.txt", "fonts/ibm-plex-sans-latin-400-normal.woff2"):
+    assert os.path.exists(os.path.join(sd, fn)), fn
+assert '"investor-screens"' in open(os.path.join(sd, "wrangler.jsonc")).read()
+print("site: refused without a password; encrypted build opens with it; no company name readable in the file: OK")
+
+# ---------------------------------------------------------------------------------- 5. preview site (optional)
+if "--demo" in sys.argv:
+    dest = sys.argv[sys.argv.index("--demo") + 1]
+    rng = random.Random(7)
+    A = ["North", "Harbor", "Summit", "Cedar", "Atlas", "Pioneer", "Granite", "Lakeside", "Meridian", "Sterling", "Beacon",
+         "Crest", "Evergreen", "Falcon", "Keystone", "Liberty", "Monarch", "Orchard", "Prairie", "Redwood"]
+    B = ["Data", "Payments", "Software", "Ratings", "Logistics", "Brands", "Foods", "Tools", "Systems", "Networks",
+         "Analytics", "Supply", "Controls", "Media", "Holdings", "Services", "Retail", "Devices", "Energy", "Bank"]
+    sics = [7372] * 14 + [7389] * 6 + [7320, 5399, 2080, 3561, 5090, 4213, 3674, 5651, 1531, 7374, 6282, 3559] * 3 + \
+        [2834] * 6 + [6022] * 5 + [6331] * 4 + [1311] * 4 + [4911] * 3 + [3571] * 3 + [6798] * 3
+    demo = []
+    for i in range(1500):
+        good = rng.random() < 0.16
+        m = {"fy": 2025, "fy_end": "2025-12-31", "yrs": rng.choice([19, 19, 18, 15, 12, 8, 4]) if not good else 19,
+             "loss": 0 if good or rng.random() < 0.6 else rng.choice([1, 2, 4]),
+             "g_rev": rng.gauss(0.13, 0.04) if good else rng.gauss(0.07, 0.07),
+             "g_eps": rng.gauss(0.19, 0.05) if good else rng.gauss(0.09, 0.12),
+             "d_opm": rng.gauss(0.04, 0.03) if good else rng.gauss(0.0, 0.05),
+             "capex": abs(rng.gauss(0.015, 0.008)) if good else abs(rng.gauss(0.05, 0.05)),
+             "fcf": None, "acq": abs(rng.gauss(0.15, 0.2)), "acq_prev": abs(rng.gauss(0.15, 0.2)), "stale": False, "notes": []}
+        mc = 10 ** rng.uniform(9.6, 12.3)
+        m["fcf"] = mc * (rng.gauss(0.055, 0.02) if good else rng.gauss(0.035, 0.03))
+        demo.append({"cik": str(100000 + i), "tk": "%s%s" % (rng.choice("ABCDEFGHJKLMNPRSTVW"), "".join(rng.choice("ABCDEFGHIKLMNOPRSTUVXY") for _ in range(rng.choice([2, 3])))),
+                     "nm": "%s %s %s" % (rng.choice(A), rng.choice(B), rng.choice(["Inc", "Corp", "Co", "Group"])),
+                     "sic": rng.choice(sics), "mc": mc, "px": round(rng.uniform(12, 600), 2), "m": m})
+    medd = kan.screen(demo, 0.0412)
+    el = [r for r in demo if not r["house"]]
+    dout = dict(out, scan="2026-11-30", price_day="2026-12-08", asof="2026-12-09", y10=0.0412, y10_day="2026-12-08",
+                n_universe=len(demo), n_eligible=len(el), n_pass=sum(1 for r in demo if r["pass"]),
+                rule_pass={k: sum(1 for r in el if r["f"][k]) for k in kan.RULES},
+                medians={k: round(v, 4) for k, v in medd.items()}, companies=[run.company_row(r) for r in demo])
+    dout["replay"] = {"quarters": [
+        {"from": "2024-12-31", "to": "2025-03-31", "through": "2025-03-31", "complete": True, "n": 31, "n_elig": 1180, "picks": -0.021, "univ": -0.048, "spy": -0.043},
+        {"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "complete": True, "n": 36, "n_elig": 1176, "picks": 0.094, "univ": 0.071, "spy": 0.108},
+        {"from": "2025-06-30", "to": "2025-09-30", "through": "2025-09-30", "complete": True, "n": 33, "n_elig": 1183, "picks": 0.012, "univ": 0.062, "spy": 0.081},
+        {"from": "2025-09-30", "to": "2025-12-31", "through": "2025-12-31", "complete": True, "n": 34, "n_elig": 1190, "picks": 0.031, "univ": 0.018, "spy": 0.026},
+        {"from": "2026-09-30", "to": None, "through": "2026-11-30", "complete": False, "n": 29, "n_elig": 1187, "picks": 0.022, "univ": 0.015, "spy": 0.034}],
+        "note": "invented numbers for the preview"}
+    drec = {"changes": {"since": "2026-11-13", "new": ["NDS", "HPY"], "dropped": ["CRL"]},
+            "snapshots": [{"scan": "2026-11-13", "n": 30}, {"scan": "2026-11-30", "n": 31}],
+            "formations": []}
+    site.build(run.site_data(dout, drec), "", allow_plain=True, out_dir=dest)
+    print("preview site (invented companies, UNENCRYPTED) -> %s" % dest)
+print("SCREENS SMOKE OK")

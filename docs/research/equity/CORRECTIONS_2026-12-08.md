@@ -101,7 +101,7 @@ Reading, by weakness:
   screen is a profitable-company list held at equal weight; the Nygren/Fitch screen is a cheap-company list.
 - **R4 survivors.** Bar for nine tries 0.0028. T003: portfolio test 0.0136, winners 0.097. T004: winners 0.020,
   portfolio 0.372. None clears it.
-- **R5 noise.** Only one margin in the table is more than two standard errors from zero outside 2021-2025: none.
+- **R5 noise.** Outside 2021-2025 no margin in the table is more than two standard errors from zero.
 
 What the history supports: the Kantesaria screen is a sensible quality list that kept up with the market with a
 similar worst fall; the Nygren/Fitch screen lagged. What it does not support: an edge for either. Both stay paper
@@ -110,3 +110,41 @@ screens; the live record from 2026-12-31 decides.
 Plain-terms summary: read properly, the history shows no proven advantage. The strong five years were the best
 stretch, they were the years the investors were picked on, and what is left after ordinary style effects is too
 small to tell from luck. The screens are frozen and will be judged on what they pick from here.
+
+## 6. Live engine and private site (built 2026-12-09)
+
+**Engine** `screens/` (`screens-1.0.0`; rules `screens/kan.py`, `kan-live-1.0.0`): the decisive form of the frozen
+Kantesaria recipe on public data only. It reads the Triage workflow's cache (US companies that file a 10-K, with
+price, market value and traded value at each scan day; SEC XBRL accounts with their filing dates) and the 10-year
+Treasury yield from FRED. Universe: the 1,500 largest by market value with a price of $5 or more and $2m or more
+traded a day; banks, insurers, real estate and biotech are outside the screen.
+
+Where it differs from the WRDS back-test (so the live list is not the back-test's list re-run):
+- industries from SEC SIC codes, not GICS history;
+- accounts as filed (the back-test: Compustat with a lag);
+- earnings-per-share growth = net income growth over the split-proof change in diluted shares;
+- operating income = the company's own line; share-based pay = latest fiscal year.
+
+Not done: a company-by-company cross-check of the public-data pass list against the WRDS pass list (WRDS rows may
+not leave WRDS; a count-only overlap job is the way to do it).
+
+**Live record** (sealed ledger on branch `screens-record`, never force-pushed, AES-256-GCM):
+- `formations`: at each quarter-end scan from 2026-12-31 on, the list computed with only the accounts filed by that
+  day and that day's prices. It is sealed on the first run that sees that scan day and never rewritten, whatever
+  later data say. This is the record that will be read after 12 formations.
+- `snapshots`: the list as shown, one per scan day, used only to report what changed.
+- Returns: the triage's open-to-open returns (splits, dividends, delistings), equal weight, before trading costs,
+  against the eligible universe and an S&P 500 fund. The same calculation is shown for the quarter-ends of the last
+  two years as a check; those lists came before the freeze and are not part of the record.
+
+**Site**: Cloudflare Worker `investor-screens` built from branch `screens-site` by `.github/workflows/screens.yml`
+(after every Triage run, on a push to `screens/`, or by hand). Three views per screen: Picks (pass / miss by one /
+every company, each rule with its number, "why isn't X on the list"), Criteria (each rule in plain words, whose
+number it is, how many pass today), Track record (the corrected reading of section 5, year by year, the four checks,
+the replay and the live record). The repository is public, so every company-level figure is encrypted with the
+password in the repository secret `SCREENER_PASSWORD` (until that secret exists: `PORTAL_PASSWORD`; the ledger is
+carried over when the password changes). Logs and branch `screens-status` hold counts only.
+
+**Nygren/Fitch screen**: rules and back-test are on the site; live picks are not, because the recipe needs analysts'
+consensus estimates (not public data). To switch it on: a small LSEG file (about 350 companies, four fields, each
+quarter), sealed on the PC before it reaches the repository. Its record starts at its first live formation.

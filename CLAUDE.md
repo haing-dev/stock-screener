@@ -793,6 +793,29 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   workflow congress.yml weekdays 13:37 UTC (Bargo free API, congress-legislators seats, SEC industry codes; committee
   -> industry map congress/jurisdiction.py); branches congress-data (store), congress-status (status.md, report.md);
   optional secret BARGO_API_KEY (without it 100 rows/day); credit Bargo, no raw-record redistribution.
+- STATUS 2026-12-09 (CORRECTIONS + PRIVATE SCREENS SITE; read after the 2026-12-02 status): docs/research/equity/
+  CORRECTIONS_2026-12-08.md = weakness register (R1-R6 reading, M1-M7 making), protocol P1-P8 for every later
+  investor (binding), recipes FROZEN 2026-12-08 (hashes in its section 4), corrected reading (A16, eq_score 1.2.0
+  `audit`, job eq_score_v3, scorecard_v1/eq_score_v3_report.txt): 2010-2025 Kantesaria 15.2%/yr vs market 14.1%,
+  Nygren/Fitch 13.1%; outside 2021-2025 neither beats the market or similar stocks (all within 2 standard errors);
+  ahead of the market in 56% / 36% of 133 five-year windows; six-factor alpha +1.0% (t 0.6) / +0.1%; nine tries, bar
+  0.0028, none clears it -> NO PROVEN EDGE; both = frozen paper screens judged only on the live record (quarterly
+  formations from 2026-12-31, first reading after 12). Continuing with other investors overrides the registered stop
+  rule (M7) and must follow P1-P8.
+  LIVE ENGINE + SITE (section 6 of that file): `screens/` (run.py screens-1.0.0, kan.py kan-live-1.0.0 = the frozen
+  Kantesaria recipe on PUBLIC data: Triage cache panel + SEC facts as filed + FRED DGS10; site.py; web/; data/
+  criteria.json + history.json (A16 numbers)). Workflow `.github/workflows/screens.yml` (after every Triage run, push to
+  screens/, or by hand; restores the Triage cache read-only) -> branch `screens-site` -> Cloudflare Worker
+  "investor-screens" (https://investor-screens.haing-penn.workers.dev); sealed ledger branch `screens-record`
+  (formations = quarter-end lists as of that day, sealed once; never force-pushed); `screens-status` (counts only:
+  `git fetch origin screens-status && git show origin/screens-status:status.md`). Password = secret SCREENER_PASSWORD
+  (the USER creates it; never ask its value; gh secret is blocked in the sandbox); until then PORTAL_PASSWORD (ledger
+  carried over on change). Everything naming a company is encrypted; logs hold counts only. Tests:
+  tests/screens_smoke.py (in run_tests; `--demo DIR` = unencrypted preview with invented companies). To change
+  wording: screens/data/criteria.json; pages: screens/web/app.js + style.css. NOT DONE: Nygren/Fitch live picks (need
+  consensus estimates: small LSEG file ~350 companies x 4 fields per quarter, sealed on the PC); count-only overlap
+  check of the public-data pass list vs the WRDS pass list. PC-RUNNER LESSON: device_commit_files can write a STALE
+  copy when the outputs file name was used before -> copy under a new unique name, wait, commit, read back, cmp.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
@@ -1187,6 +1210,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
 ## Deployment
 - Repo `haing-dev/stock-screener` (PUBLIC, checked 2026-12-03 via the GitHub API; it was assumed private: keep WRDS reports that name filers or companies off the repo). Branches: `main` (code), `site` (published triage site, force-pushed), `site-archive-v2.9` (last portal build), `triage-record` (live calls, append-only), `triage-status` (last run's log tail + counts, force-pushed), `reports`, `research` (transcript store), `history` and `validation` (v2.9 records, no longer updated).
 - Cloudflare **Worker** "stock-screener" via Workers Builds on branch `site` (wrangler.jsonc written by `triage/site.py`).
+- Investor screens site: Worker "investor-screens" from branch `screens-site` (screens.yml; see the equity STATUS 2026-12-09).
 - Workflows: triage.yml and macro.yml. The old screen/daily/background/report/validate workflows are in `archive/portal-v2.9/workflows/`.
 - In the cloud sandbox: blob log downloads are forbidden; `scripts/run_logged.sh` puts the last 60 log lines in check-run annotations (`gh api repos/haing-dev/stock-screener/check-runs/<id>/annotations`).
 

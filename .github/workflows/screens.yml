@@ -1,0 +1,143 @@
+name: Investor screens
+# Private site of the frozen investor screens (screens/; docs/research/equity/CORRECTIONS_2026-12-08.md): today's picks
+# of the steady-compounders screen, its rules, the back-test record and the live record.
+# Data: public only. It reads the Triage workflow's work cache (US companies with prices, SEC accounts as filed) and the
+# 10-year Treasury yield from FRED; it downloads nothing else and never writes the cache.
+# Privacy: this repository is public, so everything that names a company is encrypted (AES-256-GCM, key from the
+# password by PBKDF2-SHA256; the browser decrypts). Password = repository secret SCREENER_PASSWORD; until that secret
+# exists the site opens with PORTAL_PASSWORD. Logs and the status branch hold counts only.
+# Output: branch 'screens-site' (one commit, force-pushed) -> Cloudflare Worker "investor-screens" (when the secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set); branch 'screens-record' (sealed ledger, never force-pushed);
+# branch 'screens-status' (last run, counts only).
+# Runs after every Triage run, on a push that changes screens/, and by hand (Actions > Investor screens > Run workflow).
+on:
+  workflow_run:
+    workflows: ["Triage"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["screens/**", ".github/workflows/screens.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: screens
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SCREENS_PASSWORD: ${{ secrets.SCREENER_PASSWORD || secrets.PORTAL_PASSWORD }}
+      SCREENS_PASSWORD_OLD: ${{ secrets.PORTAL_PASSWORD }}
+      PASSWORD_SECRET: ${{ secrets.SCREENER_PASSWORD != '' && 'SCREENER_PASSWORD' || 'PORTAL_PASSWORD' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SCREENS_RECORD_DIR: ${{ github.workspace }}/screens_record
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Password set?
+        run: |
+          if [ -z "$SCREENS_PASSWORD" ]; then
+            echo "::error::No site password: add the repository secret SCREENER_PASSWORD (Settings > Secrets and variables > Actions)"; exit 1
+          fi
+          echo "site password taken from the secret $PASSWORD_SECRET"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-screens-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Sealed record (branch 'screens-record', if it exists)
+        run: git clone -q --depth 1 --branch screens-record "$REPO_URL" screens_record || mkdir -p screens_record
+
+      - name: Run
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "panel files: $(ls cache/tri/panel 2>/dev/null | wc -l), fact files: $(ls cache/bt/facts 2>/dev/null | wc -l)" | tee screens_run.log
+          bash scripts/run_logged.sh python -m screens.run all 2>&1 | tee -a screens_run.log
+
+      - name: Refuse anything unencrypted
+        run: |
+          python - <<'EOF'
+          import json
+          info = json.load(open("screens_site/data/keyinfo.json"))
+          assert info.get("plain") is False and info.get("cipher") == "AES-256-GCM", "refusing: data not encrypted"
+          print("encrypted:", info["kdf"], info["iter"])
+          EOF
+
+      - name: Record (branch 'screens-record', never force-pushed)
+        run: |
+          [ -f screens_record/ledger.bin ] || { echo "no ledger"; exit 0; }
+          cd screens_record
+          if [ ! -d .git ]; then
+            git init -q -b screens-record
+            git remote add origin "$REPO_URL"
+          fi
+          git config user.name screens-bot
+          git config user.email screens-bot@users.noreply.github.com
+          git add -A
+          if git diff --cached --quiet; then echo "record unchanged"; exit 0; fi
+          git commit -q -m "record $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push -q origin HEAD:screens-record && break; git pull -q --rebase origin screens-record || true; sleep 5; done
+
+      - name: Publish (branch 'screens-site', one commit, force-pushed)
+        run: |
+          rm -rf site_pub && cp -r screens_site site_pub && cd site_pub
+          git init -q -b screens-site
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "investor screens site $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "$REPO_URL" screens-site && echo "Published to branch screens-site"
+
+      - name: Deploy to Cloudflare Worker "investor-screens" (needs secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare secrets not set - skipped deploy" | tee deploy.log; exit 0; fi
+          cd screens_site
+          npx --yes wrangler@4 deploy 2>&1 | tail -n 15 | tee ../deploy.log
+
+      - name: Run status (branch 'screens-status', counts only, one commit, force-pushed)
+        if: always()
+        run: |
+          mkdir -p status_out
+          {
+            echo "# Investor screens run ${{ github.run_id }}"
+            echo "event: ${{ github.event_name }}, finished: $(date -u '+%Y-%m-%d %H:%M UTC'), job status: ${{ job.status }}, password secret: $PASSWORD_SECRET"
+            echo
+            python -m screens.run status 2>/dev/null || echo "no status"
+            echo; echo "## Log"; echo '```'
+            tail -n 60 screens_run.log 2>/dev/null
+            echo '```'
+            echo; echo "## Deploy"; echo '```'
+            grep -E "Deployed|Uploaded|https://|skipped|rror" deploy.log 2>/dev/null | sed -E 's/[0-9a-f]{32}/.../g' | tail -n 8
+            echo '```'
+          } > status_out/status.md
+          cd status_out
+          git init -q -b screens-status
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "status ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" screens-status || true

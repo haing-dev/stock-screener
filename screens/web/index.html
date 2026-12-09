@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Investor screens</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316233b'/%3E%3Cpath d='M8 10h16M8 16h11M8 22h6' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="lock" class="lock" hidden>
+  <form id="lockForm" class="lock-card" autocomplete="on">
+    <h1>Investor screens</h1>
+    <p class="muted">Enter the password to open today's picks.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label class="remember"><input id="remember" type="checkbox" checked> Remember on this device</label>
+    <button type="submit" id="unlockBtn" class="primary">Open</button>
+    <p id="lockMsg" class="lock-msg" role="alert"></p>
+  </form>
+</div>
+<div id="shell" hidden>
+  <header class="top">
+    <div class="brand">Investor screens</div>
+    <div class="screens" role="tablist" aria-label="Screen"></div>
+    <button id="lockNow" class="quiet" title="Forget the password on this device">Lock</button>
+  </header>
+  <nav class="views" aria-label="View"></nav>
+  <main id="app"><p class="muted">Loading…</p></main>
+  <footer class="foot" id="foot"></footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

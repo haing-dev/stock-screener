@@ -22,3 +22,4 @@ gm/site_data/live_week.json
 # monitor-1.0.1 (check M5): readable LSEG fifths and the site password file never go to git
 macro/site_data/monitor/lseg_buckets.csv
 site_key.txt
+screens_site/

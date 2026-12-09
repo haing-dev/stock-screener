@@ -1,0 +1,75 @@
+{
+ "about": {
+  "status": "Paper screens. Unproven.",
+  "status_long": "Both screens were written in November 2026 from what the investors said in 2021-2025. Their history is a back-cast written with hindsight. They are frozen as of 8 December 2026 and will be judged only on what they pick from 31 December 2026 on.",
+  "funnel": [
+   {"n": 9, "label": "investors read", "note": "every transcript, rule by rule"},
+   {"n": 2, "label": "screens that picked the investor's own purchases", "note": "the other seven did not, even after one revision"},
+   {"n": 0, "label": "screens that passed a strict history test", "note": "bar for nine tries: p below 0.003; best result 0.014"}
+  ],
+  "checks": [
+   {"t": "Written with hindsight", "d": "The rules were written after the years they are tested on. Only the live record counts as proof."},
+   {"t": "Investors were chosen on 2021-2025", "d": "They got on the list partly by beating the S&P 500 in those years, so their style looks good in those years by construction. The page shows the years before separately."},
+   {"t": "A screen is not the investor", "d": "Numbers capture well under half of each investor's rules. Judgement about dominance, pricing power and management is not in the screen."},
+   {"t": "Two of nine", "d": "Nine investors were tried and these two came through. The chance of a lucky survivor is counted in the test bar."}
+  ]
+ },
+ "screens": {
+  "kan": {
+   "label": "Steady compounders",
+   "sub": "at a fair price",
+   "from": "From Dev Kantesaria's stated rules (Valley Forge Capital)",
+   "one_line": "Companies with ten clean years, growing faster than most, with rising margins and little need for capital, priced so that their cash yield beats the 10-year Treasury.",
+   "universe": "The 1,500 largest US companies with a share price of $5 or more, less banks, insurers, real estate and biotech.",
+   "form": "His own sizing is about 10 stocks held for years and never sold on price. The list is the product; the 10-stock version earned a little more in the back-test but fell 35% at its worst, against 23% for the whole list.",
+   "rules": [
+    {"id": "B1", "group": "Business", "title": "A long record", "plain": "At least 10 straight years of reported sales and profit.", "number": "10 years", "source": "his words", "why": "He looks for businesses that have been dominant for \"10, 20, 30, 50 years\". Ten is the lowest number he names."},
+    {"id": "B2", "group": "Business", "title": "Never a loss", "plain": "No loss-making year in the last 10.", "number": "0 loss years", "source": "our reading", "why": "He wants value to compound \"year after year\" and will not trade away reliability. A loss year is the plainest break in the accounts."},
+    {"id": "B3", "group": "Business", "title": "Growing on both lines", "plain": "Sales and earnings per share both grew faster over 5 years than the typical large US company.", "number": "above the median", "source": "our reading", "why": "He asks for \"very strong\" top-line and bottom-line growth and gives no number. We read \"very strong\" as better than half of all large companies."},
+    {"id": "B5", "group": "Business", "title": "Margins rising", "plain": "Operating profit margin is higher than 5 years ago.", "number": "above zero", "source": "our reading", "why": "\"Margins go up over time.\" Five years is the shortest horizon he names, so one soft year is not read as a decline."},
+    {"id": "B6", "group": "Business", "title": "Needs little capital", "plain": "Spends a smaller share of sales on buildings, equipment and software than the typical company.", "number": "below the median", "source": "our reading", "why": "He wants \"very low capital expenditure\": growth that does not have to be bought with heavy reinvestment."},
+    {"id": "P1", "group": "Price", "title": "Cash yield beats the bond", "plain": "Free cash flow after share-based pay, as a share of the company's market value, is above the 10-year Treasury yield.", "number": "gap above zero", "source": "our reading", "why": "He buys when there is \"a large gap\" between the free cash flow yield and the risk-free rate. He gives no size, so any positive gap passes and a larger gap ranks higher. Share-based pay is deducted because he counts it as a real cost."},
+    {"id": "AX", "group": "Avoid", "title": "Industries he stays out of", "plain": "No health care, technology hardware, mining and metals, energy, materials, farm commodities, utilities, real estate, banks or lenders.", "number": "industry codes", "source": "his words", "why": "He avoids businesses whose fortunes depend on drug trials, commodity prices or interest rates. He names the areas; the industry codes are ours."},
+    {"id": "A5", "group": "Avoid", "title": "Not a serial acquirer", "plain": "Did not spend more than half of its operating cash on buying companies in both of the last two three-year periods.", "number": "50% of operating cash", "source": "our reading", "why": "He avoids companies that \"need acquisitions\" as a long-term strategy. One large deal passes; a lasting habit does not."}
+   ],
+   "ranking": "The list is ordered by quality first (growth, margin gain and capital-lightness against all large companies, in three bands), then by the size of the cash-yield gap.",
+   "blind": [
+    "Whether the company dominates its market, and will in ten years",
+    "Pricing power above inflation",
+    "Whether customers stay by choice or because they are locked in",
+    "How well management uses the cash",
+    "His own estimate of what the business is worth",
+    "Whether a fall in volume is temporary or permanent"
+   ],
+   "blind_note": "22 of his rules cannot be computed. He calls several of them decisive.",
+   "labels": ["Revised once after seeing which of his purchases the first version missed", "His hidden-document test failed"]
+  },
+  "nyg": {
+   "label": "Large and discounted",
+   "sub": "big companies below value",
+   "from": "From Bill Nygren's and Colin Fitch's stated rules (Oakmark)",
+   "one_line": "One of the 250 largest US companies, expected to return at least 8% a year from dividends and growth, trading below 70% of a seven-year earnings value.",
+   "universe": "The 1,500 largest US companies with a share price of $5 or more. No industry is excluded.",
+   "form": "Their own sizing is about 50 stocks at 2% each, sold when the price reaches 90% of value.",
+   "rules": [
+    {"id": "B1", "group": "Business", "title": "One of the 250 largest", "plain": "Among the 250 largest US companies by sales, by profit or by shareholders' equity.", "number": "top 250", "source": "his words", "why": "This is his own definition of the fund's hunting ground."},
+    {"id": "B2", "group": "Business", "title": "Enough return without a re-rating", "plain": "Dividend yield plus expected yearly growth in earnings per share is at least 8%.", "number": "8% a year", "source": "his words", "why": "He wants dividend income plus per-share value growth of \"eight or 9% at a minimum\"."},
+    {"id": "P4", "group": "Price", "title": "Price below 70% of value", "plain": "Value is the next seven years of expected earnings plus a no-growth tail, discounted at 8% a year, with growth capped at 10%. The price must be under 70% of it.", "number": "under 0.70", "source": "his words", "why": "He values a business on what a cash buyer could pay for the next seven years of earnings, and buys at \"something in the 60s cents on the dollar\". The tail and the 8% rate are ours."},
+    {"id": "A1", "group": "Avoid", "title": "No shrinking earnings", "plain": "Analysts expect earnings per share to grow, or at least hold.", "number": "growth not below zero", "source": "our reading", "why": "He avoids businesses whose \"best days are in the rearview mirror\"."},
+    {"id": "A2", "group": "Avoid", "title": "Growth that reaches each share", "plain": "If sales grew over three years, sales per share grew too.", "number": "above zero", "source": "our reading", "why": "He avoids managements that grow the company without growing each share's part of it."},
+    {"id": "A3", "group": "Avoid", "title": "Can be valued", "plain": "Has positive expected earnings and a growth estimate.", "number": "value exists", "source": "our reading", "why": "A stock that cannot be valued cannot be bought at a discount to value."}
+   ],
+   "ranking": "The list is ordered by discount: the lowest price against value first.",
+   "blind": [
+    "Whether management is aligned with outside shareholders",
+    "Whether reinvestment goes into advantaged businesses",
+    "A controversy the market is over-reacting to",
+    "His own recast of research, advertising and acquisition spending",
+    "The analyst team's votes and reviews"
+   ],
+   "blind_note": "The screen uses analysts' consensus where he uses his own forecast.",
+   "labels": ["Built from two documents: thin", "His firm's filing covers all its funds, not his alone"],
+   "pending": {"title": "Live picks are not switched on yet", "text": "This screen needs analysts' earnings estimates, which are not free data. The steady-compounders screen runs on public filings alone. To switch this one on, a small LSEG file (about 350 companies, four fields) has to be refreshed each quarter; the page will then show its picks the same way."}
+  }
+ }
+}
