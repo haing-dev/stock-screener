@@ -111,7 +111,7 @@ function viewPicks(){
   }).join("");
   $("#app").innerHTML = `${header()}<h1>${pass.length} ${pass.length === 1 ? "company passes" : "companies pass"} all ${ids.length} rules today</h1>
     <p class="lede">${esc(s.one_line)}</p></div>${statusChip()}</div>
-    <p class="meta">Out of ${L.n_eligible.toLocaleString("en-US")} large US companies the screen looks at. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)}).</p>${chg}
+    <p class="meta">Out of the ${L.n_eligible.toLocaleString("en-US")} largest US companies outside banking, insurance, property and biotech. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)}).</p>${chg}
     <div class="tools">
       <div class="seg" role="group" aria-label="Which companies">
         <button data-mode="pass" aria-pressed="${!q && UI.mode === "pass"}">Pass all rules (${pass.length})</button>
@@ -125,9 +125,9 @@ function viewPicks(){
         <option value="gap" ${UI.order === "gap" ? "selected" : ""}>cash-yield gap</option>
         <option value="q" ${UI.order === "q" ? "selected" : ""}>quality</option></select></label>
     </div>
-    <div class="tablewrap">${rows.length ? `<table class="picks">${head}<tbody>${body}</tbody></table>` : `<p class="empty">${q ? `No company among the ${all.length.toLocaleString("en-US")} largest matches "${esc(UI.q)}". Smaller companies and foreign filers are outside the screen.` : "No company passes every rule today."}</p>`}</div>
+    <div class="tablewrap">${rows.length ? `<table class="picks">${head}<tbody>${body}</tbody></table>` : `<p class="empty">${q ? `No company among the ${all.length.toLocaleString("en-US")} the screen holds matches "${esc(UI.q)}". Smaller companies, foreign filers and most banks, insurers and property companies are not in its data.` : "No company passes every rule today."}</p>`}</div>
     ${rows.length > UI.show ? `<div class="more"><button id="more">Show ${Math.min(60, rows.length - UI.show)} more</button><span>${UI.show} of ${rows.length}</span></div>` : ""}
-    <p class="small">Select a row to see each rule with its numbers. ${esc(s.ranking)} Industries come from SEC industry codes, which class a few companies differently from the back-test. This is a paper screen, not advice.</p>`;
+    <p class="small">Select a row to see each rule with its numbers. ${esc(s.ranking)} Industries come from SEC industry codes, which class a few companies differently from the back-test. The size cut-off is set by count, about where the 1,500th-largest US company falls. This is a paper screen, not advice.</p>`;
   $("#app").querySelectorAll(".seg button").forEach(b => b.onclick = () => { UI.mode = b.dataset.mode; UI.q = ""; UI.show = 60; UI.open = null; UI.order = "rank"; viewPicks(); });
   const qi = $("#q");
   qi.oninput = () => { UI.q = qi.value; UI.show = 60; UI.open = null; viewPicks(); const n = $("#q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };

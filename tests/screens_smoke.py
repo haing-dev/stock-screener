@@ -147,6 +147,16 @@ assert q[0]["n"] >= 1 and q[0]["picks"] > q[0]["univ"], q[0]                    
 assert q[1]["through"] == "2026-11-30" and q[1]["to"] is None and not q[1]["complete"]
 print("picks from the triage cache layout (%s pass), mark prices, replay of 2 quarter-ends: OK" % ", ".join(passed))
 
+# the size cut-off is counted on the eligible side: the N largest outside the house exclusions, plus the larger excluded ones
+_n = run.N_ELIGIBLE
+run.N_ELIGIBLE = 3
+_u = run.universe({str(i): {"tk": t, "nm": t, "sic": sic, "sym": t, "px": 50.0, "mc": mc, "adv": 5e7} for i, (t, sic, mc) in enumerate(
+    [("A", "7372", 100e9), ("B", "6021", 90e9), ("C", "3674", 80e9), ("D", "6798", 70e9), ("E", "5812", 60e9),
+     ("F", "7372", 50e9), ("G", "6022", 40e9), ("H", "", 95e9)])})
+assert [r["tk"] for r in _u] == ["A", "H", "B", "C", "D", "E"], [r["tk"] for r in _u]     # H: unknown industry, not counted
+run.N_ELIGIBLE = _n
+print("universe: the N largest eligible companies, larger excluded ones kept for the look-up: OK")
+
 rd = os.path.join(tmp, "rec")
 rec1 = run.record(out, "pw-one", rd)
 assert rec1["snapshots"] == [{"scan": "2026-11-30", "n": len(passed)}] and rec1["changes"] is None and rec1["formations"] == []

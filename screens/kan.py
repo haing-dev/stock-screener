@@ -221,9 +221,9 @@ def _pct_rank(vals):
 
 
 def screen(rows, y10):
-    """rows: [{'cik', 'sic', 'mc', 'm': measures(), ...}] = the 1,500 largest; adds 'house', 'ex', 'f' (rule -> bool),
+    """rows: [{'cik', 'sic', 'mc', 'm': measures(), ...}] = the universe; adds 'house', 'ex', 'f' (rule -> bool),
     'gap', 'q' (quality percentile), 'pass', 'rank'. Medians and percentiles are taken over the eligible universe
-    (the 1,500 largest less the house exclusions). Returns the medians used."""
+    (the rows less the house exclusions). Returns the medians used."""
     for r in rows:
         r["house"], r["ex"] = exclusion(r.get("sic"))
     elig = [r for r in rows if not r["house"]]

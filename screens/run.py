@@ -25,10 +25,15 @@ from qs.pit import facts_as_of
 
 from . import kan
 
-VERSION = "screens-1.0.0"
+VERSION = "screens-1.0.1"
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 DATA = os.path.join(ROOT, "screens", "data")
-TOP_N, MIN_PRICE, MIN_ADV = 1500, 5.0, 2e6
+# The recipe's universe is the 1,500 largest US stocks less the house exclusions (banks, insurers, real estate,
+# biotech): 1,182 companies a quarter on average in the WRDS back-test (75,658 eligible stock-quarters / 64). The
+# triage panel leaves out most of those excluded industries (it never screens them), so "the 1,500 largest" cannot be
+# counted there; the size cut-off is set on the eligible side instead: the N_ELIGIBLE largest companies outside the
+# house exclusions (CORRECTIONS_2026-12-08.md section 6; fixed 2026-12-09, before the first formation).
+N_ELIGIBLE, MIN_PRICE, MIN_ADV = 1180, 5.0, 2e6
 FIRST_FORMATION = "2026-12-31"          # CORRECTIONS_2026-12-08.md section 4: the live record starts here
 LIVE_FROM = "2026-12-24"                # the first scan day that can be that quarter-end (last trading day on or before)
 
@@ -131,8 +136,9 @@ def y10_at(series, day):
 
 
 def universe(companies, closes=None):
-    """The 1,500 largest US companies of a panel file with a price of $5 or more and $2m or more traded a day.
-    closes ({symbol: close}): move price and market value to a later close (skipped when the move is beyond 2x)."""
+    """The N_ELIGIBLE largest US companies outside the house exclusions (price of $5 or more, $2m or more traded a
+    day), plus the house-excluded companies of the panel that are larger than the last of them (shown as outside
+    the screen). closes ({symbol: close}): move price and market value to a later close (skipped beyond 2x)."""
     rows = []
     for c, rec in (companies or {}).items():
         mc, px = rec.get("mc"), rec.get("px")
@@ -143,7 +149,13 @@ def universe(companies, closes=None):
             mc, px = mc * px2 / px, px2
         rows.append({"cik": str(c), "tk": rec.get("tk"), "nm": rec.get("nm"), "sic": rec.get("sic"), "mc": mc, "px": px})
     rows.sort(key=lambda r: (-r["mc"], r["cik"]))
-    return rows[:TOP_N]
+    out, n = [], 0
+    for r in rows:
+        if n >= N_ELIGIBLE:
+            break
+        out.append(r)
+        n += 0 if kan.exclusion(r.get("sic"))[0] else 1
+    return out
 
 
 def run_screen(rows, asof, y10, facts=load_facts):

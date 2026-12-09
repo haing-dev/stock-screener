@@ -20,7 +20,7 @@
    "sub": "at a fair price",
    "from": "From Dev Kantesaria's stated rules (Valley Forge Capital)",
    "one_line": "Companies with ten clean years, growing faster than most, with rising margins and little need for capital, priced so that their cash yield beats the 10-year Treasury.",
-   "universe": "The 1,500 largest US companies with a share price of $5 or more, less banks, insurers, real estate and biotech.",
+   "universe": "The 1,500 largest US companies with a share price of $5 or more, less banks, insurers, real estate and biotech: about 1,180 companies.",
    "form": "His own sizing is about 10 stocks held for years and never sold on price. The list is the product; the 10-stock version earned a little more in the back-test but fell 35% at its worst, against 23% for the whole list.",
    "rules": [
     {"id": "B1", "group": "Business", "title": "A long record", "plain": "At least 10 straight years of reported sales and profit.", "number": "10 years", "source": "his words", "why": "He looks for businesses that have been dominant for \"10, 20, 30, 50 years\". Ten is the lowest number he names."},
