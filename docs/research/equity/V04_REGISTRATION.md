@@ -918,3 +918,51 @@ CORRECTIONS_2026-12-08.md (written the same day, before the run). Registered bef
    windows, broad form equal to the stored run, OLS on a known line, planted screen ahead in every window). Reads only
    stored data sets cut at 2025-12-31; stores nothing; prints portfolio-level returns, shares and regression
    coefficients and one JSON line of the same numbers for the site. Self-reviewed; no independent code review.
+
+## Addendum A17 (2026-12-10): batch 3: investors beyond the first nine, under protocol P1-P8
+Written before any batch-3 document was read by a reader agent. Protocol = `CORRECTIONS_2026-12-08.md` section 3.
+1. **User direction 2026-12-09**: "now do the same for other investors with readily available materials". Read as:
+   investors beyond the first nine whose documents are already in the library are taken through the same gates
+   (A10 as amended by A13 items 6 and 9-11) to a frozen paper screen on the site, as far as each gate allows. This
+   overrides the stop rule of A13 item 26 (logged as M7). If the user meant the seven investors already read, nothing
+   here stops that; it is a different task.
+2. **Entry rule** (all four): (a) ran money (inventory); (b) at least 3 own-words documents of 5,000+ words on
+   stock picking in the library, so that P3 and P5 can be applied; (c) graded rule-based in the screenability read of
+   2026-11-20 (grade A, B, B? or "rule-like method"), the user's rule of that day; (d) buys mainly companies the
+   test universe can hold (US, 1,500 largest). The record rules of the roster (R1, A12) are NOT applied: the user's
+   wording makes material the test, P2 lets history only reject, and choosing on record is the selection R3 names.
+   **Entered (8):** Joel Greenblatt (5 lectures of 2005 + 1 later interview), Francois Rochon (4), Tobias Carlisle
+   (16 group discussions), Chris Bloomstran (6), Chris Davis (4), Joseph Shaposhnik (3), Andrew Brenton (3), Mohnish
+   Pabrai (4). **Not entered:** Gayner, Vinall, Begg, Sundheim (graded judgement-led on 2026-11-20); Haley, Cassel
+   (small and micro caps: outside the universe; they need a registered small-company universe first); Sacerdote,
+   Dorsey, Einhorn, Greenberg, Robotti, Singer, August (fewer than 3 long documents).
+3. **Order** = readiness of the texts, nothing else. The PC library cannot be reached on 2026-12-10. Greenblatt's five
+   lectures are also in the research store (branch `research` 5b1ebca, transcripts 059-063, the same talks) and start
+   now; the other seven start when the library can be read. Sources and hashes: `pilot/batch3/docs.json`.
+4. **P3, the cut date T** (same rule for every batch-3 investor): the held-out set is the latest own-words document
+   of 5,000+ words; the writing set is every earlier one; T = the date said of the latest writing document. Card and
+   recipe writers get the writing set's claims only. Test months after T (to 2025-12) are "after the rules were
+   stated"; months up to T are backcast; both are reported apart (P7). Where a document gives only a year, T is that
+   year's last day. Greenblatt: writing set GRE1-GRE5 (Columbia class, 2005; research ids 059-063), T = 2005-12-31, held-out =
+   GRE6 = library document 306 (a later interview, 8,268 words; read when the library is reachable). Every test month 2010-2025 is
+   after T; that does not make the test independent of how he was chosen (he is in the library because he is known).
+5. **Gates.** G2 extraction: one Sonnet reader per document, spec v1.1, quotes script-checked. G3: blind Opus
+   verifier; the planted test decides (A13 items 6, 9-11: 9 of 10, or all but one when fewer plants exist);
+   agreement is reported; rules = both readers, or a third reading of the quote alone. G4: card from the writing set.
+   **G5 is a gate (P5):** at least 70% of the held-out document's rules matched and no open contradiction in the
+   buy, price or sell part; a fail ends the recipe for that investor (the card stays for analyst use). G6: recipe in
+   five parts + a blind second writer. G8 recall where the investor has 20+ counted conviction purchases in the 13F
+   panel per R2 version (else "not measurable", carried as a label); pass rule as A10 item 9; one revision at most,
+   with feedback from odd-year purchases only and the verdict on even years (P4). A recipe that fails recall twice
+   is not called the investor's screen; whether it is still run as "a screen from his stated rules" is stated on
+   the result, never decided by a return.
+6. **History and counting.** One logged scorecard run per recipe (A14 tests, A16 report format = P7). Accounts:
+   Compustat as restated with the 90-day lag, limit printed (P6). P1: the bar for any history p-value is 0.025
+   divided by the number of investors read to date; an investor counts from the moment its first reader starts
+   (Greenblatt = the tenth). P2: no class above "paper screen" on history; the A14 Shelved rule stands. P8: an
+   accepted recipe is frozen with its hash and joins `screens/` and the site; its record starts at the next
+   quarter-end formation.
+7. **Limits known at the start.** Auto-captions without punctuation or speaker labels (the lectures have students
+   and guests: only passages clearly Greenblatt's are extracted). CLAUDE.md is loaded into every agent, so writers
+   can see earlier results of other screens (the limit recorded in the weakness check). Greenblatt's 13F (Gotham)
+   is a diversified quant book: recall on "conviction purchases" may not be measurable in its usual sense.

@@ -1,16 +1,17 @@
 """prep_card.py CODE "Investor name" [HELDOUT_DOC]  -> scratch C_CODE/ with claims_for_card.json + BRIEF_CARD.md"""
 import json, os, sys
-B = '/tmp/claude-0/-home-claude/c6d39485-a0af-5a90-b220-a415744a715e/scratchpad/pilot3'
+B = os.environ.get('PILOT_SCRATCH') or '/tmp/claude-0/-home-claude/c6d39485-a0af-5a90-b220-a415744a715e/scratchpad/pilot3'
+BATCH = os.environ.get('PILOT_BATCH') or 'batch2'
 P = '/home/claude/stock-screener/docs/research/equity/pilot'
 code, name = sys.argv[1:3]; held = sys.argv[3] if len(sys.argv) > 3 else None
-docs = {d['doc']: d for d in json.load(open(P + '/batch2/docs.json')) if d['doc'].startswith(code)}
+docs = {d['doc']: d for d in json.load(open(P + '/' + BATCH + '/docs.json')) if d['doc'].startswith(code)}
 keep = ['id', 'line_found', 'quote', 'speaker', 'kind', 'part', 'scope', 'period_meant', 'computable_final', 'measure', 'value',
         'direction', 'strength', 'note', 'rule_status', 'second_kind', 'second_value']
 out = []
 for d in sorted(docs):
     if d == held:
         continue
-    for c in json.load(open('%s/batch2/%s/verified/%s.verified.json' % (P, code, d))):
+    for c in json.load(open('%s/%s/%s/verified/%s.verified.json' % (P, BATCH, code, d))):
         r = {k: c.get(k, '') for k in keep}; r['date_said'] = docs[d]['date']; out.append(r)
 C = '%s/C_%s' % (B, code); os.makedirs(C, exist_ok=True)
 json.dump(out, open(C + '/claims_for_card.json', 'w'), ensure_ascii=False, indent=1)

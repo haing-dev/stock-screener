@@ -3,10 +3,11 @@ score: copy the verifier's tags into the repo, score them, write the third-readi
 merge: after T_CODE/third.json exists, merge into batch2/CODE/verified/.
 """
 import json, os, shutil, subprocess, sys
-B = '/tmp/claude-0/-home-claude/c6d39485-a0af-5a90-b220-a415744a715e/scratchpad/pilot3'
+B = os.environ.get('PILOT_SCRATCH') or '/tmp/claude-0/-home-claude/c6d39485-a0af-5a90-b220-a415744a715e/scratchpad/pilot3'
+BATCH = os.environ.get('PILOT_BATCH') or 'batch2'
 P = '/home/claude/stock-screener/docs/research/equity/pilot'
 code, name, step = sys.argv[1:4]
-R = '%s/batch2/%s' % (P, code)
+R = '%s/%s/%s' % (P, BATCH, code)
 V = R + '/verify'
 if step == 'score':
     shutil.copy('%s/V_%s/tags.json' % (B, code), V + '/tags_opus.json')

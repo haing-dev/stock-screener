@@ -1,0 +1,80 @@
+[
+ {
+  "doc": "GRE1",
+  "investor": "Greenblatt",
+  "file": "research:transcripts/059_Joel_Greenblatt.md",
+  "research_commit": "5b1ebca",
+  "title": "Joel Greenblatt Columbia Business School Lecture 1 2005",
+  "words": 12920,
+  "date": "2005-12-31",
+  "date_note": "Columbia Business School class, spring 2005 (title; lecture 1 = February 2005; upload 2022-02-15); year-end used as the date (A17 item 4)",
+  "sha": "b9b6df10",
+  "use": "writing set",
+  "lines": 434,
+  "format": "research-store text, header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
+ },
+ {
+  "doc": "GRE2",
+  "investor": "Greenblatt",
+  "file": "research:transcripts/060_Joel_Greenblatt.md",
+  "research_commit": "5b1ebca",
+  "title": "Joel Greenblatt Columbia Business School Lecture 2 2005 (VIC writeups discussion)",
+  "words": 23231,
+  "date": "2005-12-31",
+  "date_note": "Columbia Business School class, spring 2005 (title; lecture 1 = February 2005; upload 2022-02-15); year-end used as the date (A17 item 4)",
+  "sha": "78e4e04c",
+  "use": "writing set",
+  "lines": 778,
+  "format": "research-store text, header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
+ },
+ {
+  "doc": "GRE3",
+  "investor": "Greenblatt",
+  "file": "research:transcripts/061_Joel_Greenblatt_Matt_Mark.md",
+  "research_commit": "5b1ebca",
+  "title": "Joel Greenblatt Columbia Business School Lecture 3 2005 (LEAPS options strategy & distressed bonds)",
+  "words": 24643,
+  "date": "2005-12-31",
+  "date_note": "Columbia Business School class, spring 2005 (title; lecture 1 = February 2005; upload 2022-02-15); year-end used as the date (A17 item 4)",
+  "sha": "70820166",
+  "use": "writing set",
+  "lines": 825,
+  "format": "research-store text, header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
+ },
+ {
+  "doc": "GRE4",
+  "investor": "Greenblatt",
+  "file": "research:transcripts/062_Brian_Gaines_Joel_Greenblatt.md",
+  "research_commit": "5b1ebca",
+  "title": "Joel Greenblatt Columbia Business School Lecture 4 2005 (How to make money in a dying industry)",
+  "words": 27850,
+  "date": "2005-12-31",
+  "date_note": "Columbia Business School class, spring 2005 (title; lecture 1 = February 2005; upload 2022-02-15); year-end used as the date (A17 item 4)",
+  "sha": "5f7a42bf",
+  "use": "writing set",
+  "lines": 932,
+  "format": "research-store text, header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
+ },
+ {
+  "doc": "GRE5",
+  "investor": "Greenblatt",
+  "file": "research:transcripts/063_Joel_Greenblatt_Rob_Goldstein.md",
+  "research_commit": "5b1ebca",
+  "title": "Joel Greenblatt Columbia Business School Lecture 5 2005 incl Rob Goldstein",
+  "words": 18557,
+  "date": "2005-12-31",
+  "date_note": "Columbia Business School class, spring 2005 (title; lecture 1 = February 2005; upload 2022-02-15); year-end used as the date (A17 item 4)",
+  "sha": "90ebdb54",
+  "use": "writing set",
+  "lines": 622,
+  "format": "research-store text, header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
+ },
+ {
+  "doc": "GRE6",
+  "investor": "Greenblatt",
+  "file": "General Transcripts/Joel Greenblatt  Legendary Investor and Author on Patience in the Investing Business.txt",
+  "words": 8268,
+  "date": "after 2005 (to be read from the file)",
+  "use": "held-out (latest own-words document of 5,000+ words); in the PC library, not yet staged"
+ }
+]
