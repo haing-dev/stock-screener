@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 from tools.gm_live import rates as RT  # noqa: E402
 
-VERSION = "gm_d2_check-3.0.0"
+VERSION = "gm_d2_check-4.0.0"   # 4.0.0: mode.txt "probe" = D2 fourth attempt step 1 (d6d06a5)
 
 
 def run_candidate(label, fetch, ref, today_m, out_dir, fname):
@@ -52,6 +52,11 @@ def main(argv=None):
     ap.add_argument("--today", default=None)
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
+    mode_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mode.txt")
+    mode = open(mode_file).read().strip() if os.path.exists(mode_file) and argv is None else "check"
+    if mode == "probe":                                          # fourth attempt, step 1: names only
+        from tools.gm_d2_check import d2_probe
+        return d2_probe.probe(a.out)
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(dt.timezone.utc).date()
     tm = today.strftime("%Y-%m")
     ref_gb = RT.read_monthly(a.ref_gb)
