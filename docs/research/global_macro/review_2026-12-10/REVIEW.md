@@ -89,7 +89,7 @@ sits in the first weeks after a signal. Weekly staggering was only ever tested i
 | Class | What | Status |
 |---|---|---|
 | A, errors and operations | UK 3-month rate: the registered default (a third set of candidate sources; if none passes, the three UK markets go flat when the carried value runs out). Commodity prices: filling a missing monthly bar from the daily file is already in the live run (data entry D3, 7 December); the six markets without a November price had no daily bar either, so they need a second free source (not built) | UK rate in this round; second source open |
-| B, risk design | One candidate, **gm-3.0.0-risk**: (F1) size on at least half the volatility of comparable markets; (F2) no position where holding costs more than 0.10 Sharpe units a year; (F3) count notes in 10-year equivalents under the 5x limit. Fixed by convention, nothing fitted. Judged on 1975-2010 by risk measures written beforehand; 2011-2026 printed beside the old book; then a live line next to the frozen book | registered (gm/CHANGES.md), referee before the run |
+| B, risk design | One candidate, **gm-3.0.0-risk**: (F1) size on at least half the volatility of comparable markets; (F2) no position where holding costs more than 0.10 Sharpe units a year; (F3) count notes in 10-year equivalents under the 5x limit. Fixed by convention, nothing fitted. Judged on 1975-2010 by risk measures written beforehand; 2011-2026 printed beside the old book; then a live line next to the frozen book | registered, refereed, built outside the frozen engine, run once: see section 4 |
 | C, signals | Value's share, growth reading, slower Trend, weekly staggering: live challengers only; the 45 set-aside markets on the user's yes | not changed |
 | D, expectations | Planning Sharpe stays 0.37 (range 0.03-0.74); at the full 10% risk that is about 3.7% a year above cash; one month near -10% a decade, -15 to -20% possible | stated |
 
@@ -97,12 +97,46 @@ Tested and dropped as fixes (no support in the data): a covariance model for the
 1-month Trend reading for cost reasons (W4); a no-trade band (registered D2: turnover is 96% signal); weights by
 correlation (design trial: no change); a faster book scaler (registered D3).
 
+## 4. Result of the risk package (added 2026-12-10, after the one deciding run)
+
+Record: risk_run/RISK_RUN_REPORT.txt; checks in docs/research/weakness_check/checks/ (REFEREE_RISK_CANDIDATE,
+CHECK_RISK_CODE, CHECK_RISK_RUN: the run check recomputed every deciding number with its own code).
+
+| 1975-2010, decided at the month end, traded a day later | Frozen book | Risk package |
+|---|---|---|
+| Largest loss from one position in a month | -9.9% of capital | -4.5% |
+| Months the borrowing limit cut the book (1975-89 / 1990-2010) | 20% / 26% | 8% / 1% |
+| Cost per unit of risk | 0.109 | 0.095 |
+| Sharpe (1975-89 / 1990-2010) | 1.22 / 1.58 | 1.11 / 1.40 |
+
+By the rule written beforehand: the three risk checks held (the first two were bound to hold by construction and are
+not evidence), but the package lowered the 1975-2010 Sharpe by 0.146, with a lower bound of -0.263 against the allowed
+-0.10. Consequence: it runs as a shadow line beside the frozen book ("shadow: lowered the 1975-2010 Sharpe by more
+than the 0.10 margin"), first live month January 2027. The frozen book stays the headline. The package is never called
+tested: 1975-2010 is where the faults were seen and 2011-2026 was known when the rules were written.
+
+2011-2026, description only: 3.3% a year at 10.5% volatility (Sharpe 0.32) against 2.7% at 7.2% (0.37); the limit cut
+10% of months against 65%; its worst month and worst fall were larger (-9.2% against -6.0%; -20.4% against -16.1%),
+as expected of a book that takes the full intended risk.
+
+Where the cost came from (described, never chosen between): the volatility floor alone 1.21 / 1.51, the limit in
+10-year equivalents alone 1.26 / 1.57, the cost ceiling alone 1.11 / 1.42. So the cost ceiling carries the fall: the
+markets it removes (Korean won, Mexican peso, Japan's 2-year note, the real) earned money in the old data, and W3's
+reason for it ("cannot earn its keep") was not borne out. A version without the cost ceiling would be a new
+registration, made after seeing this result, and needs the user's word.
+
+UK 3-month rate (class A): no free source passed the registered check in two more attempts (the Bank of England's
+OIS file has no overlap with the old series; the Debt Management Office's site blocks automated readers), so by the
+registered fallback the pound, the 10-year gilt and the 5-year gilt hold no position from the February 2027 decision.
+
 ## In plain terms
 
 The four rules are ordinary and sound; they simply earned much less after 2010, as the same rules did for the large
 public funds. The fixable faults are not in the rules but in the plumbing around them: a borrowing limit that
 low-risk Japanese notes fill up, so the book has run at about 70% of its intended size since 2011; positions in
 pinned markets that are far too large (one of them caused the whole of the second-worst month); and a few holdings
-that cost as much as they earn. Those three are being fixed as one risk package that runs next to the frozen book.
+that cost as much as they earn. Those three were turned into one risk package. Run once under rules written beforehand, it cut the single-position
+accident and the borrowing-limit problem but cost more of the old Sharpe ratio than allowed, almost all of it from
+one of its three rules; it therefore runs as a shadow line next to the frozen book, not instead of it.
 The rules themselves are left alone, because any change chosen after looking at 2011-2026 would only look better on
 paper.
