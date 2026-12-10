@@ -1,0 +1,107 @@
+# Quant book review, 2026-12-10
+
+Scope: the Global Macro Book as it runs today (A2-final book gm-2.0.4-candidate-x1; 61 markets; Trend 45%, Carry 25%,
+Value 15%, Economic trend 15% of risk; monthly; 10% volatility target). Read the way a portfolio manager would read a
+book before giving it money: where the return came from, what the risk really is, what it costs, what breaks.
+Everything is descriptive: the 2011-2026 holdout is spent, so no number here tests anything and none may be used to
+choose a rule. What was computed was written down first (REGISTRATION.md, Q1-Q15); code diagnostics.py, printed
+results output.txt. Rule changes after a result (running count): 5, unchanged by this review.
+
+## 1. The record in one table (after costs, above cash)
+
+| | 1975-89 | 1990-2010 | 2011-2026 |
+|---|---|---|---|
+| Book: return a year / volatility / Sharpe | 13.0% / 10.6% / 1.22 | 16.6% / 10.4% / 1.60 | 2.7% / 7.2% / 0.37 |
+| Worst fall, longest time below a high | -19.0%, 27 months | -16.8%, 32 months | -16.1%, 85 months |
+| Trend alone (Sharpe) | 1.26 | 1.14 | 0.08 |
+| Carry alone | 0.76 | 1.30 | 0.22 |
+| Economic trend alone | 0.26 | 0.71 | -0.09 |
+| Value alone | -0.46 | 0.39 | -0.20 |
+
+Five-year blocks of the book: 2010-14 0.74, 2015-19 0.07, 2020-24 0.06, 2025-26 (21 months) 1.29. Ten-year Sharpe
+fell below 0.5 in November 2018 and is 0.28 now. In the book, 2011-2026 (% a year): Trend +2.3, Carry +1.1, Economic
+trend +0.5, Value 0.0, costs -1.2. By type of market: bonds +2.0, commodities +0.9, currencies +0.7, stocks +0.4
+(currencies made +7.9 a year in 1990-2010).
+
+What holds up: the four types of market carry about equal risk (21-34% each); the book made money in 18 of the S&P
+500's 20 worst months of 1990-2010 and 13 of 20 in 2011-2026 (correlation with the S&P -0.28 since 2011); the live
+run reproduces the frozen record (correlation 0.996) and records every month.
+
+## 2. Weaknesses, most important first
+
+**W1. The limit on borrowing counts face value, so low-risk notes use it up and the whole book is cut.** (Q11)
+The book may hold at most 5 times its capital in face value. A Japanese 2-year note needs enormous face value to
+carry any risk: it averaged 1.5 times capital on its own in 2011-2026, and 2- and 5-year notes took 56% of all face
+value. The limit was hit in 66% of months since 2011, and each time every position was cut by 41% on average
+(20-26% of months before 2011). Result: the book delivered 7.2% volatility against its 10% target (11.1% before the
+limit). A third of the intended risk, and of the return, was never taken. The Sharpe ratio is not much changed by
+this; the return and every comparison with stocks are.
+
+**W2. Markets whose price is held still are sized as if they were safe.** (Q14)
+Positions are sized by dividing by recent volatility. A managed currency or a pinned bond shows almost no volatility,
+so it gets a very large position, until the peg breaks. January 1999: the book lost 9.6% (9.5% in the cloud re-run used here), and all of it was one
+position, the Brazilian real (volatility 17% of the other currencies', position 0.29 of capital, loss 9.9% of
+capital, 57 times the volatility it was sized on). The Korean won was in this state in every month of 1975-89;
+Japan's 2-year note in every month since 2011 and its 10-year bond in 81%. Among the 15 largest single-position
+shocks, such markets are three times as common as elsewhere (13% against 4%).
+A second consequence: in 1975-2010 these markets earned 1.9 to 3.0% a year before costs, in 2011-2026 0.35%. Part of
+the old Sharpe ratio came from smooth, managed prices that could not have been traded at those sizes.
+
+**W3. Some positions cost more to hold than they can earn.** (Q15)
+Holding Japan's 2-year note cost 0.48 Sharpe units a year in 2011-2026 (median market: 0.03): it made 0.20% a year
+before costs and cost 0.20%. The markets above 0.10 (the 2-year notes of Japan, Germany, Canada, the US and
+Australia, the won, the Mexican peso) took 55% of face value and 39% of all costs for a net 0.16% a year.
+
+**W4. Costs took a third of the return since 2011** (1.24% a year of 3.94% before costs; 7-8% before 2011). (Q6, Q13)
+More than half is the cost of holding and rolling face value, which W1-W3 drive. The Trend score flips sign in
+26-31% of market-months and a sign lasts two months (median), but removing its 1-month reading would save only
+0.13% a year, so churn is not the main cost and is no reason to change Trend.
+
+**W5. Single months of 5 to 7 times the usual size.** (Q2, Q8, Q12)
+October 1987 -19.0% (stocks -13.0), January 1999 -9.6%, April 1980 -9.5%. Alone, the rules had months of -13.1%
+(Trend, 1987), -17.5% (Carry, 1999) and -37.4% (Economic trend, March 2020: long five energy markets, scaled up as a
+stand-alone book). I tested whether reading risk from the positions held (a covariance model) would have warned: it
+would not. It put October 1987 at 7.8 times its forecast and was wrong by more than 3 forecasts in 4.0% of months,
+against 2.1% for the present method. Not built. Crashes and peg breaks cannot be read from volatility; W2 covers the
+peg part; a monthly book stays in a stock crash to the month end. Plan for a month of -15 to -20% once in decades.
+
+**W6. Value earns nothing and still holds 15% of the risk.** In the book: -0.1, +1.1, 0.0% a year by era; it failed
+every registered test before the holdout (Core book v1). Changing its share now would be a choice made after seeing
+2011-2026; it belongs to the live record and to the set-aside markets.
+
+**W7. Economic trend has no reading of growth** (only inflation, trade, policy rates, risk appetite): the first-release
+growth data exist in the code and did not help in design; no clean sample is left to try again except live months.
+
+**W8. Breadth.** 61 markets, many near copies (four US maturities, three US stock indexes, four oil products).
+Weighting by correlation was tried in design and changed nothing. The clean way to add breadth is the 45 set-aside
+markets: one run, cannot be undone, needs the user's yes.
+
+**W9. Data and operations.** Six commodities had no free November price, so their positions were "held, not
+verified"; 8 of 15 commodity series are doubtful against LSEG; the UK 3-month rate ends and must be replaced before
+January 2027.
+
+**W10. Timing.** Positions change once a month; a one-month delay cuts the 2011-2026 Sharpe from 0.37 to 0.22, so the profit
+sits in the first weeks after a signal. Weekly staggering was only ever tested inside a bundle that failed.
+
+## 3. What is done about it
+
+| Class | What | Status |
+|---|---|---|
+| A, errors and operations | Live prices for commodities without a monthly bar taken from the daily file (live months only); UK 3-month rate default (third candidate set, else the three UK markets go flat) | registered and built in this round |
+| B, risk design | One candidate, **gm-3.0.0-risk**: (F1) size on at least half the volatility of comparable markets; (F2) no position where holding costs more than 0.10 Sharpe units a year; (F3) count notes in 10-year equivalents under the 5x limit. Fixed by convention, nothing fitted. Judged on 1975-2010 by risk measures written beforehand; 2011-2026 printed beside the old book; then a live line next to the frozen book | registered (gm/CHANGES.md), referee before the run |
+| C, signals | Value's share, growth reading, slower Trend, weekly staggering: live challengers only; the 45 set-aside markets on the user's yes | not changed |
+| D, expectations | Planning Sharpe stays 0.37 (range 0.03-0.74); at the full 10% risk that is about 3.7% a year above cash; one month near -10% a decade, -15 to -20% possible | stated |
+
+Tested and dropped as fixes (no support in the data): a covariance model for the book's risk (W5); removing the
+1-month Trend reading for cost reasons (W4); a no-trade band (registered D2: turnover is 96% signal); weights by
+correlation (design trial: no change); a faster book scaler (registered D3).
+
+## In plain terms
+
+The four rules are ordinary and sound; they simply earned much less after 2010, as the same rules did for the large
+public funds. The fixable faults are not in the rules but in the plumbing around them: a borrowing limit that
+low-risk Japanese notes fill up, so the book has run at about 70% of its intended size since 2011; positions in
+pinned markets that are far too large (one of them caused the whole of the second-worst month); and a few holdings
+that cost as much as they earn. Those three are being fixed as one risk package that runs next to the frozen book.
+The rules themselves are left alone, because any change chosen after looking at 2011-2026 would only look better on
+paper.
