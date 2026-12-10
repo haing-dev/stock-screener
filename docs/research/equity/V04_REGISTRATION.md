@@ -987,3 +987,16 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    reporting bars: class lectures mix valuation, process and assignment advice, and the two readers split them
    differently). Third reading of 20 disputes: 11 rule, 9 not. Verified rules: 151 of 357 claims (price 63, process
    36, buy 32, avoid 11, size 7, other 2; computable yes 37, proxy 50, no 64). Card writer started on GRE1-GRE5 only.
+10. **Greenblatt, gate G4 card (2026-12-10).** `pilot/batch3/GRE/card/CARD_v1.md` (Opus, writing set GRE1-GRE5 only;
+   check `CHECK_v1.md`): 64 rules (buy 15, price 23, avoid 6, sell 0, size 4, process 16); 242 claim ids cited, all
+   exist; 150 of the 151 verified rules cited (GRE4-C007 noted by the caller). One open contradiction (momentum /
+   five-year losers), in none of buy, price or sell as he practises them. No sell rule is stated: the recipe's sell
+   part will be tagged 13F or convention. TWO FORMS, fixed here before the held-out document is read: (a) his own
+   practice (value estimate, 50-60% of worth, five to eight positions) is judgement on normalized earnings and is
+   NOT a screen; (b) the ranked formula he states for people who cannot value companies (rank on pre-tax return on
+   tangible capital + rank on EBIT / enterprise value, largest 1,000 companies, financials left out, about 30
+   stocks, each held about a year, trailing earnings) IS computable as stated. The recipe (G6) is form (b) with the
+   20% return-on-capital line and the 6% bond floor as stated numbers; form (a) is listed under "not captured".
+   Recall (G8) reads Gotham's 13F, which is a 900-name quantitative book: per A6 it is not used for thresholds, and
+   the recall verdict is reported with that limit. NEXT GATE G5 needs the held-out document GRE6, which is only on
+   the PC (bridge not connected on 2026-12-10).
