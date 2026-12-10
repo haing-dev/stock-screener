@@ -1,0 +1,1 @@
+{"name": "eq_rev_pull_v1", "steps": [{"do": "python", "code": "import eq_rev\neq_rev.pull(sql, save, load, out, budget=3000)"}]}

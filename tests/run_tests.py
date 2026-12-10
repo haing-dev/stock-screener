@@ -1200,6 +1200,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_score smoke", _r.returncode == 0 and "SCORE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Purchase study (tools/equity/wrds/eq_rev.py, seal-exempt job 13 `purchase_study`; V04_REGISTRATION A19): copies of
+# the engine parts identical, hand-checked pieces, books on an invented market, no look-ahead, planted effects, seal
+print("\nPurchase study (eq_rev 1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq_rev_smoke.py")],
+                    capture_output=True, text=True)
+check("eq_rev smoke", _r.returncode == 0 and "REV SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Investor screens (screens/: frozen Kantesaria recipe on public data, replay, sealed record, private site;
 # docs/research/equity/CORRECTIONS_2026-12-08.md): rules by hand, real SEC samples, planted rows, ledger, site build
 print("\nInvestor screens (screens 1.0.0, real SEC samples + planted rows)")

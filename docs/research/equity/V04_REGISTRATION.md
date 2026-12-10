@@ -1078,3 +1078,73 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    user's call; (c) the card states almost no numbers (no valuation multiple, no floors for growth, returns or
    ownership), so the screenability count R1.3 would be the next obstacle in any case.
 
+## Addendum A19 (2026-12-10): purchase study (working backwards from the track record)
+
+1. **Request (user, 2026-12-10).** "since starting with their transcripts doesn't work too well, maybe you can start
+   exploring their portfolio history, which new position they bought, at what time, and how does the screening
+   metrics look like at the time, that turns out to be successful. basically trying to reverse engineer based on
+   their track record, whilst using the transcripts as context". Scope = the roster of 16 (A12, A18). The registered
+   control group (R1; six with a 13F filer) appears as a comparison group only: it is not read, not screened and not
+   added to the roster. Nobody else is entered.
+2. **What it is.** An exploratory, descriptive study of 13F purchases: what was bought, what the stock's measures
+   were at the quarter-end before the purchase quarter, how the purchase did against matched stocks, and whether a
+   score fitted on the earlier purchases finds the later ones. It adopts no screen and labels nothing "shown"; P2
+   holds (history can only reject; promotion from the live record only). Definitions = the spec
+   `purchases/PURCHASE_STUDY_SPEC_v1.md` (SHA-256 fe049f9d28375ca4...), fixed BEFORE any outcome was computed. Module
+   `tools/equity/wrds/eq_rev.py` 1.0.0 (code b49d9d3bd32a554c..., input e1fa79cedd121e5b...), seal-exempt job 13
+   `purchase_study`; jobs `eq_rev_pull_v<n>` (pulls only) and `eq_rev_v<n>` (five report parts, the user's own file
+   and its export). Trial log T005.
+3. **Definitions in short (the spec decides).**
+   - Books: `tfn.s34` first versions 2009-12 .. 2025-12, summed per investor over its filer numbers; weights over
+     holdings matched to a CRSP common line. Purchases: NEW1 (new position of at least 1% of the book; the primary
+     set), NEW (all new positions), CONV (conviction purchases R2, as `eq_conv`). Profile set per investor by a fixed
+     rule (NEW1, else CONV, else NEW, 40 purchases with measures).
+   - Stock set: the 3,000 largest US-incorporated common lines, price at least $1, ALL industries (wider than R3 and
+     without the house exclusions, on purpose: several roster investors buy small companies and financials); R3 is
+     flagged. Matched stocks = same quarter-end, GICS sector and size fifth.
+   - 37 measures at the quarter-end before the purchase quarter, as places inside the sector and against the
+     matched stocks. Engine functions copied unchanged from `eq_recall` 1.2.1, `eq_ref` 1.1.0 and `eq_score` 1.2.0
+     (the smoke test checks that the copies are identical).
+   - Outcomes: total return over 12 and 36 months from the purchase quarter-end and from the filing date (two months
+     later), and while held; excess over the mean of the matched stocks; beat, winner and loser by the place inside
+     the matched group. Nothing after 2025-12.
+   - Tables per investor: T1 activity, T2 profile and winners against losers, T3 outcomes (p-value against 2,000
+     matched random draws, 90% interval from resampling purchase quarters), T4 look-alike score (weights from
+     purchases to 2016-12; recall and look-alike outcomes on 2018-2024; 2017 left out so that no outcome month is
+     shared), T5 style and selection. Roster pooled and control pooled.
+4. **Reading rules (spec section 8), fixed before the run.** (a) Nothing here can promote a screen: rule v3 picked
+   these investors on 2011-2025 holdings returns, and the check years lie inside those years. (b) Headline = mean
+   12-month excess of the profile set: 16 investors and the roster pool = 17 looks, bar 0.0015. (c) Each look-alike
+   outcome line is a try under P1; the job prints the count and the bar with the ten investors read so far. (d) A
+   look-alike score becomes a paper candidate only with recall lift at least 2.0 (90% interval above 1.25) AND a
+   positive 12-month excess of the look-alikes, both in the check years; it is then frozen and judged on the live
+   record only. (e) No weight, threshold or measure is changed after the outcome tables are seen; a later change is
+   a new version, logged and counted.
+5. **Where this departs from the protocol, stated.** P3 and P5 govern recipes written from documents: no recipe is
+   written here, and the look-alike score is fitted to holdings, not to the investor's words, so it carries no claim
+   of fidelity to what the investor says. P4's odd / even split is replaced by the time split of item 3. P6: Compustat
+   figures are as restated today, dated by the announcement date; the limit is printed on every report. P7 applies to
+   the back-test of any later candidate, not to this description. The stop rule of A13 item 26 (no more recipes;
+   investor work analyst-led) stays in force for recipes from transcripts; this study is the data-led route the user
+   asked for in their place (M7 noted: continuing is the user's word).
+6. **Data and seal.** New stored sets: `rev_s34` (13F first versions of the 24 listed filer numbers), `rev_fac`
+   (CRSP quarter-end price and share factor of every common line), `rev_names` (CRSP names and tickers, for the
+   user's own file). Reused: the `ref_*` and `rc_*` sets of `eq_ref` and `eq_recall`. Every input is cut at
+   2025-12-31 on load; US only; no 2026 month.
+7. **Output.** Reports hold counts, shares, medians, means, intervals and p-values per investor and pooled: no
+   company, no identifier, no row. Reports that name investors stay on the PC and in the private project doc; the
+   public repo gets the code, this registration and pooled or masked summaries. **The user's own file:** one row
+   per purchase with company name, measures and outcomes is stored on WRDS (`eq_rev_positions`) and copied by an
+   `export` step to the user's PC (`Documents\Screenerdata\data`), where a local job writes a workbook to
+   `G:\My Drive\Screener project\Investor purchases`. Claude never reads these rows. For this, `seal_check.py` now
+   allows an `export` step in a seal-exempt job for the data sets the job's entry lists (`export_names`); lock id in
+   SEAL_LOG.
+8. **Checks before the first report run.** `tests/eq_rev_smoke.py` (copies identical; hand-checked draws, window
+   returns, score, look-alikes, recall; books on an invented market incl. a share split with the real CRSP factor
+   direction, two filers, a filing gap, a foreign line; measures and book flags unchanged when every input is cut
+   at an earlier date; planted effects found: a skilled buyer, a random buyer, a quality premium, style against
+   selection; no identifier in the text). An independent review by a separate agent comes before `report()` runs on
+   real data; `pull()` may run before it (it stores holdings and prints counts).
+9. **Known limits** (spec section 10): 13F shows US-listed long positions at quarter-ends, 45 days late; firm-wide
+   filers; few purchases for concentrated investors; late filers have no fit years; matched stocks remove sector
+   and size, not style; purchases of one investor are not independent.

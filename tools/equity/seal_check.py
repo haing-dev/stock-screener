@@ -14,7 +14,9 @@ Rules
 - Seal-exempt jobs (tools/equity/seal_exempt.json): the job name matches a registered pattern; every python step is
   exactly the template `import <module>\\n<module>.<function>(<args>)`, the whole step text, where the function is
   registered for that job name and <args> fully matches its registered argument list (in order); other steps only
-  `datasets` (and `delete` of the registered prefix where the pattern allows it). The module's code hash (the module with its frozen input block
+  `datasets` (and `delete` of the registered prefix where the pattern allows it; `export` only of the data sets a
+  pattern lists under export_names: files for the USER's own computer, never read by Claude; added 2026-12-10 for the
+  purchase study, V04_REGISTRATION A19). The module's code hash (the module with its frozen input block
   left out) must match; the block may hold only NAME = json.loads("...") with valid JSON; the module may import no
   lib module.
 - Other jobs whose name starts with eq_: no pull or export step; no delete of a scorecard data set; python steps and
@@ -295,6 +297,11 @@ def check_exempt(job, entry, pat, libs):
             if all(isinstance(n, str) and n.startswith(pat["delete_prefix"]) for n in st.get("names", [])):
                 continue
             errs.append("step %d: delete outside %s" % (i, pat["delete_prefix"]))
+            continue
+        if do == "export" and pat.get("export_names"):
+            if st.get("names") and all(isinstance(n, str) and n in pat["export_names"] for n in st.get("names", [])):
+                continue
+            errs.append("step %d: export outside the registered names %s" % (i, pat["export_names"]))
             continue
         if do != "python":
             errs.append("step %d: '%s' is not allowed in this seal-exempt job" % (i, do))
