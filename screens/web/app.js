@@ -241,7 +241,7 @@ function viewRecord(){
         <div class="strip">${intervalSVG(alRows, alo, ahi)}</div><p class="verdict">${sig ? "Something is left after style." : "What is left cannot be told from zero."}</p></div>
       <div class="card pad check"><h3>${esc(A.funnel_title || "Two screens out of nine investors")}</h3><p>${esc(A.checks[3].d)}</p>
         <div class="funnel">${A.funnel.map(f => `<div><b>${f.n}</b><span>${esc(f.label)}<small>${esc(f.note)}</small></span></div>`).join("")}</div>
-        <p class="verdict">${esc(A.funnel_verdict || "No result clears the bar once all nine are counted.")}</p></div>
+        <p class="verdict">${esc(A.funnel_verdict || "No result clears the bar once all nine are counted.")}</p>${A.in_progress ? `<p class="small" style="margin-top:8px">${esc(A.in_progress)}</p>` : ""}</div>
     </div>
     <h2>Year by year</h2><div class="tablewrap">${yrsTable()}</div>
     <p class="small">Back-test on WRDS data (CRSP, Compustat, I/B/E/S), statistics only. "Similar stocks" hold the same sectors as the list. The plain quant portfolio buys cheap, rising, profitable companies with improving estimates.</p>

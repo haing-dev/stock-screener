@@ -1,0 +1,102 @@
+[
+ {
+  "tid": "T01",
+  "answer": "not_rule",
+  "why": "Valuation advice to students, not stated as his practice"
+ },
+ {
+  "tid": "T02",
+  "answer": "not_rule",
+  "why": "Self-description of staying small; no clear decision named"
+ },
+ {
+  "tid": "T03",
+  "answer": "rule",
+  "why": "States his three-year horizon; willing to wait"
+ },
+ {
+  "tid": "T04",
+  "answer": "rule",
+  "why": "Buys shares of companies cheaply as owner"
+ },
+ {
+  "tid": "T05",
+  "answer": "not_rule",
+  "why": "Accounting advice to students on capex treatment"
+ },
+ {
+  "tid": "T06",
+  "answer": "not_rule",
+  "why": "Assignment advice to students, hypothetical"
+ },
+ {
+  "tid": "T07",
+  "answer": "not_rule",
+  "why": "Suggests a question someone else would ask"
+ },
+ {
+  "tid": "T08",
+  "answer": "not_rule",
+  "why": "General observation about being an outlier"
+ },
+ {
+  "tid": "T09",
+  "answer": "not_rule",
+  "why": "Generic timing advice on split-ups, not his practice"
+ },
+ {
+  "tid": "T10",
+  "answer": "rule",
+  "why": "He sought businesses earning high returns on capital"
+ },
+ {
+  "tid": "T11",
+  "answer": "rule",
+  "why": "His method: compare owning stock vs option payoff"
+ },
+ {
+  "tid": "T12",
+  "answer": "not_rule",
+  "why": "Describes the screen's data, not a decision"
+ },
+ {
+  "tid": "T13",
+  "answer": "rule",
+  "why": "Prefers better businesses even in bad economy"
+ },
+ {
+  "tid": "T14",
+  "answer": "rule",
+  "why": "Won't buy without big enough margin of safety"
+ },
+ {
+  "tid": "T15",
+  "answer": "rule",
+  "why": "He would value unused spectrum separately"
+ },
+ {
+  "tid": "T16",
+  "answer": "rule",
+  "why": "Pays higher multiple for high return on capital"
+ },
+ {
+  "tid": "T17",
+  "answer": "rule",
+  "why": "Values spectrum then discounts heavily"
+ },
+ {
+  "tid": "T18",
+  "answer": "rule",
+  "why": "Shorts unwanted spin-off piece, keeps remaining company"
+ },
+ {
+  "tid": "T19",
+  "answer": "not_rule",
+  "why": "Attitude toward falling markets; no decision named"
+ },
+ {
+  "tid": "T20",
+  "answer": "rule",
+  "why": "Looks for management incentivised the right way"
+ }
+]
