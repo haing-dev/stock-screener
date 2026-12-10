@@ -237,3 +237,20 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   committed bytes. Fix (sorted keys) belongs to the next logged code version; not changed now.
   Notes of the check: git timestamps show only the commit order; select_run.log carries no exit code; zero moves
   selected is the outcome 2.19 named as likely. Next: the pages and step 5 of the plan (write-up, live record).
+
+## T08 (2026-12-10) - the view system's ONE replay (MONITOR_PROTOCOL part 3, 3.11 step 4), written BEFORE the run
+- What: every registered view (V01-V15 with V05a/b and V08a/b), the baselines B1 and B2 and the combinations E1 and E2,
+  replayed from 1975-01 on the pinned inputs of 3.12 item 12 and scored as 3.6-3.8 (edges at 6 and 12 months, labels
+  by Romano-Wolf per level, clean months, placebo, forecast table, views paper portfolio). No rule, threshold, item or
+  view is chosen from the result (3.10); E1 stays the headline whatever it shows.
+- Code: macro/views at commit 83e3c08 (build 3b1bc38 + the code check's corrections C1, C2, S1-S5); the run's own
+  pre-flight records `git rev-parse HEAD`, requires macro/views and tests/views_smoke.py unchanged, builds the pinned
+  inputs in a fresh folder, runs the truncation test first and refuses a second replay over an existing replay.json.
+- Checks before it: registration check CHECK_VIEWS_REGISTRATION (corrections written in, 0edd71b); code and census
+  check CHECK_VIEWS_CODE (independent rebuild of every stance: 0 differing cells; corrections C1-C4) and its RECHECK
+  of commit 83e3c08; clarification 3.13 (d43e6da). The replay is started only after the recheck reads APPROVED.
+- Command: `python3 -m macro.views.runner --step replay --i-am-the-logged-run T08`
+  Output folder: docs/research/monitor/views_2026-12/ (replay.json and the tables the runner writes).
+- Known before the run (census, no outcome): V15 at level B has too few calls in the second half (M6); V07 has no
+  stance since 2025-03; expect most labels to read "undecided" (about 50 separate 12-month windows since 1975).
+- Rule changes after a result (monitor): 0.
