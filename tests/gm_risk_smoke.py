@@ -413,7 +413,7 @@ def _cut(R, D, S):
 # ------------------------------------------------------------------------------------------------ full: truncation
 def risk_stages(bk):
     st = {"v* (vol)": bk["vol"], "v (vol_raw)": bk["vol_raw"], "F1 floor mask": bk["f1_floor"].astype(float),
-          "F2 exclusion mask": bk["f2_excl"].astype(float), "positions": bk["pos"]}
+          "F2 exclusion mask": bk["f2_excl"].astype(float), "F2 h": bk["f2_h"], "positions": bk["pos"]}
     for f, p in bk["fam_pos"].items():
         st["family position " + f] = p
     return st

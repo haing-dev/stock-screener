@@ -130,3 +130,15 @@ Nothing in the code. Steps left: (4) the independent code check (CHECK_RISK_CODE
 `python3 tools/gm_risk/run.py` from the repository root with cache/macro/raw = the store of the manifest (this
 container's store matches it: 239 of 239 files, manifest sha256 ce51b176...). The run takes about 10 book runs plus two
 input builds (roughly 5-8 minutes here) and writes gm/trials.csv, the report and the GATE R csv.
+
+## After the independent code check (2026-12-10)
+Check: docs/research/weakness_check/checks/CHECK_RISK_CODE.md, APPROVED WITH CORRECTIONS (its own rebuild of F1 and F2
+matched the build in every cell; gm/ untouched).
+- M1 done: the truncation test now also compares F2's h (tests/gm_risk_smoke.py, `risk_stages`: stage "F2 h"), because
+  the checker's planted look-ahead in the 12-month mean moved h without flipping a mask cell. Full smoke re-run in the
+  shared tree by the session lead: `GM RISK SMOKE OK | 100 passed, 0 failed | full | 586s`; truncation with the keys on
+  PASS at all 8 cut dates with 10 stages (0 differing). No file under tools/gm_risk changed.
+- M2: the deciding run is started from origin/main at the commit that holds this note, after `--check-only`.
+- SHOULD S1 (sp_ columns printed apart) and S3 (report written in a finally block) would change tools/gm_risk/run.py
+  after its check, so they are NOT made before the run; S2: gm.trials rewrites the file and turns 27 old CRLF rows
+  into LF (content and the book/pod digest unchanged); S4 is cosmetic.
