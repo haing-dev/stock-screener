@@ -59,3 +59,18 @@ between versions). Input: the A2-final book re-run in the cloud from the cached 
 - Q13 What is traded: one-way turnover in notional and cost by rule family (change of each family's positions),
   by type of market, by era; for Trend, turnover with the 1-month reading removed from the score (positions rebuilt
   with horizons 3 and 12 only, costs only, NO return printed).
+
+## Addendum 2 (2026-12-10, written after Q11-Q13 were read, before any number below)
+Q11-Q13 showed: the 5x cap on gross notional binds in two thirds of the months of 2011-2026 (it cuts every position by
+about 40% when it binds) because 2-year and 5-year notes take more than half of the notional; more than half of the
+cost is the cost of holding (rolling) notional; a covariance model of the positions held did NOT read the risk better
+than the present method (it is dropped as a fix); removing the 1-month Trend reading saves only about 0.13% a year.
+Two follow-ups, same status (descriptive, cloud re-run of the frozen book, no verdict):
+- Q14 Pinned markets: for each market and month, the engine's sizing volatility divided by the median of its peer
+  group, the groups fixed here: stock indexes; currencies; commodities; notes up to 2 years; 5-year notes; bonds of
+  10 years and more. Reported: share of market-months below half the peer median, by market; the notional held in
+  them; their profit and loss in the ten worst months of Q2 and in total by era; the largest one-month loss of any
+  single market in units of its own sizing volatility (list of the 15 largest, with market and month).
+- Q15 Cost of holding per unit of risk: for each market, (trading + rolling cost per year of the position held) /
+  (position x sizing volatility), in Sharpe units a year, median by era; the markets above 0.10 and above 0.20; the
+  net contribution after own costs of those markets by era (in % a year of capital).
