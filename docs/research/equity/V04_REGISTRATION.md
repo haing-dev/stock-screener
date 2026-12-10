@@ -1032,3 +1032,29 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    Harnisch (nothing). One document cannot be split into a writing set and a held-out document, so P3 and P5 cannot
    be applied to them until more material is in the library. No reading is started without the user's word.
 
+## Addendum A18 (2026-12-10): Robert Vinall added on the user's word
+
+1. **User direction.** After the look-up `NEAR_ROSTER_WITH_MATERIAL_2026-12-10.md` the user wrote "do rob vinall".
+   Vinall (RV Capital) joins the roster (16). Record: he passes rule v3 with the 1-point margin in the scan of all
+   filers (eq_rec_scan_v1: long rank 0.98, 2021-25 14.1% a year against 14.3%, ahead in 3 of 5 years). He was set
+   aside on 2026-11-20 as judgement-led; that grading is not a bar here, the measured gate R1.3 decides at the
+   recipe step.
+2. **Documents (fixed before reading).** Six own-words documents on stock picking in the library: VIN1 investor
+   meeting 2017-01-28, VIN2 talk 2017-06-14, VIN3 investor conference 2018-01-27, VIN4 interview 2019-04-05, VIN5
+   interview 2019-04-12, VIN6 interview 2026-09-20. Left out: library documents 429 and 431 (panels with fund
+   allocators) and 428 (on starting a fund, not on stock picking). Two of the six are just under 5,000 words (4,508
+   and 4,860); four are above, so the material bar of three is met. Hashes in `pilot/batch4/docs.json`.
+3. **Split (P3).** Held out: VIN6, the latest. The card is written from VIN1-VIN5 only; cut date T = 2019-04-12. His
+   rules are therefore dated 2017-2019: back-test years 2020-2025 come after they were stated, 2010-2019 are a look
+   back. Any report prints the two parts apart.
+4. **Gates.** As registered (A10, A13 items 6 and 9, P1-P8): claims by one Sonnet reader per document with quotes
+   script-checked; blind Opus check with planted items (key committed before the tags; a planted number that is not
+   in the quote shown to the verifier is void, as noted in A17 item 13); third reading of disputes; card; held-out
+   test as a GATE (70% of held-out rules matched, no open contradiction in buy, price or sell; fail = no recipe);
+   then recipe with a blind second writer, R1.3 count, recall, back-test in the A16 format, freeze.
+5. **Counting (P1).** Investors read = ten (the nine of the pilot and Vinall): bar 0.025 / 10 = 0.0025. The seven
+   read under the withdrawn A17 are outside the roster and produced no test; with them the bar would be
+   0.025 / 17 = 0.0015. Any back-test report prints both bars.
+6. **Known limits before reading.** His US filing holds about 13 names and starts in 2019, and much of his fund is
+   outside the US: the recall test may have too few counted purchases to be judged, and part of what he buys is
+   outside the test universe (largest US companies). Captions have no punctuation.
