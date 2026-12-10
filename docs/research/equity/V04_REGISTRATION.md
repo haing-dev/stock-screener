@@ -1000,3 +1000,17 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    Recall (G8) reads Gotham's 13F, which is a 900-name quantitative book: per A6 it is not used for thresholds, and
    the recall verdict is reported with that limit. NEXT GATE G5 needs the held-out document GRE6, which is only on
    the PC (bridge not connected on 2026-12-10).
+11. **Davis, gates G2-G4 (2026-12-10).** The two writing documents are in the research store (same videos as the
+   library documents; staged and hashed before reading, c16b201). Two Sonnet readers: 172 claims (59, 113), every
+   quote verbatim. Verification set seed 20261211: 82 items (35 rule-like, 41 of the rest, 6 planted by A13 item 9);
+   key sha256 b249fa9d... committed (7b53a7e) before the blind Opus tags. Score: planted 6 of 6 (decisive); rule-like
+   agreement 89.5% (bar 90), part 84.2%, computable 85.5%. Third reading of 8 disputes: 4 rule. Verified rules: 33
+   of 172 claims (process 18, buy 5, size 5, price 3, avoid 1, other 1; computable yes 1, proxy 6, no 26). Card
+   `pilot/batch3/DAV/card/CARD_v1.md` (Opus; label THIN): 22 rules (buy 4, price 3, avoid 1, sell 0, size 4, process
+   10); three open contradictions, one in price and one in sell. One selection rule carries a number (price to
+   earnings at most 14 or 15). NEXT: held-out document DAV3 (PC only), gate G5; then the measured screenability
+   count (R1.3: at least half of the selection criteria computable, and they alone select 10 to 300 stocks) by the
+   recipe writer and a blind checker. No recipe is written before both.
+12. **Texts not reachable on 2026-12-10.** The PC bridge was not connected during the whole session. Waiting on the
+   PC: held-out documents GRE6 and DAV3; all documents of Rochon, Bloomstran, Shaposhnik, Brenton, Pabrai; every
+   WRDS step (recall, scorecard). The Drive connector is not used for transcripts (CLAUDE.md rule).

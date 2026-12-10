@@ -8,9 +8,9 @@
   "status_long": "Both screens were written in November 2026 from what the investors said in 2021-2025. Their history is a back-cast written with hindsight. They are frozen as of 8 December 2026 and will be judged only on what they pick from 31 December 2026 on.",
   "funnel": [
    {
-    "n": 10,
+    "n": 11,
     "label": "investors read",
-    "note": "every transcript, rule by rule; the tenth is still being read"
+    "note": "every transcript, rule by rule; two are still being read"
    },
    {
     "n": 2,
@@ -20,7 +20,7 @@
    {
     "n": 0,
     "label": "screens that passed a strict history test",
-    "note": "bar for ten tries: p below 0.0025; best result 0.014"
+    "note": "bar for eleven tries: p below 0.0023; best result 0.014"
    }
   ],
   "checks": [
@@ -37,13 +37,13 @@
     "d": "Numbers capture well under half of each investor's rules. Judgement about dominance, pricing power and management is not in the screen."
    },
    {
-    "t": "Two of ten",
-    "d": "Ten investors have been read so far and these two came through. Every investor read counts, whether or not a screen comes out, and the chance of a lucky survivor is counted in the test bar."
+    "t": "Two of eleven",
+    "d": "Eleven investors have been read so far and these two came through. Every investor read counts, whether or not a screen comes out, and the chance of a lucky survivor is counted in the test bar."
    }
   ],
-  "funnel_title": "Two screens out of ten investors",
-  "funnel_verdict": "No result clears the bar once all ten are counted.",
-  "in_progress": "Being read now: Joel Greenblatt, from his 2005 Columbia lectures. His rules were stated before every year of the back-test. Six more investors wait for their texts."
+  "funnel_title": "Two screens out of eleven investors",
+  "funnel_verdict": "No result clears the bar once all eleven are counted.",
+  "in_progress": "Being read now: Joel Greenblatt, from his 2005 Columbia lectures (his rules were stated before every year of the back-test), and Chris Davis. Five more investors wait for their texts."
  },
  "screens": {
   "kan": {
