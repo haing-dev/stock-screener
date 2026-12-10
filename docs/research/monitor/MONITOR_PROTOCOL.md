@@ -1126,3 +1126,173 @@ earlier one differ, this section wins.
   never quotes a private header (run 47759651528 had written the contact into monitor-data's manifest; run 47760290771
   replaced it).
 
+
+---
+
+# Part 3. The view system (monitor-2.0.0; registered 2026-12-10, BEFORE any code and before any outcome number)
+
+## 3.0 What the user asked (2026-12-09), as given
+"prepare a macro dashboard that can provide reads and forecast for next 6 months-12 months based on current metrics
+... all top systematic investors must hold a view on current market situation and where to park their money to avoid
+risk/capture opportunity, from asset classes, to sectoral view ... prepare a system of intelligence that can provide a
+similar thing ... the view/forecast system can be backtested, so it is okay to have multiple version of investors views
+and then test them all to see which one is most often right about their view/forecast of the market".
+
+## 3.1 What part 3 is, and what it is not
+- A **view** is a fixed rule that reads the board (part 1) as known at a month-end and gives every item of a fixed menu
+  a stance for the next 6 to 12 months: overweight (+1, +2), neutral (0) or underweight (-1, -2). Sixteen views written
+  from investors' stated playbooks and from published tables, two plain baselines and two combinations are registered
+  below. Nothing is fitted: every threshold is a convention fixed here (thirds: 33 / 67; halves: 50; fifths: 20 / 80).
+- Every view is replayed over 1975 to today and scored on how often its calls were right. The replay is NOT a clean
+  test: the tables were written in December 2026 by people who know the history. Three things limit that: (a) each
+  table cell is taken from its source, not from outcomes (3.4; checked before any outcome is computed); (b) for a
+  view whose source has a publication date, the months after that date are scored apart ("clean months", 3.7);
+  (c) the live record from December 2026 on (3.9) is the only real test.
+- Parts 1 and 2 are unchanged: the board, the situations, their labels, the 60/40 monitor portfolio (selected set
+  none) and the January live rule stand. Rule changes after a result (monitor): 0, unchanged. The Global Macro Book
+  (gm/) is separate; nothing here reads or changes it.
+- Readings of class L (licensed) and class C are never used by a view. A view has no stance in a month in which a
+  reading it needs is missing or not yet scorable (1.4).
+
+## 3.2 The menu
+Total return in US dollars, month-end to month-end, series and splices exactly as 2.5 and 2.13 (ETF where it trades,
+the stand-in before; a month without a value is missing).
+- **Level A, asset classes (9):** US stocks (US), non-US developed stocks (DM), emerging-market stocks (EM),
+  7-10 year Treasuries (T10), 20 year+ Treasuries (T20), T-bills (CASH), high-yield bonds (HY), gold (GOLD), broad
+  commodities (CMD).
+- **Level B, inside US stocks (12):** the 11 sector funds of 2.13, technology (TECH), financials (FIN), energy (ENE),
+  health care (HLTH), consumer discretionary (DISC), consumer staples (STAP), industrials (IND), materials (MAT),
+  utilities (UTIL), real estate (RE), communication services (COMM), and small caps (SMALL).
+A view gives stances only at the level(s) named for it.
+
+## 3.3 Dials (read at month-end t, as the board knew them; S(x) = score of indicator x, 0-100, high = more pressure
+## as registered in 1.7; G(g) = group score of 1.4; val(x) = the reading itself; FF = the stored Fed funds rate)
+- Growth level: strong if G(growth) < 50, weak otherwise. Growth direction: improving if G(growth) at t <= its value
+  at t-6, deteriorating otherwise.
+- Inflation direction: rising if G(inflation) at t > its value at t-6, falling otherwise.
+- A dial that needs t-6 has no value when either month's group score is missing.
+
+## 3.4 The sixteen views (tilts not listed are 0; a view's stance = the sum of its tilts that are on, cut to -2..+2)
+Source = where the table comes from; date = the month the source was published ("none" = stated by an investor in
+2018-2026 or written here: no clean months). The check before the build verifies every cell and date against the
+source and corrects them BEFORE any outcome exists (3.11).
+
+| View | Source, date | Level | Rule |
+|---|---|---|---|
+| V01 Growth and inflation (Bridgewater) | Bridgewater, "The All Weather Story", 2012-01; card 2 | A | growth improving: US DM EM HY CMD +1, T10 T20 -1; deteriorating: the reverse. Inflation rising: CMD GOLD +1, US DM T10 T20 -1; falling: US DM T10 T20 +1, CMD GOLD -1 |
+| V02 Investment clock (Merrill Lynch) | Greetham and Hartnett, "The Investment Clock", 2004-11 | A, B | phase = growth direction x inflation direction. Reflation (deteriorating, falling): T10 T20 +2, CASH +1, US DM EM HY -1, CMD -2; FIN STAP HLTH DISC +1, ENE MAT IND -1. Recovery (improving, falling): US DM EM +2, HY +1, T10 T20 +1, CASH -1, CMD -2; TECH COMM DISC MAT +1, STAP UTIL HLTH -1. Overheat (improving, rising): CMD +2, US DM EM +1, CASH -1, T10 T20 -2; IND TECH MAT ENE +1, FIN DISC STAP -1. Stagflation (deteriorating, rising): CASH +2, CMD +1, T10 T20 -1, US DM EM HY -2; UTIL STAP HLTH ENE +1, TECH DISC FIN IND -1 |
+| V03 Business cycle phases (Fidelity) | Fidelity, "The Business Cycle Approach to Equity Sector Investing", date to be confirmed by the check | A, B | phase = growth level x growth direction. Early (weak, improving): US DM EM +2, HY +1, T10 T20 -1, CASH -2; FIN RE DISC TECH IND MAT +1, STAP HLTH ENE COMM UTIL -1, SMALL +1. Mid (strong, improving): US DM EM +1, HY +1, CASH -1; TECH COMM +1, MAT UTIL -1. Late (strong, deteriorating): CMD +1, CASH 0, T10 T20 -1; ENE MAT STAP HLTH UTIL +1, DISC TECH -1. Recession (weak, deteriorating): T10 T20 +2, CASH +1, US DM EM -2, HY -2, CMD -1; STAP UTIL HLTH +1, IND TECH RE FIN MAT -1, SMALL -1 |
+| V04 Policy and liquidity (Druckenmiller, Bessent) | card 1 rules R1-R4 (CARD_1.4_policy_liquidity.md), none | A | R1 squeeze: val(oil_12m) > 0, val(dollar_12m) > 0 and FF above its level 12 months earlier: T10 T20 +1. R2 tightening into warnings: FF at least 0.25 above its level 12 months earlier and at least two of (val(curve) < 0 [stand-in for 5-year minus 2-year], val(baa_speed) > 0, val(m2) below its value 24 months earlier): T10 T20 +1. R3 easing into strength: FF at least 0.25 below its level 3 months earlier, S(baa) < 50 and val(trend) > 0: US +1, T10 T20 -1. R4 behind on inflation: val(core_cpi) > 5.0 and FF < val(core_cpi): T10 T20 -1, US -1, CMD +1 |
+| V05a Credit cycle, against the crowd (Marks) | Marks, "Mastering the Market Cycle", 2018-10 | A, B | S(baa) >= 67 (spreads wide): HY +2, US +1; SMALL FIN +1. S(baa) <= 33 (tight): HY -2, US -1, T10 +1; SMALL FIN -1 |
+| V05b Credit cycle, with the direction | Gilchrist and Zakrajsek, American Economic Review, 2012-06 | A, B | S(baa_speed) >= 67 (widening fast): HY US -1, T10 T20 +1; SMALL FIN DISC IND -1, STAP UTIL HLTH +1. S(baa_speed) <= 33 (narrowing fast): the reverse |
+| V06 Yield curve | Estrella and Mishkin, 1996-06 | A, B | val(curve) < 0 at t or at any of the 11 month-ends before: T10 T20 CASH +1, US HY -1; STAP UTIL HLTH +1, SMALL FIN DISC IND -1. Else, if S(curve) <= 33 (steepest third): US HY +1, CASH -1; SMALL FIN DISC IND +1 |
+| V07 Valuation | Campbell and Shiller, 1998-01 | A | S(cape) >= 80: US -1; <= 20: US +1. S(ey_gap) >= 67 (stocks dear against bonds): US -1, T10 +1; <= 33: US +1, T10 -1. S(realyield) >= 67: T10 T20 +1; <= 33: T10 T20 -1, GOLD +1. S(baa) >= 67: HY +1; <= 33: HY -1 |
+| V08a Trend, asset classes | Faber, "A Quantitative Approach to Tactical Asset Allocation", 2007-03 | A | each item but CASH: total-return level at t above its average of the last 10 month-ends: +1, else -1. CASH +1 when more than half of the other items with a stance are -1 |
+| V08b Trend, sectors | Moskowitz and Grinblatt, Journal of Finance, 1999-08 | B | 12-month total return to t: the 4 highest +1, the 4 lowest -1 |
+| V09 Oil and commodity balance (Andurand) | card 5 (CARD_1.4_commodity_balances.md), none | A, B | val(oil_curve) > 0 and val(oil_12m) > 0: CMD +1; ENE +2, DISC -1. val(oil_curve) < 0 and val(oil_12m) < 0: CMD -1; ENE -2, DISC +1. S(copper_12m) <= 33 (copper strong): EM +1; MAT IND +1. S(copper_12m) >= 67: EM -1; MAT IND -1 |
+| V10 Dollar cycle | written here from the investor library, none | A, B | S(dollar_12m) >= 67: US +1, DM EM CMD GOLD -1; MAT ENE -1. S(dollar_12m) <= 33: the reverse |
+| V11 Money and the Fed | written here from card 1's causal model, none | A, B | S(m2) <= 33 (money growing fast) and val(fed_gate) < 1.0: US EM HY GOLD +1; SMALL +1. S(m2) >= 67 and val(fed_gate) >= 1.0: US EM HY -1, CASH +1; SMALL -1 |
+| V12 Crowding, against the crowd | Fisher and Statman, Financial Analysts Journal, 2000-03 | A, B | G(flows) >= 67: US HY -1, CASH +1; SMALL TECH -1. G(flows) <= 33: US HY +1, CASH -1; SMALL TECH +1 |
+| V14 Debt cycle rules (Bridgewater card) | card 2 rules R1-R2 (CARD_1.4_regime_debt_cycle.md), none | A | R1 not paid to hold: val(realyield) < 0: T10 T20 -1. R2 rates-only repricing: val(y10_12m) >= 1.5 and the S&P 500's 12-month price change in % >= -10 x val(y10_12m), on from the first such month until 12 months after the last: US -1 |
+| V15 The situations of part 2 | part 2 (2.2, 2.13), registered 2026-12-07, none | A, B | every situation ON in the deciding state file adds its move: S01 S10 S11: US -1, CASH +1. S02: US -1, T10 +1. S03: T10 -1, US -1, CASH +1. S04: US -1; ENE +1, DISC IND -1. S05: T10 T20 -1, CASH +1, CMD +1. S06: US -1, T10 +1; SMALL -1. S07 S08: US -1, CASH +1; TECH -1. S09: EM DM CMD -1, CASH +1. S12: US +1, CASH -1. S13: T20 +1, CASH -1. S14: US -1, CMD +1; ENE +1. S17: no stance at this menu |
+
+Card 4 (Karsan: windows of days to two months) and the Macro Compass (tuned on the whole history) are not views:
+they are shown on the dashboard as context and are never scored here.
+
+## 3.5 Baselines and combinations
+- **B1 Standing ranking** (no reading of the present): item i is +1 at t if, among all windows of the same length
+  that ended by t, it beat the level's median in more than 55%, -1 if in fewer than 45% (at least 60 such windows).
+- **B2 Regression machine:** for each item and horizon, a ridge regression (penalty 10 on standardised inputs,
+  intercept free) of the item's return minus the level's median on the eight group scores (growth, inflation, rates,
+  credit, stress, internals, valuation, fuel) at the start month, fitted each December on the windows that ended by
+  then (at least 120); stance +1 / -1 when the prediction is above / below a quarter of the target's standard
+  deviation in the fitting sample, else 0.
+- **E1 All views, equal weight:** m_i(t) = the mean over the sixteen views that have a stance at that level at t of
+  stance / 2. E1 is +1 if m_i >= 0.2, -1 if m_i <= -0.2, else 0. E1 is the dashboard's headline lean.
+- **E2 Views weighted by their record so far:** as E1 with weights w_V(t) = max(0, edge of V (3.6) on its calls whose
+  12-month windows ended by t), for views with at least 60 scored start months by t; E2 = E1 whenever fewer than
+  three views have a positive weight. This is "listen more to the views that have been right most often", done
+  without knowing the future.
+
+## 3.6 Scoring a view
+- Start months t from 1975-01. For horizon h (6 and 12 months), R_i = the item's total return from month-end t to
+  month-end t+h; M = the median of R_i over the level's items with a full window (at least 5 at level A, 6 at B).
+- A call = an item with a non-zero stance at t and a full window. It is right if (stance > 0 and R_i > M) or
+  (stance < 0 and R_i < M); R_i = M counts half.
+- Base rate of a call: for a + call the share of all start months of the sample in which that item's R_i > M; for a
+  - call the share in which R_i < M. Edge = (right calls - sum of the calls' base rates) / calls: how much more often
+  the view was right than someone who always held the same stance on the same items.
+- **The view's score** at a level = the average of its 6-month edge and its 12-month edge, in percentage points.
+  Also printed: the plain hit rate, calls, start months with a call, the rank correlation of stance and R_i by month,
+  the average return of + items minus - items, each by horizon.
+- Samples: all (1975-01 to the last start month with a full window); first half (windows ending by 2010-12); second
+  half (start months from 2011-01); clean months (3.7); live (3.9).
+
+## 3.7 Chance, and the labels
+- Uncertainty: stationary bootstrap of start months (mean block 24 months, 10,000 draws, seed 20261101), the same
+  draws for every view; base rates are recomputed inside each draw.
+- Two families, level A and level B; in each, every view with a stance at that level plus B2, E1 and E2 (B1 is the
+  yardstick the edge already removes; it is printed, not tested). Family-wise control by the Romano-Wolf step-down
+  on the score.
+- **ahead of chance (replay):** adjusted one-sided p < 0.05 for score > 0 on all months, and score > 0 in both halves.
+  **behind chance (replay):** the same for score < 0. **undecided:** everything else. Every replay label is shown
+  with the words "written in 2026 with the history known".
+- **Clean months:** for a view with a dated source, start months after the publication month. With at least 120
+  clean start months that have a full 12-month window, the view's clean score and its 90% interval are printed and
+  the views in that position form a third family (Holm, 5%): **held up after it was published** if the adjusted p
+  for clean score > 0 is below 0.05. Fewer than 120: "too few clean months".
+- Placebo, printed per view (no label depends on it): the view's rule with its tilt table moved to other items
+  (1,000 random relabellings of the items inside the level, the same relabelling in every month); p = the share of
+  relabelled tables with a score at least as high.
+- The model confidence set (Hansen, Lunde and Nason, 10%) on the score is printed per level: the views that cannot
+  be told apart from the best.
+
+## 3.8 Forecast table and paper portfolio (described lines, never tests)
+- **What happened after leans like today's:** for each item and horizon, among past start months whose windows have
+  ended and in which E1's stance on the item was the same as now: the number of months, the median return, the middle
+  half (25th to 75th percentile), the share ahead of T-bills (level A) or of US stocks (level B); beside it the same
+  for all months. Fewer than 24 months: "too few cases".
+- **Views paper portfolio (level A only):** start from the 60/40 baseline of 2.13 (US 60%, T10 40%). Tilt of item i =
+  10 points x m_i (3.5); a holding cannot go below zero; the plus tilts and the minus tilts are scaled to the same
+  total (the smaller of the two); timing, first-day returns and era costs as 2.13. Printed against the baseline for
+  the first half, the second half and the live months: return, volatility, Sharpe, worst fall, and the paired Sharpe
+  test of 2.13. It is a paper line beside the monitor portfolio; it never replaces it.
+
+## 3.9 Live record
+- From the first run, at every month-end the stance of every view, baseline and combination on every item is
+  appended to an append-only ledger (branch monitor-record, views_ledger.csv, with the board's data hash); rows are
+  never rewritten. A call is scored when its 6-month and its 12-month windows end; the live scoreboard shows the
+  count of scored calls and the live score beside the replay.
+- Live review: each January once at least 36 live start months have a full 12-month window. Until then no live
+  result changes anything.
+
+## 3.10 Every outcome and its written consequence
+| Outcome | Consequence |
+|---|---|
+| A view is ahead of chance (replay) | shown with the label and the hindsight words; E1 keeps equal weights |
+| A view held up after it was published | shown with that label as the strongest evidence history can give; E1 keeps equal weights |
+| A view is behind chance (replay) | shown with the label; it stays in E1 (no view is removed on the replay) |
+| Every view undecided | shown so; the dashboard still shows every view's present stance and E1 |
+| E2 scores above or below E1 on the replay | printed; the headline stays E1 until the first live review |
+| B2 (the machine) scores above every investor view | printed in plain words; nothing changes |
+| The paper portfolio is ahead of or behind 60/40 | printed; the monitor portfolio stays the 60/40 baseline (part 2) |
+| A reading a view needs is missing in a month | no stance for that view that month; counted and printed |
+| An item has no series in a window | not scored in that window; counted |
+| The truncation test fails, or the board or menu inputs differ from the pinned ones | no outcome is computed; stop and report |
+| A family has fewer than two members with a score | that family is not tested; printed |
+| A score, an interval or a p-value cannot be computed | printed as "not computed" with the reason; the label is undecided |
+| First live review | written before it is run, in a logged entry, with a referee (the 7.14-style procedure) |
+
+## 3.11 Order of work, code and checks
+1. Independent check of this part (sources of every cell and date, ambiguities, look-ahead, the statistics, outcomes
+   without a consequence): corrections are written into this part BEFORE the build (3.12).
+2. Build macro/views/ (registry, dials, scoring, runner), tests/views_smoke.py: (a) truncation: the data cut at eight
+   dates leaves every earlier stance unchanged; (b) planted skill is found and planted no-skill is not; (c) a view
+   that always holds the same stance scores exactly zero. Inputs pinned: branch monitor-data-2026-12-07 (board) and
+   situations-inputs (menu, deciding states).
+3. Regime census (no outcome): for every view, the share of months in each state and with a stance, by decade. The
+   independent check of code and census comes before the replay.
+4. ONE replay run, logged in docs/research/monitor/TRIAL_LOG.md (T08), results in
+   docs/research/monitor/views_2026-12/.
+5. Dashboard pages, the ledger and the weekly refresh; final check of numbers and pages.
+Every agent that builds or checks is Opus; the session lead proposes and does not approve.
