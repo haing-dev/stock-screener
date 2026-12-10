@@ -61,7 +61,9 @@ def build(data, password, log=print, allow_plain=False, out_dir=None, salt_path=
         f.write(HEADERS)
     with open(os.path.join(out_dir, "robots.txt"), "w", encoding="utf-8") as f:
         f.write("User-agent: *\nDisallow: /\n")
-    live = (data["screens"].get("kan") or {}).get("live") or {}
-    log("Site: %s picks of %s eligible -> %s%s" % (live.get("n_pass"), live.get("n_eligible"), out_dir,
-                                                   " (UNENCRYPTED preview)" if not password else ""))
+    for key in data.get("order") or []:
+        live = (data["screens"].get(key) or {}).get("live")
+        if live:
+            log("Site [%s]: %s picks of %s eligible" % (key, live.get("n_pass"), live.get("n_eligible")))
+    log("Site -> %s%s" % (out_dir, " (UNENCRYPTED preview)" if not password else ""))
     return out_dir

@@ -38,35 +38,12 @@ function showTip(e, html){ tip.innerHTML = html; tip.hidden = false;
   tip.style.left = Math.max(8, x) + "px"; tip.style.top = y + "px"; }
 const hideTip = () => { tip.hidden = true; };
 
-/* ---------------------------------------------------------------- the rule columns of the live screen */
-const COLS = {
-  B1: {h: "Record", s: "years", v: c => c.yrs ? `${c.yrs} yrs` : "n/a"},
-  B2: {h: "Loss years", s: "last 10", v: c => c.loss == null ? "n/a" : String(c.loss)},
-  B3: {h: "Growth a year", s: "sales / EPS, 5 yrs", v: c => (c.g_rev == null && c.g_eps == null) ? "n/a" : `${spc(c.g_rev, 0)} / ${spc(c.g_eps, 0)}`},
-  B5: {h: "Margin", s: "change, 5 yrs", v: c => pts(c.d_opm)},
-  B6: {h: "Capital spend", s: "share of sales", v: c => pc(c.capex)},
-  P1: {h: "Cash yield", s: "gap to 10-yr bond", v: c => c.fcfy == null ? "n/a" : `${pc(c.fcfy)} (${spc(c.gap).replace("%", "")})`},
-  AX: {h: "Industry", s: "he stays out of some", v: c => ok(c, "AX") ? "Allowed" : (c.ex || "Avoided")},
-  A5: {h: "Acquisitions", s: "share of cash, 3 yrs", v: c => c.acq == null ? "n/a" : pc(c.acq, 0)},
-};
+/* ---------------------------------------------------------------- rules of the live screen
+   The engine sends, per screen, the columns (live.cols) and, per company, each rule's flag (c.f), cell text (c.v)
+   and sentence (c.d): this page knows no recipe. */
 const ok = (c, id) => c.f[scr().live.rules.indexOf(id)] === "1";
 const fails = c => scr().live.rules.filter(id => !ok(c, id));
 const ruleOf = id => scr().rules.find(r => r.id === id) || {title: id, plain: ""};
-function sentence(c, id){
-  const L = scr().live, M = L.medians;
-  switch (id){
-    case "B1": return !c.fy ? "No usable accounts were found in its filings." : c.yrs >= 10 ? `${c.yrs} straight years of reported sales and profit (10 needed).` : `${c.yrs} straight year${c.yrs === 1 ? "" : "s"} of reported sales and profit; 10 are needed.`;
-    case "B2": return c.loss == null ? "Fewer than 10 years of profit figures." : c.loss === 0 ? "No loss-making year in the last 10." : `${c.loss} loss-making year${c.loss === 1 ? "" : "s"} in the last 10.`;
-    case "B3": return (c.g_rev == null || c.g_eps == null) ? `Five-year growth cannot be measured on both lines (sales ${spc(c.g_rev)}, earnings per share ${spc(c.g_eps)}).`
-      : `Sales grew ${pc(c.g_rev)} a year over five years (typical company ${pc(M.g_rev)}); earnings per share ${pc(c.g_eps)} (typical ${pc(M.g_eps)}). Both must beat the typical company.`;
-    case "B5": return c.d_opm == null ? "Operating margin five years ago is not available." : `Operating margin is ${pts(c.d_opm)} against five years ago.`;
-    case "B6": return c.capex == null ? "Capital spending is not reported in a usable form." : `Capital spending is ${pc(c.capex)} of sales (typical company ${pc(M.capex)}).`;
-    case "P1": return c.fcfy == null ? "Free cash flow or market value is missing." : `Free cash flow after share-based pay is ${pc(c.fcfy)} of market value; the 10-year Treasury yields ${pc(L.y10, 2)}. Gap ${pts(c.gap)}.`;
-    case "AX": return ok(c, "AX") ? `${c.sec}: not an industry he avoids.` : `${c.ex}: an industry he stays out of.`;
-    case "A5": return c.acq == null || c.acq_prev == null ? "Acquisition spending cannot be measured over both three-year periods." : `Acquisitions took ${pc(c.acq, 0)} of operating cash in the last three years and ${pc(c.acq_prev, 0)} in the three before.`;
-  }
-  return "";
-}
 
 /* ---------------------------------------------------------------- views */
 function header(){
@@ -88,30 +65,31 @@ function viewPicks(){
   const q = UI.q.trim().toLowerCase();
   let rows = q ? all.filter(c => (c.t || "").toLowerCase().startsWith(q) || (c.n || "").toLowerCase().includes(q))
     : UI.mode === "pass" ? pass : UI.mode === "near" ? near : all;
-  if (UI.order === "mc") rows = [...rows].sort((a, b) => b.mc - a.mc);
-  else if (UI.order === "gap") rows = [...rows].sort((a, b) => (b.gap ?? -9) - (a.gap ?? -9));
-  else if (UI.order === "q") rows = [...rows].sort((a, b) => (b.q ?? -1) - (a.q ?? -1));
+  const orders = [["mc", "market value"], ...(L.orders || []), ...(L.score ? [["q", L.score.order || "score"]] : [])];
+  if (!orders.some(o => o[0] === UI.order)) UI.order = "rank";
+  if (UI.order !== "rank") rows = [...rows].sort((a, b) => (b[UI.order] ?? -1e18) - (a[UI.order] ?? -1e18));
   const ch = s.record && s.record.changes;
   const chg = ch ? `<p class="changes">Since ${dt(ch.since)}: ${ch.new.length ? `<b>new</b> ${ch.new.map(esc).join(", ")}` : "no new names"}; ${ch.dropped.length ? `<b>dropped</b> ${ch.dropped.map(esc).join(", ")}` : "none dropped"}.</p>` : "";
-  const ids = L.rules;
-  const hs = id => id === "P1" ? "" : "hs";
-  const head = `<thead><tr class="hs"><th class="grp"></th><th class="grp"></th><th class="grp"></th><th class="grp" colspan="5">Business</th><th class="grp">Price</th><th class="grp" colspan="2">Avoid</th><th class="grp"></th></tr>
-    <tr><th>#</th><th>Company</th><th class="hs">Market value</th>${ids.map(id => `<th class="${hs(id)}" title="${esc(ruleOf(id).plain)}">${esc(COLS[id].h)}<small>${esc(COLS[id].s) || "&nbsp;"}</small></th>`).join("")}<th class="hs" title="Growth, margin gain and capital-lightness against all large companies">Quality<small>vs all companies</small></th></tr></thead>`;
+  const ids = L.rules, cols = L.cols, sc = L.score;
+  const hs = i => cols[i].phone ? "" : "hs";
+  const grp = []; cols.forEach(c => { const g = grp[grp.length - 1]; if (g && g[0] === c.grp) g[1]++; else grp.push([c.grp, 1]); });
+  const head = `<thead><tr class="hs"><th class="grp"></th><th class="grp"></th><th class="grp"></th>${grp.map(([g, n]) => `<th class="grp" colspan="${n}">${esc(g)}</th>`).join("")}${sc ? `<th class="grp"></th>` : ""}</tr>
+    <tr><th>#</th><th>Company</th><th class="hs">Market value</th>${cols.map((c, i) => `<th class="${hs(i)}" title="${esc(ruleOf(c.id).plain)}">${esc(c.h)}<small>${esc(c.s) || "&nbsp;"}</small></th>`).join("")}${sc ? `<th class="hs" title="${esc(sc.tip || "")}">${esc(sc.h)}<small>${esc(sc.s || "") || "&nbsp;"}</small></th>` : ""}</tr></thead>`;
   const body = rows.slice(0, UI.show).map(c => {
     const fl = fails(c);
-    const tag = c.rank ? (c.rank <= 10 ? `<span class="top10" title="Among the ten the 10-stock version would hold">Top 10</span>` : "")
+    const tag = c.rank ? (L.top_n && c.rank <= L.top_n ? `<span class="top10" title="${esc(L.top_note || "")}">Top ${L.top_n}</span>` : "")
       : c.house ? `<span class="outside">Outside the screen: ${esc(c.ex || "industry")}</span>`
       : fl.length <= 2 ? fl.map(id => `<span class="miss">Misses: ${esc(ruleOf(id).title.toLowerCase())}</span>`).join(" ") : `<span class="miss">Misses ${fl.length} rules</span>`;
-    const cells = ids.map(id => { const v = COLS[id].v(c), good = ok(c, id);
-      return `<td class="${hs(id)}"><span class="cell ${good ? "" : v === "n/a" ? "no na" : "no"}"><span class="ic" aria-hidden="true">${good ? "✓" : "✕"}</span><span>${esc(v)}</span><span class="sr" hidden>${good ? "passes" : "fails"}</span></span></td>`; }).join("");
+    const cells = ids.map((id, i) => { const v = c.v[i], good = c.f[i] === "1";
+      return `<td class="${hs(i)}"><span class="cell ${good ? "" : v === "n/a" ? "no na" : "no"}"><span class="ic" aria-hidden="true">${good ? "✓" : "✕"}</span><span>${esc(v)}</span><span class="sr" hidden>${good ? "passes" : "fails"}</span></span></td>`; }).join("");
     const main = `<tr class="row" data-c="${esc(c.c)}" tabindex="0" aria-expanded="${UI.open === c.c}"><td class="rk">${c.rank || ""}</td>
       <td class="co"><b>${esc(cname(c.n))}${c.rank ? tag : ""}</b><span class="sub"><span class="tk">${esc(c.t || "")}</span>${esc(c.sec)}</span>${c.rank ? "" : `<div>${tag}</div>`}</td>
-      <td class="hs">${money(c.mc)}</td>${cells}<td class="hs">${c.q == null ? `<span class="cell na">n/a</span>` : `<span class="qbar"><i style="width:${Math.round(c.q * 100)}%"></i></span>${Math.round(c.q * 100)}`}</td></tr>`;
-    return main + (UI.open === c.c ? detailRow(c, ids.length + 4) : "");
+      <td class="hs">${money(c.mc)}</td>${cells}${sc ? `<td class="hs">${c.q == null ? `<span class="cell na">n/a</span>` : `<span class="qbar"><i style="width:${Math.round(c.q * 100)}%"></i></span>${Math.round(c.q * 100)}`}</td>` : ""}</tr>`;
+    return main + (UI.open === c.c ? detailRow(c, ids.length + (sc ? 4 : 3)) : "");
   }).join("");
   $("#app").innerHTML = `${header()}<h1>${pass.length} ${pass.length === 1 ? "company passes" : "companies pass"} all ${ids.length} rules today</h1>
     <p class="lede">${esc(s.one_line)}</p></div>${statusChip()}</div>
-    <p class="meta">Out of the ${L.n_eligible.toLocaleString("en-US")} largest US companies outside banking, insurance, property and biotech. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)}).</p>${chg}
+    <p class="meta">Out of the ${L.n_eligible.toLocaleString("en-US")} largest US companies${L.universe_note ? " " + esc(L.universe_note) : ""}. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)}).</p>${chg}
     <div class="tools">
       <div class="seg" role="group" aria-label="Which companies">
         <button data-mode="pass" aria-pressed="${!q && UI.mode === "pass"}">Pass all rules (${pass.length})</button>
@@ -121,9 +99,7 @@ function viewPicks(){
       <input type="search" id="q" placeholder="Why isn't a company on the list? Type a name or ticker" value="${esc(UI.q)}" aria-label="Find a company">
       <label class="muted" style="font-size:13.5px">Order <select id="order">
         <option value="rank" ${UI.order === "rank" ? "selected" : ""}>${UI.mode === "pass" && !q ? "list rank" : "default"}</option>
-        <option value="mc" ${UI.order === "mc" ? "selected" : ""}>market value</option>
-        <option value="gap" ${UI.order === "gap" ? "selected" : ""}>cash-yield gap</option>
-        <option value="q" ${UI.order === "q" ? "selected" : ""}>quality</option></select></label>
+        ${orders.map(([k, t]) => `<option value="${esc(k)}" ${UI.order === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
     </div>
     <div class="tablewrap">${rows.length ? `<table class="picks">${head}<tbody>${body}</tbody></table>` : `<p class="empty">${q ? `No company among the ${all.length.toLocaleString("en-US")} the screen holds matches "${esc(UI.q)}". Smaller companies, foreign filers and most banks, insurers and property companies are not in its data.` : "No company passes every rule today."}</p>`}</div>
     ${rows.length > UI.show ? `<div class="more"><button id="more">Show ${Math.min(60, rows.length - UI.show)} more</button><span>${UI.show} of ${rows.length}</span></div>` : ""}
@@ -138,8 +114,8 @@ function viewPicks(){
 }
 function detailRow(c, span){
   const ids = scr().live.rules;
-  const items = ids.map(id => { const good = ok(c, id);
-    return `<div class="${good ? "ok" : "no"}"><span class="ic" aria-hidden="true">${good ? "✓" : "✕"}</span><span><b>${esc(ruleOf(id).title)}</b><p>${esc(sentence(c, id))}</p></span></div>`; }).join("");
+  const items = ids.map((id, i) => { const good = c.f[i] === "1";
+    return `<div class="${good ? "ok" : "no"}"><span class="ic" aria-hidden="true">${good ? "✓" : "✕"}</span><span><b>${esc(ruleOf(id).title)}</b><p>${esc(c.d[i])}</p></span></div>`; }).join("");
   const verdict = c.rank ? `Passes all ${ids.length} rules. Ranked ${ord(c.rank)} on the list.` : c.house ? `Outside the screen's universe (${esc(c.ex || "industry")}). The rules below are shown for reference.`
     : `Fails ${fails(c).length} of ${ids.length} rules.`;
   const notes = (c.notes || []).length ? `<p class="dnote">Data notes: ${c.notes.map(esc).join("; ")}.</p>` : "";
@@ -212,7 +188,18 @@ function chartWidth(){ const a = $("#app"), cs = getComputedStyle(a);
 const TILT = [null, "smaller companies", "cheap companies", "profitable companies", "cautious spenders", "recent winners"];
 function viewRecord(){
   const s = scr(), h = s.history, A = D.about;
-  if (!h){ $("#app").innerHTML = `<h1>${esc(s.label)}</h1><p class="lede">No history has been stored for this screen.</p>`; return; }
+  const first = (s.live && s.live.first_formation) || s.first_formation || D.first_formation;
+  const rp = s.live && s.live.replay && s.live.replay.quarters && s.live.replay.quarters.length ? s.live.replay : null;
+  const done = rp ? rp.quarters.filter(q => q.picks != null) : [], cmp = k => done.reduce((a, q) => a * (1 + (q[k] ?? 0)), 1) - 1;
+  const lastQ = done[done.length - 1];
+  const replay = rp ? `<h2>${h ? "Since the back-test data ended" : "The last two years, re-run"}</h2><p class="prose">The frozen rules re-run at each quarter-end the public data covers, using only accounts filed by that day, each list held to the next quarter-end. ${h ? "A different data source from the back-test, and before trading costs." : "Before trading costs."}
+    ${done.length ? `From ${dt(done[0].from)} to ${dt(lastQ.through || lastQ.to)} the list returned <b>${spc(cmp("picks"))}</b>, all large US companies ${spc(cmp("univ"))} and an S&amp;P 500 fund ${spc(cmp("spy"))}.` : ""}</p>
+    <div class="tablewrap" style="margin-top:12px"><table class="years rp"><thead><tr><th>List formed</th><th>Held until</th><th>Stocks on the list</th><th>The list</th><th>All large US companies</th><th>S&amp;P 500 fund</th></tr></thead><tbody>${rp.quarters.map(q =>
+      `<tr><td>${dt(q.from)}${q.live ? ` <span class="livetag">live record</span>` : ""}</td><td>${q.complete ? dt(q.to) : q.through ? `${dt(q.through)} (so far)` : "no return yet"}</td><td>${q.n}</td><td class="${q.picks < 0 ? "neg" : ""}">${spc(q.picks)}</td><td class="${q.univ < 0 ? "neg" : ""}">${spc(q.univ)}</td><td class="${q.spy < 0 ? "neg" : ""}">${spc(q.spy)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small">Lists formed before ${dt(first)} came before the rules were frozen: a check, not the live record. Lists marked "live record" were sealed on the day they were formed.</p>` : "";
+  const rec = s.record, forms = rec && rec.formations ? rec.formations.length : 0;
+  const liveRec = `<h2>Live record</h2><div class="prose"><p>${s.frozen || (h && h.frozen) ? `The rules were frozen on ${dt(s.frozen || h.frozen)}. ` : ""}${first ? `The record starts with the list of ${dt(first)} and adds one list each quarter. ${forms ? `${forms} list${forms === 1 ? "" : "s"} recorded so far.` : "Nothing is recorded yet; lists before that date are previews."} A first reading is due after twelve lists.` : "Its live record starts with the first list after live picks are switched on."}</p></div>`;
+  if (!h){ $("#app").innerHTML = `${header()}<h1>${esc(s.label)}: no back-test yet</h1><p class="lede">${esc(s.no_history || "The back-test of this screen has not been run. Until it has, there is nothing to say about its past.")}</p></div>${statusChip()}</div>${replay}${liveRec}`; return; }
   const form = UI.form, me = h.series[form], mk = h.series.mkt, C = chartSVG(h, form, chartWidth());
   const ya = h.years_ahead[`${form}_mkt`], rm = h.roll[`${form}_mkt`], rs = h.roll[`${form}_secm`];
   const sp = k => h.split[`${form}_${k}`], iv = (label, a) => ({label, v: a[0], lo: a[0] - 2 * a[1], hi: a[0] + 2 * a[1]});
@@ -230,15 +217,6 @@ function viewRecord(){
     const rows = [[G[0].name, G[0].y, "s1", true], [form === "inv" ? "All passers" : `${h.N}-stock version`, inv.y, null, false], [G[1].name, G[1].y, "s2", false], [G[2].name, G[2].y, "s3", false], [G[3].name, G[3].y, "s4", false]];
     return `<table class="years"><thead><tr><th></th>${h.years.map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>${rows.map(([n, y, c, hero]) =>
       `<tr class="${hero ? "hero" : ""}"><td>${c ? `<i style="background:var(--${c})"></i>` : `<i></i>`}${esc(n)}</td>${y.map(v => `<td class="${v < 0 ? "neg" : ""}">${pc(v, 0)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; };
-  const rp = s.live && s.live.replay && s.live.replay.quarters && s.live.replay.quarters.length ? s.live.replay : null;
-  const done = rp ? rp.quarters.filter(q => q.picks != null) : [], cmp = k => done.reduce((a, q) => a * (1 + (q[k] ?? 0)), 1) - 1;
-  const lastQ = done[done.length - 1];
-  const replay = rp ? `<h2>Since the back-test data ended</h2><p class="prose">The frozen rules re-run at each quarter-end the public data covers, using only accounts filed by that day, each list held to the next quarter-end. A different data source from the back-test, and before trading costs.
-    ${done.length ? `From ${dt(done[0].from)} to ${dt(lastQ.through || lastQ.to)} the list returned <b>${spc(cmp("picks"))}</b>, all large US companies ${spc(cmp("univ"))} and an S&amp;P 500 fund ${spc(cmp("spy"))}.` : ""}</p>
-    <div class="tablewrap" style="margin-top:12px"><table class="years rp"><thead><tr><th>List formed</th><th>Held until</th><th>Stocks on the list</th><th>The list</th><th>All large US companies</th><th>S&amp;P 500 fund</th></tr></thead><tbody>${rp.quarters.map(q =>
-      `<tr><td>${dt(q.from)}${q.live ? ` <span class="livetag">live record</span>` : ""}</td><td>${q.complete ? dt(q.to) : q.through ? `${dt(q.through)} (so far)` : "no return yet"}</td><td>${q.n}</td><td class="${q.picks < 0 ? "neg" : ""}">${spc(q.picks)}</td><td class="${q.univ < 0 ? "neg" : ""}">${spc(q.univ)}</td><td class="${q.spy < 0 ? "neg" : ""}">${spc(q.spy)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small">Lists formed before ${dt(D.first_formation)} came before the rules were frozen: a check, not the live record. Lists marked "live record" were sealed on the day they were formed.</p>` : "";
-  const rec = s.record, forms = rec && rec.formations ? rec.formations.length : 0;
   $("#app").innerHTML = `${header()}<h1>${form === "inv" ? `The ${h.N}-stock version` : "The list"} earned ${pc(me.ann)} a year since ${h.years[0]}; the market earned ${pc(mk.ann)}</h1>
     <p class="lede">${me.ann > mk.ann ? "That lead is not proof of an edge." : "It did not beat the market."} ${esc(A.status_long)}</p></div>${statusChip()}</div>
     <div class="card tiles">
@@ -261,14 +239,13 @@ function viewRecord(){
         <div class="strip">${intervalSVG(selRows, slo, shi)}</div><p class="verdict">${beforeZero ? "Before 2021 it did not beat similar stocks or the market." : "It was ahead before 2021 as well."}</p></div>
       <div class="card pad check"><h3>After ordinary style effects</h3><p>What is left once the return from simply holding ${tilts.length ? tilts.join(" and ") : "the market"} is taken out. Index funds sell those tilts cheaply.</p>
         <div class="strip">${intervalSVG(alRows, alo, ahi)}</div><p class="verdict">${sig ? "Something is left after style." : "What is left cannot be told from zero."}</p></div>
-      <div class="card pad check"><h3>Two screens out of nine investors</h3><p>${esc(A.checks[3].d)}</p>
+      <div class="card pad check"><h3>${esc(A.funnel_title || "Two screens out of nine investors")}</h3><p>${esc(A.checks[3].d)}</p>
         <div class="funnel">${A.funnel.map(f => `<div><b>${f.n}</b><span>${esc(f.label)}<small>${esc(f.note)}</small></span></div>`).join("")}</div>
-        <p class="verdict">No result clears the bar once all nine are counted.</p></div>
+        <p class="verdict">${esc(A.funnel_verdict || "No result clears the bar once all nine are counted.")}</p></div>
     </div>
     <h2>Year by year</h2><div class="tablewrap">${yrsTable()}</div>
     <p class="small">Back-test on WRDS data (CRSP, Compustat, I/B/E/S), statistics only. "Similar stocks" hold the same sectors as the list. The plain quant portfolio buys cheap, rising, profitable companies with improving estimates.</p>
-    ${replay}
-    <h2>Live record</h2><div class="prose"><p>The rules were frozen on ${dt(h.frozen)}. The record starts with the list of ${dt(D.first_formation)} and adds one list each quarter. ${forms ? `${forms} list${forms === 1 ? "" : "s"} recorded so far.` : "Nothing is recorded yet; lists before that date are previews."} A first reading is due after twelve lists.</p></div>`;
+    ${replay}${liveRec}`;
   $("#app").querySelectorAll("[data-form]").forEach(b => b.onclick = () => { UI.form = b.dataset.form; viewRecord(); });
   const hit = $("#hit"), cross = $("#cross"), svg = hit.ownerSVGElement;
   hit.onpointermove = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * C.W / r.width;

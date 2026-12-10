@@ -25,10 +25,29 @@ from datetime import date
 
 from qs.industry import in_ranges, sic_int
 
-VERSION = "kan-live-1.0.0"
+from . import base
+from .base import MINUS, pc, plural, pts, sector_of, spc  # noqa: F401 - sector_of is part of the module interface
+
+KEY = "kan"
+VERSION = "kan-live-1.0.0"            # the rules; unchanged by the 2026-12-10 move of the page texts into this module
 RECIPE = "kantesaria_v2"
 RECIPE_SHA = "e6c4256da087640d4e766a4541292fe0434e93d938b1ca0d185e4da0f19fda23"
 STALE_DAYS = 640                      # latest fiscal year end older than this: accounts not current, B1 fails
+# The recipe's universe is the 1,500 largest US stocks less the house exclusions (banks, insurers, real estate,
+# biotech): 1,182 companies a quarter on average in the WRDS back-test (75,658 eligible stock-quarters / 64). The
+# triage panel leaves out most of those excluded industries (it never screens them), so "the 1,500 largest" cannot be
+# counted there; the size cut-off is set on the eligible side instead: the N_ELIGIBLE largest companies outside the
+# house exclusions (CORRECTIONS_2026-12-08.md section 6; fixed 2026-12-09, before the first formation).
+N_ELIGIBLE = 1180
+FIRST_FORMATION = "2026-12-31"        # CORRECTIONS_2026-12-08.md section 4: the live record starts here
+LIVE_FROM = "2026-12-24"              # the first scan day that can be that quarter-end
+TOP_N = 10                            # the concentrated form: the badge on the list
+TOP_NOTE = "Among the ten the 10-stock version would hold"
+SCORE = {"h": "Quality", "s": "vs all companies", "order": "quality",
+         "tip": "Growth, margin gain and capital-lightness against all large companies"}
+ORDERS = [["gap", "cash-yield gap"]]  # extra ways to order the table: [payload field, label]
+UNIVERSE_NOTE = "outside banking, insurance, property and biotech"
+MISS_KEYS = ("fy", "g_rev", "g_eps", "d_opm", "capex", "fcfy", "acq")   # counted in the status text
 
 # ---- industries (SEC SIC codes standing in for the GICS codes of the recipe)
 HOUSE = [(6020, 6036, "Banks"), (6311, 6411, "Insurance"), (6500, 6599, "Real estate"), (6798, 6798, "REITs"),
@@ -56,31 +75,7 @@ A3 = [(1200, 1399, "Energy"), (2900, 2999, "Energy: refining"), (3533, 3533, "En
 A4 = [(4900, 4949, "Utilities"), (4960, 4991, "Utilities"), (6500, 6599, "Real estate"), (6798, 6798, "REITs"),
       (6020, 6036, "Banks"), (6111, 6111, "Mortgage finance"), (6141, 6141, "Consumer finance"),
       (6153, 6163, "Consumer and mortgage finance"), (6199, 6199, "Consumer finance")]
-SECTORS = [(100, 999, "Farming and forestry"), (1000, 1499, "Mining"), (1500, 1799, "Construction and homebuilding"),
-           (2000, 2199, "Food, drink and tobacco"), (2200, 2399, "Textiles and apparel"), (2400, 2599, "Wood and furniture"),
-           (2600, 2699, "Paper and packaging"), (2700, 2799, "Publishing"), (2800, 2829, "Chemicals"),
-           (2830, 2836, "Pharma and biotech"), (2840, 2844, "Household and personal products"),
-           (2850, 2899, "Chemicals"), (2900, 2999, "Oil refining"), (3000, 3099, "Rubber and plastics"),
-           (3100, 3199, "Footwear and leather"), (3200, 3299, "Building materials"), (3300, 3399, "Metals"),
-           (3400, 3499, "Metal products"), (3500, 3569, "Machinery"), (3570, 3579, "Computers and storage"),
-           (3580, 3599, "Machinery"), (3600, 3659, "Electrical equipment"), (3660, 3669, "Communications equipment"),
-           (3670, 3673, "Electronic components"), (3674, 3674, "Semiconductors"), (3675, 3699, "Electronic components"),
-           (3700, 3799, "Vehicles and aerospace"), (3800, 3825, "Instruments"), (3826, 3826, "Lab instruments"),
-           (3827, 3839, "Instruments"), (3840, 3851, "Medical devices"), (3852, 3999, "Consumer and other products"),
-           (4000, 4799, "Transport"), (4800, 4899, "Telecom and media networks"), (4900, 4949, "Utilities"),
-           (4950, 4959, "Waste services"), (4960, 4999, "Utilities"), (5000, 5199, "Wholesale"),
-           (5200, 5999, "Retail and restaurants"), (6000, 6199, "Banks and lending"),
-           (6200, 6299, "Brokers, exchanges and asset managers"), (6300, 6411, "Insurance"), (6500, 6599, "Real estate"),
-           (6700, 6799, "Holding and investment"), (7000, 7099, "Hotels"), (7300, 7369, "Business services"),
-           (7370, 7379, "Software and IT services"), (7380, 7399, "Business services"),
-           (7400, 7999, "Leisure and services"), (8000, 8099, "Health services"), (8100, 8999, "Professional services")]
-
 RULES = ["B1", "B2", "B3", "B5", "B6", "P1", "AX", "A5"]      # AX = industry (A1-A4)
-
-
-def sector_of(sic):
-    r = in_ranges(sic, SECTORS)
-    return r[2] if r else "Other"
 
 
 def exclusion(sic):
@@ -96,21 +91,7 @@ def exclusion(sic):
     return bool(h), (h[2] if h else None)
 
 
-def _cagr(cur, base, years):
-    if cur is None or base is None or base <= 0:
-        return None
-    ratio = cur / base
-    if ratio <= 0:
-        return -1.0
-    return ratio ** (1.0 / years) - 1
-
-
-def _ttm(cd, c):
-    try:
-        p = cd.ttm(c)
-    except Exception:  # noqa: BLE001 - a concept the company never tagged
-        return None
-    return None if p is None else p.val
+_cagr, _ttm, _median, _pct_rank = base.cagr, base.ttm, base.median, base.pct_rank
 
 
 def _opm(cd, lab):
@@ -197,33 +178,12 @@ def measures(cd, asof):
     return m
 
 
-def _median(vals):
-    v = sorted(x for x in vals if x is not None)
-    if not v:
-        return None
-    n = len(v)
-    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0
-
-
-def _pct_rank(vals):
-    """{index: share of non-missing values strictly below + half of ties} for a list with Nones"""
-    have = sorted((v, i) for i, v in enumerate(vals) if v is not None)
-    out, n, j = {}, len(have), 0
-    while j < n:
-        k = j
-        while k < n and have[k][0] == have[j][0]:
-            k += 1
-        p = (j + (k - j - 1) / 2.0) / max(n - 1, 1)
-        for q in range(j, k):
-            out[have[q][1]] = p
-        j = k
-    return out
-
-
 def screen(rows, y10):
     """rows: [{'cik', 'sic', 'mc', 'm': measures(), ...}] = the universe; adds 'house', 'ex', 'f' (rule -> bool),
     'gap', 'q' (quality percentile), 'pass', 'rank'. Medians and percentiles are taken over the eligible universe
-    (the rows less the house exclusions). Returns the medians used."""
+    (the rows less the house exclusions). Returns the medians used. y10: the yield, or the context {'y10': ...}."""
+    if isinstance(y10, dict):
+        y10 = y10.get("y10")
     for r in rows:
         r["house"], r["ex"] = exclusion(r.get("sic"))
     elig = [r for r in rows if not r["house"]]
@@ -263,3 +223,59 @@ def screen(rows, y10):
     for i, r in enumerate(ps):
         r["rank"] = i + 1
     return med
+
+
+# ------------------------------------------------------------------------------------------------- page texts
+def fields(r):
+    """the recipe's numbers of one screened row, for the payload (sorting, the status counts)"""
+    m = r["m"]
+    return {"yrs": m["yrs"], "loss": m["loss"], "g_rev": m["g_rev"], "g_eps": m["g_eps"], "d_opm": m["d_opm"],
+            "capex": m["capex"], "fcfy": r.get("fcfy"), "gap": r.get("gap"), "acq": m["acq"], "acq_prev": m["acq_prev"]}
+
+
+def cells(r, ctx):
+    """one short text per rule, in RULES order: what the table shows"""
+    m, f = r["m"], r["f"]
+    return [
+        ("%d yrs" % m["yrs"]) if m["yrs"] else "n/a",
+        "n/a" if m["loss"] is None else str(m["loss"]),
+        "n/a" if (m["g_rev"] is None and m["g_eps"] is None) else "%s / %s" % (spc(m["g_rev"], 0), spc(m["g_eps"], 0)),
+        pts(m["d_opm"]),
+        pc(m["capex"]),
+        "n/a" if r.get("fcfy") is None else "%s (%s)" % (pc(r["fcfy"]), spc(r.get("gap")).replace("%", "")),
+        "Allowed" if f["AX"] else (r.get("ex") or "Avoided"),
+        "n/a" if m["acq"] is None else pc(m["acq"], 0),
+    ]
+
+
+def sentences(r, ctx):
+    """one sentence per rule, in RULES order: what the opened row says"""
+    m, f, med = r["m"], r["f"], ctx.get("med") or {}
+    yrs = m["yrs"]
+    b1 = ("No usable accounts were found in its filings." if not m["fy_end"]
+          else "%d straight years of reported sales and profit (10 needed)." % yrs if yrs >= 10
+          else "%s of reported sales and profit; 10 are needed." % plural(yrs, "straight year"))
+    b2 = ("Fewer than 10 years of profit figures." if m["loss"] is None
+          else "No loss-making year in the last 10." if m["loss"] == 0
+          else "%s in the last 10." % plural(m["loss"], "loss-making year"))
+    if m["g_rev"] is None or m["g_eps"] is None:
+        b3 = "Five-year growth cannot be measured on both lines (sales %s, earnings per share %s)." % (
+            spc(m["g_rev"]), spc(m["g_eps"]))
+    else:
+        b3 = ("Sales grew %s a year over five years (typical company %s); earnings per share %s (typical %s). "
+              "Both must beat the typical company.") % (pc(m["g_rev"]), pc(med.get("g_rev")), pc(m["g_eps"]),
+                                                       pc(med.get("g_eps")))
+    b5 = ("Operating margin five years ago is not available." if m["d_opm"] is None
+          else "Operating margin is %s against five years ago." % pts(m["d_opm"]))
+    b6 = ("Capital spending is not reported in a usable form." if m["capex"] is None
+          else "Capital spending is %s of sales (typical company %s)." % (pc(m["capex"]), pc(med.get("capex"))))
+    p1 = ("Free cash flow or market value is missing." if r.get("fcfy") is None
+          else "Free cash flow after share-based pay is %s of market value; the 10-year Treasury yields %s. Gap %s." % (
+              pc(r["fcfy"]), pc(ctx.get("y10"), 2), pts(r.get("gap"))))
+    ax = ("%s: not an industry he avoids." % sector_of(r.get("sic")) if f["AX"]
+          else "%s: an industry he stays out of." % (r.get("ex") or "This industry"))
+    a5 = ("Acquisition spending cannot be measured over both three-year periods."
+          if m["acq"] is None or m["acq_prev"] is None
+          else "Acquisitions took %s of operating cash in the last three years and %s in the three before." % (
+              pc(m["acq"], 0), pc(m["acq_prev"], 0)))
+    return [b1, b2, b3, b5, b6, p1, ax, a5]

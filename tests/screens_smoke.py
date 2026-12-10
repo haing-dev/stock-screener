@@ -94,8 +94,15 @@ ps = sorted((r for r in rows if r["pass"]), key=lambda r: r["rank"])
 assert [r["rank"] for r in ps] == list(range(1, len(ps) + 1)) and 40 <= len(ps) <= 50, len(ps)
 assert all(a["third"] <= b["third"] for a, b in zip(ps, ps[1:]))
 assert min(r["q"] for r in ps if r["third"] == 0) >= max(r["q"] for r in ps if r["third"] == 2)
-row = run.company_row(by["T96"])
+ctx = {"y10": 0.02, "med": med}
+row = run.company_row(by["T96"], kan, ctx)
 assert len(row["f"]) == len(kan.RULES) and set(row["f"]) == {"1"} and row["rank"] == by["T96"]["rank"]
+assert len(row["v"]) == len(kan.RULES) == len(row["d"]) and row["v"][0] == "12 yrs" and row["v"][6] == "Allowed"
+assert row["d"][1] == "No loss-making year in the last 10." and "10-year Treasury yields 2.00%" in row["d"][5], row["d"]
+bad = run.company_row(by["T94"], kan, ctx)                 # EPS growth missing: the cell and the sentence say so
+assert bad["f"][2] == "0" and "n/a" in bad["v"][2] and "cannot be measured" in bad["d"][2], (bad["v"], bad["d"][2])
+assert run.company_row(by["T93"], kan, ctx)["v"][6].startswith("Health care")
+assert "\u2212" in kan.pts(-0.012) and kan.spc(0.05, 0) == "+5%" and kan.pc(None) == "n/a"
 print("screen on planted rows (%d pass; house, loss, acquirer, yield, missing, industry each caught): OK" % len(ps))
 
 # ---------------------------------------------------------------------------------- 4. picks, replay, record, site
@@ -129,15 +136,19 @@ PN = types.SimpleNamespace(months=lambda: list(SCANS), load=panel_for,
 P = types.SimpleNamespace(RETURNS=RET)
 run._triage = lambda: (PN, P)
 run.load_facts = lambda cik: FACTS.get(int(cik))
-run.run_screen.__defaults__ = (lambda cik: FACTS.get(int(cik)),)
 run.OUT = os.path.join(tmp, "out")
-out = run.picks(today="2026-12-09")
+outs = run.picks(today="2026-12-09")
+assert list(outs) == ["kan"] and os.path.exists(os.path.join(run.OUT, "kan.json.gz"))
+out = outs["kan"]
 tk = {c["t"]: c for c in out["companies"]}
 assert "PENNY" not in tk and "THIN" not in tk and out["n_universe"] == len(CIK)       # price and volume floors
 assert out["scan"] == "2026-11-30" and out["price_day"] == "2026-12-08" and out["y10"] == 0.02
 assert abs(tk["MA"]["px"] - 110.0) < 1e-9 and abs(tk["MSFT"]["px"] - 100.0) < 1e-9    # mark applied; a 9x jump is not
 passed = sorted(c["t"] for c in out["companies"] if c["rank"])
 assert "MA" in passed and all(set(tk[t]["f"]) == {"1"} for t in passed), passed
+assert all(len(c["v"]) == len(kan.RULES) == len(c["d"]) for c in out["companies"])
+assert "straight years of reported sales and profit" in tk["MA"]["d"][0] and tk["MA"]["v"][0].endswith("yrs")
+assert out["first_formation"] == "2026-12-31" and out["top_n"] == 10 and out["orders"] == [["gap", "cash-yield gap"]]
 assert tk["JNJ"]["ex"].startswith("Health care") and tk["ALLO"]["house"] and tk["AAPL"]["ex"].startswith("Technology")
 assert out["n_pass"] == len(passed) and out["n_eligible"] == sum(1 for c in out["companies"] if not c["house"])
 q = out["replay"]["quarters"]
@@ -148,59 +159,78 @@ assert q[1]["through"] == "2026-11-30" and q[1]["to"] is None and not q[1]["comp
 print("picks from the triage cache layout (%s pass), mark prices, replay of 2 quarter-ends: OK" % ", ".join(passed))
 
 # the size cut-off is counted on the eligible side: the N largest outside the house exclusions, plus the larger excluded ones
-_n = run.N_ELIGIBLE
-run.N_ELIGIBLE = 3
+_n = kan.N_ELIGIBLE
+kan.N_ELIGIBLE = 3
 _u = run.universe({str(i): {"tk": t, "nm": t, "sic": sic, "sym": t, "px": 50.0, "mc": mc, "adv": 5e7} for i, (t, sic, mc) in enumerate(
     [("A", "7372", 100e9), ("B", "6021", 90e9), ("C", "3674", 80e9), ("D", "6798", 70e9), ("E", "5812", 60e9),
      ("F", "7372", 50e9), ("G", "6022", 40e9), ("H", "", 95e9)])})
 assert [r["tk"] for r in _u] == ["A", "H", "B", "C", "D", "E"], [r["tk"] for r in _u]     # H: unknown industry, not counted
-run.N_ELIGIBLE = _n
+kan.N_ELIGIBLE = _n
 print("universe: the N largest eligible companies, larger excluded ones kept for the look-up: OK")
 
 rd = os.path.join(tmp, "rec")
-rec1 = run.record(out, "pw-one", rd)
+rec1 = run.record({"kan": out}, "pw-one", rd)["kan"]
 assert rec1["snapshots"] == [{"scan": "2026-11-30", "n": len(passed)}] and rec1["changes"] is None and rec1["formations"] == []
 assert "lists" in out["replay"] and out["replay"]["lists"] == {}                       # no quarter-end of the live record yet
 # the next scan is the quarter-end 2026-12-31: its list (accounts as filed by that day) is the first formation
 SCANS.append("2026-12-31")
 wj(os.path.join(RET, "2026-11-30.json.gz"), {str(c): [0.01, "ok"] for nm, c in CIK.items()})
 wj(os.path.join(RET, "index.json.gz"), {s: {"SPY": 0.02, "IWM": 0.0} for s in SCANS[:-1]})
-out2 = run.picks(today="2027-01-05")
+out2 = run.picks(today="2027-01-05")["kan"]
 q2 = out2["replay"]["quarters"]
 assert q2[-1]["from"] == "2026-12-31" and q2[-1]["live"] and q2[-1]["picks"] is None and q2[-1]["n"] >= 1, q2[-1]
 assert not q2[0]["live"] and q2[1]["complete"] and q2[1]["to"] == "2026-12-31"
 formed = [x["t"] for x in out2["replay"]["lists"]["2026-12-31"]["picks"]]
 assert "MA" in formed and len(formed) == q2[-1]["n"]
 out2["companies"] = [c for c in out2["companies"] if c["t"] != "MA"]                  # the list as shown lost a name
-rec2 = run.record(out2, "pw-one", rd)
+rec2 = run.record({"kan": out2}, "pw-one", rd)["kan"]
 assert [x["scan"] for x in rec2["snapshots"]] == ["2026-11-30", "2026-12-31"] and rec2["changes"]["dropped"] == ["MA"]
 assert rec2["formations"] == [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(formed)}]
 with open(os.path.join(rd, "ledger.bin"), "rb") as f:
     blob = f.read()
 led = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(blob)
-assert b"MA" not in blob[:2000] and len(led["snapshots"]) == 2
-assert [x["t"] for x in led["formations"][0]["picks"]] == formed                      # as of the quarter-end, not as shown
+assert b"MA" not in blob[:2000] and led["v"] == 3 and len(led["screens"]["kan"]["snapshots"]) == 2
+assert [x["t"] for x in led["screens"]["kan"]["formations"][0]["picks"]] == formed    # as of the quarter-end, not as shown
 out3 = json.loads(json.dumps(out2))
 out3["asof"] = "2027-02-01"
 out3["replay"]["lists"]["2026-12-31"]["picks"] = out3["replay"]["lists"]["2026-12-31"]["picks"][:1]   # later data differs
-rec3 = run.record(out3, "pw-one", rd)
+rec3 = run.record({"kan": out3}, "pw-one", rd)["kan"]
 with open(os.path.join(rd, "ledger.bin"), "rb") as f:
     assert f.read() == blob                                                           # sealed once, never rewritten
 assert rec3["formations"] == rec2["formations"] and rec3["snapshots"] == rec2["snapshots"]
-rec4 = run.record(out3, "new-password", rd, old=["pw-one"])                            # a new site password, old one known
+# a second screen joins later: it gets its own part of the ledger and its own first formation; the first is untouched
+other = dict(json.loads(json.dumps(out3)), key="zzz", recipe="other_v1", recipe_sha="0" * 64, first_formation="2027-03-31")
+both = run.record({"kan": out3, "zzz": other}, "pw-one", rd)
+assert both["kan"]["formations"] == rec2["formations"] and both["zzz"]["formations"] == [] and len(both["zzz"]["snapshots"]) == 1
+rec4 = run.record({"kan": out3}, "new-password", rd, old=["pw-one"])["kan"]            # a new site password, old one known
 assert rec4["formations"] == rec2["formations"] and rec4["snapshots"] == rec2["snapshots"]
 with open(os.path.join(rd, "ledger.bin"), "rb") as f:
     led4 = Sealer("new-password", os.path.join(run.DATA, "site_salt.json")).open(f.read())
-assert [x["t"] for x in led4["formations"][0]["picks"]] == formed and not any(f.startswith("ledger_before_") for f in os.listdir(rd))
-rec5 = run.record(out2, "another-password", rd)                                       # a password nobody can bridge
+assert [x["t"] for x in led4["screens"]["kan"]["formations"][0]["picks"]] == formed and "zzz" in led4["screens"]
+assert not any(f.startswith("ledger_before_") for f in os.listdir(rd))
+rec5 = run.record({"kan": out2}, "another-password", rd)["kan"]                        # a password nobody can bridge
 assert len(rec5["snapshots"]) == 1 and any(f.startswith("ledger_before_") for f in os.listdir(rd))
+# a ledger written by screens-1.0.x (one screen at the top level) is carried into the per-screen layout
+rd2 = os.path.join(tmp, "rec_old")
+os.makedirs(rd2)
+old_led = {"v": 2, "screen": kan.RECIPE, "recipe_sha": kan.RECIPE_SHA, "formations": [],
+           "snapshots": [{"scan": "2026-11-13", "written": "2026-11-16", "engine": "kan-live-1.0.0", "y10": 0.04,
+                          "picks": [{"c": "1", "t": "OLD", "px": 10.0, "rank": 1}]}]}
+with open(os.path.join(rd2, "ledger.bin"), "wb") as f:
+    f.write(Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).seal(old_led))
+mig = run.record({"kan": out}, "pw-one", rd2)["kan"]
+assert [x["scan"] for x in mig["snapshots"]] == ["2026-11-13", "2026-11-30"] and mig["changes"]["dropped"] == ["OLD"]
 st = run.status()
 assert "pass all rules" in st and "(live record)" in st and not any(t in st for t in ("MSFT", "Mastercard", "VEEV"))
-print("sealed record: snapshots, changes, first formation sealed as of the quarter-end, never rewritten, unreadable "
-      "without the password, carried over to a new password, status text without names: OK")
+print("sealed record: snapshots, changes, first formation sealed as of the quarter-end, never rewritten, a second "
+      "screen added beside it, unreadable without the password, carried over to a new password and from the old "
+      "layout, status text without names: OK")
 
-data = run.site_data(out, rec2)
+data = run.site_data({"kan": out}, {"kan": rec2})
 assert data["order"] == ["kan", "nyg"] and data["screens"]["nyg"].get("live") is None and data["screens"]["nyg"]["pending"]
+cols = data["screens"]["kan"]["live"]["cols"]
+assert [c["id"] for c in cols] == kan.RULES and cols[5]["phone"] and cols[0]["grp"] == "Business" and cols[5]["h"] == "Cash yield"
+assert data["screens"]["kan"]["record"] == rec2
 assert "lists" not in data["screens"]["kan"]["live"]["replay"] and len(data["screens"]["kan"]["live"]["replay"]["quarters"]) == 2
 for k in ("kan", "nyg"):
     h = data["screens"][k]["history"]
@@ -253,11 +283,12 @@ if "--demo" in sys.argv:
                      "nm": "%s %s %s" % (rng.choice(A), rng.choice(B), rng.choice(["Inc", "Corp", "Co", "Group"])),
                      "sic": rng.choice(sics), "mc": mc, "px": round(rng.uniform(12, 600), 2), "m": m})
     medd = kan.screen(demo, 0.0412)
+    dctx = {"y10": 0.0412, "med": medd}
     el = [r for r in demo if not r["house"]]
     dout = dict(out, scan="2026-11-30", price_day="2026-12-08", asof="2026-12-09", y10=0.0412, y10_day="2026-12-08",
                 n_universe=len(demo), n_eligible=len(el), n_pass=sum(1 for r in demo if r["pass"]),
                 rule_pass={k: sum(1 for r in el if r["f"][k]) for k in kan.RULES},
-                medians={k: round(v, 4) for k, v in medd.items()}, companies=[run.company_row(r) for r in demo])
+                medians={k: round(v, 4) for k, v in medd.items()}, companies=[run.company_row(r, kan, dctx) for r in demo])
     dout["replay"] = {"quarters": [
         {"from": "2024-12-31", "to": "2025-03-31", "through": "2025-03-31", "complete": True, "n": 31, "n_elig": 1180, "picks": -0.021, "univ": -0.048, "spy": -0.043},
         {"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "complete": True, "n": 36, "n_elig": 1176, "picks": 0.094, "univ": 0.071, "spy": 0.108},
@@ -268,6 +299,6 @@ if "--demo" in sys.argv:
     drec = {"changes": {"since": "2026-11-13", "new": ["NDS", "HPY"], "dropped": ["CRL"]},
             "snapshots": [{"scan": "2026-11-13", "n": 30}, {"scan": "2026-11-30", "n": 31}],
             "formations": []}
-    site.build(run.site_data(dout, drec), "", allow_plain=True, out_dir=dest)
+    site.build(run.site_data({"kan": dout}, {"kan": drec}), "", allow_plain=True, out_dir=dest)
     print("preview site (invented companies, UNENCRYPTED) -> %s" % dest)
 print("SCREENS SMOKE OK")
