@@ -1,0 +1,9 @@
+cut 1979-06-30: PASS (53 earlier months compared); the cut month itself also unchanged
+cut 1987-09-30: PASS (152 earlier months compared); the cut month itself also unchanged
+cut 1994-12-31: PASS (239 earlier months compared); the cut month itself also unchanged
+cut 2000-02-29: PASS (301 earlier months compared); the cut month itself also unchanged
+cut 2007-06-30: PASS (389 earlier months compared); the cut month itself also unchanged
+cut 2012-08-31: PASS (451 earlier months compared); the cut month itself also unchanged
+cut 2019-12-31: PASS (539 earlier months compared); the cut month itself also unchanged
+cut 2024-03-31: PASS (590 earlier months compared); the cut month itself also unchanged
+TRUNCATION PASS

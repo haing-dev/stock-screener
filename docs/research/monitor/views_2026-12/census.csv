@@ -1,0 +1,2289 @@
+view,level,subrule,decade,metric,value
+V01,A,,all,first_month_with_stance,1975-01
+V01,A,,all,last_month_with_stance,2026-11
+V01,A,,all,share_with_stance,1.0000
+V01,A,,1975-79,share_with_stance,1.0000
+V01,A,,1980s,share_with_stance,1.0000
+V01,A,,1990s,share_with_stance,1.0000
+V01,A,,2000s,share_with_stance,1.0000
+V01,A,,2010s,share_with_stance,1.0000
+V01,A,,2020s,share_with_stance,1.0000
+V02,A,,all,first_month_with_stance,1975-01
+V02,A,,all,last_month_with_stance,2026-11
+V02,A,,all,share_with_stance,1.0000
+V02,A,,1975-79,share_with_stance,1.0000
+V02,A,,1980s,share_with_stance,1.0000
+V02,A,,1990s,share_with_stance,1.0000
+V02,A,,2000s,share_with_stance,1.0000
+V02,A,,2010s,share_with_stance,1.0000
+V02,A,,2020s,share_with_stance,1.0000
+V02,B,,all,first_month_with_stance,1975-01
+V02,B,,all,last_month_with_stance,2026-11
+V02,B,,all,share_with_stance,1.0000
+V02,B,,1975-79,share_with_stance,1.0000
+V02,B,,1980s,share_with_stance,1.0000
+V02,B,,1990s,share_with_stance,1.0000
+V02,B,,2000s,share_with_stance,1.0000
+V02,B,,2010s,share_with_stance,1.0000
+V02,B,,2020s,share_with_stance,1.0000
+V03,A,,all,first_month_with_stance,1975-01
+V03,A,,all,last_month_with_stance,2026-11
+V03,A,,all,share_with_stance,1.0000
+V03,A,,1975-79,share_with_stance,1.0000
+V03,A,,1980s,share_with_stance,1.0000
+V03,A,,1990s,share_with_stance,1.0000
+V03,A,,2000s,share_with_stance,1.0000
+V03,A,,2010s,share_with_stance,1.0000
+V03,A,,2020s,share_with_stance,1.0000
+V03,B,,all,first_month_with_stance,1975-01
+V03,B,,all,last_month_with_stance,2026-11
+V03,B,,all,share_with_stance,1.0000
+V03,B,,1975-79,share_with_stance,1.0000
+V03,B,,1980s,share_with_stance,1.0000
+V03,B,,1990s,share_with_stance,1.0000
+V03,B,,2000s,share_with_stance,1.0000
+V03,B,,2010s,share_with_stance,1.0000
+V03,B,,2020s,share_with_stance,1.0000
+V04,A,,all,first_month_with_stance,1975-01
+V04,A,,all,last_month_with_stance,2026-11
+V04,A,,all,share_with_stance,1.0000
+V04,A,,1975-79,share_with_stance,1.0000
+V04,A,,1980s,share_with_stance,1.0000
+V04,A,,1990s,share_with_stance,1.0000
+V04,A,,2000s,share_with_stance,1.0000
+V04,A,,2010s,share_with_stance,1.0000
+V04,A,,2020s,share_with_stance,1.0000
+V05a,A,,all,first_month_with_stance,1975-01
+V05a,A,,all,last_month_with_stance,2026-11
+V05a,A,,all,share_with_stance,1.0000
+V05a,A,,1975-79,share_with_stance,1.0000
+V05a,A,,1980s,share_with_stance,1.0000
+V05a,A,,1990s,share_with_stance,1.0000
+V05a,A,,2000s,share_with_stance,1.0000
+V05a,A,,2010s,share_with_stance,1.0000
+V05a,A,,2020s,share_with_stance,1.0000
+V05b,A,,all,first_month_with_stance,1975-01
+V05b,A,,all,last_month_with_stance,2026-11
+V05b,A,,all,share_with_stance,1.0000
+V05b,A,,1975-79,share_with_stance,1.0000
+V05b,A,,1980s,share_with_stance,1.0000
+V05b,A,,1990s,share_with_stance,1.0000
+V05b,A,,2000s,share_with_stance,1.0000
+V05b,A,,2010s,share_with_stance,1.0000
+V05b,A,,2020s,share_with_stance,1.0000
+V05b,B,,all,first_month_with_stance,1975-01
+V05b,B,,all,last_month_with_stance,2026-11
+V05b,B,,all,share_with_stance,1.0000
+V05b,B,,1975-79,share_with_stance,1.0000
+V05b,B,,1980s,share_with_stance,1.0000
+V05b,B,,1990s,share_with_stance,1.0000
+V05b,B,,2000s,share_with_stance,1.0000
+V05b,B,,2010s,share_with_stance,1.0000
+V05b,B,,2020s,share_with_stance,1.0000
+V06,A,,all,first_month_with_stance,1975-01
+V06,A,,all,last_month_with_stance,2026-11
+V06,A,,all,share_with_stance,1.0000
+V06,A,,1975-79,share_with_stance,1.0000
+V06,A,,1980s,share_with_stance,1.0000
+V06,A,,1990s,share_with_stance,1.0000
+V06,A,,2000s,share_with_stance,1.0000
+V06,A,,2010s,share_with_stance,1.0000
+V06,A,,2020s,share_with_stance,1.0000
+V06,B,,all,first_month_with_stance,1975-01
+V06,B,,all,last_month_with_stance,2026-11
+V06,B,,all,share_with_stance,1.0000
+V06,B,,1975-79,share_with_stance,1.0000
+V06,B,,1980s,share_with_stance,1.0000
+V06,B,,1990s,share_with_stance,1.0000
+V06,B,,2000s,share_with_stance,1.0000
+V06,B,,2010s,share_with_stance,1.0000
+V06,B,,2020s,share_with_stance,1.0000
+V07,A,,all,first_month_with_stance,1975-01
+V07,A,,all,last_month_with_stance,2025-02
+V07,A,,all,share_with_stance,0.9663
+V07,A,,1975-79,share_with_stance,1.0000
+V07,A,,1980s,share_with_stance,1.0000
+V07,A,,1990s,share_with_stance,1.0000
+V07,A,,2000s,share_with_stance,1.0000
+V07,A,,2010s,share_with_stance,1.0000
+V07,A,,2020s,share_with_stance,0.7470
+V08a,A,,all,first_month_with_stance,1975-01
+V08a,A,,all,last_month_with_stance,2026-11
+V08a,A,,all,share_with_stance,1.0000
+V08a,A,,1975-79,share_with_stance,1.0000
+V08a,A,,1980s,share_with_stance,1.0000
+V08a,A,,1990s,share_with_stance,1.0000
+V08a,A,,2000s,share_with_stance,1.0000
+V08a,A,,2010s,share_with_stance,1.0000
+V08a,A,,2020s,share_with_stance,1.0000
+V08b,B,,all,first_month_with_stance,1975-01
+V08b,B,,all,last_month_with_stance,2026-11
+V08b,B,,all,share_with_stance,1.0000
+V08b,B,,1975-79,share_with_stance,1.0000
+V08b,B,,1980s,share_with_stance,1.0000
+V08b,B,,1990s,share_with_stance,1.0000
+V08b,B,,2000s,share_with_stance,1.0000
+V08b,B,,2010s,share_with_stance,1.0000
+V08b,B,,2020s,share_with_stance,1.0000
+V09,A,,all,first_month_with_stance,1975-01
+V09,A,,all,last_month_with_stance,2026-11
+V09,A,,all,share_with_stance,1.0000
+V09,A,,1975-79,share_with_stance,1.0000
+V09,A,,1980s,share_with_stance,1.0000
+V09,A,,1990s,share_with_stance,1.0000
+V09,A,,2000s,share_with_stance,1.0000
+V09,A,,2010s,share_with_stance,1.0000
+V09,A,,2020s,share_with_stance,1.0000
+V09,B,,all,first_month_with_stance,1975-01
+V09,B,,all,last_month_with_stance,2026-11
+V09,B,,all,share_with_stance,1.0000
+V09,B,,1975-79,share_with_stance,1.0000
+V09,B,,1980s,share_with_stance,1.0000
+V09,B,,1990s,share_with_stance,1.0000
+V09,B,,2000s,share_with_stance,1.0000
+V09,B,,2010s,share_with_stance,1.0000
+V09,B,,2020s,share_with_stance,1.0000
+V10,A,,all,first_month_with_stance,1983-12
+V10,A,,all,last_month_with_stance,2026-11
+V10,A,,all,share_with_stance,0.8283
+V10,A,,1975-79,share_with_stance,0.0000
+V10,A,,1980s,share_with_stance,0.6083
+V10,A,,1990s,share_with_stance,1.0000
+V10,A,,2000s,share_with_stance,1.0000
+V10,A,,2010s,share_with_stance,1.0000
+V10,A,,2020s,share_with_stance,1.0000
+V10,B,,all,first_month_with_stance,1983-12
+V10,B,,all,last_month_with_stance,2026-11
+V10,B,,all,share_with_stance,0.8283
+V10,B,,1975-79,share_with_stance,0.0000
+V10,B,,1980s,share_with_stance,0.6083
+V10,B,,1990s,share_with_stance,1.0000
+V10,B,,2000s,share_with_stance,1.0000
+V10,B,,2010s,share_with_stance,1.0000
+V10,B,,2020s,share_with_stance,1.0000
+V11,A,,all,first_month_with_stance,1991-01
+V11,A,,all,last_month_with_stance,2026-11
+V11,A,,all,share_with_stance,0.6918
+V11,A,,1975-79,share_with_stance,0.0000
+V11,A,,1980s,share_with_stance,0.0000
+V11,A,,1990s,share_with_stance,0.9000
+V11,A,,2000s,share_with_stance,1.0000
+V11,A,,2010s,share_with_stance,1.0000
+V11,A,,2020s,share_with_stance,1.0000
+V11,B,,all,first_month_with_stance,1991-01
+V11,B,,all,last_month_with_stance,2026-11
+V11,B,,all,share_with_stance,0.6918
+V11,B,,1975-79,share_with_stance,0.0000
+V11,B,,1980s,share_with_stance,0.0000
+V11,B,,1990s,share_with_stance,0.9000
+V11,B,,2000s,share_with_stance,1.0000
+V11,B,,2010s,share_with_stance,1.0000
+V11,B,,2020s,share_with_stance,1.0000
+V12,A,,all,first_month_with_stance,1997-08
+V12,A,,all,last_month_with_stance,2026-11
+V12,A,,all,share_with_stance,0.5650
+V12,A,,1975-79,share_with_stance,0.0000
+V12,A,,1980s,share_with_stance,0.0000
+V12,A,,1990s,share_with_stance,0.2417
+V12,A,,2000s,share_with_stance,1.0000
+V12,A,,2010s,share_with_stance,1.0000
+V12,A,,2020s,share_with_stance,1.0000
+V13,A,,all,first_month_with_stance,1975-01
+V13,A,,all,last_month_with_stance,2026-11
+V13,A,,all,share_with_stance,1.0000
+V13,A,,1975-79,share_with_stance,1.0000
+V13,A,,1980s,share_with_stance,1.0000
+V13,A,,1990s,share_with_stance,1.0000
+V13,A,,2000s,share_with_stance,1.0000
+V13,A,,2010s,share_with_stance,1.0000
+V13,A,,2020s,share_with_stance,1.0000
+V14,A,,all,first_month_with_stance,1975-01
+V14,A,,all,last_month_with_stance,2026-11
+V14,A,,all,share_with_stance,1.0000
+V14,A,,1975-79,share_with_stance,1.0000
+V14,A,,1980s,share_with_stance,1.0000
+V14,A,,1990s,share_with_stance,1.0000
+V14,A,,2000s,share_with_stance,1.0000
+V14,A,,2010s,share_with_stance,1.0000
+V14,A,,2020s,share_with_stance,1.0000
+V15,A,,all,first_month_with_stance,1975-01
+V15,A,,all,last_month_with_stance,2026-11
+V15,A,,all,share_with_stance,1.0000
+V15,A,,1975-79,share_with_stance,1.0000
+V15,A,,1980s,share_with_stance,1.0000
+V15,A,,1990s,share_with_stance,1.0000
+V15,A,,2000s,share_with_stance,1.0000
+V15,A,,2010s,share_with_stance,1.0000
+V15,A,,2020s,share_with_stance,1.0000
+V15,B,,all,first_month_with_stance,1975-01
+V15,B,,all,last_month_with_stance,2026-11
+V15,B,,all,share_with_stance,1.0000
+V15,B,,1975-79,share_with_stance,1.0000
+V15,B,,1980s,share_with_stance,1.0000
+V15,B,,1990s,share_with_stance,1.0000
+V15,B,,2000s,share_with_stance,1.0000
+V15,B,,2010s,share_with_stance,1.0000
+V15,B,,2020s,share_with_stance,1.0000
+E1,A,,all,share_with_stance,1.0000
+E1,B,,all,share_with_stance,1.0000
+V01,A,,all,first_month_with_stance_no_pre1975,1975-01
+V02,A,,all,first_month_with_stance_no_pre1975,1975-07
+V02,B,,all,first_month_with_stance_no_pre1975,1975-07
+V03,A,,all,first_month_with_stance_no_pre1975,1975-07
+V03,B,,all,first_month_with_stance_no_pre1975,1975-07
+V04,A,,all,first_month_with_stance_no_pre1975,1975-01
+V05a,A,,all,first_month_with_stance_no_pre1975,1975-01
+V05b,A,,all,first_month_with_stance_no_pre1975,1975-01
+V05b,B,,all,first_month_with_stance_no_pre1975,1975-01
+V06,A,,all,first_month_with_stance_no_pre1975,1975-12
+V06,B,,all,first_month_with_stance_no_pre1975,1975-12
+V07,A,,all,first_month_with_stance_no_pre1975,1975-01
+V08a,A,,all,first_month_with_stance_no_pre1975,1975-01
+V08b,B,,all,first_month_with_stance_no_pre1975,1975-01
+V09,A,,all,first_month_with_stance_no_pre1975,1975-01
+V09,B,,all,first_month_with_stance_no_pre1975,1975-01
+V10,A,,all,first_month_with_stance_no_pre1975,1983-12
+V10,B,,all,first_month_with_stance_no_pre1975,1983-12
+V11,A,,all,first_month_with_stance_no_pre1975,1991-01
+V11,B,,all,first_month_with_stance_no_pre1975,1991-01
+V12,A,,all,first_month_with_stance_no_pre1975,1997-08
+V13,A,,all,first_month_with_stance_no_pre1975,1975-01
+V14,A,,all,first_month_with_stance_no_pre1975,1975-01
+V15,A,,all,first_month_with_stance_no_pre1975,1975-01
+V15,B,,all,first_month_with_stance_no_pre1975,1975-01
+V01,,V01.growth,1975-79,share_read,1.0000
+V01,,V01.growth,1975-79,share_on,1.0000
+V01,,V01.growth,1975-79,unread_months,0
+V01,,V01.growth,1980s,share_read,1.0000
+V01,,V01.growth,1980s,share_on,1.0000
+V01,,V01.growth,1980s,unread_months,0
+V01,,V01.growth,1990s,share_read,1.0000
+V01,,V01.growth,1990s,share_on,1.0000
+V01,,V01.growth,1990s,unread_months,0
+V01,,V01.growth,2000s,share_read,1.0000
+V01,,V01.growth,2000s,share_on,1.0000
+V01,,V01.growth,2000s,unread_months,0
+V01,,V01.growth,2010s,share_read,1.0000
+V01,,V01.growth,2010s,share_on,1.0000
+V01,,V01.growth,2010s,unread_months,0
+V01,,V01.growth,2020s,share_read,1.0000
+V01,,V01.growth,2020s,share_on,1.0000
+V01,,V01.growth,2020s,unread_months,0
+V01,,V01.growth,all,share_read,1.0000
+V01,,V01.growth,all,share_on,1.0000
+V01,,V01.growth,all,unread_months,0
+V01,,V01.inflation,1975-79,share_read,1.0000
+V01,,V01.inflation,1975-79,share_on,1.0000
+V01,,V01.inflation,1975-79,unread_months,0
+V01,,V01.inflation,1980s,share_read,1.0000
+V01,,V01.inflation,1980s,share_on,1.0000
+V01,,V01.inflation,1980s,unread_months,0
+V01,,V01.inflation,1990s,share_read,1.0000
+V01,,V01.inflation,1990s,share_on,1.0000
+V01,,V01.inflation,1990s,unread_months,0
+V01,,V01.inflation,2000s,share_read,1.0000
+V01,,V01.inflation,2000s,share_on,1.0000
+V01,,V01.inflation,2000s,unread_months,0
+V01,,V01.inflation,2010s,share_read,1.0000
+V01,,V01.inflation,2010s,share_on,1.0000
+V01,,V01.inflation,2010s,unread_months,0
+V01,,V01.inflation,2020s,share_read,1.0000
+V01,,V01.inflation,2020s,share_on,1.0000
+V01,,V01.inflation,2020s,unread_months,0
+V01,,V01.inflation,all,share_read,1.0000
+V01,,V01.inflation,all,share_on,1.0000
+V01,,V01.inflation,all,unread_months,0
+V02,,V02.phase,1975-79,share_read,1.0000
+V02,,V02.phase,1975-79,share_on,1.0000
+V02,,V02.phase,1975-79,unread_months,0
+V02,,V02.phase,1980s,share_read,1.0000
+V02,,V02.phase,1980s,share_on,1.0000
+V02,,V02.phase,1980s,unread_months,0
+V02,,V02.phase,1990s,share_read,1.0000
+V02,,V02.phase,1990s,share_on,1.0000
+V02,,V02.phase,1990s,unread_months,0
+V02,,V02.phase,2000s,share_read,1.0000
+V02,,V02.phase,2000s,share_on,1.0000
+V02,,V02.phase,2000s,unread_months,0
+V02,,V02.phase,2010s,share_read,1.0000
+V02,,V02.phase,2010s,share_on,1.0000
+V02,,V02.phase,2010s,unread_months,0
+V02,,V02.phase,2020s,share_read,1.0000
+V02,,V02.phase,2020s,share_on,1.0000
+V02,,V02.phase,2020s,unread_months,0
+V02,,V02.phase,all,share_read,1.0000
+V02,,V02.phase,all,share_on,1.0000
+V02,,V02.phase,all,unread_months,0
+V03,,V03.phase,1975-79,share_read,1.0000
+V03,,V03.phase,1975-79,share_on,1.0000
+V03,,V03.phase,1975-79,unread_months,0
+V03,,V03.phase,1980s,share_read,1.0000
+V03,,V03.phase,1980s,share_on,1.0000
+V03,,V03.phase,1980s,unread_months,0
+V03,,V03.phase,1990s,share_read,1.0000
+V03,,V03.phase,1990s,share_on,1.0000
+V03,,V03.phase,1990s,unread_months,0
+V03,,V03.phase,2000s,share_read,1.0000
+V03,,V03.phase,2000s,share_on,1.0000
+V03,,V03.phase,2000s,unread_months,0
+V03,,V03.phase,2010s,share_read,1.0000
+V03,,V03.phase,2010s,share_on,1.0000
+V03,,V03.phase,2010s,unread_months,0
+V03,,V03.phase,2020s,share_read,1.0000
+V03,,V03.phase,2020s,share_on,1.0000
+V03,,V03.phase,2020s,unread_months,0
+V03,,V03.phase,all,share_read,1.0000
+V03,,V03.phase,all,share_on,1.0000
+V03,,V03.phase,all,unread_months,0
+V04,,V04.R1,1975-79,share_read,0.0000
+V04,,V04.R1,1975-79,share_on,0.0000
+V04,,V04.R1,1975-79,unread_months,60
+V04,,V04.R1,1980s,share_read,0.5083
+V04,,V04.R1,1980s,share_on,0.1500
+V04,,V04.R1,1980s,unread_months,59
+V04,,V04.R1,1990s,share_read,1.0000
+V04,,V04.R1,1990s,share_on,0.2250
+V04,,V04.R1,1990s,unread_months,0
+V04,,V04.R1,2000s,share_read,1.0000
+V04,,V04.R1,2000s,share_on,0.4000
+V04,,V04.R1,2000s,unread_months,0
+V04,,V04.R1,2010s,share_read,1.0000
+V04,,V04.R1,2010s,share_on,0.6417
+V04,,V04.R1,2010s,unread_months,0
+V04,,V04.R1,2020s,share_read,1.0000
+V04,,V04.R1,2020s,share_on,0.4819
+V04,,V04.R1,2020s,unread_months,0
+V04,,V04.R1,all,share_read,0.8090
+V04,,V04.R1,all,share_on,0.3371
+V04,,V04.R1,all,unread_months,119
+V04,,V04.R2,1975-79,share_read,1.0000
+V04,,V04.R2,1975-79,share_on,0.3500
+V04,,V04.R2,1975-79,unread_months,0
+V04,,V04.R2,1980s,share_read,1.0000
+V04,,V04.R2,1980s,share_on,0.2500
+V04,,V04.R2,1980s,unread_months,0
+V04,,V04.R2,1990s,share_read,1.0000
+V04,,V04.R2,1990s,share_on,0.0000
+V04,,V04.R2,1990s,unread_months,0
+V04,,V04.R2,2000s,share_read,1.0000
+V04,,V04.R2,2000s,share_on,0.4583
+V04,,V04.R2,2000s,unread_months,0
+V04,,V04.R2,2010s,share_read,1.0000
+V04,,V04.R2,2010s,share_on,0.2667
+V04,,V04.R2,2010s,unread_months,0
+V04,,V04.R2,2020s,share_read,1.0000
+V04,,V04.R2,2020s,share_on,0.5542
+V04,,V04.R2,2020s,unread_months,0
+V04,,V04.R2,all,share_read,1.0000
+V04,,V04.R2,all,share_on,0.2953
+V04,,V04.R2,all,unread_months,0
+V04,,V04.R3,1975-79,share_read,1.0000
+V04,,V04.R3,1975-79,share_on,0.0000
+V04,,V04.R3,1975-79,unread_months,0
+V04,,V04.R3,1980s,share_read,1.0000
+V04,,V04.R3,1980s,share_on,0.0000
+V04,,V04.R3,1980s,unread_months,0
+V04,,V04.R3,1990s,share_read,1.0000
+V04,,V04.R3,1990s,share_on,0.0000
+V04,,V04.R3,1990s,unread_months,0
+V04,,V04.R3,2000s,share_read,1.0000
+V04,,V04.R3,2000s,share_on,0.0000
+V04,,V04.R3,2000s,unread_months,0
+V04,,V04.R3,2010s,share_read,1.0000
+V04,,V04.R3,2010s,share_on,0.0000
+V04,,V04.R3,2010s,unread_months,0
+V04,,V04.R3,2020s,share_read,1.0000
+V04,,V04.R3,2020s,share_on,0.3133
+V04,,V04.R3,2020s,unread_months,0
+V04,,V04.R3,all,share_read,1.0000
+V04,,V04.R3,all,share_on,0.0417
+V04,,V04.R3,all,unread_months,0
+V04,,V04.R4,1975-79,share_read,1.0000
+V04,,V04.R4,1975-79,share_on,0.5500
+V04,,V04.R4,1975-79,unread_months,0
+V04,,V04.R4,1980s,share_read,1.0000
+V04,,V04.R4,1980s,share_on,0.0417
+V04,,V04.R4,1980s,unread_months,0
+V04,,V04.R4,1990s,share_read,1.0000
+V04,,V04.R4,1990s,share_on,0.0000
+V04,,V04.R4,1990s,unread_months,0
+V04,,V04.R4,2000s,share_read,1.0000
+V04,,V04.R4,2000s,share_on,0.0000
+V04,,V04.R4,2000s,unread_months,0
+V04,,V04.R4,2010s,share_read,1.0000
+V04,,V04.R4,2010s,share_on,0.0000
+V04,,V04.R4,2010s,unread_months,0
+V04,,V04.R4,2020s,share_read,1.0000
+V04,,V04.R4,2020s,share_on,0.2169
+V04,,V04.R4,2020s,unread_months,0
+V04,,V04.R4,all,share_read,1.0000
+V04,,V04.R4,all,share_on,0.0899
+V04,,V04.R4,all,unread_months,0
+V05a,,V05a.baa,1975-79,share_read,1.0000
+V05a,,V05a.baa,1975-79,share_on,0.7167
+V05a,,V05a.baa,1975-79,unread_months,0
+V05a,,V05a.baa,1980s,share_read,1.0000
+V05a,,V05a.baa,1980s,share_on,0.8750
+V05a,,V05a.baa,1980s,unread_months,0
+V05a,,V05a.baa,1990s,share_read,1.0000
+V05a,,V05a.baa,1990s,share_on,0.3917
+V05a,,V05a.baa,1990s,unread_months,0
+V05a,,V05a.baa,2000s,share_read,1.0000
+V05a,,V05a.baa,2000s,share_on,0.7083
+V05a,,V05a.baa,2000s,unread_months,0
+V05a,,V05a.baa,2010s,share_read,1.0000
+V05a,,V05a.baa,2010s,share_on,0.8250
+V05a,,V05a.baa,2010s,unread_months,0
+V05a,,V05a.baa,2020s,share_read,1.0000
+V05a,,V05a.baa,2020s,share_on,0.3253
+V05a,,V05a.baa,2020s,unread_months,0
+V05a,,V05a.baa,all,share_read,1.0000
+V05a,,V05a.baa,all,share_on,0.6517
+V05a,,V05a.baa,all,unread_months,0
+V05b,,V05b.baa_speed,1975-79,share_read,1.0000
+V05b,,V05b.baa_speed,1975-79,share_on,0.8500
+V05b,,V05b.baa_speed,1975-79,unread_months,0
+V05b,,V05b.baa_speed,1980s,share_read,1.0000
+V05b,,V05b.baa_speed,1980s,share_on,0.8333
+V05b,,V05b.baa_speed,1980s,unread_months,0
+V05b,,V05b.baa_speed,1990s,share_read,1.0000
+V05b,,V05b.baa_speed,1990s,share_on,0.5583
+V05b,,V05b.baa_speed,1990s,unread_months,0
+V05b,,V05b.baa_speed,2000s,share_read,1.0000
+V05b,,V05b.baa_speed,2000s,share_on,0.6917
+V05b,,V05b.baa_speed,2000s,unread_months,0
+V05b,,V05b.baa_speed,2010s,share_read,1.0000
+V05b,,V05b.baa_speed,2010s,share_on,0.7250
+V05b,,V05b.baa_speed,2010s,unread_months,0
+V05b,,V05b.baa_speed,2020s,share_read,1.0000
+V05b,,V05b.baa_speed,2020s,share_on,0.6386
+V05b,,V05b.baa_speed,2020s,unread_months,0
+V05b,,V05b.baa_speed,all,share_read,1.0000
+V05b,,V05b.baa_speed,all,share_on,0.7079
+V05b,,V05b.baa_speed,all,unread_months,0
+V06,,V06.curve,1975-79,share_read,1.0000
+V06,,V06.curve,1975-79,share_on,0.9333
+V06,,V06.curve,1975-79,unread_months,0
+V06,,V06.curve,1980s,share_read,1.0000
+V06,,V06.curve,1980s,share_on,0.8500
+V06,,V06.curve,1980s,unread_months,0
+V06,,V06.curve,1990s,share_read,1.0000
+V06,,V06.curve,1990s,share_on,0.4167
+V06,,V06.curve,1990s,unread_months,0
+V06,,V06.curve,2000s,share_read,1.0000
+V06,,V06.curve,2000s,share_on,0.7917
+V06,,V06.curve,2000s,unread_months,0
+V06,,V06.curve,2010s,share_read,1.0000
+V06,,V06.curve,2010s,share_on,0.4417
+V06,,V06.curve,2010s,unread_months,0
+V06,,V06.curve,2020s,share_read,1.0000
+V06,,V06.curve,2020s,share_on,0.6024
+V06,,V06.curve,2020s,unread_months,0
+V06,,V06.curve,all,share_read,1.0000
+V06,,V06.curve,all,share_on,0.6517
+V06,,V06.curve,all,unread_months,0
+V07,,V07.cape,1975-79,share_read,1.0000
+V07,,V07.cape,1975-79,share_on,1.0000
+V07,,V07.cape,1975-79,unread_months,0
+V07,,V07.cape,1980s,share_read,1.0000
+V07,,V07.cape,1980s,share_on,0.4083
+V07,,V07.cape,1980s,unread_months,0
+V07,,V07.cape,1990s,share_read,1.0000
+V07,,V07.cape,1990s,share_on,0.8833
+V07,,V07.cape,1990s,unread_months,0
+V07,,V07.cape,2000s,share_read,1.0000
+V07,,V07.cape,2000s,share_on,0.4083
+V07,,V07.cape,2000s,unread_months,0
+V07,,V07.cape,2010s,share_read,1.0000
+V07,,V07.cape,2010s,share_on,0.3000
+V07,,V07.cape,2010s,unread_months,0
+V07,,V07.cape,2020s,share_read,0.7470
+V07,,V07.cape,2020s,share_on,0.6747
+V07,,V07.cape,2020s,unread_months,21
+V07,,V07.cape,all,share_read,0.9663
+V07,,V07.cape,all,share_on,0.5714
+V07,,V07.cape,all,unread_months,21
+V07,,V07.cape,all,last_month_read,2025-02
+V08a,,V08a.US,1975-79,share_read,1.0000
+V08a,,V08a.US,1975-79,share_on,1.0000
+V08a,,V08a.US,1975-79,unread_months,0
+V08a,,V08a.US,1980s,share_read,1.0000
+V08a,,V08a.US,1980s,share_on,1.0000
+V08a,,V08a.US,1980s,unread_months,0
+V08a,,V08a.US,1990s,share_read,1.0000
+V08a,,V08a.US,1990s,share_on,1.0000
+V08a,,V08a.US,1990s,unread_months,0
+V08a,,V08a.US,2000s,share_read,1.0000
+V08a,,V08a.US,2000s,share_on,1.0000
+V08a,,V08a.US,2000s,unread_months,0
+V08a,,V08a.US,2010s,share_read,1.0000
+V08a,,V08a.US,2010s,share_on,1.0000
+V08a,,V08a.US,2010s,unread_months,0
+V08a,,V08a.US,2020s,share_read,1.0000
+V08a,,V08a.US,2020s,share_on,1.0000
+V08a,,V08a.US,2020s,unread_months,0
+V08a,,V08a.US,all,share_read,1.0000
+V08a,,V08a.US,all,share_on,1.0000
+V08a,,V08a.US,all,unread_months,0
+V08a,,V08a.DM,1975-79,share_read,0.8667
+V08a,,V08a.DM,1975-79,share_on,0.8667
+V08a,,V08a.DM,1975-79,unread_months,8
+V08a,,V08a.DM,1980s,share_read,1.0000
+V08a,,V08a.DM,1980s,share_on,1.0000
+V08a,,V08a.DM,1980s,unread_months,0
+V08a,,V08a.DM,1990s,share_read,1.0000
+V08a,,V08a.DM,1990s,share_on,1.0000
+V08a,,V08a.DM,1990s,unread_months,0
+V08a,,V08a.DM,2000s,share_read,1.0000
+V08a,,V08a.DM,2000s,share_on,1.0000
+V08a,,V08a.DM,2000s,unread_months,0
+V08a,,V08a.DM,2010s,share_read,1.0000
+V08a,,V08a.DM,2010s,share_on,1.0000
+V08a,,V08a.DM,2010s,unread_months,0
+V08a,,V08a.DM,2020s,share_read,1.0000
+V08a,,V08a.DM,2020s,share_on,1.0000
+V08a,,V08a.DM,2020s,unread_months,0
+V08a,,V08a.DM,all,share_read,0.9872
+V08a,,V08a.DM,all,share_on,0.9872
+V08a,,V08a.DM,all,unread_months,8
+V08a,,V08a.EM,1975-79,share_read,0.0000
+V08a,,V08a.EM,1975-79,share_on,0.0000
+V08a,,V08a.EM,1975-79,unread_months,60
+V08a,,V08a.EM,1980s,share_read,0.0000
+V08a,,V08a.EM,1980s,share_on,0.0000
+V08a,,V08a.EM,1980s,unread_months,120
+V08a,,V08a.EM,1990s,share_read,0.9833
+V08a,,V08a.EM,1990s,share_on,0.9833
+V08a,,V08a.EM,1990s,unread_months,2
+V08a,,V08a.EM,2000s,share_read,1.0000
+V08a,,V08a.EM,2000s,share_on,1.0000
+V08a,,V08a.EM,2000s,unread_months,0
+V08a,,V08a.EM,2010s,share_read,1.0000
+V08a,,V08a.EM,2010s,share_on,1.0000
+V08a,,V08a.EM,2010s,unread_months,0
+V08a,,V08a.EM,2020s,share_read,1.0000
+V08a,,V08a.EM,2020s,share_on,1.0000
+V08a,,V08a.EM,2020s,unread_months,0
+V08a,,V08a.EM,all,share_read,0.7079
+V08a,,V08a.EM,all,share_on,0.7079
+V08a,,V08a.EM,all,unread_months,182
+V08a,,V08a.T10,1975-79,share_read,1.0000
+V08a,,V08a.T10,1975-79,share_on,1.0000
+V08a,,V08a.T10,1975-79,unread_months,0
+V08a,,V08a.T10,1980s,share_read,1.0000
+V08a,,V08a.T10,1980s,share_on,1.0000
+V08a,,V08a.T10,1980s,unread_months,0
+V08a,,V08a.T10,1990s,share_read,1.0000
+V08a,,V08a.T10,1990s,share_on,1.0000
+V08a,,V08a.T10,1990s,unread_months,0
+V08a,,V08a.T10,2000s,share_read,1.0000
+V08a,,V08a.T10,2000s,share_on,1.0000
+V08a,,V08a.T10,2000s,unread_months,0
+V08a,,V08a.T10,2010s,share_read,1.0000
+V08a,,V08a.T10,2010s,share_on,1.0000
+V08a,,V08a.T10,2010s,unread_months,0
+V08a,,V08a.T10,2020s,share_read,1.0000
+V08a,,V08a.T10,2020s,share_on,1.0000
+V08a,,V08a.T10,2020s,unread_months,0
+V08a,,V08a.T10,all,share_read,1.0000
+V08a,,V08a.T10,all,share_on,1.0000
+V08a,,V08a.T10,all,unread_months,0
+V08a,,V08a.T20,1975-79,share_read,1.0000
+V08a,,V08a.T20,1975-79,share_on,1.0000
+V08a,,V08a.T20,1975-79,unread_months,0
+V08a,,V08a.T20,1980s,share_read,1.0000
+V08a,,V08a.T20,1980s,share_on,1.0000
+V08a,,V08a.T20,1980s,unread_months,0
+V08a,,V08a.T20,1990s,share_read,1.0000
+V08a,,V08a.T20,1990s,share_on,1.0000
+V08a,,V08a.T20,1990s,unread_months,0
+V08a,,V08a.T20,2000s,share_read,1.0000
+V08a,,V08a.T20,2000s,share_on,1.0000
+V08a,,V08a.T20,2000s,unread_months,0
+V08a,,V08a.T20,2010s,share_read,1.0000
+V08a,,V08a.T20,2010s,share_on,1.0000
+V08a,,V08a.T20,2010s,unread_months,0
+V08a,,V08a.T20,2020s,share_read,1.0000
+V08a,,V08a.T20,2020s,share_on,1.0000
+V08a,,V08a.T20,2020s,unread_months,0
+V08a,,V08a.T20,all,share_read,1.0000
+V08a,,V08a.T20,all,share_on,1.0000
+V08a,,V08a.T20,all,unread_months,0
+V08a,,V08a.HY,1975-79,share_read,0.0000
+V08a,,V08a.HY,1975-79,share_on,0.0000
+V08a,,V08a.HY,1975-79,unread_months,60
+V08a,,V08a.HY,1980s,share_read,0.4250
+V08a,,V08a.HY,1980s,share_on,0.4250
+V08a,,V08a.HY,1980s,unread_months,69
+V08a,,V08a.HY,1990s,share_read,1.0000
+V08a,,V08a.HY,1990s,share_on,1.0000
+V08a,,V08a.HY,1990s,unread_months,0
+V08a,,V08a.HY,2000s,share_read,1.0000
+V08a,,V08a.HY,2000s,share_on,1.0000
+V08a,,V08a.HY,2000s,unread_months,0
+V08a,,V08a.HY,2010s,share_read,1.0000
+V08a,,V08a.HY,2010s,share_on,1.0000
+V08a,,V08a.HY,2010s,unread_months,0
+V08a,,V08a.HY,2020s,share_read,1.0000
+V08a,,V08a.HY,2020s,share_on,1.0000
+V08a,,V08a.HY,2020s,unread_months,0
+V08a,,V08a.HY,all,share_read,0.7929
+V08a,,V08a.HY,all,share_on,0.7929
+V08a,,V08a.HY,all,unread_months,129
+V08a,,V08a.GOLD,1975-79,share_read,0.0000
+V08a,,V08a.GOLD,1975-79,share_on,0.0000
+V08a,,V08a.GOLD,1975-79,unread_months,60
+V08a,,V08a.GOLD,1980s,share_read,0.0000
+V08a,,V08a.GOLD,1980s,share_on,0.0000
+V08a,,V08a.GOLD,1980s,unread_months,120
+V08a,,V08a.GOLD,1990s,share_read,0.0000
+V08a,,V08a.GOLD,1990s,share_on,0.0000
+V08a,,V08a.GOLD,1990s,unread_months,120
+V08a,,V08a.GOLD,2000s,share_read,0.4417
+V08a,,V08a.GOLD,2000s,share_on,0.4417
+V08a,,V08a.GOLD,2000s,unread_months,67
+V08a,,V08a.GOLD,2010s,share_read,1.0000
+V08a,,V08a.GOLD,2010s,share_on,1.0000
+V08a,,V08a.GOLD,2010s,unread_months,0
+V08a,,V08a.GOLD,2020s,share_read,1.0000
+V08a,,V08a.GOLD,2020s,share_on,1.0000
+V08a,,V08a.GOLD,2020s,unread_months,0
+V08a,,V08a.GOLD,all,share_read,0.4109
+V08a,,V08a.GOLD,all,share_on,0.4109
+V08a,,V08a.GOLD,all,unread_months,367
+V08a,,V08a.CMD,1975-79,share_read,1.0000
+V08a,,V08a.CMD,1975-79,share_on,1.0000
+V08a,,V08a.CMD,1975-79,unread_months,0
+V08a,,V08a.CMD,1980s,share_read,1.0000
+V08a,,V08a.CMD,1980s,share_on,1.0000
+V08a,,V08a.CMD,1980s,unread_months,0
+V08a,,V08a.CMD,1990s,share_read,1.0000
+V08a,,V08a.CMD,1990s,share_on,1.0000
+V08a,,V08a.CMD,1990s,unread_months,0
+V08a,,V08a.CMD,2000s,share_read,1.0000
+V08a,,V08a.CMD,2000s,share_on,1.0000
+V08a,,V08a.CMD,2000s,unread_months,0
+V08a,,V08a.CMD,2010s,share_read,1.0000
+V08a,,V08a.CMD,2010s,share_on,1.0000
+V08a,,V08a.CMD,2010s,unread_months,0
+V08a,,V08a.CMD,2020s,share_read,1.0000
+V08a,,V08a.CMD,2020s,share_on,1.0000
+V08a,,V08a.CMD,2020s,unread_months,0
+V08a,,V08a.CMD,all,share_read,1.0000
+V08a,,V08a.CMD,all,share_on,1.0000
+V08a,,V08a.CMD,all,unread_months,0
+V08b,,V08b.rank,1975-79,share_read,1.0000
+V08b,,V08b.rank,1975-79,share_on,1.0000
+V08b,,V08b.rank,1975-79,unread_months,0
+V08b,,V08b.rank,1980s,share_read,1.0000
+V08b,,V08b.rank,1980s,share_on,1.0000
+V08b,,V08b.rank,1980s,unread_months,0
+V08b,,V08b.rank,1990s,share_read,1.0000
+V08b,,V08b.rank,1990s,share_on,1.0000
+V08b,,V08b.rank,1990s,unread_months,0
+V08b,,V08b.rank,2000s,share_read,1.0000
+V08b,,V08b.rank,2000s,share_on,1.0000
+V08b,,V08b.rank,2000s,unread_months,0
+V08b,,V08b.rank,2010s,share_read,1.0000
+V08b,,V08b.rank,2010s,share_on,1.0000
+V08b,,V08b.rank,2010s,unread_months,0
+V08b,,V08b.rank,2020s,share_read,1.0000
+V08b,,V08b.rank,2020s,share_on,1.0000
+V08b,,V08b.rank,2020s,unread_months,0
+V08b,,V08b.rank,all,share_read,1.0000
+V08b,,V08b.rank,all,share_on,1.0000
+V08b,,V08b.rank,all,unread_months,0
+V09,,V09.oil,1975-79,share_read,0.0000
+V09,,V09.oil,1975-79,share_on,0.0000
+V09,,V09.oil,1975-79,unread_months,60
+V09,,V09.oil,1980s,share_read,0.0000
+V09,,V09.oil,1980s,share_on,0.0000
+V09,,V09.oil,1980s,unread_months,120
+V09,,V09.oil,1990s,share_read,0.5083
+V09,,V09.oil,1990s,share_on,0.4000
+V09,,V09.oil,1990s,unread_months,59
+V09,,V09.oil,2000s,share_read,1.0000
+V09,,V09.oil,2000s,share_on,0.6333
+V09,,V09.oil,2000s,unread_months,0
+V09,,V09.oil,2010s,share_read,1.0000
+V09,,V09.oil,2010s,share_on,0.5250
+V09,,V09.oil,2010s,unread_months,0
+V09,,V09.oil,2020s,share_read,0.6506
+V09,,V09.oil,2020s,share_on,0.4819
+V09,,V09.oil,2020s,unread_months,29
+V09,,V09.oil,all,share_read,0.5698
+V09,,V09.oil,all,share_on,0.3644
+V09,,V09.oil,all,unread_months,268
+V09,,V09.oil,all,last_month_read,2024-06
+V09,,V09.copper,1975-79,share_read,1.0000
+V09,,V09.copper,1975-79,share_on,0.8167
+V09,,V09.copper,1975-79,unread_months,0
+V09,,V09.copper,1980s,share_read,1.0000
+V09,,V09.copper,1980s,share_on,0.5917
+V09,,V09.copper,1980s,unread_months,0
+V09,,V09.copper,1990s,share_read,1.0000
+V09,,V09.copper,1990s,share_on,0.7250
+V09,,V09.copper,1990s,unread_months,0
+V09,,V09.copper,2000s,share_read,1.0000
+V09,,V09.copper,2000s,share_on,0.6917
+V09,,V09.copper,2000s,unread_months,0
+V09,,V09.copper,2010s,share_read,1.0000
+V09,,V09.copper,2010s,share_on,0.7833
+V09,,V09.copper,2010s,unread_months,0
+V09,,V09.copper,2020s,share_read,1.0000
+V09,,V09.copper,2020s,share_on,0.6024
+V09,,V09.copper,2020s,unread_months,0
+V09,,V09.copper,all,share_read,1.0000
+V09,,V09.copper,all,share_on,0.6966
+V09,,V09.copper,all,unread_months,0
+V10,,V10.dollar,1975-79,share_read,0.0000
+V10,,V10.dollar,1975-79,share_on,0.0000
+V10,,V10.dollar,1975-79,unread_months,60
+V10,,V10.dollar,1980s,share_read,0.6083
+V10,,V10.dollar,1980s,share_on,0.5167
+V10,,V10.dollar,1980s,unread_months,47
+V10,,V10.dollar,1990s,share_read,1.0000
+V10,,V10.dollar,1990s,share_on,0.7083
+V10,,V10.dollar,1990s,unread_months,0
+V10,,V10.dollar,2000s,share_read,1.0000
+V10,,V10.dollar,2000s,share_on,0.8500
+V10,,V10.dollar,2000s,unread_months,0
+V10,,V10.dollar,2010s,share_read,1.0000
+V10,,V10.dollar,2010s,share_on,0.5000
+V10,,V10.dollar,2010s,unread_months,0
+V10,,V10.dollar,2020s,share_read,1.0000
+V10,,V10.dollar,2020s,share_on,0.6024
+V10,,V10.dollar,2020s,unread_months,0
+V10,,V10.dollar,all,share_read,0.8283
+V10,,V10.dollar,all,share_on,0.5762
+V10,,V10.dollar,all,unread_months,107
+V11,,V11.money,1975-79,share_read,0.0000
+V11,,V11.money,1975-79,share_on,0.0000
+V11,,V11.money,1975-79,unread_months,60
+V11,,V11.money,1980s,share_read,0.0000
+V11,,V11.money,1980s,share_on,0.0000
+V11,,V11.money,1980s,unread_months,120
+V11,,V11.money,1990s,share_read,0.9000
+V11,,V11.money,1990s,share_on,0.2750
+V11,,V11.money,1990s,unread_months,12
+V11,,V11.money,2000s,share_read,1.0000
+V11,,V11.money,2000s,share_on,0.3083
+V11,,V11.money,2000s,unread_months,0
+V11,,V11.money,2010s,share_read,1.0000
+V11,,V11.money,2010s,share_on,0.3583
+V11,,V11.money,2010s,unread_months,0
+V11,,V11.money,2020s,share_read,1.0000
+V11,,V11.money,2020s,share_on,0.6386
+V11,,V11.money,2020s,unread_months,0
+V11,,V11.money,all,share_read,0.6918
+V11,,V11.money,all,share_on,0.2665
+V11,,V11.money,all,unread_months,192
+V12,,V12.aaii,1975-79,share_read,0.0000
+V12,,V12.aaii,1975-79,share_on,0.0000
+V12,,V12.aaii,1975-79,unread_months,60
+V12,,V12.aaii,1980s,share_read,0.0000
+V12,,V12.aaii,1980s,share_on,0.0000
+V12,,V12.aaii,1980s,unread_months,120
+V12,,V12.aaii,1990s,share_read,0.2417
+V12,,V12.aaii,1990s,share_on,0.1750
+V12,,V12.aaii,1990s,unread_months,91
+V12,,V12.aaii,2000s,share_read,1.0000
+V12,,V12.aaii,2000s,share_on,0.7750
+V12,,V12.aaii,2000s,unread_months,0
+V12,,V12.aaii,2010s,share_read,1.0000
+V12,,V12.aaii,2010s,share_on,0.5750
+V12,,V12.aaii,2010s,unread_months,0
+V12,,V12.aaii,2020s,share_read,1.0000
+V12,,V12.aaii,2020s,share_on,0.8193
+V12,,V12.aaii,2020s,unread_months,0
+V12,,V12.aaii,all,share_read,0.5650
+V12,,V12.aaii,all,share_on,0.4029
+V12,,V12.aaii,all,unread_months,271
+V13,,V13.ey_gap,1975-79,share_read,1.0000
+V13,,V13.ey_gap,1975-79,share_on,0.8000
+V13,,V13.ey_gap,1975-79,unread_months,0
+V13,,V13.ey_gap,1980s,share_read,1.0000
+V13,,V13.ey_gap,1980s,share_on,0.9667
+V13,,V13.ey_gap,1980s,unread_months,0
+V13,,V13.ey_gap,1990s,share_read,1.0000
+V13,,V13.ey_gap,1990s,share_on,0.8917
+V13,,V13.ey_gap,1990s,unread_months,0
+V13,,V13.ey_gap,2000s,share_read,1.0000
+V13,,V13.ey_gap,2000s,share_on,0.4250
+V13,,V13.ey_gap,2000s,unread_months,0
+V13,,V13.ey_gap,2010s,share_read,1.0000
+V13,,V13.ey_gap,2010s,share_on,0.8833
+V13,,V13.ey_gap,2010s,unread_months,0
+V13,,V13.ey_gap,2020s,share_read,0.7470
+V13,,V13.ey_gap,2020s,share_on,0.3735
+V13,,V13.ey_gap,2020s,unread_months,21
+V13,,V13.ey_gap,all,share_read,0.9663
+V13,,V13.ey_gap,all,share_on,0.7368
+V13,,V13.ey_gap,all,unread_months,21
+V13,,V13.ey_gap,all,last_month_read,2025-02
+V13,,V13.realyield,1975-79,share_read,1.0000
+V13,,V13.realyield,1975-79,share_on,0.7833
+V13,,V13.realyield,1975-79,unread_months,0
+V13,,V13.realyield,1980s,share_read,1.0000
+V13,,V13.realyield,1980s,share_on,0.9667
+V13,,V13.realyield,1980s,unread_months,0
+V13,,V13.realyield,1990s,share_read,1.0000
+V13,,V13.realyield,1990s,share_on,0.7167
+V13,,V13.realyield,1990s,unread_months,0
+V13,,V13.realyield,2000s,share_read,1.0000
+V13,,V13.realyield,2000s,share_on,0.6500
+V13,,V13.realyield,2000s,unread_months,0
+V13,,V13.realyield,2010s,share_read,1.0000
+V13,,V13.realyield,2010s,share_on,0.8667
+V13,,V13.realyield,2010s,unread_months,0
+V13,,V13.realyield,2020s,share_read,1.0000
+V13,,V13.realyield,2020s,share_on,0.7470
+V13,,V13.realyield,2020s,unread_months,0
+V13,,V13.realyield,all,share_read,1.0000
+V13,,V13.realyield,all,share_on,0.7913
+V13,,V13.realyield,all,unread_months,0
+V13,,V13.baa,1975-79,share_read,1.0000
+V13,,V13.baa,1975-79,share_on,0.7167
+V13,,V13.baa,1975-79,unread_months,0
+V13,,V13.baa,1980s,share_read,1.0000
+V13,,V13.baa,1980s,share_on,0.8750
+V13,,V13.baa,1980s,unread_months,0
+V13,,V13.baa,1990s,share_read,1.0000
+V13,,V13.baa,1990s,share_on,0.3917
+V13,,V13.baa,1990s,unread_months,0
+V13,,V13.baa,2000s,share_read,1.0000
+V13,,V13.baa,2000s,share_on,0.7083
+V13,,V13.baa,2000s,unread_months,0
+V13,,V13.baa,2010s,share_read,1.0000
+V13,,V13.baa,2010s,share_on,0.8250
+V13,,V13.baa,2010s,unread_months,0
+V13,,V13.baa,2020s,share_read,1.0000
+V13,,V13.baa,2020s,share_on,0.3253
+V13,,V13.baa,2020s,unread_months,0
+V13,,V13.baa,all,share_read,1.0000
+V13,,V13.baa,all,share_on,0.6517
+V13,,V13.baa,all,unread_months,0
+V14,,V14.R1,1975-79,share_read,1.0000
+V14,,V14.R1,1975-79,share_on,0.3500
+V14,,V14.R1,1975-79,unread_months,0
+V14,,V14.R1,1980s,share_read,1.0000
+V14,,V14.R1,1980s,share_on,0.0917
+V14,,V14.R1,1980s,unread_months,0
+V14,,V14.R1,1990s,share_read,1.0000
+V14,,V14.R1,1990s,share_on,0.0000
+V14,,V14.R1,1990s,unread_months,0
+V14,,V14.R1,2000s,share_read,1.0000
+V14,,V14.R1,2000s,share_on,0.1083
+V14,,V14.R1,2000s,unread_months,0
+V14,,V14.R1,2010s,share_read,1.0000
+V14,,V14.R1,2010s,share_on,0.2167
+V14,,V14.R1,2010s,unread_months,0
+V14,,V14.R1,2020s,share_read,1.0000
+V14,,V14.R1,2020s,share_on,0.4819
+V14,,V14.R1,2020s,unread_months,0
+V14,,V14.R1,all,share_read,1.0000
+V14,,V14.R1,all,share_on,0.1782
+V14,,V14.R1,all,unread_months,0
+V14,,V14.R2,1975-79,share_read,1.0000
+V14,,V14.R2,1975-79,share_on,0.0500
+V14,,V14.R2,1975-79,unread_months,0
+V14,,V14.R2,1980s,share_read,1.0000
+V14,,V14.R2,1980s,share_on,0.6000
+V14,,V14.R2,1980s,unread_months,0
+V14,,V14.R2,1990s,share_read,1.0000
+V14,,V14.R2,1990s,share_on,0.1833
+V14,,V14.R2,1990s,unread_months,0
+V14,,V14.R2,2000s,share_read,1.0000
+V14,,V14.R2,2000s,share_on,0.1167
+V14,,V14.R2,2000s,unread_months,0
+V14,,V14.R2,2010s,share_read,1.0000
+V14,,V14.R2,2010s,share_on,0.0000
+V14,,V14.R2,2010s,unread_months,0
+V14,,V14.R2,2020s,share_read,1.0000
+V14,,V14.R2,2020s,share_on,0.2651
+V14,,V14.R2,2020s,unread_months,0
+V14,,V14.R2,all,share_read,1.0000
+V14,,V14.R2,all,share_on,0.2135
+V14,,V14.R2,all,unread_months,0
+V15,,V15.S01,1975-79,share_read,1.0000
+V15,,V15.S01,1975-79,share_on,0.0333
+V15,,V15.S01,1975-79,unread_months,0
+V15,,V15.S01,1980s,share_read,1.0000
+V15,,V15.S01,1980s,share_on,0.0333
+V15,,V15.S01,1980s,unread_months,0
+V15,,V15.S01,1990s,share_read,1.0000
+V15,,V15.S01,1990s,share_on,0.0583
+V15,,V15.S01,1990s,unread_months,0
+V15,,V15.S01,2000s,share_read,1.0000
+V15,,V15.S01,2000s,share_on,0.0000
+V15,,V15.S01,2000s,unread_months,0
+V15,,V15.S01,2010s,share_read,1.0000
+V15,,V15.S01,2010s,share_on,0.0250
+V15,,V15.S01,2010s,unread_months,0
+V15,,V15.S01,2020s,share_read,1.0000
+V15,,V15.S01,2020s,share_on,0.0602
+V15,,V15.S01,2020s,unread_months,0
+V15,,V15.S01,all,share_read,1.0000
+V15,,V15.S01,all,share_on,0.0337
+V15,,V15.S01,all,unread_months,0
+V15,,V15.S02,1975-79,share_read,1.0000
+V15,,V15.S02,1975-79,share_on,0.0833
+V15,,V15.S02,1975-79,unread_months,0
+V15,,V15.S02,1980s,share_read,1.0000
+V15,,V15.S02,1980s,share_on,0.0333
+V15,,V15.S02,1980s,unread_months,0
+V15,,V15.S02,1990s,share_read,1.0000
+V15,,V15.S02,1990s,share_on,0.0000
+V15,,V15.S02,1990s,unread_months,0
+V15,,V15.S02,2000s,share_read,1.0000
+V15,,V15.S02,2000s,share_on,0.0000
+V15,,V15.S02,2000s,unread_months,0
+V15,,V15.S02,2010s,share_read,1.0000
+V15,,V15.S02,2010s,share_on,0.0000
+V15,,V15.S02,2010s,unread_months,0
+V15,,V15.S02,2020s,share_read,1.0000
+V15,,V15.S02,2020s,share_on,0.0482
+V15,,V15.S02,2020s,unread_months,0
+V15,,V15.S02,all,share_read,1.0000
+V15,,V15.S02,all,share_on,0.0209
+V15,,V15.S02,all,unread_months,0
+V15,,V15.S03,1975-79,share_read,1.0000
+V15,,V15.S03,1975-79,share_on,0.0000
+V15,,V15.S03,1975-79,unread_months,0
+V15,,V15.S03,1980s,share_read,1.0000
+V15,,V15.S03,1980s,share_on,0.2083
+V15,,V15.S03,1980s,unread_months,0
+V15,,V15.S03,1990s,share_read,1.0000
+V15,,V15.S03,1990s,share_on,0.1583
+V15,,V15.S03,1990s,unread_months,0
+V15,,V15.S03,2000s,share_read,1.0000
+V15,,V15.S03,2000s,share_on,0.0000
+V15,,V15.S03,2000s,unread_months,0
+V15,,V15.S03,2010s,share_read,1.0000
+V15,,V15.S03,2010s,share_on,0.0000
+V15,,V15.S03,2010s,unread_months,0
+V15,,V15.S03,2020s,share_read,0.7470
+V15,,V15.S03,2020s,share_on,0.0000
+V15,,V15.S03,2020s,unread_months,21
+V15,,V15.S03,all,share_read,0.9663
+V15,,V15.S03,all,share_on,0.0706
+V15,,V15.S03,all,unread_months,21
+V15,,V15.S03,all,last_month_read,2025-02
+V15,,V15.S04,1975-79,share_read,0.0000
+V15,,V15.S04,1975-79,share_on,0.0000
+V15,,V15.S04,1975-79,unread_months,60
+V15,,V15.S04,1980s,share_read,0.0000
+V15,,V15.S04,1980s,share_on,0.0000
+V15,,V15.S04,1980s,unread_months,120
+V15,,V15.S04,1990s,share_read,0.0083
+V15,,V15.S04,1990s,share_on,0.0000
+V15,,V15.S04,1990s,unread_months,119
+V15,,V15.S04,2000s,share_read,1.0000
+V15,,V15.S04,2000s,share_on,0.2500
+V15,,V15.S04,2000s,unread_months,0
+V15,,V15.S04,2010s,share_read,1.0000
+V15,,V15.S04,2010s,share_on,0.1333
+V15,,V15.S04,2010s,unread_months,0
+V15,,V15.S04,2020s,share_read,1.0000
+V15,,V15.S04,2020s,share_on,0.0602
+V15,,V15.S04,2020s,unread_months,0
+V15,,V15.S04,all,share_read,0.5201
+V15,,V15.S04,all,share_on,0.0819
+V15,,V15.S04,all,unread_months,299
+V15,,V15.S05,1975-79,share_read,1.0000
+V15,,V15.S05,1975-79,share_on,0.4667
+V15,,V15.S05,1975-79,unread_months,0
+V15,,V15.S05,1980s,share_read,1.0000
+V15,,V15.S05,1980s,share_on,0.0667
+V15,,V15.S05,1980s,unread_months,0
+V15,,V15.S05,1990s,share_read,1.0000
+V15,,V15.S05,1990s,share_on,0.0000
+V15,,V15.S05,1990s,unread_months,0
+V15,,V15.S05,2000s,share_read,0.3000
+V15,,V15.S05,2000s,share_on,0.0000
+V15,,V15.S05,2000s,unread_months,84
+V15,,V15.S05,2010s,share_read,0.7083
+V15,,V15.S05,2010s,share_on,0.0000
+V15,,V15.S05,2010s,unread_months,35
+V15,,V15.S05,2020s,share_read,1.0000
+V15,,V15.S05,2020s,share_on,0.0000
+V15,,V15.S05,2020s,unread_months,0
+V15,,V15.S05,all,share_read,0.8090
+V15,,V15.S05,all,share_on,0.0578
+V15,,V15.S05,all,unread_months,119
+V15,,V15.S06,1975-79,share_read,1.0000
+V15,,V15.S06,1975-79,share_on,0.0000
+V15,,V15.S06,1975-79,unread_months,0
+V15,,V15.S06,1980s,share_read,1.0000
+V15,,V15.S06,1980s,share_on,0.0000
+V15,,V15.S06,1980s,unread_months,0
+V15,,V15.S06,1990s,share_read,1.0000
+V15,,V15.S06,1990s,share_on,0.0000
+V15,,V15.S06,1990s,unread_months,0
+V15,,V15.S06,2000s,share_read,1.0000
+V15,,V15.S06,2000s,share_on,0.0000
+V15,,V15.S06,2000s,unread_months,0
+V15,,V15.S06,2010s,share_read,1.0000
+V15,,V15.S06,2010s,share_on,0.0000
+V15,,V15.S06,2010s,unread_months,0
+V15,,V15.S06,2020s,share_read,1.0000
+V15,,V15.S06,2020s,share_on,0.1205
+V15,,V15.S06,2020s,unread_months,0
+V15,,V15.S06,all,share_read,1.0000
+V15,,V15.S06,all,share_on,0.0161
+V15,,V15.S06,all,unread_months,0
+V15,,V15.S07,1975-79,share_read,0.0000
+V15,,V15.S07,1975-79,share_on,0.0000
+V15,,V15.S07,1975-79,unread_months,60
+V15,,V15.S07,1980s,share_read,0.0000
+V15,,V15.S07,1980s,share_on,0.0000
+V15,,V15.S07,1980s,unread_months,120
+V15,,V15.S07,1990s,share_read,0.9000
+V15,,V15.S07,1990s,share_on,0.5917
+V15,,V15.S07,1990s,unread_months,12
+V15,,V15.S07,2000s,share_read,1.0000
+V15,,V15.S07,2000s,share_on,0.0500
+V15,,V15.S07,2000s,unread_months,0
+V15,,V15.S07,2010s,share_read,1.0000
+V15,,V15.S07,2010s,share_on,0.0417
+V15,,V15.S07,2010s,unread_months,0
+V15,,V15.S07,2020s,share_read,0.7470
+V15,,V15.S07,2020s,share_on,0.1566
+V15,,V15.S07,2020s,unread_months,21
+V15,,V15.S07,all,share_read,0.6581
+V15,,V15.S07,all,share_on,0.1525
+V15,,V15.S07,all,unread_months,213
+V15,,V15.S07,all,last_month_read,2025-02
+V15,,V15.S08,1975-79,share_read,0.0000
+V15,,V15.S08,1975-79,share_on,0.0000
+V15,,V15.S08,1975-79,unread_months,60
+V15,,V15.S08,1980s,share_read,0.0000
+V15,,V15.S08,1980s,share_on,0.0000
+V15,,V15.S08,1980s,unread_months,120
+V15,,V15.S08,1990s,share_read,0.0083
+V15,,V15.S08,1990s,share_on,0.0000
+V15,,V15.S08,1990s,unread_months,119
+V15,,V15.S08,2000s,share_read,1.0000
+V15,,V15.S08,2000s,share_on,0.0000
+V15,,V15.S08,2000s,unread_months,0
+V15,,V15.S08,2010s,share_read,1.0000
+V15,,V15.S08,2010s,share_on,0.0000
+V15,,V15.S08,2010s,unread_months,0
+V15,,V15.S08,2020s,share_read,0.7470
+V15,,V15.S08,2020s,share_on,0.0000
+V15,,V15.S08,2020s,unread_months,21
+V15,,V15.S08,all,share_read,0.4864
+V15,,V15.S08,all,share_on,0.0000
+V15,,V15.S08,all,unread_months,320
+V15,,V15.S08,all,last_month_read,2025-02
+V15,,V15.S09,1975-79,share_read,0.0000
+V15,,V15.S09,1975-79,share_on,0.0000
+V15,,V15.S09,1975-79,unread_months,60
+V15,,V15.S09,1980s,share_read,0.6083
+V15,,V15.S09,1980s,share_on,0.0000
+V15,,V15.S09,1980s,unread_months,47
+V15,,V15.S09,1990s,share_read,1.0000
+V15,,V15.S09,1990s,share_on,0.0000
+V15,,V15.S09,1990s,unread_months,0
+V15,,V15.S09,2000s,share_read,1.0000
+V15,,V15.S09,2000s,share_on,0.0417
+V15,,V15.S09,2000s,unread_months,0
+V15,,V15.S09,2010s,share_read,1.0000
+V15,,V15.S09,2010s,share_on,0.0250
+V15,,V15.S09,2010s,unread_months,0
+V15,,V15.S09,2020s,share_read,1.0000
+V15,,V15.S09,2020s,share_on,0.0964
+V15,,V15.S09,2020s,unread_months,0
+V15,,V15.S09,all,share_read,0.8283
+V15,,V15.S09,all,share_on,0.0257
+V15,,V15.S09,all,unread_months,107
+V15,,V15.S10,1975-79,share_read,0.0000
+V15,,V15.S10,1975-79,share_on,0.0000
+V15,,V15.S10,1975-79,unread_months,60
+V15,,V15.S10,1980s,share_read,0.0000
+V15,,V15.S10,1980s,share_on,0.0000
+V15,,V15.S10,1980s,unread_months,120
+V15,,V15.S10,1990s,share_read,0.0083
+V15,,V15.S10,1990s,share_on,0.0000
+V15,,V15.S10,1990s,unread_months,119
+V15,,V15.S10,2000s,share_read,1.0000
+V15,,V15.S10,2000s,share_on,0.0417
+V15,,V15.S10,2000s,unread_months,0
+V15,,V15.S10,2010s,share_read,1.0000
+V15,,V15.S10,2010s,share_on,0.0000
+V15,,V15.S10,2010s,unread_months,0
+V15,,V15.S10,2020s,share_read,1.0000
+V15,,V15.S10,2020s,share_on,0.0000
+V15,,V15.S10,2020s,unread_months,0
+V15,,V15.S10,all,share_read,0.5201
+V15,,V15.S10,all,share_on,0.0080
+V15,,V15.S10,all,unread_months,299
+V15,,V15.S11,1975-79,share_read,0.0000
+V15,,V15.S11,1975-79,share_on,0.0000
+V15,,V15.S11,1975-79,unread_months,60
+V15,,V15.S11,1980s,share_read,0.0000
+V15,,V15.S11,1980s,share_on,0.0000
+V15,,V15.S11,1980s,unread_months,120
+V15,,V15.S11,1990s,share_read,0.2417
+V15,,V15.S11,1990s,share_on,0.1750
+V15,,V15.S11,1990s,unread_months,91
+V15,,V15.S11,2000s,share_read,1.0000
+V15,,V15.S11,2000s,share_on,0.2750
+V15,,V15.S11,2000s,unread_months,0
+V15,,V15.S11,2010s,share_read,1.0000
+V15,,V15.S11,2010s,share_on,0.0000
+V15,,V15.S11,2010s,unread_months,0
+V15,,V15.S11,2020s,share_read,0.7470
+V15,,V15.S11,2020s,share_on,0.1325
+V15,,V15.S11,2020s,unread_months,21
+V15,,V15.S11,all,share_read,0.5313
+V15,,V15.S11,all,share_on,0.1043
+V15,,V15.S11,all,unread_months,292
+V15,,V15.S11,all,last_month_read,2025-02
+V15,,V15.S12,1975-79,share_read,0.0000
+V15,,V15.S12,1975-79,share_on,0.0000
+V15,,V15.S12,1975-79,unread_months,60
+V15,,V15.S12,1980s,share_read,0.0000
+V15,,V15.S12,1980s,share_on,0.0000
+V15,,V15.S12,1980s,unread_months,120
+V15,,V15.S12,1990s,share_read,0.2417
+V15,,V15.S12,1990s,share_on,0.0000
+V15,,V15.S12,1990s,unread_months,91
+V15,,V15.S12,2000s,share_read,1.0000
+V15,,V15.S12,2000s,share_on,0.1083
+V15,,V15.S12,2000s,unread_months,0
+V15,,V15.S12,2010s,share_read,1.0000
+V15,,V15.S12,2010s,share_on,0.1000
+V15,,V15.S12,2010s,unread_months,0
+V15,,V15.S12,2020s,share_read,0.7470
+V15,,V15.S12,2020s,share_on,0.3133
+V15,,V15.S12,2020s,unread_months,21
+V15,,V15.S12,all,share_read,0.5313
+V15,,V15.S12,all,share_on,0.0819
+V15,,V15.S12,all,unread_months,292
+V15,,V15.S12,all,last_month_read,2025-02
+V15,,V15.S13,1975-79,share_read,1.0000
+V15,,V15.S13,1975-79,share_on,0.0833
+V15,,V15.S13,1975-79,unread_months,0
+V15,,V15.S13,1980s,share_read,1.0000
+V15,,V15.S13,1980s,share_on,0.1333
+V15,,V15.S13,1980s,unread_months,0
+V15,,V15.S13,1990s,share_read,1.0000
+V15,,V15.S13,1990s,share_on,0.0250
+V15,,V15.S13,1990s,unread_months,0
+V15,,V15.S13,2000s,share_read,1.0000
+V15,,V15.S13,2000s,share_on,0.0000
+V15,,V15.S13,2000s,unread_months,0
+V15,,V15.S13,2010s,share_read,1.0000
+V15,,V15.S13,2010s,share_on,0.0000
+V15,,V15.S13,2010s,unread_months,0
+V15,,V15.S13,2020s,share_read,1.0000
+V15,,V15.S13,2020s,share_on,0.1928
+V15,,V15.S13,2020s,unread_months,0
+V15,,V15.S13,all,share_read,1.0000
+V15,,V15.S13,all,share_on,0.0642
+V15,,V15.S13,all,unread_months,0
+V15,,V15.S14,1975-79,share_read,0.0000
+V15,,V15.S14,1975-79,share_on,0.0000
+V15,,V15.S14,1975-79,unread_months,60
+V15,,V15.S14,1980s,share_read,0.0000
+V15,,V15.S14,1980s,share_on,0.0000
+V15,,V15.S14,1980s,unread_months,120
+V15,,V15.S14,1990s,share_read,0.5083
+V15,,V15.S14,1990s,share_on,0.0333
+V15,,V15.S14,1990s,unread_months,59
+V15,,V15.S14,2000s,share_read,1.0000
+V15,,V15.S14,2000s,share_on,0.0417
+V15,,V15.S14,2000s,unread_months,0
+V15,,V15.S14,2010s,share_read,1.0000
+V15,,V15.S14,2010s,share_on,0.0000
+V15,,V15.S14,2010s,unread_months,0
+V15,,V15.S14,2020s,share_read,0.6506
+V15,,V15.S14,2020s,share_on,0.0120
+V15,,V15.S14,2020s,unread_months,29
+V15,,V15.S14,all,share_read,0.5698
+V15,,V15.S14,all,share_on,0.0161
+V15,,V15.S14,all,unread_months,268
+V15,,V15.S14,all,last_month_read,2024-06
+V01,,V01.growth,1975-79,share_branch_improving,0.5000
+V01,,V01.growth,1980s,share_branch_improving,0.4417
+V01,,V01.growth,1990s,share_branch_improving,0.5667
+V01,,V01.growth,2000s,share_branch_improving,0.4000
+V01,,V01.growth,2010s,share_branch_improving,0.5250
+V01,,V01.growth,2020s,share_branch_improving,0.4819
+V01,,V01.growth,all,share_branch_improving,0.4848
+V01,,V01.growth,1975-79,share_branch_deteriorating,0.5000
+V01,,V01.growth,1980s,share_branch_deteriorating,0.5583
+V01,,V01.growth,1990s,share_branch_deteriorating,0.4333
+V01,,V01.growth,2000s,share_branch_deteriorating,0.6000
+V01,,V01.growth,2010s,share_branch_deteriorating,0.4750
+V01,,V01.growth,2020s,share_branch_deteriorating,0.5181
+V01,,V01.growth,all,share_branch_deteriorating,0.5152
+V01,,V01.growth,1975-79,share_branch_off,0.0000
+V01,,V01.growth,1980s,share_branch_off,0.0000
+V01,,V01.growth,1990s,share_branch_off,0.0000
+V01,,V01.growth,2000s,share_branch_off,0.0000
+V01,,V01.growth,2010s,share_branch_off,0.0000
+V01,,V01.growth,2020s,share_branch_off,0.0000
+V01,,V01.growth,all,share_branch_off,0.0000
+V01,,V01.growth,1975-79,share_branch_unread,0.0000
+V01,,V01.growth,1980s,share_branch_unread,0.0000
+V01,,V01.growth,1990s,share_branch_unread,0.0000
+V01,,V01.growth,2000s,share_branch_unread,0.0000
+V01,,V01.growth,2010s,share_branch_unread,0.0000
+V01,,V01.growth,2020s,share_branch_unread,0.0000
+V01,,V01.growth,all,share_branch_unread,0.0000
+V01,,V01.inflation,1975-79,share_branch_rising,0.5333
+V01,,V01.inflation,1980s,share_branch_rising,0.3750
+V01,,V01.inflation,1990s,share_branch_rising,0.5000
+V01,,V01.inflation,2000s,share_branch_rising,0.5333
+V01,,V01.inflation,2010s,share_branch_rising,0.5500
+V01,,V01.inflation,2020s,share_branch_rising,0.5301
+V01,,V01.inflation,all,share_branch_rising,0.4992
+V01,,V01.inflation,1975-79,share_branch_falling,0.4667
+V01,,V01.inflation,1980s,share_branch_falling,0.6250
+V01,,V01.inflation,1990s,share_branch_falling,0.5000
+V01,,V01.inflation,2000s,share_branch_falling,0.4667
+V01,,V01.inflation,2010s,share_branch_falling,0.4500
+V01,,V01.inflation,2020s,share_branch_falling,0.4699
+V01,,V01.inflation,all,share_branch_falling,0.5008
+V01,,V01.inflation,1975-79,share_branch_off,0.0000
+V01,,V01.inflation,1980s,share_branch_off,0.0000
+V01,,V01.inflation,1990s,share_branch_off,0.0000
+V01,,V01.inflation,2000s,share_branch_off,0.0000
+V01,,V01.inflation,2010s,share_branch_off,0.0000
+V01,,V01.inflation,2020s,share_branch_off,0.0000
+V01,,V01.inflation,all,share_branch_off,0.0000
+V01,,V01.inflation,1975-79,share_branch_unread,0.0000
+V01,,V01.inflation,1980s,share_branch_unread,0.0000
+V01,,V01.inflation,1990s,share_branch_unread,0.0000
+V01,,V01.inflation,2000s,share_branch_unread,0.0000
+V01,,V01.inflation,2010s,share_branch_unread,0.0000
+V01,,V01.inflation,2020s,share_branch_unread,0.0000
+V01,,V01.inflation,all,share_branch_unread,0.0000
+V02,,V02.phase,1975-79,share_branch_reflation,0.1833
+V02,,V02.phase,1980s,share_branch_reflation,0.2917
+V02,,V02.phase,1990s,share_branch_reflation,0.2083
+V02,,V02.phase,2000s,share_branch_reflation,0.2750
+V02,,V02.phase,2010s,share_branch_reflation,0.2417
+V02,,V02.phase,2020s,share_branch_reflation,0.3614
+V02,,V02.phase,all,share_branch_reflation,0.2616
+V02,,V02.phase,1975-79,share_branch_recovery,0.2833
+V02,,V02.phase,1980s,share_branch_recovery,0.3333
+V02,,V02.phase,1990s,share_branch_recovery,0.2917
+V02,,V02.phase,2000s,share_branch_recovery,0.1917
+V02,,V02.phase,2010s,share_branch_recovery,0.2083
+V02,,V02.phase,2020s,share_branch_recovery,0.1084
+V02,,V02.phase,all,share_branch_recovery,0.2392
+V02,,V02.phase,1975-79,share_branch_overheat,0.2167
+V02,,V02.phase,1980s,share_branch_overheat,0.1083
+V02,,V02.phase,1990s,share_branch_overheat,0.2750
+V02,,V02.phase,2000s,share_branch_overheat,0.2083
+V02,,V02.phase,2010s,share_branch_overheat,0.3167
+V02,,V02.phase,2020s,share_branch_overheat,0.3735
+V02,,V02.phase,all,share_branch_overheat,0.2456
+V02,,V02.phase,1975-79,share_branch_stagflation,0.3167
+V02,,V02.phase,1980s,share_branch_stagflation,0.2667
+V02,,V02.phase,1990s,share_branch_stagflation,0.2250
+V02,,V02.phase,2000s,share_branch_stagflation,0.3250
+V02,,V02.phase,2010s,share_branch_stagflation,0.2333
+V02,,V02.phase,2020s,share_branch_stagflation,0.1566
+V02,,V02.phase,all,share_branch_stagflation,0.2536
+V02,,V02.phase,1975-79,share_branch_off,0.0000
+V02,,V02.phase,1980s,share_branch_off,0.0000
+V02,,V02.phase,1990s,share_branch_off,0.0000
+V02,,V02.phase,2000s,share_branch_off,0.0000
+V02,,V02.phase,2010s,share_branch_off,0.0000
+V02,,V02.phase,2020s,share_branch_off,0.0000
+V02,,V02.phase,all,share_branch_off,0.0000
+V02,,V02.phase,1975-79,share_branch_unread,0.0000
+V02,,V02.phase,1980s,share_branch_unread,0.0000
+V02,,V02.phase,1990s,share_branch_unread,0.0000
+V02,,V02.phase,2000s,share_branch_unread,0.0000
+V02,,V02.phase,2010s,share_branch_unread,0.0000
+V02,,V02.phase,2020s,share_branch_unread,0.0000
+V02,,V02.phase,all,share_branch_unread,0.0000
+V03,,V03.phase,1975-79,share_branch_early,0.1833
+V03,,V03.phase,1980s,share_branch_early,0.1917
+V03,,V03.phase,1990s,share_branch_early,0.1917
+V03,,V03.phase,2000s,share_branch_early,0.2583
+V03,,V03.phase,2010s,share_branch_early,0.0917
+V03,,V03.phase,2020s,share_branch_early,0.3494
+V03,,V03.phase,all,share_branch_early,0.2055
+V03,,V03.phase,1975-79,share_branch_mid,0.3167
+V03,,V03.phase,1980s,share_branch_mid,0.2500
+V03,,V03.phase,1990s,share_branch_mid,0.3750
+V03,,V03.phase,2000s,share_branch_mid,0.1417
+V03,,V03.phase,2010s,share_branch_mid,0.4333
+V03,,V03.phase,2020s,share_branch_mid,0.1325
+V03,,V03.phase,all,share_branch_mid,0.2793
+V03,,V03.phase,1975-79,share_branch_late,0.3667
+V03,,V03.phase,1980s,share_branch_late,0.2833
+V03,,V03.phase,1990s,share_branch_late,0.1833
+V03,,V03.phase,2000s,share_branch_late,0.1167
+V03,,V03.phase,2010s,share_branch_late,0.2667
+V03,,V03.phase,2020s,share_branch_late,0.0723
+V03,,V03.phase,all,share_branch_late,0.2087
+V03,,V03.phase,1975-79,share_branch_recession,0.1333
+V03,,V03.phase,1980s,share_branch_recession,0.2750
+V03,,V03.phase,1990s,share_branch_recession,0.2500
+V03,,V03.phase,2000s,share_branch_recession,0.4833
+V03,,V03.phase,2010s,share_branch_recession,0.2083
+V03,,V03.phase,2020s,share_branch_recession,0.4458
+V03,,V03.phase,all,share_branch_recession,0.3066
+V03,,V03.phase,1975-79,share_branch_off,0.0000
+V03,,V03.phase,1980s,share_branch_off,0.0000
+V03,,V03.phase,1990s,share_branch_off,0.0000
+V03,,V03.phase,2000s,share_branch_off,0.0000
+V03,,V03.phase,2010s,share_branch_off,0.0000
+V03,,V03.phase,2020s,share_branch_off,0.0000
+V03,,V03.phase,all,share_branch_off,0.0000
+V03,,V03.phase,1975-79,share_branch_unread,0.0000
+V03,,V03.phase,1980s,share_branch_unread,0.0000
+V03,,V03.phase,1990s,share_branch_unread,0.0000
+V03,,V03.phase,2000s,share_branch_unread,0.0000
+V03,,V03.phase,2010s,share_branch_unread,0.0000
+V03,,V03.phase,2020s,share_branch_unread,0.0000
+V03,,V03.phase,all,share_branch_unread,0.0000
+V04,,V04.R1,1975-79,share_branch_on,0.0000
+V04,,V04.R1,1980s,share_branch_on,0.1500
+V04,,V04.R1,1990s,share_branch_on,0.2250
+V04,,V04.R1,2000s,share_branch_on,0.4000
+V04,,V04.R1,2010s,share_branch_on,0.6417
+V04,,V04.R1,2020s,share_branch_on,0.4819
+V04,,V04.R1,all,share_branch_on,0.3371
+V04,,V04.R1,1975-79,share_branch_off,0.0000
+V04,,V04.R1,1980s,share_branch_off,0.3583
+V04,,V04.R1,1990s,share_branch_off,0.7750
+V04,,V04.R1,2000s,share_branch_off,0.6000
+V04,,V04.R1,2010s,share_branch_off,0.3583
+V04,,V04.R1,2020s,share_branch_off,0.5181
+V04,,V04.R1,all,share_branch_off,0.4719
+V04,,V04.R2,1975-79,share_branch_on,0.3500
+V04,,V04.R2,1980s,share_branch_on,0.2500
+V04,,V04.R2,1990s,share_branch_on,0.0000
+V04,,V04.R2,2000s,share_branch_on,0.4583
+V04,,V04.R2,2010s,share_branch_on,0.2667
+V04,,V04.R2,2020s,share_branch_on,0.5542
+V04,,V04.R2,all,share_branch_on,0.2953
+V04,,V04.R2,1975-79,share_branch_off,0.6500
+V04,,V04.R2,1980s,share_branch_off,0.7500
+V04,,V04.R2,1990s,share_branch_off,1.0000
+V04,,V04.R2,2000s,share_branch_off,0.5417
+V04,,V04.R2,2010s,share_branch_off,0.7333
+V04,,V04.R2,2020s,share_branch_off,0.4458
+V04,,V04.R2,all,share_branch_off,0.7047
+V04,,V04.R3,1975-79,share_branch_on,0.0000
+V04,,V04.R3,1980s,share_branch_on,0.0000
+V04,,V04.R3,1990s,share_branch_on,0.0000
+V04,,V04.R3,2000s,share_branch_on,0.0000
+V04,,V04.R3,2010s,share_branch_on,0.0000
+V04,,V04.R3,2020s,share_branch_on,0.3133
+V04,,V04.R3,all,share_branch_on,0.0417
+V04,,V04.R3,1975-79,share_branch_off,1.0000
+V04,,V04.R3,1980s,share_branch_off,1.0000
+V04,,V04.R3,1990s,share_branch_off,1.0000
+V04,,V04.R3,2000s,share_branch_off,1.0000
+V04,,V04.R3,2010s,share_branch_off,1.0000
+V04,,V04.R3,2020s,share_branch_off,0.6867
+V04,,V04.R3,all,share_branch_off,0.9583
+V04,,V04.R4,1975-79,share_branch_on,0.5500
+V04,,V04.R4,1980s,share_branch_on,0.0417
+V04,,V04.R4,1990s,share_branch_on,0.0000
+V04,,V04.R4,2000s,share_branch_on,0.0000
+V04,,V04.R4,2010s,share_branch_on,0.0000
+V04,,V04.R4,2020s,share_branch_on,0.2169
+V04,,V04.R4,all,share_branch_on,0.0899
+V04,,V04.R4,1975-79,share_branch_off,0.4500
+V04,,V04.R4,1980s,share_branch_off,0.9583
+V04,,V04.R4,1990s,share_branch_off,1.0000
+V04,,V04.R4,2000s,share_branch_off,1.0000
+V04,,V04.R4,2010s,share_branch_off,1.0000
+V04,,V04.R4,2020s,share_branch_off,0.7831
+V04,,V04.R4,all,share_branch_off,0.9101
+V05a,,V05a.baa,1975-79,share_branch_high,0.6500
+V05a,,V05a.baa,1980s,share_branch_high,0.8750
+V05a,,V05a.baa,1990s,share_branch_high,0.3917
+V05a,,V05a.baa,2000s,share_branch_high,0.7083
+V05a,,V05a.baa,2010s,share_branch_high,0.8250
+V05a,,V05a.baa,2020s,share_branch_high,0.1687
+V05a,,V05a.baa,all,share_branch_high,0.6244
+V05a,,V05a.baa,1975-79,share_branch_low,0.0667
+V05a,,V05a.baa,1980s,share_branch_low,0.0000
+V05a,,V05a.baa,1990s,share_branch_low,0.0000
+V05a,,V05a.baa,2000s,share_branch_low,0.0000
+V05a,,V05a.baa,2010s,share_branch_low,0.0000
+V05a,,V05a.baa,2020s,share_branch_low,0.1566
+V05a,,V05a.baa,all,share_branch_low,0.0273
+V05a,,V05a.baa,1975-79,share_branch_off,0.2833
+V05a,,V05a.baa,1980s,share_branch_off,0.1250
+V05a,,V05a.baa,1990s,share_branch_off,0.6083
+V05a,,V05a.baa,2000s,share_branch_off,0.2917
+V05a,,V05a.baa,2010s,share_branch_off,0.1750
+V05a,,V05a.baa,2020s,share_branch_off,0.6747
+V05a,,V05a.baa,all,share_branch_off,0.3483
+V05b,,V05b.baa_speed,1975-79,share_branch_high,0.2833
+V05b,,V05b.baa_speed,1980s,share_branch_high,0.4500
+V05b,,V05b.baa_speed,1990s,share_branch_high,0.2667
+V05b,,V05b.baa_speed,2000s,share_branch_high,0.3750
+V05b,,V05b.baa_speed,2010s,share_branch_high,0.3167
+V05b,,V05b.baa_speed,2020s,share_branch_high,0.2410
+V05b,,V05b.baa_speed,all,share_branch_high,0.3307
+V05b,,V05b.baa_speed,1975-79,share_branch_low,0.5667
+V05b,,V05b.baa_speed,1980s,share_branch_low,0.3833
+V05b,,V05b.baa_speed,1990s,share_branch_low,0.2917
+V05b,,V05b.baa_speed,2000s,share_branch_low,0.3167
+V05b,,V05b.baa_speed,2010s,share_branch_low,0.4083
+V05b,,V05b.baa_speed,2020s,share_branch_low,0.3976
+V05b,,V05b.baa_speed,all,share_branch_low,0.3772
+V05b,,V05b.baa_speed,1975-79,share_branch_off,0.1500
+V05b,,V05b.baa_speed,1980s,share_branch_off,0.1667
+V05b,,V05b.baa_speed,1990s,share_branch_off,0.4417
+V05b,,V05b.baa_speed,2000s,share_branch_off,0.3083
+V05b,,V05b.baa_speed,2010s,share_branch_off,0.2750
+V05b,,V05b.baa_speed,2020s,share_branch_off,0.3614
+V05b,,V05b.baa_speed,all,share_branch_off,0.2921
+V06,,V06.curve,1975-79,share_branch_inverted,0.3500
+V06,,V06.curve,1980s,share_branch_inverted,0.2583
+V06,,V06.curve,1990s,share_branch_inverted,0.0000
+V06,,V06.curve,2000s,share_branch_inverted,0.3000
+V06,,V06.curve,2010s,share_branch_inverted,0.0583
+V06,,V06.curve,2020s,share_branch_inverted,0.5904
+V06,,V06.curve,all,share_branch_inverted,0.2311
+V06,,V06.curve,1975-79,share_branch_steep,0.5833
+V06,,V06.curve,1980s,share_branch_steep,0.5917
+V06,,V06.curve,1990s,share_branch_steep,0.4167
+V06,,V06.curve,2000s,share_branch_steep,0.4917
+V06,,V06.curve,2010s,share_branch_steep,0.3833
+V06,,V06.curve,2020s,share_branch_steep,0.0120
+V06,,V06.curve,all,share_branch_steep,0.4205
+V06,,V06.curve,1975-79,share_branch_off,0.0667
+V06,,V06.curve,1980s,share_branch_off,0.1500
+V06,,V06.curve,1990s,share_branch_off,0.5833
+V06,,V06.curve,2000s,share_branch_off,0.2083
+V06,,V06.curve,2010s,share_branch_off,0.5583
+V06,,V06.curve,2020s,share_branch_off,0.3976
+V06,,V06.curve,all,share_branch_off,0.3483
+V07,,V07.cape,1975-79,share_branch_high,0.0000
+V07,,V07.cape,1980s,share_branch_high,0.0333
+V07,,V07.cape,1990s,share_branch_high,0.8833
+V07,,V07.cape,2000s,share_branch_high,0.3583
+V07,,V07.cape,2010s,share_branch_high,0.3000
+V07,,V07.cape,2020s,share_branch_high,0.6747
+V07,,V07.cape,all,share_branch_high,0.3933
+V07,,V07.cape,1975-79,share_branch_low,1.0000
+V07,,V07.cape,1980s,share_branch_low,0.3750
+V07,,V07.cape,1990s,share_branch_low,0.0000
+V07,,V07.cape,2000s,share_branch_low,0.0500
+V07,,V07.cape,2010s,share_branch_low,0.0000
+V07,,V07.cape,2020s,share_branch_low,0.0000
+V07,,V07.cape,all,share_branch_low,0.1782
+V07,,V07.cape,1975-79,share_branch_off,0.0000
+V07,,V07.cape,1980s,share_branch_off,0.5917
+V07,,V07.cape,1990s,share_branch_off,0.1167
+V07,,V07.cape,2000s,share_branch_off,0.5917
+V07,,V07.cape,2010s,share_branch_off,0.7000
+V07,,V07.cape,2020s,share_branch_off,0.0723
+V07,,V07.cape,all,share_branch_off,0.3949
+V09,,V09.oil,1975-79,share_branch_tight,0.0000
+V09,,V09.oil,1980s,share_branch_tight,0.0000
+V09,,V09.oil,1990s,share_branch_tight,0.2250
+V09,,V09.oil,2000s,share_branch_tight,0.3833
+V09,,V09.oil,2010s,share_branch_tight,0.1750
+V09,,V09.oil,2020s,share_branch_tight,0.2892
+V09,,V09.oil,all,share_branch_tight,0.1894
+V09,,V09.oil,1975-79,share_branch_loose,0.0000
+V09,,V09.oil,1980s,share_branch_loose,0.0000
+V09,,V09.oil,1990s,share_branch_loose,0.1750
+V09,,V09.oil,2000s,share_branch_loose,0.2500
+V09,,V09.oil,2010s,share_branch_loose,0.3500
+V09,,V09.oil,2020s,share_branch_loose,0.1928
+V09,,V09.oil,all,share_branch_loose,0.1750
+V09,,V09.oil,1975-79,share_branch_off,0.0000
+V09,,V09.oil,1980s,share_branch_off,0.0000
+V09,,V09.oil,1990s,share_branch_off,0.1083
+V09,,V09.oil,2000s,share_branch_off,0.3667
+V09,,V09.oil,2010s,share_branch_off,0.4750
+V09,,V09.oil,2020s,share_branch_off,0.1687
+V09,,V09.oil,all,share_branch_off,0.2055
+V09,,V09.copper,1975-79,share_branch_low,0.4000
+V09,,V09.copper,1980s,share_branch_low,0.2750
+V09,,V09.copper,1990s,share_branch_low,0.1917
+V09,,V09.copper,2000s,share_branch_low,0.5083
+V09,,V09.copper,2010s,share_branch_low,0.3417
+V09,,V09.copper,2020s,share_branch_low,0.4217
+V09,,V09.copper,all,share_branch_low,0.3483
+V09,,V09.copper,1975-79,share_branch_high,0.4167
+V09,,V09.copper,1980s,share_branch_high,0.3167
+V09,,V09.copper,1990s,share_branch_high,0.5333
+V09,,V09.copper,2000s,share_branch_high,0.1833
+V09,,V09.copper,2010s,share_branch_high,0.4417
+V09,,V09.copper,2020s,share_branch_high,0.1807
+V09,,V09.copper,all,share_branch_high,0.3483
+V09,,V09.copper,1975-79,share_branch_off,0.1833
+V09,,V09.copper,1980s,share_branch_off,0.4083
+V09,,V09.copper,1990s,share_branch_off,0.2750
+V09,,V09.copper,2000s,share_branch_off,0.3083
+V09,,V09.copper,2010s,share_branch_off,0.2167
+V09,,V09.copper,2020s,share_branch_off,0.3976
+V09,,V09.copper,all,share_branch_off,0.3034
+V10,,V10.dollar,1975-79,share_branch_high,0.0000
+V10,,V10.dollar,1980s,share_branch_high,0.2167
+V10,,V10.dollar,1990s,share_branch_high,0.3833
+V10,,V10.dollar,2000s,share_branch_high,0.3083
+V10,,V10.dollar,2010s,share_branch_high,0.3333
+V10,,V10.dollar,2020s,share_branch_high,0.2530
+V10,,V10.dollar,all,share_branch_high,0.2729
+V10,,V10.dollar,1975-79,share_branch_low,0.0000
+V10,,V10.dollar,1980s,share_branch_low,0.3000
+V10,,V10.dollar,1990s,share_branch_low,0.3250
+V10,,V10.dollar,2000s,share_branch_low,0.5417
+V10,,V10.dollar,2010s,share_branch_low,0.1667
+V10,,V10.dollar,2020s,share_branch_low,0.3494
+V10,,V10.dollar,all,share_branch_low,0.3034
+V10,,V10.dollar,1975-79,share_branch_off,0.0000
+V10,,V10.dollar,1980s,share_branch_off,0.0917
+V10,,V10.dollar,1990s,share_branch_off,0.2917
+V10,,V10.dollar,2000s,share_branch_off,0.1500
+V10,,V10.dollar,2010s,share_branch_off,0.5000
+V10,,V10.dollar,2020s,share_branch_off,0.3976
+V10,,V10.dollar,all,share_branch_off,0.2520
+V11,,V11.money,1975-79,share_branch_easy,0.0000
+V11,,V11.money,1980s,share_branch_easy,0.0000
+V11,,V11.money,1990s,share_branch_easy,0.0917
+V11,,V11.money,2000s,share_branch_easy,0.2333
+V11,,V11.money,2010s,share_branch_easy,0.1667
+V11,,V11.money,2020s,share_branch_easy,0.3253
+V11,,V11.money,all,share_branch_easy,0.1380
+V11,,V11.money,1975-79,share_branch_tight,0.0000
+V11,,V11.money,1980s,share_branch_tight,0.0000
+V11,,V11.money,1990s,share_branch_tight,0.1833
+V11,,V11.money,2000s,share_branch_tight,0.0750
+V11,,V11.money,2010s,share_branch_tight,0.1917
+V11,,V11.money,2020s,share_branch_tight,0.3133
+V11,,V11.money,all,share_branch_tight,0.1284
+V11,,V11.money,1975-79,share_branch_off,0.0000
+V11,,V11.money,1980s,share_branch_off,0.0000
+V11,,V11.money,1990s,share_branch_off,0.6250
+V11,,V11.money,2000s,share_branch_off,0.6917
+V11,,V11.money,2010s,share_branch_off,0.6417
+V11,,V11.money,2020s,share_branch_off,0.3614
+V11,,V11.money,all,share_branch_off,0.4254
+V12,,V12.aaii,1975-79,share_branch_high,0.0000
+V12,,V12.aaii,1980s,share_branch_high,0.0000
+V12,,V12.aaii,1990s,share_branch_high,0.1583
+V12,,V12.aaii,2000s,share_branch_high,0.3333
+V12,,V12.aaii,2010s,share_branch_high,0.1833
+V12,,V12.aaii,2020s,share_branch_high,0.2410
+V12,,V12.aaii,all,share_branch_high,0.1621
+V12,,V12.aaii,1975-79,share_branch_low,0.0000
+V12,,V12.aaii,1980s,share_branch_low,0.0000
+V12,,V12.aaii,1990s,share_branch_low,0.0167
+V12,,V12.aaii,2000s,share_branch_low,0.4417
+V12,,V12.aaii,2010s,share_branch_low,0.3917
+V12,,V12.aaii,2020s,share_branch_low,0.5783
+V12,,V12.aaii,all,share_branch_low,0.2408
+V12,,V12.aaii,1975-79,share_branch_off,0.0000
+V12,,V12.aaii,1980s,share_branch_off,0.0000
+V12,,V12.aaii,1990s,share_branch_off,0.0667
+V12,,V12.aaii,2000s,share_branch_off,0.2250
+V12,,V12.aaii,2010s,share_branch_off,0.4250
+V12,,V12.aaii,2020s,share_branch_off,0.1807
+V12,,V12.aaii,all,share_branch_off,0.1621
+V13,,V13.ey_gap,1975-79,share_branch_high,0.1333
+V13,,V13.ey_gap,1980s,share_branch_high,0.9417
+V13,,V13.ey_gap,1990s,share_branch_high,0.8917
+V13,,V13.ey_gap,2000s,share_branch_high,0.2333
+V13,,V13.ey_gap,2010s,share_branch_high,0.0333
+V13,,V13.ey_gap,2020s,share_branch_high,0.0723
+V13,,V13.ey_gap,all,share_branch_high,0.4270
+V13,,V13.ey_gap,1975-79,share_branch_low,0.6667
+V13,,V13.ey_gap,1980s,share_branch_low,0.0250
+V13,,V13.ey_gap,1990s,share_branch_low,0.0000
+V13,,V13.ey_gap,2000s,share_branch_low,0.1917
+V13,,V13.ey_gap,2010s,share_branch_low,0.8500
+V13,,V13.ey_gap,2020s,share_branch_low,0.3012
+V13,,V13.ey_gap,all,share_branch_low,0.3098
+V13,,V13.ey_gap,1975-79,share_branch_off,0.2000
+V13,,V13.ey_gap,1980s,share_branch_off,0.0333
+V13,,V13.ey_gap,1990s,share_branch_off,0.1083
+V13,,V13.ey_gap,2000s,share_branch_off,0.5750
+V13,,V13.ey_gap,2010s,share_branch_off,0.1167
+V13,,V13.ey_gap,2020s,share_branch_off,0.3735
+V13,,V13.ey_gap,all,share_branch_off,0.2295
+V13,,V13.realyield,1975-79,share_branch_high,0.0000
+V13,,V13.realyield,1980s,share_branch_high,0.8583
+V13,,V13.realyield,1990s,share_branch_high,0.7167
+V13,,V13.realyield,2000s,share_branch_high,0.1500
+V13,,V13.realyield,2010s,share_branch_high,0.0000
+V13,,V13.realyield,2020s,share_branch_high,0.0000
+V13,,V13.realyield,all,share_branch_high,0.3323
+V13,,V13.realyield,1975-79,share_branch_low,0.7833
+V13,,V13.realyield,1980s,share_branch_low,0.1083
+V13,,V13.realyield,1990s,share_branch_low,0.0000
+V13,,V13.realyield,2000s,share_branch_low,0.5000
+V13,,V13.realyield,2010s,share_branch_low,0.8667
+V13,,V13.realyield,2020s,share_branch_low,0.7470
+V13,,V13.realyield,all,share_branch_low,0.4591
+V13,,V13.realyield,1975-79,share_branch_off,0.2167
+V13,,V13.realyield,1980s,share_branch_off,0.0333
+V13,,V13.realyield,1990s,share_branch_off,0.2833
+V13,,V13.realyield,2000s,share_branch_off,0.3500
+V13,,V13.realyield,2010s,share_branch_off,0.1333
+V13,,V13.realyield,2020s,share_branch_off,0.2530
+V13,,V13.realyield,all,share_branch_off,0.2087
+V13,,V13.baa,1975-79,share_branch_high,0.6500
+V13,,V13.baa,1980s,share_branch_high,0.8750
+V13,,V13.baa,1990s,share_branch_high,0.3917
+V13,,V13.baa,2000s,share_branch_high,0.7083
+V13,,V13.baa,2010s,share_branch_high,0.8250
+V13,,V13.baa,2020s,share_branch_high,0.1687
+V13,,V13.baa,all,share_branch_high,0.6244
+V13,,V13.baa,1975-79,share_branch_low,0.0667
+V13,,V13.baa,1980s,share_branch_low,0.0000
+V13,,V13.baa,1990s,share_branch_low,0.0000
+V13,,V13.baa,2000s,share_branch_low,0.0000
+V13,,V13.baa,2010s,share_branch_low,0.0000
+V13,,V13.baa,2020s,share_branch_low,0.1566
+V13,,V13.baa,all,share_branch_low,0.0273
+V13,,V13.baa,1975-79,share_branch_off,0.2833
+V13,,V13.baa,1980s,share_branch_off,0.1250
+V13,,V13.baa,1990s,share_branch_off,0.6083
+V13,,V13.baa,2000s,share_branch_off,0.2917
+V13,,V13.baa,2010s,share_branch_off,0.1750
+V13,,V13.baa,2020s,share_branch_off,0.6747
+V13,,V13.baa,all,share_branch_off,0.3483
+V14,,V14.R1,1975-79,share_branch_on,0.3500
+V14,,V14.R1,1980s,share_branch_on,0.0917
+V14,,V14.R1,1990s,share_branch_on,0.0000
+V14,,V14.R1,2000s,share_branch_on,0.1083
+V14,,V14.R1,2010s,share_branch_on,0.2167
+V14,,V14.R1,2020s,share_branch_on,0.4819
+V14,,V14.R1,all,share_branch_on,0.1782
+V14,,V14.R1,1975-79,share_branch_off,0.6500
+V14,,V14.R1,1980s,share_branch_off,0.9083
+V14,,V14.R1,1990s,share_branch_off,1.0000
+V14,,V14.R1,2000s,share_branch_off,0.8917
+V14,,V14.R1,2010s,share_branch_off,0.7833
+V14,,V14.R1,2020s,share_branch_off,0.5181
+V14,,V14.R1,all,share_branch_off,0.8218
+V14,,V14.R2,1975-79,share_branch_on,0.0500
+V14,,V14.R2,1980s,share_branch_on,0.6000
+V14,,V14.R2,1990s,share_branch_on,0.1833
+V14,,V14.R2,2000s,share_branch_on,0.1167
+V14,,V14.R2,2010s,share_branch_on,0.0000
+V14,,V14.R2,2020s,share_branch_on,0.2651
+V14,,V14.R2,all,share_branch_on,0.2135
+V14,,V14.R2,1975-79,share_branch_off,0.9500
+V14,,V14.R2,1980s,share_branch_off,0.4000
+V14,,V14.R2,1990s,share_branch_off,0.8167
+V14,,V14.R2,2000s,share_branch_off,0.8833
+V14,,V14.R2,2010s,share_branch_off,1.0000
+V14,,V14.R2,2020s,share_branch_off,0.7349
+V14,,V14.R2,all,share_branch_off,0.7865
+V15,,V15.S01,1975-79,share_branch_on,0.0333
+V15,,V15.S01,1980s,share_branch_on,0.0333
+V15,,V15.S01,1990s,share_branch_on,0.0583
+V15,,V15.S01,2000s,share_branch_on,0.0000
+V15,,V15.S01,2010s,share_branch_on,0.0250
+V15,,V15.S01,2020s,share_branch_on,0.0602
+V15,,V15.S01,all,share_branch_on,0.0337
+V15,,V15.S01,1975-79,share_branch_off,0.9667
+V15,,V15.S01,1980s,share_branch_off,0.9667
+V15,,V15.S01,1990s,share_branch_off,0.9417
+V15,,V15.S01,2000s,share_branch_off,1.0000
+V15,,V15.S01,2010s,share_branch_off,0.9750
+V15,,V15.S01,2020s,share_branch_off,0.9398
+V15,,V15.S01,all,share_branch_off,0.9663
+V15,,V15.S02,1975-79,share_branch_on,0.0833
+V15,,V15.S02,1980s,share_branch_on,0.0333
+V15,,V15.S02,1990s,share_branch_on,0.0000
+V15,,V15.S02,2000s,share_branch_on,0.0000
+V15,,V15.S02,2010s,share_branch_on,0.0000
+V15,,V15.S02,2020s,share_branch_on,0.0482
+V15,,V15.S02,all,share_branch_on,0.0209
+V15,,V15.S02,1975-79,share_branch_off,0.9167
+V15,,V15.S02,1980s,share_branch_off,0.9667
+V15,,V15.S02,1990s,share_branch_off,1.0000
+V15,,V15.S02,2000s,share_branch_off,1.0000
+V15,,V15.S02,2010s,share_branch_off,1.0000
+V15,,V15.S02,2020s,share_branch_off,0.9518
+V15,,V15.S02,all,share_branch_off,0.9791
+V15,,V15.S03,1975-79,share_branch_on,0.0000
+V15,,V15.S03,1980s,share_branch_on,0.2083
+V15,,V15.S03,1990s,share_branch_on,0.1583
+V15,,V15.S03,2000s,share_branch_on,0.0000
+V15,,V15.S03,2010s,share_branch_on,0.0000
+V15,,V15.S03,2020s,share_branch_on,0.0000
+V15,,V15.S03,all,share_branch_on,0.0706
+V15,,V15.S03,1975-79,share_branch_off,1.0000
+V15,,V15.S03,1980s,share_branch_off,0.7917
+V15,,V15.S03,1990s,share_branch_off,0.8417
+V15,,V15.S03,2000s,share_branch_off,1.0000
+V15,,V15.S03,2010s,share_branch_off,1.0000
+V15,,V15.S03,2020s,share_branch_off,0.7470
+V15,,V15.S03,all,share_branch_off,0.8957
+V15,,V15.S04,1975-79,share_branch_on,0.0000
+V15,,V15.S04,1980s,share_branch_on,0.0000
+V15,,V15.S04,1990s,share_branch_on,0.0000
+V15,,V15.S04,2000s,share_branch_on,0.2500
+V15,,V15.S04,2010s,share_branch_on,0.1333
+V15,,V15.S04,2020s,share_branch_on,0.0602
+V15,,V15.S04,all,share_branch_on,0.0819
+V15,,V15.S04,1975-79,share_branch_off,0.0000
+V15,,V15.S04,1980s,share_branch_off,0.0000
+V15,,V15.S04,1990s,share_branch_off,0.0083
+V15,,V15.S04,2000s,share_branch_off,0.7500
+V15,,V15.S04,2010s,share_branch_off,0.8667
+V15,,V15.S04,2020s,share_branch_off,0.9398
+V15,,V15.S04,all,share_branch_off,0.4382
+V15,,V15.S05,1975-79,share_branch_on,0.4667
+V15,,V15.S05,1980s,share_branch_on,0.0667
+V15,,V15.S05,1990s,share_branch_on,0.0000
+V15,,V15.S05,2000s,share_branch_on,0.0000
+V15,,V15.S05,2010s,share_branch_on,0.0000
+V15,,V15.S05,2020s,share_branch_on,0.0000
+V15,,V15.S05,all,share_branch_on,0.0578
+V15,,V15.S05,1975-79,share_branch_off,0.5333
+V15,,V15.S05,1980s,share_branch_off,0.9333
+V15,,V15.S05,1990s,share_branch_off,1.0000
+V15,,V15.S05,2000s,share_branch_off,0.3000
+V15,,V15.S05,2010s,share_branch_off,0.7083
+V15,,V15.S05,2020s,share_branch_off,1.0000
+V15,,V15.S05,all,share_branch_off,0.7512
+V15,,V15.S06,1975-79,share_branch_on,0.0000
+V15,,V15.S06,1980s,share_branch_on,0.0000
+V15,,V15.S06,1990s,share_branch_on,0.0000
+V15,,V15.S06,2000s,share_branch_on,0.0000
+V15,,V15.S06,2010s,share_branch_on,0.0000
+V15,,V15.S06,2020s,share_branch_on,0.1205
+V15,,V15.S06,all,share_branch_on,0.0161
+V15,,V15.S06,1975-79,share_branch_off,1.0000
+V15,,V15.S06,1980s,share_branch_off,1.0000
+V15,,V15.S06,1990s,share_branch_off,1.0000
+V15,,V15.S06,2000s,share_branch_off,1.0000
+V15,,V15.S06,2010s,share_branch_off,1.0000
+V15,,V15.S06,2020s,share_branch_off,0.8795
+V15,,V15.S06,all,share_branch_off,0.9839
+V15,,V15.S07,1975-79,share_branch_on,0.0000
+V15,,V15.S07,1980s,share_branch_on,0.0000
+V15,,V15.S07,1990s,share_branch_on,0.5917
+V15,,V15.S07,2000s,share_branch_on,0.0500
+V15,,V15.S07,2010s,share_branch_on,0.0417
+V15,,V15.S07,2020s,share_branch_on,0.1566
+V15,,V15.S07,all,share_branch_on,0.1525
+V15,,V15.S07,1975-79,share_branch_off,0.0000
+V15,,V15.S07,1980s,share_branch_off,0.0000
+V15,,V15.S07,1990s,share_branch_off,0.3083
+V15,,V15.S07,2000s,share_branch_off,0.9500
+V15,,V15.S07,2010s,share_branch_off,0.9583
+V15,,V15.S07,2020s,share_branch_off,0.5904
+V15,,V15.S07,all,share_branch_off,0.5056
+V15,,V15.S08,1975-79,share_branch_on,0.0000
+V15,,V15.S08,1980s,share_branch_on,0.0000
+V15,,V15.S08,1990s,share_branch_on,0.0000
+V15,,V15.S08,2000s,share_branch_on,0.0000
+V15,,V15.S08,2010s,share_branch_on,0.0000
+V15,,V15.S08,2020s,share_branch_on,0.0000
+V15,,V15.S08,all,share_branch_on,0.0000
+V15,,V15.S08,1975-79,share_branch_off,0.0000
+V15,,V15.S08,1980s,share_branch_off,0.0000
+V15,,V15.S08,1990s,share_branch_off,0.0083
+V15,,V15.S08,2000s,share_branch_off,1.0000
+V15,,V15.S08,2010s,share_branch_off,1.0000
+V15,,V15.S08,2020s,share_branch_off,0.7470
+V15,,V15.S08,all,share_branch_off,0.4864
+V15,,V15.S09,1975-79,share_branch_on,0.0000
+V15,,V15.S09,1980s,share_branch_on,0.0000
+V15,,V15.S09,1990s,share_branch_on,0.0000
+V15,,V15.S09,2000s,share_branch_on,0.0417
+V15,,V15.S09,2010s,share_branch_on,0.0250
+V15,,V15.S09,2020s,share_branch_on,0.0964
+V15,,V15.S09,all,share_branch_on,0.0257
+V15,,V15.S09,1975-79,share_branch_off,0.0000
+V15,,V15.S09,1980s,share_branch_off,0.6083
+V15,,V15.S09,1990s,share_branch_off,1.0000
+V15,,V15.S09,2000s,share_branch_off,0.9583
+V15,,V15.S09,2010s,share_branch_off,0.9750
+V15,,V15.S09,2020s,share_branch_off,0.9036
+V15,,V15.S09,all,share_branch_off,0.8026
+V15,,V15.S10,1975-79,share_branch_on,0.0000
+V15,,V15.S10,1980s,share_branch_on,0.0000
+V15,,V15.S10,1990s,share_branch_on,0.0000
+V15,,V15.S10,2000s,share_branch_on,0.0417
+V15,,V15.S10,2010s,share_branch_on,0.0000
+V15,,V15.S10,2020s,share_branch_on,0.0000
+V15,,V15.S10,all,share_branch_on,0.0080
+V15,,V15.S10,1975-79,share_branch_off,0.0000
+V15,,V15.S10,1980s,share_branch_off,0.0000
+V15,,V15.S10,1990s,share_branch_off,0.0083
+V15,,V15.S10,2000s,share_branch_off,0.9583
+V15,,V15.S10,2010s,share_branch_off,1.0000
+V15,,V15.S10,2020s,share_branch_off,1.0000
+V15,,V15.S10,all,share_branch_off,0.5120
+V15,,V15.S11,1975-79,share_branch_on,0.0000
+V15,,V15.S11,1980s,share_branch_on,0.0000
+V15,,V15.S11,1990s,share_branch_on,0.1750
+V15,,V15.S11,2000s,share_branch_on,0.2750
+V15,,V15.S11,2010s,share_branch_on,0.0000
+V15,,V15.S11,2020s,share_branch_on,0.1325
+V15,,V15.S11,all,share_branch_on,0.1043
+V15,,V15.S11,1975-79,share_branch_off,0.0000
+V15,,V15.S11,1980s,share_branch_off,0.0000
+V15,,V15.S11,1990s,share_branch_off,0.0667
+V15,,V15.S11,2000s,share_branch_off,0.7250
+V15,,V15.S11,2010s,share_branch_off,1.0000
+V15,,V15.S11,2020s,share_branch_off,0.6145
+V15,,V15.S11,all,share_branch_off,0.4270
+V15,,V15.S12,1975-79,share_branch_on,0.0000
+V15,,V15.S12,1980s,share_branch_on,0.0000
+V15,,V15.S12,1990s,share_branch_on,0.0000
+V15,,V15.S12,2000s,share_branch_on,0.1083
+V15,,V15.S12,2010s,share_branch_on,0.1000
+V15,,V15.S12,2020s,share_branch_on,0.3133
+V15,,V15.S12,all,share_branch_on,0.0819
+V15,,V15.S12,1975-79,share_branch_off,0.0000
+V15,,V15.S12,1980s,share_branch_off,0.0000
+V15,,V15.S12,1990s,share_branch_off,0.2417
+V15,,V15.S12,2000s,share_branch_off,0.8917
+V15,,V15.S12,2010s,share_branch_off,0.9000
+V15,,V15.S12,2020s,share_branch_off,0.4337
+V15,,V15.S12,all,share_branch_off,0.4494
+V15,,V15.S13,1975-79,share_branch_on,0.0833
+V15,,V15.S13,1980s,share_branch_on,0.1333
+V15,,V15.S13,1990s,share_branch_on,0.0250
+V15,,V15.S13,2000s,share_branch_on,0.0000
+V15,,V15.S13,2010s,share_branch_on,0.0000
+V15,,V15.S13,2020s,share_branch_on,0.1928
+V15,,V15.S13,all,share_branch_on,0.0642
+V15,,V15.S13,1975-79,share_branch_off,0.9167
+V15,,V15.S13,1980s,share_branch_off,0.8667
+V15,,V15.S13,1990s,share_branch_off,0.9750
+V15,,V15.S13,2000s,share_branch_off,1.0000
+V15,,V15.S13,2010s,share_branch_off,1.0000
+V15,,V15.S13,2020s,share_branch_off,0.8072
+V15,,V15.S13,all,share_branch_off,0.9358
+V15,,V15.S14,1975-79,share_branch_on,0.0000
+V15,,V15.S14,1980s,share_branch_on,0.0000
+V15,,V15.S14,1990s,share_branch_on,0.0333
+V15,,V15.S14,2000s,share_branch_on,0.0417
+V15,,V15.S14,2010s,share_branch_on,0.0000
+V15,,V15.S14,2020s,share_branch_on,0.0120
+V15,,V15.S14,all,share_branch_on,0.0161
+V15,,V15.S14,1975-79,share_branch_off,0.0000
+V15,,V15.S14,1980s,share_branch_off,0.0000
+V15,,V15.S14,1990s,share_branch_off,0.4750
+V15,,V15.S14,2000s,share_branch_off,0.9583
+V15,,V15.S14,2010s,share_branch_off,1.0000
+V15,,V15.S14,2020s,share_branch_off,0.6386
+V15,,V15.S14,all,share_branch_off,0.5538
+V01,A,,first half,calls_h6,1479
+V01,A,,first half,call_months_h6,426
+V01,A,,first half,spells_h6,418
+V01,A,,second half,calls_h6,740
+V01,A,,second half,call_months_h6,185
+V01,A,,second half,spells_h6,218
+V01,A,,all,meets_M6_counts_h6,yes
+V01,A,,first half,calls_h12,1455
+V01,A,,first half,call_months_h12,420
+V01,A,,first half,spells_h12,418
+V01,A,,second half,calls_h12,716
+V01,A,,second half,call_months_h12,179
+V01,A,,second half,spells_h12,212
+V01,A,,all,meets_M6_counts_h12,yes
+V02,A,,first half,calls_h6,2950
+V02,A,,first half,call_months_h6,426
+V02,A,,first half,spells_h6,777
+V02,A,,second half,calls_h6,1384
+V02,A,,second half,call_months_h6,185
+V02,A,,second half,spells_h6,384
+V02,A,,all,meets_M6_counts_h6,yes
+V02,A,,first half,calls_h12,2902
+V02,A,,first half,call_months_h12,420
+V02,A,,first half,spells_h12,777
+V02,A,,second half,calls_h12,1336
+V02,A,,second half,call_months_h12,179
+V02,A,,second half,spells_h12,372
+V02,A,,all,meets_M6_counts_h12,yes
+V02,B,,first half,calls_h6,3422
+V02,B,,first half,call_months_h6,426
+V02,B,,first half,spells_h6,640
+V02,B,,second half,calls_h6,1478
+V02,B,,second half,call_months_h6,185
+V02,B,,second half,spells_h6,297
+V02,B,,all,meets_M6_counts_h6,yes
+V02,B,,first half,calls_h12,3380
+V02,B,,first half,call_months_h12,420
+V02,B,,first half,spells_h12,640
+V02,B,,second half,calls_h12,1434
+V02,B,,second half,call_months_h12,179
+V02,B,,second half,spells_h12,288
+V02,B,,all,meets_M6_counts_h12,yes
+V03,A,,first half,calls_h6,1898
+V03,A,,first half,call_months_h6,334
+V03,A,,first half,spells_h6,387
+V03,A,,second half,calls_h6,940
+V03,A,,second half,call_months_h6,150
+V03,A,,second half,spells_h6,224
+V03,A,,all,meets_M6_counts_h6,yes
+V03,A,,first half,calls_h12,1866
+V03,A,,first half,call_months_h12,328
+V03,A,,first half,spells_h12,383
+V03,A,,second half,calls_h12,898
+V03,A,,second half,call_months_h12,144
+V03,A,,second half,spells_h12,224
+V03,A,,all,meets_M6_counts_h12,yes
+V03,B,,first half,calls_h6,2865
+V03,B,,first half,call_months_h6,426
+V03,B,,first half,spells_h6,555
+V03,B,,second half,calls_h6,1231
+V03,B,,second half,call_months_h6,185
+V03,B,,second half,spells_h6,286
+V03,B,,all,meets_M6_counts_h6,yes
+V03,B,,first half,calls_h12,2842
+V03,B,,first half,call_months_h12,420
+V03,B,,first half,spells_h12,554
+V03,B,,second half,calls_h12,1183
+V03,B,,second half,call_months_h12,179
+V03,B,,second half,spells_h12,286
+V03,B,,all,meets_M6_counts_h12,yes
+V04,A,,first half,calls_h6,412
+V04,A,,first half,call_months_h6,182
+V04,A,,first half,spells_h6,28
+V04,A,,second half,calls_h6,328
+V04,A,,second half,call_months_h6,138
+V04,A,,second half,spells_h6,31
+V04,A,,all,meets_M6_counts_h6,yes
+V04,A,,first half,calls_h12,408
+V04,A,,first half,call_months_h12,180
+V04,A,,first half,spells_h12,26
+V04,A,,second half,calls_h12,310
+V04,A,,second half,call_months_h12,132
+V04,A,,second half,spells_h12,31
+V04,A,,all,meets_M6_counts_h12,yes
+V05a,A,,first half,calls_h6,472
+V05a,A,,first half,call_months_h6,286
+V05a,A,,first half,spells_h6,28
+V05a,A,,second half,calls_h6,220
+V05a,A,,second half,call_months_h6,110
+V05a,A,,second half,spells_h6,18
+V05a,A,,all,meets_M6_counts_h6,yes
+V05a,A,,first half,calls_h12,460
+V05a,A,,first half,call_months_h12,280
+V05a,A,,first half,spells_h12,28
+V05a,A,,second half,calls_h12,220
+V05a,A,,second half,call_months_h12,110
+V05a,A,,second half,spells_h12,18
+V05a,A,,all,meets_M6_counts_h12,yes
+V05b,A,,first half,calls_h6,1127
+V05b,A,,first half,call_months_h6,307
+V05b,A,,first half,spells_h6,218
+V05b,A,,second half,calls_h6,500
+V05b,A,,second half,call_months_h6,125
+V05b,A,,second half,spells_h6,100
+V05b,A,,all,meets_M6_counts_h6,yes
+V05b,A,,first half,calls_h12,1103
+V05b,A,,first half,call_months_h12,301
+V05b,A,,first half,spells_h12,214
+V05b,A,,second half,calls_h12,500
+V05b,A,,second half,call_months_h12,125
+V05b,A,,second half,spells_h12,100
+V05b,A,,all,meets_M6_counts_h12,yes
+V05b,B,,first half,calls_h6,2149
+V05b,B,,first half,call_months_h6,307
+V05b,B,,first half,spells_h6,427
+V05b,B,,second half,calls_h6,875
+V05b,B,,second half,call_months_h6,125
+V05b,B,,second half,spells_h6,175
+V05b,B,,all,meets_M6_counts_h6,yes
+V05b,B,,first half,calls_h12,2107
+V05b,B,,first half,call_months_h12,301
+V05b,B,,first half,spells_h12,420
+V05b,B,,second half,calls_h12,875
+V05b,B,,second half,call_months_h12,125
+V05b,B,,second half,spells_h12,175
+V05b,B,,all,meets_M6_counts_h12,yes
+V06,A,,first half,calls_h6,987
+V06,A,,first half,call_months_h6,309
+V06,A,,first half,spells_h6,41
+V06,A,,second half,calls_h6,385
+V06,A,,second half,call_months_h6,91
+V06,A,,second half,spells_h6,34
+V06,A,,all,meets_M6_counts_h6,yes
+V06,A,,first half,calls_h12,969
+V06,A,,first half,call_months_h12,303
+V06,A,,first half,spells_h12,41
+V06,A,,second half,calls_h12,385
+V06,A,,second half,call_months_h12,91
+V06,A,,second half,spells_h12,34
+V06,A,,all,meets_M6_counts_h12,yes
+V06,B,,first half,calls_h6,1500
+V06,B,,first half,call_months_h6,309
+V06,B,,first half,spells_h6,60
+V06,B,,second half,calls_h6,532
+V06,B,,second half,call_months_h6,91
+V06,B,,second half,spells_h6,46
+V06,B,,all,meets_M6_counts_h6,yes
+V06,B,,first half,calls_h12,1476
+V06,B,,first half,call_months_h12,303
+V06,B,,first half,spells_h12,60
+V06,B,,second half,calls_h12,532
+V06,B,,second half,call_months_h12,91
+V06,B,,second half,spells_h12,46
+V06,B,,all,meets_M6_counts_h12,yes
+V07,A,,first half,calls_h6,264
+V07,A,,first half,call_months_h6,264
+V07,A,,first half,spells_h6,14
+V07,A,,second half,calls_h6,92
+V07,A,,second half,call_months_h6,92
+V07,A,,second half,spells_h6,6
+V07,A,,all,meets_M6_counts_h6,yes
+V07,A,,first half,calls_h12,264
+V07,A,,first half,call_months_h12,264
+V07,A,,first half,spells_h12,14
+V07,A,,second half,calls_h12,92
+V07,A,,second half,call_months_h12,92
+V07,A,,second half,spells_h12,6
+V07,A,,all,meets_M6_counts_h12,yes
+V08a,A,,first half,calls_h6,2791
+V08a,A,,first half,call_months_h6,426
+V08a,A,,first half,spells_h6,342
+V08a,A,,second half,calls_h6,1523
+V08a,A,,second half,call_months_h6,185
+V08a,A,,second half,spells_h6,256
+V08a,A,,all,meets_M6_counts_h6,yes
+V08a,A,,first half,calls_h12,2743
+V08a,A,,first half,call_months_h12,420
+V08a,A,,first half,spells_h12,332
+V08a,A,,second half,calls_h12,1475
+V08a,A,,second half,call_months_h12,179
+V08a,A,,second half,spells_h12,252
+V08a,A,,all,meets_M6_counts_h12,yes
+V08b,B,,first half,calls_h6,2556
+V08b,B,,first half,call_months_h6,426
+V08b,B,,first half,spells_h6,685
+V08b,B,,second half,calls_h6,1110
+V08b,B,,second half,call_months_h6,185
+V08b,B,,second half,spells_h6,340
+V08b,B,,all,meets_M6_counts_h6,yes
+V08b,B,,first half,calls_h12,2520
+V08b,B,,first half,call_months_h12,420
+V08b,B,,first half,spells_h12,675
+V08b,B,,second half,calls_h12,1074
+V08b,B,,second half,call_months_h12,179
+V08b,B,,second half,spells_h12,326
+V08b,B,,all,meets_M6_counts_h12,yes
+V09,A,,first half,calls_h6,304
+V09,A,,first half,call_months_h6,212
+V09,A,,first half,spells_h6,42
+V09,A,,second half,calls_h6,229
+V09,A,,second half,call_months_h6,155
+V09,A,,second half,spells_h6,38
+V09,A,,all,meets_M6_counts_h6,yes
+V09,A,,first half,calls_h12,298
+V09,A,,first half,call_months_h12,206
+V09,A,,first half,spells_h12,42
+V09,A,,second half,calls_h12,223
+V09,A,,second half,call_months_h12,149
+V09,A,,second half,spells_h12,38
+V09,A,,all,meets_M6_counts_h12,yes
+V09,B,,first half,calls_h6,840
+V09,B,,first half,call_months_h6,328
+V09,B,,first half,spells_h6,110
+V09,B,,second half,calls_h6,458
+V09,B,,second half,call_months_h6,155
+V09,B,,second half,spells_h6,76
+V09,B,,all,meets_M6_counts_h6,yes
+V09,B,,first half,calls_h12,828
+V09,B,,first half,call_months_h12,322
+V09,B,,first half,spells_h12,110
+V09,B,,second half,calls_h12,446
+V09,B,,second half,call_months_h12,149
+V09,B,,second half,spells_h12,76
+V09,B,,all,meets_M6_counts_h12,yes
+V10,A,,first half,calls_h6,1012
+V10,A,,first half,call_months_h6,254
+V10,A,,first half,spells_h6,128
+V10,A,,second half,calls_h6,505
+V10,A,,second half,call_months_h6,101
+V10,A,,second half,spells_h6,100
+V10,A,,all,meets_M6_counts_h6,yes
+V10,A,,first half,calls_h12,987
+V10,A,,first half,call_months_h12,249
+V10,A,,first half,spells_h12,123
+V10,A,,second half,calls_h12,485
+V10,A,,second half,call_months_h12,97
+V10,A,,second half,spells_h12,100
+V10,A,,all,meets_M6_counts_h12,yes
+V10,B,,first half,calls_h6,508
+V10,B,,first half,call_months_h6,254
+V10,B,,first half,spells_h6,62
+V10,B,,second half,calls_h6,202
+V10,B,,second half,call_months_h6,101
+V10,B,,second half,spells_h6,40
+V10,B,,all,meets_M6_counts_h6,yes
+V10,B,,first half,calls_h12,498
+V10,B,,first half,call_months_h12,249
+V10,B,,first half,spells_h12,60
+V10,B,,second half,calls_h12,194
+V10,B,,second half,call_months_h12,97
+V10,B,,second half,spells_h12,40
+V10,B,,all,meets_M6_counts_h12,yes
+V11,A,,first half,calls_h6,251
+V11,A,,first half,call_months_h6,70
+V11,A,,first half,spells_h6,29
+V11,A,,second half,calls_h6,384
+V11,A,,second half,call_months_h6,96
+V11,A,,second half,spells_h6,28
+V11,A,,all,meets_M6_counts_h6,yes
+V11,A,,first half,calls_h12,251
+V11,A,,first half,call_months_h12,70
+V11,A,,first half,spells_h12,29
+V11,A,,second half,calls_h12,384
+V11,A,,second half,call_months_h12,96
+V11,A,,second half,spells_h12,28
+V11,A,,all,meets_M6_counts_h12,yes
+V11,B,,first half,calls_h6,70
+V11,B,,first half,call_months_h6,70
+V11,B,,first half,spells_h6,8
+V11,B,,second half,calls_h6,96
+V11,B,,second half,call_months_h6,96
+V11,B,,second half,spells_h6,7
+V11,B,,all,meets_M6_counts_h6,yes
+V11,B,,first half,calls_h12,70
+V11,B,,first half,call_months_h12,70
+V11,B,,first half,spells_h12,8
+V11,B,,second half,calls_h12,96
+V11,B,,second half,call_months_h12,96
+V11,B,,second half,spells_h12,7
+V11,B,,all,meets_M6_counts_h12,yes
+V12,A,,first half,calls_h6,232
+V12,A,,first half,call_months_h6,116
+V12,A,,first half,spells_h6,58
+V12,A,,second half,calls_h6,248
+V12,A,,second half,call_months_h6,124
+V12,A,,second half,spells_h6,64
+V12,A,,all,meets_M6_counts_h6,yes
+V12,A,,first half,calls_h12,228
+V12,A,,first half,call_months_h12,114
+V12,A,,first half,spells_h12,54
+V12,A,,second half,calls_h12,240
+V12,A,,second half,call_months_h12,120
+V12,A,,second half,spells_h12,62
+V12,A,,all,meets_M6_counts_h12,yes
+V13,A,,first half,calls_h6,1265
+V13,A,,first half,call_months_h6,408
+V13,A,,first half,spells_h6,102
+V13,A,,second half,calls_h6,711
+V13,A,,second half,call_months_h6,172
+V13,A,,second half,spells_h6,51
+V13,A,,all,meets_M6_counts_h6,yes
+V13,A,,first half,calls_h12,1240
+V13,A,,first half,call_months_h12,402
+V13,A,,first half,spells_h12,99
+V13,A,,second half,calls_h12,705
+V13,A,,second half,call_months_h12,170
+V13,A,,second half,spells_h12,48
+V13,A,,all,meets_M6_counts_h12,yes
+V14,A,,first half,calls_h6,201
+V14,A,,first half,call_months_h6,142
+V14,A,,first half,spells_h6,15
+V14,A,,second half,calls_h6,154
+V14,A,,second half,call_months_h6,75
+V14,A,,second half,spells_h6,17
+V14,A,,all,meets_M6_counts_h6,yes
+V14,A,,first half,calls_h12,201
+V14,A,,first half,call_months_h12,142
+V14,A,,first half,spells_h12,15
+V14,A,,second half,calls_h12,154
+V14,A,,second half,call_months_h12,75
+V14,A,,second half,spells_h12,17
+V14,A,,all,meets_M6_counts_h12,yes
+V15,A,,first half,calls_h6,584
+V15,A,,first half,call_months_h6,235
+V15,A,,first half,spells_h6,120
+V15,A,,second half,calls_h6,162
+V15,A,,second half,call_months_h6,63
+V15,A,,second half,spells_h6,41
+V15,A,,all,meets_M6_counts_h6,yes
+V15,A,,first half,calls_h12,574
+V15,A,,first half,call_months_h12,230
+V15,A,,first half,spells_h12,118
+V15,A,,second half,calls_h12,162
+V15,A,,second half,call_months_h12,63
+V15,A,,second half,spells_h12,41
+V15,A,,all,meets_M6_counts_h12,yes
+V15,B,,first half,calls_h6,207
+V15,B,,first half,call_months_h6,128
+V15,B,,first half,spells_h6,29
+V15,B,,second half,calls_h6,91
+V15,B,,second half,call_months_h6,41
+V15,B,,second half,spells_h6,25
+V15,B,,all,meets_M6_counts_h6,no
+V15,B,,first half,calls_h12,202
+V15,B,,first half,call_months_h12,123
+V15,B,,first half,spells_h12,28
+V15,B,,second half,calls_h12,88
+V15,B,,second half,call_months_h12,40
+V15,B,,second half,spells_h12,22
+V15,B,,all,meets_M6_counts_h12,no
+E1,A,,first half,calls_h6,630
+E1,A,,first half,call_months_h6,315
+E1,A,,first half,spells_h6,210
+E1,A,,second half,calls_h6,240
+E1,A,,second half,call_months_h6,120
+E1,A,,second half,spells_h6,93
+E1,A,,all,meets_M6_counts_h6,yes
+E1,A,,first half,calls_h12,620
+E1,A,,first half,call_months_h12,309
+E1,A,,first half,spells_h12,210
+E1,A,,second half,calls_h12,224
+E1,A,,second half,call_months_h12,114
+E1,A,,second half,spells_h12,89
+E1,A,,all,meets_M6_counts_h12,yes
+E1,B,,first half,calls_h6,691
+E1,B,,first half,call_months_h6,297
+E1,B,,first half,spells_h6,249
+E1,B,,second half,calls_h6,205
+E1,B,,second half,call_months_h6,115
+E1,B,,second half,spells_h6,78
+E1,B,,all,meets_M6_counts_h6,yes
+E1,B,,first half,calls_h12,682
+E1,B,,first half,call_months_h12,292
+E1,B,,first half,spells_h12,249
+E1,B,,second half,calls_h12,204
+E1,B,,second half,call_months_h12,114
+E1,B,,second half,spells_h12,77
+E1,B,,all,meets_M6_counts_h12,yes
+E2,A,,all,first_month_can_differ,1980-12
+E2,B,,all,first_month_can_differ,1980-12
+,A,US,all,series_first,1950-01
+,A,DM,all,series_first,1975-01
+,A,EM,all,series_first,1989-07
+,A,T10,all,series_first,1962-02
+,A,T20,all,series_first,1962-02
+,A,CASH,all,series_first,1950-01
+,A,HY,all,series_first,1985-02
+,A,GOLD,all,series_first,2004-12
+,A,CMD,all,series_first,1950-01
+,B,TECH,all,series_first,1950-01
+,B,FIN,all,series_first,1950-01
+,B,ENE,all,series_first,1950-01
+,B,HLTH,all,series_first,1950-01
+,B,DISC,all,series_first,1950-01
+,B,STAP,all,series_first,1950-01
+,B,IND,all,series_first,1950-01
+,B,MAT,all,series_first,1950-01
+,B,UTIL,all,series_first,1950-01
+,B,RE,all,series_first,1950-01
+,B,COMM,all,series_first,1950-01
+,B,SMALL,all,series_first,1950-01
+dials,,growth_level,all,share_strong,0.4880
+dials,,growth_level,all,share_weak,0.5120
+dials,,growth_level,all,share_unread,0.0000
+dials,,growth_dir,all,share_improving,0.4848
+dials,,growth_dir,all,share_deteriorating,0.5152
+dials,,growth_dir,all,share_unread,0.0000
+dials,,infl_dir,all,share_rising,0.4992
+dials,,infl_dir,all,share_falling,0.5008
+dials,,infl_dir,all,share_unread,0.0000

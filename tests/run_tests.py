@@ -1172,6 +1172,14 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "mo
                     capture_output=True, text=True)
 check("monitor runner smoke", _r.returncode == 0 and "RUNNER SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Monitor views (macro/views, MONITOR_PROTOCOL.md part 3, monitor-2.0.0): registry = protocol table, dials, sub-rules,
+# stances, E1, scoring (ties, full windows, standing stance = 0, planted skill, Romano-Wolf), E2 / B1 / B2 without
+# look-ahead, ledger; synthetic data, plus the truncation test on the real pinned inputs when their commits are present
+print("\nMonitor views (monitor-2.0.0, synthetic data + real-data truncation if the pinned commits are present)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "views_smoke.py")],
+                    capture_output=True, text=True)
+check("monitor views smoke", _r.returncode == 0 and "VIEWS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Weakness-check repairs part 1 (tools/gm_repairs/reread.py; TESTING_PROTOCOL 7.14): hand-worked statistics + reproduction
 print("\nWeakness-check re-reads (reread 1.0.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_repairs_reread_smoke.py")],
