@@ -1,0 +1,155 @@
+{
+ "matches": [
+  {
+   "id": "SHA3-C003",
+   "match": "yes",
+   "card_rule": "RB2",
+   "why": "Focus on predictable recurring-revenue businesses."
+  },
+  {
+   "id": "SHA3-C004",
+   "match": "no",
+   "card_rule": "",
+   "why": "No opinion on every index constituent: no card process rule."
+  },
+  {
+   "id": "SHA3-C007",
+   "match": "yes",
+   "card_rule": "RB2",
+   "why": "Only recurring-revenue businesses."
+  },
+  {
+   "id": "SHA3-C008",
+   "match": "yes",
+   "card_rule": "RB10",
+   "why": "Invest only with exceptional management teams."
+  },
+  {
+   "id": "SHA3-C010",
+   "match": "yes",
+   "card_rule": "RB2",
+   "why": "Recurring share 90%; card gives no number, same direction (higher)."
+  },
+  {
+   "id": "SHA3-C013",
+   "match": "yes",
+   "card_rule": "RB9",
+   "why": "Right management team and incentives with recurring revenue."
+  },
+  {
+   "id": "SHA3-C014",
+   "match": "no",
+   "card_rule": "",
+   "why": "Incentive-plan analysis is in the buy part on the card (RB9), not process."
+  },
+  {
+   "id": "SHA3-C016",
+   "match": "yes",
+   "card_rule": "RZ1",
+   "why": "About 20 holdings."
+  },
+  {
+   "id": "SHA3-C018",
+   "match": "yes",
+   "card_rule": "RB1",
+   "why": "Free cash flow growth target; card no number, same direction (high)."
+  },
+  {
+   "id": "SHA3-C023",
+   "match": "yes",
+   "card_rule": "RA3",
+   "why": "Businesses without recurring revenue are outside the strategy."
+  },
+  {
+   "id": "SHA3-C025",
+   "match": "no",
+   "card_rule": "",
+   "why": "No market timing: no card process rule."
+  },
+  {
+   "id": "SHA3-C026",
+   "match": "no",
+   "card_rule": "",
+   "why": "Fully invested: no card size rule on cash."
+  },
+  {
+   "id": "SHA3-C027",
+   "match": "no",
+   "card_rule": "",
+   "why": "No market timing: no card process rule."
+  },
+  {
+   "id": "SHA3-C028",
+   "match": "no",
+   "card_rule": "",
+   "why": "Fee practice (part other): no card rule."
+  },
+  {
+   "id": "SHA3-C030",
+   "match": "yes",
+   "card_rule": "RP3",
+   "why": "Quality and cash-flow durability weigh more than starting valuation."
+  },
+  {
+   "id": "SHA3-C031",
+   "match": "yes",
+   "card_rule": "RP2",
+   "why": "Trade free cash flow multiple against compounding rate."
+  },
+  {
+   "id": "SHA3-C034",
+   "match": "yes",
+   "card_rule": "RP2",
+   "why": "Free cash flow multiple kept reasonable; card no number, same direction."
+  },
+  {
+   "id": "SHA3-C035",
+   "match": "yes",
+   "card_rule": "RP2",
+   "why": "Free cash flow multiple not much above market; same measure and direction."
+  },
+  {
+   "id": "SHA3-C036",
+   "match": "no",
+   "card_rule": "",
+   "why": "Position size by durability conviction: card has no weight rule."
+  },
+  {
+   "id": "SHA3-C037",
+   "match": "no",
+   "card_rule": "",
+   "why": "Sizing by risk of material loss: card has no weight rule."
+  },
+  {
+   "id": "SHA3-C038",
+   "match": "no",
+   "card_rule": "",
+   "why": "Not sizing for highest projected return: no card size rule."
+  },
+  {
+   "id": "SHA3-C040",
+   "match": "no",
+   "card_rule": "",
+   "why": "Sizing by durability: no card size rule."
+  },
+  {
+   "id": "SHA3-C042",
+   "match": "yes",
+   "card_rule": "RA3",
+   "why": "Exclude less durable non-recurring business types."
+  },
+  {
+   "id": "SHA3-C043",
+   "match": "yes",
+   "card_rule": "RZ1",
+   "why": "A couple more names than 20, within 20% of about 20."
+  },
+  {
+   "id": "SHA3-C044",
+   "match": "no",
+   "card_rule": "",
+   "why": "One-fund focus: no card process rule."
+  }
+ ],
+ "contradictions": []
+}

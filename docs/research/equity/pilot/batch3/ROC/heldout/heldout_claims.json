@@ -1,0 +1,681 @@
+{
+ "rules": [
+  {
+   "id": "ROC4-C001",
+   "quote": "Of course, we always keep the eye on the long term",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C026",
+   "quote": "Ji Capital since day one is I manage my own portfolio.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Ji Capital = Giverny Capital (caption)",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C027",
+   "quote": "I invest in what I believe is the best 25 names with a",
+   "kind": "rule",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "25 names",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Around 25 best ideas",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C028",
+   "quote": "long-term view that I believe will be the best investment combining return and risk",
+   "kind": "rule",
+   "part": "process",
+   "measure": "expected return and risk",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C029",
+   "quote": "I buy for the partners the capital clients the same securities as a pie for myself.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Clients hold what he owns himself",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C030",
+   "quote": "if I don't buy it for myself, I won't buy it for you.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C031",
+   "quote": "Or if I think this company is sound and we should continue to hold on to it, I won't sell it",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Does not sell under client pressure",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C032",
+   "quote": "make mistakes and when I make mistakes try to recognize it as soon as possible and you know if the right thing to do is",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Recognize mistakes early and sell when that is right",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C033",
+   "quote": "gone down 50% but I believe that the business is still intact and the company is still growing at reasonable or at a",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "business intact and growth",
+   "value": "down 50%",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Constellation applies; holds through a price fall if business intact and growing",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C034",
+   "quote": "I started to measure what I call the owner's earning.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "owner's earnings growth",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Measures combined earnings growth of portfolio companies; Buffett approach",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C035",
+   "quote": "I let the company themselves tell me what's happening. So I really try to act",
+   "kind": "rule",
+   "part": "process",
+   "measure": "owner's earnings growth",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C036",
+   "quote": "I would not let the market decide how much the companies are worth",
+   "kind": "rule",
+   "part": "price",
+   "measure": "owner's earnings growth",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C037",
+   "quote": "I would assess the value of the portfolio based on what's happening to the company themselves. So",
+   "kind": "rule",
+   "part": "price",
+   "measure": "owner's earnings growth",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C038",
+   "quote": "So I know that the earnings for the whole group increased by 15%.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "owner's earnings growth",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Example: group earnings up 15% means portfolio worth 15% more",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C043",
+   "quote": "So I always put a threshold that I don't want the company to be higher than that. So my threshold",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "net debt to net income",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "He sets a cap on debt relative to income; the figure follows in the next claim",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C044",
+   "quote": "is five time net income. So let's say if a company earns 200 million a year,",
+   "kind": "threshold",
+   "part": "avoid",
+   "measure": "net debt to net income",
+   "value": "five times net income",
+   "direction": "<=",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "Net debt not above five times net income (his cap)",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C046",
+   "quote": "I'm a very prudent investor and I'm very wary of debt. So I'm very uh disciplined on",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "net debt",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C047",
+   "quote": "there's many companies I've sold over the years. The main reason was that I was not very comfortable with the debt",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "net debt",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Debt level is the main reason for many past sales",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C049",
+   "quote": "I have to have a margin of safety. So I think being very uh",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "net debt",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Debt discipline as margin of safety; Ben Graham",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C054",
+   "quote": "I mean uh I follow hundreds of companies and I look at",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C060",
+   "quote": "it's always the same thing. I try to to assess what's the earning power, what kind of earnings uh will the company",
+   "kind": "rule",
+   "part": "price",
+   "measure": "earnings in five years",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Continues: have in five years",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C064",
+   "quote": "uh attain our objective of finding a 13%",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "expected annual return incl dividend",
+   "value": "13%",
+   "direction": ">=",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Target: 13% a year including dividend (LVMH: 10-11% growth plus 2% dividend)",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C071",
+   "quote": "Well, we try to have a group of diverse businesses and diverse industries, but um I think it's much more important to",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C072",
+   "quote": "own great companies that to have some kind of proper diversification. I think with 20 to 25 names, you're",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Prefers owning great companies over proper diversification",
+   "rule_status": "both"
+  },
+  {
+   "id": "ROC4-C073",
+   "quote": "I think with 20 to 25 names, you're",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "20 to 25 names",
+   "direction": "between",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Diversified enough with 20 to 25 names",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "ROC4-C002",
+   "quote": "I think the business was not as uh strong as it was 10 years ago. So decided to sell.",
+   "kind": "example",
+   "part": "sell",
+   "note": "CarMax, owned 18 years; sold because business weaker than 10 years ago"
+  },
+  {
+   "id": "ROC4-C003",
+   "quote": "we accept that there'll be ups and downs in the market in our",
+   "kind": "principle",
+   "part": "process",
+   "note": "Accepts ups and downs in relative performance"
+  },
+  {
+   "id": "ROC4-C004",
+   "quote": "out or at least try to gauge which one will be very hurt and which one the market is perhaps worried too much about it.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Software/AI fear: gauge which companies are hurt and which the market over-fears"
+  },
+  {
+   "id": "ROC4-C005",
+   "quote": "you should capitalize at 7 billion just three years because in fact, it's not a recurring revenue",
+   "kind": "principle",
+   "part": "price",
+   "note": "Nvidia example: capitalize non-recurring profit over fewer years"
+  },
+  {
+   "id": "ROC4-C006",
+   "quote": "you should probably have a lower P ratio to reflect the fact that it's not a recurring revenue",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C007",
+   "quote": "you can capitalize those recurring revenues and recurring profits over many years and it makes sense",
+   "kind": "principle",
+   "part": "price",
+   "note": "Recurring licence revenues justify a higher multiple (Microsoft)"
+  },
+  {
+   "id": "ROC4-C008",
+   "quote": "I think they are investing those large amount of money to protect their business mostly",
+   "kind": "view",
+   "part": "other",
+   "note": "Alphabet AI capex is defensive; his opinion"
+  },
+  {
+   "id": "ROC4-C009",
+   "quote": "very low return on that investment, well it doesn't put the company in jeopardy.",
+   "kind": "view",
+   "part": "avoid",
+   "note": "Alphabet funds capex from cash flow, unlike debt-funded builders"
+  },
+  {
+   "id": "ROC4-C010",
+   "quote": "best return of investing in AI than all the companies I've been following because it really helped selling ads to",
+   "kind": "view",
+   "part": "other",
+   "note": "Meta: best AI return of companies he follows"
+  },
+  {
+   "id": "ROC4-C011",
+   "quote": "You have no incentive to use another product because everyone's there and it's free.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Alphabet and Meta: free to users, advertisers pay; main reason he owns them"
+  },
+  {
+   "id": "ROC4-C012",
+   "quote": "So in terms of mode, I think that uh both Google and Facebook/ Instagram, they have an incredible mode.",
+   "kind": "example",
+   "part": "buy",
+   "note": "mode = moat (caption); Google and Facebook/Instagram"
+  },
+  {
+   "id": "ROC4-C013",
+   "quote": "So, you know, I give him the benefit of the doubt.",
+   "kind": "view",
+   "part": "other",
+   "note": "Meta/Zuckerberg when out of favour: 'the proof is in the pudding'"
+  },
+  {
+   "id": "ROC4-C014",
+   "quote": "the reason I invested in 2014, the first time was really Margin.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Constellation; 'Margin' = Mark Leonard (caption). Invested for the CEO's qualities"
+  },
+  {
+   "id": "ROC4-C015",
+   "quote": "quite worrisome because he was the main reason I invested.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Constellation CEO change worried him: the CEO was the main reason he invested"
+  },
+  {
+   "id": "ROC4-C016",
+   "quote": "the AI tools are as useful as the data they have",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Why AI disruption of vertical software is limited: client data is private"
+  },
+  {
+   "id": "ROC4-C017",
+   "quote": "it's really a re-evaluation of the P ratio and you know in some cases those P ratio were very high.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Software multiples fell from 30-35x"
+  },
+  {
+   "id": "ROC4-C018",
+   "quote": "now if you look at constellation you can buy a 20% grower at 18 times earnings.",
+   "kind": "example",
+   "part": "price",
+   "note": "Constellation cheap vs its history and vs 4-5% growers at 18x"
+  },
+  {
+   "id": "ROC4-C019",
+   "quote": "if we're right about their assessment that the business is intact, uh I do believe that uh the stock is cheap.",
+   "kind": "view",
+   "part": "price",
+   "note": "Constellation"
+  },
+  {
+   "id": "ROC4-C020",
+   "quote": "I mean, he's wise, he's kind, he thinks of others before him.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Mark Leonard: what he admires in a CEO"
+  },
+  {
+   "id": "ROC4-C021",
+   "quote": "Very generous, always thinking the long term, always thinking for the good of the business and the shareholder.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Rare owner-minded CEOs (Leonard, Kurlin)"
+  },
+  {
+   "id": "ROC4-C022",
+   "quote": "I think anyone that takes it lightly is probably missing something",
+   "kind": "principle",
+   "part": "other",
+   "note": "On AI"
+  },
+  {
+   "id": "ROC4-C023",
+   "quote": "the next few years acquisition will be much cheaper than they were 5 years ago.",
+   "kind": "view",
+   "part": "other",
+   "note": "Constellation: acquisitions cheaper after software sell-off"
+  },
+  {
+   "id": "ROC4-C024",
+   "quote": "and better price means better return going forward.",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C025",
+   "quote": "probably the worst ones were in 2006 and 2007 when everything related to oil I was doing very well and",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Underperformed in oil boom; clients wanted commodity exposure"
+  },
+  {
+   "id": "ROC4-C039",
+   "quote": "if you're right about the business, eventually you'll be right about the stock.",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C040",
+   "quote": "a very very strong correlation between the increase in the owner's earning of the global companies we've owned",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "His 30-year record: portfolio value tracks owner's earnings growth"
+  },
+  {
+   "id": "ROC4-C041",
+   "quote": "But at some point when I compare results for Cavana Autoation and CarMax realized that the Carmax was",
+   "kind": "mistake",
+   "part": "sell",
+   "note": "CarMax: read margin decline as cyclical, then saw permanent problems by comparing peers"
+  },
+  {
+   "id": "ROC4-C042",
+   "quote": "said well we've been patient enough and decided to sell.",
+   "kind": "example",
+   "part": "sell",
+   "note": "CarMax sold when problems judged permanent"
+  },
+  {
+   "id": "ROC4-C045",
+   "quote": "they'll the net debt shouldn't be higher than $1 billion. And they were right on that level. So I thought if earnings",
+   "kind": "example",
+   "part": "avoid",
+   "note": "Illustration of the cap for a company earning 200 million; Fiserv was at that level"
+  },
+  {
+   "id": "ROC4-C048",
+   "quote": "we owned the intercontinental exchange and then acquired bright night and they",
+   "kind": "example",
+   "part": "sell",
+   "note": "ICE sold after debt-funded acquisition; stock did well since"
+  },
+  {
+   "id": "ROC4-C050",
+   "quote": "I realized that I was selling at very depressed level but I thought it was a prudent thing to do.",
+   "kind": "example",
+   "part": "sell",
+   "note": "Fiserv sold at 7-8 times earnings; debt cap overrode cheapness"
+  },
+  {
+   "id": "ROC4-C051",
+   "quote": "But in the case of Alphabet for instance, they have the money.",
+   "kind": "view",
+   "part": "avoid",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C052",
+   "quote": "I would keep my expectation low for the S&P 500 for the next five or 10 years.",
+   "kind": "view",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C053",
+   "quote": "even when you're an extraordinary business and you're dominant, at some point, size becomes an",
+   "kind": "principle",
+   "part": "other",
+   "note": "Large companies find it harder to grow"
+  },
+  {
+   "id": "ROC4-C055",
+   "quote": "there's easily uh 20 companies that I think are very",
+   "kind": "view",
+   "part": "price",
+   "note": "Many good companies down 30-40%; attractive valuations"
+  },
+  {
+   "id": "ROC4-C056",
+   "quote": "you have to accept there'll be ups and down in the cycle of the industry which is sometimes unrelated to",
+   "kind": "principle",
+   "part": "other",
+   "note": "Insurance industry cycle"
+  },
+  {
+   "id": "ROC4-C057",
+   "quote": "probably it's better to buy it at 16 times earnings than at 24 25 times.",
+   "kind": "example",
+   "part": "price",
+   "note": "Brown & Brown: buy a great long-term business at the lower multiple"
+  },
+  {
+   "id": "ROC4-C058",
+   "quote": "Kingsell is a outstanding insurer. Their underwriting ratio is incredible. I think the CEO is great. And you know not",
+   "kind": "example",
+   "part": "buy",
+   "note": "Kinsale Capital (caption: Kingsell)"
+  },
+  {
+   "id": "ROC4-C059",
+   "quote": "Um probably one is the uh adoption of technology to help them improve their underwriting ratio.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Shared quality of Progressive and Kinsale"
+  },
+  {
+   "id": "ROC4-C061",
+   "quote": "I'm not that good in timing because I bought it last year and so far has not yielded good results.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "LVMH"
+  },
+  {
+   "id": "ROC4-C062",
+   "quote": "is that you want the brand to be as strong as it ever been. That's what you want.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "LVMH: the key element"
+  },
+  {
+   "id": "ROC4-C063",
+   "quote": "earnings could increase 60 or 70% in the next 5 years.",
+   "kind": "view",
+   "part": "price",
+   "note": "LVMH expectation"
+  },
+  {
+   "id": "ROC4-C065",
+   "quote": "I always thought that to succeed in the business world, you have to be able to look at reality as it is.",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C066",
+   "quote": "there's so much hopes and fears that when you try to put aside emotions and",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C067",
+   "quote": "Humility is the key quality needed because you cannot improve yourself if you think you know everything",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C068",
+   "quote": "we purchased Five Below I think in March 2020 at the beginning of the pandemic.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Five Below fell 50%, -20% after 5 years, later tripled"
+  },
+  {
+   "id": "ROC4-C069",
+   "quote": "we decided that we need to be patient and",
+   "kind": "example",
+   "part": "sell",
+   "note": "Five Below: held through a 5-year loss because reasons for owning remained"
+  },
+  {
+   "id": "ROC4-C070",
+   "quote": "I think the best way to be patient in the stock market is focusing on what's",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C074",
+   "quote": "And it's also concentrated enough so that you have some odds of beating the index because of course the more",
+   "kind": "principle",
+   "part": "size",
+   "note": ""
+  },
+  {
+   "id": "ROC4-C075",
+   "quote": "I think it's much more important to find great companies.",
+   "kind": "principle",
+   "part": "buy",
+   "note": ""
+  }
+ ]
+}

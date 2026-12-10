@@ -1,0 +1,102 @@
+[
+ {
+  "tid": "T01",
+  "answer": "rule",
+  "why": "Buys only at over 50% discount to intrinsic value"
+ },
+ {
+  "tid": "T02",
+  "answer": "not_rule",
+  "why": "Temperament self-description, no decision named"
+ },
+ {
+  "tid": "T03",
+  "answer": "not_rule",
+  "why": "Attitude to price moves, names no decision"
+ },
+ {
+  "tid": "T04",
+  "answer": "rule",
+  "why": "Sizes down when market excited, up when disappointed"
+ },
+ {
+  "tid": "T05",
+  "answer": "rule",
+  "why": "Adds companies at over 50% discount to intrinsic"
+ },
+ {
+  "tid": "T06",
+  "answer": "not_rule",
+  "why": "One question asked in one case, not a stated practice"
+ },
+ {
+  "tid": "T07",
+  "answer": "rule",
+  "why": "Sells when share price rises too far above value"
+ },
+ {
+  "tid": "T08",
+  "answer": "rule",
+  "why": "Values companies by present value of cash flows"
+ },
+ {
+  "tid": "T09",
+  "answer": "not_rule",
+  "why": "Definition of risk; decision not named in quote"
+ },
+ {
+  "tid": "T10",
+  "answer": "rule",
+  "why": "Will not own stocks always at premium multiple"
+ },
+ {
+  "tid": "T11",
+  "answer": "rule",
+  "why": "Valuation assumes price converges to intrinsic over five years"
+ },
+ {
+  "tid": "T12",
+  "answer": "rule",
+  "why": "Forecasting practice: err high rather than conservative"
+ },
+ {
+  "tid": "T13",
+  "answer": "not_rule",
+  "why": "Belief that unique companies get mispriced; a bonus"
+ },
+ {
+  "tid": "T14",
+  "answer": "rule",
+  "why": "Sizing logic: trim on rises, own more when lower"
+ },
+ {
+  "tid": "T15",
+  "answer": "rule",
+  "why": "Adds a followed company once cheap enough"
+ },
+ {
+  "tid": "T16",
+  "answer": "not_rule",
+  "why": "Baseball metaphor, no decision named"
+ },
+ {
+  "tid": "T17",
+  "answer": "not_rule",
+  "why": "Statement about where returns came from"
+ },
+ {
+  "tid": "T18",
+  "answer": "rule",
+  "why": "Research: talks to management about long term, not quarters"
+ },
+ {
+  "tid": "T19",
+  "answer": "rule",
+  "why": "Sizes by forward return at current price"
+ },
+ {
+  "tid": "T20",
+  "answer": "rule",
+  "why": "Normally trims after a large price rise"
+ }
+]

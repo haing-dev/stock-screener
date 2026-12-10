@@ -1,0 +1,22 @@
+[
+ {
+  "tid": "T01",
+  "answer": "rule",
+  "why": "Wants fittest businesses; requires lack of leverage"
+ },
+ {
+  "tid": "T02",
+  "answer": "not_rule",
+  "why": "General view on what matters, contrasted with others' focus"
+ },
+ {
+  "tid": "T03",
+  "answer": "rule",
+  "why": "Does not sell great companies at fair or overpriced"
+ },
+ {
+  "tid": "T04",
+  "answer": "rule",
+  "why": "Does not trim winners; lets small positions run"
+ }
+]

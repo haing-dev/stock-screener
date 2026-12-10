@@ -1,0 +1,464 @@
+{
+ "rules": [
+  {
+   "id": "SHA3-C003",
+   "quote": "So let's just focus on that narrow segment of the market that can be",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "recurring revenue share",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "focus on predictable segment = recurring revenue businesses",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C004",
+   "quote": "We don't take that approach. We don't think you need to have an opinion on each individual business in an index",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "does not underweight/overweight benchmark constituents",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C007",
+   "quote": "And that for us is a focus on only investing in recurring revenue businesses, only investing with",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "recurring revenue share",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "three-part strategy: recurring revenue, exceptional management, long holding",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C008",
+   "quote": "exceptional management teams and holding stocks for the long run.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management quality",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "continues the strategy statement",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C010",
+   "quote": "what can we predict? Well, the businesses that have 90% recurring revenue tied to long-term",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "recurring revenue share",
+   "value": "90%",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "example of predictable businesses; continues next line",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C013",
+   "quote": "So putting together this recurring revenue business with the right management team and the right",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management incentives",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "core combination sought; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C014",
+   "quote": "So can we find an incentive plan which kind of incentivizes both protects the investor on the one",
+   "kind": "rule",
+   "part": "process",
+   "measure": "incentive plan design",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "analyzes incentive plans; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C016",
+   "quote": "I mean, our fund has is a 20 stock",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "20 stock",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "concentrated portfolio; continues next line",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C018",
+   "quote": "We're targeting a mid- teens rate of free",
+   "kind": "threshold",
+   "part": "buy",
+   "measure": "free cash flow growth",
+   "value": "mid-teens",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "portfolio target free cash flow compounding; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C023",
+   "quote": "recurring revenue. So that puts them outside of our fund and our strategy, but some of them do.",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "recurring revenue share",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Mag 7 excluded when no recurring revenue; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C025",
+   "quote": "Well, I think what we don't do is we don't spend time timing the market.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "no market timing",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C026",
+   "quote": "We will stay fully invested.",
+   "kind": "rule",
+   "part": "size",
+   "measure": "cash level",
+   "value": "fully invested",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "stays fully invested",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C027",
+   "quote": "We don't time the market because as I said we don't think that we know the direction of the market.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "stays fully invested",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C028",
+   "quote": "We also don't charge performance fees",
+   "kind": "rule",
+   "part": "other",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "fee practice",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C030",
+   "quote": "And so we lean a lot more on the quality of the business, the durability of the cash flow, the",
+   "kind": "rule",
+   "part": "price",
+   "measure": "cash flow durability",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "leans on quality over valuation; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C031",
+   "quote": "What we're trying to do is we're trying to gain as much compounding as high a",
+   "kind": "rule",
+   "part": "price",
+   "measure": "free cash flow growth vs free cash flow multiple",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "trade off free cash flow multiple vs growth; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C034",
+   "quote": "(51:34) So if we we're looking for situations that approximate the multiple of the S&P 500 from a",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "free cash flow multiple vs S&P 500",
+   "value": "S&P 500 multiple",
+   "direction": "<=",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "entry price near market free cash flow multiple; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C035",
+   "quote": "We're trying to pay a multiple that's not a lot more",
+   "kind": "rule",
+   "part": "price",
+   "measure": "free cash flow multiple vs market",
+   "value": "",
+   "direction": "<=",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "continues next line: expensive than that of the market on free cash flow",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C036",
+   "quote": "Well, the sizing of positions is it's associated with our conviction in the durability of the investment.",
+   "kind": "rule",
+   "part": "size",
+   "measure": "durability",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "position size by durability",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C037",
+   "quote": "sizing it down, what we're thinking about is the risk of material loss from the individual",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "sizing = risk of material loss; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C038",
+   "quote": "We're not optimizing for highest return, highest projected return.",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "sizes for durability not return",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C040",
+   "quote": "We think it's the most durable. So in general, we're sizing things based on durability and",
+   "kind": "rule",
+   "part": "size",
+   "measure": "durability",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "continues next line: compounding rate and confidence in teams",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C042",
+   "quote": "types of businesses that we had invested in in the past that we think are less durable by their very",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "recurring revenue share",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "new fund excludes non-recurring businesses; continues",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C043",
+   "quote": "concentration in the new fund, a little little bit maybe a couple more names to provide a little bit",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "moderate concentration; slightly more names than old fund",
+   "rule_status": "both"
+  },
+  {
+   "id": "SHA3-C044",
+   "quote": "We're not trying to launch an investment company to launch three or four or seven different funds",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "one fund focus",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "SHA3-C001",
+   "quote": "The reason I left is I have the firm conviction",
+   "kind": "principle",
+   "part": "other",
+   "note": "believes active equity business broken; full quote continues next line"
+  },
+  {
+   "id": "SHA3-C002",
+   "quote": "obsessed with their benchmarks. And so they spend all of their time making decisions relative to their benchmark.",
+   "kind": "principle",
+   "part": "process",
+   "note": "why most funds fail"
+  },
+  {
+   "id": "SHA3-C005",
+   "quote": "So I think the industry underappreciates",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "management importance; continues next line"
+  },
+  {
+   "id": "SHA3-C006",
+   "quote": "Uh and then in general I think that professional",
+   "kind": "principle",
+   "part": "process",
+   "note": "professionals overtrade; continues next line"
+  },
+  {
+   "id": "SHA3-C009",
+   "quote": "We don't think that we can have an opinion on every single stock out there.",
+   "kind": "rule",
+   "part": "process",
+   "note": "only predictable recurring revenue businesses"
+  },
+  {
+   "id": "SHA3-C011",
+   "quote": "is that these businesses, they produce fewer surprises, negative surprises.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "observed benefit of recurring revenue"
+  },
+  {
+   "id": "SHA3-C012",
+   "quote": "But I think the last key thing that's somewhat underappreciated is that",
+   "kind": "principle",
+   "part": "buy",
+   "note": "recurring revenue gives management confidence to invest; continues"
+  },
+  {
+   "id": "SHA3-C015",
+   "quote": "And the challenge for the portfolio manager isn't always generating good ideas that will deliver a lot of",
+   "kind": "principle",
+   "part": "process",
+   "note": "main challenge is avoiding stocks that blow you up"
+  },
+  {
+   "id": "SHA3-C017",
+   "quote": "I think the second key point is that investors",
+   "kind": "principle",
+   "part": "buy",
+   "note": "capital allocation underestimated; continues"
+  },
+  {
+   "id": "SHA3-C019",
+   "quote": "That's not so easy for a 5% growth, 90% recurring revenue business.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "needs operating leverage or buybacks to reach mid-teens"
+  },
+  {
+   "id": "SHA3-C020",
+   "quote": "There are opportunities all over the place in recurring revenue businesses.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "recurring revenue need not be boring"
+  },
+  {
+   "id": "SHA3-C021",
+   "quote": "That's a phenomenal recurring revenue business. It's like 50% recurring",
+   "kind": "example",
+   "part": "buy",
+   "note": "Broadcom: recurring revenue business with AI growth; continues"
+  },
+  {
+   "id": "SHA3-C022",
+   "quote": "7 in my mind are in the too hard, too difficult to predict category. Some of them don't generate",
+   "kind": "view",
+   "part": "avoid",
+   "note": "some Mag 7 in too hard to predict category; continues"
+  },
+  {
+   "id": "SHA3-C024",
+   "quote": "we invested in Microsoft when we started",
+   "kind": "example",
+   "part": "buy",
+   "note": "Microsoft held since 2015 as recurring revenue; continues"
+  },
+  {
+   "id": "SHA3-C029",
+   "quote": "It is an important part of the",
+   "kind": "principle",
+   "part": "price",
+   "note": "valuation important but overtalked; continues"
+  },
+  {
+   "id": "SHA3-C032",
+   "quote": "You rarely find CEOs say that their",
+   "kind": "principle",
+   "part": "process",
+   "note": "when CEO says stock overvalued pay attention; continues"
+  },
+  {
+   "id": "SHA3-C033",
+   "quote": "S&P 500. So, not particularly expensive and we thought we were getting all of the capital allocation",
+   "kind": "example",
+   "part": "price",
+   "note": "Constellation Software entered 2016-17 at market multiple; capital allocation free"
+  },
+  {
+   "id": "SHA3-C039",
+   "quote": "rates of compounding, which is why constellation has been our largest position for probably six or",
+   "kind": "example",
+   "part": "size",
+   "note": "Constellation largest position 6-7 years; continues"
+  },
+  {
+   "id": "SHA3-C041",
+   "quote": "businesses. In the old fund, I operated with a somewhat wider mandate. But with the new fund and",
+   "kind": "anecdote",
+   "part": "buy",
+   "note": "old fund wider mandate, new fund recurring revenue only"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+[
+ {
+  "tid": "T01",
+  "answer": "rule",
+  "why": "Values energy operations at about 15 times earnings"
+ },
+ {
+  "tid": "T02",
+  "answer": "not_rule",
+  "why": "Advice to any investor, not his stated practice"
+ },
+ {
+  "tid": "T03",
+  "answer": "not_rule",
+  "why": "Tongue-in-cheek hypothetical about OpenAI funding"
+ },
+ {
+  "tid": "T04",
+  "answer": "rule",
+  "why": "Holds Costco only in taxable accounts with large gains"
+ },
+ {
+  "tid": "T05",
+  "answer": "rule",
+  "why": "Avoids companies paying on adjusted EBITDA or sales growth"
+ },
+ {
+  "tid": "T06",
+  "answer": "not_rule",
+  "why": "Work hours self-description, no decision"
+ },
+ {
+  "tid": "T07",
+  "answer": "rule",
+  "why": "Values on normalized earnings at a set multiple"
+ },
+ {
+  "tid": "T08",
+  "answer": "not_rule",
+  "why": "Self-description of valuing survival, no decision named"
+ },
+ {
+  "tid": "T09",
+  "answer": "rule",
+  "why": "Buys cheap names, trims fully valued, not adding to them"
+ },
+ {
+  "tid": "T10",
+  "answer": "not_rule",
+  "why": "About the firm's ownership, not investing"
+ },
+ {
+  "tid": "T11",
+  "answer": "rule",
+  "why": "Researches industries for years before any expected ownership"
+ },
+ {
+  "tid": "T12",
+  "answer": "rule",
+  "why": "Sells overvalued Costco out of non-taxable accounts"
+ },
+ {
+  "tid": "T13",
+  "answer": "not_rule",
+  "why": "About writing letters, no investment decision"
+ },
+ {
+  "tid": "T14",
+  "answer": "not_rule",
+  "why": "Preference on companies' buybacks, not his own decision"
+ },
+ {
+  "tid": "T15",
+  "answer": "not_rule",
+  "why": "Reading advice about Buffett letters"
+ },
+ {
+  "tid": "T16",
+  "answer": "rule",
+  "why": "Avoids holding cash unless liquidity needs require it"
+ },
+ {
+  "tid": "T17",
+  "answer": "rule",
+  "why": "Requires honest management, conservative accounting for quality"
+ },
+ {
+  "tid": "T18",
+  "answer": "not_rule",
+  "why": "Firm succession plan, not an investment decision"
+ },
+ {
+  "tid": "T19",
+  "answer": "not_rule",
+  "why": "Story of a small short position, not a practice"
+ }
+]

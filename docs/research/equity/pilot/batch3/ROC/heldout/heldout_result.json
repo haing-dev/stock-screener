@@ -1,0 +1,155 @@
+{
+ "matches": [
+  {
+   "id": "ROC4-C001",
+   "match": "yes",
+   "card_rule": "RX1",
+   "why": "Long-term horizon, process part."
+  },
+  {
+   "id": "ROC4-C026",
+   "match": "no",
+   "card_rule": "",
+   "why": "Managing his own portfolio: only a firm-level line on the card, no process rule."
+  },
+  {
+   "id": "ROC4-C027",
+   "match": "yes",
+   "card_rule": "RZ1",
+   "why": "About 25 holdings, inside the 20-25 band."
+  },
+  {
+   "id": "ROC4-C028",
+   "match": "yes",
+   "card_rule": "RX7",
+   "why": "Put capital in the best ideas for return and risk, long term."
+  },
+  {
+   "id": "ROC4-C029",
+   "match": "no",
+   "card_rule": "",
+   "why": "Clients hold his securities: firm-level line only, not a process rule."
+  },
+  {
+   "id": "ROC4-C030",
+   "match": "no",
+   "card_rule": "",
+   "why": "Same as C029: firm-level line only, no process rule."
+  },
+  {
+   "id": "ROC4-C031",
+   "match": "yes",
+   "card_rule": "RS1",
+   "why": "Hold a sound company; do not sell."
+  },
+  {
+   "id": "ROC4-C032",
+   "match": "yes",
+   "card_rule": "RS2",
+   "why": "Sell when fundamentals prove weaker than hoped (recognised mistake)."
+  },
+  {
+   "id": "ROC4-C033",
+   "match": "yes",
+   "card_rule": "RS1",
+   "why": "Hold through a 50% price fall while the business is intact and growing."
+  },
+  {
+   "id": "ROC4-C034",
+   "match": "yes",
+   "card_rule": "RX3",
+   "why": "Measure the portfolio's owner earnings."
+  },
+  {
+   "id": "ROC4-C035",
+   "match": "yes",
+   "card_rule": "RX2",
+   "why": "Look at what is happening in the companies, not the market."
+  },
+  {
+   "id": "ROC4-C036",
+   "match": "no",
+   "card_rule": "",
+   "why": "Valuing holdings by company results is process (RX3); no price-part rule states it."
+  },
+  {
+   "id": "ROC4-C037",
+   "match": "no",
+   "card_rule": "",
+   "why": "Portfolio value from company results: process idea (RX3), not a card price rule."
+  },
+  {
+   "id": "ROC4-C038",
+   "match": "no",
+   "card_rule": "",
+   "why": "Group earnings +15% as portfolio value: RX3 is process, no price rule."
+  },
+  {
+   "id": "ROC4-C043",
+   "match": "yes",
+   "card_rule": "RA4",
+   "why": "Cap on debt; card avoids high debt, same direction."
+  },
+  {
+   "id": "ROC4-C044",
+   "match": "yes",
+   "card_rule": "RA4",
+   "why": "Net debt <= 5x net income; card gives no number, same direction (lower)."
+  },
+  {
+   "id": "ROC4-C046",
+   "match": "yes",
+   "card_rule": "RA4",
+   "why": "Wary of debt, avoid part."
+  },
+  {
+   "id": "ROC4-C047",
+   "match": "no",
+   "card_rule": "",
+   "why": "Selling because of debt: no card sell rule names debt."
+  },
+  {
+   "id": "ROC4-C049",
+   "match": "yes",
+   "card_rule": "RA4",
+   "why": "Debt discipline as safety margin; same measure, avoid part."
+  },
+  {
+   "id": "ROC4-C054",
+   "match": "yes",
+   "card_rule": "RX4",
+   "why": "Follows hundreds of companies; card: about 300 followed."
+  },
+  {
+   "id": "ROC4-C060",
+   "match": "yes",
+   "card_rule": "RP4",
+   "why": "Value judged on earning power in five years."
+  },
+  {
+   "id": "ROC4-C064",
+   "match": "no",
+   "card_rule": "",
+   "why": "13% expected return incl. dividend: card has it only in buy part (RB4/RB1), no price rule."
+  },
+  {
+   "id": "ROC4-C071",
+   "match": "yes",
+   "card_rule": "RZ6",
+   "why": "Great companies matter more than diversification across industries."
+  },
+  {
+   "id": "ROC4-C072",
+   "match": "yes",
+   "card_rule": "RZ6",
+   "why": "Same idea as C071."
+  },
+  {
+   "id": "ROC4-C073",
+   "match": "yes",
+   "card_rule": "RZ1",
+   "why": "20 to 25 names, same band."
+  }
+ ],
+ "contradictions": []
+}
