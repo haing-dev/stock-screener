@@ -966,3 +966,24 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    and guests: only passages clearly Greenblatt's are extracted). CLAUDE.md is loaded into every agent, so writers
    can see earlier results of other screens (the limit recorded in the weakness check). Greenblatt's 13F (Gotham)
    is a diversified quant book: recall on "conviction purchases" may not be measurable in its usual sense.
+8. **Own-words documents, made precise before any of them was read (2026-12-10).** A document counts for entry and
+   for the cut-date rule only when the investor is the one investor in it (the inventory lists the investors of each
+   document): panels and group stock discussions are not counted, because caption text has no speaker labels and
+   the quote check cannot tell whose words a passage is. Effect: Tobias Carlisle is set aside (his 16 documents are
+   three-investor "Mastermind" stock pitches; he is also a control investor of the recall test and has no 13F);
+   seven investors remain. Dates said are from the library manifest (copy of 2026-11-27). Splits by item 4
+   (`pilot/batch3/docs.json`): Greenblatt GRE1-5 (2005) | GRE6 2024-10-24; Rochon 2022-11-12, 2024-04-25,
+   2025-03-27 | 2026-03-19 (T 2025-03-27); Bloomstran 2023-04-29, 2023-09-16, 2024-04-20, 2025-04-26 | 2026-04-25
+   (T 2025-04-26; four of the five are about valuing Berkshire Hathaway); Davis 2024-01-11, 2026-05-19 | 2026-06-05
+   (T 2026-05-19, after the test years: backcast only); Shaposhnik 2023-02-09, 2024-04-11 | 2025-06-19
+   (T 2024-04-11); Brenton 2023-12-07, 2024-11-07 | 2025-11-20 (T 2024-11-07); Pabrai 2023-05-06, 2025-05-03 |
+   2026-05-02 (T 2025-05-03). Whether Brenton (Canadian mid caps) and Pabrai (Turkey, India, coal) buy mainly
+   companies the test universe can hold is read from their own documents at the card stage; if not, the recipe
+   stops there with that reason.
+9. **Greenblatt, gates G2-G3 (2026-12-10).** Five Sonnet readers: 357 claims (51, 139, 53, 66, 48), every quote
+   verbatim. Verification set seed 20261210: 222 items (152 rule-like, 60 of the rest, 10 planted); key sha256
+   9aa37cc7... committed (6afc685) before the blind Opus tags. Score (`pilot/batch3/GRE/verify/SCORE.md`): planted
+   10 of 10 (decisive, A13 item 6); rule-like agreement 90.6%; part 71.7% and computable 73.6% (below the 85%
+   reporting bars: class lectures mix valuation, process and assignment advice, and the two readers split them
+   differently). Third reading of 20 disputes: 11 rule, 9 not. Verified rules: 151 of 357 claims (price 63, process
+   36, buy 32, avoid 11, size 7, other 2; computable yes 37, proxy 50, no 64). Card writer started on GRE1-GRE5 only.

@@ -10,7 +10,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "François Rochon (Giverny Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-03-27",
+    "in_manifest": true,
+    "speakers": "François Rochon (founder and portfolio manager, Giverny Capital; rendered \"Jer capital\" in the transcript); Clay Finck (host, The Investor's"
    },
    {
     "library_doc": 276,
@@ -20,7 +23,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "François Rochon (Giverny Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-04-25",
+    "in_manifest": true,
+    "speakers": "François Rochon (founder and president, Giverny Capital); Clay Finck (host, The Investor's Podcast)"
    },
    {
     "library_doc": 281,
@@ -30,7 +36,10 @@
     "kind": "investor_talk",
     "subject": "portfolio_and_risk",
     "other_investors": "Joel Greenblatt (Gotham Capital); Bill Miller (); Howard Marks (Oaktree Capital Management); Francois Rochon ()",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-02-04",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast); Joel Greenblatt (investor, Gotham Capital); Bill Miller (investor); Howard Marks (co-cha"
    },
    {
     "library_doc": 396,
@@ -40,7 +49,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "François Rochon (Giverny Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-03-19",
+    "in_manifest": true,
+    "speakers": "François Rochon (founder and portfolio manager, Giverny Capital); Clay Finck (host, The Investor's Podcast)"
    },
    {
     "library_doc": 492,
@@ -50,7 +62,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "François Rochon (Giverny Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2022-11-12",
+    "in_manifest": true,
+    "speakers": "François Rochon (founder and portfolio manager, Rochon Global Portfolio / Giverny Capital, Montreal); William Green (host and author, Richer"
    }
   ],
   "long_stock_picking": 4
@@ -66,7 +81,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig (The Investor's Podcast); Tobias (Acquirers Funds); Hari ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-02-28",
+    "in_manifest": true,
+    "speakers": "Stig (host, The Investor's Podcast); Tobias (guest investor, runs Acquirers Funds); Hari (guest investor)"
    },
    {
     "library_doc": 352,
@@ -76,7 +94,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast); Toby Carlisle (Acquirers Funds); Hari ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-02-24",
+    "in_manifest": true,
+    "speakers": "Stig (host, The Investor's Podcast); Toby (deep value investor, runs the Acquirers Funds, author); Hari (investor and blogger, pitched Disne"
    },
    {
     "library_doc": 353,
@@ -86,7 +107,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast Network); Toby Carlisle (Acquirers Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-02-01",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast Network); Toby Carlisle (Acquirers Funds, deep value investor); Sean (analyst/host, The Investo"
    },
    {
     "library_doc": 354,
@@ -96,7 +120,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Toby (Acquirers Funds); Stig Brodersen (The Investor's Podcast Network); Hari ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-05-18",
+    "in_manifest": true,
+    "speakers": "Stig (host, The Investor's Podcast Network); Toby (fund manager, Acquirers Funds; runs the Deep and Zig funds); Hari (investor, Silicon Vall"
    },
    {
     "library_doc": 355,
@@ -106,7 +133,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast Network); Hari (); Toby Carlisle (Acquirers Multiple)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-06-07",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast Network); Hari (guest investor, mastermind member); Toby Carlisle (guest, deep value fund manag"
    },
    {
     "library_doc": 356,
@@ -116,7 +146,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (); Hari (); Toby (Acquirers Multiple)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-09-06",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Hari (guest panelist, investor, based in California); Toby (guest panelist, value investor, r"
    },
    {
     "library_doc": 357,
@@ -126,7 +159,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast Network); Toby Carlisle (ZIG and DEEP funds); Hari ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-12-07",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Toby Carlisle (deep value fund manager, runs the ZIG and DEEP funds); Hari (investor, Masterm"
    },
    {
     "library_doc": 358,
@@ -136,7 +172,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Hari (); Stig (); Toby (Acquirers Multiple)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-11-08",
+    "in_manifest": true,
+    "speakers": "Hari (investor, pitches Sanofi; SaaS background); Stig (host, The Investor's Podcast; pitches Remitly); Toby (fund manager, Acquirers Multip"
    },
    {
     "library_doc": 359,
@@ -146,7 +185,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast); Hari Ramachandra (); Tobias Carlisle (Acquirers Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-02-25",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Hari Ramachandra (investor, blogger); Tobias Carlisle (founder, Acquirers Funds)"
    },
    {
     "library_doc": 360,
@@ -156,7 +198,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Tobias Carlisle (Acquirer's Funds); Hari Ramachandra (); Stig Brodersen (The Investor's Podcast)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-06-03",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Tobias Carlisle (investor, Acquirer's Funds / acquirersmultiple.com); Hari Ramachandra (techn"
    },
    {
     "library_doc": 361,
@@ -166,7 +211,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast Network); Tobias Carlisle (Acquirers Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2022-09-10",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Tobias Carlisle (guest, fund manager, Acquirers Funds)"
    },
    {
     "library_doc": 362,
@@ -176,7 +224,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Tobias Carlisle (Acquirers Funds); Hari Ramachandra (); Stig Brodersen ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-09-09",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast Network); Tobias Carlisle (deep value fund manager, Acquirers Funds); Hari Ramachandra (value i"
    },
    {
     "library_doc": 363,
@@ -186,7 +237,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Stig Brodersen (The Investor's Podcast); Hari Ramachandra (); Tobias Carlisle (Acquirer's Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2022-11-19",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Hari Ramachandra (investor, blogger at bitsbusiness.com); Tobias Carlisle (founder, Acquirer'"
    },
    {
     "library_doc": 372,
@@ -196,7 +250,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Tobias Carlisle (Acquirers Funds); Hari Rama (); Stig Brodersen (The Investor's Podcast Network)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-06-21",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast Network); Tobias Carlisle (guest, deep value investor, Acquirers/Aquarius Funds); Hari Rama (gu"
    },
    {
     "library_doc": 452,
@@ -206,7 +263,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Hari (); Toby (Acquirers Funds); Stig Brodersen (The Investor's Podcast)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "unknown",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast); Hari (guest investor, Silicon Valley, pitches Novo Nordisk); Toby (guest investor, Acquirers "
    },
    {
     "library_doc": 612,
@@ -216,7 +276,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Tobias Carlisle (Acquirers Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-10-30",
+    "in_manifest": true,
+    "speakers": "Stig Brodersen (host, The Investor's Podcast Network); Tobias Carlisle (guest, author and value investor, Acquirers Funds)"
    }
   ],
   "long_stock_picking": 16
@@ -232,7 +295,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Bloomstran (Semper Augustus)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-04-26",
+    "in_manifest": true,
+    "speakers": "Chris Bloomstran (chief investment officer, Semper Augustus investment firm); unnamed host (The Investor's Podcast)"
    },
    {
     "library_doc": 78,
@@ -242,7 +308,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-05-17",
+    "in_manifest": true,
+    "speakers": "Host (Investor's Podcast, author of Richer, Wiser, Happier); Joel Greenblatt (founder, Gotham Capital); Thomas Russo (global long-term inves"
    },
    {
     "library_doc": 254,
@@ -252,7 +321,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Bloomstran (Semper Augustus Investments Group)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-04-20",
+    "in_manifest": true,
+    "speakers": "Chris Bloomstran (CIO and author of the annual letter, Semper Augustus Investments Group); Host (The Investor's Podcast, name not given in t"
    },
    {
     "library_doc": 295,
@@ -262,7 +334,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Bloomstran (Semper Augustus)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-04-25 (upload date; recorded mid-March 2026, ahead of the Berkshire annual meeting)",
+    "in_manifest": true,
+    "speakers": "Chris Bloomstran (president and chief investment officer, Semper Augustus; Berkshire analyst and letter writer); Stig Brodersen (host, The I"
    },
    {
     "library_doc": 547,
@@ -272,7 +347,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Bloomstran (Semper Augustus Investments Group)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-09-16",
+    "in_manifest": true,
+    "speakers": "Chris Bloomstran (founder and portfolio manager, Semper Augustus Investments Group); William Green (host, The Investor's Podcast, author)"
    },
    {
     "library_doc": 594,
@@ -282,7 +360,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Bloomstran (Semper Augustus)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-04-29",
+    "in_manifest": true,
+    "speakers": "Chris Bloomstran (President and CIO, Semper Augustus); Stig Brodersen (host, The Investor's Podcast)"
    }
   ],
   "long_stock_picking": 6
@@ -298,7 +379,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-05-19",
+    "in_manifest": true,
+    "speakers": "Chris Davis (chairman and portfolio manager, Davis Advisors; Berkshire Hathaway board member); Alex (host, Insightful Investor podcast)"
    },
    {
     "library_doc": 55,
@@ -308,7 +392,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-06-05",
+    "in_manifest": true,
+    "speakers": "Chris Davis (chairman and portfolio manager, Davis Advisors; director of Coca-Cola and Berkshire Hathaway); Barry Ritholtz (host, Bloomberg "
    },
    {
     "library_doc": 62,
@@ -318,7 +405,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2025-07-30",
+    "in_manifest": true,
+    "speakers": "Chris Davis (chairman, Davis Advisors; board member, Berkshire Hathaway); David Rubenstein (interviewer, Bloomberg)"
    },
    {
     "library_doc": 67,
@@ -328,7 +418,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Ray Dalio (Bridgewater Associates); Chris Davis (Davis Advisors); Bill Miller ()",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2024-11-30",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast, The Investor's Podcast Network); Ray Dalio (founder, Bridgewater Associates; clip); Chris"
    },
    {
     "library_doc": 77,
@@ -338,7 +431,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-12-09",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast, author); Mohnish Pabrai (investor, Pabrai Investment Funds); Tom Gayner (CEO, Markel Corp"
    },
    {
     "library_doc": 78,
@@ -348,7 +444,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-05-17",
+    "in_manifest": true,
+    "speakers": "Host (Investor's Podcast, author of Richer, Wiser, Happier); Joel Greenblatt (founder, Gotham Capital); Thomas Russo (global long-term inves"
    },
    {
     "library_doc": 202,
@@ -358,7 +457,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-01-11",
+    "in_manifest": true,
+    "speakers": "Chris Davis (chairman and portfolio manager, Davis Advisors); Justin Carbono (host, Excess Returns; principal, Alyia Capital Management); Ja"
    },
    {
     "library_doc": 550,
@@ -368,7 +470,10 @@
     "kind": "secondary",
     "subject": "career_and_life",
     "other_investors": "Chris Davis ()",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2024-05-11",
+    "in_manifest": true,
+    "speakers": "Host of The Investor's Podcast (host, The Investor's Podcast); Chris Davis (investor, guest clip from Richer Wiser Happier); John Soforic (a"
    },
    {
     "library_doc": 582,
@@ -378,7 +483,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2025-01-02",
+    "in_manifest": true,
+    "speakers": "Chris Davis (chairman and portfolio manager, Davis Advisors; Berkshire Hathaway director); Andy Serwer (interviewer, Barron's)"
    },
    {
     "library_doc": 596,
@@ -388,7 +496,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Chris Davis (Davis Advisors)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-10-28",
+    "in_manifest": true,
+    "speakers": "Chris Davis (Chairman, Davis Advisors; director, Berkshire Hathaway); Interviewer/host (Richard Wiseman-style \"Rich Roll\"-type host, name no"
    }
   ],
   "long_stock_picking": 4
@@ -404,7 +515,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joseph Shaposhnik (TCW)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-04-11",
+    "in_manifest": true,
+    "speakers": "Joseph Shaposhnik (portfolio manager, TCW New America Premier Equities fund); Clay Fink (host, The Investor's Podcast)"
    },
    {
     "library_doc": 404,
@@ -414,7 +528,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joseph Shaposhnik (Rainwater Equity)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-06-19",
+    "in_manifest": true,
+    "speakers": "Joseph Shaposhnik (founder and portfolio manager, Rainwater Equity ETF; formerly TCW, Fidelity); Clay Finck (host, The Investor's Podcast)"
    },
    {
     "library_doc": 569,
@@ -424,7 +541,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joseph Shaposhnik (TCW)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-02-09",
+    "in_manifest": true,
+    "speakers": "Joseph Shaposhnik (portfolio manager, TCW New America Premier Equities Fund; former Fidelity analyst); Trey Lockerbie (host, The Investor's "
    }
   ],
   "long_stock_picking": 3
@@ -440,7 +560,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-12-07",
+    "in_manifest": true,
+    "speakers": "Andrew Brenton (co-founder and CEO, Turtle Creek Asset Management); Clay Finck (host, The Investor's Podcast)"
    },
    {
     "library_doc": 351,
@@ -450,7 +573,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-11-20",
+    "in_manifest": true,
+    "speakers": "Andrew Brenton (investment manager, Turtle Creek Asset Management, Toronto); Clay Finck (host, The Investor's Podcast)"
    },
    {
     "library_doc": 403,
@@ -460,7 +586,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-11-07",
+    "in_manifest": true,
+    "speakers": "Andrew Brenton (founder and CIO, Turtle Creek Asset Management); Clay Finck (host, We Study Billionaires / The Investor's Podcast)"
    }
   ],
   "long_stock_picking": 3
@@ -476,7 +605,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-12-09",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast, author); Mohnish Pabrai (investor, Pabrai Investment Funds); Tom Gayner (CEO, Markel Corp"
    },
    {
     "library_doc": 286,
@@ -486,7 +618,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-01-27",
+    "in_manifest": true,
+    "speakers": "Clay Finck (host, We Study Billionaires / The Investor's Podcast Network); Mohnish Pabrai (investor, Pabrai Investment Funds); William Green"
    },
    {
     "library_doc": 379,
@@ -496,7 +631,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-05-03",
+    "in_manifest": true,
+    "speakers": "Mohnish Pabrai (investor, Pabrai Investment Funds; founder of the Dakshana Foundation); Stig Brodersen (host, The Investor's Podcast Network"
    },
    {
     "library_doc": 380,
@@ -506,7 +644,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Mohnish Pabrai (Pabrai Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2023-05-06",
+    "in_manifest": true,
+    "speakers": "Mohnish Pabrai (investor, founder of Pabrai Funds); Stig Brodersen (host, The Investor's Podcast)"
    },
    {
     "library_doc": 381,
@@ -516,7 +657,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2024-05-04",
+    "in_manifest": true,
+    "speakers": "Mohnish Pabrai (founder, Pabrai Investment Funds; co-founder, Dakshana Foundation); Stig Brodersen (host, The Investor's Podcast)"
    },
    {
     "library_doc": 382,
@@ -526,7 +670,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Mohnish Pabrai (Pabrai Funds)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2026-05-02",
+    "in_manifest": true,
+    "speakers": "Mohnish Pabrai (investor, Dalal Street / Pabrai Funds); Stig Brodersen (host, The Investor's Podcast)"
    },
    {
     "library_doc": 595,
@@ -536,7 +683,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); John Spears (formerly Tweedy, Browne)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-06-24",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer, Wiser, Happier podcast); Mohnish Pabrai (investor, Pabrai Investment Funds, clip); Tom Gayner (CEO, Markel, cli"
    }
   ],
   "long_stock_picking": 3
@@ -552,7 +702,10 @@
     "kind": "investor_talk",
     "subject": "career_and_life",
     "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-12-09",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast, author); Mohnish Pabrai (investor, Pabrai Investment Funds); Tom Gayner (CEO, Markel Corp"
    },
    {
     "library_doc": 78,
@@ -562,7 +715,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2025-05-17",
+    "in_manifest": true,
+    "speakers": "Host (Investor's Podcast, author of Richer, Wiser, Happier); Joel Greenblatt (founder, Gotham Capital); Thomas Russo (global long-term inves"
    },
    {
     "library_doc": 281,
@@ -572,7 +728,10 @@
     "kind": "investor_talk",
     "subject": "portfolio_and_risk",
     "other_investors": "Joel Greenblatt (Gotham Capital); Bill Miller (); Howard Marks (Oaktree Capital Management); Francois Rochon ()",
-    "counts_for_entry": false
+    "counts_for_entry": false,
+    "date": "2023-02-04",
+    "in_manifest": true,
+    "speakers": "William Green (host, Richer Wiser Happier podcast); Joel Greenblatt (investor, Gotham Capital); Bill Miller (investor); Howard Marks (co-cha"
    },
    {
     "library_doc": 306,
@@ -582,7 +741,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2024-10-24",
+    "in_manifest": true,
+    "speakers": "Joel Greenblatt (founder, Gotham Capital / Gotham Asset Management; author; former Columbia adjunct professor); interviewer/host (Money Maze"
    },
    {
     "library_doc": 307,
@@ -592,7 +754,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt ()",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2005-01-01 (year from title; exact date not stated; upload 2022-02-15)",
+    "in_manifest": true,
+    "speakers": "Joel Greenblatt (investor, lecturer, Columbia Business School; author of the spin-off book referenced)"
    },
    {
     "library_doc": 308,
@@ -602,7 +767,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "unknown",
+    "in_manifest": true,
+    "speakers": "Joel Greenblatt (lecturer, Gotham Capital; Columbia Business School); students (Columbia value investing class)"
    },
    {
     "library_doc": 309,
@@ -612,7 +780,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Joel Greenblatt (Gotham Capital); Matt Mark (Jet Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2005-10-14",
+    "in_manifest": true,
+    "speakers": "Joel Greenblatt (lecturer, Gotham Capital / Columbia Business School); Matt Mark (guest speaker, founder, Jet Capital)"
    },
    {
     "library_doc": 310,
@@ -622,7 +793,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Brian Gaines (Springhouse Capital); Joel Greenblatt (Gotham Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "2022-02-15",
+    "in_manifest": true,
+    "speakers": ""
    },
    {
     "library_doc": 311,
@@ -632,7 +806,10 @@
     "kind": "investor_talk",
     "subject": "stock_picking",
     "other_investors": "Rob Goldstein (Gotham Capital); Joel Greenblatt (Gotham Capital)",
-    "counts_for_entry": true
+    "counts_for_entry": true,
+    "date": "unknown",
+    "in_manifest": true,
+    "speakers": "Rob Goldstein (partner, Gotham Capital); Joel Greenblatt (founder, Gotham Capital; lecturer, Columbia Business School)"
    }
   ],
   "long_stock_picking": 7
