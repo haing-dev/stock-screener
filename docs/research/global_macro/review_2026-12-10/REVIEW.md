@@ -87,7 +87,7 @@ sits in the first weeks after a signal. Weekly staggering was only ever tested i
 
 | Class | What | Status |
 |---|---|---|
-| A, errors and operations | Live prices for commodities without a monthly bar taken from the daily file (live months only); UK 3-month rate default (third candidate set, else the three UK markets go flat) | registered and built in this round |
+| A, errors and operations | UK 3-month rate: the registered default (a third set of candidate sources; if none passes, the three UK markets go flat when the carried value runs out). Commodity prices: filling a missing monthly bar from the daily file is already in the live run (data entry D3, 7 December); the six markets without a November price had no daily bar either, so they need a second free source (not built) | UK rate in this round; second source open |
 | B, risk design | One candidate, **gm-3.0.0-risk**: (F1) size on at least half the volatility of comparable markets; (F2) no position where holding costs more than 0.10 Sharpe units a year; (F3) count notes in 10-year equivalents under the 5x limit. Fixed by convention, nothing fitted. Judged on 1975-2010 by risk measures written beforehand; 2011-2026 printed beside the old book; then a live line next to the frozen book | registered (gm/CHANGES.md), referee before the run |
 | C, signals | Value's share, growth reading, slower Trend, weekly staggering: live challengers only; the 45 set-aside markets on the user's yes | not changed |
 | D, expectations | Planning Sharpe stays 0.37 (range 0.03-0.74); at the full 10% risk that is about 3.7% a year above cash; one month near -10% a decade, -15 to -20% possible | stated |
