@@ -821,25 +821,21 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   consensus estimates: small LSEG file ~350 companies x 4 fields per quarter, sealed on the PC); count-only overlap
   check of the public-data pass list vs the WRDS pass list. PC-RUNNER LESSON: device_commit_files can write a STALE
   copy when the outputs file name was used before -> copy under a new unique name, wait, commit, read back, cmp.
-- STATUS 2026-12-10 (BATCH 3 = other investors with texts in the library; read after the 2026-12-09 status): user
-  "do the same for other investors with readily available materials" -> A17 in V04_REGISTRATION.md (registered before
-  reading; P1-P8 apply; stop rule overridden). Entered 7: Greenblatt, Davis, Rochon, Bloomstran, Shaposhnik, Brenton,
-  Pabrai (Carlisle set aside: only panels). Split = latest document held out. Files docs/research/equity/pilot/batch3/
-  (docs.json, library_files.json, STATUS_2026-12-10.md, GRE/, DAV/). DONE: Greenblatt G2-G4 (five 2005 lectures from
-  the research store: 357 claims, planted 10/10, 151 verified rules, card 64 rules, no sell rule; A17 item 10: the
-  recipe = his ranked formula (return on tangible capital + EBIT/EV ranks, largest 1,000, no financials, ~30 names,
-  1-year hold; 20% ROC and 6% bond floor stated), his own practice is judgement; rules predate every back-test year);
-  Davis G2-G4 (two interviews from the research store: 172 claims, planted 6/6, 33 verified rules, card THIN, 22
-  rules, one number among 8 selection rules -> likely no screen; decided by the R1.3 count after the held-out test).
-  ELEVEN investors read -> bar 0.0023 (site text updated). WAITS FOR THE PC (bridge not connected all of 2026-12-10):
-  held-out texts GRE6 (library doc 306) and DAV3 (doc 55), all texts of the other five, every WRDS step (recall needs
-  an eq_conv input change for Giverny 14144, Turtle Creek 8805, Pabrai 10558). Tools: pilot/tools take PILOT_SCRATCH
-  and PILOT_BATCH=batch3 from the environment; doc ids = code + number (GRE1..). LIVE ENGINE screens-1.1.0: any
-  number of screens (interface in screens/base.py; add the module to SCREENS in screens/run.py, rules text in
-  screens/data/criteria.json, history in history.json; ledger v3 per screen); password secret SCREENER_PASSWORD is
-  now set by the user. NEXT when the PC is on: stage GRE6 + DAV3 -> reader -> verify -> held-out test (gate) ->
-  recipe + blind second writer -> recall -> back-test (A16 format) -> freeze -> screen module -> site; then the
-  other five in the docs.json order.
+- STATUS 2026-12-10 (BATCH 3 = OUT OF SCOPE, STOPPED; read after the 2026-12-09 status): the user's "do the same for
+  other investors with readily available materials" was READ WRONGLY as any library investor with enough talks (A17,
+  record rule not applied). USER CORRECTION the same day: "we only agreed to do top performing investors (those with
+  materials)" and "please don't do monish pabrai". LESSON: "investors with materials" ALWAYS means investors on the
+  top-performer roster (record rule A12, roster of 15) who have materials; never enter anyone else without asking.
+  A17 is withdrawn (its item 14). What was done before the stop (record only, docs/research/equity/pilot/batch3/,
+  OUT_OF_SCOPE.md + STATUS_2026-12-10.md): Greenblatt, Davis, Rochon, Shaposhnik, Brenton, Bloomstran, Pabrai read
+  through cards; six held-out tests all below the 70% gate (30-69%); NO recipe, recall, back-test or screen; nothing
+  on the site; site text back to nine investors. Roster investors not yet read: Greenberg, Robotti, Sacerdote, Singer
+  (about one long document each), August (two short articles), Harnisch (nothing): too little for P3/P5 (no document
+  to hold out) -> nothing to read until more material is added or the user picks from SCAN_CANDIDATES. Held-out gate
+  has failed 10 of 10 times (process/sizing statements and part mismatches); left as registered, user's call.
+  Carried over: pilot/tools take PILOT_SCRATCH and PILOT_BATCH from the environment; LIVE ENGINE screens-1.1.0 takes
+  any number of screens (interface screens/base.py; add the module to SCREENS in screens/run.py, text in
+  screens/data/criteria.json, history in history.json; ledger v3 per screen); secret SCREENER_PASSWORD is set.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently

@@ -1,0 +1,656 @@
+{
+ "rules": [
+  {
+   "id": "BRE3-C002",
+   "quote": "Our approach is to be intensely owners of companies that are happen to be public is how we think",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Thinks as owner of businesses",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C009",
+   "quote": "If you think about it that way, generally we use a 5-year time frame.",
+   "kind": "threshold",
+   "part": "process",
+   "measure": "",
+   "value": "5-year",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Time frame for portfolio construction",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C010",
+   "quote": "we give the market credit that over the next",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "",
+   "value": "five plus years",
+   "direction": "between",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Expects price to move toward intrinsic value over this period",
+   "rule_status": "third"
+  },
+  {
+   "id": "BRE3-C015",
+   "quote": "our approach is to try to find the special company in an",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "special company",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Company-by-company, not thematic or trend investing",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C018",
+   "quote": "our approach is not to just um you know we're trying to build we're thinking out",
+   "kind": "threshold",
+   "part": "process",
+   "measure": "",
+   "value": "10 20 plus years",
+   "direction": "between",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Forecast horizon; trying to be balanced in forecasts",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C021",
+   "quote": "it needs to be a great company with great management, long tenur management typically",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management quality and tenure",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C022",
+   "quote": "high business quality, but then it has to be cheap enough to kick",
+   "kind": "rule",
+   "part": "price",
+   "measure": "valuation versus intrinsic value",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Must be cheap enough to displace a holding",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C024",
+   "quote": "it may well get to the point where the share price is such that it doesn't stay in our portfolio.",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "sometimes",
+   "computable_final": "no",
+   "note": "Floor and Decor could leave if price rises enough",
+   "rule_status": "third"
+  },
+  {
+   "id": "BRE3-C025",
+   "quote": "You find good companies and and you take a buy and hold mentality the way you do in private equity,",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Price movement used as extra lever to add return",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C026",
+   "quote": "since we have a target of a fixed number of holdings, it does push something",
+   "kind": "rule",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "fixed number of holdings",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "New cheap company pushes out an existing holding",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C027",
+   "quote": "We are at core a buy and hold mentality like any good value investor.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C028",
+   "quote": "we should actually make sure it's a smaller percentage waiting in the portfolio",
+   "kind": "rule",
+   "part": "size",
+   "measure": "position size",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Cut weighting as share price rises",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C030",
+   "quote": "the amount that we own is going to be a function of our view of value",
+   "kind": "rule",
+   "part": "size",
+   "measure": "price versus intrinsic value",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Position size follows margin of safety",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C033",
+   "quote": "And we don't spend a lot of time thinking about well when does the turn happen.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C034",
+   "quote": "We're looking out 5 years 10 years plus. That's our focus.",
+   "kind": "threshold",
+   "part": "process",
+   "measure": "",
+   "value": "5 years 10 years plus",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Horizon of focus",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C035",
+   "quote": "these are now cheap enough to make it into our portfolio to push other things out.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Soft economy cheapened several companies",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C037",
+   "quote": "So the macro environment is not a big factor in how we think.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C038",
+   "quote": "we do titrate down how much we would like to own versus something that is",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Hold less of cyclicals than non-cyclicals at same cheapness; SSNC example",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C039",
+   "quote": "you can think of it as what's the present value of all future free cash flows back to shareholders at about a 10% rate.",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "discounted free cash flow",
+   "value": "10%",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Definition of intrinsic value; discount rate",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C040",
+   "quote": "we've never changed our discount rate on our companies because of changing interest rates.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Fixed discount rate",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C041",
+   "quote": "You when people have share price targets, we don't have targets.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "No share price targets",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C042",
+   "quote": "the bigger the gap between the intrinsic value and the share price adjusted by a bunch of uh aspects of a company like cyclicality",
+   "kind": "rule",
+   "part": "size",
+   "measure": "price versus intrinsic value",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Target weighting per holding",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C043",
+   "quote": "we just let the noise of the market wash over us and we take advantage of that noise to to do somewhat better than a long-term buy and hold.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C045",
+   "quote": "we own some 10% earnings growth companies over the next 5 years plus and we own",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "earnings growth",
+   "value": "10%; single-digit price earnings",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Slower growers owned only when at a single-digit P/E",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C046",
+   "quote": "But we never think about the multiple in terms of our decisions.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Decisions from long-term forecasts and models",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C047",
+   "quote": "when we quote 10 or 11 times for the portfolio,",
+   "kind": "rule",
+   "part": "other",
+   "measure": "price earnings",
+   "value": "10 or 11 times",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Portfolio P/E quoted only to communicate attractiveness, not how companies are valued",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C048",
+   "quote": "as we get to know companies better um we either rate them higher or we derate them and it goes both ways",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C049",
+   "quote": "what we look for a highly intelligent company in a fairly mature market.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management intelligence",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Kinsale",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C050",
+   "quote": "Our our approach is to find a highly intelligent company and then you learn the industry from them.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C051",
+   "quote": "we have all these aspects of a company that factor into our waitings away from just the intrinsic value",
+   "kind": "rule",
+   "part": "size",
+   "measure": "business and management quality",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C053",
+   "quote": "what we love our low business value intrinsic value volatility and just a bonus is high share price volatility.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "intrinsic value volatility",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Prefers jagged share price; steady intrinsic value",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C055",
+   "quote": "We own companies that are never going to issue equity.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "share issuance",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Self-funded companies",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C057",
+   "quote": "owning highquality companies with management and boards that are focused on shareholder value over the long term.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management and board quality",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Approach he says does not need good results to validate",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C058",
+   "quote": "we actually print a change in intrinsic value trying",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Reports change in intrinsic value to investors",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C061",
+   "quote": "what we do is we own a collection of highquality companies at any point in time at the most attractive valuation from the companies we follow.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "quality and valuation",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "BRE3-C062",
+   "quote": "We're really drawn to one-of-a-kind unique companies because",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "unique company",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Wants companies that get more mispriced in both directions",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "BRE3-C001",
+   "quote": "I think of companies like that as slow motion management buyouts.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Companies that are public but self-funded; owners may buy whole company"
+  },
+  {
+   "id": "BRE3-C003",
+   "quote": "And I do agree that markets have become less efficient.",
+   "kind": "view",
+   "part": "other",
+   "note": "Agrees with Asness paper"
+  },
+  {
+   "id": "BRE3-C004",
+   "quote": "when I read about all of the biases I look at them and say that's not us",
+   "kind": "principle",
+   "part": "process",
+   "note": "Says behavioural biases such as loss aversion do not describe the firm"
+  },
+  {
+   "id": "BRE3-C005",
+   "quote": "My view is if you have done the work ahead of time and you have a good fundamental view on what you think a company's going to do for the next 10 and 20 years",
+   "kind": "principle",
+   "part": "process",
+   "note": "Prior fundamental work means a falling price does not trigger fear"
+  },
+  {
+   "id": "BRE3-C006",
+   "quote": "A declining share price doesn't fuss you or fuss us.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Price moves do not change view; rising price does not excite"
+  },
+  {
+   "id": "BRE3-C007",
+   "quote": "there's a fourth and that is the shift in active management from that longer term",
+   "kind": "view",
+   "part": "other",
+   "note": "Fourth reason markets less efficient: pod shops and quants with short horizons"
+  },
+  {
+   "id": "BRE3-C008",
+   "quote": "Um, well, I think it's probably getting longer.",
+   "kind": "view",
+   "part": "other",
+   "note": "How long inefficiencies last"
+  },
+  {
+   "id": "BRE3-C011",
+   "quote": "for sure it takes longer today than a decade ago.",
+   "kind": "view",
+   "part": "other",
+   "note": "Time for mispricing to close"
+  },
+  {
+   "id": "BRE3-C012",
+   "quote": "we absolutely believe that we see greater mispricing today than we've seen in",
+   "kind": "view",
+   "part": "other",
+   "note": "Greater mispricing than in the past, dot-com aside"
+  },
+  {
+   "id": "BRE3-C013",
+   "quote": "I agree with this comment that you expect a bubble once in your",
+   "kind": "view",
+   "part": "other",
+   "note": "Asness comment; today feels like a bubble"
+  },
+  {
+   "id": "BRE3-C014",
+   "quote": "we refused to give a view because we weren't doing work on those companies.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "Declined to opine on dot-com era stocks they had not researched"
+  },
+  {
+   "id": "BRE3-C016",
+   "quote": "just in terms of the attitude of people and what it feels like and frankly the multiple",
+   "kind": "view",
+   "part": "other",
+   "note": "Current market feels like the dot-com bubble"
+  },
+  {
+   "id": "BRE3-C017",
+   "quote": "you can always find arguments to say this time is different but those are the four most dangerous words in",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "BRE3-C019",
+   "quote": "And a good value investor is trying to find uh what's the present value of all future",
+   "kind": "principle",
+   "part": "price",
+   "note": "Could be high or low growth; not net-net investing"
+  },
+  {
+   "id": "BRE3-C020",
+   "quote": "I said that will make me in a way more upset than if I look in 5 to 10 years and realize we were too high",
+   "kind": "example",
+   "part": "process",
+   "note": "Floor and Decor; more upset if forecast too low than too high"
+  },
+  {
+   "id": "BRE3-C023",
+   "quote": "would speculate that 3 years ago with the",
+   "kind": "example",
+   "part": "price",
+   "note": "Floor and Decor became cheap enough on US recession fears"
+  },
+  {
+   "id": "BRE3-C029",
+   "quote": "if you don't want to sell stock at",
+   "kind": "principle",
+   "part": "size",
+   "note": "If you do not want to sell at a hundred, you did not own enough at 60"
+  },
+  {
+   "id": "BRE3-C031",
+   "quote": "the bulk of our returns come from adding a company like Floor and Decor at a good entry point",
+   "kind": "rule",
+   "part": "process",
+   "note": "Returns from entry point, sizing, owning more lower and less higher"
+  },
+  {
+   "id": "BRE3-C032",
+   "quote": "I don't believe in value traps if you've done a full model and you've done your best and you own companies that don't need a high share price",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Value trap equals a forecast error; prefers companies not needing equity"
+  },
+  {
+   "id": "BRE3-C036",
+   "quote": "this is a company with net zero debt and and even in this soft environment they're making lots of money.",
+   "kind": "example",
+   "part": "avoid",
+   "note": "Floor and Decor balance sheet"
+  },
+  {
+   "id": "BRE3-C044",
+   "quote": "there are some companies that you really have to make some sometimes some pretty material",
+   "kind": "principle",
+   "part": "price",
+   "note": "Acquisition accounting requires adjusting GAAP or IFRS earnings"
+  },
+  {
+   "id": "BRE3-C052",
+   "quote": "if you can find companies like that, you know, the share price is going to be higher in 5 years and in 10 years.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Companies like Kinsale with surplus capital"
+  },
+  {
+   "id": "BRE3-C054",
+   "quote": "I don't know why uh we bought more stock",
+   "kind": "anecdote",
+   "part": "size",
+   "note": "Kinsale: bought more after first reported quarter when stock fell 20%"
+  },
+  {
+   "id": "BRE3-C056",
+   "quote": "why wouldn't you take your surplus capital and buy 100% of the shares from your shareholder who has the lowest",
+   "kind": "principle",
+   "part": "other",
+   "note": "How they view buybacks versus dividends"
+  },
+  {
+   "id": "BRE3-C059",
+   "quote": "We didn't take our value up on floor and decor by 100% when the share price doubled.",
+   "kind": "example",
+   "part": "price",
+   "note": "Intrinsic value estimate not moved with share price"
+  },
+  {
+   "id": "BRE3-C060",
+   "quote": "we have an active share of 97 a.5%.",
+   "kind": "anecdote",
+   "part": "size",
+   "note": "Describes the portfolio's difference from indices"
+  }
+ ]
+}

@@ -1,0 +1,664 @@
+{
+ "rules": [
+  {
+   "id": "BLO5-C001",
+   "quote": "I've got four essential methods that reconcile to each other, that help put Berkshire's intrinsic value on a framework.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "intrinsic value from four reconciled methods",
+   "value": "four methods",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Berkshire valuation: sum of parts, GAAP adjusted, price to book, two prong.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C002",
+   "quote": "you've got a very simple price to book. In recent years, I've used 175% of book value, stated Berkshire's books I used before noncontrolling interests",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "price to book",
+   "value": "175% of book value",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Berkshire fair value benchmark in recent years.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C004",
+   "quote": "the railroad in particular are under earnings, I think, relative to what they should earn on a normalized basis. Well, I don't make an adjustment for the under earnings in the railroad",
+   "kind": "rule",
+   "part": "price",
+   "measure": "normalized earnings",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "He does not adjust for railroad under-earning; conservative.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C005",
+   "quote": "we all strip out earnings from the stock portfolio, both realized gains and unrealized gains and losses.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "operating earnings excluding investment gains",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "Earning power of Berkshire excludes stock portfolio results.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C006",
+   "quote": "I also strip out underwriting, whether it's high or low, and assume that Berkshire is going to underwrite over time, but a 5% pretax",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "normalized insurance underwriting margin",
+   "value": "5% pretax",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Normalized underwriting margin assumed for Berkshire insurance.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C007",
+   "quote": "you just do a simple average of my four methods of progression of 9.3% year over year, which gets you to a little over 1.2 trillion.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "average of four valuation methods",
+   "value": "simple average of four methods",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Intrinsic value is the simple average of the four methods.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C009",
+   "quote": "one thing you've got to do is adjust for currency movements. So in the footnote to that operating earnings release, they tell you about any gains or losses on the currency translation",
+   "kind": "rule",
+   "part": "process",
+   "measure": "operating earnings adjusted for currency",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Read the footnote to adjust Berkshire operating earnings.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C010",
+   "quote": "I strip that out, and I think you should strip it out because the currency movement is getting translated into the stocks.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "operating earnings adjusted for currency",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Strips currency effect on yen debt from Berkshire earnings.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C018",
+   "quote": "I like the stock down or not up, because we've always got cash and cash flows to put to work.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Prefers lower prices because clients' cash keeps arriving.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C019",
+   "quote": "And we like buying stocks cheap. And I think Greg's going to wind up doing the same thing.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "price to intrinsic value",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Buys when price is below value.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C029",
+   "quote": "what I found over my 35 years managing money and breeding proxy statement is you just have to get used to tasting a little bit of your vomit. And if it's too much vomit, then you need to move on.",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "executive compensation alignment",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Tolerates some misalignment in pay; leaves when too much or when integrity is lacking.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C042",
+   "quote": "I take the five variables that make up return dollar, sales growth, change in the share count, the multiple and the margin which all four of those are multiplicative factors.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "five-factor return decomposition",
+   "value": "five variables",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "yes",
+   "note": "Return decomposition in his letter: sales growth, share count, multiple, margin, plus dividend yield.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C062",
+   "quote": "the way we like to see our companies do it is there's an acknowledgment that the stock is trading at a discounted fair value, and we don't have a better use for the capital.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "buyback when price is below value",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "How he wants portfolio companies to repurchase shares.",
+   "rule_status": "both"
+  },
+  {
+   "id": "BLO5-C076",
+   "quote": "We get together for four days in Saint Louis and go through 12 or 13 companies and have a lot of great discussions and eat well and drink well",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "four days; 12 or 13 companies",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Annual roundtable of peers discussing companies.",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "BLO5-C003",
+   "quote": "And I find over different periods of time, some of my measures are more meaningful and more relevant than others. You tend to get distortions.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Why he keeps several valuation methods side by side."
+  },
+  {
+   "id": "BLO5-C008",
+   "quote": "the stock's trading at about $0.85 on the dollar a fair value.",
+   "kind": "view",
+   "part": "price",
+   "note": "Berkshire at the time of the talk, per his own intrinsic value."
+  },
+  {
+   "id": "BLO5-C011",
+   "quote": "they put their foot on the gas, which they should be when they're as profitable as they are at the moment. You want as much business as you can get.",
+   "kind": "principle",
+   "part": "other",
+   "note": "Insurance: grow volume while underwriting is highly profitable (Geico)."
+  },
+  {
+   "id": "BLO5-C012",
+   "quote": "Those are non-operating. Those are simply a reflection of businesses that we bought, don't have the earning power anymore relative to what we paid for them. Most companies will exclude those from earnings.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Berkshire includes goodwill write-downs in operating earnings; he treats them as non-operating."
+  },
+  {
+   "id": "BLO5-C013",
+   "quote": "for 13 years in a row, they ran insurance premiums down from $232 million to $50 million because the insurance prices were not adequate.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Berkshire insurance discipline: shrink premiums when prices are inadequate; lesson: disciplined underwriting."
+  },
+  {
+   "id": "BLO5-C014",
+   "quote": "I think the price to book and the two prong are probably a little more reflective of value today, because there's an underwriting in a couple of subsidiaries that are pretty key",
+   "kind": "view",
+   "part": "price",
+   "note": "Which of his methods he trusts more for Berkshire this year."
+  },
+  {
+   "id": "BLO5-C015",
+   "quote": "9.3% growth in intrinsic value is kind of in line with what I would expect annually, on average for the next 10 or 15 years, and that would be between 10 and 12%",
+   "kind": "view",
+   "part": "price",
+   "note": "Expected growth of Berkshire intrinsic value per year."
+  },
+  {
+   "id": "BLO5-C016",
+   "quote": "You shouldn't do it with precision, but the stock is trading at a reasonable discount to fair value to where maybe a little bit cheaper.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Intrinsic value is a range, not a precise number."
+  },
+  {
+   "id": "BLO5-C017",
+   "quote": "And I was buying it in August on the B shares at 460. I was buying it a couple of weeks ago for 84.",
+   "kind": "anecdote",
+   "part": "buy",
+   "note": "Bought Berkshire B shares in August and again recently."
+  },
+  {
+   "id": "BLO5-C020",
+   "quote": "capital allocation needs to be done by Greg. It needs to be done by Warren's replacement. Because when you get into the teeth of a financial crisis or a recession, you're weighing opportunity cost.",
+   "kind": "principle",
+   "part": "process",
+   "note": "About Berkshire capital allocation in a crisis."
+  },
+  {
+   "id": "BLO5-C021",
+   "quote": "I'm going to judge Greg by how hard he leans into opportunity when it comes, and it's only going to come in a crisis or recession.",
+   "kind": "view",
+   "part": "other",
+   "note": "How he will judge Greg Abel."
+  },
+  {
+   "id": "BLO5-C022",
+   "quote": "you will never recover if you're sitting on cash earning 3% for too long. If you compound stocks linearly at 10%.",
+   "kind": "principle",
+   "part": "size",
+   "note": "Opportunity cost of holding cash; table in his letter."
+  },
+  {
+   "id": "BLO5-C023",
+   "quote": "you've got to have a 30 or 40 or 50% drawdown to have justified owning the cash.",
+   "kind": "principle",
+   "part": "size",
+   "note": "How large a fall is needed to justify a long cash holding."
+  },
+  {
+   "id": "BLO5-C024",
+   "quote": "There's no return on equity hurdle. There's no hurdle that that would wind up being short term in nature, that I think would be an improvement over being paid a sum of money, a good sum of money.",
+   "kind": "principle",
+   "part": "other",
+   "note": "On Greg Abel's pay at Berkshire."
+  },
+  {
+   "id": "BLO5-C025",
+   "quote": "there's an alignment when you reach into your own pocket and chunk down very real capital, your livelihood is driven by how Berkshire does.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Directors and managers who buy stock with own money; Berkshire example."
+  },
+  {
+   "id": "BLO5-C026",
+   "quote": "There's a lot to integrity and morality. And either you've got it or you don't. And there's no pay package. There's no compensation structure that's going to alter behavior",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Management character matters more than pay design."
+  },
+  {
+   "id": "BLO5-C027",
+   "quote": "There's just too much short termism that comes with the way most comp structures are structured, and it's the ones that align properly.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Most pay structures drive short-term behavior."
+  },
+  {
+   "id": "BLO5-C028",
+   "quote": "Things like return on capital that where you tend to get better behavior.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Compensation tied to return on capital produces better behavior."
+  },
+  {
+   "id": "BLO5-C030",
+   "quote": "I love AI for its search capability. And so recently I said Gemini said run supper's 30.5 portfolio and summarized the top 20 holdings through their proxy statements on how each company's compensation systems work.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "Used an AI tool to summarise pay hurdles of his top 20 holdings; found it accurate."
+  },
+  {
+   "id": "BLO5-C031",
+   "quote": "I've talked about Commons many, many times and how they got a return on capital hurdle motivation.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Holding with pay tied to return on capital; name garbled in caption."
+  },
+  {
+   "id": "BLO5-C032",
+   "quote": "Dollar general it has a three year rolling return on invested capital. Then they throw in their bonus, which uses EBITDA, which is a terrible way to do it",
+   "kind": "example",
+   "part": "buy",
+   "note": "Dollar General pay has ROIC hurdle; he dislikes the EBITDA bonus."
+  },
+  {
+   "id": "BLO5-C033",
+   "quote": "the ones that I really struggle with are the ones that are adjusted EBITDA heavy, or where you're motivated by sales growth with no tie to profitability.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Pay structures he finds hardest to accept."
+  },
+  {
+   "id": "BLO5-C034",
+   "quote": "they're measuring comp based on back to Starbucks based on same store sales growth and operating income. Well, there's no tie to the capital earned at each of the stores",
+   "kind": "example",
+   "part": "avoid",
+   "note": "Starbucks pay has no tie to capital; lesson: pay should link to returns on capital."
+  },
+  {
+   "id": "BLO5-C035",
+   "quote": "They've been a huge growth story, and they're compensated based on revenue growth and pretax income. It's it's suitable for what they do. They don't have an EBITDA structure. They run net cash on the balance sheet. They've never resorted to leverage.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Deckers: growth company with net cash and no leverage; pay on revenue growth and pretax income is fine; big position."
+  },
+  {
+   "id": "BLO5-C036",
+   "quote": "if you're motivated by EBITDA and revenue growth, you could put a whole bunch of business on the books and not have any of that make any money",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Why EBITDA-based pay is poor in capital-heavy businesses."
+  },
+  {
+   "id": "BLO5-C037",
+   "quote": "And so you've got to be careful with comp and make sure you're not too disciplined. But you almost always taste a little bit of your vomit with everything you own.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Expect some compensation flaws in nearly every holding."
+  },
+  {
+   "id": "BLO5-C038",
+   "quote": "Profit margins are durably higher than they were when we were more of a manufacturing based economy.",
+   "kind": "view",
+   "part": "other",
+   "note": "US profit margins; market view."
+  },
+  {
+   "id": "BLO5-C039",
+   "quote": "Now, I do think there's still a mean reverting aspect to margins, but I've still I've seen papers and commentary say that because margins are higher, multiple should be higher.",
+   "kind": "view",
+   "part": "price",
+   "note": "Margins mean revert, but around a higher level."
+  },
+  {
+   "id": "BLO5-C040",
+   "quote": "if you could argue that returns on capital are durably higher than I think the multiple on a higher return on capital business should be higher.",
+   "kind": "principle",
+   "part": "price",
+   "note": "A higher multiple needs durably higher return on capital, not just higher margin."
+  },
+  {
+   "id": "BLO5-C041",
+   "quote": "The historical cost in what's been an inflationary period for the last few years. Book values are understated, meaning returns on equity are overstated.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Why return on equity is overstated now."
+  },
+  {
+   "id": "BLO5-C043",
+   "quote": "And it's really hard to get to more than a 5% return. And depending on where margins and multiples head from here, you can get to a loss for a decade, which is what happened after the 1999 peak.",
+   "kind": "view",
+   "part": "price",
+   "note": "Index return outlook from high margins and multiples."
+  },
+  {
+   "id": "BLO5-C044",
+   "quote": "At a point, more and more leverage is deleterious to economic growth. It's the law of diminishing returns.",
+   "kind": "principle",
+   "part": "other",
+   "note": "Debt to GDP and growth."
+  },
+  {
+   "id": "BLO5-C045",
+   "quote": "long run average growth is a big component to what you should pay for an asset.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Growth drives the multiple one should pay."
+  },
+  {
+   "id": "BLO5-C046",
+   "quote": "Faster growing asset warrants, a higher PE, lower growing asset, more PE. If aggregate growth on a real population adjusted growth in the economy, maybe the long run average is not 17 or 16 or even 15. Maybe it's supposed to be 13.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Caption says more PE for lower growth; meaning lower. Long-run index PE maybe 13."
+  },
+  {
+   "id": "BLO5-C047",
+   "quote": "The Mag seven were 8% of the S&P 514 or 15 years ago. There are 37% of the stock market sitting there trading at 30 plus times earnings.",
+   "kind": "view",
+   "part": "price",
+   "note": "Concentration of the largest tech stocks in the index."
+  },
+  {
+   "id": "BLO5-C048",
+   "quote": "These things are rapidly turning into EBITDA stories, which is incredible because they were net cash on the balance sheet, free cash generating machines that didn't take any capital",
+   "kind": "view",
+   "part": "price",
+   "note": "Large tech and AI spenders; shift to heavy capital spending."
+  },
+  {
+   "id": "BLO5-C049",
+   "quote": "when you put CapEx on the balance sheet, regardless of the number of years over which you amortize it for depreciation, you're putting depreciation expense, which largely is maintenance on the balance sheet",
+   "kind": "principle",
+   "part": "price",
+   "note": "Capex becomes depreciation and interest that hit margins."
+  },
+  {
+   "id": "BLO5-C050",
+   "quote": "the profit margins of what had been capitalized businesses are not only at risk, that they're far more likely than not to contract over the next period of years",
+   "kind": "view",
+   "part": "price",
+   "note": "Large tech margins at risk from AI capital spending."
+  },
+  {
+   "id": "BLO5-C051",
+   "quote": "I think you're at an inflection point and you could say it's an inflection point for the S&P 500, but it's probably an inflection point for the most richly valued of this large corner of the S&P 500.",
+   "kind": "view",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "BLO5-C052",
+   "quote": "You take margins down from today's 12.8% to ten, and you're going to crucify a 26 multiple.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Multiples fall when margins fall."
+  },
+  {
+   "id": "BLO5-C053",
+   "quote": "So multiples come in when margins come in. Wall Street investors in general don't like compressing profit margins.",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "BLO5-C054",
+   "quote": "To me, there's there is a mean reverting, but it's at a higher level. It's at a durably higher level.",
+   "kind": "view",
+   "part": "price",
+   "note": "Profit margin mean reversion at a higher level."
+  },
+  {
+   "id": "BLO5-C055",
+   "quote": "It's you're putting depreciation on the income statement, depreciation expense, and it's a real expense. It's a real charge.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Depreciation is a real cost even if cash capex is separate."
+  },
+  {
+   "id": "BLO5-C056",
+   "quote": "As far as I can tell, aggregate revenues supported on this incremental CapEx are about $30 billion.",
+   "kind": "view",
+   "part": "other",
+   "note": "Hyperscaler capex of about $400 billion implies $40 billion yearly depreciation."
+  },
+  {
+   "id": "BLO5-C057",
+   "quote": "if I'm not a venture capitalist, so I would be a terrible venture capitalist because I don't have vision.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Does not invest like a venture capitalist."
+  },
+  {
+   "id": "BLO5-C058",
+   "quote": "But if I'm going to put $11 billion in a business, I want to own $11 billion of the capital or the assets, and there may be a lot of growth to come.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Seen through the OpenAI funding rounds: pay for what you own."
+  },
+  {
+   "id": "BLO5-C059",
+   "quote": "I don't think they will raise enough money to have the resources to be the one that wins this thing.",
+   "kind": "view",
+   "part": "other",
+   "note": "OpenAI in the AI capex race."
+  },
+  {
+   "id": "BLO5-C060",
+   "quote": "I don't need to play in the game, but I think it's a tough hurdle.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Stays out of the AI arms race."
+  },
+  {
+   "id": "BLO5-C061",
+   "quote": "I don't see how you've got enough revenue and then profit opportunity to make the whole thing generate a return on capital.",
+   "kind": "view",
+   "part": "price",
+   "note": "AI capital spending."
+  },
+  {
+   "id": "BLO5-C063",
+   "quote": "if we've got opportunities to make good and great returns on equity or capital, doing something else, that we should do that first and don't do it with leverage and and excessively put the company at risk",
+   "kind": "rule",
+   "part": "buy",
+   "note": "Companies should reinvest at good returns first; no leveraged buybacks."
+  },
+  {
+   "id": "BLO5-C064",
+   "quote": "what you get as a buy high, sell low mentality, because most companies are price sensitive to their share repurchases, they're simply trying to offset the dilution.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Caption may mean price insensitive. Index companies' buyback behavior."
+  },
+  {
+   "id": "BLO5-C065",
+   "quote": "if 30 to 40% of what every company makes goes to retire shares, you have not shrunk the share count who got rich, the executives.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Buybacks mostly offset dilution from executive pay."
+  },
+  {
+   "id": "BLO5-C066",
+   "quote": "That was money that was spent simply levitating stock to make executives rich, driving up the stock price to higher and higher levels.",
+   "kind": "view",
+   "part": "avoid",
+   "note": "S&P 500 buybacks."
+  },
+  {
+   "id": "BLO5-C067",
+   "quote": "the share repurchases have been largely folly because they're not executed the way they should be executed.",
+   "kind": "view",
+   "part": "avoid",
+   "note": ""
+  },
+  {
+   "id": "BLO5-C068",
+   "quote": "I don't think there's any regulatory scheme that can fix it.",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "BLO5-C069",
+   "quote": "I guarantee you that the proxy voting companies, when they weigh in on governance, don't look at it the right way.",
+   "kind": "view",
+   "part": "process",
+   "note": "Proxy advisers are not aligned with shareholders."
+  },
+  {
+   "id": "BLO5-C070",
+   "quote": "They're going to consume more than all of the cash flow from operations from Microsoft, meta, Google, Amazon, that there's less capacity to keep buying the stocks back.",
+   "kind": "view",
+   "part": "other",
+   "note": "Capex rises while buybacks slow in the largest companies."
+  },
+  {
+   "id": "BLO5-C071",
+   "quote": "if fewer dollars are committed to the share repurchase, one of those big supports for stock prices goes away.",
+   "kind": "view",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "BLO5-C072",
+   "quote": "a rising share count is deleterious to the investors return.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Share count growth hurts holders."
+  },
+  {
+   "id": "BLO5-C073",
+   "quote": "So we'll never sell the firm. I hope at 57 I get at least another three three decades to do what I'm doing. I love what I do",
+   "kind": "rule",
+   "part": "process",
+   "note": "Firm succession: never sell the firm."
+  },
+  {
+   "id": "BLO5-C074",
+   "quote": "We've got young investment people working with us that are evolving and growing. We have a plan in place to essentially respectably with a good friend of mine, merge our operations in the event that I or he he running his firm would, depart suddenly.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Succession plan: merge operations with a friend's firm if he departs."
+  },
+  {
+   "id": "BLO5-C075",
+   "quote": "This is my roundtable, where I've got 30, 32 of really my best friends, colleagues, contemporaries, peers in the investment world that I've got in over the years.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "Annual roundtable group of peers."
+  },
+  {
+   "id": "BLO5-C077",
+   "quote": "I've got enough people in my universe that would, I believe, would be candid and say, Chris, you know, you're starting to slow down.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Safeguard against his own cognitive decline."
+  },
+  {
+   "id": "BLO5-C078",
+   "quote": "I just calculated that Berkshire could decline by 99.3% and share price, and still adopt from the S&P 500.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Berkshire versus the S&P 500 over the long run."
+  },
+  {
+   "id": "BLO5-C079",
+   "quote": "The differential of putting capital to work near a secular peak, not even at. But if you do it at a secular peak or at a secular low, the difference compounding series.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Starting valuation drives long-run returns; letter table of peaks and troughs."
+  },
+  {
+   "id": "BLO5-C080",
+   "quote": "So Berkshire Hathaway on Warren's watch outperformed the S&P 500 over nearly a century, buying the market at the absolute low, I think,",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Berkshire from 1965 beat buying the S&P 500 at its 1932 low."
+  },
+  {
+   "id": "BLO5-C081",
+   "quote": "I write the thing at a level where I know Warren is going to read it.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "How he writes his annual letter."
+  },
+  {
+   "id": "BLO5-C082",
+   "quote": "So I try to write, for myriad audience that are have different levels of sophistication, but I always put, reasonable amount of effort into it",
+   "kind": "rule",
+   "part": "process",
+   "note": "Writes the client letter for readers of different sophistication."
+  }
+ ]
+}

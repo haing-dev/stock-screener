@@ -1014,3 +1014,21 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
 12. **Texts not reachable on 2026-12-10.** The PC bridge was not connected during the whole session. Waiting on the
    PC: held-out documents GRE6 and DAV3; all documents of Rochon, Bloomstran, Shaposhnik, Brenton, Pabrai; every
    WRDS step (recall, scorecard). The Drive connector is not used for transcripts (CLAUDE.md rule).
+13. **Texts fetched and read (2026-12-10, PC connected 02:53 UTC).** 20 library documents fetched and hashed
+   (9b851ed) before reading; 20 Sonnet readers (every quote verbatim); blind Opus checks per investor with keys
+   committed first (187d89a, 9fa741a); third readings; cards (Opus); held-out tests (Opus). Numbers in
+   `pilot/batch3/OUT_OF_SCOPE.md`. Held-out gate (P5, 70%): Greenblatt 47%, Davis 30%, Rochon 68%, Shaposhnik 56%,
+   Brenton 69%, Bloomstran 57% = all six FAIL; no recipe was written for anyone. Brenton's planted test read 8 of 10:
+   one altered-number plant had its number outside the quote the verifier sees (cannot be caught by construction);
+   noted, not re-scored, since the batch is withdrawn.
+14. **SCOPE CORRECTION BY THE USER (2026-12-10): A17 IS WITHDRAWN.** User: "please don't do monish pabrai", then "we
+   only agreed to do top performing investors (those with materials)". The entry rule of item 2 (record rules not
+   applied) was this file's own reading of her direction and was wrong. In scope are only investors on the roster by
+   the record rule (A12, roster of 15) who have materials. None of the seven batch-3 investors is on it. Consequences:
+   (a) batch 3 stops here: no recipe, no recall, no back-test, no screen, nothing on the site; the files stay as a
+   record marked out of scope; (b) the site text returns to nine investors read (the seven were never part of the
+   roster and no test was run on them); (c) item 10's recipe form for Greenblatt is void; (d) roster investors not
+   yet read: Greenberg, Robotti, Sacerdote, Singer (about one long document each), August (two short articles),
+   Harnisch (nothing). One document cannot be split into a writing set and a held-out document, so P3 and P5 cannot
+   be applied to them until more material is in the library. No reading is started without the user's word.
+

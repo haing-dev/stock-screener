@@ -1,0 +1,21 @@
+{"matches": [
+ {"id": "BLO5-C001", "match": "yes", "card_rule": "RPB1", "why": "Berkshire valued by several methods that reconcile = RPB1."},
+ {"id": "BLO5-C002", "match": "yes", "card_rule": "RPB8", "why": "175% of book as Berkshire yardstick; same number as RPB8."},
+ {"id": "BLO5-C004", "match": "yes", "card_rule": "RPB2", "why": "No upward normalisation of railroad earnings; RPB2 capitalises without cyclical adjustment."},
+ {"id": "BLO5-C005", "match": "yes", "card_rule": "RPB2", "why": "Strip realised and unrealised portfolio gains from earning power = RPB2."},
+ {"id": "BLO5-C006", "match": "yes", "card_rule": "RP7", "why": "Normalised 5% pre-tax underwriting margin; same number as RP7."},
+ {"id": "BLO5-C007", "match": "yes", "card_rule": "RPB1", "why": "Intrinsic value from several reconciled methods (here averaged) = RPB1."},
+ {"id": "BLO5-C009", "match": "no", "card_rule": "", "why": "Currency adjustment from footnote; no process rule on it (earnings adjustments are price-part RPB2)."},
+ {"id": "BLO5-C010", "match": "no", "card_rule": "", "why": "Currency stripping; no process rule on the card covers it."},
+ {"id": "BLO5-C018", "match": "yes", "card_rule": "RB8", "why": "Prefers lower price because new client cash is put to work = RB8."},
+ {"id": "BLO5-C019", "match": "yes", "card_rule": "RP2", "why": "Buy stocks cheap, below value = RP2."},
+ {"id": "BLO5-C029", "match": "no", "card_rule": "", "why": "Tolerance of pay misalignment; avoid part has no pay rule (RB4 is buy part)."},
+ {"id": "BLO5-C042", "match": "no", "card_rule": "", "why": "Five-factor decomposition is on card as process RC1; claim is price part."},
+ {"id": "BLO5-C062", "match": "no", "card_rule": "", "why": "No buy rule on buybacks done below fair value."},
+ {"id": "BLO5-C076", "match": "no", "card_rule": "", "why": "Same roundtable idea as RC8, but 4 days vs 3 days differs more than 20%."}
+],
+"contradictions": [
+ {"id": "BLO5-C024", "card_rule": "RB4", "status": "open", "why": "Says no return-on-equity hurdle would improve on a fixed sum for Abel's pay, against pay tied to return on capital; not recorded on the card."},
+ {"id": "BLO5-C035", "card_rule": "RB4", "status": "open", "why": "Deckers pay on revenue growth and pretax income called suitable (no return-on-capital tie); card records no exception."},
+ {"id": "BLO5-C004", "card_rule": "RP6", "status": "closed", "why": "Refuses to normalise railroad under-earning vs mid-cycle normalisation; card RPB2 records Berkshire capitalised without cyclical adjustment (BRK scope)."}
+]}
