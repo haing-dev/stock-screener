@@ -1,0 +1,7 @@
+[
+ {"tid": "T01", "answer": "not_rule", "why": "Self-description as business owners; names no decision"},
+ {"tid": "T02", "answer": "not_rule", "why": "Anecdote about framed mistakes; no investment decision named"},
+ {"tid": "T03", "answer": "rule", "why": "States what the fund buys: durable overlooked businesses"},
+ {"tid": "T04", "answer": "rule", "why": "Buys AI enablers that gain even if spending returns low"},
+ {"tid": "T05", "answer": "rule", "why": "Management evaluation requires CEOs investing money as their own"}
+]

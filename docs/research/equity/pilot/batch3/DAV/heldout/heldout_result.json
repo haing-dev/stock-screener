@@ -1,0 +1,37 @@
+{
+ "matches": [
+  {"id": "DAV3-C001", "match": "no", "card_rule": "", "why": "Two-question process (what business, what price); no card process rule states it."},
+  {"id": "DAV3-C002", "match": "no", "card_rule": "", "why": "Extreme cheapness can justify lower quality; no card price rule trades quality against price."},
+  {"id": "DAV3-C003", "match": "no", "card_rule": "", "why": "Goal to own forever; card has no holding-period or process rule on it."},
+  {"id": "DAV3-C004", "match": "yes", "card_rule": "RP3", "why": "Return from earnings yield, not re-rating = no multiple expansion assumed."},
+  {"id": "DAV3-C005", "match": "no", "card_rule": "", "why": "Return on capital, moats, balance sheet checklist; card has no return-on-capital or moat buy rule."},
+  {"id": "DAV3-C006", "match": "no", "card_rule": "", "why": "Management evaluation as process step; card has no process rule on it (RB1 is buy, owner-operators)."},
+  {"id": "DAV3-C007", "match": "yes", "card_rule": "RB1", "why": "Managers investing money as if their own = owner-operators standing alongside shareholders."},
+  {"id": "DAV3-C008", "match": "yes", "card_rule": "RP1", "why": "Adjust accounts because GAAP is a convention = owner earnings, not reported accounting profit."},
+  {"id": "DAV3-C009", "match": "yes", "card_rule": "RP1", "why": "Owner earnings concept in each business; same measure."},
+  {"id": "DAV3-C011", "match": "no", "card_rule": "", "why": "Compounding machines; card buy rules cover owner-operators, resilience, overlooked durability, enablers, not compounding."},
+  {"id": "DAV3-C014", "match": "no", "card_rule": "", "why": "Sector weights result from stock picking; RX7 is following economy across industries, a different idea."},
+  {"id": "DAV3-C018", "match": "no", "card_rule": "", "why": "Culture as durable advantage; card has no culture rule."},
+  {"id": "DAV3-C019", "match": "yes", "card_rule": "RS2", "why": "20-25 names vs index = concentrated relative to averages; card gives no number, same direction."},
+  {"id": "DAV3-C020", "match": "no", "card_rule": "", "why": "Avoid companies optimized to the upcycle (balance sheet risk); card's only avoid rule is management alignment."},
+  {"id": "DAV3-C021", "match": "no", "card_rule": "", "why": "Read culture from accounting choices (reserves); no card process rule."},
+  {"id": "DAV3-C027", "match": "no", "card_rule": "", "why": "Pay fair price for profitable growth; card price rules are owner earnings, P/E 14-15, no multiple expansion."},
+  {"id": "DAV3-C028", "match": "no", "card_rule": "", "why": "Research on durability of growth; no card process rule."},
+  {"id": "DAV3-C029", "match": "no", "card_rule": "", "why": "Low valuation with durable growth; no card price rule joins valuation and growth."},
+  {"id": "DAV3-C034", "match": "yes", "card_rule": "RB3", "why": "Durable overlooked businesses; same idea."},
+  {"id": "DAV3-C037", "match": "no", "card_rule": "", "why": "Five-category AI lens is process; card's RB4 (enablers) is buy part, a narrower idea."},
+  {"id": "DAV3-C038", "match": "no", "card_rule": "", "why": "Buy emerging winners not needing capital; RB4 says enablers, not picking emerging winners (opposite)."},
+  {"id": "DAV3-C039", "match": "yes", "card_rule": "RB4", "why": "Enablers that benefit from the spending wave without its risk; same idea."},
+  {"id": "DAV3-C041", "match": "no", "card_rule": "", "why": "AI-user banks with scale and tech stack; no card buy rule (AI users only a view)."},
+  {"id": "DAV3-C044", "match": "no", "card_rule": "", "why": "Do not overpay for low-growth protected businesses; no card price rule."},
+  {"id": "DAV3-C045", "match": "no", "card_rule": "", "why": "Do not pay at the top of a cycle; no card price rule on cyclicals."},
+  {"id": "DAV3-C047", "match": "no", "card_rule": "", "why": "Low fees (part other); card has no matching rule."},
+  {"id": "DAV3-C048", "match": "yes", "card_rule": "RX10", "why": "Own money alongside clients; card firm conduct includes own money in every fund."},
+  {"id": "DAV3-C052", "match": "yes", "card_rule": "RX8", "why": "Hold discipline when market on a tear = accept being out of sync in momentum markets."},
+  {"id": "DAV3-C054", "match": "no", "card_rule": "", "why": "Yearly check whether companies got stronger; no card process rule."},
+  {"id": "DAV3-C055", "match": "no", "card_rule": "", "why": "Focus on businesses and process; no specific card process rule."}
+ ],
+ "contradictions": [
+  {"id": "DAV3-C038", "card_rule": "RB4", "status": "open", "why": "In AI, focus on emerging winners that need no new capital vs RB4 invest in enablers, not in picking emerging winners; same AI scope, card does not record it."}
+ ]
+}

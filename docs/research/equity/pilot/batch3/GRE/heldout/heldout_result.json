@@ -1,0 +1,27 @@
+{
+ "matches": [
+  {"id": "GRE6-C005", "match": "yes", "card_rule": "Rprice5", "why": "Owner-style cash-flow valuation of the whole business; card values on EV and unlevered operating earnings (EBITDA minus maintenance capex)."},
+  {"id": "GRE6-C006", "match": "no", "card_rule": "", "why": "No card price rule rejects statistical low price/book or price/sales value; Rprice14 only bars P/S where debt differs."},
+  {"id": "GRE6-C012", "match": "no", "card_rule": "", "why": "Hundreds of long and short stocks; card size rules say 5-8 positions or about 30 (formula)."},
+  {"id": "GRE6-C013", "match": "no", "card_rule": "", "why": "130/30 long-short exposure; card has no gross/net exposure rule."},
+  {"id": "GRE6-C021", "match": "no", "card_rule": "", "why": "Short book sizing (few basis points per name); card has no short position sizing rule."},
+  {"id": "GRE6-C023", "match": "no", "card_rule": "", "why": "Shorts paired against preferred longs; card's only short (Rprocess13 spin-off stub) is a different part and idea."},
+  {"id": "GRE6-C024", "match": "yes", "card_rule": "Rprice1", "why": "Fundamental estimate of worth as the price basis; card buys at a discount to fundamentally estimated value."},
+  {"id": "GRE6-C025", "match": "yes", "card_rule": "Ravoid6", "why": "Same idea: no price momentum in stock selection."},
+  {"id": "GRE6-C026", "match": "no", "card_rule": "", "why": "Momentum balanced long vs short for risk control; card has no size/risk-control rule on momentum."},
+  {"id": "GRE6-C027", "match": "no", "card_rule": "", "why": "Quantitative portfolio risk management; card size rules cover only holding counts and weights."},
+  {"id": "GRE6-C028", "match": "yes", "card_rule": "Rsize1", "why": "Six to eight names; card says five to eight positions (overlapping range)."},
+  {"id": "GRE6-C041", "match": "yes", "card_rule": "Rprocess3", "why": "Builds own data rather than outside database; card rebuilds company numbers rather than taking them as given."},
+  {"id": "GRE6-C042", "match": "no", "card_rule": "", "why": "Backward-looking reported financials; no card process rule; card's own practice is forward normalized earnings (Rprice7)."},
+  {"id": "GRE6-C044", "match": "yes", "card_rule": "Rbuy15", "why": "Same idea: invests mostly in the United States."},
+  {"id": "GRE6-C045", "match": "yes", "card_rule": "Rbuy6", "why": "Yard-sale, oddly created situations match neglected, complicated areas such as spin-offs and bankruptcies."},
+  {"id": "GRE6-C047", "match": "no", "card_rule": "", "why": "Hold great businesses; card has no sell rule (sell part: none stated)."},
+  {"id": "GRE6-C048", "match": "no", "card_rule": "", "why": "Trade cheap ones, hold good businesses long term; card has no sell rule."},
+  {"id": "GRE6-C050", "match": "yes", "card_rule": "Rbuy4", "why": "Good businesses that invest money well = incremental return on new money invested."},
+  {"id": "GRE6-C051", "match": "yes", "card_rule": "Rbuy1", "why": "Make sure it is a good business; card buys good businesses with high return on capital."}
+ ],
+ "contradictions": [
+  {"id": "GRE6-C042", "card_rule": "Rprice7", "status": "open", "why": "Gotham's own (2024) funds look backwards at reported financials, not forwards; card scope note (item 2) limits trailing earnings to the published formula and keeps forward normalized earnings as his own practice. Not recorded as a dated change."},
+  {"id": "GRE6-C049", "card_rule": "Rprice1", "status": "closed", "why": "Paying $8 for $10 (80%) when value grows 12-14% vs buy at 50-60%; card records higher price for very good/growing businesses as different scope (section 4 item 3; Rbuy5)."}
+ ]
+}

@@ -1,0 +1,620 @@
+{
+ "rules": [
+  {
+   "id": "DAV3-C001",
+   "quote": "the entire investment process boils down to these two questions. What? What sort of businesses do we want to own and how much do we pay for them?",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "What business to own and what to pay",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C002",
+   "quote": "You may own a slightly lower quality business because the price is so extreme.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "business quality vs price",
+   "value": "",
+   "direction": "",
+   "strength": "sometimes",
+   "computable_final": "proxy",
+   "note": "price can justify lower quality",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C003",
+   "quote": "Because we buy businesses thinking we will. Our goal is to own it forever.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "goal is to hold forever",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C004",
+   "quote": "Our goal is for the return to be driven by the yield earnings yield on the business over time, not by some change in the valuation and finding an exit strategy.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "earnings yield",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "return meant to come from earnings yield, not re-rating",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C005",
+   "quote": "the nature of the business, the returns on capital, the competitive modes, uh, the the, the bat nature, the balance sheet, the risks, and very importantly, the character of the people running it.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "return on capital",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "list of business characteristics he looks at",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C006",
+   "quote": "We spend a lot of time on management evaluation",
+   "kind": "rule",
+   "part": "process",
+   "measure": "management quality",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C007",
+   "quote": "that ability to be resilient, to adapt, but always to be investing the money as if it's your own.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "management quality",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "what he wants in CEOs",
+   "rule_status": "third"
+  },
+  {
+   "id": "DAV3-C008",
+   "quote": "it is understanding, uh, uh, the, uh, incremental returns on capital and it's adjusting the balance sheet, every account on the balance sheet, because of course, GAAP earnings is a convention,",
+   "kind": "rule",
+   "part": "price",
+   "measure": "incremental return on capital, adjusted accounts",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "valuation starts from adjusted statements",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C009",
+   "quote": "build in an IRR and internal rate of return. Uh forecast. We work on this concept of owner earnings in each business.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "owner earnings; IRR forecast",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C011",
+   "quote": "we're trying to own businesses that are compounding machines.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "earnings compounding",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C014",
+   "quote": "up with a focus on a particular sector, it's not necessarily because of a view of the sector. It's because the individual companies",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "sector weights come from stock picking",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C018",
+   "quote": "we are looking for the companies that we feel can be compounding machines, and we're looking for the companies where their culture creates a durable advantage.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "culture",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "financials",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C019",
+   "quote": "We only have 20, 25 names. And uh, they, you know, 20 or 25 names are probably 80% of of the index.",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "20 to 25 names",
+   "direction": "between",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "financial fund",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C020",
+   "quote": "we are not going to own the companies that are optimized to the upcycle.",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "balance sheet risk",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "financials; First Republic, Silicon Valley case",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C021",
+   "quote": "You identify culture by accounting choices. Look at how accident your reserves develop at insurance companies.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "reserve development, credit losses",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "financials; reserves, duration, mark to market",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C027",
+   "quote": "we tend to be more open to paying a fair price for a company that can grow profitably than the typical value investor.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "profitable growth",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C028",
+   "quote": "so much of our research is about the durability of the growth",
+   "kind": "rule",
+   "part": "process",
+   "measure": "growth durability",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C029",
+   "quote": "low cost fast growth, low low valuation and durable sustainable growth.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "valuation vs growth",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "what his dad called the value investor's dream",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C034",
+   "quote": "we land in the middle is with this idea that there are durable overlooked businesses right now.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "durability and low valuation",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "third"
+  },
+  {
+   "id": "DAV3-C037",
+   "quote": "every company we look at falls into one of five categories.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "AI lens: emerging winners, enablers, users, protected, walking dead",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C038",
+   "quote": "focus on the businesses that have a real shot at being emerging winners but do not have to constantly raise capital.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "external capital need",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "AI emerging winners",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C039",
+   "quote": "They're the ones that that are going to benefit from the spending wave, but will not be penalized if the return on the spending is very low.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "AI enablers: analog chips, equipment, natural gas, copper",
+   "rule_status": "third"
+  },
+  {
+   "id": "DAV3-C041",
+   "quote": "So there we focus on the banks that are have the scale, the tech stack and the management to do it.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "scale and technology",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "AI users, banks",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C044",
+   "quote": "here you have to be careful because you don't have high growth rates. So you don't want to overpay.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "protected category, e.g. Tyson",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C045",
+   "quote": "And there's cyclical businesses. So you don't want to pay it at the top of a cycle.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "cyclicals",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C047",
+   "quote": "we're lucky because we're one we're a very we charge low fees.",
+   "kind": "rule",
+   "part": "other",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C048",
+   "quote": "we run it with what I would call a real family office mindset with our own money alongside in a very low cost operation.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C052",
+   "quote": "when we're in an environment where the market is on a tear and people are saying, oh, you're dinosaurs, we're able to hold our discipline.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "when the market is on a tear",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C054",
+   "quote": "What we look at every year, did the companies get stronger?",
+   "kind": "rule",
+   "part": "process",
+   "measure": "business value growth",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "judges research by business progress, not stock price",
+   "rule_status": "both"
+  },
+  {
+   "id": "DAV3-C055",
+   "quote": "we're focused on the businesses on the process and not just",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "DAV3-C010",
+   "quote": "We view ourselves as business owners. We view the management as our partners.",
+   "kind": "rule",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "DAV3-C012",
+   "quote": "it's one of the reasons we feel that the the activist movement has completely lost the thread and should be greatly resisted",
+   "kind": "view",
+   "part": "other",
+   "note": "activism seen as short-termism; Markel case"
+  },
+  {
+   "id": "DAV3-C013",
+   "quote": "I look at our own portfolio, I look at companies like, you know, American Express or Wells Fargo or JP Morgan in the financial world.",
+   "kind": "example",
+   "part": "buy",
+   "note": "holdings that compounded over 20-30 years"
+  },
+  {
+   "id": "DAV3-C015",
+   "quote": "what creates a correlation risk is when businesses are tied to the same macroeconomic",
+   "kind": "principle",
+   "part": "size",
+   "note": ""
+  },
+  {
+   "id": "DAV3-C016",
+   "quote": "financials, you can find growth stocks in disguise.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "grandfather's phrase; sector financials"
+  },
+  {
+   "id": "DAV3-C017",
+   "quote": "it trades at 9.8 times earnings and 1.2 times book value, liquidating value with a mid-teens return on equity.",
+   "kind": "example",
+   "part": "price",
+   "note": "Capital One; he calls it growth stock in disguise"
+  },
+  {
+   "id": "DAV3-C022",
+   "quote": "in a complex financial, the CEO has to be the chief risk officer",
+   "kind": "principle",
+   "part": "buy",
+   "note": "attributed to Buffett; financials"
+  },
+  {
+   "id": "DAV3-C023",
+   "quote": "And by the way, we, uh, our research was not so good on that one.",
+   "kind": "mistake",
+   "part": "buy",
+   "note": "General Re, largest shareholder before Berkshire bought it"
+  },
+  {
+   "id": "DAV3-C024",
+   "quote": "we have a wall of mistakes where we frame the stock certificate of mistakes.",
+   "kind": "rule",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "DAV3-C025",
+   "quote": "it's obvious to us that growth is a component of value.",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "DAV3-C026",
+   "quote": "we tend to believe more deeply based on experience that high rates of growth attract competition. Competition lowers returns.",
+   "kind": "principle",
+   "part": "price",
+   "note": "reason he is skeptical of high growth"
+  },
+  {
+   "id": "DAV3-C030",
+   "quote": "risk is, you know, there's it's all there's always risk. What varies is people's perception of it.",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "DAV3-C031",
+   "quote": "believe that momentum investing, even though it's worked so well to me is crazy because it's not common sense. It works until it stops.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "rejects momentum"
+  },
+  {
+   "id": "DAV3-C032",
+   "quote": "I think fewer than 3% of companies can maintain a ten, a growth rate in revenue of 20% for more than a decade",
+   "kind": "principle",
+   "part": "price",
+   "note": "used against paying for extreme growth"
+  },
+  {
+   "id": "DAV3-C033",
+   "quote": "they're sitting in cash, which is risky as well.",
+   "kind": "principle",
+   "part": "size",
+   "note": "cash loses purchasing power"
+  },
+  {
+   "id": "DAV3-C035",
+   "quote": "we have a portfolio of 25 companies trading at an aggregate portfolio of 14.5 times.",
+   "kind": "threshold",
+   "part": "size",
+   "note": "flagship portfolio, trading at 14.5 times earnings"
+  },
+  {
+   "id": "DAV3-C036",
+   "quote": "we don't see it as a winner take all.",
+   "kind": "view",
+   "part": "buy",
+   "note": "AI; users may earn more than builders"
+  },
+  {
+   "id": "DAV3-C040",
+   "quote": "it's been analog chips Texas Instruments. It's been semiconductor capital equipment.",
+   "kind": "example",
+   "part": "buy",
+   "note": "AI enablers held"
+  },
+  {
+   "id": "DAV3-C042",
+   "quote": "We don't own visa or Mastercard, and we have a very small position in Amex.",
+   "kind": "example",
+   "part": "avoid",
+   "note": "reason: merchants may bypass the spread; 30 times earnings for Visa"
+  },
+  {
+   "id": "DAV3-C043",
+   "quote": "it just seems to us there's too much risk there. I'll own the Capital One at nine times.",
+   "kind": "example",
+   "part": "price",
+   "note": "Capital One vs Visa valuation"
+  },
+  {
+   "id": "DAV3-C046",
+   "quote": "this is a world where taking liquidity risk is really dangerous because there's so much flux.",
+   "kind": "view",
+   "part": "other",
+   "note": "private equity and credit lock-ups"
+  },
+  {
+   "id": "DAV3-C049",
+   "quote": "So we're in a lasting game. We got the balance sheet to do it.",
+   "kind": "principle",
+   "part": "process",
+   "note": "active management gains if more money is indexed"
+  },
+  {
+   "id": "DAV3-C050",
+   "quote": "we've been grinding an advantage over the S&P for the last three, three and a half years.",
+   "kind": "view",
+   "part": "other",
+   "note": "he says after lagging in the momentum market"
+  },
+  {
+   "id": "DAV3-C051",
+   "quote": "it makes us much more rational and much more long term.",
+   "kind": "principle",
+   "part": "process",
+   "note": "effect of own money in the funds"
+  },
+  {
+   "id": "DAV3-C053",
+   "quote": "we didn't own any Fannie. We didn't own any Freddie. We didn't own any countrywide.",
+   "kind": "example",
+   "part": "avoid",
+   "note": "financial fund lagged in 2007 by avoiding real estate"
+  },
+  {
+   "id": "DAV3-C056",
+   "quote": "of course I wouldn't hit a blind monkey, right? This is my money.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "rejects momentum even if it worked"
+  },
+  {
+   "id": "DAV3-C057",
+   "quote": "What I can tell you is if 90% of the market was passive, the remaining 10% of active would make a fortune.",
+   "kind": "principle",
+   "part": "other",
+   "note": "remaining active managers would profit"
+  },
+  {
+   "id": "DAV3-C058",
+   "quote": "has worked that I think is dangerous. You know, dividend aristocrats, you know.",
+   "kind": "view",
+   "part": "avoid",
+   "note": "dividend aristocrats seen as backward-looking; Kodak, Xerox cases"
+  },
+  {
+   "id": "DAV3-C059",
+   "quote": "every investor, if they're honest, will say that their biggest mistakes were were what they sold.",
+   "kind": "mistake",
+   "part": "sell",
+   "note": "lesson: be more willing to hold"
+  },
+  {
+   "id": "DAV3-C060",
+   "quote": "I first bought Amazon in 2002. Good time, you know.",
+   "kind": "mistake",
+   "part": "sell",
+   "note": "Amazon sold too early"
+  },
+  {
+   "id": "DAV3-C061",
+   "quote": "how can I improve results over the next 20 years by being more willing to hold?",
+   "kind": "mistake",
+   "part": "sell",
+   "note": "still working out what it means for size"
+  },
+  {
+   "id": "DAV3-C062",
+   "quote": "learn everything you can about business and ideally work in business.",
+   "kind": "principle",
+   "part": "process",
+   "note": "advice to a graduate"
+  }
+ ]
+}

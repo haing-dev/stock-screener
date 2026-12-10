@@ -1,0 +1,533 @@
+{
+ "rules": [
+  {
+   "id": "GRE6-C005",
+   "quote": "if you're really viewing value the way I do which is like a private Equity investor cash flow oriented looking at cash flows",
+   "kind": "rule",
+   "part": "price",
+   "measure": "cash flow based valuation",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Valuation approach",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C006",
+   "quote": "not not some statistical way of looking at low price book low price sales",
+   "kind": "rule",
+   "part": "price",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Rejects ratio-based value classification",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C012",
+   "quote": "now we have much more Diversified strategies we are hundreds of stocks on the long and short side",
+   "kind": "rule",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "hundreds of stocks",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Diversified long short strategies",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C013",
+   "quote": "we've had a long short fund that was 130 long 30 short since 2008",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "long short exposure",
+   "value": "130 long, 30 short",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Fund structure",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C021",
+   "quote": "we view it more like being short hundreds of names at once we're not short more than a a few basis points in each name",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "short position size",
+   "value": "hundreds of names; a few basis points per name",
+   "direction": "<=",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Shorts",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C023",
+   "quote": "we're usually we're not just short we're we're long against our short so in other words there's something we like better",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Shorts paired with longs",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C024",
+   "quote": "we're very fundamental in the way that we put together our valuations",
+   "kind": "rule",
+   "part": "price",
+   "measure": "fundamental valuation",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C025",
+   "quote": "we don't use momentum to pick stocks why because what if it didn't work for the next two 2 years",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "price momentum",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "Not used for selection",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C026",
+   "quote": "I want to have the momentum be similar on both sides so we used it in Risk control even",
+   "kind": "rule",
+   "part": "size",
+   "measure": "momentum balance long vs short",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "yes",
+   "note": "Used in risk control only",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C027",
+   "quote": "we're very quany in portfolio management to manage risks but not in valuing businesses",
+   "kind": "rule",
+   "part": "size",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Quant for risk, not valuation",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C028",
+   "quote": "one style usually six eight names were 80% of our portfolio",
+   "kind": "threshold",
+   "part": "size",
+   "measure": "number of holdings",
+   "value": "six to eight names; 80% of portfolio",
+   "direction": "between",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Concentrated style since early 1980s",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C041",
+   "quote": "we have a research team we don't use an outside database we create our own data",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C042",
+   "quote": "we're looking through the financials for every company we're looking backwards not forwards",
+   "kind": "rule",
+   "part": "process",
+   "measure": "reported financials (historical)",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Backward looking financial data",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C044",
+   "quote": "we've developed an expertise in the United States and we still think this is a great place to invest so we're investing here",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "US focus",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C045",
+   "quote": "my skill set was more like them looking for those antiques in the yard sale and looking for something that got created in a weird way",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "off-the-beaten-path ideas",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Sourcing ideas; not predicting the next big winner",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C047",
+   "quote": "we bought some really great businesses that were produced off the beaten path in some way and the is to hold those",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "business quality",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Hold great businesses",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C048",
+   "quote": "you trade those and you hold or you know for the long-term ones if you're able to create a business at a good price and hold it because it's a good business",
+   "kind": "rule",
+   "part": "sell",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Trade cheap ones, hold good businesses long term",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C050",
+   "quote": "I think you want to stick in general to good businesses that invest their money well",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "return on reinvested capital",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "GRE6-C051",
+   "quote": "yes you'd like to buy it well but make sure you're in a good business and that takes care of itself over time",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "business quality",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "third"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "GRE6-C001",
+   "quote": "if they did good valuation work uh the market would agree with them",
+   "kind": "principle",
+   "part": "other",
+   "note": "Told students; timing unknown"
+  },
+  {
+   "id": "GRE6-C002",
+   "quote": "stocks are ownership shares of businesses the market eventually gets it right and eventually",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C003",
+   "quote": "so if you get it right you'll get rewarded eventually patience",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C004",
+   "quote": "only about 4% of the stocks account for 100% of the returns of the stock market",
+   "kind": "principle",
+   "part": "other",
+   "note": "Cites studies"
+  },
+  {
+   "id": "GRE6-C007",
+   "quote": "market cap weighted indexes guaranteed that you're going to do the wrong thing in every stage",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C008",
+   "quote": "know the values of all 500 companies if you know a company well and you buy it at an attractive",
+   "kind": "principle",
+   "part": "process",
+   "note": "Know a company well, buy at attractive price"
+  },
+  {
+   "id": "GRE6-C009",
+   "quote": "back then we had concentrated portfolios and we just did what we do",
+   "kind": "anecdote",
+   "part": "size",
+   "note": "Period 1998-99"
+  },
+  {
+   "id": "GRE6-C010",
+   "quote": "in 2000 the market was down about 10% we were up about 115%",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Own return"
+  },
+  {
+   "id": "GRE6-C011",
+   "quote": "I viewed it as just we got paid for all the work we did in those years",
+   "kind": "principle",
+   "part": "other",
+   "note": "Eventually paid for good work"
+  },
+  {
+   "id": "GRE6-C014",
+   "quote": "we've managed to significantly beat the market with that since then",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Own long short fund record since 2008"
+  },
+  {
+   "id": "GRE6-C015",
+   "quote": "we generally are way underweighted some of the Magnificent Seven during that period",
+   "kind": "anecdote",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C016",
+   "quote": "Bottoms Up valuation and related investing let's not call it value investing got a bad name let's call valuation based investing still works pretty darn well",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C017",
+   "quote": "I think what Buffett said you know most investors should just index",
+   "kind": "principle",
+   "part": "other",
+   "note": "Agrees with Buffett"
+  },
+  {
+   "id": "GRE6-C018",
+   "quote": "if you believe that you know this is fair value and the market goes around fair value like this",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C019",
+   "quote": "when people optimistic they make optimistic assumptions when they get a little pessimistic they make pessimistic assumptions",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C020",
+   "quote": "I think we all know the problem with that is that you know something's twice as expensive as should",
+   "kind": "principle",
+   "part": "size",
+   "note": "Problem with concentrated shorts"
+  },
+  {
+   "id": "GRE6-C022",
+   "quote": "and we're trying to be right on average it's it's kind of like being an insurance company where you want to have a lot of bets that make sense over time",
+   "kind": "principle",
+   "part": "size",
+   "note": "Short book as insurance"
+  },
+  {
+   "id": "GRE6-C029",
+   "quote": "it's unavoidable that every 2 or 3 years you'll wake up and lose 20 or 30% of your net worth in a few days",
+   "kind": "principle",
+   "part": "size",
+   "note": "Volatility of the concentrated style"
+  },
+  {
+   "id": "GRE6-C030",
+   "quote": "I got very interested in going back and doing some of the research that I had done on Ben Graham",
+   "kind": "anecdote",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C031",
+   "quote": "adapting it to more Warren Buffet good and cheap type research",
+   "kind": "rule",
+   "part": "buy",
+   "note": "Adapted Graham ideas to good and cheap"
+  },
+  {
+   "id": "GRE6-C032",
+   "quote": "the principles that we use to run those concentrated portfolios could be applied to more Diversified portfolios of hundreds of stocks on the long and short side",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C033",
+   "quote": "I still love that and if I were starting again that's what I'd do",
+   "kind": "view",
+   "part": "size",
+   "note": "Would start with concentrated portfolio"
+  },
+  {
+   "id": "GRE6-C034",
+   "quote": "usually come out we might have to wait a little longer for them but the market eventually gets them right",
+   "kind": "principle",
+   "part": "other",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C035",
+   "quote": "if you're not really skilled at valuing businesses you have no business picking stocks you're much better off indexing",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C036",
+   "quote": "where you figure out what something's worth and try to pay less that's what investing is",
+   "kind": "principle",
+   "part": "price",
+   "note": "Definition of investing"
+  },
+  {
+   "id": "GRE6-C037",
+   "quote": "skip that one and find one you can figure out because you have no business investing something if you can't figure that out",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Skip companies whose normalized earnings are hard to figure out"
+  },
+  {
+   "id": "GRE6-C038",
+   "quote": "know your circle of confidence and it doesn't have to be large you just have to have one",
+   "kind": "principle",
+   "part": "process",
+   "note": "Buffett's advice, endorsed"
+  },
+  {
+   "id": "GRE6-C039",
+   "quote": "there is no correlation between Last 5 Years and next 5 years in general that's just the facts for most portfolio managers",
+   "kind": "principle",
+   "part": "process",
+   "note": "On choosing managers"
+  },
+  {
+   "id": "GRE6-C040",
+   "quote": "what you really have to look at is process does their process make sense",
+   "kind": "principle",
+   "part": "process",
+   "note": "On choosing managers"
+  },
+  {
+   "id": "GRE6-C043",
+   "quote": "on average it works quite well and that's what we're doing",
+   "kind": "principle",
+   "part": "process",
+   "note": "Backward-looking data works on average, not per company"
+  },
+  {
+   "id": "GRE6-C046",
+   "quote": "Apple traded a number of years ago and we had in our portfolio at seven times earnings",
+   "kind": "example",
+   "part": "price",
+   "note": "Apple: more than hardware, an ecosystem worth something"
+  },
+  {
+   "id": "GRE6-C049",
+   "quote": "if you could pay $8 for something worth $10 but that $10 was growing at 12 or 14 your margin of safety is actually growing over time",
+   "kind": "principle",
+   "part": "price",
+   "note": "Margin of safety grows with a growing business"
+  },
+  {
+   "id": "GRE6-C052",
+   "quote": "you still are expecting an equity risk premium when you buy a business",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C053",
+   "quote": "this bouncy earning stream that you're going to get from the asset that you're buying will beat the risk-free rate plus enough to compensate you for the risk that you're taking",
+   "kind": "principle",
+   "part": "price",
+   "note": "Expected earnings stream must beat risk-free rate plus risk premium"
+  },
+  {
+   "id": "GRE6-C054",
+   "quote": "four or five of these seven businesses are some of the best businesses I've ever seen in my life",
+   "kind": "view",
+   "part": "buy",
+   "note": "Magnificent Seven; 2024 view"
+  },
+  {
+   "id": "GRE6-C055",
+   "quote": "I'm not sure that we're seeing the crazy crazy prices for these things",
+   "kind": "view",
+   "part": "price",
+   "note": "Magnificent Seven prices; 2024 view"
+  },
+  {
+   "id": "GRE6-C056",
+   "quote": "those are the ones I remember that I either bought too much or my thought process was wrong here",
+   "kind": "mistake",
+   "part": "process",
+   "note": "Learns from analysis errors and oversized positions"
+  },
+  {
+   "id": "GRE6-C057",
+   "quote": "you actually have to invest real money and it doesn't matter how much it just has to be important to you",
+   "kind": "principle",
+   "part": "process",
+   "note": "Advice on learning to invest"
+  },
+  {
+   "id": "GRE6-C058",
+   "quote": "lose some money doing something you thought was right and then try to analyze why you got it wrong",
+   "kind": "principle",
+   "part": "process",
+   "note": ""
+  },
+  {
+   "id": "GRE6-C059",
+   "quote": "we both laughed that if we worked for someone else we would have been fired at least three or four times we made such inous mistakes",
+   "kind": "mistake",
+   "part": "other",
+   "note": "Lesson: learn from mistakes and move on"
+  }
+ ]
+}

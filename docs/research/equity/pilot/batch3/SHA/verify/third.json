@@ -1,0 +1,8 @@
+[
+ {"tid": "T01", "answer": "not_rule", "why": "Analytical classification of revenue; no buy or avoid decision"},
+ {"tid": "T02", "answer": "not_rule", "why": "Justification for free-cash-flow focus; decision not in quote"},
+ {"tid": "T03", "answer": "rule", "why": "Buys high-return cash generators, willing to pay a premium"},
+ {"tid": "T04", "answer": "rule", "why": "Seeks high returns on capital with reinvestment opportunity"},
+ {"tid": "T05", "answer": "not_rule", "why": "Self-description of limits; names no specific decision"},
+ {"tid": "T06", "answer": "rule", "why": "Avoids spending time on businesses that cannot be predicted"}
+]
