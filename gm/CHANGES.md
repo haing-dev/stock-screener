@@ -4,70 +4,143 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
-## risk candidate gm-3.0.0-risk: three sizing and limit rules (registered 2026-12-10, BEFORE any code and before any number of the candidate)
+## risk candidate gm-3.0.0-risk: three sizing and limit rules (registered 2026-12-10; corrected the same day by the referee's review, BEFORE any code and before any number of the candidate)
 Source: the quant book review of 2026-12-10 (docs/research/global_macro/review_2026-12-10/REVIEW.md, W1-W3; diagnostics
 Q11, Q14, Q15 on the frozen book). This entry adds a VERSION that runs beside the frozen book. It changes no registered
 rule: the A2-final book (gm-2.0.4-candidate-x1), BASE, the holdout verdict, the planning Sharpe 0.37 and the Core /
-Incubator classes stay as they are. Running count of rule changes made after a result (7.14 item 6d): 5, unchanged.
-The 7.14 item 6 steps are still followed: a separate agent lists the outcomes (6a) and a referee that did not propose
-this entry reviews it (6b) BEFORE the deciding run; the session lead proposes and does not approve (6c).
-Nothing below is fitted: the three numbers (0.5, 0.10, the maturity weights) are conventions fixed here.
-1. Engine gm-2.3.0 = gm-2.2.1 + two new config keys and one existing key, all off by default (absent = today's code
-   path; the 24 reproduction cells and every engine_ref number must be unchanged; tests/gm_risk_smoke.py added).
-2. F1, config key "vol_floor" = {"ratio": 0.5, "min_group": 3, "groups": {...}}. Sizing volatility
-   v*_i(t) = max(v_i(t), ratio x median over the markets j of i's group that have a volatility at t of v_j(t)), where
-   v is the engine's own volatility estimate (the config's "vol" model); applied only when at least min_group markets
-   of the group have a volatility at t, else v*_i(t) = v_i(t). Groups (fixed in the review's addendum 2 before any
-   number): stock indexes (every eq_ market); currencies (every fx_ market); commodities (every cm_ market except
-   cm_aqr_ew, a basket, which is in no group and is never floored); notes up to 2 years (bd_us_2y, st_de_2y, st_ca_2y,
-   st_au_2y, st_jp_2y); 5-year notes (bd_us_5y, st_gb_5y: two markets, so never floored); bonds of 10 years and more
-   (bd_us_10y, bd_us_30y, bd_de_10y, bd_gb_10y, bd_jp_10y, bd_ca_10y, bd_au_10y). v* replaces v wherever the engine
-   sizes a position by a market's volatility: the family positions (score x 40% / volatility), the per-market cap
-   (3% of risk / volatility) and F2. The block scalers and the book scaler are untouched (they read realised returns).
+Incubator classes stay as they are. Running count of rule changes made after a result (7.14 item 6d): 8 at this entry
+(the count kept in the strategy-record entry, amendment A8, 2026-12-06; the '5' in the review's REGISTRATION.md and
+REVIEW.md is out of date). This registration changes no registered rule and does not raise it. If 7a or 7b applies,
+the live line is a change made in sight of results (as D3) and the count becomes 9.
+The 7.14 item 6 steps are followed: a separate agent listed the outcomes (6a) and reviewed the entry as referee (6b)
+BEFORE the deciding run: docs/research/weakness_check/checks/REFEREE_RISK_CANDIDATE.md, APPROVED WITH CORRECTIONS;
+its corrections M1-M12 and S1, S2, S3, S5 are written in below (the first wording is in git at 4f12a8f). The session
+lead proposes and does not approve (6c). Nothing below is fitted: the three numbers (0.5, 0.10, the maturity weights)
+are conventions fixed here.
+1. Code. gm/ is not edited: FREEZE_2026-11-28.json, tests/holdout_smoke.py and every PC job pin the gm file hashes and
+   tools/bbgq/engine_ref.json. The rules are built in tools/gm_risk/risk.py (gm-3.0.0-risk, code 1.0.0) and enter the
+   unchanged engine in-process at three points only: gm.vol.estimate wrapped to return v* (F1); each family's final
+   score masked after it is built (F2); the existing config key gross_weights (F3). With the wrappers not installed
+   every gm path is the frozen one. tests/gm_risk_smoke.py checks that, with the wrappers installed and the keys off,
+   the 24 reproduction cells and every engine_ref number are unchanged, and that tests/run_tests.py still prints ALL
+   TESTS PASSED. Editing gm/ instead would change what the freeze record pins: that needs its own entry, a referee and
+   the user's yes before the code.
+2. F1, config key "vol_floor" = {"ratio": 0.5, "min_group": 3, "groups": {...}}. v_i(t) = the volatility frame the
+   engine sizes with today: gm.vol.estimate(R, cfg, daily) for the config (hybrid: after its own 0.75 x 10-year floor
+   and its m36 fill). v*_i(t) = max(v_i(t), ratio x m_g(t)), m_g(t) = median of v_j(t) over the markets j of i's
+   group, i included, whose v_j(t) is present; applied when that count is at least min_group, else v*_i(t) = v_i(t).
+   v*_i(t) is missing wherever v_i(t) is missing (no position, as today). Groups are written in the config as lists of
+   names (every eq_ market; every fx_ market; every cm_ market except cm_aqr_ew; bd_us_2y, st_de_2y, st_ca_2y,
+   st_au_2y, st_jp_2y; bd_us_5y, st_gb_5y; bd_us_10y, bd_us_30y, bd_de_10y, bd_gb_10y, bd_jp_10y, bd_ca_10y,
+   bd_au_10y). They are the groups named in the review's addendum 2 before any number, with two choices made after
+   Q14 was read: the three spread columns sp_us_2s10s, sp_us_breakeven10 and sp_de_2s10s hold no position and are in
+   no group; cm_aqr_ew, a basket, is in no group and is never floored, because a basket is calmer than a single
+   commodity by diversification, not by pinning; Q14 had shown it below half the commodity median in 92% of its held
+   months of 1990-2010. The 5-year group has two markets, so it is never floored. v* replaces v in: the family
+   positions (both position paths), the per-market cap, the alternative-commodity risk share (inactive) and F2; the
+   run returns 'vol' = v* and 'vol_raw' = v. v is never changed inside gm.vol nor in any score (a graded Trend score
+   keeps v). The block scalers and the book scaler keep their formulas; they read the realised returns of the new
+   positions.
    Reason: a managed or pinned price shows little volatility until it breaks (Brazil, January 1999).
-3. F2, config key "cost_ceiling" = {"max": 0.10, "avg_months": 12, "min_months": 6}. For market i at month-end t:
-   h_i(t) = (2 x c_i x n_i + 2 x c_i) / mean of v*_i over the avg_months month-ends up to and including t (at least
-   min_months of them, else no ceiling), with c_i the engine's one-way cost as a fraction (cost_bp) and n_i its rolls
-   a year: the cost of holding and rolling one unit for a year plus one round trip, per unit of risk, in Sharpe units a
-   year. When h_i(t) > max the market holds NO position at t in any family: its score is missing at t in every family
-   (ranks inside a class are formed among the remaining markets). Point in time: reads v* up to t only.
-   Reason: a position that costs more than a tenth of a Sharpe unit a year to hold cannot earn its keep (Japan's
-   2-year note: 0.48 a year in 2011-2026). Convention: Carver's speed limit (costs at most a third of a rule's
-   expected Sharpe; a market rule is planned at 0.3 to 0.4).
-4. F3, the existing key "gross_weights" (gm-2.1.0, E11): under the 5x limit a market's notional is counted in
-   10-year equivalents: notes up to 2 years 0.2; 5-year notes 0.5; bd_us_30y 2.0; every other market 1.0 (weights =
-   rounded ratio of the maturity's duration to a 10-year bond's). The limit stays 5.0 on the weighted sum.
+3. F2, config key "cost_ceiling" = {"max": 0.10, "avg_months": 12, "min_months": 6}. For each market i with a column
+   in the book, at month-end t: h_i(t) = 2 x c_i x (n_i + 1) / vbar_i(t), with c_i = gm.book.cost_bp(i)[0] / 1e4,
+   n_i = gm.book.cost_bp(i)[1] (emerging stocks n = 0; short borrow not counted), vbar_i(t) = mean of the present
+   values of v*_i in rows t-11..t of the monthly grid; fewer than min_months present: no ceiling at t. F2 reads v*
+   after F1 (with F1 off, v* = v) and does not change it. When h_i(t) > max (strictly), i is excluded at t: its final
+   score is set missing in every family after the score is built (the Trend score, the economic-trend score or theme
+   scores, the carry after the X1 seasonal adjustment, the value score), never in R or in a raw input. As the code
+   does for any missing score, i then drops out of the class rank (a 'cs' class with fewer than 3 markets holds
+   nothing at t; Carry's 'half' keeps only its sign half) and out of the class count n (the other markets' positions
+   rise by n/(n-1) before the block scaler). Its final book position at t is 0, so the trade out and the trade back in
+   are costed. A class with every market excluded holds nothing at t; its block return is missing that month. For
+   reference, h > 0.10 means vbar below 1.0% a year for bonds, notes, US and emerging stocks; 2.0% other developed
+   stocks and developed currencies; 8.0% emerging currencies; 4.8% most commodities; 10.4% oil products; 15.6%
+   natural gas. Point in time: reads v* up to t only.
+   Reason: a convention, not a finding. Carver's speed limit: spend at most a third of a rule's expected pre-cost
+   Sharpe on costs (about 0.13 at his assumed 0.4 per instrument); 0.10 is the reporting line registered for Q15 in
+   the review's addendum 2 before Q15 was read. The review does not show that such positions lose money: by Q15's own
+   measure (actual trading plus rolls, unfloored volatility) the markets above 0.10 netted +2.29% a year in 1990-2010
+   and +0.16% in 2011-2026, and Japan's 2-year note (0.48) earned 0.20% and cost 0.20% a year in 2011-2026. F2's h
+   counts one round trip a year and the floored v*, so no F2 value is known.
+4. F3, the existing key 'gross_weights' (gm-2.1.0, E11), written in full in the config: 0.2 for bd_us_2y, st_de_2y,
+   st_ca_2y, st_au_2y, st_jp_2y; 0.5 for bd_us_5y, st_gb_5y; 2.0 for bd_us_30y; 1.0 for every other column. The
+   weighted sum is taken after the per-market cap, as today. Printed with it: the unweighted gross notional by era
+   (mean and largest), since F3 lets face value pass 5 times capital. The weights are the rounded ratio of the
+   maturity's duration to a 10-year bond's; the limit stays 5.0 on the weighted sum.
    Reason: the limit was hit in 66% of the months of 2011-2026 because 2- and 5-year notes took 56% of the notional.
 5. Candidate: RISK_CANDIDATE = variant(A1_INCUMBENT, name="gm-3.0.0-risk", vol_floor, cost_ceiling, gross_weights as
-   above). ONE candidate with all three rules; F1, F2 and F3 alone are run and printed as described lines and are
-   never chosen between.
-6. The deciding run (one run, tools/gm_risk/run.py, cloud, free inputs as cached, k = 1, costs x1; the incumbent
-   A1_INCUMBENT is re-run in the same job on the same inputs and is the comparison). Design months 1975-01..2010-12:
-   RISK, all three must hold ("does what it is for"):
-   (i)   the largest loss of capital from a single market in one month is smaller for the candidate;
-   (ii)  the share of months in which the 5x limit binds is lower for the candidate in 1975-1989 and in 1990-2010;
-   (iii) cost a year over 1975-2010 is not higher for the candidate.
-   RETURN: paired bootstrap of the Sharpe difference candidate minus incumbent on the 432 monthly net returns
-   (gm.stats, whole-month blocks of 6, 10,000 draws, seed 20261101): one-sided 95% lower bound > -0.10 (the registered
-   non-inferiority margin).
+   above), defined in tools/gm_risk. ONE candidate with all three rules; F1, F2 and F3 alone are run and printed as
+   described lines and are never chosen between.
+6. The deciding run: one job, tools/gm_risk/run.py, in the cloud, on the cached free raw store of this container
+   (cache/macro/raw, as staged 2026-11-22 and used by the review's cloud re-run; 239 files, manifest
+   tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt = sorted "path sha256" lines, sha256 of the manifest
+   ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76, written here before the run; the job prints the
+   sha256 of every input file and stops if the store differs), every book at k = 1 (gm.execution.run_k1), costs x1.
+   The deciding numbers come from the sealed design run (seal='design': nothing after 2010-12-31 is read and every
+   holding ends at that close). The 2011-2026 lines come from a second run of the same books with seal=None. The
+   incumbent is A1_INCUMBENT re-run in the same job on the same inputs (its free-data form, without the PC-only A1
+   cells); the PC record's 1975-2010 figure is printed beside it with the correlation of the two monthly series.
+   Design months 1975-01..2010-12:
+   RISK, all three must hold. (i) and (ii) are implementation checks: they were expected to hold before the run,
+   because the rules were written with Brazil January 1999 and the 5x limit in view, and they are not evidence.
+   (i)   Largest single-market loss: the minimum over earning months m in 1975-01..2010-12 and markets i of
+         position_i(decided at m-1) x the k = 1 return of i in m, before costs, in fraction of capital. Holds if the
+         candidate's minimum is strictly above (less negative than) the incumbent's; a tie does not hold. The five
+         largest losses of each book are printed with market and month.
+   (ii)  Limit binding: share of earning months m in 1975-01..1989-12, and separately 1990-01..2010-12, whose position
+         (decided at m-1) was cut by the 5x limit, i.e. the book's own weighted gross after the per-market cap was
+         above 5.0 (weights 1.0 for the incumbent, F1 alone and F2 alone; the F3 weights for the candidate and F3
+         alone); months counted where the net return exists. Holds if the candidate's share is strictly lower in both
+         eras; if the incumbent's share is 0 in an era, (ii) is not applicable there and counts as held.
+   (iii) Cost per unit of risk: (mean monthly cost charged against earning months 1975-01..2010-12 x 12) / (standard
+         deviation of the monthly gross return over the same months x sqrt 12). Holds if the candidate's is not higher
+         (a tie holds). Cost in % of capital a year is printed beside it.
+   RETURN: r = gm.stats.paired_sr_test(rb = incumbent net, rc = candidate net, n = 10000, block = 6,
+   seed = gm.config.TEST_SEED), common earning months 1975-01..2010-12 of the sealed run (n printed, 432 expected;
+   stationary bootstrap, mean block 6 months, as 7.7 H1). Holds if r is 'identical' or r['lb95'] > gm.config.NI_MARGIN
+   (-0.10), strictly. This is 7.7 H1 only; gm.stats.noninferiority(inc, cha, inc2x, cha2x) is called and its H2 (twice
+   the costs) and H3 (tail test) are printed, not gating, because H3 in % points penalises a book meant to run nearer
+   its 10% target; H3 is also printed with both books rescaled to 10% realised volatility over 1975-2010.
    Reported with them, no gate: return, volatility, Sharpe, worst month, worst fall, skew, kurtosis by era
-   (1975-1989, 1990-2010) for both books; the months the limit binds; the markets and months F1 and F2 touch; each
-   rule alone. Printed after the design lines, described only (the holdout is spent): the same lines for
-   2011-01..2026-09, old and new side by side.
+   (1975-1989, 1990-2010) for both books; F2's exits and re-entries and the market-months F1 and F2 touch, per era
+   and per market; what F2 would exclude under the era-cost table of repair R13 (printed if that table can be read
+   from tools/bbgq/lib/repairs2.py without changing it, else noted as not printed); each rule alone. Printed after
+   the design lines, described only (the holdout is spent): the same lines for 2011-01..2026-09, old and new side by
+   side.
 7. Consequences, fixed now:
    a. RISK holds and RETURN holds -> gm-3.0.0-risk becomes one more line ("risk") of the live strategy record from the
       next run and is shown on the site beside the frozen book, labelled as chosen in December 2026 after the holdout,
-      with no test behind it. The frozen book stays the headline and the book of record; making the candidate the
-      headline needs the user's yes.
-   b. RISK holds, RETURN does not -> the same live line, labelled "shadow: cost return on 1975-2010", headline
-      unchanged; the user is told the measured cost.
+      with no test behind it. The frozen book stays the headline and the book of record. This entry cannot change
+      that: under 7.9 item 5 a version made after the holdout is promoted only on its live record, so a switch needs
+      either a registered live checkpoint (as 7.10 item 4: at least 120 live months) and then the user's yes, or a new
+      numbered sub-section of TESTING_PROTOCOL section 7 with a referee and the user's yes, counted as a rule change.
+      The live line's continuity reference (GATE R of the strategy-record entry, item 3, same thresholds) is the
+      candidate's monthly net series 2011-01..2026-09 from the deciding job's seal=None run, saved with the run record
+      (path and sha256 printed) before the first live run; until a live run passes GATE R against it, its rows are
+      'held, not verified'. No planning Sharpe is set for it. On the site its months before its first live month
+      appear only under the line: 'Rules written in December 2026 after seeing 1975-2026; these months are not a
+      test.'
+   b. RISK holds, RETURN does not -> the same live line, labelled "shadow: lowered the 1975-2010 Sharpe by more than
+      the 0.10 margin", headline unchanged; the user is told the measured cost.
    c. any of (i)-(iii) fails -> no live line; the entry is closed as "did not do what it is for"; nothing changes.
    d. In every case the candidate is never called tested on history: 1975-2010 is where the faults were seen and
       2011-2026 was seen before the rules were written. Its test is its live months, and the set-aside 45 markets only
       if the user allows that one run.
-   e. Engine gates before the deciding run: reproduction 24/24 with the keys off; the truncation test passes at the
-      eight registered cut dates with the keys on; an independent check of code and run (weakness_check/checks).
-8. Trial log: one row per book run of the deciding job in gm/trials.csv (incumbent, candidate, F1, F2, F3 alone).
+   e. Order: (1) code; (2) reproduction 24/24 with the keys off; (3) truncation test at the eight registered cut dates
+      with the keys on; (4) independent check of the code (weakness_check/checks/CHECK_RISK_CODE.md) approved; (5) the
+      deciding run; (6) independent check of the run (CHECK_RISK_RUN.md) before any consequence is applied.
+   f. If a gate of steps 2-4 fails, or a SealBreach is raised: nothing is run or printed; the code is fixed and every
+      gate is re-run; a fix that changes the written definition of F1-F3 or of a measure is a new entry under 7.14
+      item 6. If step 6 finds an error: the consequence waits; the error is fixed without changing any written
+      definition and the run is repeated once, the first result printed beside the second and both logged; a second
+      error, or a fix that needs a definition change, closes the entry as 'not run cleanly' and nothing changes. On a
+      clean run, a RISK measure that cannot be computed counts as failed (7c); a RETURN that cannot be computed counts
+      as not holding (7b if RISK holds). The decision rests on the incumbent and the candidate only; the report is not
+      published until the F1, F2 and F3-alone lines exist.
+   g. The 2011-2026 lines and the F1 / F2 / F3-alone lines change no consequence, whichever way they fall.
+8. Trial log: one row per book run of the deciding job (incumbent, candidate, F1, F2, F3 alone; design and 2011-2026
+   runs) in gm/trials.csv with family 'risk', never 'book' or 'pod', so the frozen digest of 103 book/pod rows checked
+   by tests/holdout_smoke.py stays valid.
 
 ## data: UK and euro-area 3-month rates from the OECD's own data service, second attempt for D2 and a new euro entry (registered 2026-12-06, BEFORE any of these data is read)
 TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). D2's first candidate (BoE IUMAJNB) failed: the series

@@ -74,3 +74,7 @@ Two follow-ups, same status (descriptive, cloud re-run of the frozen book, no ve
 - Q15 Cost of holding per unit of risk: for each market, (trading + rolling cost per year of the position held) /
   (position x sizing volatility), in Sharpe units a year, median by era; the markets above 0.10 and above 0.20; the
   net contribution after own costs of those markets by era (in % a year of capital).
+
+## Erratum (2026-12-10, referee)
+The running count of rule changes made after a result was 8 when this file was written, not 5 (strategy-record
+amendment A8, 2026-12-06). Nothing else changes.

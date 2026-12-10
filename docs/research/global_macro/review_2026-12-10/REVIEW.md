@@ -5,7 +5,8 @@ Value 15%, Economic trend 15% of risk; monthly; 10% volatility target). Read the
 book before giving it money: where the return came from, what the risk really is, what it costs, what breaks.
 Everything is descriptive: the 2011-2026 holdout is spent, so no number here tests anything and none may be used to
 choose a rule. What was computed was written down first (REGISTRATION.md, Q1-Q15); code diagnostics.py, printed
-results output.txt. Rule changes after a result (running count): 5, unchanged by this review.
+results output.txt. Rule changes after a result (running count): 8, unchanged by this review (first written as 5, which was out of
+date; corrected by the referee, checks/REFEREE_RISK_CANDIDATE.md).
 
 ## 1. The record in one table (after costs, above cash)
 
@@ -23,7 +24,7 @@ fell below 0.5 in November 2018 and is 0.28 now. In the book, 2011-2026 (% a yea
 trend +0.5, Value 0.0, costs -1.2. By type of market: bonds +2.0, commodities +0.9, currencies +0.7, stocks +0.4
 (currencies made +7.9 a year in 1990-2010).
 
-What holds up: the four types of market carry about equal risk (21-34% each); the book made money in 18 of the S&P
+What holds up: the four types of market carry about equal risk (17-34% each); the book made money in 18 of the S&P
 500's 20 worst months of 1990-2010 and 13 of 20 in 2011-2026 (correlation with the S&P -0.28 since 2011); the live
 run reproduces the frozen record (correlation 0.996) and records every month.
 
@@ -33,8 +34,8 @@ run reproduces the frozen record (correlation 0.996) and records every month.
 The book may hold at most 5 times its capital in face value. A Japanese 2-year note needs enormous face value to
 carry any risk: it averaged 1.5 times capital on its own in 2011-2026, and 2- and 5-year notes took 56% of all face
 value. The limit was hit in 66% of months since 2011, and each time every position was cut by 41% on average
-(20-26% of months before 2011). Result: the book delivered 7.2% volatility against its 10% target (11.1% before the
-limit). A third of the intended risk, and of the return, was never taken. The Sharpe ratio is not much changed by
+(20-26% of months before 2011). Result: the book delivered 7.2% volatility against its 10% target (11.0% before the
+limit). About a third of the intended risk was never taken. The Sharpe ratio is not much changed by
 this; the return and every comparison with stocks are.
 
 **W2. Markets whose price is held still are sized as if they were safe.** (Q14)
@@ -43,7 +44,7 @@ so it gets a very large position, until the peg breaks. January 1999: the book l
 position, the Brazilian real (volatility 17% of the other currencies', position 0.29 of capital, loss 9.9% of
 capital, 57 times the volatility it was sized on). The Korean won was in this state in every month of 1975-89;
 Japan's 2-year note in every month since 2011 and its 10-year bond in 81%. Among the 15 largest single-position
-shocks, such markets are three times as common as elsewhere (13% against 4%).
+shocks, such markets are three times as common as elsewhere (2 of the 15, 13%, against 4% of all positions held).
 A second consequence: in 1975-2010 these markets earned 1.9 to 3.0% a year before costs, in 2011-2026 0.35%. Part of
 the old Sharpe ratio came from smooth, managed prices that could not have been traded at those sizes.
 
