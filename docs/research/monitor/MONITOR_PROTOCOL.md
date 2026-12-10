@@ -1406,3 +1406,27 @@ Every agent that builds or checks is Opus; the session lead proposes and does no
     d28d93a + macro-data 264d0a2 (branch monitor-data-2026-12-07); menu.csv and targets.csv at situations-inputs
     8a941ade55b484788f8f9f555653237fdca6f97c; deciding states docs/research/monitor/results_2026-12/states_deciding.csv
     sha256 ac87b42e1563f6bfdc8354a7077341a6de33aacde03ea70edfdbc6600a617cce; the runner stops if any hash differs.
+
+## 3.13 Clarifications written with the code check (2026-12-10, CHECK_VIEWS_CODE; before any outcome; no rule above changed)
+(a) Readings of months before 1975-01 (needed for t - 6, t - 12 and the tails at the first months) are those of the
+runner's full grid (macro.monitor.board.compute on the pinned raw store, rounded as board_history.json stores them), as
+item 10 says for B2; from 1975-01 they are board_history.json, and the two are checked equal at every run.
+(b) A sub-rule with a tail or look-back (V04 R1-R3, V06, V14 R2) is read at t only when its own condition is readable at
+every month looked back (item 4).
+(c) In a Late month V03 has a level-A stance of 0 on every item (its phase sub-rule has level-A tilts and is read,
+item 4) and counts in E1's mean at level A (item 8).
+(d) V08a's 10 levels at t-9..t need the returns of months t-8..t (the level at t-9 is the base of month t-8's return).
+(e) A spell (3.7) is a run of consecutive start months in which the item has a call (non-zero stance, full window, M
+exists) with the same stance value; a change of size (+1 to +2) starts a new spell; spells and M6 are counted at each
+horizon in each half.
+(f) Sources checked by the code check: the Investment Clock's Table 6 confirmed cell by cell; Marks 2018-10 confirmed;
+Moskowitz and Grinblatt 1999-08 confirmed (20 industries, top and bottom three, 6-month ranking from secondary
+descriptions; the paper's own text was not read); Fisher and Statman 2000-03 confirmed for the contrary sign of
+individual investors' sentiment; that their individual-investor series is the AAII survey could not be confirmed, so
+S(aaii) is recorded as a stand-in for it (date kept: the source states the item and the sign); the words 'no small-cap
+link found' in V12's source cell are unconfirmed and no rule uses them.
+(g) The code check (docs/research/weakness_check/checks/CHECK_VIEWS_CODE.md, APPROVED WITH CORRECTIONS) rebuilt every
+stance from the words of 3.3, 3.4 and 3.12 with its own code: 0 differing cells over 17 views, both levels and 623
+months; census counts equal. Its corrections C1 (the truncation gate includes the cut month) and C2 (replay
+pre-flight: fresh pinned inputs, truncation first, code version recorded, no second replay over an existing one) are
+made in the code before the replay; neither changes a stance or a score.

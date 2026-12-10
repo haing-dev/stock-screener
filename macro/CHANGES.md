@@ -1,5 +1,24 @@
 # Macro Compass changes
 
+## monitor-2.0.0 (2026-12-10) - the view system (monitor protocol part 3), registered before code and before any outcome
+Source: the user's request of 2026-12-09 (a dashboard with reads and 6-12 month views from asset classes to sectors;
+several investor views, all tested). Protocol: docs/research/monitor/MONITOR_PROTOCOL.md part 3 (3.0-3.13). Parts 1 and
+2 are unchanged: the board, the situations, their labels and the 60/40 monitor portfolio stand; rule changes after a
+result (monitor): 0.
+- Seventeen fixed views (V01-V15, with V05a/b and V08a/b) read the board as known at each month-end and give every item
+  of a fixed menu (9 asset classes, 12 items inside US stocks) a stance for the next 6 to 12 months; two baselines (B1
+  standing ranking, B2 regression machine) and two combinations (E1 equal weight = the headline lean; E2 weighted by
+  each view's record so far, no future data).
+- Score = how much more often a view's calls were right than a standing stance on the same items (6- and 12-month
+  edges averaged); labels by Romano-Wolf at 5% within a level, a minimum of calls and spells, and "clean months" after
+  a source's publication date. The replay is not a clean test (tables written in 2026); the live ledger is.
+- Order: registration fe79a3a -> independent check CHECK_VIEWS_REGISTRATION (13 MUST, 10 SHOULD written in, 0edd71b) ->
+  build macro/views/ + tests/views_smoke.py + census, no outcome (3b1bc38) -> independent code check CHECK_VIEWS_CODE
+  (stances rebuilt independently: 0 differing cells; corrections C1-C4) -> clarification 3.13 -> ONE replay run
+  (TRIAL_LOG T08) -> dashboard pages, ledger, weekly refresh.
+- Never used by a view: class L and class C readings. Card 4 (windows of days) and the Macro Compass (tuned on the
+  whole history) are shown as context and never scored.
+
 ## monitor-1.1.1 (2026-12-07) - corrections of the independent check of step 3 (CHECK_STEP3_REGISTRATION), registered before any outcome
 Source: docs/research/weakness_check/checks/CHECK_STEP3_REGISTRATION.md (APPROVED WITH CORRECTIONS). Protocol text:
 docs/research/monitor/MONITOR_PROTOCOL.md section 2.22 (new; wins over earlier sections) with pointers in 2.1, 2.8,
