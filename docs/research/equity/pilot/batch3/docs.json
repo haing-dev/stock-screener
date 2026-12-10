@@ -81,7 +81,7 @@
  {
   "doc": "ROC1",
   "investor": "Rochon",
-  "file": "General Transcripts/The Art Of Investing w- François Rochon (RWH016).txt",
+  "file": "General Transcripts/The Art Of Investing w- Fran\u00e7ois Rochon (RWH016).txt",
   "library_doc": 492,
   "words": 15554,
   "date": "2022-11-12",
@@ -92,7 +92,7 @@
  {
   "doc": "ROC2",
   "investor": "Rochon",
-  "file": "General Transcripts/Intelligent & Rational Long-Term Investing w- François Rochon (TIP626).txt",
+  "file": "General Transcripts/Intelligent & Rational Long-Term Investing w- Fran\u00e7ois Rochon (TIP626).txt",
   "library_doc": 276,
   "words": 11620,
   "date": "2024-04-25",
@@ -103,7 +103,7 @@
  {
   "doc": "ROC3",
   "investor": "Rochon",
-  "file": "General Transcripts/Buying Exceptional Businesses & Ignoring the Noise w- François Rochon (TIP709).txt",
+  "file": "General Transcripts/Buying Exceptional Businesses & Ignoring the Noise w- Fran\u00e7ois Rochon (TIP709).txt",
   "library_doc": 73,
   "words": 10290,
   "date": "2025-03-27",
@@ -114,7 +114,7 @@
  {
   "doc": "ROC4",
   "investor": "Rochon",
-  "file": "General Transcripts/Navigating an AI-Driven Market w- François Rochon - Constellation Software, Kinsale Capital, & LVMH.txt",
+  "file": "General Transcripts/Navigating an AI-Driven Market w- Fran\u00e7ois Rochon - Constellation Software, Kinsale Capital, & LVMH.txt",
   "library_doc": 396,
   "words": 14791,
   "date": "2026-03-19",
@@ -136,7 +136,7 @@
  {
   "doc": "BLO2",
   "investor": "Bloomstran",
-  "file": "General Transcripts/The Vigilant Investor’s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032).txt",
+  "file": "General Transcripts/The Vigilant Investor\u2019s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032).txt",
   "library_doc": 547,
   "words": 28259,
   "date": "2023-09-16",
@@ -180,24 +180,34 @@
  {
   "doc": "DAV1",
   "investor": "Davis",
-  "file": "General Transcripts/High Conviction Value Investing - Chris Davis.txt",
+  "file": "research:transcripts/053_Chris_Davis.md",
   "library_doc": 202,
-  "words": 11211,
+  "words": 11204,
   "date": "2024-01-11",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "research_commit": "5b1ebca",
+  "library_file": "General Transcripts/High Conviction Value Investing - Chris Davis.txt",
+  "sha": "a97e1021",
+  "lines": 377,
+  "format": "research-store text (same video as the library document), header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
  },
  {
   "doc": "DAV2",
   "investor": "Davis",
-  "file": "General Transcripts/#123 - Chris Davis- Stewardship, Patience, Value Investing.txt",
+  "file": "research:transcripts/051_Chris_Davis.md",
   "library_doc": 1,
-  "words": 12253,
+  "words": 12245,
   "date": "2026-05-19",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "research_commit": "5b1ebca",
+  "library_file": "General Transcripts/#123 - Chris Davis- Stewardship, Patience, Value Investing.txt",
+  "sha": "7a465245",
+  "lines": 412,
+  "format": "research-store text (same video as the library document), header reduced to title + speakers, body reflowed to 30 words a line (whitespace only)"
  },
  {
   "doc": "DAV3",
