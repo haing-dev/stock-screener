@@ -1,0 +1,322 @@
+[
+ {
+  "tid": "T01",
+  "answer": "rule",
+  "why": "Values via owner return: cash returned plus earnings growth"
+ },
+ {
+  "tid": "T02",
+  "answer": "not_rule",
+  "why": "Self-description of setup, no decision"
+ },
+ {
+  "tid": "T03",
+  "answer": "not_rule",
+  "why": "Stance on short-termism, no decision named"
+ },
+ {
+  "tid": "T04",
+  "answer": "not_rule",
+  "why": "Reason for setup, self-description"
+ },
+ {
+  "tid": "T05",
+  "answer": "rule",
+  "why": "Research: reads long-form books on unfamiliar industries"
+ },
+ {
+  "tid": "T06",
+  "answer": "rule",
+  "why": "Checks manager history for capital allocation"
+ },
+ {
+  "tid": "T07",
+  "answer": "not_rule",
+  "why": "Vague advice to focus, no decision"
+ },
+ {
+  "tid": "T08",
+  "answer": "not_rule",
+  "why": "General statement about compounding, too vague"
+ },
+ {
+  "tid": "T09",
+  "answer": "not_rule",
+  "why": "Trait importance, no decision named"
+ },
+ {
+  "tid": "T10",
+  "answer": "rule",
+  "why": "Tracks product superiority as the Novo investment driver"
+ },
+ {
+  "tid": "T11",
+  "answer": "not_rule",
+  "why": "Self-description of approach"
+ },
+ {
+  "tid": "T12",
+  "answer": "not_rule",
+  "why": "General advice about prioritising people"
+ },
+ {
+  "tid": "T13",
+  "answer": "not_rule",
+  "why": "General belief about decision structures"
+ },
+ {
+  "tid": "T14",
+  "answer": "rule",
+  "why": "Judges multiple relative to business quality"
+ },
+ {
+  "tid": "T15",
+  "answer": "rule",
+  "why": "Identifies key metric per investment and tracks it"
+ },
+ {
+  "tid": "T16",
+  "answer": "rule",
+  "why": "Meetings: informal talk to gauge management values"
+ },
+ {
+  "tid": "T17",
+  "answer": "rule",
+  "why": "Requires managers who set the right example"
+ },
+ {
+  "tid": "T18",
+  "answer": "rule",
+  "why": "High concentration with low turnover"
+ },
+ {
+  "tid": "T19",
+  "answer": "rule",
+  "why": "Meets managers off home turf, e.g. walks"
+ },
+ {
+  "tid": "T20",
+  "answer": "not_rule",
+  "why": "General principle that risks are priced"
+ },
+ {
+  "tid": "T21",
+  "answer": "rule",
+  "why": "Requires liking the people running the business"
+ },
+ {
+  "tid": "T22",
+  "answer": "rule",
+  "why": "Buys on attractive valuations"
+ },
+ {
+  "tid": "T23",
+  "answer": "not_rule",
+  "why": "General belief about long-term holding"
+ },
+ {
+  "tid": "T24",
+  "answer": "rule",
+  "why": "Pays high prices for really great businesses"
+ },
+ {
+  "tid": "T25",
+  "answer": "not_rule",
+  "why": "Belief that networks are valuable"
+ },
+ {
+  "tid": "T26",
+  "answer": "not_rule",
+  "why": "General belief about long-term holding"
+ },
+ {
+  "tid": "T27",
+  "answer": "rule",
+  "why": "Buys when market is depressed and prices cheap"
+ },
+ {
+  "tid": "T28",
+  "answer": "not_rule",
+  "why": "Vague advice on simplicity"
+ },
+ {
+  "tid": "T29",
+  "answer": "not_rule",
+  "why": "Story about companies welcoming visits"
+ },
+ {
+  "tid": "T30",
+  "answer": "rule",
+  "why": "Looks for bosses who let people innovate"
+ },
+ {
+  "tid": "T31",
+  "answer": "rule",
+  "why": "Reference check with fired employees decides research"
+ },
+ {
+  "tid": "T32",
+  "answer": "rule",
+  "why": "Raises growth hurdle for high-inflation countries"
+ },
+ {
+  "tid": "T33",
+  "answer": "not_rule",
+  "why": "Observation about alignment, no decision"
+ },
+ {
+  "tid": "T34",
+  "answer": "not_rule",
+  "why": "Travel history, story"
+ },
+ {
+  "tid": "T35",
+  "answer": "rule",
+  "why": "Decided to study fast-growing companies more"
+ },
+ {
+  "tid": "T36",
+  "answer": "not_rule",
+  "why": "Self-description: one-man show"
+ },
+ {
+  "tid": "T37",
+  "answer": "rule",
+  "why": "Kills ideas outside competence, e.g. early biotech"
+ },
+ {
+  "tid": "T38",
+  "answer": "not_rule",
+  "why": "Travel history, story"
+ },
+ {
+  "tid": "T39",
+  "answer": "rule",
+  "why": "Mechanical screen then analysis of shortlist"
+ },
+ {
+  "tid": "T40",
+  "answer": "rule",
+  "why": "Holds some large companies as liquidity sources"
+ },
+ {
+  "tid": "T41",
+  "answer": "rule",
+  "why": "Requires a growing moat"
+ },
+ {
+  "tid": "T42",
+  "answer": "not_rule",
+  "why": "Benefit of network, self-description"
+ },
+ {
+  "tid": "T43",
+  "answer": "not_rule",
+  "why": "Principle about criteria count, no decision"
+ },
+ {
+  "tid": "T44",
+  "answer": "not_rule",
+  "why": "About marketing, not investing"
+ },
+ {
+  "tid": "T45",
+  "answer": "not_rule",
+  "why": "Hypothetical scenario"
+ },
+ {
+  "tid": "T46",
+  "answer": "not_rule",
+  "why": "Vague advice on structuring meetings"
+ },
+ {
+  "tid": "T47",
+  "answer": "not_rule",
+  "why": "Story about hypotheses proving wrong"
+ },
+ {
+  "tid": "T48",
+  "answer": "not_rule",
+  "why": "General belief about betting on people"
+ },
+ {
+  "tid": "T49",
+  "answer": "rule",
+  "why": "Switches holdings on opportunity cost"
+ },
+ {
+  "tid": "T50",
+  "answer": "rule",
+  "why": "Avoids gold; invests in companies long term"
+ },
+ {
+  "tid": "T51",
+  "answer": "not_rule",
+  "why": "Belief about two-way information flow"
+ },
+ {
+  "tid": "T52",
+  "answer": "not_rule",
+  "why": "General view of contrarian setups"
+ },
+ {
+  "tid": "T53",
+  "answer": "rule",
+  "why": "Writes thesis down to check his work"
+ },
+ {
+  "tid": "T54",
+  "answer": "not_rule",
+  "why": "Advice on difficulty, no decision"
+ },
+ {
+  "tid": "T55",
+  "answer": "rule",
+  "why": "Builds deep relationships with company management"
+ },
+ {
+  "tid": "T56",
+  "answer": "not_rule",
+  "why": "Past story about early concentration"
+ },
+ {
+  "tid": "T57",
+  "answer": "not_rule",
+  "why": "Belief about layoffs revealing character"
+ },
+ {
+  "tid": "T58",
+  "answer": "not_rule",
+  "why": "Story about giving up marketing"
+ },
+ {
+  "tid": "T59",
+  "answer": "not_rule",
+  "why": "Trait importance, no decision named"
+ },
+ {
+  "tid": "T60",
+  "answer": "rule",
+  "why": "Requires moat expanding faster than competitors fill it"
+ },
+ {
+  "tid": "T61",
+  "answer": "rule",
+  "why": "Avoids former government-owned Chinese listings"
+ },
+ {
+  "tid": "T62",
+  "answer": "rule",
+  "why": "Invests only after work makes him certain"
+ },
+ {
+  "tid": "T63",
+  "answer": "not_rule",
+  "why": "Spirit of fund, no decision"
+ },
+ {
+  "tid": "T64",
+  "answer": "not_rule",
+  "why": "Self-description of what he avoids doing"
+ }
+]
