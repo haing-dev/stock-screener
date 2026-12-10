@@ -476,7 +476,8 @@ def uk_fallback(M, m0, markets=UK_MARKETS):
 
 
 # entries adopted by a PASS of the one-off check (set by the commit that records the result; entry item 5)
-ADOPTED = {"GB": False, "EZ": True}      # EZ: E1 PASS (run 47697086958, 2026-12-06); GB: no candidate passed
+ADOPTED = {"GB": False, "EZ": True}      # EZ: E1 PASS (run 47697086958, 2026-12-06); GB: no candidate passed in three
+# attempts (last: run 48496324476, 2026-12-10) -> the registered fallback uk_fallback() is in force (d35c35a item 4)
 
 
 @contextlib.contextmanager

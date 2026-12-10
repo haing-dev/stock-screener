@@ -82,6 +82,29 @@ Bank's yield-curve zips; the DMO's list of data reports for D2.2A / D2.2D), and 
 5. The result is appended below this entry before any use; the CLAUDE.md D2 line is updated. Running count of rule
    changes made after a result: this entry adds none (a data entry registered before its data is read; the fallback
    is the one 7.10 item 2 already states, written as an exact rule); (c) would add one if the user adopts it.
+RESULT (GitHub Actions run 48496324476, 2026-12-10 07:31 UTC, started by hand, commit 5ef7776, d2_check 3.0.0; branch
+gm-d2-check): FAIL, no candidate passed; the registered fallback (item 4) is IN FORCE.
+- (c) BoE OIS 3 months: LISTED, not accepted. Read: archive workbooks "OIS month end data_2016 to 2024.xlsx" and "..._2025
+  to present.xlsx" (sheet "3. spot, short end", maturity row 4, column D = 0.25 year) + the latest daily file for 2026-12:
+  132 months, last 2026-12 (available). The "2009 to 2015" workbook has no "spot, short end" sheet, so there is no month
+  up to 2010-12: no overlap, and as a departure from the definition it cannot be accepted on definition. Nothing for the
+  user to decide on this result (a departing candidate with no overlap check is not offered for adoption).
+- (d) DMO 3-month bill: FAIL, not available as registered. D2.2A answered with XML but no row met the registered field
+  rule (tender date + average yield); D2.2D did not answer with XML (ParseError). 0 rows read; no value seen. The field
+  names of D2.2A were not printed (the rule prints them only for rows it finds), so it is not known whether the report
+  holds tender rows under other names or needs request parameters; the second run allowed by item 2 was NOT used,
+  because changing the field rule or the request would change a registered source (a new entry would be needed).
+- Fallback in force from the first decision month at which rate3m("GB") has no value: expected 2027-02 (IR3TIB01GBM156N
+  ends 2026-01, carried to 2027-01). Code: tools/gm_live/rates.py uk_stop_month / uk_fallback (gm.vol.estimate wrapped
+  in-process, restored on exit; gm/ untouched); record.py gm_live-2.2.0 runs the book, BASE and the four pods alone
+  inside it; the health flag gb_rate names the start month and says "IN FORCE" once the decision month reaches it
+  (week.py uses the same run_lines). live.py's standalone path (not used by any workflow) is unchanged. Test
+  tests/gm_d2_smoke.py (12 checks, in run_tests: ALL TESTS PASSED): on a synthetic book (BASE, A1_INCUMBENT) the three
+  markets hold no position from m0, every earlier position identical, the others still hold. sha256: rates.py
+  bbe75ea83ce33bc0, record.py d8cd97002aeb58e1, d2_check.py 76dbe2dd0148a9a0, tests/gm_d2_smoke.py 40954e67fc05adc3.
+  The live workflow .github/workflows/gm_live.yml is unchanged (no fetch needed: nothing adopted). D2 is CLOSED by the
+  fallback; a later replacement needs a new entry before its data is read (then the fallback stops on its own for the
+  months the spliced rate covers).
 
 ## risk candidate gm-3.0.0-risk: three sizing and limit rules (registered 2026-12-10; corrected the same day by the referee's review, BEFORE any code and before any number of the candidate)
 Source: the quant book review of 2026-12-10 (docs/research/global_macro/review_2026-12-10/REVIEW.md, W1-W3; diagnostics

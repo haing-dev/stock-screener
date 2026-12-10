@@ -721,8 +721,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-12-07 BUILD STATUS (user: Cboe + LSEG for options, 'execute the build'): STEP 1 strategy record LIVE (gm_live-2.1.0
   tools/gm_live/record.py + week.py; checks CHECK/RECHECK_STEP1_RECORD; workflows gm_live.yml 4th/10th, gm_week.yml Tue;
   returns.csv on gm-live-record, first run 2026-12-07: Oct/Nov recorded, Nov book 'held, not verified' (6 commodities no
-  free return); E1 euro = OECD EA20 adopted; D2 UK 3m rate OPEN (no candidate passed; user asked to choose a/b/c, default:
-  test BoE SONIA OIS 3m + DMO T-bill yield, else set fx_gbp/bd_gb_10y/st_gb_5y to zero; must register before 2027-01).
+  free return); E1 euro = OECD EA20 adopted; D2 UK 3m rate CLOSED BY FALLBACK 2026-12-10 (third attempt registered
+  d35c35a, run 48496324476: BoE OIS 3m listed (no overlap, departs from definition), DMO 3-month bill not available (no
+  rows read); from the 2027-02 decision fx_gbp/bd_gb_10y/st_gb_5y hold no position: tools/gm_live/rates.py uk_fallback,
+  record gm_live-2.2.0, tests/gm_d2_smoke.py).
   STEP 2 monitor board LIVE (macro/monitor monitor-1.0.1, 85 indicators, MONITOR_PROTOCOL part 1; checks CHECK/RECHECK_
   STEP2_BOARD; workflow monitor_week.yml Sat 13:23; site gm_site-5.0.0 home = board + time machine). LSEG files placed in
   G:\My Drive\Screener project\LSEG\11_monitor (MON1-3 once, MONW weekly); PC lib mon_lseg.py + mon_seal.py deployed
