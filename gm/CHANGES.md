@@ -4,6 +4,32 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
+Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
+the field rule guessed from documentation; D2.2D did not answer with XML). The fallback of the third attempt (item 4)
+stays in force until a replacement is adopted by step 3 of this entry. Candidate (d) only: the UK DMO 3-month Treasury
+bill tender yield (MEETS 7.10 item 2: a 3-month bill rate of sterling). Three steps, each written here BEFORE it runs; at
+most three workflow runs in all for this entry (run 1 = the probe).
+Step 1, PROBE, names only (one run of .github/workflows/gm_d2_check.yml, started by hand; tools/gm_d2_check/d2_check.py
+4.0.0 in mode "probe", set by the file tools/gm_d2_check/mode.txt; result to branch gm-d2-check, status.md +
+probe.json). For each URL, in this order:
+  P1 https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2A
+  P2 https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2D
+  P3 https://www.dmo.gov.uk/data/ExportReport?reportCode=D2.2A
+  P4 https://www.dmo.gov.uk/data/pdfdatareport?reportCode=D2.2A   (the report page: its documented request parameters)
+  P5 https://www.dmo.gov.uk/data/treasury-bills/tender-results     (the DMO's tender-results page)
+printed: HTTP status, content type, byte length; if XML: every element name with its count, every attribute name and
+every leaf child name per element name (names only), the row count (count of the most frequent element that carries
+fields) and, for every field whose name contains "DATE", its first and last date (dates only); if HTML: the page
+title, the names of form fields (input / select, with the option TEXTS of select boxes, which are labels, not data),
+and the links and form actions that contain "reportCode" or "ExportReport" / "XmlDataReport" / "parameters" (the URL
+path and the parameter NAMES of each; the values only of parameters whose name or value looks like a date, a report
+code or a format); if CSV / text: the first line (header) only. NO yield, price, amount or other number of a tender row
+is printed, stored or compared; the check of step 2 is not run in this mode. If needed for a date range, the probe adds
+nothing beyond P1-P5: a request with parameters is registered only in step 2, from what P1-P5 show.
+Stop rule: if P1-P5 show no request that can give the 3-month (91-day) tender average yield by tender date back to a
+month up to 2010-12, the attempt stops after step 1, the result is recorded here, and the fallback stays.
+
 ## data: UK 3-month rate, third attempt for D2, and the registered fallback (registered 2026-12-10, BEFORE any of these data is read)
 TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). Attempt 1 (amendment A9: BoE IUMAJNB, ended 2017-06)
 and attempt 2 ("data: UK and euro-area 3-month rates from the OECD's own data service": OECD SDMX GBR ended 2026-02;
