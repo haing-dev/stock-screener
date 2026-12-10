@@ -1,0 +1,55 @@
+investor,measure,said,source,note
+Dev Kantesaria,s01,-,recipe v2 B2 (0 loss years in 10),
+Dev Kantesaria,gr3,+,recipe v2 B3 (revenue growth above the median; he states five years),3-year window here
+Dev Kantesaria,g02,+,recipe v2 B3 (EPS growth 5 years above the median),
+Dev Kantesaria,dopm,+,recipe v2 B5 (operating margin up over 5 years),3-year window here
+Dev Kantesaria,c01,-,recipe v2 B6 (capex to revenue below the median),
+Dev Kantesaria,s02,-,"recipe v2 B8, full form (steady margins)",
+Dev Kantesaria,roc,+,"recipe v2 B7, full form (EBIT on tangible assets above the median)",
+Dev Kantesaria,c04q,-,"recipe v2 B9, full form (share count not up over 3 years)",
+Dev Kantesaria,size,+,"recipe v2 B10, full form (at least $2bn)",
+Dev Kantesaria,fcfy,+,recipe v2 P1 (free-cash-flow yield above the 10-year Treasury),"a floor, not 'cheap'"
+Dev Kantesaria,b01,-,"recipe v2 A6, full form (net debt to EBITDA low)",
+Stan Druckenmiller,gr3,+,recipe v2 B1 (3-year revenue growth at least 20%),
+Stan Druckenmiller,e04,+,recipe v2 B6 (forward EPS growth at least 20%),
+Stan Druckenmiller,p02,+,recipe v2 B3 (6-month price trend up),
+Stan Druckenmiller,mom,+,recipe v2 B3 (same idea on 12 months),stand-in
+Murray Stahl,fcfm,+,"recipe v2 B1 (free cash flow positive, or net cash)",
+Murray Stahl,lev,-,recipe v2 B1 (net cash as the alternative),
+Murray Stahl,c04q,-,recipe v2 B2 (share count not up over 3 years),
+Murray Stahl,nown,-,recipe v2 B3 (little index ownership),holder count as stand-in
+Murray Stahl,n1,-,recipe v2 B4 (analyst coverage below the sector median),
+Chris Hohn,roc,+,recipe v2 B1 (return on invested capital above 15% over ten years),
+Chris Hohn,roe,+,recipe v2 B1 (same idea),stand-in
+Chris Hohn,s02,-,"recipe v2 B2, full form (stable margins)",
+Chris Hohn,s01,-,"recipe v2 B1i (no loss year, infrastructure branch)",
+Chris Hohn,fcfy,+,recipe v2 P1 (free-cash-flow yield above the 10-year Treasury),"a floor, not 'cheap'"
+Val Zlatev,gm,+,recipe v2 B3a (gross margin above the sub-industry median),
+Val Zlatev,dgm,+,"recipe v2 B3b, full form (gross margin not falling)",
+Val Zlatev,b01,-,recipe v2 B4a (net debt to EBITDA below 2),
+Val Zlatev,fcfm,+,recipe v2 B4b (free-cash-flow margin positive),
+Val Zlatev,fep,+,recipe v2 P1 (price at most 20 times the year-3 EPS estimate),forward earnings yield as stand-in
+Val Zlatev,e04,+,recipe v2 A2 (forward EPS growth not negative),
+Derek Pilecki,roe,+,recipe v2 B1 (not in the lowest 30% of its group),
+Derek Pilecki,p02,+,recipe v2 B3 (6-month momentum positive),
+Derek Pilecki,ep,+,recipe v2 P1 (cheapest 30% on earnings to price),
+Derek Pilecki,bp,+,recipe v2 P1 (cheapest 30% on tangible book to price),book to price as stand-in
+Bill Nygren and Alex Fitch,size,+,"recipe v1 B1 (among the 250 largest by sales, income or equity)",
+Bill Nygren and Alex Fitch,dy,+,recipe v1 B2 (dividend yield plus growth at least 8%),one half of the rule
+Bill Nygren and Alex Fitch,ltg,+,recipe v1 B2 and A1 (growth; declining businesses out),one half of the rule
+Bill Nygren and Alex Fitch,fep,+,recipe v1 P1-P4 (price below 70% of a seven-year consensus value: forward P/E below about 9 to 14),
+Bill Nygren and Alex Fitch,c04q,-,recipe v1 A2 (growing in size but not per share: out),
+Li Lu,roc,+,recipe v1 B1 (return on capital in the top third of the sector),
+Li Lu,p03,-,recipe v1 B2 (a new 12-month low during the quarter),
+Li Lu,bp,+,recipe v1 P1 (price at or below book),
+Li Lu,ey,+,recipe v1 P2 (cheapest fifth of the sector on EBIT to enterprise value),
+Li Lu,acc,-,recipe v1 A1 (highest accruals out),
+Cliff Sosin,gm,+,recipe v1 B1 (gross margin above the industry median),
+Cliff Sosin,roc,+,recipe v1 B2 (return on invested capital above the sector median),
+Cliff Sosin,ey,+,recipe v1 P1 (earnings yield above the sector median; forward earnings for loss-makers),
+Robert Vinall,roe,+,card v1 RB6 (a great business with good returns; no floor stated),
+Robert Vinall,gr3,+,card v1 RB4 (long growth runway; faster than GDP),
+Robert Vinall,lev,-,"card v1 RA6 (no debt, most likely net cash)",
+Robert Vinall,b01,-,card v1 RA6 (same),
+Robert Vinall,size,-,card v1 RB12 (sweet spot of about 1 to 3 billion),small against this stock set
+Robert Vinall,p03,-,card v1 RP6 (a fall in the share price can be the moment to buy),

@@ -1148,3 +1148,9 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
 9. **Known limits** (spec section 10): 13F shows US-listed long positions at quarter-ends, 45 days late; firm-wide
    filers; few purchases for concentrated investors; late filers have no fit years; matched stocks remove sector
    and size, not style; purchases of one investor are not independent.
+10. **Transcripts as context, written first (2026-12-10, before any report run).**
+    `purchases/SAID_PROFILE_v1.md` (+ `said_profile_v1.csv`): for the ten roster investors with a card, the measures
+    their own words point to and the direction, with the recipe or card line (54 lines). It is set beside the
+    measured profiles when the result is read; it enters no number of the study. The six investors without a card
+    (Harnisch, Singer, August, Robotti, Greenberg, Sacerdote) have only their purchases.
+
