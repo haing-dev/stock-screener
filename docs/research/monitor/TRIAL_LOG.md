@@ -267,3 +267,21 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
   [+4.0 / -11.5], V06 -0.2, V05b -1.0, V03 -1.7; B1 -6.2. Views paper portfolio against 60/40: Sharpe 0.523 against
   0.525 (first half), 0.871 against 0.874 (second half): no difference. Consequences (3.10): shown so; E1 stays the
   headline; E2 above E1 is printed only; the monitor portfolio stays 60/40. Independent check of the run: next.
+- T08 CHECK (2026-12-10): docs/research/weakness_check/checks/CHECK_VIEWS_RUN.md, APPROVED WITH CORRECTIONS. The run
+  was clean (pre-flight, pins, one replay.json); 81 member / level / sample scores, B1, B2, E2 and the clean scores
+  recomputed with the checker's own code: identical to replay.json; its own bootstrap, Romano-Wolf and Holm steps agree
+  within sampling error; every label follows 3.7; B1, B2 and E2 use no later data; forecast table and paper portfolio
+  reproduced. Corrections to the T08 lines above (no result changes; rule-change count stays 0):
+  (a) V08b at level B: the adjusted p is 0.052 (block 24: 0.051, block 60: 0.052; the larger decides), NOT below 0.05;
+  its label is "undecided" in any case because its second half is negative.
+  (b) Consequence rows of 3.10 that occurred and were not named above: V07 has no stance since 2025-03 ("no stance:
+  source stopped since 2025-03"; left out of E1 while dark); V03 (levels A and B) and V05a (level A) read "too few
+  clean months"; V15 at level B reads "too few calls", is shown with its record and stays in E1. Partly dark views
+  (V09's oil sub-rule, V13's earnings-yield gap, six situations of V15) are handled per sub-rule (3.12 item 4).
+  (c) The paper line: "no difference shown; the tilts average 1 point (4 at most)"; its 60/40 (Sharpe 0.525 / 0.874)
+  is the part-3 series (7-10 year Treasuries priced from month-end yields) and so differs from the monitor
+  portfolio's 0.549 for 1975-2010. The 90% intervals come from the block-24 bootstrap and are not adjusted for the
+  number of members. The forecast table's "same lean" months are overlapping windows.
+  Open (SHOULD, next logged code version): the pre-flight's clean-tree guard should also cover macro/monitor; 3.7
+  should say that the clean-months family is formed per level, as the code does (one family over both levels gives
+  the same labels here).
