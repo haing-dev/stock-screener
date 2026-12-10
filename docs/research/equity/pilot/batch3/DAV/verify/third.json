@@ -1,0 +1,42 @@
+[
+ {
+  "tid": "T01",
+  "answer": "rule",
+  "why": "Firm avoids group decisions and overdiversification; letter guides research"
+ },
+ {
+  "tid": "T02",
+  "answer": "rule",
+  "why": "Values businesses as owner: owner earnings, not reported accounting"
+ },
+ {
+  "tid": "T03",
+  "answer": "rule",
+  "why": "Process includes asking where the thesis could be wildly wrong"
+ },
+ {
+  "tid": "T04",
+  "answer": "rule",
+  "why": "Cheap bad business bought only with a reason/catalyst for change"
+ },
+ {
+  "tid": "T05",
+  "answer": "not_rule",
+  "why": "Analytical framing of AI exposure; names no decision of his"
+ },
+ {
+  "tid": "T06",
+  "answer": "not_rule",
+  "why": "General inversion advice; no specific decision named"
+ },
+ {
+  "tid": "T07",
+  "answer": "not_rule",
+  "why": "Vague openness to thesis change; no concrete sell or hold rule"
+ },
+ {
+  "tid": "T08",
+  "answer": "not_rule",
+  "why": "General motto about principles; names no decision"
+ }
+]
