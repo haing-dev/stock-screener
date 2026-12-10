@@ -1131,6 +1131,12 @@ earlier one differ, this section wins.
 
 # Part 3. The view system (monitor-2.0.0; registered 2026-12-10, BEFORE any code and before any outcome number)
 
+Corrected 2026-12-10 by the independent check (docs/research/weakness_check/checks/CHECK_VIEWS_REGISTRATION.md, APPROVED
+WITH CORRECTIONS): M1-M13 and S1-S5, S7-S11 are written in below, BEFORE any code and before any outcome; the first wording
+is in git at fe79a3a. S6 (never order the views by score) is not adopted: the user asked to see which view has been right
+most often, so the scoreboard may be sorted by score; every row carries its label and its interval, and the headline lean
+is E1, never the top row.
+
 ## 3.0 What the user asked (2026-12-09), as given
 "prepare a macro dashboard that can provide reads and forecast for next 6 months-12 months based on current metrics
 ... all top systematic investors must hold a view on current market situation and where to park their money to avoid
@@ -1140,19 +1146,26 @@ and then test them all to see which one is most often right about their view/for
 
 ## 3.1 What part 3 is, and what it is not
 - A **view** is a fixed rule that reads the board (part 1) as known at a month-end and gives every item of a fixed menu
-  a stance for the next 6 to 12 months: overweight (+1, +2), neutral (0) or underweight (-1, -2). Sixteen views written
-  from investors' stated playbooks and from published tables, two plain baselines and two combinations are registered
-  below. Nothing is fitted: every threshold is a convention fixed here (thirds: 33 / 67; halves: 50; fifths: 20 / 80).
+  a stance for the next 6 to 12 months: overweight (+1, +2), neutral (0) or underweight (-1, -2). Seventeen views are
+  registered: three take their asset and sector tables from published allocation papers (Bridgewater 2012, Merrill Lynch
+  2004, Fidelity 2017; the timing rule that applies them is ours); four take a signal from an academic paper (Campbell and
+  Shiller, Faber, Moskowitz and Grinblatt, Fisher and Statman) with the items they name; two (V04, V14) are our own coded
+  versions of investors' statements from the playbook cards, with stand-ins, all hindsight; one (V15) is part 2's
+  situations; seven (V05a in its sizes, V05b, V06, V09, V10, V11, V13) are written here. Two baselines and two
+  combinations are added. Nothing is fitted: every threshold is a convention fixed here (thirds: 33 / 67; halves: 50;
+  fifths: 20 / 80), but the choice of items, signs and sizes was made in December 2026 with the history known.
 - Every view is replayed over 1975 to today and scored on how often its calls were right. The replay is NOT a clean
   test: the tables were written in December 2026 by people who know the history. Three things limit that: (a) each
   table cell is taken from its source, not from outcomes (3.4; checked before any outcome is computed); (b) for a
   view whose source has a publication date, the months after that date are scored apart ("clean months", 3.7);
   (c) the live record from December 2026 on (3.9) is the only real test.
+- Part 2's history test (every situation "undecided") was known when part 3 was written; V15 takes every situation without
+  selection.
 - Parts 1 and 2 are unchanged: the board, the situations, their labels, the 60/40 monitor portfolio (selected set
   none) and the January live rule stand. Rule changes after a result (monitor): 0, unchanged. The Global Macro Book
   (gm/) is separate; nothing here reads or changes it.
 - Readings of class L (licensed) and class C are never used by a view. A view has no stance in a month in which a
-  reading it needs is missing or not yet scorable (1.4).
+  reading it needs is missing or not yet scorable (1.4); this is read per sub-rule (3.12 item 4).
 
 ## 3.2 The menu
 Total return in US dollars, month-end to month-end, series and splices exactly as 2.5 and 2.13 (ETF where it trades,
@@ -1163,38 +1176,51 @@ the stand-in before; a month without a value is missing).
 - **Level B, inside US stocks (12):** the 11 sector funds of 2.13, technology (TECH), financials (FIN), energy (ENE),
   health care (HLTH), consumer discretionary (DISC), consumer staples (STAP), industrials (IND), materials (MAT),
   utilities (UTIL), real estate (RE), communication services (COMM), and small caps (SMALL).
+- Series used for scoring (columns of menu.csv and targets.csv on situations-inputs 8a941ade): US us_stocks, DM non_us,
+  EM em, T10 tsy_7_10, T20 tsy_20, CASH tbills, GOLD gold, CMD commod, HY targets hy; TECH XLK, FIN XLF, ENE XLE, HLTH
+  XLV, DISC XLY, STAP XLP, IND XLI, MAT XLB, UTIL XLU, RE XLRE, COMM XLC, SMALL small. Two changes for part 3 only (part 2's
+  results stand): (a) before IEF and TLT, T10 and T20 are par bonds priced from MONTH-END values of the daily
+  constant-maturity yields (DGS10 for T10; DGS20 for T20, else DGS30 priced as a 20-year bond, one series in both months
+  as 2.24 M2), not from FRED's monthly averages; a month without a month-end yield is missing; (b) GOLD is missing before
+  GLD's first full month (2004-12), because the stored stand-in is a monthly average. A return from an averaged price
+  starts half a month before the stance date and is autocorrelated, so it would favour trend views. HY is scored from
+  1985-02 (the earlier daily VWEHX file updates once a month, 2.24 S5). The splice table prints both versions.
 A view gives stances only at the level(s) named for it.
 
 ## 3.3 Dials (read at month-end t, as the board knew them; S(x) = score of indicator x, 0-100, high = more pressure
-## as registered in 1.7; G(g) = group score of 1.4; val(x) = the reading itself; FF = the stored Fed funds rate)
-- Growth level: strong if G(growth) < 50, weak otherwise. Growth direction: improving if G(growth) at t <= its value
-  at t-6, deteriorating otherwise.
-- Inflation direction: rising if G(inflation) at t > its value at t-6, falling otherwise.
-- A dial that needs t-6 has no value when either month's group score is missing.
+## as registered in 1.7; G(g) = group score of 1.4; val(x) = the reading itself; FF = the Fed funds rate of 3.12 item 2)
+- Growth level: strong if G(growth) < 50, weak if > 50; at exactly 50 the previous month's level holds (unread if none).
+- Growth direction: the mean of the growth members' A and B scores that are scored at both t and t - 6 (at least two),
+  at t against t - 6: improving if lower, deteriorating if higher, equal = the previous month's direction (unread if
+  none). A dial that needs t - 6 is unread when fewer than two members are scored at both dates.
+- Inflation direction: rising if val(cpi_speed) > 0 (12-month CPI inflation above its value 6 months earlier), falling if
+  < 0, equal = the previous month's direction (unread if none).
 
-## 3.4 The sixteen views (tilts not listed are 0; a view's stance = the sum of its tilts that are on, cut to -2..+2)
+## 3.4 The seventeen views (tilts not listed are 0; a view's stance = the sum of its tilts that are on, cut to -2..+2; sub-rules: 3.12 item 4)
 Source = where the table comes from; date = the month the source was published ("none" = stated by an investor in
-2018-2026 or written here: no clean months). The check before the build verifies every cell and date against the
-source and corrects them BEFORE any outcome exists (3.11).
+2018-2026 or written here: no clean months). A date is kept only where the source itself states the items and signs; a
+signal taken from a paper with tilts written here has no clean months. The check before the build verifies every cell and
+date against the source and corrects them BEFORE any outcome exists (3.11).
 
 | View | Source, date | Level | Rule |
 |---|---|---|---|
-| V01 Growth and inflation (Bridgewater) | Bridgewater, "The All Weather Story", 2012-01; card 2 | A | growth improving: US DM EM HY CMD +1, T10 T20 -1; deteriorating: the reverse. Inflation rising: CMD GOLD +1, US DM T10 T20 -1; falling: US DM T10 T20 +1, CMD GOLD -1 |
-| V02 Investment clock (Merrill Lynch) | Greetham and Hartnett, "The Investment Clock", 2004-11 | A, B | phase = growth direction x inflation direction. Reflation (deteriorating, falling): T10 T20 +2, CASH +1, US DM EM HY -1, CMD -2; FIN STAP HLTH DISC +1, ENE MAT IND -1. Recovery (improving, falling): US DM EM +2, HY +1, T10 T20 +1, CASH -1, CMD -2; TECH COMM DISC MAT +1, STAP UTIL HLTH -1. Overheat (improving, rising): CMD +2, US DM EM +1, CASH -1, T10 T20 -2; IND TECH MAT ENE +1, FIN DISC STAP -1. Stagflation (deteriorating, rising): CASH +2, CMD +1, T10 T20 -1, US DM EM HY -2; UTIL STAP HLTH ENE +1, TECH DISC FIN IND -1 |
-| V03 Business cycle phases (Fidelity) | Fidelity, "The Business Cycle Approach to Equity Sector Investing", date to be confirmed by the check | A, B | phase = growth level x growth direction. Early (weak, improving): US DM EM +2, HY +1, T10 T20 -1, CASH -2; FIN RE DISC TECH IND MAT +1, STAP HLTH ENE COMM UTIL -1, SMALL +1. Mid (strong, improving): US DM EM +1, HY +1, CASH -1; TECH COMM +1, MAT UTIL -1. Late (strong, deteriorating): CMD +1, CASH 0, T10 T20 -1; ENE MAT STAP HLTH UTIL +1, DISC TECH -1. Recession (weak, deteriorating): T10 T20 +2, CASH +1, US DM EM -2, HY -2, CMD -1; STAP UTIL HLTH +1, IND TECH RE FIN MAT -1, SMALL -1 |
-| V04 Policy and liquidity (Druckenmiller, Bessent) | card 1 rules R1-R4 (CARD_1.4_policy_liquidity.md), none | A | R1 squeeze: val(oil_12m) > 0, val(dollar_12m) > 0 and FF above its level 12 months earlier: T10 T20 +1. R2 tightening into warnings: FF at least 0.25 above its level 12 months earlier and at least two of (val(curve) < 0 [stand-in for 5-year minus 2-year], val(baa_speed) > 0, val(m2) below its value 24 months earlier): T10 T20 +1. R3 easing into strength: FF at least 0.25 below its level 3 months earlier, S(baa) < 50 and val(trend) > 0: US +1, T10 T20 -1. R4 behind on inflation: val(core_cpi) > 5.0 and FF < val(core_cpi): T10 T20 -1, US -1, CMD +1 |
-| V05a Credit cycle, against the crowd (Marks) | Marks, "Mastering the Market Cycle", 2018-10 | A, B | S(baa) >= 67 (spreads wide): HY +2, US +1; SMALL FIN +1. S(baa) <= 33 (tight): HY -2, US -1, T10 +1; SMALL FIN -1 |
-| V05b Credit cycle, with the direction | Gilchrist and Zakrajsek, American Economic Review, 2012-06 | A, B | S(baa_speed) >= 67 (widening fast): HY US -1, T10 T20 +1; SMALL FIN DISC IND -1, STAP UTIL HLTH +1. S(baa_speed) <= 33 (narrowing fast): the reverse |
-| V06 Yield curve | Estrella and Mishkin, 1996-06 | A, B | val(curve) < 0 at t or at any of the 11 month-ends before: T10 T20 CASH +1, US HY -1; STAP UTIL HLTH +1, SMALL FIN DISC IND -1. Else, if S(curve) <= 33 (steepest third): US HY +1, CASH -1; SMALL FIN DISC IND +1 |
-| V07 Valuation | Campbell and Shiller, 1998-01 | A | S(cape) >= 80: US -1; <= 20: US +1. S(ey_gap) >= 67 (stocks dear against bonds): US -1, T10 +1; <= 33: US +1, T10 -1. S(realyield) >= 67: T10 T20 +1; <= 33: T10 T20 -1, GOLD +1. S(baa) >= 67: HY +1; <= 33: HY -1 |
-| V08a Trend, asset classes | Faber, "A Quantitative Approach to Tactical Asset Allocation", 2007-03 | A | each item but CASH: total-return level at t above its average of the last 10 month-ends: +1, else -1. CASH +1 when more than half of the other items with a stance are -1 |
-| V08b Trend, sectors | Moskowitz and Grinblatt, Journal of Finance, 1999-08 | B | 12-month total return to t: the 4 highest +1, the 4 lowest -1 |
-| V09 Oil and commodity balance (Andurand) | card 5 (CARD_1.4_commodity_balances.md), none | A, B | val(oil_curve) > 0 and val(oil_12m) > 0: CMD +1; ENE +2, DISC -1. val(oil_curve) < 0 and val(oil_12m) < 0: CMD -1; ENE -2, DISC +1. S(copper_12m) <= 33 (copper strong): EM +1; MAT IND +1. S(copper_12m) >= 67: EM -1; MAT IND -1 |
-| V10 Dollar cycle | written here from the investor library, none | A, B | S(dollar_12m) >= 67: US +1, DM EM CMD GOLD -1; MAT ENE -1. S(dollar_12m) <= 33: the reverse |
-| V11 Money and the Fed | written here from card 1's causal model, none | A, B | S(m2) <= 33 (money growing fast) and val(fed_gate) < 1.0: US EM HY GOLD +1; SMALL +1. S(m2) >= 67 and val(fed_gate) >= 1.0: US EM HY -1, CASH +1; SMALL -1 |
-| V12 Crowding, against the crowd | Fisher and Statman, Financial Analysts Journal, 2000-03 | A, B | G(flows) >= 67: US HY -1, CASH +1; SMALL TECH -1. G(flows) <= 33: US HY +1, CASH -1; SMALL TECH +1 |
-| V14 Debt cycle rules (Bridgewater card) | card 2 rules R1-R2 (CARD_1.4_regime_debt_cycle.md), none | A | R1 not paid to hold: val(realyield) < 0: T10 T20 -1. R2 rates-only repricing: val(y10_12m) >= 1.5 and the S&P 500's 12-month price change in % >= -10 x val(y10_12m), on from the first such month until 12 months after the last: US -1 |
-| V15 The situations of part 2 | part 2 (2.2, 2.13), registered 2026-12-07, none | A, B | every situation ON in the deciding state file adds its move: S01 S10 S11: US -1, CASH +1. S02: US -1, T10 +1. S03: T10 -1, US -1, CASH +1. S04: US -1; ENE +1, DISC IND -1. S05: T10 T20 -1, CASH +1, CMD +1. S06: US -1, T10 +1; SMALL -1. S07 S08: US -1, CASH +1; TECH -1. S09: EM DM CMD -1, CASH +1. S12: US +1, CASH -1. S13: T20 +1, CASH -1. S14: US -1, CMD +1; ENE +1. S17: no stance at this menu |
+| V01 Growth and inflation boxes (Bridgewater) | Bridgewater, "The All Weather Story", 2012-01: the four boxes (growth rising: equities, commodities, corporate credit, EM credit; growth falling: nominal and inflation-linked bonds; inflation rising: inflation-linked bonds, commodities, EM credit; inflation falling: equities, nominal bonds). The source holds all four boxes at equal risk without forecasting; the timing rule (the dials of 3.3) and the minus tilts (assets of the opposite box) are written here | A | growth improving: US DM EM HY CMD +1, T10 T20 -1; deteriorating: US DM EM HY CMD -1, T10 T20 +1. Inflation rising: CMD +1, US DM EM T10 T20 -1; falling: US DM EM T10 T20 +1, CMD -1 |
+| V02 Investment clock (Merrill Lynch) | Greetham and Hartnett, "The Investment Clock", Merrill Lynch, 2004-11 (Table 4 and its text for asset classes; Table 6 for sectors; phases there from the OECD output gap and US CPI, here from the dials). Asset classes: best +2, second +1, third -1, worst -2 (stocks = US DM EM, bonds = T10 T20; stagflation follows the text, "Cash is the best asset class"); HY +1 where the text says it beats Treasuries. Sectors: +1 where Table 6 is +2.0 points or more, -1 where it is -2.0 or less (Pharmaceuticals = HLTH, Telecoms = COMM, Oil & Gas = ENE, Basic Materials = MAT; RE and SMALL not in the source) | A, B | phase = growth direction x inflation direction. Reflation (deteriorating, falling): T10 T20 +2, US DM EM +1, CASH -1, CMD -2; STAP FIN DISC HLTH +1, ENE COMM UTIL TECH IND -1. Recovery (improving, falling): US DM EM +2, T10 T20 +1, HY +1, CASH -1, CMD -2; DISC COMM TECH +1, HLTH ENE STAP UTIL MAT -1. Overheat (improving, rising): CMD +2, US DM EM +1, HY +1, CASH -1, T10 T20 -2; TECH IND ENE HLTH +1, DISC MAT UTIL -1. Stagflation (deteriorating, rising): CASH +2, CMD +1, T10 T20 -1, US DM EM -2; ENE HLTH UTIL STAP IND MAT +1, TECH DISC -1 |
+| V03 Business cycle phases (Fidelity) | Fidelity Leadership Series, "The Business Cycle Approach to Equity Sector Investing", edition of January 2017 (2017-01; the earliest edition located; data 1962-2010), sectors as its text states; asset classes from the companion "The Business Cycle Approach to Asset Allocation" (2014-09), which gives directions only (sizes written here). Phases there from Fidelity's model, here from the dials | A, B | phase = growth level x growth direction. Early (weak, improving): US DM EM +2, HY +1, T10 T20 -1, CASH -2; DISC FIN IND TECH RE +1, ENE COMM UTIL -1. Mid (strong, improving): US DM EM +1, HY +1, CASH -1; TECH +1, MAT UTIL -1. Late (strong, deteriorating): no level-A tilt; ENE MAT STAP HLTH UTIL +1, DISC TECH -1. Recession (weak, deteriorating): T10 T20 +2, CASH +1, US DM EM -2, HY -2; STAP UTIL COMM HLTH +1, IND TECH RE FIN MAT -1 |
+| V04 Policy and liquidity (Druckenmiller, Bessent) | card 1 rules R1-R4 (CARD_1.4_policy_liquidity.md), one version each: R1 L 12, rate FF, R4 gate off; R2 T 12, k 2, gate off; R3 spread below its median, no gold; R4 threshold 5.0, action B. Stand-ins: 10-year minus 3-month for 5-year minus 2-year, the board's dollar for TWEXMMTH / DTWEXBGS, the S&P 500 total-return trend for its price trend, CPILFENS for CPILFESL; T20 added beside the card's 2-year and 10-year; R5 (not on the menu) and R6 (held back) left out; none | A | R1 squeeze: val(oil_12m) > 0, val(dollar_12m) > 0 and FF above FF 12 months earlier: T10 T20 +1. R2 tightening into warnings: FF at least 0.25 above FF 12 months earlier and at least two of the warnings that can be read (val(curve) < 0; val(baa_speed) > 0; val(m2) below val(m2) 24 months earlier); with only two readable, both: T10 T20 +1. R3 easing into strength: FF at least 0.25 below FF 3 months earlier, S(baa) < 50 and val(trend) > 0: US +1, T10 T20 -1. R1, R2 and R3 are on at t when their condition held at t or at any of the 12 month-ends before (card 1 section 4: until 12 months after the last such month). R4 behind on inflation: val(core_cpi) > 5.0 and FF < val(core_cpi): T10 T20 -1, US -1, CMD +1 (no tail) |
+| V05a Credit cycle, against the crowd (Marks) | Marks, "Mastering the Market Cycle", 2018-10 (direction only; thirds and sizes written here) | A | S(baa) >= 67 (spreads wide): HY +2, US +1. S(baa) <= 33 (tight): HY -2, US -1 |
+| V05b Credit cycle, with the direction | written here; idea from Gilchrist and Zakrajsek (American Economic Review, 2012-06), whose measure (the excess bond premium, class C) is not used and who give no asset or sector table; none | A, B | S(baa_speed) >= 67 (widening fast): HY US -1, T10 T20 +1; SMALL FIN DISC IND -1, STAP UTIL HLTH +1. S(baa_speed) <= 33 (narrowing fast): HY US +1, T10 T20 -1; SMALL FIN DISC IND +1, STAP UTIL HLTH -1 |
+| V06 Yield curve | written here; signal from Estrella and Mishkin (FRBNY Current Issues 2(7), 1996-06: the 10-year minus 3-month spread warns of recession about four quarters ahead), who give no asset or sector table; none | A, B | val(curve) < 0 at t or at any of the 11 month-ends t-1..t-11: T10 T20 CASH +1, US HY -1; STAP UTIL HLTH +1, SMALL FIN DISC IND -1. Else, if S(curve) <= 33 (steepest third): US HY +1, CASH -1; SMALL FIN DISC IND +1 |
+| V07 Valuation (Campbell and Shiller) | Campbell and Shiller, Journal of Portfolio Management 24(2), Winter 1998 (1998-01); their horizon is ten years, ours 6-12 months | A | S(cape) >= 80: US -1; S(cape) <= 20: US +1 |
+| V08a Trend, asset classes | Faber, "A Quantitative Approach to Tactical Asset Allocation", Journal of Wealth Management, 2007-03 (his items: US, DM, T10, CMD and REITs; "below" there means out, here -1); the rule is applied here also to EM, T20, HY, GOLD; the CASH line is written here | A | each item but CASH: total-return level at t above the average of its levels at the 10 month-ends t-9..t (t included; all 10 needed): +1, else -1. CASH +1 when more than half of the other items with a V08a stance at t are -1, else 0 |
+| V08b Trend, sectors | Moskowitz and Grinblatt, Journal of Finance, 1999-08 (20 industries ranked on 6-month returns, top and bottom three; the build's check confirms these against the paper before any outcome) | B | among the 11 sector items with a 6-month total return to t (at least 8 needed): the 3 highest +1, the 3 lowest -1; a tie at the cut goes to the item earlier in the menu order of 3.2; SMALL no stance |
+| V09 Oil and copper | written here, from card 5's causal model (CARD_1.4_commodity_balances.md chain 3: the curve as a gauge of tightness); the card states no trade on the curve's sign, and its one forward rule (R1) was dropped by its diagnostic C5-D2; none | A, B | val(oil_curve) > 0 and val(oil_12m) > 0: CMD +1; ENE +2, DISC -1. val(oil_curve) < 0 and val(oil_12m) < 0: CMD -1; ENE -2, DISC +1. S(copper_12m) <= 33 (copper strong): EM +1; MAT IND +1. S(copper_12m) >= 67: EM -1; MAT IND -1 |
+| V10 Dollar cycle | written here (no source table); none | A, B | S(dollar_12m) >= 67: US +1, DM EM CMD GOLD -1; MAT ENE -1. S(dollar_12m) <= 33: the reverse |
+| V11 Money and the Fed | written here from card 1's chain C5, which card 1 marks ASSERTED and calls its weakest link; none | A, B | S(m2) <= 33 (money growing fast) and val(fed_gate) < 1.0: US EM HY GOLD +1; SMALL +1. S(m2) >= 67 and val(fed_gate) >= 1.0: US EM HY -1, CASH +1; SMALL -1 |
+| V12 Sentiment, against the crowd | Fisher and Statman, Financial Analysts Journal 56(2), 2000-03 (individual investors' and strategists' sentiment is a contrary sign for the S&P 500; no small-cap link found); AAII is the individual-investor survey (the build's check confirms the paper used it; else a stand-in, noted); CASH is the allocation counterpart (written here) | A | S(aaii) >= 67: US -1, CASH +1. S(aaii) <= 33: US +1, CASH -1 |
+| V13 Yields and spreads | written here (the earnings-yield gap, the real yield and the Baa spread are not in Campbell and Shiller); none | A | S(ey_gap) >= 67 (stocks dear against bonds): US -1, T10 +1; S(ey_gap) <= 33: US +1, T10 -1. S(realyield) >= 67: T10 T20 +1; S(realyield) <= 33: T10 T20 -1, GOLD +1. S(baa) >= 67: HY +1; S(baa) <= 33: HY -1 |
+| V14 Debt cycle rules (Bridgewater card) | card 2 rules R1-R2 (CARD_1.4_regime_debt_cycle.md): R1 bar 0.0, no hedge gate, headline CPI (the board's realyield) for CPILFESL; R2 X 1.5, no labour gate; T20 added beside the card's 10-year; none | A | R1 not paid to hold: val(realyield) < 0: T10 T20 -1. R2 rates-only repricing: on at t when, at t or at any of the 12 month-ends before, val(y10_12m) >= 1.5 and the S&P 500's 12-month price change in % (board spx level) >= -10 x val(y10_12m): US -1 |
+| V15 The situations of part 2 | part 2 (2.2, 2.13 "combined" column), registered 2026-12-07; states from docs/research/monitor/results_2026-12/states_deciding.csv (sha256 as pinned in 3.12 item 12) and, live, the weekly deciding states; none | A, B | every situation with state 1 adds its move; state 0 or grey ('') adds nothing. S01: US -1, CASH +1; SMALL TECH -1. S02: US -1, T10 +1. S03: T20 -1, US -1, CASH +1. S04: no level-A tilt; ENE +1, DISC IND -1. S05: T10 T20 -1, CASH +1, CMD +1. S06: US -1, T10 +1; SMALL -1. S07, S08: US -1, CASH +1; TECH -1. S09: EM DM CMD -1, CASH +1. S10, S11: US -1, CASH +1. S12: US +1, CASH -1 (unconditional here; in part 2 it only restores stock weight). S13: T20 +1, CASH -1. S14: US -1, CMD +1; ENE +1. S17: no stance at this menu. V15 has a stance at a level in a month when at least one situation with a tilt at that level is not grey |
 
 Card 4 (Karsan: windows of days to two months) and the Macro Compass (tuned on the whole history) are not views:
 they are shown on the dashboard as context and are never scored here.
@@ -1202,26 +1228,37 @@ they are shown on the dashboard as context and are never scored here.
 ## 3.5 Baselines and combinations
 - **B1 Standing ranking** (no reading of the present): item i is +1 at t if, among all windows of the same length
   that ended by t, it beat the level's median in more than 55%, -1 if in fewer than 45% (at least 60 such windows).
+  Exact definition: 3.12 item 9.
 - **B2 Regression machine:** for each item and horizon, a ridge regression (penalty 10 on standardised inputs,
   intercept free) of the item's return minus the level's median on the eight group scores (growth, inflation, rates,
   credit, stress, internals, valuation, fuel) at the start month, fitted each December on the windows that ended by
   then (at least 120); stance +1 / -1 when the prediction is above / below a quarter of the target's standard
-  deviation in the fitting sample, else 0.
-- **E1 All views, equal weight:** m_i(t) = the mean over the sixteen views that have a stance at that level at t of
-  stance / 2. E1 is +1 if m_i >= 0.2, -1 if m_i <= -0.2, else 0. E1 is the dashboard's headline lean.
-- **E2 Views weighted by their record so far:** as E1 with weights w_V(t) = max(0, edge of V (3.6) on its calls whose
-  12-month windows ended by t), for views with at least 60 scored start months by t; E2 = E1 whenever fewer than
-  three views have a positive weight. This is "listen more to the views that have been right most often", done
-  without knowing the future.
+  deviation in the fitting sample, else 0. Exact definition: 3.12 item 10.
+- **E1 All views, equal weight:** m_i(t) = the mean over the seventeen views that have a stance at that level at t of
+  stance / 2 (3.12 item 8). E1 is +1 if m_i >= 0.2, -1 if m_i <= -0.2, else 0. E1 is the dashboard's headline lean. E1
+  counts a shared reading once per view that uses it (Baa spread in V05a and V13; FF in V04 and V11; real yield in V13
+  and V14; dollar in V04 and V10). Equal weight is kept; the overlap is printed in the census.
+- **E2 Views weighted by their record so far** (per level): weight w_V(t) = max(0, as-of score of V at t), where the
+  as-of score is the average of V's 6-month edge over its calls with start month s and s + 6 <= t and its 12-month edge
+  over its calls with s + 12 <= t, base rates (3.6) computed only on start months whose window ended by t. A view needs at
+  least 60 start months with a call whose 12-month window ended by t, else w_V(t) = 0. m_i(t) = sum over views with a
+  stance at the level and w_V(t) > 0 of w_V(t) x stance / 2, divided by the sum of those w_V(t); same cuts as E1. E2 = E1
+  in any month in which fewer than three views have w_V(t) > 0. The first month in which E2 can differ from E1 is printed
+  in the census.
 
 ## 3.6 Scoring a view
 - Start months t from 1975-01. For horizon h (6 and 12 months), R_i = the item's total return from month-end t to
   month-end t+h; M = the median of R_i over the level's items with a full window (at least 5 at level A, 6 at B).
 - A call = an item with a non-zero stance at t and a full window. It is right if (stance > 0 and R_i > M) or
   (stance < 0 and R_i < M); R_i = M counts half.
-- Base rate of a call: for a + call the share of all start months of the sample in which that item's R_i > M; for a
-  - call the share in which R_i < M. Edge = (right calls - sum of the calls' base rates) / calls: how much more often
-  the view was right than someone who always held the same stance on the same items.
+- Base rate of a call on item i with sign s at horizon h in a sample: among the sample's start months in which item i has
+  a full window and M exists, the share with R_i > M (s = +) or R_i < M (s = -), plus half the share with R_i = M. Edge =
+  (right calls - sum of the calls' base rates) / calls. A call counts the same whatever its size (+1 or +2). A view that
+  holds the same stance on the same items in every start month of a sample scores exactly 0 in that sample (worked
+  example: always +1 on US, R_US above M, above, equal, below in four months: right 2.5, base rate 0.625, edge 0). The
+  base rates use the whole sample on purpose: the score compares a view with a standing stance over the same months; it
+  is a yardstick, not something anyone could have traded. They are computed separately for each sample (all, halves,
+  clean, live) and inside each bootstrap draw.
 - **The view's score** at a level = the average of its 6-month edge and its 12-month edge, in percentage points.
   Also printed: the plain hit rate, calls, start months with a call, the rank correlation of stance and R_i by month,
   the average return of + items minus - items, each by horizon.
@@ -1229,23 +1266,39 @@ they are shown on the dashboard as context and are never scored here.
   half (start months from 2011-01); clean months (3.7); live (3.9).
 
 ## 3.7 Chance, and the labels
+- A view gets a label at a level only if, in EACH half, it has at least 60 start months with a call at each horizon and at
+  least 3 spells (a spell = a run of consecutive start months with the same non-zero stance on the same item; spells are
+  counted over all items). Otherwise it reads "too few calls", is shown with its record, is left out of the Romano-Wolf
+  family, and is never "ahead" or "behind". The same rule (over the clean months) applies to "held up after it was
+  published".
 - Uncertainty: stationary bootstrap of start months (mean block 24 months, 10,000 draws, seed 20261101), the same
-  draws for every view; base rates are recomputed inside each draw.
-- Two families, level A and level B; in each, every view with a stance at that level plus B2, E1 and E2 (B1 is the
-  yardstick the edge already removes; it is printed, not tested). Family-wise control by the Romano-Wolf step-down
-  on the score.
+  draws for every view; base rates are recomputed inside each draw. Every bootstrap p is also computed with mean block 60
+  months (same seed); the larger of the two p-values decides. Reason: stances that last years make one regime one
+  observation.
+- Two families per level (A, B): every view with a label-eligible score at that level (first bullet) plus B2, E1 and E2
+  (B1 is the yardstick the edge already removes; it is printed, not tested). Statistic per member: T_V = score_V / sd*_V,
+  sd*_V = standard deviation of the member's bootstrap scores. Bootstrap statistics are centred: T*_V = (score*_V -
+  score_V) / sd*_V. Romano-Wolf step-down (Romano and Wolf 2005, one-sided, max statistic over the members not yet
+  rejected), adjusted p = (1 + number of draws with max T* at or above T_V) / 10,001, made monotone. "Ahead" uses the
+  score; "behind" runs the same procedure on minus the score, as a separate family. A member whose score or sd* cannot
+  be computed is left out and printed. The same 10,000 draws serve every member and both families.
 - **ahead of chance (replay):** adjusted one-sided p < 0.05 for score > 0 on all months, and score > 0 in both halves.
   **behind chance (replay):** the same for score < 0. **undecided:** everything else. Every replay label is shown
   with the words "written in 2026 with the history known".
 - **Clean months:** for a view with a dated source, start months after the publication month. With at least 120
   clean start months that have a full 12-month window, the view's clean score and its 90% interval are printed and
-  the views in that position form a third family (Holm, 5%): **held up after it was published** if the adjusted p
-  for clean score > 0 is below 0.05. Fewer than 120: "too few clean months".
-- Placebo, printed per view (no label depends on it): the view's rule with its tilt table moved to other items
-  (1,000 random relabellings of the items inside the level, the same relabelling in every month); p = the share of
-  relabelled tables with a score at least as high.
-- The model confidence set (Hansen, Lunde and Nason, 10%) on the score is printed per level: the views that cannot
-  be told apart from the best.
+  the views in that position form a third family: one-sided p from the same bootstrap restricted to clean start months
+  (centred, as above), Holm at 5%: **held up after it was published** if the adjusted p is below 0.05; **did not hold
+  up** if the clean score is at or below 0; otherwise "undecided after publication". Fewer than 120: "too few clean
+  months". V08a's clean score is also printed on the paper's four items (US, DM, T10, CMD) alone.
+- Placebo, printed per view (no label depends on it): 1,000 random permutations pi of the items inside the level. The
+  placebo permutes the computed stance vector inside the level (stance'_j(t) = stance_pi(j)(t), the same permutation pi
+  in every month), so it applies equally to table views and to V08a, V08b, B1, B2. An item without a series that month
+  takes no stance. p = (1 + number of permutations with a score at or above the view's) / 1,001.
+- Power: 1975-2025 holds about 50 separate 12-month windows (35 in the first half, 15 in the second) and slow views
+  change stance a few times. Only a view right on the order of 15-20 points more often than a standing stance, in both
+  halves, can be labelled. Most views will read "undecided": history cannot tell, which is not the same as "does not
+  work". "Held up after it was published" rests on 10-25 separate windows and will rarely be reached.
 
 ## 3.8 Forecast table and paper portfolio (described lines, never tests)
 - **What happened after leans like today's:** for each item and horizon, among past start months whose windows have
@@ -1256,13 +1309,18 @@ they are shown on the dashboard as context and are never scored here.
   10 points x m_i (3.5); a holding cannot go below zero; the plus tilts and the minus tilts are scaled to the same
   total (the smaller of the two); timing, first-day returns and era costs as 2.13. Printed against the baseline for
   the first half, the second half and the live months: return, volatility, Sharpe, worst fall, and the paired Sharpe
-  test of 2.13. It is a paper line beside the monitor portfolio; it never replaces it.
+  test of 2.13. It is a paper line beside the monitor portfolio; it never replaces it. Because the baseline holds only
+  US and T10, minus tilts on the other items are clipped to zero; the line shows mostly the plus tilts.
 
 ## 3.9 Live record
 - From the first run, at every month-end the stance of every view, baseline and combination on every item is
   appended to an append-only ledger (branch monitor-record, views_ledger.csv, with the board's data hash); rows are
   never rewritten. A call is scored when its 6-month and its 12-month windows end; the live scoreboard shows the
   count of scored calls and the live score beside the replay.
+- Live stances are computed when the board holds month t's readings (monthly averages of month t are published 1-3
+  business days after month-end, 1.9). A live call's windows start at the close of the day its ledger row is appended,
+  from daily closes of the menu funds (as 2.13's first-day method), not at month-end t. The replay keeps month-end windows
+  and every replay score carries the 1.9 note ("the replay is slightly better informed than a live reader").
 - Live review: each January once at least 36 live start months have a full 12-month window. Until then no live
   result changes anything.
 
@@ -1276,23 +1334,75 @@ they are shown on the dashboard as context and are never scored here.
 | E2 scores above or below E1 on the replay | printed; the headline stays E1 until the first live review |
 | B2 (the machine) scores above every investor view | printed in plain words; nothing changes |
 | The paper portfolio is ahead of or behind 60/40 | printed; the monitor portfolio stays the 60/40 baseline (part 2) |
-| A reading a view needs is missing in a month | no stance for that view that month; counted and printed |
+| A reading a view needs is missing in a month | no stance for that view that month (read per sub-rule, 3.12 item 4); counted and printed |
 | An item has no series in a window | not scored in that window; counted |
 | The truncation test fails, or the board or menu inputs differ from the pinned ones | no outcome is computed; stop and report |
 | A family has fewer than two members with a score | that family is not tested; printed |
 | A score, an interval or a p-value cannot be computed | printed as "not computed" with the reason; the label is undecided |
+| E1 is behind chance (replay) | shown on the headline with the label and the hindsight words; E1 stays the headline until the first live review |
+| A view is "too few calls" or "too few clean months" | shown so with its record; it stays in E1 |
+| A view did not hold up after it was published, or is undecided after publication | shown with that label beside its replay label; E1 keeps equal weights |
+| A view is ahead of chance and its placebo p is 0.10 or more | both printed side by side with the words "the item choice may not matter"; the label stands |
+| The census shows a view rarely on, or a view dark live (a source stopped) | printed; no rule changes; a dark view is shown "no stance: source stopped since <month>" and is left out of E1 while dark |
+| B1 scores above E1 or above every view | printed in plain words; nothing changes |
+| A live record differs from its replay label before the first live review | printed; nothing changes before the review |
+| The views ledger cannot be appended, or its board hash is not the pinned or the weekly board's | no row is written that month; the gap is printed and never filled later |
+| An earlier edition of a dated source is found after the build | the date is NOT moved earlier (more clean months would be selection); recorded in TRIAL_LOG |
 | First live review | written before it is run, in a logged entry, with a referee (the 7.14-style procedure) |
 
 ## 3.11 Order of work, code and checks
 1. Independent check of this part (sources of every cell and date, ambiguities, look-ahead, the statistics, outcomes
-   without a consequence): corrections are written into this part BEFORE the build (3.12).
+   without a consequence): corrections are written into this part BEFORE the build (done 2026-12-10:
+   CHECK_VIEWS_REGISTRATION, written into 3.1-3.12).
 2. Build macro/views/ (registry, dials, scoring, runner), tests/views_smoke.py: (a) truncation: the data cut at eight
    dates leaves every earlier stance unchanged; (b) planted skill is found and planted no-skill is not; (c) a view
-   that always holds the same stance scores exactly zero. Inputs pinned: branch monitor-data-2026-12-07 (board) and
-   situations-inputs (menu, deciding states).
+   that always holds the same stance scores exactly zero. Inputs pinned: as 3.12 item 12 (board_history.json is on
+   main; branch monitor-data-2026-12-07 holds the raw store; menu, targets on situations-inputs; deciding states in
+   docs/research/monitor/results_2026-12/).
 3. Regime census (no outcome): for every view, the share of months in each state and with a stance, by decade. The
+   corrected rows (3.4) go to the census unchanged; the census also prints, per view: the first month with a stance per
+   level, unread sub-rules by decade, spells per half (3.7 first bullet), and the first month E2 can differ from E1. The
    independent check of code and census comes before the replay.
 4. ONE replay run, logged in docs/research/monitor/TRIAL_LOG.md (T08), results in
    docs/research/monitor/views_2026-12/.
 5. Dashboard pages, the ledger and the weekly refresh; final check of numbers and pages.
 Every agent that builds or checks is Opus; the session lead proposes and does not approve.
+
+## 3.12 Definitions fixed before the build (CHECK_VIEWS_REGISTRATION M5)
+1. S(x) and G(g) are as stored in the pinned board (whole numbers). val(x) is the stored value, used only in months in
+   which x is also scored (1.4), so that every reading starts the same way for every builder: dollar_12m from 1983-12, m2
+   from 1991-01, oil_curve from 1994-12; cape and ey_gap end 2025-02 and oil_curve 2024-06 (2.19).
+2. FF = FRED FEDFUNDS, monthly average, from the pinned raw store; month m's value is read at the end of m, as fed_gate
+   does (1.9). "FF k months earlier" = the value of month t - k.
+3. The S&P 500's 12-month price change = 100 x (spx(t) / spx(t - 12) - 1), spx = the board's month-end price level
+   (1.3 item 8).
+4. Sub-rules. Each sentence of a rule in 3.4 is a sub-rule (each R of V04 and V14, each situation of V15, each threshold
+   pair of V05a-V13, each phase dial of V01-V03). A sub-rule is read when every reading it needs is available at t (for
+   tails: at the months looked back); otherwise it is unread and adds nothing. A view has a stance at a level in a month
+   when at least one sub-rule with tilts at that level is read; its stance on each item is then the sum of the tilts of the
+   read sub-rules that are on, cut to -2..+2 (0 for items without such a tilt). With no read sub-rule at that level, the
+   view has no stance. Unread sub-rules are counted by view and decade and printed. Section 3.1's last sentence is read
+   this way.
+5. Dials: as written in 3.3 (growth level and direction from the growth group; inflation direction from val(cpi_speed)).
+6. Look-backs: "at t or at any of the k month-ends before" = months t, t - 1, ..., t - k; a tail of 12 months after the
+   last on month is this look-back with k = 12.
+7. Full window: item i has a full window at start month t and horizon h when it has a return in each month t + 1 .. t + h.
+   M = median of R_i over the level's items with a full window (at least 5 at A, 6 at B, else the start month is not
+   scored at that level and horizon).
+8. Has a stance versus neutral: E1's mean (3.5) runs over views with a stance at the level at t, including views whose
+   stance is 0 on every item. B1 and B2 are not in E1 or E2.
+9. B1, per item and horizon: windows (s, s + h) with s + h <= t in which the item and M have full windows; share with
+   R_i > M plus half the share with R_i = M; at least 60 such windows. B1 has a 6-month and a 12-month stance; each is
+   scored only at its own horizon.
+10. B2, per item and horizon: fitted each December y on start months s with s + h <= December of y and all eight group
+    scores present (the runner's full grid before 1975); inputs standardised with the fitting sample's mean and standard
+    deviation; objective = sum of squared errors + 10 x sum of squared slope coefficients, intercept not penalised; at
+    least 120 windows; used for start months January to December of y + 1; a start month with any group score missing has
+    no B2 stance. One stance per horizon, scored as B1.
+11. Level B before the sector funds uses the French industry stand-ins of 2.13; COMM is telecom before XLC (2018-07), and
+    XLF's stand-in includes the French RlEst industry, which is also the RE item: both printed in the splice table.
+12. Pinned inputs: board macro/site_data/monitor/board_history.json on main, sha256
+    4f6fe7ca4b832062124fddc072787252c272f9890cf7ec2c1d8dbea191732ac3 (monitor-1.0.1); raw store monitor-data
+    d28d93a + macro-data 264d0a2 (branch monitor-data-2026-12-07); menu.csv and targets.csv at situations-inputs
+    8a941ade55b484788f8f9f555653237fdca6f97c; deciding states docs/research/monitor/results_2026-12/states_deciding.csv
+    sha256 ac87b42e1563f6bfdc8354a7077341a6de33aacde03ea70edfdbc6600a617cce; the runner stops if any hash differs.
