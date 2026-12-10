@@ -335,3 +335,57 @@ Statman's small-investor survey was AAII), which only needs a note. Four things 
 the look-ahead test also check the cut month (it currently misses a one-month peek, which I showed with a planted error),
 make the replay start from freshly pinned inputs and record the code version, write a short logged clarification of four
 readings the text left loose, and write the change-log and trial-log entries.
+
+---
+
+## RECHECK (2026-12-10)
+
+VERDICT: APPROVED FOR THE REPLAY, once the TRIAL_LOG T08 entry is written (C4's second half; that is a log entry, not code).
+
+Checked in the checker's clone at 83e3c08 (corrections) on top of d43e6da (3.13, macro/CHANGES.md). No outcome was
+computed on the real data and `--step replay` was not run.
+
+1. **`git diff 3b1bc38 83e3c08 -- macro/views tests/views_smoke.py`, read in full.**
+   - **C1** is exactly as written: runner.py `n, bad = compare(full, b, pd.Period(c, "M") + 1)`, so the gate covers every
+     month up to and including the cut month.
+   - **C2** is as written. `replay_preflight`:
+     - (d) refuses if <out>/replay.json exists, and step_replay checks again;
+     - (c) records `git rev-parse HEAD` and requires a clean `git status --porcelain -- macro/views tests/views_smoke.py`;
+     - (a) assembles the inputs into a new `tempfile.mkdtemp()` folder;
+     - (b) runs the truncation test first, and on FAIL stops and writes the lines into replay.json.
+     The default --out is docs/research/monitor/views_2026-12 (S2).
+   - **score.py** changes are additions only. `stances_without_full_window` counts non-zero stances on items with no
+     full window: presence of returns only. `flags_310` turns the all-months scores into 3.10's plain-words rows (B2 above
+     every view; B1 above E1 / every view; E2 vs E1). It names no view and orders nothing, so it selects no winner. No
+     existing scoring line changed.
+   - stance.py, dials.py, inputs.py, registry.py, series.py, census.py, paper.py, forecast.py and ledger.py are
+     unchanged (`git diff --quiet`).
+   - The new tests (S1 thresholds and branch names, edge cases for V06 / V09 oil / V11 / V14 R2 / V04 R3-R4; S5 two cut
+     dates, cut month gated, planted S(baa) look-ahead) are sound.
+2. **Unchanged outputs, unchanged stances.**
+   - views.json, CENSUS.md and census.csv are byte-identical at 3b1bc38, at 83e3c08 and in the working tree.
+   - My independent re-implementation against views.json: 0 differing cells.
+   - My re-implementation against the CURRENT code (a fresh Build at HEAD): 0 differing cells across stances, E1 and dials.
+3. **Smoke test and the planted look-ahead.**
+   - `python3 tests/views_smoke.py`: 92 PASS, 0 FAIL, exit 0, last line `VIEWS SMOKE OK`.
+   - Replanted look-ahead (V12 reads S(aaii) at t+1) in a scratch worktree of HEAD. The real-data gate now gives
+     **GATE FAIL**:
+     - cut 2007-06-30 FAIL {V12.aaii, stance V12 A, E1 A};
+     - cut 2019-12-31 FAIL (same);
+     - cut 1994-12-31 PASS, because aaii is not scored before 1997-07.
+   - truncation_real.txt at 83e3c08: PASS at all eight dates, cut month included.
+4. **Protocol 3.13.** Items (a)-(f) are C3's text word for word. Item (g) is accurate: 0 differing cells over 17 views,
+   both levels and 623 months; census counts equal; C1 and C2 made before the replay; neither changes a stance or a score.
+   The macro/CHANGES.md monitor-2.0.0 entry is present.
+
+**Still open before `--step replay --i-am-the-logged-run T08`**
+- (MUST) Write the TRIAL_LOG T08 entry: commit, command, output folder. docs/research/monitor/TRIAL_LOG.md has no T08 at
+  83e3c08.
+- (SHOULD, cheap) The pre-flight guards only macro/views and tests/views_smoke.py. Stances and the paper line also run
+  code in macro/monitor (board, par_monthly, run_portfolio); adding "macro/monitor" to GUARDED would also refuse
+  uncommitted edits there.
+- Note: a truncation FAIL in the pre-flight leaves a "stopped" replay.json, which then blocks any later replay. That is
+  as intended (the replay runs once); any rerun after a fix would need a logged decision.
+
+In plain terms: the fixes are in, they change no stance and no score, the look-ahead test now catches a one-month peek,
+and the protocol records the clarifications. The one replay can run as soon as its trial-log entry is written.
