@@ -284,6 +284,48 @@ are conventions fixed here.
    runs) in gm/trials.csv with family 'risk', never 'book' or 'pod', so the frozen digest of 103 book/pod rows checked
    by tests/holdout_smoke.py stays valid.
 
+RESULT of the deciding run (2026-12-10; one run, code 4171beb, record cb99b14; report docs/research/global_macro/review_2026-12-10/
+risk_run/RISK_RUN_REPORT.txt; independent checks CHECK_RISK_CODE.md and CHECK_RISK_RUN.md, both APPROVED WITH CORRECTIONS;
+the run check recomputed every deciding number with its own code, to the printed digits; no re-run needed):
+- The three registered risk checks held: (i) largest single-market loss -9.89% of capital (fx_brl, 1999-01) -> -4.49%
+  (eq_au_asx, 1987-10); (ii) months cut by the 5x limit 20.0% -> 7.8% (1975-1989) and 26.2% -> 0.8% (1990-2010);
+  (iii) cost per unit of risk 0.109 -> 0.095 (1.130% -> 1.011% of capital a year). (i) and (ii) were implementation
+  checks expected to hold and are not evidence.
+- RETURN did not hold: 1975-2010 Sharpe 1.429 -> 1.284, dSR -0.146, lower 95% bound -0.263 against the -0.10 margin
+  (by era 1.219 -> 1.113 and 1.578 -> 1.401; -0.133 at twice the costs).
+- CONSEQUENCE 7b: one more line 'risk' of the live strategy record, labelled "shadow: lowered the 1975-2010 Sharpe by
+  more than the 0.10 margin"; the frozen book stays the headline and the book of record; the candidate is never called
+  tested on history (7d). Running count of rule changes made after a result: 9 from this line on (8 before; this is
+  where the count is kept from now, with amendment A8 of the strategy-record entry as its earlier record).
+- Described only (no consequence, never chosen between): Sharpe 1975-1989 / 1990-2010: F1 alone 1.211 / 1.510, F2 alone
+  1.113 / 1.421, F3 alone 1.256 / 1.567; the fall sits mainly with F2 (the cost ceiling). 2011-01..2026-09 (spent):
+  candidate 3.30% a year at 10.5% volatility, Sharpe 0.315, against the frozen book's 2.70% at 7.2%, 0.373; the
+  candidate's largest single-market loss, worst month and worst fall were LARGER there (-2.75% vs -1.99%, -9.20% vs
+  -5.96%, -20.4% vs -16.1%); the 5x limit cut 9.5% of months against 65.1%. Counts of F1 / F2 market-months include
+  the three sp_ columns, which hold no position (123 of the 584 design-era F2 exclusions).
+- GATE R reference for the live line: docs/research/global_macro/review_2026-12-10/risk_run/
+  candidate_net_2011-01_2026-09.csv, sha256 7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4.
+
+ADDENDUM to the strategy-record entry: the eleventh line 'risk' (registered 2026-12-10, BEFORE any code of the line;
+it implements consequence 7b and changes nothing else; it is not a further rule change, the count stays 9):
+a. Definition: tools.gm_risk.risk.RISK_CANDIDATE (config hash ed349d7609) run at k = 1, seal=None, on the same inputs
+   and with the same data entries as the book line (E1 euro rate, the D2 fallback, D3 gap fill), the gm_risk wrappers
+   installed only around this one run and removed after it. The ten existing lines must stay bit-identical with the
+   line added (tested).
+b. GATE R: as item 3 of the strategy-record entry, same thresholds, against the csv named above (189 months
+   2011-01..2026-09). Until a run passes it the line's rows are 'held, not verified'. The reference was made on the
+   cached store of 2026-11-22, so a pass on refreshed data is not guaranteed; a fail is shown as such and changes
+   nothing else.
+c. First live month: the rules were written on 2026-12-10, so the first month that counts as live is the earning month
+   2027-01 (position decided at the 2026-12 month-end). Rows for 2026-10..2026-12 are computed and shown as "before the
+   rules were written", never as live.
+d. Shown: the line's months from 2011-01 (the saved series, then the run's own months), always under the sentence
+   'Rules written in December 2026 after seeing 1975-2026; these months are not a test.' and with the label "shadow:
+   lowered the 1975-2010 Sharpe by more than the 0.10 margin". 1975-2010 is not shown (not saved). No planning Sharpe,
+   no health bands, no weekly estimate for this line; it is one line on the strategy page beside the frozen book.
+e. Code: tools/gm_live/record.py (new version), tests showing the ten lines unchanged, the site line; an independent
+   check of that code before its first run.
+
 ## data: UK and euro-area 3-month rates from the OECD's own data service, second attempt for D2 and a new euro entry (registered 2026-12-06, BEFORE any of these data is read)
 TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). D2's first candidate (BoE IUMAJNB) failed: the series
 ended 2017-06 (gm-d2-check, run 47696156627). This entry names new candidates in a fixed order; for each country the
