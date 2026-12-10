@@ -724,7 +724,9 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   free return); E1 euro = OECD EA20 adopted; D2 UK 3m rate CLOSED BY FALLBACK 2026-12-10 (third attempt registered
   d35c35a, run 48496324476: BoE OIS 3m listed (no overlap, departs from definition), DMO 3-month bill not available (no
   rows read); from the 2027-02 decision fx_gbp/bd_gb_10y/st_gb_5y hold no position: tools/gm_live/rates.py uk_fallback,
-  record gm_live-2.2.0, tests/gm_d2_smoke.py).
+  record gm_live-2.2.0, tests/gm_d2_smoke.py). Fourth attempt (DMO only, names-only probe, run 48496799536): STOPPED at
+  step 1, the DMO site's bot protection ("ShieldSquare Block") blocks the GitHub runner and D2.2A returns an error
+  document; fallback unchanged.
   STEP 2 monitor board LIVE (macro/monitor monitor-1.0.1, 85 indicators, MONITOR_PROTOCOL part 1; checks CHECK/RECHECK_
   STEP2_BOARD; workflow monitor_week.yml Sat 13:23; site gm_site-5.0.0 home = board + time machine). LSEG files placed in
   G:\My Drive\Screener project\LSEG\11_monitor (MON1-3 once, MONW weekly); PC lib mon_lseg.py + mon_seal.py deployed

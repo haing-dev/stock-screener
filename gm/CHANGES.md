@@ -29,6 +29,20 @@ is printed, stored or compared; the check of step 2 is not run in this mode. If 
 nothing beyond P1-P5: a request with parameters is registered only in step 2, from what P1-P5 show.
 Stop rule: if P1-P5 show no request that can give the 3-month (91-day) tender average yield by tender date back to a
 month up to 2010-12, the attempt stops after step 1, the result is recorded here, and the fallback stays.
+STEP 1 RESULT (GitHub Actions run 48496799536, 2026-12-10, started by hand, commit 7be33f9, d2_check 4.0.0 mode
+"probe"; branch gm-d2-check status.md + probe.json; 1 of the 3 runs allowed): STOP, as registered.
+- P1 XmlDataReport D2.2A: HTTP 200, text/xml, 105 bytes = an error document (elements Error, ErrorDetails with one
+  attribute Message; its text was not printed: names only); no tender row, no date field.
+- P2 XmlDataReport D2.2D, P3 ExportReport D2.2A, P4 pdfdatareport D2.2A, P5 the tender-results page: each HTTP 200,
+  14,011 bytes of HTML titled "ShieldSquare Block" (the DMO site's bot protection blocked the GitHub runner after the
+  first request); no form field, no parameter, no report link.
+- So no request seen in P1-P5 gives the 3-month tender average yield by tender date, let alone back to 2010-12, and no
+  request parameters could be read. The DMO site also blocks the scripted runner, so it could not serve as a live
+  source refreshed each run (7.10 item 1) even with the right parameters. Steps 2 and 3 are NOT run; no field rule is
+  registered; nothing of a tender was read. tools/gm_d2_check/mode.txt is set back to "check".
+- In force, unchanged: the third attempt's fallback (item 4): from the 2027-02 decision (the first decision month at
+  which rate3m("GB") has no value) fx_gbp, bd_gb_10y and st_gb_5y hold no position. D2 stays closed by the fallback.
+  A later replacement needs a source the runner can reach and a new entry before its data is read.
 
 ## data: UK 3-month rate, third attempt for D2, and the registered fallback (registered 2026-12-10, BEFORE any of these data is read)
 TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). Attempt 1 (amendment A9: BoE IUMAJNB, ended 2017-06)
