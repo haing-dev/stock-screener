@@ -1088,6 +1088,13 @@ print("\nHoldout run (holdout 1.0.2, synthetic panels, invented card inputs)")
 import holdout_smoke  # noqa: E402
 holdout_smoke.run(check)
 
+# Risk candidate gm-3.0.0-risk (tools/gm_risk; gm/CHANGES.md entry of 2026-12-10): F1 / F2 / F3 on synthetic frames and a
+# synthetic panel, wrappers installed with the keys off = the unwrapped engine bit for bit, trial rows with family 'risk'
+# leave the frozen digest unchanged. The cached-store parts (b)-(d) run with `python3 tests/gm_risk_smoke.py --full`.
+print("\nRisk candidate gm-3.0.0-risk (gm_risk 1.0.0, synthetic data)")
+import gm_risk_smoke  # noqa: E402
+gm_risk_smoke.run(check)
+
 # Site export (tools/bbgq/lib/site_export.py, job gm_site_export_v1; gm/CHANGES.md "Site export"): SiteUnlock needs the
 # holdout marker, every other caller still sealed, splice, 8-decimal lines, report / design gates, vendor gate, job STOPs;
 # and the macro book site (gm_site): encryption, payload, statistics by hand, refuse-unencrypted, register, report->csv
