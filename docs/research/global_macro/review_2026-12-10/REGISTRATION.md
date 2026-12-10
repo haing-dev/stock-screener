@@ -39,3 +39,23 @@ What may follow from them: findings go to REVIEW.md, classified
   C (signal design: registered challengers, live months and the set-aside markets only),
   D (expectations).
 No diagnostic outcome selects between versions.
+
+## Addendum 1 (2026-12-10, written after Q1-Q10 were read, before any number below)
+Q1-Q10 showed: delivered volatility 7.2% a year in 2011-2026 against the 10% target; the worst months are 5 to 7 times
+the monthly volatility; costs take about a third of the before-cost return in 2011-2026; the Trend score changes sign
+in more than a quarter of market-months. Three follow-up diagnostics, same status (descriptive, no verdict, no choice
+between versions). Input: the A2-final book re-run in the cloud from the cached free inputs at k = 1, seal off
+(correlation with the PC record printed; the PC record stays the record).
+- Q11 Where the risk target is lost: per era, the average book scaler; share of months the 5x gross cap binds and its
+  average scale-down; share of market-months at the per-market cap; gross notional by type of market; volatility of
+  the book before the caps, after the per-market caps, after the gross cap.
+- Q12 Risk read from the positions held against risk read from past profit and loss: each month, the predicted
+  volatility of the positions held = sqrt(w' D C D w), D = the engine's own volatilities, C = correlation of the
+  trailing 60 monthly returns (at least 24, pairwise), shrunk half-way to zero off the diagonal (fixed here, by
+  convention, before any number), w = the final positions. Reported: its level by era; the ratio of next-month
+  |return| to prediction; whether months with a high prediction (top fifth) had higher volatility afterwards than
+  months with a low one (bottom fifth); the prediction entering the ten worst months of Q2; the same three numbers
+  for the engine's present method (trailing 36-month volatility of the book's own return, i.e. always the target).
+- Q13 What is traded: one-way turnover in notional and cost by rule family (change of each family's positions),
+  by type of market, by era; for Trend, turnover with the 1-month reading removed from the score (positions rebuilt
+  with horizons 3 and 12 only, costs only, NO return printed).
