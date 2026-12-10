@@ -7,12 +7,26 @@ fetching and checking; the splice into the engine runs in-process (gm/ untouched
   check(cand, ref, today)             availability + overlap check (mean absolute difference <= 0.25 on months <= 2010-12)
   write_monthly(path, m) / read_monthly(path)   research/oecd_ir3tib_<area>.csv (date,value)
   spliced(M, raw_dir)                 context: gm.panel.rate3m("GB" / "EZ") takes the file's value from 2026-10 on
+
+D2 third attempt (gm/CHANGES.md "data: UK 3-month rate, third attempt for D2, and the registered fallback", registered
+2026-12-10 in d35c35a BEFORE any of these data is read):
+  read_xlsx(data)                     stdlib .xlsx reader -> {sheet name: {row number: {column number: value}}}
+  parse_ois_zip(data, kind)           (c) BoE OIS spot curve, short end, 3 months: {YYYY-MM: month-end value}, info
+  boe_ois(get)                        (c) month-end archive + months after it from the latest daily file
+  parse_dmo_xml(text)                 (d) DMO Treasury bill tender results: 3-month average yield, monthly mean, info
+  dmo_tbill(get)                      (d) report D2.2A, else D2.2D (the first that returns tender rows)
+  uk_stop_month(P) / uk_fallback(M, m0)   entry item 4: fx_gbp, bd_gb_10y, st_gb_5y hold no position from the first
+                                      decision month (>= 2026-10) at which rate3m("GB") has no value
 """
 import contextlib
 import csv
+import datetime as dt
 import io
 import os
+import re
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 
 UA = {"User-Agent": "Mozilla/5.0 (macro-compass research; GitHub Actions)"}       # = macro/fetch.py's
 OECD = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,/%s.M.IR3TIB......"
@@ -31,9 +45,10 @@ DIMS = ("REF_AREA", "FREQ", "MEASURE", "UNIT_MEASURE", "ACTIVITY", "ADJUSTMENT",
         "METHODOLOGY")
 
 
-def get(url, timeout=90):
+def get(url, timeout=90, binary=False):
     req = urllib.request.Request(url, headers=UA)
-    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", errors="replace")
+    data = urllib.request.urlopen(req, timeout=timeout).read()
+    return data if binary else data.decode("utf-8", errors="replace")
 
 
 def oecd_url(area):
@@ -164,6 +179,300 @@ def fetch_live(research_dir, which=("GB", "EZ")):
             write_monthly(os.path.join(research_dir, FILES[cc]), got[0])
             out[cc] = (len(got[0]), got[1])
     return out
+
+
+# =====================================================================================================================
+# D2 third attempt (registered 2026-12-10, d35c35a): (c) BoE OIS 3 months, (d) DMO 3-month Treasury bill
+# =====================================================================================================================
+BOE_YC = "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/"
+OIS_ARCHIVE = BOE_YC + "oismonthedata.zip"
+OIS_LATEST = BOE_YC + "latest-yield-curve-data.zip"
+DMO_XML = "https://www.dmo.gov.uk/data/XmlDataReport?reportCode=%s"
+DMO_CODES = ("D2.2A", "D2.2D")                 # entry item 1 (d): the first code that returns tender rows
+DMO_FILE = "dmo_tbill3m_GB.csv"                # entry item 3: the live file if (d) is adopted
+UK_MARKETS = ("fx_gbp", "bd_gb_10y", "st_gb_5y")  # entry item 4
+MAT_ROWS = (4, 3, 5, 6)
+XL_EPOCH = dt.date(1899, 12, 30)
+
+
+def _local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def _col_no(ref):
+    n = 0
+    for ch in re.match(r"[A-Z]+", ref).group(0):
+        n = n * 26 + ord(ch) - 64
+    return n
+
+
+def read_xlsx(data):
+    """.xlsx bytes -> {sheet name: {row number: {column number (A = 1): value}}}; numbers as float, text as str."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    names = set(z.namelist())
+    shared = []
+    if "xl/sharedStrings.xml" in names:
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")):
+            if _local(si.tag) == "si":
+                shared.append("".join(t.text or "" for t in si.iter() if _local(t.tag) == "t"))
+    rels = {}
+    if "xl/_rels/workbook.xml.rels" in names:
+        for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")):
+            t = r.get("Target", "")
+            t = t.lstrip("/") if t.startswith("/") else "xl/" + t
+            rels[r.get("Id")] = t
+    out = {}
+    for sh in ET.fromstring(z.read("xl/workbook.xml")).iter():
+        if _local(sh.tag) != "sheet":
+            continue
+        rid = next((v for k, v in sh.attrib.items() if _local(k) == "id"), None)
+        path = rels.get(rid)
+        if not path or path not in names:
+            continue
+        rows = {}
+        for c in ET.fromstring(z.read(path)).iter():
+            if _local(c.tag) != "c" or not c.get("r"):
+                continue
+            ref = c.get("r")
+            typ = c.get("t", "n")
+            v = next((x.text for x in c if _local(x.tag) == "v"), None)
+            if typ == "inlineStr":
+                v = "".join(x.text or "" for x in c.iter() if _local(x.tag) == "t")
+            if v is None:
+                continue
+            if typ == "s":
+                v = shared[int(v)] if int(v) < len(shared) else ""
+            elif typ in ("n", ""):
+                try:
+                    v = float(v)
+                except ValueError:
+                    pass
+            rows.setdefault(int(re.search(r"\d+", ref).group(0)), {})[_col_no(ref)] = v
+        out[sh.get("name", "")] = rows
+    return out
+
+
+def date_of(v):
+    """Excel serial / 'YYYY-MM-DD[T..]' / 'DD Mon YYYY' / 'DD-Mon-YYYY' / 'DD/MM/YYYY' -> datetime.date (None if not)."""
+    if isinstance(v, (int, float)):
+        return XL_EPOCH + dt.timedelta(days=int(v)) if 20000 <= v <= 80000 else None
+    t = str(v).strip()
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", t)
+    try:
+        if m:
+            return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        m = re.match(r"(\d{1,2})[ \-/]([A-Za-z]{3})[A-Za-z]*[ \-/](\d{4})", t)
+        if m and m.group(2).lower() in MON:
+            return dt.date(int(m.group(3)), MON[m.group(2).lower()], int(m.group(1)))
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", t)
+        if m:
+            return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return None
+    return None
+
+
+def ois_sheet_values(rows):
+    """One 'spot, short end' sheet -> ({date: 3-month value}, maturity row used, column used) (entry item 1 (c))."""
+    mrow = col = None
+    for r in MAT_ROWS:
+        cells = {c: v for c, v in rows.get(r, {}).items() if c > 1 and v not in ("", None)}
+        if len(cells) >= 3 and all(isinstance(v, float) for v in cells.values()):
+            mrow = r
+            col = next((c for c, v in sorted(cells.items()) if abs(v - 0.25) < 1e-9), None)
+            if col is None and all(v == int(v) and 1 <= v <= 60 for v in cells.values()):
+                col = next((c for c, v in sorted(cells.items()) if v == 3), None)
+            break
+    vals = {}
+    if mrow is None or col is None:
+        return vals, mrow, col
+    for r in sorted(rows):
+        if r <= mrow:
+            continue
+        d = date_of(rows[r].get(1))
+        x = rows[r].get(col)
+        if d is not None and isinstance(x, float):
+            vals[d] = x
+    return vals, mrow, col
+
+
+def parse_ois_zip(data, kind):
+    """(c): zip bytes -> ({YYYY-MM: value on the month's last date}, info). kind: 'month end' (archive) or 'daily'
+    (latest file). Workbooks whose name contains 'OIS' and kind, .xlsx; .xls listed, not read. Later workbooks in name
+    order win a month they share."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    info = {"read": [], "not_read": [], "sheet_missing": []}
+    by_day = {}
+    for n in sorted(z.namelist()):
+        b = os.path.basename(n)
+        if "OIS" not in b.upper() or kind not in b.lower():
+            continue
+        if not b.lower().endswith(".xlsx"):
+            if b.lower().endswith(".xls"):
+                info["not_read"].append(b)
+            continue
+        wb = read_xlsx(z.read(n))
+        sh = next((k for k in wb if re.search(r"spot,?\s*short end\s*$", k.strip(), re.I)), None)
+        if sh is None:
+            info["sheet_missing"].append(b)
+            continue
+        vals, mrow, col = ois_sheet_values(wb[sh])
+        info["read"].append({"workbook": b, "sheet": sh, "maturity_row": mrow, "column": col, "days": len(vals)})
+        by_day.update(vals)
+    last = {}
+    for d in sorted(by_day):
+        last["%04d-%02d" % (d.year, d.month)] = by_day[d]
+    return last, info
+
+
+def boe_ois(getter=None):
+    """(c): month-end archive, then months after its last month from the latest file's daily OIS workbook."""
+    g = getter or get
+    m, info = parse_ois_zip(g(OIS_ARCHIVE, binary=True), "month end")
+    info = {"archive": info, "url": OIS_ARCHIVE, "latest_url": OIS_LATEST}
+    try:
+        lm, linfo = parse_ois_zip(g(OIS_LATEST, binary=True), "daily")
+        top = max(m) if m else ""
+        added = {k: v for k, v in lm.items() if k > top}
+        m.update(added)
+        info["latest"] = linfo
+        info["latest_months_added"] = sorted(added)
+    except Exception as e:                                       # noqa: BLE001
+        info["latest_error"] = "%s: %s" % (type(e).__name__, str(e)[:160])
+    return m, info
+
+
+def _fields(el):
+    f = {_local(k).upper(): v for k, v in el.attrib.items()}
+    for ch in el:
+        if len(ch) == 0 and ch.text and ch.text.strip():
+            f.setdefault(_local(ch.tag).upper(), ch.text.strip())
+    return f
+
+
+def _num(v):
+    try:
+        return float(str(v).replace("%", "").replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def dmo_pick(fields):
+    """Entry item 1 (d) field rule over one row's field names -> (tender date, average yield) names or None."""
+    names = list(fields)
+    dates = [k for k in names if "DATE" in k]
+    td = next((k for k in dates if any(w in k for w in ("TENDER", "AUCTION", "DEAL"))), dates[0] if dates else None)
+    ay = next((k for k in names if "YIELD" in k and ("AVERAGE" in k or "AVG" in k)), None)
+    return (td, ay) if td and ay else None
+
+
+def is_three_month(f, td):
+    """Entry item 1 (d): a term / maturity / tenor field reading 3 months, else maturity date minus settlement / issue
+    date (else tender date) of 80 to 100 days."""
+    for k, v in f.items():
+        if any(w in k for w in ("TERM", "TENOR", "MATURITY")) and date_of(v) is None:
+            t = str(v).upper()
+            if re.search(r"(^|[^0-9])3\s*-?\s*MONTH|(^|[^0-9A-Z])3M([^A-Z]|$)|(^|[^0-9])91([^0-9]|$)", t):
+                return True
+            if re.search(r"\d", t):
+                return False                                     # a term field that reads another term
+    mat = next((date_of(v) for k, v in f.items() if "MATURITY" in k and date_of(v)), None)
+    if mat is None:
+        return False
+    start = next((date_of(v) for k, v in f.items() if ("SETTLE" in k or "ISSUE" in k) and date_of(v)), None)
+    start = start or date_of(f.get(td))
+    return start is not None and 80 <= (mat - start).days <= 100
+
+
+def parse_dmo_xml(text):
+    """(d): DMO XML report -> ({YYYY-MM: mean 3-month average yield}, info with the field names used (no values))."""
+    root = ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text)
+    rows, used, acc, three = 0, None, {}, 0
+    for el in root.iter():
+        f = _fields(el)
+        pick = dmo_pick(f) if f else None
+        if not pick:
+            continue
+        d, y = date_of(f.get(pick[0])), _num(f.get(pick[1]))
+        if d is None or y is None:
+            continue
+        rows += 1
+        used = used or {"tender_date": pick[0], "average_yield": pick[1], "fields": sorted(f)}
+        if is_three_month(f, pick[0]):
+            three += 1
+            acc.setdefault("%04d-%02d" % (d.year, d.month), []).append(y)
+    m = {k: sum(v) / len(v) for k, v in acc.items()}
+    return m, {"rows": rows, "three_month_rows": three, "fields_used": used}
+
+
+def dmo_tbill(getter=None):
+    """(d): the first report code in DMO_CODES that returns tender rows."""
+    g = getter or get
+    tried = []
+    for code in DMO_CODES:
+        url = DMO_XML % code
+        try:
+            m, info = parse_dmo_xml(g(url))
+        except Exception as e:                                   # noqa: BLE001
+            tried.append({"code": code, "error": "%s: %s" % (type(e).__name__, str(e)[:160])})
+            continue
+        info.update(code=code, url=url)
+        tried.append({"code": code, "rows": info["rows"]})
+        if info["rows"]:
+            info["tried"] = tried
+            return m, info
+    return {}, {"tried": tried, "rows": 0}
+
+
+def full_read(m, end=OVERLAP_END):
+    """(d) 'read in full': at least one month up to 2010-12 (DMO tenders run from 2000)."""
+    return any(k <= end for k in m)
+
+
+def uk_stop_month(P, live_from=LIVE_FROM):
+    """Entry item 4: the first month (not before live_from) at which gm.panel.rate3m('GB') as read has no value, given
+    by the last month with a value + 1; None when the rate has a value up to the end of its grid."""
+    import pandas as pd
+    r = P.rate3m("GB")
+    last = r.last_valid_index()
+    if last is None:
+        return str(pd.Period(live_from, "M"))
+    if last >= r.index[-1]:
+        return None
+    return str(max(pd.Period(last, "M") + 1, pd.Period(live_from, "M")))
+
+
+@contextlib.contextmanager
+def uk_fallback(M, m0, markets=UK_MARKETS):
+    """Entry item 4: while active, gm.vol.estimate returns no volatility for the three UK markets from month m0 on, so
+    their position (score x 40% / volatility) is missing in every family and they hold nothing from m0; every earlier
+    month and every other market unchanged. m0 None = no change. The module attribute is restored on exit."""
+    if m0 is None:
+        yield None
+        return
+    import numpy as np
+    import pandas as pd
+    VM = M.get("VM")
+    if VM is None:
+        from gm import vol as VM
+    orig = VM.estimate
+    p0 = pd.Period(m0, "M")
+
+    def estimate(*a, _o=orig, **kw):
+        v = _o(*a, **kw)
+        cols = [c for c in markets if c in getattr(v, "columns", ())]
+        if not cols:
+            return v
+        v = v.copy()
+        idx = v.index
+        mask = (idx >= p0) if isinstance(idx, pd.PeriodIndex) else (idx >= p0.start_time)
+        v.loc[mask, cols] = np.nan
+        return v
+    VM.estimate = estimate
+    try:
+        yield m0
+    finally:
+        VM.estimate = orig
 
 
 # entries adopted by a PASS of the one-off check (set by the commit that records the result; entry item 5)

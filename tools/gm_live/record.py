@@ -38,7 +38,7 @@ for _p in (os.path.join(L.REPO, "tools", "lseg"),):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-2.1.0"
+VERSION = "gm_live-2.2.0"   # 2.2.0: D2 fallback (d35c35a item 4)
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
 LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 EXTRA = ("spx", "cash")
@@ -184,16 +184,20 @@ def run_lines(M, raw_dir, fills=None):
     P, CF = M["P"], M["CF"]
     from . import rates as RT
     with filled(M, fills), RT.spliced(M, raw_dir) as spl:       # E1 (21872fd): euro 3-month rate from 2026-10
-        run_ = L.compute(M)
-        _r, _s, _f, rf = _quiet(P.build)
+        m0 = RT.uk_stop_month(P)                                 # D2 fallback (d35c35a item 4)
+        with RT.uk_fallback(M, m0):
+            run_ = L.compute(M)
+            _r, _s, _f, rf = _quiet(P.build)
     run_["rates_spliced"] = spl
+    run_["uk_fallback_from"] = m0
     R, D, S, days = run_["R"], run_["D"], run_["S"], run_["days"]
     rf = pd.Series(rf, dtype=float)
     rf.index = pd.PeriodIndex(rf.index, freq="M")
     runs = {"book": run_["bk"]}
-    runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
-    for p in PODS:
-        runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
+    with RT.uk_fallback(M, m0):
+        runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
+        for p in PODS:
+            runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
     files = card_files(raw_dir)
     from gm import daily as DLm
     gspc = _quiet(DLm.yahoo_daily, "^GSPC")
@@ -511,11 +515,16 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
                                    "live months are recorded as held, not verified.")
     Pm = res["P"]
     gb = Pm.F("IR3TIB01GBM156N").last_valid_index()
-    if gb is not None and dm is not None and dm > gb:
-        add("gb_rate", "all", "on", "UK 3-month rate: the official series ended %s and is carried forward; the carry "
-                                    "stops after %s. A replacement must be registered before 2027-01 (TESTING_PROTOCOL "
-                                    "7.10 item 2); without it fx_gbp, bd_gb_10y and st_gb_5y lose their return from the "
-                                    "2027-02 decision." % (gb, gb + 12))
+    fb = P.get("uk_fallback_from")
+    if fb is not None and dm is not None and dm >= P_(fb):
+        add("gb_rate", "all", "on", "UK 3-month rate: no registered replacement (D2, three attempts); registered "
+                                    "fallback IN FORCE since the %s decision: fx_gbp, bd_gb_10y and st_gb_5y hold no "
+                                    "position in any line (gm/CHANGES.md D2 third attempt, item 4)." % fb)
+    elif gb is not None and dm is not None and dm > gb:
+        add("gb_rate", "all", "on", "UK 3-month rate: the official series ended %s and is carried forward to %s. No "
+                                    "registered replacement (D2, three attempts): from the %s decision fx_gbp, "
+                                    "bd_gb_10y and st_gb_5y hold no position (registered fallback, gm/CHANGES.md D2 "
+                                    "third attempt, item 4)." % (gb, gb + 12, fb or (gb + 13)))
     ez = Pm.F("IR3TIB01EZM156N").last_valid_index()
     de = Pm.F("IR3TIB01DEM156N").last_valid_index()
     from . import rates as RT

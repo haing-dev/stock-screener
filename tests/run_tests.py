@@ -1018,6 +1018,12 @@ print("\nGlobal Macro Book (gm-2.2.1 class blocks)")
 import gm_class_smoke  # noqa: E402
 gm_class_smoke.run(check)
 
+# D2 third attempt (UK 3-month rate: BoE OIS, DMO bill) and its registered fallback (gm/CHANGES.md, d35c35a): invented
+# files and synthetic returns only
+print("\nGlobal Macro Book (D2 third attempt + UK fallback)")
+import gm_d2_smoke  # noqa: E402
+gm_d2_smoke.run(check)
+
 # Batch A1 data swap (tools/bbgq/lib/a1_panel.py, job gm_a1_v1; gm/CHANGES.md data entry A1): mock Bloomberg stores,
 # synthetic free inputs (extension only, correlation gate, copy / cut / held back, seal, panel id, no raw value printed)
 print("\nBatch A1 data swap (a1_panel 1.1.0, mock stores)")

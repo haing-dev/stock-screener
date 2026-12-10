@@ -2,3 +2,4 @@ One-off D2 check (gm/CHANGES.md 'Strategy record ...' amendment A9). Pushing a c
 .github/workflows/gm_d2_check.yml once; result on branch gm-d2-check.
 run 1: 2026-12-06
 run 2: 2026-12-06 (D2 second attempt + E1, 21872fd)
+run 3: 2026-12-10 (D2 third attempt: BoE OIS 3m, DMO 3-month bill; d35c35a; started by hand, workflow_dispatch)
