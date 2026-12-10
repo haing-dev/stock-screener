@@ -752,6 +752,39 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   applied in TRIAL_LOG; rule-change count 0). OPEN: history.json key order not byte-reproducible (sort keys in the next
   logged code version); S17 misses count not computed. NEXT: situation pages (records, 'no move passed', S17 quarterly
   reading shown as reported) + plan step 5 (monthly write-up, forward-view box, monitor-record ledger, live scoring).
+  2026-12-10 QUANT BOOK REVIEW + RISK CANDIDATE + VIEW SYSTEM (user 2026-12-09: review the quant book as a top macro PM and
+  fix weaknesses; dashboard with reads and 6-12 month views, several investor views all tested):
+  (1) REVIEW docs/research/global_macro/review_2026-12-10/ (REVIEW.md, REGISTRATION.md Q1-Q15 written before each number,
+  diagnostics.py, output.txt; descriptive, holdout spent). Faults are in the plumbing, not the rules: the 5x limit counts
+  face value (hit in 66% of months 2011-26, book ran at 7.2% vol vs 10%; JGB 2y = 1.5x capital); pinned markets sized as
+  safe (Jan 1999 = one position, BRL); some holdings cost what they earn; costs 32% of gross return 2011-26. Tested and
+  dropped: covariance risk model, removing the 1-month trend reading, no-trade band. RUNNING COUNT of rule changes is 9
+  (was 8, not 5; kept in gm/CHANGES.md risk entry).
+  (2) RISK CANDIDATE gm-3.0.0-risk (gm/CHANGES.md entry; code tools/gm_risk/ OUTSIDE gm/, wrappers in-process, gm/ hashes
+  untouched; F1 vol floor 0.5 x peer median, F2 cost ceiling 0.10, F3 limit in 10-year equivalents; referee, code check, run
+  check in weakness_check/checks/REFEREE_RISK_CANDIDATE / CHECK_RISK_CODE / CHECK_RISK_RUN). ONE deciding run
+  (review_2026-12-10/risk_run/RISK_RUN_REPORT.txt): three risk checks held, RETURN failed (1975-2010 Sharpe 1.429 ->
+  1.284, lb95 -0.263 < -0.10) -> CONSEQUENCE 7b: eleventh live line 'risk' labelled "shadow: lowered the 1975-2010 Sharpe
+  by more than the 0.10 margin"; frozen book stays headline; never called tested. 2011-26 described: 3.30%/yr at 10.5% vol
+  (0.315) vs 2.70% at 7.2% (0.373); worst month / fall larger. The fall sits mainly with F2; choosing between F1/F2/F3 is
+  forbidden by the entry (a version without F2 would be a NEW registration with referee, count +1). Live line: addendum in
+  the entry (first live month 2027-01; GATE R vs risk_run/candidate_net_2011-01_2026-09.csv).
+  (3) UK 3-MONTH RATE (D2) CLOSED BY FALLBACK: attempts 3 and 4 failed (BoE OIS no overlap; DMO site blocks runners) ->
+  fx_gbp, bd_gb_10y, st_gb_5y hold no position from the 2027-02 decision (tools/gm_live gm_live-2.2.0, flag gb_rate).
+  (4) VIEW SYSTEM = MONITOR_PROTOCOL part 3 (monitor-2.0.0; macro/views/, tests/views_smoke.py; checks CHECK_VIEWS_
+  REGISTRATION / _CODE (+RECHECK) / _RUN): 17 fixed views (Bridgewater boxes, Merrill clock, Fidelity cycle, card 1 and
+  card 2 rules, credit x2, curve, CAPE, trend x2, oil/copper, dollar, money/Fed, sentiment, yields/spreads, the part-2
+  situations) + B1 standing ranking, B2 regression machine, E1 equal weight (headline lean), E2 weighted by record so far;
+  menu 9 asset classes + 12 items inside US stocks; score = points more often right than a standing stance (6 and 12
+  months). ONE REPLAY (TRIAL_LOG T08; docs/research/monitor/views_2026-12/replay.json): EVERY VIEW UNDECIDED, none ahead
+  of or behind chance (Romano-Wolf), none held up after publication; level A: yields/spreads +7.5, card-2 rules +7.0,
+  dollar +5.2, E1 +3.6 (+3.0 / +3.4 by half), Fidelity -3.9; level B: money/Fed +9.9, dollar +7.0, sector trend +3.7 (adj.
+  p 0.052), E1 +0.6 (+4.0 / -11.4); views paper portfolio = 60/40 (no difference shown). E1 stays the headline; live
+  ledger (branch monitor-record, views_ledger.csv) is the real test; first live review needs 36 live start months.
+  Monitor rule-change count 0. Dashboard pages (gm_site-6.0.0 home "Macro views") + ledger + 'risk' line: builder agent
+  launched 2026-12-10, independent check after.
+  OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
+  word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
   User 2026-11-22: NO MORE FABLE UNITS for now.
 - MT228 (2026-11-10): raw X posts of John Galt @AtlasShrug1 (1,359 posts, Jul 2025 - 8 Nov 2026) extracted like a transcript
