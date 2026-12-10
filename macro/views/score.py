@@ -507,11 +507,48 @@ def replay_level(L, returns, members, views_dated, kinds, live_start=None, draws
             s2 = 100.0 * (e6 + e12) / 2.0
             cnt += int(s2 == s2 and s2 >= sc)
         res["members"][nm]["placebo_p"] = (1.0 + cnt) / (placebo_n + 1.0)
+    # 3.10 "counted": non-zero stances on items without a full window (no return in some month of the window)
+    for nm in members:
+        res["members"][nm]["stances_without_full_window"] = {
+            h: int(((np.nan_to_num(S[nm][h]) != 0) & ~np.isnan(S[nm][h]) & np.isnan(Rw[h])).sum()) for h in VR.HORIZONS}
+    res["flags"] = flags_310(res["members"], kinds)
     for nm, r in res["members"].items():                     # 3.7 / 3.10 words printed beside the labels
         r["label_words"] = VR.HINDSIGHT
         if r["label"] == "ahead of chance (replay)" and r.get("placebo_p", 0.0) >= 0.10:
             r["placebo_note"] = "the item choice may not matter"
     return res
+
+
+def flags_310(mem, kinds):
+    """3.10's plain-words rows, from the all-months scores (CHECK_VIEWS_CODE S3): written by the code, so the write-up
+    copies them rather than picks them."""
+    sc = lambda k: mem[k]["score_all"] if k in mem else float("nan")
+    views = [k for k in mem if kinds.get(k) == "view"]
+    vs = [sc(k) for k in views if sc(k) == sc(k)]
+    out = {}
+    b2, b1, e1, e2 = sc("B2"), sc("B1"), sc("E1"), sc("E2")
+    if b2 == b2 and vs:
+        out["b2_above_every_view"] = bool(b2 > max(vs))
+        out["b2_text"] = ("B2 (the machine) scored above every investor view: printed in plain words; nothing changes"
+                          if b2 > max(vs) else "B2 (the machine) did not score above every investor view")
+    else:
+        out["b2_text"] = "B2 vs the views: not computed"
+    if b1 == b1:
+        out["b1_above_e1"] = bool(e1 == e1 and b1 > e1)
+        out["b1_above_every_view"] = bool(vs and b1 > max(vs))
+        out["b1_text"] = ("B1 (the standing ranking) scored above %s: printed in plain words; nothing changes" % (
+            "E1 and every view" if out["b1_above_e1"] and out["b1_above_every_view"] else
+            "E1" if out["b1_above_e1"] else "every view") if (out["b1_above_e1"] or out["b1_above_every_view"])
+            else "B1 scored neither above E1 nor above every view")
+    else:
+        out["b1_text"] = "B1: not computed"
+    if e2 == e2 and e1 == e1:
+        out["e2_vs_e1"] = "above" if e2 > e1 else "below" if e2 < e1 else "equal"
+        out["e2_text"] = "E2 scored %s E1 on the replay: printed; the headline stays E1 until the first live review" % (
+            {"above": "above", "below": "below", "equal": "the same as"}[out["e2_vs_e1"]])
+    else:
+        out["e2_text"] = "E2 vs E1: not computed"
+    return out
 
 
 def label(r, in_family):

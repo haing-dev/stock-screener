@@ -5,9 +5,11 @@
     python3 -m macro.views.runner --step site --out DIR [--site-dir macro/site_data/views]
         the dashboard JSON with stances, sub-rule states, dials, E1 and census facts; score fields are placeholders that
         only the logged replay fills (--with-scores REPLAY_JSON, after T08)
-    python3 -m macro.views.runner --step replay --out DIR --i-am-the-logged-run T08
+    python3 -m macro.views.runner --step replay [--out docs/research/monitor/views_2026-12] --i-am-the-logged-run T08
         THE ONE REPLAY RUN (3.11 step 4): B1, B2, E2, scores, Romano-Wolf families, clean months, placebo, forecast
         table, paper portfolio. Refuses without the flag. Log it in docs/research/monitor/TRIAL_LOG.md (T08) first.
+        Pre-flight (CHECK_VIEWS_CODE C2): refuses if <out>/replay.json exists or macro/views / tests/views_smoke.py
+        have uncommitted changes; records HEAD; fresh pinned inputs in a new temp directory; truncation test first.
     python3 -m macro.views.runner --step ledger --ledger PATH --appended YYYY-MM-DD [--month YYYY-MM]
         appends the latest month's stances to the append-only ledger (3.9); refuses on a hash that is not pinned.
 
@@ -88,7 +90,9 @@ def _cut_build(args):
 
 def truncation(full, repo=IN.REPO, work=None, cuts=MONITOR_CUTS, log=print, workers=2):
     """Board history, raw store (board full grid, FF, daily yields) and series cut at each date: every earlier dial,
-    sub-rule state, stance of every view and of E1 must be unchanged. -> (all_ok, lines)."""
+    sub-rule state, stance of every view and of E1 must be unchanged in every month up to AND INCLUDING the cut month
+    (the cut dates are month-ends; CHECK_VIEWS_CODE C1: a one-month look-ahead changes the cut month). -> (all_ok,
+    lines)."""
     work = work or default_work()
     lines, ok = [], True
     builds = {}
@@ -102,11 +106,9 @@ def truncation(full, repo=IN.REPO, work=None, cuts=MONITOR_CUTS, log=print, work
             builds[c] = _cut_build((repo, work, c))[1]
     for c in cuts:
         b = builds[c]
-        n, bad = compare(full, b, pd.Period(c, "M"))
-        _, bad_same = compare(full, b, pd.Period(c, "M") + 1)
-        lines.append("cut %s: %s (%d earlier months compared)%s" % (
-            c, "PASS" if not bad else "FAIL %s" % bad, n,
-            "; the cut month itself also unchanged" if not bad_same else "; cut month differs: %s" % bad_same))
+        n, bad = compare(full, b, pd.Period(c, "M") + 1)
+        lines.append("cut %s: %s (%d months compared, up to and including the cut month %s)" % (
+            c, "PASS" if not bad else "FAIL %s" % bad, n, pd.Period(c, "M")))
         ok &= not bad
     for ln in lines:
         log(ln)
@@ -195,17 +197,60 @@ def step_site(b, site_dir, e2=None, scores=None, log=print):
     return p
 
 
-def step_replay(b, out, flag, log=print, draws=VR.DRAWS, placebo_n=VR.PLACEBO_N):
-    """3.11 step 4: the ONE logged replay. Refuses unless flag == 'T08'."""
+REPLAY_OUT = os.path.join(IN.REPO, "docs", "research", "monitor", "views_2026-12")     # 3.11 step 4 (S2)
+GUARDED = ("macro/views", "tests/views_smoke.py")
+
+
+def git_state(repo):
+    """-> (HEAD commit, lines of `git status --porcelain -- macro/views tests/views_smoke.py`)."""
+    import subprocess
+    h = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True)
+    st = subprocess.run(["git", "-C", repo, "status", "--porcelain", "--"] + list(GUARDED), capture_output=True,
+                        text=True)
+    if h.returncode != 0 or st.returncode != 0:
+        raise SystemExit("git state could not be read in %s: %s" % (repo, (h.stderr + st.stderr)[-200:]))
+    return h.stdout.strip(), [x for x in st.stdout.splitlines() if x.strip()]
+
+
+def replay_preflight(repo, out, log=print, build=None, trunc=None):
+    """CHECK_VIEWS_CODE C2, before the one logged replay: (d) refuse if <out>/replay.json exists; (c) record HEAD and
+    require a clean `git status --porcelain -- macro/views tests/views_smoke.py`; (a) assemble the pinned raw store and
+    situations inputs into a NEW empty directory (never a reused stamped work folder); (b) run the truncation test
+    (cut month gated, C1) and stop on FAIL, writing its lines into replay.json. -> (Build, preflight dict)."""
+    target = os.path.join(out, "replay.json")
+    if os.path.exists(target):
+        raise SystemExit("REFUSED: %s exists: the replay runs once; it is never overwritten" % target)
+    head, dirty = git_state(repo)
+    if dirty:
+        raise SystemExit("REFUSED: uncommitted changes in %s: %s" % (" ".join(GUARDED), "; ".join(dirty[:5])))
+    work = tempfile.mkdtemp(prefix="views_replay_inputs_")
+    log("replay pre-flight: HEAD %s, clean %s, fresh inputs in %s" % (head, " ".join(GUARDED), work))
+    b = (build or Build)(repo, work, log=log)
+    ok, lines = (trunc or truncation)(b, repo, work, log=log)
+    pre = {"head": head, "git_status_clean": True, "guarded_paths": list(GUARDED), "fresh_inputs": True,
+           "truncation": lines, "truncation_result": "PASS" if ok else "FAIL"}
+    if not ok:
+        os.makedirs(out, exist_ok=True)
+        with open(target, "w") as f:
+            json.dump({"version": VERSION, "stopped": "truncation test FAIL: no outcome computed", "preflight": pre},
+                      f, indent=1)
+        raise SystemExit("STOPPED: truncation test FAIL before the replay (lines written to %s)" % target)
+    return b, pre
+
+
+def step_replay(b, out, flag, log=print, draws=VR.DRAWS, placebo_n=VR.PLACEBO_N, preflight=None):
+    """3.11 step 4: the ONE logged replay. Refuses unless flag == 'T08' and while <out>/replay.json exists."""
     if flag != "T08":
         raise SystemExit("replay computes outcomes: it runs only as the logged run T08 "
                          "(--i-am-the-logged-run T08, after the independent check of code and census)")
+    if os.path.exists(os.path.join(out, "replay.json")):
+        raise SystemExit("REFUSED: %s exists: the replay runs once" % os.path.join(out, "replay.json"))
     from . import score as SC, paper as PA, forecast as FC
     rets = b.series.returns
     axis = SC.axis_months(rets)
     groups = b.R.G
     results = {"version": VERSION, "pins": {k: (v["sha256"] if isinstance(v, dict) else v) for k, v in b.pins.items()},
-               "notes": [VR.REPLAY_NOTE, VR.HINDSIGHT], "levels": {}}
+               "notes": [VR.REPLAY_NOTE, VR.HINDSIGHT], "preflight": preflight, "levels": {}}
     for L in ("A", "B"):
         members, kinds = {}, {}
         for v in VR.VIEW_IDS:
@@ -280,7 +325,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.step == "replay" and a.logged != "T08":
         raise SystemExit("replay computes outcomes: it runs only as the logged run T08 (--i-am-the-logged-run T08)")
-    b = Build(a.repo, a.work)
+    if a.step == "replay":
+        out = a.out or REPLAY_OUT
+        b, pre = replay_preflight(a.repo, out)
+    else:
+        b = Build(a.repo, a.work)
     if a.step == "census":
         if not a.out:
             raise SystemExit("--out DIR needed")
@@ -295,7 +344,7 @@ def main(argv=None):
         _, _, e2 = CE.build(b.months, b.res, b.dials, b.e1, b.series, b.R.meta)
         step_site(b, a.site_dir, e2=e2)
     elif a.step == "replay":
-        step_replay(b, a.out or "views_replay", a.logged)
+        step_replay(b, out, a.logged, preflight=pre)
     elif a.step == "ledger":
         if not a.ledger or not a.appended:
             raise SystemExit("--ledger PATH and --appended YYYY-MM-DD needed")

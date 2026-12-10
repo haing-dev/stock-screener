@@ -100,6 +100,25 @@ for vid in VR.VIEW_IDS:
             bad.append("CASH line not in cell")
     check("(g) %s: levels, date, every fragment in the cell, tilts = protocol, full coverage" % vid,
           ok_lv and date_ok and not bad, "; ".join(bad[:3]) + ("" if ok_lv else " levels") + ("" if date_ok else " date"))
+# (g, S1) thresholds and branch names: every "S(x) >= N" / "S(x) <= N" in a pair fragment equals args hi / lo and names
+# the branch it belongs to ('high' / 'low')
+THR = re.compile(r"S\((\w+)\) (>=|<=) (\d+)")
+bad_thr = []
+for v in VR.VIEWS:
+    for s_ in v["subrules"]:
+        if s_["kind"] != "pair":
+            continue
+        for bn, b in s_["branches"].items():
+            found = THR.findall(b["frag"])
+            if len(found) != 1:
+                bad_thr.append("%s %s: %d thresholds in fragment" % (s_["id"], bn, len(found)))
+                continue
+            x, op, num = found[0]
+            want_bn, want_n = ("high", s_["args"]["hi"]) if op == ">=" else ("low", s_["args"]["lo"])
+            if x != s_["args"]["x"] or bn != want_bn or int(num) != want_n:
+                bad_thr.append("%s %s: fragment S(%s) %s %s vs args %s hi %s lo %s" % (
+                    s_["id"], bn, x, op, num, s_["args"]["x"], s_["args"]["hi"], s_["args"]["lo"]))
+check("(g) pair thresholds and branch names = the fragment text (S1)", not bad_thr, "; ".join(bad_thr[:3]))
 check("(g) dated views as M10", VR.DATED == {"V01": "2012-01", "V02": "2004-11", "V03": "2017-01", "V05a": "2018-10",
                                              "V07": "1998-01", "V08a": "2007-03", "V08b": "1999-08", "V12": "2000-03"})
 check("(g) tilt sizes within -2..+2 and items on the menu",
@@ -156,34 +175,63 @@ m0, res0, dl0 = ST.all_views(R0, ret0)
 check("synthetic stances computed for every view", set(res0) == set(VR.VIEW_IDS))
 check("stances inside -2..+2", all(np.abs(x["stance"]).max() <= 2 for r in res0.values() for x in r["levels"].values()))
 
-# (a-synth) no look-ahead in the stance code: readings and returns after t changed -> nothing at or before t changes
-cut = pd.Period("1999-06", "M")
-R1 = synth_readings()
-k = R1.pos[cut]
-rng = np.random.default_rng(99)
-for df in (R1.S, R1.V, R1.G):
-    after = df.index > cut
-    df.loc[after] = rng.permutation(df.loc[after].values)
-R1.FF[R1.FF.index > cut] = rng.permutation(R1.FF[R1.FF.index > cut].values)
-R1.spx[R1.spx.index > cut] = R1.spx[R1.spx.index > cut] * 3
-R1.states.loc[R1.states.index > cut] = 1.0
-R1 = IN.Readings(R1.months, R1.S, R1.V, R1.G, R1.spx, R1.FF, R1.states, R1.first_board, R1.meta)
-ret1 = ret0.copy()
-ret1.loc[ret1.index > cut] = -ret1.loc[ret1.index > cut] * 5
-m1, res1, dl1 = ST.all_views(R1, ret1)
-keep = np.asarray(m1 <= cut)
-diff = sum(int((r0["levels"][L]["stance"][keep] != res1[v]["levels"][L]["stance"][keep]).any(axis=1).sum()) +
-           int((r0["levels"][L]["has"][keep] != res1[v]["levels"][L]["has"][keep]).sum())
-           for v, r0 in res0.items() for L in r0["levels"])
-diff += sum(1 for v in res0 for s in res0[v]["subrules"] for j in np.where(keep)[0]
-            if res0[v]["subrules"][s][j] != res1[v]["subrules"][s][j])
-e1a, e1b = ST.combine_equal(res0, "A"), ST.combine_equal(res1, "A")
-diff += int((e1a["stance"][keep] != e1b["stance"][keep]).sum())
-check("(a-synth) data after %s changed: no earlier dial, sub-rule state, stance or E1 changes" % cut, diff == 0,
-      "%d cells" % diff)
-check("(a-synth) ... and later months do change (the test can fail)",
-      any((res0[v]["levels"][L]["stance"][~keep] != res1[v]["levels"][L]["stance"][~keep]).any()
-          for v in res0 for L in res0[v]["levels"]))
+# (a-synth) no look-ahead in the stance code: readings and returns after the cut month changed -> nothing up to and
+# including the cut month changes; at two cut dates; a planted one-month look-ahead in a board reading must FAIL (S5)
+class Planted(IN.Readings):
+    """Readings whose S(px) at t secretly reads t + 1 (a planted one-month look-ahead)."""
+    px = "baa"
+
+    def S_(self, x, k):
+        if x == self.px:
+            k = k + 1
+            if k >= len(self.months):
+                return None
+        return IN.Readings.S_(self, x, k)
+
+
+def synth_trunc(cut, plant=False):
+    """-> (differing cells in months <= cut, any later month changed)."""
+    out = []
+    for perturb in (False, True):
+        R = synth_readings()
+        kc = R.pos[cut]
+        R.S.iloc[kc + 1, R.S.columns.get_loc("baa")] = 99.0           # the month after the cut: spreads wide
+        ret = ret0.copy()
+        if perturb:
+            g = np.random.default_rng(99)
+            for df in (R.S, R.V, R.G):
+                after = df.index > cut
+                df.loc[after] = g.permutation(df.loc[after].values)
+            R.S.loc[R.S.index > cut, "baa"] = 0.0                     # ... and tight in the perturbed copy
+            R.FF[R.FF.index > cut] = g.permutation(R.FF[R.FF.index > cut].values)
+            R.spx[R.spx.index > cut] = R.spx[R.spx.index > cut] * 3
+            R.states.loc[R.states.index > cut] = 1.0
+            ret.loc[ret.index > cut] = -ret.loc[ret.index > cut] * 5
+        cls = Planted if plant else IN.Readings
+        R = cls(R.months, R.S, R.V, R.G, R.spx, R.FF, R.states, R.first_board, R.meta)
+        out.append(ST.all_views(R, ret))
+    (ma, ra, _), (mb, rb, _) = out
+    keep = np.asarray(ma <= cut)
+    d = sum(int((ra[v]["levels"][L]["stance"][keep] != rb[v]["levels"][L]["stance"][keep]).any(axis=1).sum()) +
+            int((ra[v]["levels"][L]["has"][keep] != rb[v]["levels"][L]["has"][keep]).sum())
+            for v in ra for L in ra[v]["levels"])
+    d += sum(1 for v in ra for sid in ra[v]["subrules"] for j in np.where(keep)[0]
+             if ra[v]["subrules"][sid][j] != rb[v]["subrules"][sid][j])
+    for L in ("A", "B"):
+        d += int((ST.combine_equal(ra, L)["stance"][keep] != ST.combine_equal(rb, L)["stance"][keep]).sum())
+    later = any((ra[v]["levels"][L]["stance"][~keep] != rb[v]["levels"][L]["stance"][~keep]).any()
+                for v in ra for L in ra[v]["levels"])
+    return d, later
+
+
+for cut in (pd.Period("1987-03", "M"), pd.Period("1999-06", "M")):
+    d, later = synth_trunc(cut)
+    check("(a-synth) data after %s changed: no dial, sub-rule state, stance or E1 changes up to and including %s"
+          % (cut, cut), d == 0, "%d cells" % d)
+    check("(a-synth) ... and later months do change at %s (the test can fail)" % cut, later)
+    dp, _ = synth_trunc(cut, plant=True)
+    check("(a-synth) a planted one-month look-ahead in S(baa) is caught at %s (cut month gated)" % cut, dp > 0,
+          "%d cells" % dp)
 
 
 # ---------------------------------------------------------------------- dials and rule details
@@ -249,6 +297,65 @@ path = ST.subrule_path(type("C", (), {"R": FakeR(40, V={"oil_12m": [1] * 40, "do
                        VR.BY_ID["V04"]["subrules"][0], list(range(40)))
 check("V04 R1 tail: read only when the 13 months t-12..t are all read; on until 12 months after the last on month",
       path[23] is None and path[24] == "on" and path[36] == "on" and path[37] == "off", str(path[20:40]))
+
+# S1 hand cases at the edges of the written rules (V06, V09 oil, V11, V14 R2, V04 R3 / R4)
+def cx(**kw):
+    c_ = ST.Ctx.__new__(ST.Ctx)
+    c_.R, c_.dl, c_._r = FakeR(30, **kw), {}, {}
+    return c_
+
+
+def sub(vid, sid):
+    return next(x for x in VR.BY_ID[vid]["subrules"] if x["id"] == sid)
+
+
+s06 = sub("V06", "V06.curve")
+cv = [0.5] * 30
+cv[9] = -0.1                                                  # t - 11 for t = 20
+cv12 = [0.5] * 30
+cv12[8] = -0.1                                                # t - 12 for t = 20
+r06 = [ST._v06(cx(V={"curve": cv}, S={"curve": [50] * 30}), s06, 20),
+       ST._v06(cx(V={"curve": cv12}, S={"curve": [33] * 30}), s06, 20),
+       ST._v06(cx(V={"curve": cv12}, S={"curve": [34] * 30}), s06, 20)]
+check("V06: inverted at t-11 counts, at t-12 not; steep at S(curve) 33, off at 34",
+      r06 == [(True, "inverted"), (True, "steep"), (True, None)], str(r06))
+s09 = sub("V09", "V09.oil")
+r09 = [ST._oil(cx(V={"oil_curve": [0.1] * 30, "oil_12m": [5.0] * 30}), s09, 5),
+       ST._oil(cx(V={"oil_curve": [0.1] * 30, "oil_12m": [-5.0] * 30}), s09, 5),
+       ST._oil(cx(V={"oil_curve": [-0.1] * 30, "oil_12m": [-5.0] * 30}), s09, 5),
+       ST._oil(cx(V={"oil_curve": [0.0] * 30, "oil_12m": [5.0] * 30}), s09, 5)]
+check("V09 oil: both > 0 tight, mixed off, both < 0 loose, zero curve off",
+      r09 == [(True, "tight"), (True, None), (True, "loose"), (True, None)], str(r09))
+s11 = sub("V11", "V11.money")
+r11 = [ST._v11(cx(S={"m2": [33] * 30}, V={"fed_gate": [0.99] * 30}), s11, 5),
+       ST._v11(cx(S={"m2": [33] * 30}, V={"fed_gate": [1.0] * 30}), s11, 5),
+       ST._v11(cx(S={"m2": [34] * 30}, V={"fed_gate": [0.5] * 30}), s11, 5),
+       ST._v11(cx(S={"m2": [67] * 30}, V={"fed_gate": [1.0] * 30}), s11, 5),
+       ST._v11(cx(S={"m2": [66] * 30}, V={"fed_gate": [2.0] * 30}), s11, 5),
+       ST._v11(cx(S={"m2": [67] * 30}, V={"fed_gate": [0.99] * 30}), s11, 5)]
+check("V11: S(m2) 33 with fed_gate < 1.0 easy; fed_gate 1.0 or S 34 off; S 67 with fed_gate >= 1.0 tight; 66 off",
+      r11 == [(True, "easy"), (True, None), (True, None), (True, "tight"), (True, None), (True, None)], str(r11))
+s14 = sub("V14", "V14.R2")
+spx = [100.0] * 30
+r14 = []
+for y, px in ((2.5, 75.0), (2.5, 74.9), (1.5, 100.0), (1.49, 100.0)):
+    sp = list(spx)
+    sp[20] = px
+    r14.append(ST._v14_r2(cx(V={"y10_12m": [y] * 30}, spx=sp), s14, 20))
+check("V14 R2: S&P change -25% with y10_12m 2.5 is on (>= -10 x 2.5), -25.1% off; y10_12m 1.5 on, 1.49 off",
+      r14 == [(True, "on"), (True, None), (True, "on"), (True, None)], str(r14))
+s43, s44 = sub("V04", "V04.R3"), sub("V04", "V04.R4")
+ff3 = [2.0] * 27 + [1.75] * 3                                 # FF 0.25 below 3 months earlier at t = 27
+r43 = [ST._r3(cx(S={"baa": [49] * 30}, V={"trend": [1.0] * 30}, FF=ff3), s43, 27),
+       ST._r3(cx(S={"baa": [50] * 30}, V={"trend": [1.0] * 30}, FF=ff3), s43, 27),
+       ST._r3(cx(S={"baa": [49] * 30}, V={"trend": [0.0] * 30}, FF=ff3), s43, 27)]
+check("V04 R3: FF -0.25 in 3 months, S(baa) 49 and trend > 0 on; S(baa) 50 off; trend 0 off",
+      r43 == [(True, "on"), (True, None), (True, None)], str(r43))
+r44 = [ST._r4(cx(V={"core_cpi": [5.0] * 30}, FF=[1.0] * 30), s44, 5),
+       ST._r4(cx(V={"core_cpi": [5.01] * 30}, FF=[4.0] * 30), s44, 5),
+       ST._r4(cx(V={"core_cpi": [5.01] * 30}, FF=[5.01] * 30), s44, 5)]
+check("V04 R4: core CPI 5.0 off, 5.01 with FF below on, FF equal off",
+      r44 == [(True, None), (True, "on"), (True, None)], str(r44))
 
 # V08a and V08b on hand-made returns
 mm = pd.period_range("2000-01", periods=30, freq="M")
@@ -558,6 +665,69 @@ check("replay driver runs end to end on synthetic data (views, E1, E2, B1, B2, c
       set(labs["A"]) >= set(["E1", "E2", "B1", "B2", "V01", "V15"]) and "V08b" in labs["B"]
       and "first" in rep["paper"] and os.path.exists(os.path.join(TMP, "rep", "replay.json")), str(labs["A"])[:200])
 check("replay: B1 is printed, not tested (outside the families)", labs["A"]["B1"] == "not tested")
+fl = rep["levels"]["A"]["flags"]
+check("replay writes 3.10's plain-words flags and counts stances on items without a full window (S3)",
+      all(k in fl for k in ("b2_text", "b1_text", "e2_text"))
+      and all("stances_without_full_window" in x for x in rep["levels"]["A"]["members"].values()), str(fl)[:200])
+from macro.views import score as _SC  # noqa: E402
+hf = _SC.flags_310({"V1": {"score_all": 1.0}, "V2": {"score_all": 3.0}, "B2": {"score_all": 4.0},
+                    "B1": {"score_all": 2.0}, "E1": {"score_all": 1.5}, "E2": {"score_all": 1.0}},
+                   {"V1": "view", "V2": "view", "B2": "B2", "B1": "B1", "E1": "E1", "E2": "E2"})
+check("3.10 flags by hand: B2 above every view; B1 above E1 but not every view; E2 below E1",
+      hf["b2_above_every_view"] and hf["b1_above_e1"] and not hf["b1_above_every_view"] and hf["e2_vs_e1"] == "below",
+      str(hf))
+refused2 = False
+try:
+    RU.step_replay(fb_, os.path.join(TMP, "rep"), "T08", log=lambda *a: None, draws=50, placebo_n=2)
+except SystemExit:
+    refused2 = True
+check("replay refuses when <out>/replay.json exists (C2 d)", refused2)
+
+# C2 pre-flight on a throw-away git repository (no real data): dirty tree refused; truncation FAIL stops and writes its
+# lines into replay.json; PASS gives HEAD, a clean status and a NEW empty inputs folder
+GR = os.path.join(TMP, "gitrepo")
+os.makedirs(os.path.join(GR, "macro", "views"))
+open(os.path.join(GR, "macro", "views", "x.py"), "w").write("a = 1\n")
+gq = lambda *a: subprocess.run(["git", "-C", GR, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a),
+                               capture_output=True, text=True)
+gq("init", "-q")
+gq("add", "-A")
+gq("commit", "-q", "-m", "x")
+seen = {}
+
+
+def fake_build(repo, work, log=None):
+    seen["work"] = work
+    seen["empty"] = os.listdir(work) == []
+    return "B"
+
+
+outp = os.path.join(TMP, "pre_ok")
+bb, pre = RU.replay_preflight(GR, outp, log=lambda *a: None, build=fake_build,
+                              trunc=lambda b, r, w, log=None: (True, ["cut x: PASS"]))
+check("C2: clean tree -> HEAD recorded, fresh empty temp inputs folder, truncation lines kept",
+      bb == "B" and len(pre["head"]) == 40 and pre["git_status_clean"] and seen["empty"]
+      and os.path.basename(seen["work"]).startswith("views_replay_inputs_") and pre["truncation"] == ["cut x: PASS"])
+open(os.path.join(GR, "macro", "views", "x.py"), "w").write("a = 2\n")
+dirty_ref = False
+try:
+    RU.replay_preflight(GR, os.path.join(TMP, "pre_dirty"), log=lambda *a: None, build=fake_build,
+                        trunc=lambda b, r, w, log=None: (True, []))
+except SystemExit as e:
+    dirty_ref = "uncommitted" in str(e)
+check("C2: uncommitted changes in macro/views -> refused", dirty_ref)
+gq("checkout", "-q", "--", ".")
+outf = os.path.join(TMP, "pre_fail")
+stop = False
+try:
+    RU.replay_preflight(GR, outf, log=lambda *a: None, build=fake_build,
+                        trunc=lambda b, r, w, log=None: (False, ["cut 1979-06-30: FAIL {'x': 1}"]))
+except SystemExit:
+    stop = True
+import json as _json  # noqa: E402
+rj = _json.load(open(os.path.join(outf, "replay.json"))) if os.path.exists(os.path.join(outf, "replay.json")) else {}
+check("C2: truncation FAIL stops before any outcome and writes its lines into replay.json",
+      stop and rj.get("preflight", {}).get("truncation") == ["cut 1979-06-30: FAIL {'x': 1}"] and "levels" not in rj)
 
 # ====================================================================== (h) the ledger never rewrites a row
 lp = os.path.join(TMP, "views_ledger.csv")

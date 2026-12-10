@@ -26,8 +26,10 @@ real data. The scoring code (score.py, paper.py, forecast.py) ran on synthetic d
    Alternative: no level-A stance in Late months. Effect: 130 Late months; E1 level A differs in 41 item-months (34
    months).
 4. **V08a "all 10 needed".** Built: the 10 levels t-9..t need the returns of months t-8..t (the level at t-9 is the base).
-   Alternative: also a return in month t-9 (10 returns). Effect: the first V08a stance of EM, HY and GOLD moves one month
-   later (1990-03 -> 1990-04, 1985-10 -> 1985-11, 2005-08 -> 2005-09); the scored series have no gaps inside.
+   Alternative: also a return in month t-9 (10 returns). Effect: the first V08a stance of DM, EM, HY and GOLD moves one
+   month later (DM 1975-09 -> 1975-10, EM 1990-03 -> 1990-04, HY 1985-10 -> 1985-11, GOLD 2005-08 -> 2005-09), and with
+   DM's the V08a CASH line and E1 level A in 1975-09; the scored series have no gaps inside. (Wording corrected after
+   CHECK_VIEWS_CODE S4, which found the DM month and the CASH / E1 effect missing here.)
 
 ## The three source points left to the build's check (NOT resolved here)
 
@@ -131,3 +133,20 @@ a fresh bootstrap of clean months); NaN draws in Romano-Wolf; ddof in B2.
   month itself also unchanged). Planted synthetic skill: "ahead of chance (replay)"; planted anti-skill: "behind";
   six no-skill views: "undecided".
 - `python3 tests/run_tests.py`: ALL TESTS PASSED (exit 0), including "monitor views smoke".
+
+## Corrections after the code check (CHECK_VIEWS_CODE, APPROVED WITH CORRECTIONS; applied 2026-12-10, no outcome)
+
+- Tests after the corrections: `python3 tests/views_smoke.py` 92 PASS, 0 FAIL, "VIEWS SMOKE OK" (real-data truncation PASS
+  at all eight dates with the cut month gated); run_tests' views entry (the same command and token) passes.
+- C1: the truncation gate now includes the cut month (`compare(full, b, pd.Period(c, "M") + 1)`, runner.py); the real-data
+  re-run passes at all eight dates (truncation_real.txt).
+- C2: replay pre-flight (`runner.replay_preflight`): refuses if <out>/replay.json exists; records `git rev-parse HEAD` and
+  requires a clean `git status --porcelain -- macro/views tests/views_smoke.py`; assembles the pinned inputs into a new
+  `tempfile.mkdtemp()` folder; runs the truncation test first and stops on FAIL with its lines written to replay.json.
+  step_replay also refuses an existing replay.json.
+- S1: registry test parses each pair fragment's threshold and branch name; hand cases for V06, V09 oil, V11, V14 R2,
+  V04 R3 and R4. S2: the replay's default --out is docs/research/monitor/views_2026-12. S3: the replay writes 3.10's
+  plain-words flags per level (B2 above every view; B1 above E1 / every view; E2 vs E1) and, per member and horizon,
+  the count of non-zero stances on items without a full window. S4: item 4 above. S5: the synthetic truncation check
+  uses two cut dates (1987-03, 1999-06), gates the cut month and catches a planted one-month look-ahead in S(baa).
+- No stance or scoring rule changed; C3 (protocol 3.13), macro/CHANGES.md and TRIAL_LOG are the coordinator's.
