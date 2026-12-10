@@ -1,0 +1,12 @@
+replay pre-flight: HEAD 2c7040ae0b395aa0c70ba78b6101c205a6b1011a, clean macro/views tests/views_smoke.py, fresh inputs in /tmp/views_replay_inputs_dbowr74c
+pins OK: board_history 4f6fe7ca4b83..., states_deciding ac87b42e1563..., monitor-data d28d93a, macro-data 264d0a2, situations-inputs 8a941ad
+assembled pinned raw store and situations inputs in /tmp/views_replay_inputs_dbowr74c
+cut 1979-06-30: PASS (54 months compared, up to and including the cut month 1979-06)
+cut 1987-09-30: PASS (153 months compared, up to and including the cut month 1987-09)
+cut 1994-12-31: PASS (240 months compared, up to and including the cut month 1994-12)
+cut 2000-02-29: PASS (302 months compared, up to and including the cut month 2000-02)
+cut 2007-06-30: PASS (390 months compared, up to and including the cut month 2007-06)
+cut 2012-08-31: PASS (452 months compared, up to and including the cut month 2012-08)
+cut 2019-12-31: PASS (540 months compared, up to and including the cut month 2019-12)
+cut 2024-03-31: PASS (591 months compared, up to and including the cut month 2024-03)
+replay written: /home/claude/stock-screener/docs/research/monitor/views_2026-12/replay.json

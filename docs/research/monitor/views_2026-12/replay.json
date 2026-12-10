@@ -1,0 +1,5036 @@
+{
+ "version": "monitor-2.0.0",
+ "pins": {
+  "board_history": "4f6fe7ca4b832062124fddc072787252c272f9890cf7ec2c1d8dbea191732ac3",
+  "states_deciding": "ac87b42e1563f6bfdc8354a7077341a6de33aacde03ea70edfdbc6600a617cce",
+  "monitor_data": "d28d93aea44d73685c8666545bf33eb41d7e4653",
+  "macro_data": "264d0a2cc2f74d02264b30a52d5e8f0950db9cca",
+  "situations_inputs": "8a941ade55b484788f8f9f555653237fdca6f97c"
+ },
+ "notes": [
+  "the replay is slightly better informed than a live reader",
+  "written in 2026 with the history known"
+ ],
+ "preflight": {
+  "head": "2c7040ae0b395aa0c70ba78b6101c205a6b1011a",
+  "git_status_clean": true,
+  "guarded_paths": [
+   "macro/views",
+   "tests/views_smoke.py"
+  ],
+  "fresh_inputs": true,
+  "truncation": [
+   "cut 1979-06-30: PASS (54 months compared, up to and including the cut month 1979-06)",
+   "cut 1987-09-30: PASS (153 months compared, up to and including the cut month 1987-09)",
+   "cut 1994-12-31: PASS (240 months compared, up to and including the cut month 1994-12)",
+   "cut 2000-02-29: PASS (302 months compared, up to and including the cut month 2000-02)",
+   "cut 2007-06-30: PASS (390 months compared, up to and including the cut month 2007-06)",
+   "cut 2012-08-31: PASS (452 months compared, up to and including the cut month 2012-08)",
+   "cut 2019-12-31: PASS (540 months compared, up to and including the cut month 2019-12)",
+   "cut 2024-03-31: PASS (591 months compared, up to and including the cut month 2024-03)"
+  ],
+  "truncation_result": "PASS"
+ },
+ "levels": {
+  "A": {
+   "level": "A",
+   "axis": [
+    "1975-01",
+    "2026-05"
+   ],
+   "members": {
+    "V01": {
+     "kind": "view",
+     "score_all": -0.4393888289057021,
+     "edge6_all": -0.01763973428695477,
+     "edge12_all": 0.008851957708840728,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.4808292465448061,
+       "calls": 2243.0,
+       "call_months": 617,
+       "rank_corr": -0.04071527020333092,
+       "plus_minus": -0.004585635201709618
+      },
+      "12": {
+       "hit_rate": 0.5067598017124831,
+       "calls": 2219.0,
+       "call_months": 611,
+       "rank_corr": -0.019864934030815316,
+       "plus_minus": 0.020381163357883942
+      }
+     },
+     "score_first": -1.0603500732200652,
+     "edge6_first": -0.026285730536619267,
+     "edge12_first": 0.00507872907221796,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.47329276538201487,
+       "calls": 1479.0,
+       "call_months": 426,
+       "rank_corr": -0.06401438631601719,
+       "plus_minus": 0.000675219091542354
+      },
+      "12": {
+       "hit_rate": 0.5051546391752577,
+       "calls": 1455.0,
+       "call_months": 420,
+       "rank_corr": -0.04167931579535743,
+       "plus_minus": 0.017845315528079764
+      }
+     },
+     "score_second": 0.5206607430869061,
+     "edge6_second": 0.001533966398831218,
+     "edge12_second": 0.008879248462906905,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4966216216216216,
+       "calls": 740.0,
+       "call_months": 185,
+       "rank_corr": 0.012143003494416322,
+       "plus_minus": -0.010490267802281022
+      },
+      "12": {
+       "hit_rate": 0.49860335195530725,
+       "calls": 716.0,
+       "call_months": 179,
+       "rank_corr": 0.008849682795490818,
+       "plus_minus": 0.013113843800396758
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 1479.0,
+       "spells": 418
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 1455.0,
+       "spells": 418
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 740.0,
+       "spells": 218
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 716.0,
+       "spells": 212
+      }
+     },
+     "sd_star_24": 1.4859073858944942,
+     "sd_star_60": 1.3059612912619554,
+     "p_ahead": 0.9901009899010099,
+     "p_ahead_24": 0.9883011698830118,
+     "p_ahead_60": 0.9901009899010099,
+     "p_behind": 0.9742025797420258,
+     "p_behind_24": 0.9742025797420258,
+     "p_behind_60": 0.9652034796520348,
+     "ci90": [
+      -2.7849573968006274,
+      2.0815241735501506
+     ],
+     "label": "undecided",
+     "clean_months_12": 166,
+     "clean_score": 0.6667500767992113,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 172,
+       "calls": 688.0,
+       "spells": 203
+      },
+      "clean|12": {
+       "call_months": 166,
+       "calls": 664.0,
+       "spells": 197
+      }
+     },
+     "clean_ci90": [
+      -3.2923885423192165,
+      5.1463577477384925
+     ],
+     "clean_p_raw": 0.3695630436956304,
+     "clean_p_holm": 0.7404259574042595,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.6053946053946054,
+     "stances_without_full_window": {
+      "6": 225,
+      "12": 249
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V02": {
+     "kind": "view",
+     "score_all": 0.33368031022143146,
+     "edge6_all": -0.007004357286633084,
+     "edge12_all": 0.013677963491061713,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5216944507878511,
+       "calls": 4379.0,
+       "call_months": 617,
+       "rank_corr": -0.010126576991897463,
+       "plus_minus": 0.008989846229918467
+      },
+      "12": {
+       "hit_rate": 0.5504502424382359,
+       "calls": 4331.0,
+       "call_months": 611,
+       "rank_corr": 0.022258906263528236,
+       "plus_minus": 0.027741142038766375
+      }
+     },
+     "score_first": -0.22860389052900607,
+     "edge6_first": -0.01642834833102054,
+     "edge12_first": 0.011856270520440419,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5047457627118644,
+       "calls": 2950.0,
+       "call_months": 426,
+       "rank_corr": -0.044678711419499584,
+       "plus_minus": 0.006270028234174069
+      },
+      "12": {
+       "hit_rate": 0.5377325982081324,
+       "calls": 2902.0,
+       "call_months": 420,
+       "rank_corr": -0.006228676632240214,
+       "plus_minus": 0.021790416281603008
+      }
+     },
+     "score_second": 1.1299232631745628,
+     "edge6_second": 0.01415794407123886,
+     "edge12_second": 0.008440521192252397,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5592485549132948,
+       "calls": 1384.0,
+       "call_months": 185,
+       "rank_corr": 0.07195802097345641,
+       "plus_minus": 0.017113439381901602
+      },
+      "12": {
+       "hit_rate": 0.5703592814371258,
+       "calls": 1336.0,
+       "call_months": 179,
+       "rank_corr": 0.06671493674784723,
+       "plus_minus": 0.03774460043071972
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 2950.0,
+       "spells": 777
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 2902.0,
+       "spells": 777
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 1384.0,
+       "spells": 384
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 1336.0,
+       "spells": 372
+      }
+     },
+     "sd_star_24": 1.0997159867864206,
+     "sd_star_60": 1.1065387360990075,
+     "p_ahead": 0.9722027797220278,
+     "p_ahead_24": 0.9722027797220278,
+     "p_ahead_60": 0.9691030896910309,
+     "p_behind": 0.9972002799720028,
+     "p_behind_24": 0.9961003899610039,
+     "p_behind_60": 0.9972002799720028,
+     "ci90": [
+      -1.3826661075925082,
+      2.242312060436616
+     ],
+     "label": "undecided",
+     "clean_months_12": 252,
+     "clean_score": 1.118197090732668,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 258,
+       "calls": 1924.0,
+       "spells": 570
+      },
+      "clean|12": {
+       "call_months": 252,
+       "calls": 1876.0,
+       "spells": 558
+      }
+     },
+     "clean_ci90": [
+      -0.7672184426631246,
+      3.083668027607173
+     ],
+     "clean_p_raw": 0.14808519148085192,
+     "clean_p_holm": 0.7404259574042595,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.31868131868131866,
+     "stances_without_full_window": {
+      "6": 237,
+      "12": 285
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V03": {
+     "kind": "view",
+     "score_all": -3.8984990659072745,
+     "edge6_all": -0.052179272867880495,
+     "edge12_all": -0.025790708450264994,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.46109358569926395,
+       "calls": 2853.0,
+       "call_months": 487,
+       "rank_corr": -0.054958556390536824,
+       "plus_minus": -0.008634155582705385
+      },
+      "12": {
+       "hit_rate": 0.49039487726787623,
+       "calls": 2811.0,
+       "call_months": 481,
+       "rank_corr": -0.0005496290107528249,
+       "plus_minus": 0.0012963588863766195
+      }
+     },
+     "score_first": -2.854188826951859,
+     "edge6_first": -0.053797382736904716,
+     "edge12_first": -0.0032863938021324723,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.45864067439409906,
+       "calls": 1898.0,
+       "call_months": 334,
+       "rank_corr": -0.06522800663247455,
+       "plus_minus": -0.008485357319874591
+      },
+      "12": {
+       "hit_rate": 0.5112540192926045,
+       "calls": 1866.0,
+       "call_months": 328,
+       "rank_corr": 0.021018063941588932,
+       "plus_minus": 0.006526404154322265
+      }
+     },
+     "score_second": -6.123600077713212,
+     "edge6_second": -0.0499396204715354,
+     "edge12_second": -0.07253238108272883,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.46117021276595743,
+       "calls": 940.0,
+       "call_months": 150,
+       "rank_corr": -0.04183292977582551,
+       "plus_minus": -0.01203901436107347
+      },
+      "12": {
+       "hit_rate": 0.4370824053452116,
+       "calls": 898.0,
+       "call_months": 144,
+       "rank_corr": -0.06757569906142862,
+       "plus_minus": -0.02022857695888879
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 334,
+       "calls": 1898.0,
+       "spells": 387
+      },
+      "first|12": {
+       "call_months": 328,
+       "calls": 1866.0,
+       "spells": 383
+      },
+      "second|6": {
+       "call_months": 150,
+       "calls": 940.0,
+       "spells": 224
+      },
+      "second|12": {
+       "call_months": 144,
+       "calls": 898.0,
+       "spells": 224
+      }
+     },
+     "sd_star_24": 2.182278027365642,
+     "sd_star_60": 2.2061155260632077,
+     "p_ahead": 0.9995000499950005,
+     "p_ahead_24": 0.9993000699930007,
+     "p_ahead_60": 0.9995000499950005,
+     "p_behind": 0.41925807419258077,
+     "p_behind_24": 0.41925807419258077,
+     "p_behind_60": 0.41875812418758124,
+     "ci90": [
+      -7.4442903979416695,
+      -0.3682451460800089
+     ],
+     "label": "undecided",
+     "clean_months_12": 106,
+     "clean_label": "too few clean months",
+     "placebo_p": 0.983016983016983,
+     "stances_without_full_window": {
+      "6": 208,
+      "12": 250
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V04": {
+     "kind": "view",
+     "score_all": 4.064383668026508,
+     "edge6_all": 0.024893099762060746,
+     "edge12_all": 0.05639457359846942,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.48936170212765956,
+       "calls": 752.0,
+       "call_months": 326,
+       "rank_corr": -0.020430485853704012,
+       "plus_minus": -0.0035728795677878395
+      },
+      "12": {
+       "hit_rate": 0.5074931880108992,
+       "calls": 734.0,
+       "call_months": 320,
+       "rank_corr": 0.006802761781690392,
+       "plus_minus": -0.047379745783945194
+      }
+     },
+     "score_first": 11.726775758619237,
+     "edge6_first": 0.0888714161994622,
+     "edge12_first": 0.14566409897292254,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5788834951456311,
+       "calls": 412.0,
+       "call_months": 182,
+       "rank_corr": 0.07756219670021103,
+       "plus_minus": -0.0065446231562180214
+      },
+      "12": {
+       "hit_rate": 0.6323529411764706,
+       "calls": 408.0,
+       "call_months": 180,
+       "rank_corr": 0.15557369089204842,
+       "plus_minus": -0.012021768036254175
+      }
+     },
+     "score_second": -2.438464195595231,
+     "edge6_second": -0.023755767963084998,
+     "edge12_second": -0.025013515948819624,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.3948170731707317,
+       "calls": 328.0,
+       "call_months": 138,
+       "rank_corr": -0.12355292874853045,
+       "plus_minus": 0.00046020101651026747
+      },
+      "12": {
+       "hit_rate": 0.34516129032258064,
+       "calls": 310.0,
+       "call_months": 132,
+       "rank_corr": -0.19408606759564453,
+       "plus_minus": -0.10845261643904784
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 182,
+       "calls": 412.0,
+       "spells": 28
+      },
+      "first|12": {
+       "call_months": 180,
+       "calls": 408.0,
+       "spells": 26
+      },
+      "second|6": {
+       "call_months": 138,
+       "calls": 328.0,
+       "spells": 31
+      },
+      "second|12": {
+       "call_months": 132,
+       "calls": 310.0,
+       "spells": 31
+      }
+     },
+     "sd_star_24": 4.3891954240479825,
+     "sd_star_60": 4.7245822609355885,
+     "p_ahead": 0.8672132786721328,
+     "p_ahead_24": 0.8541145885411459,
+     "p_ahead_60": 0.8672132786721328,
+     "p_behind": 0.9988001199880012,
+     "p_behind_24": 0.9988001199880012,
+     "p_behind_60": 0.9988001199880012,
+     "ci90": [
+      -3.7870976563872665,
+      10.604996667892355
+     ],
+     "label": "undecided",
+     "placebo_p": 0.053946053946053944,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 18
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V05a": {
+     "kind": "view",
+     "score_all": -2.8712816397561465,
+     "edge6_all": -0.02490761618851164,
+     "edge12_all": -0.032518016606611286,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5617897727272727,
+       "calls": 704.0,
+       "call_months": 402,
+       "rank_corr": 0.06963906258101234,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5710227272727273,
+       "calls": 704.0,
+       "call_months": 402,
+       "rank_corr": 0.07679147273359713,
+       "plus_minus": NaN
+      }
+     },
+     "score_first": -4.701799167568879,
+     "edge6_first": -0.03842521730582896,
+     "edge12_first": -0.055610766045548626,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5042372881355932,
+       "calls": 472.0,
+       "call_months": 286,
+       "rank_corr": 0.013379878698082192,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.4880434782608696,
+       "calls": 460.0,
+       "call_months": 280,
+       "rank_corr": 0.007308115893559552,
+       "plus_minus": NaN
+      }
+     },
+     "score_second": 3.7942775177412034,
+     "edge6_second": 0.02926289926289924,
+     "edge12_second": 0.04662265109192483,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.6863636363636364,
+       "calls": 220.0,
+       "call_months": 110,
+       "rank_corr": 0.20996031371031365,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.7545454545454545,
+       "calls": 220.0,
+       "call_months": 110,
+       "rank_corr": 0.2614130388092838,
+       "plus_minus": NaN
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 286,
+       "calls": 472.0,
+       "spells": 28
+      },
+      "first|12": {
+       "call_months": 280,
+       "calls": 460.0,
+       "spells": 28
+      },
+      "second|6": {
+       "call_months": 110,
+       "calls": 220.0,
+       "spells": 18
+      },
+      "second|12": {
+       "call_months": 110,
+       "calls": 220.0,
+       "spells": 18
+      }
+     },
+     "sd_star_24": 2.8828963785480313,
+     "sd_star_60": 3.1604161113290643,
+     "p_ahead": 0.9995000499950005,
+     "p_ahead_24": 0.9993000699930007,
+     "p_ahead_60": 0.9995000499950005,
+     "p_behind": 0.8509149085091491,
+     "p_behind_24": 0.8464153584641536,
+     "p_behind_60": 0.8509149085091491,
+     "ci90": [
+      -7.2103634505556435,
+      2.182890542562655
+     ],
+     "label": "undecided",
+     "clean_months_12": 85,
+     "clean_label": "too few clean months",
+     "placebo_p": 0.8301698301698301,
+     "stances_without_full_window": {
+      "6": 100,
+      "12": 100
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V05b": {
+     "kind": "view",
+     "score_all": 1.0506221983675474,
+     "edge6_all": 0.0054783750126726405,
+     "edge12_all": 0.015534068954678308,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5093882495457298,
+       "calls": 1651.0,
+       "call_months": 438,
+       "rank_corr": -0.0015336933187560112,
+       "plus_minus": -0.004385314855933365
+      },
+      "12": {
+       "hit_rate": 0.5202907328891581,
+       "calls": 1651.0,
+       "call_months": 438,
+       "rank_corr": 0.0036970420279859757,
+       "plus_minus": -0.00547521848867093
+      }
+     },
+     "score_first": -1.5261458206063707,
+     "edge6_first": -0.016617118372149894,
+     "edge12_first": -0.013905798039977522,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.484472049689441,
+       "calls": 1127.0,
+       "call_months": 307,
+       "rank_corr": -0.03709124299062643,
+       "plus_minus": -0.008996509369356753
+      },
+      "12": {
+       "hit_rate": 0.4873073436083409,
+       "calls": 1103.0,
+       "call_months": 301,
+       "rank_corr": -0.03901158849221837,
+       "plus_minus": -0.01578276642755505
+      }
+     },
+     "score_second": 5.062536614827116,
+     "edge6_second": 0.047686486486486504,
+     "edge12_second": 0.05356424581005581,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.573,
+       "calls": 500.0,
+       "call_months": 125,
+       "rank_corr": 0.10379595367835875,
+       "plus_minus": 0.013796092654983334
+      },
+      "12": {
+       "hit_rate": 0.587,
+       "calls": 500.0,
+       "call_months": 125,
+       "rank_corr": 0.09914837366290988,
+       "plus_minus": 0.016714795736171822
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 307,
+       "calls": 1127.0,
+       "spells": 218
+      },
+      "first|12": {
+       "call_months": 301,
+       "calls": 1103.0,
+       "spells": 214
+      },
+      "second|6": {
+       "call_months": 125,
+       "calls": 500.0,
+       "spells": 100
+      },
+      "second|12": {
+       "call_months": 125,
+       "calls": 500.0,
+       "spells": 100
+      }
+     },
+     "sd_star_24": 2.821321430501287,
+     "sd_star_60": 3.044360968717821,
+     "p_ahead": 0.9715028497150285,
+     "p_ahead_24": 0.9715028497150285,
+     "p_ahead_60": 0.9662033796620338,
+     "p_behind": 0.9974002599740026,
+     "p_behind_24": 0.9974002599740026,
+     "p_behind_60": 0.9972002799720028,
+     "ci90": [
+      -3.487691128674516,
+      5.792520298879587
+     ],
+     "label": "undecided",
+     "placebo_p": 0.17482517482517482,
+     "stances_without_full_window": {
+      "6": 101,
+      "12": 101
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V06": {
+     "kind": "view",
+     "score_all": 1.8389454063941906,
+     "edge6_all": 0.014906759212504872,
+     "edge12_all": 0.021872148915378944,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5348920863309352,
+       "calls": 1390.0,
+       "call_months": 406,
+       "rank_corr": 0.06359502373367353,
+       "plus_minus": 0.015452241006662686
+      },
+      "12": {
+       "hit_rate": 0.5471223021582734,
+       "calls": 1390.0,
+       "call_months": 406,
+       "rank_corr": 0.06584438082922489,
+       "plus_minus": 0.035582291510084386
+      }
+     },
+     "score_first": 7.22340173830802,
+     "edge6_first": 0.05555826033007014,
+     "edge12_first": 0.08890977443609027,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5881458966565349,
+       "calls": 987.0,
+       "call_months": 309,
+       "rank_corr": 0.11787162556029311,
+       "plus_minus": 0.02606462385899857
+      },
+      "12": {
+       "hit_rate": 0.6259029927760578,
+       "calls": 969.0,
+       "call_months": 303,
+       "rank_corr": 0.14082388190146197,
+       "plus_minus": 0.060258935103064105
+      }
+     },
+     "score_second": -6.331716901549303,
+     "edge6_second": -0.0476167076167076,
+     "edge12_second": -0.07901763041427846,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.39090909090909093,
+       "calls": 385.0,
+       "call_months": 91,
+       "rank_corr": -0.14015565009957176,
+       "plus_minus": -0.027420450997639984
+      },
+      "12": {
+       "hit_rate": 0.33896103896103896,
+       "calls": 385.0,
+       "call_months": 91,
+       "rank_corr": -0.20610511065741344,
+       "plus_minus": -0.059346455607580145
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 309,
+       "calls": 987.0,
+       "spells": 41
+      },
+      "first|12": {
+       "call_months": 303,
+       "calls": 969.0,
+       "spells": 41
+      },
+      "second|6": {
+       "call_months": 91,
+       "calls": 385.0,
+       "spells": 34
+      },
+      "second|12": {
+       "call_months": 91,
+       "calls": 385.0,
+       "spells": 34
+      }
+     },
+     "sd_star_24": 3.9561018294962444,
+     "sd_star_60": 4.394693886821096,
+     "p_ahead": 0.9644035596440356,
+     "p_ahead_24": 0.9644035596440356,
+     "p_ahead_60": 0.9616038396160383,
+     "p_behind": 0.9974002599740026,
+     "p_behind_24": 0.9974002599740026,
+     "p_behind_60": 0.9972002799720028,
+     "ci90": [
+      -4.818866775085949,
+      8.18510557707241
+     ],
+     "label": "undecided",
+     "placebo_p": 0.2627372627372627,
+     "stances_without_full_window": {
+      "6": 116,
+      "12": 116
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V07": {
+     "kind": "view",
+     "score_all": -0.3813663455089494,
+     "edge6_all": -0.025952415639283966,
+     "edge12_all": 0.018325088729104978,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.41151685393258425,
+       "calls": 356.0,
+       "call_months": 356,
+       "rank_corr": -0.08410037296913282,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.4410112359550562,
+       "calls": 356.0,
+       "call_months": 356,
+       "rank_corr": -0.05425271356775901,
+       "plus_minus": NaN
+      }
+     },
+     "score_first": 3.634496372172427,
+     "edge6_first": 0.0026141698676909724,
+     "edge12_first": 0.07007575757575757,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.48674242424242425,
+       "calls": 264.0,
+       "call_months": 264,
+       "rank_corr": -0.026789075762009857,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5511363636363636,
+       "calls": 264.0,
+       "call_months": 264,
+       "rank_corr": 0.023833573989561766,
+       "plus_minus": NaN
+      }
+     },
+     "score_second": 1.5497459446329984,
+     "edge6_second": 0.0037602820211515868,
+     "edge12_second": 0.02723463687150838,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.1956521739130435,
+       "calls": 92.0,
+       "call_months": 92,
+       "rank_corr": -0.2485588779982683,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.125,
+       "calls": 92.0,
+       "call_months": 92,
+       "rank_corr": -0.27832640829746214,
+       "plus_minus": NaN
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 264,
+       "calls": 264.0,
+       "spells": 14
+      },
+      "first|12": {
+       "call_months": 264,
+       "calls": 264.0,
+       "spells": 14
+      },
+      "second|6": {
+       "call_months": 92,
+       "calls": 92.0,
+       "spells": 6
+      },
+      "second|12": {
+       "call_months": 92,
+       "calls": 92.0,
+       "spells": 6
+      }
+     },
+     "sd_star_24": 5.2618088493273785,
+     "sd_star_60": 5.262128738570593,
+     "p_ahead": 0.9882011798820118,
+     "p_ahead_24": 0.9875012498750125,
+     "p_ahead_60": 0.9882011798820118,
+     "p_behind": 0.9873012698730127,
+     "p_behind_24": 0.987001299870013,
+     "p_behind_60": 0.9873012698730127,
+     "ci90": [
+      -10.098091024668825,
+      6.979307672536892
+     ],
+     "label": "undecided",
+     "clean_months_12": 334,
+     "clean_score": 4.832526482186272,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 164,
+       "calls": 164.0,
+       "spells": 13
+      },
+      "clean|12": {
+       "call_months": 164,
+       "calls": 164.0,
+       "spells": 13
+      }
+     },
+     "clean_ci90": [
+      -8.281206350194914,
+      13.082620503351436
+     ],
+     "clean_p_raw": 0.2395760423957604,
+     "clean_p_holm": 0.7404259574042595,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.5524475524475524,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V08a": {
+     "kind": "view",
+     "score_all": 1.9749737445189188,
+     "edge6_all": 0.022184202844526792,
+     "edge12_all": 0.017315272045851583,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5301467216872994,
+       "calls": 4362.0,
+       "call_months": 617,
+       "rank_corr": 0.09721694088515746,
+       "plus_minus": 0.009887135135140543
+      },
+      "12": {
+       "hit_rate": 0.527236903106166,
+       "calls": 4314.0,
+       "call_months": 611,
+       "rank_corr": 0.09188292653933484,
+       "plus_minus": 0.015882669202712738
+      }
+     },
+     "score_first": 1.9671727460670592,
+     "edge6_first": 0.02570998547759183,
+     "edge12_first": 0.013633469443749352,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5331422429236833,
+       "calls": 2791.0,
+       "call_months": 426,
+       "rank_corr": 0.10641623916268152,
+       "plus_minus": 0.009583443613754029
+      },
+      "12": {
+       "hit_rate": 0.522967553773241,
+       "calls": 2743.0,
+       "call_months": 420,
+       "rank_corr": 0.08486066726355906,
+       "plus_minus": 0.01041598475117508
+      }
+     },
+     "score_second": 0.24643868735210014,
+     "edge6_second": 0.00046139376408582325,
+     "edge12_second": 0.00446737998295618,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5249507550886409,
+       "calls": 1523.0,
+       "call_months": 185,
+       "rank_corr": 0.07555123822391652,
+       "plus_minus": 0.013078301487096211
+      },
+      "12": {
+       "hit_rate": 0.5389830508474577,
+       "calls": 1475.0,
+       "call_months": 179,
+       "rank_corr": 0.11047007970489221,
+       "plus_minus": 0.03003698993091135
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 2791.0,
+       "spells": 342
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 2743.0,
+       "spells": 332
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 1523.0,
+       "spells": 256
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 1475.0,
+       "spells": 252
+      }
+     },
+     "faber_parts": true,
+     "clean_faber_score": 2.458810864773011,
+     "sd_star_24": 1.2768421161648291,
+     "sd_star_60": 1.1493142367491844,
+     "p_ahead": 0.5091490850914908,
+     "p_ahead_24": 0.5091490850914908,
+     "p_ahead_60": 0.3952604739526047,
+     "p_behind": 0.9996000399960004,
+     "p_behind_24": 0.9993000699930007,
+     "p_behind_60": 0.9996000399960004,
+     "ci90": [
+      0.09963647448086976,
+      4.32738175099707
+     ],
+     "label": "undecided",
+     "clean_months_12": 224,
+     "clean_score": 1.1789374170652827,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 230,
+       "calls": 1891.0,
+       "spells": 307
+      },
+      "clean|12": {
+       "call_months": 224,
+       "calls": 1843.0,
+       "spells": 303
+      }
+     },
+     "clean_ci90": [
+      -1.4074287687433706,
+      4.791984508573923
+     ],
+     "clean_p_raw": 0.17968203179682032,
+     "clean_p_holm": 0.7404259574042595,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.03496503496503497,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 48
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V09": {
+     "kind": "view",
+     "score_all": 0.15213137898209983,
+     "edge6_all": -0.0009127106256071915,
+     "edge12_all": 0.003955338205249188,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.49907235621521334,
+       "calls": 539.0,
+       "call_months": 373,
+       "rank_corr": -0.004447628489733187,
+       "plus_minus": -0.039932184641497386
+      },
+      "12": {
+       "hit_rate": 0.5028142589118199,
+       "calls": 533.0,
+       "call_months": 367,
+       "rank_corr": -0.0004998408768429114,
+       "plus_minus": -0.10099508760535184
+      }
+     },
+     "score_first": 4.70955897945399,
+     "edge6_first": 0.028043848173291957,
+     "edge12_first": 0.06614733141578784,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.53125,
+       "calls": 304.0,
+       "call_months": 212,
+       "rank_corr": 0.023008509289445107,
+       "plus_minus": 0.021081224918939045
+      },
+      "12": {
+       "hit_rate": 0.5671140939597316,
+       "calls": 298.0,
+       "call_months": 206,
+       "rank_corr": 0.0759583861831411,
+       "plus_minus": 0.015140659734554907
+      }
+     },
+     "score_second": -7.189162821481982,
+     "edge6_second": -0.051717219402808955,
+     "edge12_second": -0.09206603702683068,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.45414847161572053,
+       "calls": 229.0,
+       "call_months": 155,
+       "rank_corr": -0.04128928230101001,
+       "plus_minus": -0.12535095802610838
+      },
+      "12": {
+       "hit_rate": 0.4170403587443946,
+       "calls": 223.0,
+       "call_months": 149,
+       "rank_corr": -0.09797646577947512,
+       "plus_minus": -0.2635851338812213
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 212,
+       "calls": 304.0,
+       "spells": 42
+      },
+      "first|12": {
+       "call_months": 206,
+       "calls": 298.0,
+       "spells": 42
+      },
+      "second|6": {
+       "call_months": 155,
+       "calls": 229.0,
+       "spells": 38
+      },
+      "second|12": {
+       "call_months": 149,
+       "calls": 223.0,
+       "spells": 38
+      }
+     },
+     "sd_star_24": 3.936448255057297,
+     "sd_star_60": 3.773601732454216,
+     "p_ahead": 0.9882011798820118,
+     "p_ahead_24": 0.9875012498750125,
+     "p_ahead_60": 0.9882011798820118,
+     "p_behind": 0.9926007399260074,
+     "p_behind_24": 0.9919008099190081,
+     "p_behind_60": 0.9926007399260074,
+     "ci90": [
+      -6.254769553401193,
+      6.74951975116531
+     ],
+     "label": "undecided",
+     "placebo_p": 0.3996003996003996,
+     "stances_without_full_window": {
+      "6": 116,
+      "12": 122
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V10": {
+     "kind": "view",
+     "score_all": 5.15758137869067,
+     "edge6_all": 0.051303569451780086,
+     "edge12_all": 0.05184805812203332,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.550098231827112,
+       "calls": 1527.0,
+       "call_months": 357,
+       "rank_corr": 0.0937804601845719,
+       "plus_minus": 0.012845581994167972
+      },
+      "12": {
+       "hit_rate": 0.5504313205043132,
+       "calls": 1507.0,
+       "call_months": 353,
+       "rank_corr": 0.11201006417279107,
+       "plus_minus": 0.04009609373043421
+      }
+     },
+     "score_first": 5.036791915837402,
+     "edge6_first": 0.0404680753531583,
+     "edge12_first": 0.06026776296358975,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5439723320158103,
+       "calls": 1012.0,
+       "call_months": 254,
+       "rank_corr": 0.1024826673378815,
+       "plus_minus": 0.01708733681140615
+      },
+      "12": {
+       "hit_rate": 0.5673758865248227,
+       "calls": 987.0,
+       "call_months": 249,
+       "rank_corr": 0.14640180286097515,
+       "plus_minus": 0.04972548636417981
+      }
+     },
+     "score_second": 3.6477477544261774,
+     "edge6_second": 0.0617875301043618,
+     "edge12_second": 0.011167424984161754,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5673267326732673,
+       "calls": 505.0,
+       "call_months": 101,
+       "rank_corr": 0.08233915014640368,
+       "plus_minus": 0.0017220232229900548
+      },
+      "12": {
+       "hit_rate": 0.5216494845360825,
+       "calls": 485.0,
+       "call_months": 97,
+       "rank_corr": 0.03227986893887835,
+       "plus_minus": 0.018697458296109838
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 254,
+       "calls": 1012.0,
+       "spells": 128
+      },
+      "first|12": {
+       "call_months": 249,
+       "calls": 987.0,
+       "spells": 123
+      },
+      "second|6": {
+       "call_months": 101,
+       "calls": 505.0,
+       "spells": 100
+      },
+      "second|12": {
+       "call_months": 97,
+       "calls": 485.0,
+       "spells": 100
+      }
+     },
+     "sd_star_24": 3.137095844137807,
+     "sd_star_60": 2.894199312533507,
+     "p_ahead": 0.45535446455354467,
+     "p_ahead_24": 0.45535446455354467,
+     "p_ahead_60": 0.36636336366363365,
+     "p_behind": 0.9996000399960004,
+     "p_behind_24": 0.9995000499950005,
+     "p_behind_60": 0.9996000399960004,
+     "ci90": [
+      0.36912438756959176,
+      10.600071465660767
+     ],
+     "label": "undecided",
+     "placebo_p": 0.028971028971028972,
+     "stances_without_full_window": {
+      "6": 258,
+      "12": 278
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V11": {
+     "kind": "view",
+     "score_all": -2.853311324540607,
+     "edge6_all": -0.010030536336358102,
+     "edge12_all": -0.04703569015445404,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.47716535433070867,
+       "calls": 635.0,
+       "call_months": 166,
+       "rank_corr": -0.016470373680101427,
+       "plus_minus": -0.03459276996903046
+      },
+      "12": {
+       "hit_rate": 0.4409448818897638,
+       "calls": 635.0,
+       "call_months": 166,
+       "rank_corr": -0.06957365451220882,
+       "plus_minus": -0.07478192843034423
+      }
+     },
+     "score_first": -4.645686226833521,
+     "edge6_first": -0.017480615155008875,
+     "edge12_first": -0.07543310938166156,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.4721115537848606,
+       "calls": 251.0,
+       "call_months": 70,
+       "rank_corr": 0.010381856043404905,
+       "plus_minus": -0.04577199586417266
+      },
+      "12": {
+       "hit_rate": 0.4163346613545817,
+       "calls": 251.0,
+       "call_months": 70,
+       "rank_corr": -0.10876951840879558,
+       "plus_minus": -0.10651506756042615
+      }
+     },
+     "score_second": -1.2142856019427217,
+     "edge6_second": -0.0029068130630630997,
+     "edge12_second": -0.021378898975791333,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.48046875,
+       "calls": 384.0,
+       "call_months": 96,
+       "rank_corr": -0.036050124520158114,
+       "plus_minus": -0.027520198484348665
+      },
+      "12": {
+       "hit_rate": 0.45703125,
+       "calls": 384.0,
+       "call_months": 96,
+       "rank_corr": -0.04099333708761427,
+       "plus_minus": -0.054705860817435274
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 70,
+       "calls": 251.0,
+       "spells": 29
+      },
+      "first|12": {
+       "call_months": 70,
+       "calls": 251.0,
+       "spells": 29
+      },
+      "second|6": {
+       "call_months": 96,
+       "calls": 384.0,
+       "spells": 28
+      },
+      "second|12": {
+       "call_months": 96,
+       "calls": 384.0,
+       "spells": 28
+      }
+     },
+     "sd_star_24": 4.23003732398937,
+     "sd_star_60": 4.594457179098492,
+     "p_ahead": 0.9984001599840016,
+     "p_ahead_24": 0.9984001599840016,
+     "p_ahead_60": 0.9964003599640036,
+     "p_behind": 0.9336066393360664,
+     "p_behind_24": 0.9336066393360664,
+     "p_behind_60": 0.9312068793120688,
+     "ci90": [
+      -10.217613831002389,
+      3.750659394779317
+     ],
+     "label": "undecided",
+     "placebo_p": 0.7552447552447552,
+     "stances_without_full_window": {
+      "6": 29,
+      "12": 29
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V12": {
+     "kind": "view",
+     "score_all": 2.8170318045809055,
+     "edge6_all": 0.007673733999272326,
+     "edge12_all": 0.04866690209234578,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5377551020408163,
+       "calls": 490.0,
+       "call_months": 245,
+       "rank_corr": 0.04449381874898742,
+       "plus_minus": 0.018140134062165535
+      },
+      "12": {
+       "hit_rate": 0.5840248962655602,
+       "calls": 482.0,
+       "call_months": 241,
+       "rank_corr": 0.06988041547255922,
+       "plus_minus": 0.04770279611101918
+      }
+     },
+     "score_first": 2.284734064804233,
+     "edge6_first": 0.015389752306945104,
+     "edge12_first": 0.030304928989139557,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5129310344827587,
+       "calls": 232.0,
+       "call_months": 116,
+       "rank_corr": 0.01842607477085568,
+       "plus_minus": 0.007152997436736467
+      },
+      "12": {
+       "hit_rate": 0.5241228070175439,
+       "calls": 228.0,
+       "call_months": 114,
+       "rank_corr": 0.011599774850061974,
+       "plus_minus": 0.01341174182954528
+      }
+     },
+     "score_second": 0.6379740932137754,
+     "edge6_second": -0.01768744551002617,
+     "edge12_second": 0.03044692737430168,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5665322580645161,
+       "calls": 248.0,
+       "call_months": 124,
+       "rank_corr": 0.07729955448661618,
+       "plus_minus": 0.028456346937012475
+      },
+      "12": {
+       "hit_rate": 0.6375,
+       "calls": 240.0,
+       "call_months": 120,
+       "rank_corr": 0.11715176924416051,
+       "plus_minus": 0.07753714592438418
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 116,
+       "calls": 232.0,
+       "spells": 58
+      },
+      "first|12": {
+       "call_months": 114,
+       "calls": 228.0,
+       "spells": 54
+      },
+      "second|6": {
+       "call_months": 124,
+       "calls": 248.0,
+       "spells": 64
+      },
+      "second|12": {
+       "call_months": 120,
+       "calls": 240.0,
+       "spells": 62
+      }
+     },
+     "sd_star_24": 4.093732050480018,
+     "sd_star_60": 3.6768933189335904,
+     "p_ahead": 0.9271072892710729,
+     "p_ahead_24": 0.9271072892710729,
+     "p_ahead_60": 0.8872112788721128,
+     "p_behind": 0.9984001599840016,
+     "p_behind_24": 0.9974002599740026,
+     "p_behind_60": 0.9984001599840016,
+     "ci90": [
+      -3.987819117053333,
+      9.450708874991413
+     ],
+     "label": "undecided",
+     "clean_months_12": 308,
+     "clean_score": 3.073448306635322,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 221,
+       "calls": 442.0,
+       "spells": 112
+      },
+      "clean|12": {
+       "call_months": 217,
+       "calls": 434.0,
+       "spells": 110
+      }
+     },
+     "clean_ci90": [
+      -4.771527789245075,
+      9.905321514963735
+     ],
+     "clean_p_raw": 0.24527547245275472,
+     "clean_p_holm": 0.7404259574042595,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.2937062937062937,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 8
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V13": {
+     "kind": "view",
+     "score_all": 7.487660254829217,
+     "edge6_all": 0.06272160816036716,
+     "edge12_all": 0.08703159693621718,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5661838161838162,
+       "calls": 2002.0,
+       "call_months": 586,
+       "rank_corr": 0.09426112494603106,
+       "plus_minus": 0.01821842781289203
+      },
+      "12": {
+       "hit_rate": 0.5959418837675351,
+       "calls": 1996.0,
+       "call_months": 584,
+       "rank_corr": 0.13008590409901316,
+       "plus_minus": 0.040960395906596093
+      }
+     },
+     "score_first": 7.135093842361362,
+     "edge6_first": 0.05428836289846349,
+     "edge12_first": 0.08841351394876375,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5383399209486166,
+       "calls": 1265.0,
+       "call_months": 408,
+       "rank_corr": 0.06181029517190874,
+       "plus_minus": 0.013356749638583295
+      },
+      "12": {
+       "hit_rate": 0.5701612903225807,
+       "calls": 1240.0,
+       "call_months": 402,
+       "rank_corr": 0.08866691099718468,
+       "plus_minus": 0.025678121691979815
+      }
+     },
+     "score_second": -1.0219589582074067,
+     "edge6_second": -0.0065876002584862505,
+     "edge12_second": -0.013851578905661884,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.6090014064697609,
+       "calls": 711.0,
+       "call_months": 172,
+       "rank_corr": 0.15857747292454055,
+       "plus_minus": 0.023991433067060162
+      },
+      "12": {
+       "hit_rate": 0.6432624113475177,
+       "calls": 705.0,
+       "call_months": 170,
+       "rank_corr": 0.222266624159144,
+       "plus_minus": 0.07120164520026867
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 408,
+       "calls": 1265.0,
+       "spells": 102
+      },
+      "first|12": {
+       "call_months": 402,
+       "calls": 1240.0,
+       "spells": 99
+      },
+      "second|6": {
+       "call_months": 172,
+       "calls": 711.0,
+       "spells": 51
+      },
+      "second|12": {
+       "call_months": 170,
+       "calls": 705.0,
+       "spells": 48
+      }
+     },
+     "sd_star_24": 2.6163320950339215,
+     "sd_star_60": 2.7145429102535896,
+     "p_ahead": 0.0627937206279372,
+     "p_ahead_24": 0.0415958404159584,
+     "p_ahead_60": 0.0627937206279372,
+     "p_behind": 0.9996000399960004,
+     "p_behind_24": 0.9995000499950005,
+     "p_behind_60": 0.9996000399960004,
+     "ci90": [
+      3.3837554956431237,
+      11.982115104733182
+     ],
+     "label": "undecided",
+     "placebo_p": 0.01098901098901099,
+     "stances_without_full_window": {
+      "6": 181,
+      "12": 187
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V14": {
+     "kind": "view",
+     "score_all": 6.987750576970993,
+     "edge6_all": 0.03166160659255369,
+     "edge12_all": 0.10809340494686616,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.49577464788732395,
+       "calls": 355.0,
+       "call_months": 217,
+       "rank_corr": -0.03966755267412763,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5633802816901409,
+       "calls": 355.0,
+       "call_months": 217,
+       "rank_corr": 0.009284897873740408,
+       "plus_minus": NaN
+      }
+     },
+     "score_first": 0.20646265653623247,
+     "edge6_first": -0.019147221638287443,
+     "edge12_first": 0.023276474769012092,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.42786069651741293,
+       "calls": 201.0,
+       "call_months": 142,
+       "rank_corr": -0.08716461977914759,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.4601990049751244,
+       "calls": 201.0,
+       "call_months": 142,
+       "rank_corr": -0.09493999196199228,
+       "plus_minus": NaN
+      }
+     },
+     "score_second": 7.927759617703753,
+     "edge6_second": 0.031133731133731166,
+     "edge12_second": 0.1274214612203439,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5844155844155844,
+       "calls": 154.0,
+       "call_months": 75,
+       "rank_corr": 0.050260227711376865,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.698051948051948,
+       "calls": 154.0,
+       "call_months": 75,
+       "rank_corr": 0.20661735596272757,
+       "plus_minus": NaN
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 142,
+       "calls": 201.0,
+       "spells": 15
+      },
+      "first|12": {
+       "call_months": 142,
+       "calls": 201.0,
+       "spells": 15
+      },
+      "second|6": {
+       "call_months": 75,
+       "calls": 154.0,
+       "spells": 17
+      },
+      "second|12": {
+       "call_months": 75,
+       "calls": 154.0,
+       "spells": 17
+      }
+     },
+     "sd_star_24": 5.989685606245846,
+     "sd_star_60": 5.864952856869007,
+     "p_ahead": 0.7377262273772622,
+     "p_ahead_24": 0.7377262273772622,
+     "p_ahead_60": 0.7068293170682932,
+     "p_behind": 0.9994000599940006,
+     "p_behind_24": 0.9988001199880012,
+     "p_behind_60": 0.9994000599940006,
+     "ci90": [
+      -1.2571845813315852,
+      18.386011471882917
+     ],
+     "label": "undecided",
+     "placebo_p": 0.13086913086913088,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V15": {
+     "kind": "view",
+     "score_all": 0.33876091206009645,
+     "edge6_all": 0.005531325566923305,
+     "edge12_all": 0.0012438926742786242,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.435656836461126,
+       "calls": 746.0,
+       "call_months": 298,
+       "rank_corr": -0.07472118901021498,
+       "plus_minus": -0.009740597343305372
+      },
+      "12": {
+       "hit_rate": 0.410857908847185,
+       "calls": 746.0,
+       "call_months": 298,
+       "rank_corr": -0.1030708774351115,
+       "plus_minus": -0.021747762615445185
+      }
+     },
+     "score_first": 0.6406172665608855,
+     "edge6_first": 0.006977972478689696,
+     "edge12_first": 0.0058343728525280135,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.425513698630137,
+       "calls": 584.0,
+       "call_months": 235,
+       "rank_corr": -0.09513147544703761,
+       "plus_minus": -0.016229444243791948
+      },
+      "12": {
+       "hit_rate": 0.40505226480836237,
+       "calls": 574.0,
+       "call_months": 230,
+       "rank_corr": -0.12157526761386873,
+       "plus_minus": -0.03631093792885897
+      }
+     },
+     "score_second": -5.857123417644833,
+     "edge6_second": -0.044344344344344325,
+     "edge12_second": -0.07279812400855233,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4722222222222222,
+       "calls": 162.0,
+       "call_months": 63,
+       "rank_corr": 0.0014124191271393033,
+       "plus_minus": 0.014463831571208051
+      },
+      "12": {
+       "hit_rate": 0.4506172839506173,
+       "calls": 162.0,
+       "call_months": 63,
+       "rank_corr": -0.007470358754527379,
+       "plus_minus": 0.04599378127703286
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 235,
+       "calls": 584.0,
+       "spells": 120
+      },
+      "first|12": {
+       "call_months": 230,
+       "calls": 574.0,
+       "spells": 118
+      },
+      "second|6": {
+       "call_months": 63,
+       "calls": 162.0,
+       "spells": 41
+      },
+      "second|12": {
+       "call_months": 63,
+       "calls": 162.0,
+       "spells": 41
+      }
+     },
+     "sd_star_24": 4.392056917335756,
+     "sd_star_60": 3.9706280862164536,
+     "p_ahead": 0.9882011798820118,
+     "p_ahead_24": 0.9875012498750125,
+     "p_ahead_60": 0.9882011798820118,
+     "p_behind": 0.9926007399260074,
+     "p_behind_24": 0.9919008099190081,
+     "p_behind_60": 0.9926007399260074,
+     "ci90": [
+      -7.00733998310593,
+      7.406630775630153
+     ],
+     "label": "undecided",
+     "placebo_p": 0.46653346653346656,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "E1": {
+     "kind": "E1",
+     "score_all": 3.6316479933691763,
+     "edge6_all": 0.024421842230942188,
+     "edge12_all": 0.04821111763644133,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.530751708428246,
+       "calls": 878.0,
+       "call_months": 438,
+       "rank_corr": 0.004513899303987672,
+       "plus_minus": 0.028620472040000334
+      },
+      "12": {
+       "hit_rate": 0.5539443155452436,
+       "calls": 862.0,
+       "call_months": 432,
+       "rank_corr": 0.024530734036587298,
+       "plus_minus": 0.1265802071094074
+      }
+     },
+     "score_first": 2.9693981485525485,
+     "edge6_first": 0.012139693413783043,
+     "edge12_first": 0.04724826955726793,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5111111111111111,
+       "calls": 630.0,
+       "call_months": 315,
+       "rank_corr": -0.01908247219926828,
+       "plus_minus": 0.008036705972962974
+      },
+      "12": {
+       "hit_rate": 0.5451612903225806,
+       "calls": 620.0,
+       "call_months": 309,
+       "rank_corr": 0.007122667083682558,
+       "plus_minus": 0.10084015771785187
+      }
+     },
+     "score_second": 3.4144269968292287,
+     "edge6_second": 0.03564189189189181,
+     "edge12_second": 0.03264664804469275,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.58125,
+       "calls": 240.0,
+       "call_months": 120,
+       "rank_corr": 0.06103842921271471,
+       "plus_minus": 0.06314807963632105
+      },
+      "12": {
+       "hit_rate": 0.5870535714285714,
+       "calls": 224.0,
+       "call_months": 114,
+       "rank_corr": 0.07103566854585583,
+       "plus_minus": 0.1743008706052143
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 315,
+       "calls": 630.0,
+       "spells": 210
+      },
+      "first|12": {
+       "call_months": 309,
+       "calls": 620.0,
+       "spells": 210
+      },
+      "second|6": {
+       "call_months": 120,
+       "calls": 240.0,
+       "spells": 93
+      },
+      "second|12": {
+       "call_months": 114,
+       "calls": 224.0,
+       "spells": 89
+      }
+     },
+     "sd_star_24": 3.130151808556899,
+     "sd_star_60": 2.846469655406441,
+     "p_ahead": 0.7377262273772622,
+     "p_ahead_24": 0.7377262273772622,
+     "p_ahead_60": 0.658034196580342,
+     "p_behind": 0.9994000599940006,
+     "p_behind_24": 0.9988001199880012,
+     "p_behind_60": 0.9994000599940006,
+     "ci90": [
+      -1.2669941886557199,
+      9.066686752497567
+     ],
+     "label": "undecided",
+     "stances_without_full_window": {
+      "6": 84,
+      "12": 100
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "E2": {
+     "kind": "E2",
+     "score_all": 6.44063270303539,
+     "edge6_all": 0.03901051786133253,
+     "edge12_all": 0.08980213619937527,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.4869631901840491,
+       "calls": 652.0,
+       "call_months": 336,
+       "rank_corr": -0.052009598771251345,
+       "plus_minus": -0.004269969056886923
+      },
+      "12": {
+       "hit_rate": 0.5254237288135594,
+       "calls": 649.0,
+       "call_months": 334,
+       "rank_corr": -0.005320888505131867,
+       "plus_minus": -0.026955510715756067
+      }
+     },
+     "score_first": 3.6532238242632653,
+     "edge6_first": 0.014164640688877775,
+     "edge12_first": 0.05889983579638753,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.48770491803278687,
+       "calls": 610.0,
+       "call_months": 300,
+       "rank_corr": -0.05370548899802762,
+       "plus_minus": -0.003608403432933314
+      },
+      "12": {
+       "hit_rate": 0.5254515599343186,
+       "calls": 609.0,
+       "call_months": 299,
+       "rank_corr": -0.00449895243509715,
+       "plus_minus": -0.02693164211320176
+      }
+     },
+     "score_second": -7.83709741111976,
+     "edge6_second": -0.10110880110880115,
+     "edge12_second": -0.055633147113594066,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4358974358974359,
+       "calls": 39.0,
+       "call_months": 33,
+       "rank_corr": -0.07451586674977266,
+       "plus_minus": -0.09424289391457787
+      },
+      "12": {
+       "hit_rate": 0.4861111111111111,
+       "calls": 36.0,
+       "call_months": 31,
+       "rank_corr": -0.040437865125088276,
+       "plus_minus": -0.030201640663142182
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": false,
+     "eligibility": {
+      "first|6": {
+       "call_months": 300,
+       "calls": 610.0,
+       "spells": 75
+      },
+      "first|12": {
+       "call_months": 299,
+       "calls": 609.0,
+       "spells": 74
+      },
+      "second|6": {
+       "call_months": 33,
+       "calls": 39.0,
+       "spells": 21
+      },
+      "second|12": {
+       "call_months": 31,
+       "calls": 36.0,
+       "spells": 19
+      }
+     },
+     "sd_star_24": 3.7289431181789054,
+     "sd_star_60": 3.749494485958605,
+     "p_ahead": 0.416958304169583,
+     "p_ahead_24": 0.416958304169583,
+     "p_ahead_60": 0.3952604739526047,
+     "p_behind": 0.9996000399960004,
+     "p_behind_24": 0.9995000499950005,
+     "p_behind_60": 0.9996000399960004,
+     "ci90": [
+      0.38165101123505707,
+      12.589523484773814
+     ],
+     "label": "undecided",
+     "stances_without_full_window": {
+      "6": 81,
+      "12": 84
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "B1": {
+     "kind": "B1",
+     "score_all": -3.543783501544396,
+     "edge6_all": -0.030582878871726168,
+     "edge12_all": -0.04029279115916175,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5546175051688491,
+       "calls": 2902.0,
+       "call_months": 617,
+       "rank_corr": 0.10063490012294644,
+       "plus_minus": 0.01937856720179541
+      },
+      "12": {
+       "hit_rate": 0.5620202640466687,
+       "calls": 3257.0,
+       "call_months": 611,
+       "rank_corr": 0.1262990989783863,
+       "plus_minus": 0.036009503103727435
+      }
+     },
+     "score_first": -3.133695028830548,
+     "edge6_first": -0.025196576094989986,
+     "edge12_first": -0.03747732448162098,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5341451766953199,
+       "calls": 2094.0,
+       "call_months": 426,
+       "rank_corr": 0.07093625037715484,
+       "plus_minus": 0.009955366078493637
+      },
+      "12": {
+       "hit_rate": 0.5251700680272109,
+       "calls": 2205.0,
+       "call_months": 420,
+       "rank_corr": 0.07975601570737795,
+       "plus_minus": 0.017353601351892817
+      }
+     },
+     "score_second": -3.7446043412581904,
+     "edge6_second": -0.044125472622881905,
+     "edge12_second": -0.0307666142022819,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5939119170984456,
+       "calls": 772.0,
+       "call_months": 185,
+       "rank_corr": 0.14974927211543873,
+       "plus_minus": 0.03661257988748481
+      },
+      "12": {
+       "hit_rate": 0.6253869969040248,
+       "calls": 969.0,
+       "call_months": 179,
+       "rank_corr": 0.21415313691108662,
+       "plus_minus": 0.07536108126709688
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 2094.0,
+       "spells": 27
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 2205.0,
+       "spells": 22
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 772.0,
+       "spells": 12
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 969.0,
+       "spells": 13
+      }
+     },
+     "ci90": [
+      -5.288880215031153,
+      -2.079778040294471
+     ],
+     "label": "not tested",
+     "placebo_p": 0.998001998001998,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 42
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "B2": {
+     "kind": "B2",
+     "score_all": -2.4180761248550406,
+     "edge6_all": -0.0485797111391486,
+     "edge12_all": 0.0002181886420477913,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5006625441696113,
+       "calls": 2264.0,
+       "call_months": 609,
+       "rank_corr": -0.004916484501406945,
+       "plus_minus": 0.004980887929622618
+      },
+      "12": {
+       "hit_rate": 0.5581818181818182,
+       "calls": 2475.0,
+       "call_months": 610,
+       "rank_corr": 0.08420888743011373,
+       "plus_minus": 0.030383001620501636
+      }
+     },
+     "score_first": -5.648305882419342,
+     "edge6_first": -0.0818388017084315,
+     "edge12_first": -0.031127315939955335,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.454155672823219,
+       "calls": 1516.0,
+       "call_months": 419,
+       "rank_corr": -0.06738613765047624,
+       "plus_minus": -0.006909153255743685
+      },
+      "12": {
+       "hit_rate": 0.5065461346633416,
+       "calls": 1604.0,
+       "call_months": 420,
+       "rank_corr": 0.014791232660467698,
+       "plus_minus": 0.004603483650991308
+      }
+     },
+     "score_second": 3.066712083031305,
+     "edge6_second": 0.01728170478170488,
+     "edge12_second": 0.04405253687892121,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5892857142857143,
+       "calls": 728.0,
+       "call_months": 184,
+       "rank_corr": 0.1263511144970679,
+       "plus_minus": 0.026619187621771533
+      },
+      "12": {
+       "hit_rate": 0.6489746682750301,
+       "calls": 829.0,
+       "call_months": 179,
+       "rank_corr": 0.23657044740454228,
+       "plus_minus": 0.07792819236850786
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 419,
+       "calls": 1516.0,
+       "spells": 269
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 1604.0,
+       "spells": 263
+      },
+      "second|6": {
+       "call_months": 184,
+       "calls": 728.0,
+       "spells": 122
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 829.0,
+       "spells": 120
+      }
+     },
+     "sd_star_24": 2.195280415032751,
+     "sd_star_60": 2.3444036009168436,
+     "p_ahead": 0.9995000499950005,
+     "p_ahead_24": 0.9993000699930007,
+     "p_ahead_60": 0.9995000499950005,
+     "p_behind": 0.8361163883611639,
+     "p_behind_24": 0.8308169183081692,
+     "p_behind_60": 0.8361163883611639,
+     "ci90": [
+      -5.971936861085361,
+      1.1924403768012173
+     ],
+     "label": "undecided",
+     "placebo_p": 0.8951048951048951,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 25
+     },
+     "label_words": "written in 2026 with the history known"
+    }
+   },
+   "notes": [
+    "the replay is slightly better informed than a live reader"
+   ],
+   "family_size_ahead_24": 19,
+   "family_size_ahead_60": 19,
+   "family_size_behind_24": 19,
+   "family_size_behind_60": 19,
+   "left_out": {},
+   "flags": {
+    "b2_above_every_view": false,
+    "b2_text": "B2 (the machine) did not score above every investor view",
+    "b1_above_e1": false,
+    "b1_above_every_view": false,
+    "b1_text": "B1 scored neither above E1 nor above every view",
+    "e2_vs_e1": "above",
+    "e2_text": "E2 scored above E1 on the replay: printed; the headline stays E1 until the first live review"
+   },
+   "forecast_now": {
+    "US": {
+     "6": {
+      "stance_now": 1,
+      "same": {
+       "months": 116,
+       "median": 0.0695333275298029,
+       "p25": 0.014921381552743867,
+       "p75": 0.11862386088531587,
+       "share_ahead": 0.7241379310344828
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06956743882918473,
+       "p25": 0.005616693729386192,
+       "p75": 0.13021889395403824,
+       "share_ahead": 0.7098865478119936
+      }
+     },
+     "12": {
+      "stance_now": 1,
+      "same": {
+       "months": 112,
+       "median": 0.12035635858137367,
+       "p25": 0.028936214732071384,
+       "p75": 0.19570120367645671,
+       "share_ahead": 0.6875
+      },
+      "all": {
+       "months": 611,
+       "median": 0.15027199718354006,
+       "p25": 0.04789466434054701,
+       "p75": 0.22719503248191092,
+       "share_ahead": 0.7675941080196399
+      }
+     }
+    },
+    "DM": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 494,
+       "median": 0.057024376655519654,
+       "p25": -0.02259311213865868,
+       "p75": 0.14000214154326124,
+       "share_ahead": 0.6174089068825911
+      },
+      "all": {
+       "months": 617,
+       "median": 0.0509654344188179,
+       "p25": -0.02787611035615045,
+       "p75": 0.13446177633632128,
+       "share_ahead": 0.6110210696920584
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 490,
+       "median": 0.11328552805028597,
+       "p25": -0.015982338994708817,
+       "p75": 0.24137932903589196,
+       "share_ahead": 0.6469387755102041
+      },
+      "all": {
+       "months": 611,
+       "median": 0.10642848735695813,
+       "p25": -0.0189583362050023,
+       "p75": 0.22933986951489116,
+       "share_ahead": 0.618657937806874
+      }
+     }
+    },
+    "EM": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 365,
+       "median": 0.044466227536986966,
+       "p25": -0.05705386493207185,
+       "p75": 0.1619305739593906,
+       "share_ahead": 0.5917808219178082
+      },
+      "all": {
+       "months": 444,
+       "median": 0.046365430609436126,
+       "p25": -0.05532806616532583,
+       "p75": 0.1647869054229745,
+       "share_ahead": 0.5878378378378378
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 363,
+       "median": 0.0889602812732247,
+       "p25": -0.08490848978411078,
+       "p75": 0.24851244260157143,
+       "share_ahead": 0.6170798898071626
+      },
+      "all": {
+       "months": 438,
+       "median": 0.0923142388204708,
+       "p25": -0.06333443712601504,
+       "p75": 0.25776725449771853,
+       "share_ahead": 0.6255707762557078
+      }
+     }
+    },
+    "T10": {
+     "6": {
+      "stance_now": -1,
+      "same": {
+       "months": 40,
+       "median": 0.0068449126701519165,
+       "p25": -0.012422098092587064,
+       "p75": 0.02521029486522504,
+       "share_ahead": 0.425
+      },
+      "all": {
+       "months": 617,
+       "median": 0.030303708351594974,
+       "p25": -0.004260514182515197,
+       "p75": 0.06969429931661829,
+       "share_ahead": 0.5850891410048622
+      }
+     },
+     "12": {
+      "stance_now": -1,
+      "same": {
+       "months": 38,
+       "median": -0.01492514500813709,
+       "p25": -0.029899293197855954,
+       "p75": 0.022413264984685315,
+       "share_ahead": 0.21052631578947367
+      },
+      "all": {
+       "months": 611,
+       "median": 0.06229829696518458,
+       "p25": 0.006409974523227157,
+       "p75": 0.1253752940670631,
+       "share_ahead": 0.6006546644844517
+      }
+     }
+    },
+    "T20": {
+     "6": {
+      "stance_now": -1,
+      "same": {
+       "months": 42,
+       "median": 0.03297414035298819,
+       "p25": -0.018953073988923663,
+       "p75": 0.07403179658631007,
+       "share_ahead": 0.5476190476190477
+      },
+      "all": {
+       "months": 617,
+       "median": 0.03658997537191546,
+       "p25": -0.022015402520238488,
+       "p75": 0.0920024481101836,
+       "share_ahead": 0.5607779578606159
+      }
+     },
+     "12": {
+      "stance_now": -1,
+      "same": {
+       "months": 40,
+       "median": -0.0007875143806437923,
+       "p25": -0.04202737890058027,
+       "p75": 0.05610281022394221,
+       "share_ahead": 0.35
+      },
+      "all": {
+       "months": 611,
+       "median": 0.06840639206486253,
+       "p25": -0.009121938682079458,
+       "p75": 0.15006361468923624,
+       "share_ahead": 0.5859247135842881
+      }
+     }
+    },
+    "CASH": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 612,
+       "median": 0.022609915751486444,
+       "p25": 0.005512592818211528,
+       "p75": 0.028660841282909688,
+       "share_ahead": 0.0
+      },
+      "all": {
+       "months": 617,
+       "median": 0.022610032455869067,
+       "p25": 0.005713446738607046,
+       "p75": 0.028635490190145472,
+       "share_ahead": 0.0
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 606,
+       "median": 0.04630378605780938,
+       "p25": 0.011256808466718553,
+       "p75": 0.05698497956859802,
+       "share_ahead": 0.0
+      },
+      "all": {
+       "months": 611,
+       "median": 0.04625211281282191,
+       "p25": 0.011660495759204342,
+       "p75": 0.056932547730912705,
+       "share_ahead": 0.0
+      }
+     }
+    },
+    "HY": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 378,
+       "median": 0.03309515139459347,
+       "p25": 0.007236542046436756,
+       "p75": 0.0634970649092743,
+       "share_ahead": 0.6455026455026455
+      },
+      "all": {
+       "months": 497,
+       "median": 0.03699384211831058,
+       "p25": 0.00798783407204216,
+       "p75": 0.06605730400083605,
+       "share_ahead": 0.6780684104627767
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 372,
+       "median": 0.06546541154512817,
+       "p25": 0.01436941508772677,
+       "p75": 0.10906220869117894,
+       "share_ahead": 0.6559139784946236
+      },
+      "all": {
+       "months": 491,
+       "median": 0.07070175560500722,
+       "p25": 0.021130462842177088,
+       "p75": 0.11619913542773294,
+       "share_ahead": 0.7046843177189409
+      }
+     }
+    },
+    "GOLD": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 259,
+       "median": 0.05247980816025102,
+       "p25": -0.02632938919091761,
+       "p75": 0.1360058530865237,
+       "share_ahead": 0.6486486486486487
+      },
+      "all": {
+       "months": 259,
+       "median": 0.05247980816025102,
+       "p25": -0.02632938919091761,
+       "p75": 0.1360058530865237,
+       "share_ahead": 0.6486486486486487
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 253,
+       "median": 0.10005718920579125,
+       "p25": -0.022718386281549104,
+       "p75": 0.25874834067322844,
+       "share_ahead": 0.6600790513833992
+      },
+      "all": {
+       "months": 253,
+       "median": 0.10005718920579125,
+       "p25": -0.022718386281549104,
+       "p75": 0.25874834067322844,
+       "share_ahead": 0.6600790513833992
+      }
+     }
+    },
+    "CMD": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 535,
+       "median": 0.04556541849083604,
+       "p25": -0.03171366093097382,
+       "p75": 0.1075866623223575,
+       "share_ahead": 0.5794392523364486
+      },
+      "all": {
+       "months": 617,
+       "median": 0.04698792947523312,
+       "p25": -0.028548130182493504,
+       "p75": 0.10663125984307148,
+       "share_ahead": 0.5850891410048622
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 531,
+       "median": 0.07179685910880633,
+       "p25": -0.03125441398780596,
+       "p75": 0.19423662360162436,
+       "share_ahead": 0.5781544256120528
+      },
+      "all": {
+       "months": 611,
+       "median": 0.07363570376484453,
+       "p25": -0.03423627539522826,
+       "p75": 0.1975876185046455,
+       "share_ahead": 0.574468085106383
+      }
+     }
+    }
+   }
+  },
+  "B": {
+   "level": "B",
+   "axis": [
+    "1975-01",
+    "2026-05"
+   ],
+   "members": {
+    "V02": {
+     "kind": "view",
+     "score_all": 1.6446306351583901,
+     "edge6_all": 0.017160719622805968,
+     "edge12_all": 0.015731893080361836,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5225207028883054,
+       "calls": 4951.0,
+       "call_months": 617,
+       "rank_corr": 0.05371927449674896,
+       "plus_minus": 0.012624277153301666
+      },
+      "12": {
+       "hit_rate": 0.5241491746484613,
+       "calls": 4907.0,
+       "call_months": 611,
+       "rank_corr": 0.056218076841124356,
+       "plus_minus": 0.021738047413705983
+      }
+     },
+     "score_first": 2.9539236863292886,
+     "edge6_first": 0.025075937800972947,
+     "edge12_first": 0.03400253592561282,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5289304500292227,
+       "calls": 3422.0,
+       "call_months": 426,
+       "rank_corr": 0.05354552496895615,
+       "plus_minus": 0.012635758659550153
+      },
+      "12": {
+       "hit_rate": 0.5408284023668639,
+       "calls": 3380.0,
+       "call_months": 420,
+       "rank_corr": 0.0803817124115783,
+       "plus_minus": 0.029343416917938372
+      }
+     },
+     "score_second": -0.9563398579354454,
+     "edge6_second": 0.002841677943166472,
+     "edge12_second": -0.02196847510187538,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5108254397834912,
+       "calls": 1478.0,
+       "call_months": 185,
+       "rank_corr": 0.0556602678271882,
+       "plus_minus": 0.013269466467714392
+      },
+      "12": {
+       "hit_rate": 0.48675034867503486,
+       "calls": 1434.0,
+       "call_months": 179,
+       "rank_corr": 0.004725950150379928,
+       "plus_minus": 0.005312618337849803
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 3422.0,
+       "spells": 640
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 3380.0,
+       "spells": 640
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 1478.0,
+       "spells": 297
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 1434.0,
+       "spells": 288
+      }
+     },
+     "sd_star_24": 1.0348589633208614,
+     "sd_star_60": 0.9735819426677688,
+     "p_ahead": 0.29127087291270876,
+     "p_ahead_24": 0.29127087291270876,
+     "p_ahead_60": 0.22857714228577142,
+     "p_behind": 1.0,
+     "p_behind_24": 0.9999000099990001,
+     "p_behind_60": 1.0,
+     "ci90": [
+      -0.0483660553578944,
+      3.3988333321162525
+     ],
+     "label": "undecided",
+     "clean_months_12": 252,
+     "clean_score": -0.2385037889364343,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 258,
+       "calls": 2067.0,
+       "spells": 441
+      },
+      "clean|12": {
+       "call_months": 252,
+       "calls": 2023.0,
+       "spells": 432
+      }
+     },
+     "clean_ci90": [
+      -2.293101916166596,
+      1.8753565622078872
+     ],
+     "clean_p_raw": 0.5762423757624238,
+     "clean_p_holm": 0.5762423757624238,
+     "clean_label": "did not hold up",
+     "placebo_p": 0.07492507492507493,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 44
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V03": {
+     "kind": "view",
+     "score_all": -1.655789293321952,
+     "edge6_all": -0.014233178381784183,
+     "edge12_all": -0.018882607484654857,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.48957828405235093,
+       "calls": 4126.0,
+       "call_months": 617,
+       "rank_corr": -0.014828776453043247,
+       "plus_minus": -0.001724298911715145
+      },
+      "12": {
+       "hit_rate": 0.4870034330554193,
+       "calls": 4078.0,
+       "call_months": 611,
+       "rank_corr": -0.004291911868963902,
+       "plus_minus": 0.002833801813117182
+      }
+     },
+     "score_first": -1.0879630760513095,
+     "edge6_first": -0.008874304582585759,
+     "edge12_first": -0.01288495693844043,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.4952879581151832,
+       "calls": 2865.0,
+       "call_months": 426,
+       "rank_corr": -0.021889156786682174,
+       "plus_minus": -0.006447069668333422
+      },
+      "12": {
+       "hit_rate": 0.49225897255453904,
+       "calls": 2842.0,
+       "call_months": 420,
+       "rank_corr": -0.004088039349002356,
+       "plus_minus": 0.004625049994502881
+      }
+     },
+     "score_second": -3.223108388662194,
+     "edge6_second": -0.03077260851428197,
+     "edge12_second": -0.03368955925896191,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4752233956133225,
+       "calls": 1231.0,
+       "call_months": 185,
+       "rank_corr": -0.004278404983438355,
+       "plus_minus": 0.007560722020916916
+      },
+      "12": {
+       "hit_rate": 0.47337278106508873,
+       "calls": 1183.0,
+       "call_months": 179,
+       "rank_corr": -0.010933577577959736,
+       "plus_minus": -0.0012393522846603892
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 2865.0,
+       "spells": 555
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 2842.0,
+       "spells": 554
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 1231.0,
+       "spells": 286
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 1183.0,
+       "spells": 286
+      }
+     },
+     "sd_star_24": 0.9450610290241802,
+     "sd_star_60": 0.8021220215430579,
+     "p_ahead": 0.9792020797920208,
+     "p_ahead_24": 0.957004299570043,
+     "p_ahead_60": 0.9792020797920208,
+     "p_behind": 0.35496450354964504,
+     "p_behind_24": 0.35496450354964504,
+     "p_behind_60": 0.19458054194580543,
+     "ci90": [
+      -3.1611345306664376,
+      -0.06413469863300691
+     ],
+     "label": "undecided",
+     "clean_months_12": 106,
+     "clean_label": "too few clean months",
+     "placebo_p": 0.9340659340659341,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 48
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V05b": {
+     "kind": "view",
+     "score_all": -0.9972097470036719,
+     "edge6_all": -0.01832034516699603,
+     "edge12_all": -0.0016238497730774082,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.48238747553816047,
+       "calls": 3066.0,
+       "call_months": 438,
+       "rank_corr": -0.020427518176464102,
+       "plus_minus": -0.005817288117577933
+      },
+      "12": {
+       "hit_rate": 0.49967384213959554,
+       "calls": 3066.0,
+       "call_months": 438,
+       "rank_corr": -0.005315236827764386,
+       "plus_minus": -0.00932377245236838
+      }
+     },
+     "score_first": -1.242425724848956,
+     "edge6_first": -0.01953741995949637,
+     "edge12_first": -0.005311094537482746,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.4806886924150768,
+       "calls": 2149.0,
+       "call_months": 307,
+       "rank_corr": -0.02287123899469506,
+       "plus_minus": -0.005773799849941103
+      },
+      "12": {
+       "hit_rate": 0.4950166112956811,
+       "calls": 2107.0,
+       "call_months": 301,
+       "rank_corr": -0.007561212222578874,
+       "plus_minus": -0.007996196030996461
+      }
+     },
+     "score_second": -0.7640404650460564,
+     "edge6_second": -0.005646332046332126,
+     "edge12_second": -0.009634477254589002,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.49714285714285716,
+       "calls": 875.0,
+       "call_months": 125,
+       "rank_corr": 0.0045592995939302584,
+       "plus_minus": -0.002032338496849793
+      },
+      "12": {
+       "hit_rate": 0.4948571428571429,
+       "calls": 875.0,
+       "call_months": 125,
+       "rank_corr": -0.020472149157059468,
+       "plus_minus": -0.017808111303182203
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 307,
+       "calls": 2149.0,
+       "spells": 427
+      },
+      "first|12": {
+       "call_months": 301,
+       "calls": 2107.0,
+       "spells": 420
+      },
+      "second|6": {
+       "call_months": 125,
+       "calls": 875.0,
+       "spells": 175
+      },
+      "second|12": {
+       "call_months": 125,
+       "calls": 875.0,
+       "spells": 175
+      }
+     },
+     "sd_star_24": 1.8946458463431313,
+     "sd_star_60": 1.8448948135627485,
+     "p_ahead": 0.9323067693230677,
+     "p_ahead_24": 0.9215078492150784,
+     "p_ahead_60": 0.9323067693230677,
+     "p_behind": 0.9418058194180582,
+     "p_behind_24": 0.9418058194180582,
+     "p_behind_60": 0.9293070692930707,
+     "ci90": [
+      -4.096785543725909,
+      2.188999046286168
+     ],
+     "label": "undecided",
+     "placebo_p": 0.7682317682317682,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V06": {
+     "kind": "view",
+     "score_all": -0.17766832240878283,
+     "edge6_all": 0.0004698270153687822,
+     "edge12_all": -0.0040231934635444385,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5068093385214008,
+       "calls": 2056.0,
+       "call_months": 406,
+       "rank_corr": 0.023059960840019527,
+       "plus_minus": -0.013077758766649746
+      },
+      "12": {
+       "hit_rate": 0.504863813229572,
+       "calls": 2056.0,
+       "call_months": 406,
+       "rank_corr": 0.01709168872007259,
+       "plus_minus": -0.03288232554326912
+      }
+     },
+     "score_first": 3.662943878265072,
+     "edge6_first": 0.03303755868544598,
+     "edge12_first": 0.04022131887985547,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5426666666666666,
+       "calls": 1500.0,
+       "call_months": 309,
+       "rank_corr": 0.07706278764843773,
+       "plus_minus": 0.009081646260754023
+      },
+      "12": {
+       "hit_rate": 0.5548780487804879,
+       "calls": 1476.0,
+       "call_months": 303,
+       "rank_corr": 0.08876740370016147,
+       "plus_minus": 0.011676286593977004
+      }
+     },
+     "score_second": -10.757450965478023,
+     "edge6_second": -0.09109937004673857,
+     "edge12_second": -0.12404964926282189,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4041353383458647,
+       "calls": 532.0,
+       "call_months": 91,
+       "rank_corr": -0.1610427901639451,
+       "plus_minus": -0.04789968095256996
+      },
+      "12": {
+       "hit_rate": 0.36654135338345867,
+       "calls": 532.0,
+       "call_months": 91,
+       "rank_corr": -0.20524251439067556,
+       "plus_minus": -0.10290300175894164
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 309,
+       "calls": 1500.0,
+       "spells": 60
+      },
+      "first|12": {
+       "call_months": 303,
+       "calls": 1476.0,
+       "spells": 60
+      },
+      "second|6": {
+       "call_months": 91,
+       "calls": 532.0,
+       "spells": 46
+      },
+      "second|12": {
+       "call_months": 91,
+       "calls": 532.0,
+       "spells": 46
+      }
+     },
+     "sd_star_24": 2.5324528827695887,
+     "sd_star_60": 2.5368366716770274,
+     "p_ahead": 0.8865113488651135,
+     "p_ahead_24": 0.8756124387561244,
+     "p_ahead_60": 0.8865113488651135,
+     "p_behind": 0.9876012398760124,
+     "p_behind_24": 0.9876012398760124,
+     "p_behind_60": 0.9807019298070193,
+     "ci90": [
+      -4.364051295482308,
+      3.947714424335844
+     ],
+     "label": "undecided",
+     "placebo_p": 0.5734265734265734,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V08b": {
+     "kind": "view",
+     "score_all": 3.671455268106638,
+     "edge6_all": 0.03796230869117132,
+     "edge12_all": 0.03546679667096145,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5421393841166937,
+       "calls": 3702.0,
+       "call_months": 617,
+       "rank_corr": 0.07303736948448727,
+       "plus_minus": 0.01647400005832582
+      },
+      "12": {
+       "hit_rate": 0.5422804146208402,
+       "calls": 3666.0,
+       "call_months": 611,
+       "rank_corr": 0.07744232376518016,
+       "plus_minus": 0.03024852413004987
+      }
+     },
+     "score_first": 5.794624283070804,
+     "edge6_first": 0.05451776910812815,
+     "edge12_first": 0.06137471655328793,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5559467918622848,
+       "calls": 2556.0,
+       "call_months": 426,
+       "rank_corr": 0.09785035844843663,
+       "plus_minus": 0.025114745651640166
+      },
+      "12": {
+       "hit_rate": 0.5634920634920635,
+       "calls": 2520.0,
+       "call_months": 420,
+       "rank_corr": 0.11387940804053398,
+       "plus_minus": 0.04310410324136175
+      }
+     },
+     "score_second": -2.7398619344141837,
+     "edge6_second": -0.011404918431945417,
+     "edge12_second": -0.04339232025633826,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5126126126126126,
+       "calls": 1110.0,
+       "call_months": 185,
+       "rank_corr": 0.020483662259967568,
+       "plus_minus": -0.0015370975197161797
+      },
+      "12": {
+       "hit_rate": 0.49162011173184356,
+       "calls": 1074.0,
+       "call_months": 179,
+       "rank_corr": -0.006293862705576625,
+       "plus_minus": 0.0012197782266065616
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 426,
+       "calls": 2556.0,
+       "spells": 685
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 2520.0,
+       "spells": 675
+      },
+      "second|6": {
+       "call_months": 185,
+       "calls": 1110.0,
+       "spells": 340
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 1074.0,
+       "spells": 326
+      }
+     },
+     "sd_star_24": 1.469378145538563,
+     "sd_star_60": 1.4806517576584606,
+     "p_ahead": 0.051794820517948204,
+     "p_ahead_24": 0.051294870512948704,
+     "p_ahead_60": 0.051794820517948204,
+     "p_behind": 1.0,
+     "p_behind_24": 0.9999000099990001,
+     "p_behind_60": 1.0,
+     "ci90": [
+      1.7319353284861057,
+      6.565286374437159
+     ],
+     "label": "undecided",
+     "clean_months_12": 315,
+     "clean_score": 1.7744447804839847,
+     "clean_eligibility": {
+      "clean|6": {
+       "call_months": 321,
+       "calls": 1926.0,
+       "spells": 580
+      },
+      "clean|12": {
+       "call_months": 315,
+       "calls": 1890.0,
+       "spells": 566
+      }
+     },
+     "clean_ci90": [
+      -0.5382255634108002,
+      6.104862977043079
+     ],
+     "clean_p_raw": 0.08789121087891211,
+     "clean_p_holm": 0.17578242175782421,
+     "clean_label": "undecided after publication",
+     "placebo_p": 0.005994005994005994,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 36
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V09": {
+     "kind": "view",
+     "score_all": 2.851481371826041,
+     "edge6_all": 0.03166516139408868,
+     "edge12_all": 0.02536446604243213,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5312977099236641,
+       "calls": 1310.0,
+       "call_months": 489,
+       "rank_corr": 0.038511625789872446,
+       "plus_minus": 0.019823675267954286
+      },
+      "12": {
+       "hit_rate": 0.524653312788906,
+       "calls": 1298.0,
+       "call_months": 483,
+       "rank_corr": 0.03228437547862613,
+       "plus_minus": 0.026310275828126686
+      }
+     },
+     "score_first": 5.4468194027287735,
+     "edge6_first": 0.04804381846635367,
+     "edge12_first": 0.06089256958822181,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5476190476190477,
+       "calls": 840.0,
+       "call_months": 328,
+       "rank_corr": 0.04301913854218803,
+       "plus_minus": 0.035597902574109705
+      },
+      "12": {
+       "hit_rate": 0.5591787439613527,
+       "calls": 828.0,
+       "call_months": 322,
+       "rank_corr": 0.04846377523052195,
+       "plus_minus": 0.035386622365335775
+      }
+     },
+     "score_second": -3.0210236252025187,
+     "edge6_second": -0.010905228372477328,
+     "edge12_second": -0.049515244131573044,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.49563318777292575,
+       "calls": 458.0,
+       "call_months": 155,
+       "rank_corr": 0.023777465344515376,
+       "plus_minus": 0.0008333433653982525
+      },
+      "12": {
+       "hit_rate": 0.45964125560538116,
+       "calls": 446.0,
+       "call_months": 149,
+       "rank_corr": -0.0005151496349985024,
+       "plus_minus": 0.015383412035758466
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 328,
+       "calls": 840.0,
+       "spells": 110
+      },
+      "first|12": {
+       "call_months": 322,
+       "calls": 828.0,
+       "spells": 110
+      },
+      "second|6": {
+       "call_months": 155,
+       "calls": 458.0,
+       "spells": 76
+      },
+      "second|12": {
+       "call_months": 149,
+       "calls": 446.0,
+       "spells": 76
+      }
+     },
+     "sd_star_24": 2.3396039027526325,
+     "sd_star_60": 2.2678075406975067,
+     "p_ahead": 0.46195380461953806,
+     "p_ahead_24": 0.46195380461953806,
+     "p_ahead_60": 0.42955704429557046,
+     "p_behind": 0.9999000099990001,
+     "p_behind_24": 0.9999000099990001,
+     "p_behind_60": 0.9998000199980002,
+     "ci90": [
+      -0.7312183975279685,
+      6.915221087764598
+     ],
+     "label": "undecided",
+     "placebo_p": 0.22577422577422576,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 12
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V10": {
+     "kind": "view",
+     "score_all": 7.017832111238302,
+     "edge6_all": 0.06028310838111582,
+     "edge12_all": 0.08007353384365022,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5574229691876751,
+       "calls": 714.0,
+       "call_months": 357,
+       "rank_corr": 0.05044105787829138,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5764872521246459,
+       "calls": 706.0,
+       "call_months": 353,
+       "rank_corr": 0.07266547001416236,
+       "plus_minus": NaN
+      }
+     },
+     "score_first": 7.193902407159228,
+     "edge6_first": 0.05428634800931572,
+     "edge12_first": 0.08959170013386883,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5511811023622047,
+       "calls": 508.0,
+       "call_months": 254,
+       "rank_corr": 0.03978308779467801,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5823293172690763,
+       "calls": 498.0,
+       "call_months": 249,
+       "rank_corr": 0.07570093582679,
+       "plus_minus": NaN
+      }
+     },
+     "score_second": 5.618204311220014,
+     "edge6_second": 0.06885202033716886,
+     "edge12_second": 0.04351206588723141,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5792079207920792,
+       "calls": 202.0,
+       "call_months": 101,
+       "rank_corr": 0.0846564716666644,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.5618556701030928,
+       "calls": 194.0,
+       "call_months": 97,
+       "rank_corr": 0.07078508166692511,
+       "plus_minus": NaN
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 254,
+       "calls": 508.0,
+       "spells": 62
+      },
+      "first|12": {
+       "call_months": 249,
+       "calls": 498.0,
+       "spells": 60
+      },
+      "second|6": {
+       "call_months": 101,
+       "calls": 202.0,
+       "spells": 40
+      },
+      "second|12": {
+       "call_months": 97,
+       "calls": 194.0,
+       "spells": 40
+      }
+     },
+     "sd_star_24": 3.9852193761600825,
+     "sd_star_60": 3.5609069073104154,
+     "p_ahead": 0.25807419258074193,
+     "p_ahead_24": 0.25807419258074193,
+     "p_ahead_60": 0.148985101489851,
+     "p_behind": 1.0,
+     "p_behind_24": 0.9999000099990001,
+     "p_behind_60": 1.0,
+     "ci90": [
+      0.6756566575531098,
+      13.749580925372957
+     ],
+     "label": "undecided",
+     "placebo_p": 0.04895104895104895,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 8
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V11": {
+     "kind": "view",
+     "score_all": 9.854054121772952,
+     "edge6_all": 0.060094510944914165,
+     "edge12_all": 0.13698657149054488,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5602409638554217,
+       "calls": 166.0,
+       "call_months": 166,
+       "rank_corr": 0.0326219459011459,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.6385542168674698,
+       "calls": 166.0,
+       "call_months": 166,
+       "rank_corr": 0.07629326057526059,
+       "plus_minus": NaN
+      }
+     },
+     "score_first": 12.07090160007665,
+     "edge6_first": 0.0816901408450704,
+     "edge12_first": 0.15972789115646263,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5857142857142857,
+       "calls": 70.0,
+       "call_months": 70,
+       "rank_corr": 0.042423562826282825,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.6714285714285714,
+       "calls": 70.0,
+       "call_months": 70,
+       "rank_corr": 0.0935813885873886,
+       "plus_minus": NaN
+      }
+     },
+     "score_second": 7.6290169359303395,
+     "edge6_second": 0.040033783783783715,
+     "edge12_second": 0.11254655493482309,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5416666666666666,
+       "calls": 96.0,
+       "call_months": 96,
+       "rank_corr": 0.025474933559900225,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.6145833333333334,
+       "calls": 96.0,
+       "call_months": 96,
+       "rank_corr": 0.06368733389975058,
+       "plus_minus": NaN
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 70,
+       "calls": 70.0,
+       "spells": 8
+      },
+      "first|12": {
+       "call_months": 70,
+       "calls": 70.0,
+       "spells": 8
+      },
+      "second|6": {
+       "call_months": 96,
+       "calls": 96.0,
+       "spells": 7
+      },
+      "second|12": {
+       "call_months": 96,
+       "calls": 96.0,
+       "spells": 7
+      }
+     },
+     "sd_star_24": 5.585263754504184,
+     "sd_star_60": 4.721741146268127,
+     "p_ahead": 0.25807419258074193,
+     "p_ahead_24": 0.25807419258074193,
+     "p_ahead_60": 0.1294870512948705,
+     "p_behind": 1.0,
+     "p_behind_24": 0.9999000099990001,
+     "p_behind_60": 1.0,
+     "ci90": [
+      0.846995943999918,
+      19.26763160484804
+     ],
+     "label": "undecided",
+     "placebo_p": 0.24375624375624375,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 0
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "V15": {
+     "kind": "view",
+     "score_all": 2.7633400034414266,
+     "edge6_all": 0.026356150674948006,
+     "edge12_all": 0.028910649393880522,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.4899328859060403,
+       "calls": 298.0,
+       "call_months": 169,
+       "rank_corr": -0.053386101952442463,
+       "plus_minus": 0.03634964706209539
+      },
+      "12": {
+       "hit_rate": 0.4610169491525424,
+       "calls": 295.0,
+       "call_months": 168,
+       "rank_corr": -0.0942818916877304,
+       "plus_minus": 0.08281508993351257
+      }
+     },
+     "score_first": 1.4418031522628558,
+     "edge6_first": 0.03158240910843486,
+     "edge12_first": -0.002746346063177741,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5265700483091788,
+       "calls": 207.0,
+       "call_months": 128,
+       "rank_corr": -0.0422458959016135,
+       "plus_minus": 0.09392395211696566
+      },
+      "12": {
+       "hit_rate": 0.46534653465346537,
+       "calls": 202.0,
+       "call_months": 123,
+       "rank_corr": -0.08333253129096,
+       "plus_minus": 0.2098479541360667
+      }
+     },
+     "score_second": 1.2152751747723824,
+     "edge6_second": -0.013721413721413703,
+     "edge12_second": 0.03802691721686135,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4065934065934066,
+       "calls": 91.0,
+       "call_months": 41,
+       "rank_corr": -0.08816528181844505,
+       "plus_minus": -0.06600467303545177
+      },
+      "12": {
+       "hit_rate": 0.42045454545454547,
+       "calls": 88.0,
+       "call_months": 40,
+       "rank_corr": -0.16266385157267588,
+       "plus_minus": -0.15630559562423635
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": false,
+     "eligibility": {
+      "first|6": {
+       "call_months": 128,
+       "calls": 207.0,
+       "spells": 29
+      },
+      "first|12": {
+       "call_months": 123,
+       "calls": 202.0,
+       "spells": 28
+      },
+      "second|6": {
+       "call_months": 41,
+       "calls": 91.0,
+       "spells": 25
+      },
+      "second|12": {
+       "call_months": 40,
+       "calls": 88.0,
+       "spells": 22
+      }
+     },
+     "ci90": [
+      -6.625952982688961,
+      14.764517669796676
+     ],
+     "label": "too few calls",
+     "placebo_p": 0.33766233766233766,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 3
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "E1": {
+     "kind": "E1",
+     "score_all": 0.6053548573825722,
+     "edge6_all": 0.008826468202128878,
+     "edge12_all": 0.0032806289455225646,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5161649944258639,
+       "calls": 897.0,
+       "call_months": 413,
+       "rank_corr": 0.018935016325475215,
+       "plus_minus": 0.008663544513074816
+      },
+      "12": {
+       "hit_rate": 0.515625,
+       "calls": 896.0,
+       "call_months": 412,
+       "rank_corr": 0.025089890458873196,
+       "plus_minus": 0.014033037064812187
+      }
+     },
+     "score_first": 3.9813349037900596,
+     "edge6_first": 0.04261021993029085,
+     "edge12_first": 0.03701647814551034,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.548480463096961,
+       "calls": 691.0,
+       "call_months": 297,
+       "rank_corr": 0.042395649566072974,
+       "plus_minus": 0.01217731544224286
+      },
+      "12": {
+       "hit_rate": 0.5469208211143695,
+       "calls": 682.0,
+       "call_months": 292,
+       "rank_corr": 0.05588103413816786,
+       "plus_minus": 0.019584261039984986
+      }
+     },
+     "score_second": -11.448153049533264,
+     "edge6_second": -0.1016216216216216,
+     "edge12_second": -0.12734143936904366,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4097560975609756,
+       "calls": 205.0,
+       "call_months": 115,
+       "rank_corr": -0.03883171283464006,
+       "plus_minus": -0.003506101144043779
+      },
+      "12": {
+       "hit_rate": 0.3872549019607843,
+       "calls": 204.0,
+       "call_months": 114,
+       "rank_corr": -0.0684901632162709,
+       "plus_minus": -0.017205873861947153
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 297,
+       "calls": 691.0,
+       "spells": 249
+      },
+      "first|12": {
+       "call_months": 292,
+       "calls": 682.0,
+       "spells": 249
+      },
+      "second|6": {
+       "call_months": 115,
+       "calls": 205.0,
+       "spells": 78
+      },
+      "second|12": {
+       "call_months": 114,
+       "calls": 204.0,
+       "spells": 77
+      }
+     },
+     "sd_star_24": 2.355844907701169,
+     "sd_star_60": 2.308538220174888,
+     "p_ahead": 0.7743225677432257,
+     "p_ahead_24": 0.7658234176582341,
+     "p_ahead_60": 0.7743225677432257,
+     "p_behind": 0.9961003899610039,
+     "p_behind_24": 0.9961003899610039,
+     "p_behind_60": 0.9948005199480052,
+     "ci90": [
+      -2.854029413103547,
+      4.868303130435984
+     ],
+     "label": "undecided",
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 1
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "E2": {
+     "kind": "E2",
+     "score_all": 1.3589865527135565,
+     "edge6_all": 0.013930440789648516,
+     "edge12_all": 0.013249290264622616,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.5172131147540984,
+       "calls": 1220.0,
+       "call_months": 474,
+       "rank_corr": 0.015228264907005505,
+       "plus_minus": 0.02083441975295344
+      },
+      "12": {
+       "hit_rate": 0.5176663927691043,
+       "calls": 1217.0,
+       "call_months": 472,
+       "rank_corr": 0.022569494719980782,
+       "plus_minus": 0.028665477830581484
+      }
+     },
+     "score_first": 1.7306889560540335,
+     "edge6_first": 0.01628926412989903,
+     "edge12_first": 0.01832451499118164,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5193370165745856,
+       "calls": 1086.0,
+       "call_months": 380,
+       "rank_corr": 0.020987580380827577,
+       "plus_minus": 0.018825451619557433
+      },
+      "12": {
+       "hit_rate": 0.5212962962962963,
+       "calls": 1080.0,
+       "call_months": 374,
+       "rank_corr": 0.028213477978080506,
+       "plus_minus": 0.028314619607054756
+      }
+     },
+     "score_second": -5.52289168431479,
+     "edge6_second": -0.03194472668156872,
+     "edge12_second": -0.07851310700472709,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.5037593984962406,
+       "calls": 133.0,
+       "call_months": 93,
+       "rank_corr": -0.0029752528750387666,
+       "plus_minus": 0.08684337270739355
+      },
+      "12": {
+       "hit_rate": 0.46923076923076923,
+       "calls": 130.0,
+       "call_months": 91,
+       "rank_corr": -0.005129300513567808,
+       "plus_minus": 0.040193676603602436
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 380,
+       "calls": 1086.0,
+       "spells": 356
+      },
+      "first|12": {
+       "call_months": 374,
+       "calls": 1080.0,
+       "spells": 355
+      },
+      "second|6": {
+       "call_months": 93,
+       "calls": 133.0,
+       "spells": 42
+      },
+      "second|12": {
+       "call_months": 91,
+       "calls": 130.0,
+       "spells": 39
+      }
+     },
+     "sd_star_24": 1.8077865393419457,
+     "sd_star_60": 1.5834090236856033,
+     "p_ahead": 0.6941305869413059,
+     "p_ahead_24": 0.6941305869413059,
+     "p_ahead_60": 0.6362363763623637,
+     "p_behind": 0.9994000599940006,
+     "p_behind_24": 0.9994000599940006,
+     "p_behind_60": 0.9994000599940006,
+     "ci90": [
+      -1.0913016495769199,
+      4.841066286190407
+     ],
+     "label": "undecided",
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 3
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "B1": {
+     "kind": "B1",
+     "score_all": -6.220094983201202,
+     "edge6_all": -0.06833263822530995,
+     "edge12_all": -0.05606926143871409,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.4535830618892508,
+       "calls": 1228.0,
+       "call_months": 553,
+       "rank_corr": -0.042004038813911196,
+       "plus_minus": -0.0010538785454702593
+      },
+      "12": {
+       "hit_rate": 0.4851138353765324,
+       "calls": 2284.0,
+       "call_months": 611,
+       "rank_corr": -0.019468901448364846,
+       "plus_minus": -0.013329965319952872
+      }
+     },
+     "score_first": -6.7889929729379155,
+     "edge6_first": -0.07157898370615848,
+     "edge12_first": -0.06420087575259983,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.4522058823529412,
+       "calls": 1088.0,
+       "call_months": 413,
+       "rank_corr": -0.051167095302022736,
+       "plus_minus": -0.0010538785454702593
+      },
+      "12": {
+       "hit_rate": 0.47126436781609193,
+       "calls": 1740.0,
+       "call_months": 420,
+       "rank_corr": -0.04282712264080443,
+       "plus_minus": -0.02585818109616262
+      }
+     },
+     "score_second": -8.17145104270928,
+     "edge6_second": -0.10617184348527638,
+     "edge12_second": -0.05725717736890924,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.47761194029850745,
+       "calls": 134.0,
+       "call_months": 134,
+       "rank_corr": -0.007169917334556155,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": 0.525096525096525,
+       "calls": 518.0,
+       "call_months": 179,
+       "rank_corr": 0.028673033096936595,
+       "plus_minus": 0.012287400305599841
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 413,
+       "calls": 1088.0,
+       "spells": 34
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 1740.0,
+       "spells": 23
+      },
+      "second|6": {
+       "call_months": 134,
+       "calls": 134.0,
+       "spells": 6
+      },
+      "second|12": {
+       "call_months": 179,
+       "calls": 518.0,
+       "spells": 10
+      }
+     },
+     "ci90": [
+      -9.751197911766742,
+      -2.6627427160745474
+     ],
+     "label": "not tested",
+     "placebo_p": 1.0,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 22
+     },
+     "label_words": "written in 2026 with the history known"
+    },
+    "B2": {
+     "kind": "B2",
+     "score_all": 1.0431271546282246,
+     "edge6_all": 0.00954105918102087,
+     "edge12_all": 0.011321483911543622,
+     "describe_all": {
+      "6": {
+       "hit_rate": 0.514145810663765,
+       "calls": 3676.0,
+       "call_months": 605,
+       "rank_corr": 0.012452360029869033,
+       "plus_minus": 0.0016009326370489266
+      },
+      "12": {
+       "hit_rate": 0.5203352230712349,
+       "calls": 4057.0,
+       "call_months": 609,
+       "rank_corr": 0.028273801512817092,
+       "plus_minus": 0.004106567065562841
+      }
+     },
+     "score_first": 1.2025067107548781,
+     "edge6_first": 0.012493786246893152,
+     "edge12_first": 0.01155634796820441,
+     "describe_first": {
+      "6": {
+       "hit_rate": 0.5152941176470588,
+       "calls": 2975.0,
+       "call_months": 423,
+       "rank_corr": 0.020298431979050294,
+       "plus_minus": 0.0013413478366849697
+      },
+      "12": {
+       "hit_rate": 0.5185647425897036,
+       "calls": 3205.0,
+       "call_months": 420,
+       "rank_corr": 0.01851417867223438,
+       "plus_minus": -0.002058674271050511
+      }
+     },
+     "score_second": -0.31202267959705937,
+     "edge6_second": -0.010259734997366193,
+     "edge12_second": 0.004019281405425006,
+     "describe_second": {
+      "6": {
+       "hit_rate": 0.4992503748125937,
+       "calls": 667.0,
+       "call_months": 176,
+       "rank_corr": -0.013906165141729421,
+       "plus_minus": 8.373561843759445e-05
+      },
+      "12": {
+       "hit_rate": 0.5349127182044888,
+       "calls": 802.0,
+       "call_months": 177,
+       "rank_corr": 0.05440992947367354,
+       "plus_minus": 0.020321144389113522
+      }
+     },
+     "score_live": NaN,
+     "edge6_live": NaN,
+     "edge12_live": NaN,
+     "describe_live": {
+      "6": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      },
+      "12": {
+       "hit_rate": NaN,
+       "calls": 0.0,
+       "call_months": 0,
+       "rank_corr": NaN,
+       "plus_minus": NaN
+      }
+     },
+     "eligible": true,
+     "eligibility": {
+      "first|6": {
+       "call_months": 423,
+       "calls": 2975.0,
+       "spells": 517
+      },
+      "first|12": {
+       "call_months": 420,
+       "calls": 3205.0,
+       "spells": 498
+      },
+      "second|6": {
+       "call_months": 176,
+       "calls": 667.0,
+       "spells": 150
+      },
+      "second|12": {
+       "call_months": 177,
+       "calls": 802.0,
+       "spells": 201
+      }
+     },
+     "sd_star_24": 1.5595493051914924,
+     "sd_star_60": 1.5397464294553926,
+     "p_ahead": 0.7125287471252875,
+     "p_ahead_24": 0.7013298670132987,
+     "p_ahead_60": 0.7125287471252875,
+     "p_behind": 0.9994000599940006,
+     "p_behind_24": 0.9994000599940006,
+     "p_behind_60": 0.9991000899910009,
+     "ci90": [
+      -1.4481127033528467,
+      3.7221397259396785
+     ],
+     "label": "undecided",
+     "placebo_p": 0.3126873126873127,
+     "stances_without_full_window": {
+      "6": 0,
+      "12": 40
+     },
+     "label_words": "written in 2026 with the history known"
+    }
+   },
+   "notes": [
+    "the replay is slightly better informed than a live reader"
+   ],
+   "family_size_ahead_24": 11,
+   "family_size_ahead_60": 11,
+   "family_size_behind_24": 11,
+   "family_size_behind_60": 11,
+   "left_out": {},
+   "flags": {
+    "b2_above_every_view": false,
+    "b2_text": "B2 (the machine) did not score above every investor view",
+    "b1_above_e1": false,
+    "b1_above_every_view": false,
+    "b1_text": "B1 scored neither above E1 nor above every view",
+    "e2_vs_e1": "above",
+    "e2_text": "E2 scored above E1 on the replay: printed; the headline stays E1 until the first live review"
+   },
+   "forecast_now": {
+    "TECH": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 582,
+       "median": 0.0780540673949111,
+       "p25": -0.009830387930931217,
+       "p75": 0.16898452144598528,
+       "share_ahead": 0.5773195876288659
+      },
+      "all": {
+       "months": 617,
+       "median": 0.07735999431984909,
+       "p25": -0.010833640268800557,
+       "p75": 0.16898132668490382,
+       "share_ahead": 0.5737439222042139
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 576,
+       "median": 0.1758703018709315,
+       "p25": 0.043437532411280254,
+       "p75": 0.3105689239081404,
+       "share_ahead": 0.6197916666666666
+      },
+      "all": {
+       "months": 611,
+       "median": 0.17111407455062164,
+       "p25": 0.03815256856924414,
+       "p75": 0.3032519245635682,
+       "share_ahead": 0.6088379705400983
+      }
+     }
+    },
+    "FIN": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 579,
+       "median": 0.06610611356603457,
+       "p25": -0.023042697979250296,
+       "p75": 0.1537441793065604,
+       "share_ahead": 0.5215889464594128
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06977987382186893,
+       "p25": -0.02173985515060219,
+       "p75": 0.15395621145762337,
+       "share_ahead": 0.5235008103727715
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 573,
+       "median": 0.14008952692052284,
+       "p25": -0.004204856955534643,
+       "p75": 0.2550680593611832,
+       "share_ahead": 0.5340314136125655
+      },
+      "all": {
+       "months": 611,
+       "median": 0.14274532223953051,
+       "p25": -0.003677524987341259,
+       "p75": 0.2548487778889661,
+       "share_ahead": 0.5450081833060556
+      }
+     }
+    },
+    "ENE": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 468,
+       "median": 0.058446633468711595,
+       "p25": -0.02537443768187139,
+       "p75": 0.1417402078575991,
+       "share_ahead": 0.4444444444444444
+      },
+      "all": {
+       "months": 617,
+       "median": 0.056277076927463233,
+       "p25": -0.03281180574513039,
+       "p75": 0.1380400147363914,
+       "share_ahead": 0.42787682333873583
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 462,
+       "median": 0.09564228284454071,
+       "p25": -0.02165912646421434,
+       "p75": 0.26233500459241993,
+       "share_ahead": 0.42207792207792205
+      },
+      "all": {
+       "months": 611,
+       "median": 0.09140731901406018,
+       "p25": -0.03789217932729014,
+       "p75": 0.2625937774020315,
+       "share_ahead": 0.40589198036006546
+      }
+     }
+    },
+    "HLTH": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 516,
+       "median": 0.0643361896012406,
+       "p25": -0.006382032165841914,
+       "p75": 0.13429291862375203,
+       "share_ahead": 0.4748062015503876
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06110910365387741,
+       "p25": -0.010323799135949142,
+       "p75": 0.1396497091648119,
+       "share_ahead": 0.47974068071312803
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 510,
+       "median": 0.11048774680697154,
+       "p25": 0.0177206988902105,
+       "p75": 0.22589106520838748,
+       "share_ahead": 0.4666666666666667
+      },
+      "all": {
+       "months": 611,
+       "median": 0.11810024050855664,
+       "p25": 0.01795483088665236,
+       "p75": 0.24073175890181298,
+       "share_ahead": 0.4844517184942717
+      }
+     }
+    },
+    "DISC": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 505,
+       "median": 0.07089320097163072,
+       "p25": -0.01095191385605059,
+       "p75": 0.14312512411310432,
+       "share_ahead": 0.5089108910891089
+      },
+      "all": {
+       "months": 617,
+       "median": 0.07019638303255331,
+       "p25": -0.013903655563341975,
+       "p75": 0.147769411984233,
+       "share_ahead": 0.5105348460291734
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 499,
+       "median": 0.1467202106235616,
+       "p25": 0.04822919137134979,
+       "p75": 0.2421864210060885,
+       "share_ahead": 0.5270541082164328
+      },
+      "all": {
+       "months": 611,
+       "median": 0.14147422864827822,
+       "p25": 0.03937771582993124,
+       "p75": 0.2419279528031717,
+       "share_ahead": 0.5253682487725041
+      }
+     }
+    },
+    "STAP": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 511,
+       "median": 0.06063719374806692,
+       "p25": 0.002757515785221157,
+       "p75": 0.11730754836433815,
+       "share_ahead": 0.48532289628180036
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06225910136831851,
+       "p25": 0.0015189854235980063,
+       "p75": 0.11893101273295482,
+       "share_ahead": 0.47163695299837927
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 505,
+       "median": 0.1117235998986847,
+       "p25": 0.04295869587027881,
+       "p75": 0.18680021020627216,
+       "share_ahead": 0.47326732673267324
+      },
+      "all": {
+       "months": 611,
+       "median": 0.11250095691035952,
+       "p25": 0.04263955336059187,
+       "p75": 0.2059438654089879,
+       "share_ahead": 0.4746317512274959
+      }
+     }
+    },
+    "IND": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 512,
+       "median": 0.07786498169814733,
+       "p25": -0.004693315958484789,
+       "p75": 0.14241615276517386,
+       "share_ahead": 0.509765625
+      },
+      "all": {
+       "months": 617,
+       "median": 0.07680085878665034,
+       "p25": -0.00813908446282395,
+       "p75": 0.14349630202114041,
+       "share_ahead": 0.5056726094003241
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 507,
+       "median": 0.1434655523853932,
+       "p25": 0.03317667946940878,
+       "p75": 0.24515177135261768,
+       "share_ahead": 0.47928994082840237
+      },
+      "all": {
+       "months": 611,
+       "median": 0.1469321127251342,
+       "p25": 0.031688556586518736,
+       "p75": 0.2521194120396846,
+       "share_ahead": 0.49263502454991814
+      }
+     }
+    },
+    "MAT": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 522,
+       "median": 0.05830236766287694,
+       "p25": -0.018400312574678793,
+       "p75": 0.12900277613694505,
+       "share_ahead": 0.4386973180076628
+      },
+      "all": {
+       "months": 617,
+       "median": 0.059318090567047815,
+       "p25": -0.01706729838045926,
+       "p75": 0.13142948878539074,
+       "share_ahead": 0.4343598055105348
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 516,
+       "median": 0.11901629532145908,
+       "p25": -0.008115826248534035,
+       "p75": 0.20567370210757419,
+       "share_ahead": 0.4263565891472868
+      },
+      "all": {
+       "months": 611,
+       "median": 0.11824481030883206,
+       "p25": -0.001992546797726372,
+       "p75": 0.2119517078598658,
+       "share_ahead": 0.40916530278232405
+      }
+     }
+    },
+    "UTIL": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 465,
+       "median": 0.06741236331564099,
+       "p25": 0.0022186793425542765,
+       "p75": 0.12759355059861663,
+       "share_ahead": 0.46236559139784944
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06387352925441359,
+       "p25": 0.0030742971908183027,
+       "p75": 0.12120015465640378,
+       "share_ahead": 0.47163695299837927
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 459,
+       "median": 0.13000525362400722,
+       "p25": 0.03535164001809657,
+       "p75": 0.22106842591430786,
+       "share_ahead": 0.41830065359477125
+      },
+      "all": {
+       "months": 611,
+       "median": 0.12362071386862193,
+       "p25": 0.0378816010790842,
+       "p75": 0.21069752234311157,
+       "share_ahead": 0.42716857610474634
+      }
+     }
+    },
+    "RE": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 617,
+       "median": 0.05071597216724176,
+       "p25": -0.0451577643032609,
+       "p75": 0.1485491530083439,
+       "share_ahead": 0.4327390599675851
+      },
+      "all": {
+       "months": 617,
+       "median": 0.05071597216724176,
+       "p25": -0.0451577643032609,
+       "p75": 0.1485491530083439,
+       "share_ahead": 0.4327390599675851
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 611,
+       "median": 0.10799566406163584,
+       "p25": -0.02760201805384841,
+       "p75": 0.24988645690992994,
+       "share_ahead": 0.40589198036006546
+      },
+      "all": {
+       "months": 611,
+       "median": 0.10799566406163584,
+       "p25": -0.02760201805384841,
+       "p75": 0.24988645690992994,
+       "share_ahead": 0.40589198036006546
+      }
+     }
+    },
+    "COMM": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 617,
+       "median": 0.06836397962145624,
+       "p25": -0.012392210059262594,
+       "p75": 0.14609364606412698,
+       "share_ahead": 0.4959481361426256
+      },
+      "all": {
+       "months": 617,
+       "median": 0.06836397962145624,
+       "p25": -0.012392210059262594,
+       "p75": 0.14609364606412698,
+       "share_ahead": 0.4959481361426256
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 611,
+       "median": 0.14008154377907897,
+       "p25": 0.019685295990822457,
+       "p75": 0.289156621003393,
+       "share_ahead": 0.5090016366612111
+      },
+      "all": {
+       "months": 611,
+       "median": 0.14008154377907897,
+       "p25": 0.019685295990822457,
+       "p75": 0.289156621003393,
+       "share_ahead": 0.5090016366612111
+      }
+     }
+    },
+    "SMALL": {
+     "6": {
+      "stance_now": 0,
+      "same": {
+       "months": 613,
+       "median": 0.07144761085508419,
+       "p25": -0.009788395136187891,
+       "p75": 0.15129152975379476,
+       "share_ahead": 0.5073409461663948
+      },
+      "all": {
+       "months": 617,
+       "median": 0.07144761085508419,
+       "p25": -0.009788395136187891,
+       "p75": 0.1513352238853826,
+       "share_ahead": 0.5072933549432739
+      }
+     },
+     "12": {
+      "stance_now": 0,
+      "same": {
+       "months": 607,
+       "median": 0.15715133735563705,
+       "p25": 0.005117753601875065,
+       "p75": 0.2613407573238413,
+       "share_ahead": 0.5205930807248764
+      },
+      "all": {
+       "months": 611,
+       "median": 0.15715133735563705,
+       "p25": 0.005542299771729068,
+       "p75": 0.26190416581613185,
+       "share_ahead": 0.5220949263502455
+      }
+     }
+    }
+   }
+  }
+ },
+ "paper": {
+  "first": {
+   "views": {
+    "months": 431,
+    "annual_return": 0.1070871003270808,
+    "volatility": 0.10286837997912161,
+    "sharpe": 0.5225697465654877,
+    "worst_fall": -0.29656557688196794,
+    "worst_month": -0.10970756949098835,
+    "share_move_on": 1.0,
+    "investable_share": 1.0,
+    "k0_legs_months": 235
+   },
+   "baseline": {
+    "months": 431,
+    "annual_return": 0.10770794491028135,
+    "volatility": 0.1034919930006644,
+    "sharpe": 0.5253920889252659,
+    "worst_fall": -0.29247424672835587,
+    "worst_month": -0.11278376792361143,
+    "share_move_on": 1.0,
+    "investable_share": 1.0,
+    "k0_legs_months": 0
+   },
+   "paired": {
+    "dsr": -0.002822342359778185,
+    "p": 0.7490250974902509,
+    "ci90": [
+     -0.009374011657758165,
+     0.004218778375819484
+    ],
+    "n": 431
+   }
+  },
+  "second": {
+   "views": {
+    "months": 191,
+    "annual_return": 0.09205601233379168,
+    "volatility": 0.08832327612249882,
+    "sharpe": 0.8707930894501686,
+    "worst_fall": -0.20359070929970247,
+    "worst_month": -0.07368123660967195,
+    "share_move_on": 1.0,
+    "investable_share": 1.0,
+    "k0_legs_months": 99
+   },
+   "baseline": {
+    "months": 191,
+    "annual_return": 0.09239538549910109,
+    "volatility": 0.08834167315741596,
+    "sharpe": 0.8743220383432634,
+    "worst_fall": -0.20496559456946872,
+    "worst_month": -0.07441415720923676,
+    "share_move_on": 1.0,
+    "investable_share": 1.0,
+    "k0_legs_months": 0
+   },
+   "paired": {
+    "dsr": -0.003528948893094741,
+    "p": 0.7156284371562843,
+    "ci90": [
+     -0.012375872607620996,
+     0.006229210487923843
+    ],
+    "n": 191
+   }
+  }
+ }
+}

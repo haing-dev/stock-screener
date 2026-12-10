@@ -254,3 +254,16 @@ Behaving-as-expected line per situation and pooled (reported): T02-BAE | registe
 - Known before the run (census, no outcome): V15 at level B has too few calls in the second half (M6); V07 has no
   stance since 2025-03; expect most labels to read "undecided" (about 50 separate 12-month windows since 1975).
 - Rule changes after a result (monitor): 0.
+- T08 RAN 2026-12-10 (one run; pre-flight HEAD 2c7040a, tree clean, fresh pinned inputs, truncation PASS at the eight
+  dates; replay.json + replay_stdout.log in docs/research/monitor/views_2026-12/). Start months 1975-01..2026-05.
+  RESULT, as registered: every view reads "undecided" at both levels (V15 at level B: "too few calls"); no view is
+  ahead of or behind chance after the Romano-Wolf step; no view "held up after it was published" (V02 at level B: "did
+  not hold up"; the others with 120+ clean months: undecided after publication). Scores, points more often right than a
+  standing stance, all months [first half / second half]: level A: V13 +7.5 [+7.1 / -1.0] (adjusted p 0.06), V14 +7.0
+  [+0.2 / +7.9], E2 +6.4 [+3.7 / -7.8], V10 +5.2 [+5.0 / +3.7], V04 +4.1, E1 +3.6 [+3.0 / +3.4] (90% interval -1.3 to
+  +9.1), V12 +2.8, V08a +2.0, V06 +1.8, V05b +1.1, V15 +0.3, V02 +0.3, V09 +0.2, V07 -0.4, V01 -0.4, B2 -2.4, V11 -2.9,
+  V05a -2.9, V03 -3.9; B1 -3.5 (yardstick, not tested). Level B: V11 +9.9 [+12.1 / +7.6], V10 +7.0 [+7.2 / +5.6],
+  V08b +3.7 [+5.8 / -2.7] (adjusted p 0.05, second half negative), V09 +2.9, V02 +1.6, E2 +1.4, B2 +1.0, E1 +0.6
+  [+4.0 / -11.5], V06 -0.2, V05b -1.0, V03 -1.7; B1 -6.2. Views paper portfolio against 60/40: Sharpe 0.523 against
+  0.525 (first half), 0.871 against 0.874 (second half): no difference. Consequences (3.10): shown so; E1 stays the
+  headline; E2 above E1 is printed only; the monitor portfolio stays 60/40. Independent check of the run: next.
