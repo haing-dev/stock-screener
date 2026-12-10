@@ -75,52 +75,78 @@
   "file": "General Transcripts/Joel Greenblatt  Legendary Investor and Author on Patience in the Investing Business.txt",
   "words": 8268,
   "date": "2024-10-24",
-  "use": "held-out (latest own-words document of 5,000+ words); in the PC library, not yet staged",
-  "library_doc": 306
+  "use": "held-out (latest own-words document of 5,000+ words)",
+  "library_doc": 306,
+  "sha": "4e32a924",
+  "bytes": 44191,
+  "lines": 485,
+  "staged": true,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Joel Greenblatt (founder, Gotham Capital / Gotham Asset Management; author; former Columbia adjunct professor); interviewer/host (Money Maze"
  },
  {
   "doc": "ROC1",
   "investor": "Rochon",
-  "file": "General Transcripts/The Art Of Investing w- Fran\u00e7ois Rochon (RWH016).txt",
+  "file": "General Transcripts/The Art Of Investing w- François Rochon (RWH016).txt",
   "library_doc": 492,
   "words": 15554,
   "date": "2022-11-12",
   "use": "writing set",
   "explicit": 3,
-  "staged": false
+  "staged": true,
+  "sha": "3c18735b",
+  "bytes": 89930,
+  "lines": 957,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "François Rochon (founder and portfolio manager, Rochon Global Portfolio / Giverny Capital, Montreal); William Green (host and author, Richer"
  },
  {
   "doc": "ROC2",
   "investor": "Rochon",
-  "file": "General Transcripts/Intelligent & Rational Long-Term Investing w- Fran\u00e7ois Rochon (TIP626).txt",
+  "file": "General Transcripts/Intelligent & Rational Long-Term Investing w- François Rochon (TIP626).txt",
   "library_doc": 276,
   "words": 11620,
   "date": "2024-04-25",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "fd463f74",
+  "bytes": 61700,
+  "lines": 663,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "François Rochon (founder and president, Giverny Capital); Clay Finck (host, The Investor's Podcast)"
  },
  {
   "doc": "ROC3",
   "investor": "Rochon",
-  "file": "General Transcripts/Buying Exceptional Businesses & Ignoring the Noise w- Fran\u00e7ois Rochon (TIP709).txt",
+  "file": "General Transcripts/Buying Exceptional Businesses & Ignoring the Noise w- François Rochon (TIP709).txt",
   "library_doc": 73,
   "words": 10290,
   "date": "2025-03-27",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "7a12b5ef",
+  "bytes": 55464,
+  "lines": 593,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "François Rochon (founder and portfolio manager, Giverny Capital; rendered \"Jer capital\" in the transcript); Clay Finck (host, The Investor's"
  },
  {
   "doc": "ROC4",
   "investor": "Rochon",
-  "file": "General Transcripts/Navigating an AI-Driven Market w- Fran\u00e7ois Rochon - Constellation Software, Kinsale Capital, & LVMH.txt",
+  "file": "General Transcripts/Navigating an AI-Driven Market w- François Rochon - Constellation Software, Kinsale Capital, & LVMH.txt",
   "library_doc": 396,
   "words": 14791,
   "date": "2026-03-19",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "1f123a69",
+  "bytes": 87408,
+  "lines": 937,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "François Rochon (founder and portfolio manager, Giverny Capital); Clay Finck (host, The Investor's Podcast)"
  },
  {
   "doc": "BLO1",
@@ -131,18 +157,28 @@
   "date": "2023-04-29",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "38bafb2d",
+  "bytes": 94350,
+  "lines": 1000,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Bloomstran (President and CIO, Semper Augustus); Stig Brodersen (host, The Investor's Podcast)"
  },
  {
   "doc": "BLO2",
   "investor": "Bloomstran",
-  "file": "General Transcripts/The Vigilant Investor\u2019s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032).txt",
+  "file": "General Transcripts/The Vigilant Investor’s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032).txt",
   "library_doc": 547,
   "words": 28259,
   "date": "2023-09-16",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "8ee10669",
+  "bytes": 148698,
+  "lines": 1586,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Bloomstran (founder and portfolio manager, Semper Augustus Investments Group); William Green (host, The Investor's Podcast, author)"
  },
  {
   "doc": "BLO3",
@@ -153,7 +189,12 @@
   "date": "2024-04-20",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "4d9540da",
+  "bytes": 79983,
+  "lines": 855,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Bloomstran (CIO and author of the annual letter, Semper Augustus Investments Group); Host (The Investor's Podcast, name not given in t"
  },
  {
   "doc": "BLO4",
@@ -164,7 +205,12 @@
   "date": "2025-04-26",
   "use": "writing set",
   "explicit": 1,
-  "staged": false
+  "staged": true,
+  "sha": "db47b26f",
+  "bytes": 79185,
+  "lines": 851,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Bloomstran (chief investment officer, Semper Augustus investment firm); unnamed host (The Investor's Podcast)"
  },
  {
   "doc": "BLO5",
@@ -175,7 +221,12 @@
   "date": "2026-04-25",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "d18c1176",
+  "bytes": 105432,
+  "lines": 1139,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Bloomstran (president and chief investment officer, Semper Augustus; Berkshire analyst and letter writer); Stig Brodersen (host, The I"
  },
  {
   "doc": "DAV1",
@@ -218,7 +269,12 @@
   "date": "2026-06-05",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "1cbcd8db",
+  "bytes": 92432,
+  "lines": 1003,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Chris Davis (chairman and portfolio manager, Davis Advisors; director of Coca-Cola and Berkshire Hathaway); Barry Ritholtz (host, Bloomberg "
  },
  {
   "doc": "SHA1",
@@ -229,7 +285,12 @@
   "date": "2023-02-09",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "2f6e85f0",
+  "bytes": 54801,
+  "lines": 584,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Joseph Shaposhnik (portfolio manager, TCW New America Premier Equities Fund; former Fidelity analyst); Trey Lockerbie (host, The Investor's "
  },
  {
   "doc": "SHA2",
@@ -240,7 +301,12 @@
   "date": "2024-04-11",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "8f73a8a6",
+  "bytes": 63737,
+  "lines": 682,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Joseph Shaposhnik (portfolio manager, TCW New America Premier Equities fund); Clay Fink (host, The Investor's Podcast)"
  },
  {
   "doc": "SHA3",
@@ -251,7 +317,12 @@
   "date": "2025-06-19",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "b005cfb6",
+  "bytes": 68481,
+  "lines": 742,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Joseph Shaposhnik (founder and portfolio manager, Rainwater Equity ETF; formerly TCW, Fidelity); Clay Finck (host, The Investor's Podcast)"
  },
  {
   "doc": "BRE1",
@@ -262,7 +333,12 @@
   "date": "2023-12-07",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "fa570de6",
+  "bytes": 71906,
+  "lines": 769,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Andrew Brenton (co-founder and CEO, Turtle Creek Asset Management); Clay Finck (host, The Investor's Podcast)"
  },
  {
   "doc": "BRE2",
@@ -273,7 +349,12 @@
   "date": "2024-11-07",
   "use": "writing set",
   "explicit": 3,
-  "staged": false
+  "staged": true,
+  "sha": "d50e7512",
+  "bytes": 70070,
+  "lines": 754,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Andrew Brenton (founder and CIO, Turtle Creek Asset Management); Clay Finck (host, We Study Billionaires / The Investor's Podcast)"
  },
  {
   "doc": "BRE3",
@@ -284,7 +365,12 @@
   "date": "2025-11-20",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "00601914",
+  "bytes": 56615,
+  "lines": 614,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Andrew Brenton (investment manager, Turtle Creek Asset Management, Toronto); Clay Finck (host, The Investor's Podcast)"
  },
  {
   "doc": "PAB1",
@@ -295,7 +381,12 @@
   "date": "2023-05-06",
   "use": "writing set",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "cb58ca29",
+  "bytes": 58654,
+  "lines": 626,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Mohnish Pabrai (investor, founder of Pabrai Funds); Stig Brodersen (host, The Investor's Podcast)"
  },
  {
   "doc": "PAB2",
@@ -306,7 +397,12 @@
   "date": "2025-05-03",
   "use": "writing set",
   "explicit": 1,
-  "staged": false
+  "staged": true,
+  "sha": "ed664ee0",
+  "bytes": 62628,
+  "lines": 680,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Mohnish Pabrai (investor, Pabrai Investment Funds; founder of the Dakshana Foundation); Stig Brodersen (host, The Investor's Podcast Network"
  },
  {
   "doc": "PAB3",
@@ -317,6 +413,11 @@
   "date": "2026-05-02",
   "use": "held-out (latest own-words document)",
   "explicit": 2,
-  "staged": false
+  "staged": true,
+  "sha": "1f3ebe7b",
+  "bytes": 61368,
+  "lines": 663,
+  "format": "library text as processed on the PC (header, [Lnnn] anchors every 20 lines), unchanged",
+  "speakers": "Mohnish Pabrai (investor, Dalal Street / Pabrai Funds); Stig Brodersen (host, The Investor's Podcast)"
  }
 ]
