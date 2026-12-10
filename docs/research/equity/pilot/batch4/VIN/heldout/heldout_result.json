@@ -1,0 +1,36 @@
+{
+  "matches": [
+    {"id": "VIN6-C013", "match": "yes", "card_rule": "RP6", "why": "Price: buy when Mr Market is depressed and prices are cheap = RP6 buy in a panic/fall."},
+    {"id": "VIN6-C020", "match": "no", "card_rule": "", "why": "Owner-return framework (cash return plus earnings growth, no multiple change) is not on the card's price rules."},
+    {"id": "VIN6-C021", "match": "no", "card_rule": "", "why": "Owner return = cash returned plus earnings-power growth; card has no yield-plus-growth price measure."},
+    {"id": "VIN6-C022", "match": "no", "card_rule": "", "why": "15% owner-return hurdle; card states no valuation number or return target (section 3, gaps)."},
+    {"id": "VIN6-C025", "match": "yes", "card_rule": "RB2", "why": "Bets on managers who made the business their life's work = RB2 owner-operator, life's work."},
+    {"id": "VIN6-C032", "match": "yes", "card_rule": "RA3", "why": "Avoid bad (dishonest/incompetent) people = RA3 avoids dishonest, misaligned managers."},
+    {"id": "VIN6-C038", "match": "yes", "card_rule": "RA2", "why": "Reject revolving-door management = RA2 gives up on frequent CEO changes / short records."},
+    {"id": "VIN6-C039", "match": "yes", "card_rule": "RB3", "why": "Founder-run or very tenured managers = RB3 long tenure or founder (also RB2)."},
+    {"id": "VIN6-C041", "match": "yes", "card_rule": "RQ6", "why": "Narrow quickly to an obvious universe (founder/tenure), then analyse = RQ6 simple universe where quality is obvious."},
+    {"id": "VIN6-C042", "match": "yes", "card_rule": "RQ4", "why": "Takes manager off piste to hear thinking and motivation = RQ4 off home turf, unscripted topics."},
+    {"id": "VIN6-C043", "match": "yes", "card_rule": "RQ4", "why": "Rambling outside the meeting room on unrelated topics = RQ4 unscripted topics off home turf."},
+    {"id": "VIN6-C053", "match": "yes", "card_rule": "RB5", "why": "Narrower moat that keeps them adapting acceptable = RB5 width matters less than widening."},
+    {"id": "VIN6-C054", "match": "yes", "card_rule": "RB5", "why": "Moat should be expanding rather than narrowing = RB5 moat widening."},
+    {"id": "VIN6-C055", "match": "yes", "card_rule": "RB5", "why": "Smaller widening moat preferred over larger narrowing one = RB5 widening over width."},
+    {"id": "VIN6-C060", "match": "yes", "card_rule": "RQ6", "why": "Keeps it simple, avoids obscure complicated companies, not relying on insight = RQ6 simple obvious universe."},
+    {"id": "VIN6-C061", "match": "yes", "card_rule": "RB2", "why": "Passionate founders (RB2) and moats (RB5) applied to any investment."},
+    {"id": "VIN6-C062", "match": "yes", "card_rule": "RP2", "why": "Attractive valuation required; RP2 judges price as attractive relative to business quality; same direction."},
+    {"id": "VIN6-C065", "match": "no", "card_rule": "", "why": "15% owner-return target again; no return hurdle or valuation number on the card."},
+    {"id": "VIN6-C066", "match": "no", "card_rule": "", "why": "Seeks maximal outside input in research phase; RQ15 covers idea sourcing only, RQ11 says works alone."},
+    {"id": "VIN6-C067", "match": "yes", "card_rule": "RQ1", "why": "Surface as much disconfirming information as possible = RQ1 work is to disprove the hypothesis."},
+    {"id": "VIN6-C068", "match": "yes", "card_rule": "RQ11", "why": "Makes the investment decision by himself = RQ11 works alone."},
+    {"id": "VIN6-C069", "match": "yes", "card_rule": "RQ11", "why": "Not deciding because others like it; own conviction = RQ11 works alone, sole decision-maker."},
+    {"id": "VIN6-C070", "match": "yes", "card_rule": "RQ11", "why": "Deliberately asks no one before deciding = RQ11 works alone."},
+    {"id": "VIN6-C073", "match": "yes", "card_rule": "RB6", "why": "Long-term owner of great businesses bought cheap = RB6 great business (price side RP2)."},
+    {"id": "VIN6-C081", "match": "yes", "card_rule": "RB6", "why": "Durable firms giving satisfactory returns over 5-10 years = RB6 good returns over long period; horizon near RB4's ten years."},
+    {"id": "VIN6-C093", "match": "yes", "card_rule": "RQ14", "why": "Not activist but a fan of how they do things = RQ14 engaged owner, praises and supports managers."},
+    {"id": "VIN6-C094", "match": "yes", "card_rule": "RQ14", "why": "Encourages managers to keep doing things their way = RQ14 supports them, ignores quarterly results."}
+  ],
+  "contradictions": [
+    {"id": "VIN6-C081", "card_rule": "RB4", "status": "open", "why": "2026: focuses on companies without potential to be huge winners, satisfactory returns; RB4 (2017-19) requires a huge growth runway. Opposite in degree; card records no dated change on growth ambition."},
+    {"id": "VIN6-C052", "card_rule": "RB5", "status": "closed", "why": "Moats 'not always good', can breed complacency (view evolved over 10 years) vs RB5 'certainly needs a moat'. Card section 4 item 2 records the dated shift from moat to culture, and RB5 already says width matters less than widening."},
+    {"id": "VIN6-C062", "card_rule": "RP5", "status": "open", "why": "Attractive valuation is 'the reason above any other' for investing in China vs RP5 price given less weight than quality and people. Likely a different scope (country allocation, not stock choice; same document says people are the biggest priority, C033), but the card does not record that scope."}
+  ]
+}

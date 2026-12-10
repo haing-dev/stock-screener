@@ -8,19 +8,19 @@
   "status_long": "Both screens were written in November 2026 from what the investors said in 2021-2025. Their history is a back-cast written with hindsight. They are frozen as of 8 December 2026 and will be judged only on what they pick from 31 December 2026 on.",
   "funnel": [
    {
-    "n": 9,
+    "n": 10,
     "label": "investors read",
     "note": "every transcript, rule by rule"
    },
    {
     "n": 2,
     "label": "screens that picked the investor's own purchases",
-    "note": "the other seven did not, even after one revision"
+    "note": "seven did not, even after one revision; one stopped earlier, at the check against a held-back talk"
    },
    {
     "n": 0,
     "label": "screens that passed a strict history test",
-    "note": "bar for nine tries: p below 0.003; best result 0.014"
+    "note": "bar for ten tries: p below 0.0025; best result 0.014"
    }
   ],
   "checks": [
@@ -37,10 +37,12 @@
     "d": "Numbers capture well under half of each investor's rules. Judgement about dominance, pricing power and management is not in the screen."
    },
    {
-    "t": "Two of nine",
-    "d": "Nine investors were tried and these two came through. The chance of a lucky survivor is counted in the test bar."
+    "t": "Two of ten",
+    "d": "Ten investors were tried and these two came through. The chance of a lucky survivor is counted in the test bar."
    }
-  ]
+  ],
+  "funnel_title": "Two screens out of ten investors",
+  "funnel_verdict": "No result clears the bar once all ten are counted."
  },
  "screens": {
   "kan": {

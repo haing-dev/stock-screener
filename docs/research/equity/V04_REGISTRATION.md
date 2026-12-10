@@ -1058,3 +1058,23 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
 6. **Known limits before reading.** His US filing holds about 13 names and starts in 2019, and much of his fund is
    outside the US: the recall test may have too few counted purchases to be judged, and part of what he buys is
    outside the test universe (largest US companies). Captions have no punctuation.
+7. **Vinall, gates G2-G5 (2026-12-10).** Six Sonnet readers: 508 claims (170, 67, 73, 35, 69, 94), every quote
+   verbatim (three readers were re-run after a wrong folder path in their briefs; they had read nothing). Blind Opus
+   check, seed 20261220, key c9de0c51... committed (006b853) before the tags: planted 9 of 10 (decisive; all five
+   planted numbers are inside their quotes); rule-like agreement 79.4% (bar 90, reported), part 80.7%, computable
+   83.9%. Third reading of 64 disputes: 29 rule. Verified rules: 173 in the writing set (process 74, buy 51, avoid
+   15, sell 15, price 8, size 8, other 2; computable yes 4, proxy 61, no 108) and 27 in the held-out document. Card
+   v1 (`pilot/batch4/VIN/card/CARD_v1.md`, Opus, VIN1-VIN5): 58 rules (buy 14, price 6, avoid 9, sell 6, size 6,
+   process 17), three open contradictions inside the writing set (company size, selling on price, visit length).
+   **Held-out test (`VIN/heldout/heldout_result.json`, fresh Opus): 22 of 27 VIN6 rules matched (81%, bar 70%):
+   buy 8 of 8, avoid 2 of 2, process 10 of 11, price 2 of 6. Two OPEN contradictions: buy (2026: companies that
+   need not be huge winners, against the card's long growth runway) and price (2026: valuation is the reason "above
+   any other" for his China holdings, against price given less weight than quality and people). Gate G5 as
+   registered = coverage AND no open contradiction in buy, price or sell -> FAIL. No recipe is written (P5).**
+   Notes for the record, no rule changed: (a) the four price misses are one idea the earlier talks do not state, a
+   target of 15% a year from cash paid out plus earnings growth; (b) with the latest document held out (P3), a
+   change of view in that document can never be recorded on a card written from the earlier ones, so the
+   no-open-contradiction half of the gate fails whenever an investor's view moved; whether to keep that half is the
+   user's call; (c) the card states almost no numbers (no valuation multiple, no floors for growth, returns or
+   ownership), so the screenability count R1.3 would be the next obstacle in any case.
+

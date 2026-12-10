@@ -836,6 +836,17 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Carried over: pilot/tools take PILOT_SCRATCH and PILOT_BATCH from the environment; LIVE ENGINE screens-1.1.0 takes
   any number of screens (interface screens/base.py; add the module to SCREENS in screens/run.py, text in
   screens/data/criteria.json, history in history.json; ledger v3 per screen); secret SCREENER_PASSWORD is set.
+- STATUS 2026-12-10 (later): VINALL (user "do rob vinall" after the look-up docs/research/equity/
+  NEAR_ROSTER_WITH_MATERIAL_2026-12-10.md; A18; roster 16; TEN investors read -> bar 0.0025, site text updated).
+  Files docs/research/equity/pilot/batch4/ (docs.json, VIN/, STATUS_VINALL_2026-12-10.md). 6 documents 2017-2026,
+  508 claims, planted 9/10, 173 verified rules, card 58 rules, HELD-OUT 22 of 27 = 81% (first above the 70% bar) BUT
+  two open contradictions (buy: growth runway; price: valuation weight; both = his view moved 2019 -> 2026) -> gate
+  FAIL as registered, NO recipe. Design tension recorded (A18 item 7b): with the latest document held out, a later
+  change of view can never be 'recorded' on the card; keeping or dropping that half of the gate is the user's call.
+  He states almost no numbers (4 of 173 rules computable as stated) -> a screen is unlikely anyway. Material-search
+  prompt for the ten roster investors short of documents: docs/research/equity/
+  INVESTOR_MATERIAL_SEARCH_PROMPT_2026-12-10.md (given to the user). Other near-roster names (not added): Russo, Baker
+  (pass, 2 documents), Bloomstran (just shy), Spier, Begg (need the v3 record check on WRDS).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently

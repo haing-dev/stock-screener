@@ -1,0 +1,826 @@
+{
+ "rules": [
+  {
+   "id": "VIN6-C013",
+   "quote": "Market that sometimes Mr. market gets very depressed and becomes very sort of irrational and then prices get very cheap and and when that happens you buy",
+   "kind": "rule",
+   "part": "price",
+   "measure": "price versus value",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Ben Graham's Mr. Market idea, which he says he is imbued with",
+   "rule_status": "third"
+  },
+  {
+   "id": "VIN6-C020",
+   "quote": "what I sort of landed upon was this idea of what I call the owner return. And I targeted an owner return from investing in a company without there being any change in the multiple.",
+   "kind": "rule",
+   "part": "price",
+   "measure": "owner return (cash return plus earnings growth, no multiple change)",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Valuation framework",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C021",
+   "quote": "how much cash does that business return to you each year? If returns 5% at the end of the year you're obviously 5% richer and how much do the earnings power increase every year",
+   "kind": "rule",
+   "part": "price",
+   "measure": "cash return plus earnings power growth",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Owner return = cash returned per year plus growth in earnings power; 5% is an illustration",
+   "rule_status": "third"
+  },
+  {
+   "id": "VIN6-C022",
+   "quote": "what I targeted was always a 15% return. That could have been a 15% dividend yield. that could have been 15% earnings growth or some more typically, you know, some kind of mixture of the two.",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "owner return (dividend yield plus earnings growth)",
+   "value": "15%",
+   "direction": ">=",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "Target owner return of 15% a year",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C025",
+   "quote": "So I do think I've occasionally been able to spot that type of manager and when I do I would tend to bet on them.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "manager made the business his life work",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C032",
+   "quote": "that it should be something I should look at and I should try and avoid the bad people",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "management integrity and competence",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Early step: avoid fraudulent or incompetent people",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C038",
+   "quote": "you can narrow the universe down pretty quickly just through the kind of mechanical method of you know just sort of basically rejecting all the companies where you know the management is a revolving door of MBAs",
+   "kind": "rule",
+   "part": "avoid",
+   "measure": "management tenure",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "First filter: reject companies run by revolving-door managers",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C039",
+   "quote": "once you get to the kind of the businesses which have either run by the founders or or very tenured managers often connected to the original founding team.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "founder-run or long-tenured management",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Second step of the funnel",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C041",
+   "quote": "just through mechanical methods but then there's no sort of substitute for sort of thought and analysis once you sort of get down to that sort of short list",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Mechanical screens, then analysis of the short list",
+   "rule_status": "third"
+  },
+  {
+   "id": "VIN6-C042",
+   "quote": "What I try and do is just sort of take a manager a little bit off piece and, you know, try and hear about how they think about the world and, you know, above all what their their motivation is.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "How he meets CEOs",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C043",
+   "quote": "the time is better spent just sort of rambling a little bit and maybe going out of the meeting room and talking about completely unrelated topics to to the company itself just to to get a sense of their values",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Meets CEOs in non-business settings",
+   "rule_status": "third"
+  },
+  {
+   "id": "VIN6-C053",
+   "quote": "I'd rather actually a company maybe has a slightly narrower mode but where it keeps them on their toes and forces them to continue adapting.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "moat width",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C054",
+   "quote": "more importantly that moat should be expanding and moving in the right direction rather than narrowing",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "moat trend",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C055",
+   "quote": "So I would much rather see a company with a smaller moat which is we're getting wider as opposed to a sort of a larger moat that's getting smaller.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "moat trend",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C060",
+   "quote": "the way I sort of compensate for that is really just sort of trying to keep it very simple. Uh not trying to find any sort of under the radar companies doing sort of complicated things.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "China: keep it simple because he does not speak the language",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C061",
+   "quote": "I just applied the same criteria I apply to any investment. I'm looking for sort of passionate founders and all of those companies are still run by their founder. I'm looking for wide moes.",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "founder-run; wide moat",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Criteria stated for the China holdings, applied to any investment",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C062",
+   "quote": "and I'm looking for attractive valuations and you know that's the reason above any other why I feel confident investing China today",
+   "kind": "rule",
+   "part": "price",
+   "measure": "valuation versus intrinsic value",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "third"
+  },
+  {
+   "id": "VIN6-C065",
+   "quote": "So I get very comfortably to the the 15% owner return that I target.",
+   "kind": "threshold",
+   "part": "price",
+   "measure": "owner return",
+   "value": "15%",
+   "direction": ">=",
+   "strength": "always",
+   "computable_final": "proxy",
+   "note": "",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C066",
+   "quote": "the research stroke brainstorming phase and there you just want as much input and influence as you can possibly get.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Research phase is collaborative",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C067",
+   "quote": "If you have an idea, you want to sort of run it by as many different people as possible. Try and surface as much disisconfirming information you can.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Seeks disconfirming information",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C068",
+   "quote": "when it comes to actually making the investment decision, I think it's super important to make that by myself",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Sole decision-maker for the fund",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C069",
+   "quote": "I don't want to be making a decision because I think other people think it's a good idea.",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Decisions come from own conviction",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C070",
+   "quote": "by very deliberately not asking Andreas or anyone else for that matter whether they think it's a good or bad idea beforehand, it allows me to be very disciplined",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "always",
+   "computable_final": "no",
+   "note": "Does not ask others before deciding",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C073",
+   "quote": "as a long-term owner of businesses trying to buy buy great businesses when they're cheap",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "business quality and valuation",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Buys great businesses when cheap",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C081",
+   "quote": "there are an awful lot of companies which don't have the potential to be a huge winner, but will still provide very satisfactory returns in the next 5 or 10 years. And those are the companies I'm focused on",
+   "kind": "rule",
+   "part": "buy",
+   "measure": "durable business with satisfactory expected return",
+   "value": "5 or 10 years",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "proxy",
+   "note": "Does not hunt outsized winners; expects not to own the next Nvidia",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C093",
+   "quote": "I'm certainly not an activist but what I do what I would view myself as a fan and I'm a fan of the way they do things",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Relationship with portfolio companies",
+   "rule_status": "both"
+  },
+  {
+   "id": "VIN6-C094",
+   "quote": "I actively encourage them to stay the way they are to continue doing things the way they do",
+   "kind": "rule",
+   "part": "process",
+   "measure": "",
+   "value": "",
+   "direction": "",
+   "strength": "usually",
+   "computable_final": "no",
+   "note": "Encourages management to continue as they are",
+   "rule_status": "both"
+  }
+ ],
+ "other_claims": [
+  {
+   "id": "VIN6-C001",
+   "quote": "when the dot crash happened, that's when I would describe myself as becoming a value investor",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Became a value investor after the dot-com crash"
+  },
+  {
+   "id": "VIN6-C002",
+   "quote": "if you could buy something for 10 million which has 100 million of cash then that's got to be a good deal.",
+   "kind": "principle",
+   "part": "price",
+   "note": "Dot-com era net-cash situations; numbers are an illustration"
+  },
+  {
+   "id": "VIN6-C003",
+   "quote": "the returns in that period were really spectacular. Not because of me being a particularly good investor, but just because the opportunities were just so so incredibly rich.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Own early returns attributed to opportunity"
+  },
+  {
+   "id": "VIN6-C004",
+   "quote": "there's one chapter in the intelligent investor where Ben Graham describes how after the great crash of 1929, these sort of former high-flying companies were so despised by investors many times they would trade below their net cash.",
+   "kind": "anecdote",
+   "part": "price",
+   "note": "Graham passage that fixed him on value investing"
+  },
+  {
+   "id": "VIN6-C005",
+   "quote": "So I was concentrated in those days because a I didn't have a whole lot of cash. So when I saw a really amazing opportunity, I wanted to sort of focus the cash I had on that opportunity.",
+   "kind": "rule",
+   "part": "size",
+   "note": "Concentration arose from limited cash and few ideas"
+  },
+  {
+   "id": "VIN6-C006",
+   "quote": "if you combine, you know, having a few very good ideas with a limited amount of capital, I think it comes very natural to invest in a concentrated way.",
+   "kind": "principle",
+   "part": "size",
+   "note": "Why he is concentrated"
+  },
+  {
+   "id": "VIN6-C007",
+   "quote": "the one piece of advice I was given by my mentor Norman Rentrop at that time was just continue doing things the same way you do it.",
+   "kind": "anecdote",
+   "part": "size",
+   "note": "Advice on starting the fund"
+  },
+  {
+   "id": "VIN6-C008",
+   "quote": "have a nice big diversified portfolio and all that kind of stuff but I didn't have to unlearn that lesson because I never learned it in the first place.",
+   "kind": "anecdote",
+   "part": "size",
+   "note": "Never learned conventional diversification"
+  },
+  {
+   "id": "VIN6-C009",
+   "quote": "Yeah. It's about a third of the portfolio.",
+   "kind": "view",
+   "part": "size",
+   "note": "China share of the portfolio in 2026 (host had said four of top 10)"
+  },
+  {
+   "id": "VIN6-C010",
+   "quote": "there was sort of no employees, there was no office, there was no Bloomberg terminal and that wasn't because of any kind of master plan.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "Fund set-up in 2008, cost-driven"
+  },
+  {
+   "id": "VIN6-C011",
+   "quote": "I kind of realized that it was an advantage being set up in that way.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Keeps small, home-based set-up with no traditional infrastructure; became conviction"
+  },
+  {
+   "id": "VIN6-C012",
+   "quote": "sitting in my in our guest room I think at the time reading annual reports comparing prices to value.",
+   "kind": "anecdote",
+   "part": "process",
+   "note": "What he did in 2008 at home"
+  },
+  {
+   "id": "VIN6-C014",
+   "quote": "the reason I think I kept a cool head in that period wasn't because I have a particularly stronger constitution than other people. It was just I just wasn't exposed to all of the the kind of insanity out there.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Why he stayed calm in the 2009 crisis"
+  },
+  {
+   "id": "VIN6-C015",
+   "quote": "I noticed people were actually really going up the wall with sort of fear",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Investor conference early 2009"
+  },
+  {
+   "id": "VIN6-C016",
+   "quote": "okay, I'm not doing any more marketing. This makes no sense and it doesn't work anyway.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Stopped marketing in the first year; focuses on managing the fund and track record"
+  },
+  {
+   "id": "VIN6-C017",
+   "quote": "I was sort of investing in a very sort of mechanical way based off of price to book price to earnings",
+   "kind": "mistake",
+   "part": "price",
+   "note": "Early mechanical low-multiple approach he moved away from"
+  },
+  {
+   "id": "VIN6-C018",
+   "quote": "I recognized quite quickly that there was actually very little predictive power whether a company sort of trades at two times or five times earnings.",
+   "kind": "mistake",
+   "part": "price",
+   "note": "Lesson: both multiples are cheap; quality of earnings matters more"
+  },
+  {
+   "id": "VIN6-C019",
+   "quote": "The crucial thing is actually whether those earnings are real and how good of a business it is subsequently to when you're buying it.",
+   "kind": "principle",
+   "part": "buy",
+   "note": ""
+  },
+  {
+   "id": "VIN6-C023",
+   "quote": "it also got me a little bit out of this sort of idea of thinking too rigidly about sort of multiples",
+   "kind": "principle",
+   "part": "price",
+   "note": "Benefit of the owner-return framing"
+  },
+  {
+   "id": "VIN6-C024",
+   "quote": "I do think there is a small cohort of managers you know who do make the business their life work completely aligned completely dedicated and when you do find those the odds are just massively massively stacked in your favor.",
+   "kind": "principle",
+   "part": "buy",
+   "note": ""
+  },
+  {
+   "id": "VIN6-C026",
+   "quote": "If you were to put a 100 managers in front of me and say divide them into sort of the best versus the worst, I would be no better than average and and quite possibly worse.",
+   "kind": "principle",
+   "part": "process",
+   "note": "He cannot rank managers in general; only a small cohort"
+  },
+  {
+   "id": "VIN6-C027",
+   "quote": "certain emotional responses you have to certain situations can also be incredibly powerful indicators and if you're working on your own in a very small team I think you can lean into those those insights",
+   "kind": "principle",
+   "part": "process",
+   "note": "Role of gut reactions to people"
+  },
+  {
+   "id": "VIN6-C028",
+   "quote": "that immediate reaction of liking someone obviously is based off of patterns that have developed over decades and has to be an incredibly powerful powerful indicator.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Liking a manager as an indicator"
+  },
+  {
+   "id": "VIN6-C029",
+   "quote": "you tend to like people who are similar to yourself. So, it means you need to cultivate in yourself the qualities you're looking for in other people",
+   "kind": "principle",
+   "part": "process",
+   "note": "Lesson on judging managers' values"
+  },
+  {
+   "id": "VIN6-C030",
+   "quote": "The first was very much this sort of you know very mechanical rigid quantitative focus and I realized very quickly that there was more to investing than that.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "First of three stages: price only"
+  },
+  {
+   "id": "VIN6-C031",
+   "quote": "some of the businesses I invested in those very early years most did very well but some went to zero because they were kind of frauds or the business didn't work",
+   "kind": "mistake",
+   "part": "avoid",
+   "note": "Early losses from frauds and failed businesses led to the focus on business quality"
+  },
+  {
+   "id": "VIN6-C033",
+   "quote": "It's not even that you should be trying to find the good people. It's that the biggest priority should be the people.",
+   "kind": "rule",
+   "part": "buy",
+   "note": "Third stage: people first"
+  },
+  {
+   "id": "VIN6-C034",
+   "quote": "the reality is when you analyze a company, no matter how diligent you are, you only really see the tip of the iceberg, that bit of the company which sort of poking its head above the water.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Why people matter more than analysis"
+  },
+  {
+   "id": "VIN6-C035",
+   "quote": "my experience was where you had sort of good people at the top, everything beneath the surface was at the very least not terrible and and often times a lot better than you expected. And where the people weren't great, the surprises were always negative.",
+   "kind": "principle",
+   "part": "buy",
+   "note": ""
+  },
+  {
+   "id": "VIN6-C036",
+   "quote": "I came to realize that I better be betting on the right people rather than the wrong ones.",
+   "kind": "rule",
+   "part": "buy",
+   "note": ""
+  },
+  {
+   "id": "VIN6-C037",
+   "quote": "I had to get rid of the conceit that I could achieve everything just through sort of intellect and and analysis.",
+   "kind": "mistake",
+   "part": "process",
+   "note": "Slow to see the importance of people because of belief in own analysis"
+  },
+  {
+   "id": "VIN6-C040",
+   "quote": "not all founders are great. some lose interest in the business or they sell their stock but still feel like they're entitled to the economics or the world moves on",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Founder status alone is not enough"
+  },
+  {
+   "id": "VIN6-C044",
+   "quote": "I do think people generally reveal themselves not necessarily in a negative way.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Why informal CEO time works"
+  },
+  {
+   "id": "VIN6-C045",
+   "quote": "he is just to me at any rate so obviously the absolute um epitome of the kind of founder building a business into his life's work",
+   "kind": "example",
+   "part": "buy",
+   "note": "Carvana CEO Ernie Garcia as the life-work founder"
+  },
+  {
+   "id": "VIN6-C046",
+   "quote": "Ernie somehow managed to dig out another 10 another 10 chin-ups just to avoid losing.",
+   "kind": "anecdote",
+   "part": "buy",
+   "note": "Story told by Cliff Sosin about Carvana CEO's competitiveness"
+  },
+  {
+   "id": "VIN6-C047",
+   "quote": "Cavana went through a huge crisis in 2022 and then going into 2023 it was clear that the business had sort of managed to turn a corner",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Carvana"
+  },
+  {
+   "id": "VIN6-C048",
+   "quote": "The reason that guy only grew at 20% panom was because he wanted to be home by 6:00.",
+   "kind": "anecdote",
+   "part": "buy",
+   "note": "Carvana CEO's reply to the 'right growth rate' story"
+  },
+  {
+   "id": "VIN6-C049",
+   "quote": "what I've come to realize is you can't sort of create some kind of theoretical laundry list of, you know, the qualities needed for a sort of a great a great leader.",
+   "kind": "principle",
+   "part": "process",
+   "note": "No fixed checklist of CEO qualities"
+  },
+  {
+   "id": "VIN6-C050",
+   "quote": "The key thing is the the leader is sort of suited to to the organization and vice versa.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Leader-organization fit"
+  },
+  {
+   "id": "VIN6-C051",
+   "quote": "I think generally people are quite negative about business in general and the bigger the business is the more negative they are about it.",
+   "kind": "principle",
+   "part": "other",
+   "note": "Source of misperception"
+  },
+  {
+   "id": "VIN6-C052",
+   "quote": "I think moes are not always good. They can create complacency and especially in industries where there's rapid change um that could be an active disadvantage rather than an advantage.",
+   "kind": "principle",
+   "part": "buy",
+   "note": "Moat view has evolved over 10 years"
+  },
+  {
+   "id": "VIN6-C056",
+   "quote": "I've tried to get to most large, you know, international economies over the last 20 odd years.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Travels to see countries first hand"
+  },
+  {
+   "id": "VIN6-C057",
+   "quote": "So I have been traveling to China every year for the last probably 15 or 15 or so years",
+   "kind": "rule",
+   "part": "process",
+   "note": "Annual China visits"
+  },
+  {
+   "id": "VIN6-C058",
+   "quote": "if you're positive about it and the rest of the world is negative then that's a that's an exciting setup",
+   "kind": "rule",
+   "part": "buy",
+   "note": "Contrarian setup: own view positive, consensus negative"
+  },
+  {
+   "id": "VIN6-C059",
+   "quote": "when I went back there in 2023, it was completely clear to me that the complete opposite was the case. It was sort of there was a lot of innovation.",
+   "kind": "view",
+   "part": "other",
+   "note": "China visit after Covid; world-class companies"
+  },
+  {
+   "id": "VIN6-C063",
+   "quote": "it's still a market which is very much out of favor and you can get you know very obviously good companies growing nicely in incredibly attractive valuations",
+   "kind": "view",
+   "part": "price",
+   "note": "China view, 2026"
+  },
+  {
+   "id": "VIN6-C064",
+   "quote": "all of those companies you mentioned I would expect the earnings growth to be at the very least um 10% in the coming years in many cases much more than that and most of them are returning at least sort of 5% if not more of their capital in terms of dividends and share buybacks per year",
+   "kind": "example",
+   "part": "price",
+   "note": "China holdings (Yum China, Tencent etc.) used to reach 15% owner return"
+  },
+  {
+   "id": "VIN6-C071",
+   "quote": "I put that under the heading of where that sort of intuition is an incredibly powerful indicator of a sort of a deeper truth.",
+   "kind": "principle",
+   "part": "process",
+   "note": "On partner's intuition about excellence"
+  },
+  {
+   "id": "VIN6-C072",
+   "quote": "you kind of poke under the surface and you have like just a handful of stocks that have just gone to the moon and then everything else which almost feels like a you know sort of um almost like we've had some kind of financial crisis",
+   "kind": "view",
+   "part": "other",
+   "note": "Market narrow in 2026"
+  },
+  {
+   "id": "VIN6-C074",
+   "quote": "the question wasn't you know can I find a software company I want to own it was like which of the 20 or 30 which are down 60 70% from their previous highs should I be buying now",
+   "kind": "view",
+   "part": "buy",
+   "note": "Software sell-off, March 2026"
+  },
+  {
+   "id": "VIN6-C075",
+   "quote": "trying to bet on people who are who are making a business their lives work. And I really feel that's very much the case at Constellation Software.",
+   "kind": "example",
+   "part": "buy",
+   "note": "Constellation Software: life-work managers"
+  },
+  {
+   "id": "VIN6-C076",
+   "quote": "it's really a company which is full of owners and and full of people that deeply believe in what the company is doing and you know that's that's exactly what I look for",
+   "kind": "example",
+   "part": "buy",
+   "note": "Constellation Software"
+  },
+  {
+   "id": "VIN6-C077",
+   "quote": "a lot of the companies tend to have very egregious stock option programs way too much stockbased compensation way too little owner earnings.",
+   "kind": "principle",
+   "part": "avoid",
+   "note": "Software sector drawback; made him lean to Constellation"
+  },
+  {
+   "id": "VIN6-C078",
+   "quote": "I started investing I thought you had to outthink and and outweigh everyone else",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "Initial belief about edge"
+  },
+  {
+   "id": "VIN6-C079",
+   "quote": "things are so momentum driven that everyone sort figures. Oh, everyone's going to sell because this thing has happened, so I'd better try and get ahead of the crowd.",
+   "kind": "view",
+   "part": "price",
+   "note": "Current market dynamics, 2026"
+  },
+  {
+   "id": "VIN6-C080",
+   "quote": "in practice I almost get the sense that because it's become a commodity people are just sort of ignoring it because um they feel well what's the point if everyone else has the same access",
+   "kind": "view",
+   "part": "process",
+   "note": "Fundamental research with AI tools is being ignored"
+  },
+  {
+   "id": "VIN6-C082",
+   "quote": "I'm not sort of trying to observe the market and derive what I think will work based off sort of an empirical observation and then sort of adjust accordingly.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Works from first principles, not from what is working"
+  },
+  {
+   "id": "VIN6-C083",
+   "quote": "I deeply believe that a company is worth the cash it's going to produce over its lifetime.",
+   "kind": "principle",
+   "part": "price",
+   "note": ""
+  },
+  {
+   "id": "VIN6-C084",
+   "quote": "it's not easy to predict what that that cash is going to be and that's where it becomes more of an art than a science",
+   "kind": "principle",
+   "part": "price",
+   "note": "Valuation as art"
+  },
+  {
+   "id": "VIN6-C085",
+   "quote": "You have to sort of work from first principles as opposed to sort of an empirical observation on what's working and you have to create an environment where you're not being permanently harried by people",
+   "kind": "principle",
+   "part": "process",
+   "note": "Environment protects the approach"
+  },
+  {
+   "id": "VIN6-C086",
+   "quote": "So I wasn't shocked that the fund went down 50%. But what I was shocked by was that the market overall, it was it was a bad market, but it wasn't a terrible market.",
+   "kind": "anecdote",
+   "part": "other",
+   "note": "2022 drawdown of about 50%"
+  },
+  {
+   "id": "VIN6-C087",
+   "quote": "that draw down was was largely well in large part due to missteps that I'd made. And um that was tough to to realize.",
+   "kind": "mistake",
+   "part": "other",
+   "note": "No specific lesson stated here"
+  },
+  {
+   "id": "VIN6-C088",
+   "quote": "I thought the market was wrong. I thought it was um it was a great company which had great great great things ahead of it",
+   "kind": "view",
+   "part": "other",
+   "note": "Carvana during 2022"
+  },
+  {
+   "id": "VIN6-C089",
+   "quote": "The reason I set things up the way I do is because I realized that I couldn't be successful as an investor if I was surrounded by a bunch of other people.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Small, independent set-up"
+  },
+  {
+   "id": "VIN6-C090",
+   "quote": "if I'm if I'm surrounded by a bunch of other people who've got very strong ideas of what should be in the portfolio, I would I would probably um I would probably let them sort of overrule me.",
+   "kind": "principle",
+   "part": "process",
+   "note": "Self-knowledge on influence"
+  },
+  {
+   "id": "VIN6-C091",
+   "quote": "I do think it is valuable to to uh have a wide network and especially when you're in that more that kind of sparring phase of you know either generating new ideas or running existing ideas by people.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Wide network for idea generation"
+  },
+  {
+   "id": "VIN6-C092",
+   "quote": "the spirit the fund is run at is just trying to sort of learn and avoid doing dumb stuff.",
+   "kind": "rule",
+   "part": "process",
+   "note": "Learning orientation"
+  }
+ ]
+}
