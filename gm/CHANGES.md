@@ -4,6 +4,85 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: UK 3-month rate, third attempt for D2, and the registered fallback (registered 2026-12-10, BEFORE any of these data is read)
+TESTING_PROTOCOL 7.10 item 2 (deadline: registered before 2027-01). Attempt 1 (amendment A9: BoE IUMAJNB, ended 2017-06)
+and attempt 2 ("data: UK and euro-area 3-month rates from the OECD's own data service": OECD SDMX GBR ended 2026-02;
+Bank Rate mean absolute difference 0.315 > 0.25) found no replacement. The user was asked to choose (2026-12-07) and has
+not answered; this entry carries out the default stated then (CLAUDE.md): test a Bank of England SONIA OIS 3-month rate
+and the UK DMO Treasury bill yield as further candidates, else set the three UK markets to zero. No value of any
+candidate below has been read: the build sandbox cannot reach the Bank's or the DMO's hosts, so the file names and
+layouts come from public documentation only (the CRAN package 'boe', R/boe_curve.R and R/yield_archives.R, for the
+Bank's yield-curve zips; the DMO's list of data reports for D2.2A / D2.2D), and the check reads them in GitHub Actions.
+1. Candidates, in this fixed order. The first candidate that MEETS 7.10 item 2's definition (a 3-month interbank or bill
+   rate of sterling) AND PASSES the check (item 2) is used; later candidates are not read for that purpose (they may be
+   printed). A candidate that departs from the definition never ends the search and is never used on a PASS alone.
+   (c) Bank of England OIS (SONIA) spot curve, short end, maturity 3 months (0.25 year).
+       Source: the month-end archive
+       https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oismonthedata.zip : every workbook in
+       it whose name contains "OIS" and "month end" (case-insensitive) and ends in .xlsx (an .xls workbook cannot be
+       read with the standard library: listed by name, not read); months after the archive's last month from
+       https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip , workbook
+       whose name contains "OIS" and "daily", the last observation of each month. Sheet: the one whose name ends in
+       "spot, short end" (comma optional, case-insensitive). Maturity row: the first of rows 4, 3, 5, 6 whose cells after
+       column A are numbers; column = the maturity 0.25 (years); if no cell reads 0.25 and the row holds whole numbers
+       up to 60 (months), the cell reading 3. Values = every later row whose column A is a date (Excel serial); month =
+       the month of that date, value = the one on the last date of the month (a month-end level). Several workbooks
+       covering one month: the newest workbook (latest file, then archive name order) wins.
+       DEFINITION: DEPARTS. An OIS rate is the fixed rate of a 3-month swap on the overnight rate SONIA, not an
+       interbank deposit rate or a bill rate; it is also a month-end level, not a monthly average. As Bank Rate in
+       attempt 2: checked and printed so that the user can decide; NOT used without the 7.14 item 6 procedure (referee
+       that did not propose it, old and new printed side by side) and the user's yes; adopting it would add one to the
+       running count of rule changes. The Bank's OIS curve starts 2009 (the short end later, per the package notes), so
+       it may have no overlap up to 2010-12: then it is listed as "no overlap", not accepted on definition.
+   (d) UK Debt Management Office (DMO), Treasury bill tender results, 3-month bills: average yield.
+       Source: the DMO's XML data report https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2A , else (if that
+       returns no tender row as defined here) https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2D (the first code
+       that returns tender rows; chosen by availability only). A row = an XML element, its attributes and its child
+       elements' text, as fields. Fields by name (case-insensitive): tender date = a name containing "DATE" and one of
+       "TENDER", "AUCTION", "DEAL" (else the first name containing "DATE"); average yield = a name containing "YIELD"
+       and "AVERAGE" or "AVG"; a 3-month bill = a term / maturity / tenor field whose text reads 3 months ("3 MONTH",
+       "3M", "3-MONTH", "91"), else a maturity date minus the settlement / issue date (else minus the tender date) of
+       80 to 100 days. Month = the month of the tender date; value = the mean of that month's 3-month average yields
+       (% a year). Printed: the report code used, the field names used (never values), rows read and 3-month rows. If
+       the rows hold no tender month up to 2010-12, the download is "not read in full" and the candidate FAILS: the
+       DMO's bill tenders run from 2000, so "no overlap" would be a fault of the download, not of the series, and
+       "accepted on definition" does not apply.
+       DEFINITION: MEETS (a 3-month Treasury bill rate of sterling). Known differences, stated before any data is
+       read: a primary-market tender yield (the average accepted), weekly, averaged by calendar month; a bill rate, not
+       the interbank rate the OECD series is.
+   (e) none added (no further free, still-published 3-month sterling interbank or bill series was found: the OECD and
+       FRED copies stopped with the OECD's UK series).
+2. Check, unchanged from attempt 2 item 4 (tools/gm_live/rates.py check()): available = observations after 2026-01 and
+   the last one within 3 months of the run; overlap = months up to 2010-12 where both the candidate and
+   IR3TIB01GBM156N (branch macro-data) have a value; mean absolute difference at most 0.25 percentage point; no overlap:
+   listed (accepted on definition only for a candidate that meets the definition and, for (d), was read in full).
+   Printed: overlap months, first and last, mean and largest absolute difference, last observation; no 2011+
+   statistic. Run in GitHub Actions by .github/workflows/gm_d2_check.yml started by hand (workflow_dispatch; the
+   commits carry "[skip actions]" so no push starts any workflow); result to branch gm-d2-check (status.md,
+   result.json). At most two runs; a second only if the first fails on a code fault (no change of candidate, source,
+   order or rule between them).
+3. Use on a PASS of (d): as E1 (attempt 2 item 5): in tools/gm_live only (in-process, gm/ untouched), rates.ADOPTED
+   GB = True, gm.panel.rate3m("GB") takes (d)'s monthly value for months from 2026-10 on (earlier months keep the
+   frozen record's values); the live workflows fetch the file each run into the raw store
+   (research/dmo_tbill3m_GB.csv, continue-on-error); a missing file keeps the carried rate and the health flag. A PASS
+   of (c) alone changes nothing until the user's yes (item 1 (c)); the fallback (item 4) is in force meanwhile.
+4. FALLBACK (7.10 item 2; attempt 1 item 6; the default of 2026-12-07), in force whatever the result of items 1-3, for
+   every decision month m from 2026-10 on at which gm.panel.rate3m("GB"), as the live run reads it (after any adopted
+   splice), has no value: fx_gbp, bd_gb_10y and st_gb_5y hold NO position at m in every family and in every live line
+   that holds them (book, BASE, trend / carry / econ / value alone). Implemented in tools/gm_live (gm/ untouched): the
+   three markets' volatility estimate (gm.vol.estimate, the divisor of score x 40% / volatility) is set missing from m
+   on, so their position in every family is missing and the class's count of markets with a position excludes them
+   (the other markets of the class then share the class's risk, as for any market without a volatility); their
+   positions go to zero (closing costs charged as usual). Months before m are unchanged; the frozen record is not
+   touched. eq_gb_ftse is not one of the three: it falls back to the US rate as the engine already does (panel.py, the
+   local-rate gap rule). Timing: IR3TIB01GBM156N's last month is 2026-01, carried 12 months to 2027-01; a month's
+   excess return reads the previous month's rate, so the 2027-01 decision (earning 2027-02, rate 2027-01) still holds
+   them and the FIRST decision without them is 2027-02 (earning 2027-03), unless (d) passes and its file covers that
+   month. The live status (health flag gb_rate) names the month the fallback starts and says when it is in force.
+5. The result is appended below this entry before any use; the CLAUDE.md D2 line is updated. Running count of rule
+   changes made after a result: this entry adds none (a data entry registered before its data is read; the fallback
+   is the one 7.10 item 2 already states, written as an exact rule); (c) would add one if the user adopts it.
+
 ## risk candidate gm-3.0.0-risk: three sizing and limit rules (registered 2026-12-10; corrected the same day by the referee's review, BEFORE any code and before any number of the candidate)
 Source: the quant book review of 2026-12-10 (docs/research/global_macro/review_2026-12-10/REVIEW.md, W1-W3; diagnostics
 Q11, Q14, Q15 on the frozen book). This entry adds a VERSION that runs beside the frozen book. It changes no registered
