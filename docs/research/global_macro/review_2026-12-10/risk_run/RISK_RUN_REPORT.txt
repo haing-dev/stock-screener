@@ -1,0 +1,340 @@
+gm_risk run 1.0.0 (gm-3.0.0-risk, code 1.0.0) | started 2026-12-10 17:08 UTC | mode REAL
+MANIFEST tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | registered ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+INPUT IR3TIB01CAM156N.csv a4ba5f105d262f5437d9b37e6b0c503952225e12c7a7e88271150d0255bca600 ok
+INPUT IR3TIB01CHM156N.csv 56af8887baa0ba1e1aa224ae97e2849d615ec5c4db39ee3998e0b74651dc7bdc ok
+INPUT IR3TIB01DEM156N.csv 2f09eb1bf24ce950841e34eef72c098477fb553c45f920c59c91e730e776b1ca ok
+INPUT IR3TIB01EZM156N.csv edc2f757296bea0c05c123194f3ff5634b878c31c9dfcb82cd8e0471b9683fa9 ok
+INPUT IR3TIB01GBM156N.csv 681c86e9f373ee437ae898b7e842a4980d0456a58ab7301252f27d35c98500b0 ok
+INPUT IR3TIB01JPM156N.csv ff929ae93eb8845a73ffc63a3519544eee73e51ddac3a37a91e1e9a5a2dedead ok
+INPUT IR3TIB01SEM156N.csv 00118c44c688a7803fbb749dfcfb08d3fa7ec351e4e44b4afbcf9babe2298a4c ok
+INPUT IRSTCI01CHM156N.csv 01f24722f437680797baa45a1cb371f0719810028a00deae1fc8291abaa6dce9 ok
+INPUT IRSTCI01JPM156N.csv e591972c323d085c189f360fd9926073340dab74680b4113133025c8d7d90319 ok
+INPUT Y_SPY.csv 7d3e65626770ebf94956190fe56c3f791a4a7fb9ebfd95dcd856de67987a606f ok
+INPUT research/AUSLOLITONOSTSAM.csv 26a882a315b3784517666638039ac05a29844dd6cafb0d74ce8fe727f6830f11 ok
+INPUT research/BAA10YM.csv e7813e8d84b781a85f077a9dd4604e73a1ed5f2aac6d5187c53b825ac7d4c7bb ok
+INPUT research/BRALOLITONOSTSAM.csv e7c317cc49efcf4957f321b1254953380860be90bff7348ffb3f5e5e4866eb2b ok
+INPUT research/CANLOLITONOSTSAM.csv 5d0190429976499c1bd11cfb4f0dfec2934549be9ba807fc6a7894f07f77ceb3 ok
+INPUT research/CHELOLITONOSTSAM.csv 296c5592268f133112bdf6d28d4d518de5d1fb7cc73454477c16afdc90330f73 ok
+INPUT research/CHNLOLITONOSTSAM.csv 7820bc913232e77ec57e7553f54cabb27946867453d02eeaef9b6420397d7b77 ok
+INPUT research/CPALTT01BRM659N.csv 01575fa5e44b6130dfee476870f89c3ea44b507f691bf173091c3698ad583add ok
+INPUT research/CPALTT01CAM659N.csv 40fadb947c604bf2512ad934b922d168390691292fa22a6e87aa60a00ffa043a ok
+INPUT research/CPALTT01CHM659N.csv 5673da706d806048fbaa79eb456d26db81187061bcb6217b10f787bcf4f3660c ok
+INPUT research/CPALTT01CNM659N.csv 89cbc8815ed92c43bdc3b484dca93009791ee4f1326ca7bf9d61b4cf45a07ab8 ok
+INPUT research/CPALTT01DEM659N.csv 26485b15d3a7726e74e808e1357f79eff1f3cea0ad46acc383506e9f1667e8c2 ok
+INPUT research/CPALTT01FRM659N.csv 016a778acc8620b461c7bdd740e798286a619b0441f13b20206a87a4bada0f49 ok
+INPUT research/CPALTT01GBM659N.csv 7fe18eeefd902d6508cee6552bd1441855c9133b9f54a219c38fc5678f7062af ok
+INPUT research/CPALTT01INM659N.csv 77f50e4e0af766fa9bd84c24eb93543ff35674d43ae21b3f34999dc21f44d6bb ok
+INPUT research/CPALTT01JPM659N.csv c6d94b02a518452396d046c12637987b3d27229d1f37672bee6e425c46cf2ab7 ok
+INPUT research/CPALTT01KRM659N.csv 340520c884ffd2c4e6013fc9663d86b01954feb6915dfabd79f9dd59617d1286 ok
+INPUT research/CPALTT01MXM659N.csv f1b548d4247bd15dffa79c12660e5d78984b48b1225212774a09e9b930eae4c8 ok
+INPUT research/CPALTT01NOM659N.csv fdf0d6611422a436e5e1121e58aff23626cb4c28afaccb43a4aa74bd3960c01c ok
+INPUT research/CPALTT01SEM659N.csv 83268254a03009c23f1e7563b35f086b9b349dc4cc58ce5e7f02f16df78dfc12 ok
+INPUT research/CPALTT01USM659N.csv 4a8b6b96318d39e7ba3f8e4a9b2f359f3e28b4728e5faf984cfd39a99c59ccf3 ok
+INPUT research/CPALTT01ZAM659N.csv 13adfa171dfddb94db47ba15167f0f0773209a278dfc4d305b0b33f99b8f047b ok
+INPUT research/DEULOLITONOSTSAM.csv 55e634cff906d149666fea6419733ef9f164783c6fab232e02fe6a213a821ce5 ok
+INPUT research/DEXBZUS.csv d908c84072bee57aec3586629391202bcd4cc25ea0518122805c925c0235be46 ok
+INPUT research/DEXCAUS.csv 571ac6a1197977454a7401609bbc7c17535c848bdcd9d92d3fb554253320face ok
+INPUT research/DEXCHUS.csv 980e455183bd0c61c36f36163dfc6ab407eff9afdcd80070e132b17fe80c6bc4 ok
+INPUT research/DEXHKUS.csv 55570a7a685fc5f6f506661fdd80810aa71603a34e623c5b8792ac6c9ced3ced ok
+INPUT research/DEXINUS.csv 9c38bedac3037c7bdce67f04d3c2ea1ecbf939d2abc3be097c79c797b1866848 ok
+INPUT research/DEXJPUS.csv 5541beb2df0abfff522974d8996f3f3ff5759a188736a75a7ebe0e7260e75592 ok
+INPUT research/DEXKOUS.csv ea84f887c3136b10bbc4256ce38f57360843a5faa036ea9c1c5d44ccddcc57e2 ok
+INPUT research/DEXMXUS.csv 043a4af11d5d96df579cfaccd23594aa2f1eac5110012d149da79d6d10ead705 ok
+INPUT research/DEXNOUS.csv e6bda6c6bb82e4f22d2d0ba2905e7257cfadb0f818fe90af53090877c3de8948 ok
+INPUT research/DEXSDUS.csv 260105586b774a205ad0ca92b8f82972022724fe2f15220583af153bd1d6d64c ok
+INPUT research/DEXSFUS.csv a08a02c5033381c2f9a2e8feb7852b5bdb12f37263f84301c7221c68bda21032 ok
+INPUT research/DEXSZUS.csv 9696083cf8a4cc505b8a29a1fd29513182ffa35ac185cf32e885ca03ffee2119 ok
+INPUT research/DEXTAUS.csv 97d0be4bcc11c3eb8c2a1dc13c4aec9416a5dc3fcebf539bb018c49ecf380079 ok
+INPUT research/DEXUSAL.csv 773e34038b590c8f7d6e462223e7c145abe2c76f6c1324c472a84673ba527334 ok
+INPUT research/DEXUSEU.csv bcac1ff9ed42a15da0ace2a173371bc4090f66e49be048f01512656cb6e93c63 ok
+INPUT research/DEXUSNZ.csv 04608c51bae504485053a19073c4e289e7c1a84fba0a82247830cce76b27af90 ok
+INPUT research/DEXUSUK.csv 7ec3ea27199e07ff5fa915bef0d47a5ae378367ff412bcb6091eecad1085b522 ok
+INPUT research/DFII10.csv 3b8e5c2a20b56ff693ad62116192f31f6192ab95a54ad22727aef876acea8073 ok
+INPUT research/DGS10.csv 6dcd86a6560a17ba35038ea2a7b791ccbae6e5598bd2d7f7d577f4378a6e3763 ok
+INPUT research/DGS2.csv 7c3ec15a517d1a33c488acb8ecdd4cf669ff6fd7a79b25b588455fb2f597b1b0 ok
+INPUT research/DGS30.csv a543f080789f5d15a44fc59d155ed925e0cebc235882024829e3b6589e40ee2d ok
+INPUT research/DGS5.csv d91b8e127e61f4c635b2a1050c16bdb99169ec2b0a6d557751db57f96272fe75 ok
+INPUT research/D_000001_SS.csv a5d86201ba95fba24e4460df4938c6c6600468b7bd3cdc23591e3bd4d9226960 ok
+INPUT research/D_BZ_F.csv 114cef80f5f98f56a458ee1667e97b62d289d9f0d4fbe3de75ba43209f2f7ada ok
+INPUT research/D_CT_F.csv 7751320885978cc9c7f0e384ae967a064d4734d6181067073ab405c3f26fab6c ok
+INPUT research/D_EZA.csv 0f29299b1afef2737e888aeed33187a85b9d8e2ea4c6019219c59aa77d78da79 ok
+INPUT research/D_GC_F.csv 4c132525e6d30db11ff752457cccc825862c14bbfb0a0304b5bb53491143f66e ok
+INPUT research/D_HG_F.csv 2305a5311cfa3a7881144d2ee4ae8c50d5d8b6d26daf2c32831322f65359f901 ok
+INPUT research/D_KC_F.csv fd30685938f2a58d1a88b663bf635c1026091c8e1597b28a49a108e6a3100a19 ok
+INPUT research/D_LE_F.csv 5d348dcdd0d1fca52e7645821a30621f0d5cdf888172dbe90becf0571516ef5a ok
+INPUT research/D_PL_F.csv 0c8d4aa80b775a80791f8b3668017f7df024614ccaf342e7f550694967b48f09 ok
+INPUT research/D_SB_F.csv ed43365d20eb862c1883a0c52d03695eafe14306098fb6a65b5f11c8adac006a ok
+INPUT research/D_SI_F.csv 954f98177ed7afc75f7e6aa30f69673ca8b5d020a6b387f5fe9c5657371aed8e ok
+INPUT research/D_ZC_F.csv f485709e06e826eb87955ec49ebd7a8f90d5fd7efb5b7dcc95f9375ab570c89a ok
+INPUT research/D_ZS_F.csv adfe5e95f1b56fcf70e43a0da4205497c92f4cd421fe826170531659f4edd7bf ok
+INPUT research/D_ZW_F.csv 3d0ae81bcdbfb7aba7073fe65a92aa239c153b4e831dbf48e3db401a2fd123bf ok
+INPUT research/D__AXJO.csv d2c005544ef6615573e5d71a2d99018e75eac7e106762df3b9dd11738aea9fcb ok
+INPUT research/D__BSESN.csv e812fde2f8d468fa3d6c916455caa43c75fc2413d2f2c1a1db59dec1d77826db ok
+INPUT research/D__BVSP.csv 21843dad270f8c6da59f33b72f6b47d2d58b843dec751d9d0d090c8fa026b15c ok
+INPUT research/D__FCHI.csv 687ae18756418bf18f515775a961e8bcd2cb8ff48db74a1f5ccb8893fad5b5dd ok
+INPUT research/D__FTSE.csv 2e602f140936a36eea8b61466a64aa5bca9cc7a2880a2b00464707d116dc114f ok
+INPUT research/D__GDAXI.csv 097932d4921f99a21362a39973b4665e2915aee69b4e85ec8f4e681210deff3d ok
+INPUT research/D__GSPC.csv d4c692f0a478df71d65edd2b2ef12c287b7116fbb379ece473619679c7b40e06 ok
+INPUT research/D__GSPTSE.csv 7b52fed224b9341bc834d50f41e7d2b7806dfb700a24eb84f119586c4012d4e2 ok
+INPUT research/D__HSI.csv ddcfc1dc6cbc1004d95cddc5b48369735f1415b6372de4b1daeff29001e37cbd ok
+INPUT research/D__IXIC.csv b4f4185f116603d2f88d7d6c54ced8100d57f90115494b2e26697a37c904da76 ok
+INPUT research/D__KS11.csv 813747eebd05ce1a048dba7525c62c8afe2e0aca830ef5eb5d3b3c99ca63dc3a ok
+INPUT research/D__MXX.csv d7745fc27626d6d9dafd51e759e7c16dd318bf36c8cad289b2a7fb4d67a94c95 ok
+INPUT research/D__N225.csv b1a82155d1224ab1ab702be5f40bebe1bb706cd1d18b0b495518b4e60ded5d73 ok
+INPUT research/D__RUT.csv 857db432e7ac9458abae97d494a283da9fe7ae8367e205a2e1a70400c369c9c4 ok
+INPUT research/D__STOXX50E.csv 0c18e979cf31e5b7c74b9ce624f7414ef4a8af6a240876d8d852db7aac0f5c9c ok
+INPUT research/D__TWII.csv 978a96db691d7e0fecd5bc18b37220892bfea2e2b805f838d6c41191de629ebf ok
+INPUT research/FRALOLITONOSTSAM.csv df04cbad2e48882588081fa54c77c8c167c0ff3c7bbf1ae8ea13d70aa277931a ok
+INPUT research/GBRLOLITONOSTSAM.csv e3a91718c8b8721a1a6c7fd4fd058cc23293d4ef6426ca9c5f4b41fc80a0dff8 ok
+INPUT research/INDLOLITONOSTSAM.csv 962a8ff3a663b3b943d24defbad72eb43e9e0cbf5c5ff536bee5851c50106b9b ok
+INPUT research/INTDSRINM193N.csv bf96cdf358fd658294cddf639f893184897f17582289a5b749697ad7d5da7130 ok
+INPUT research/IR3TIB01AUM156N.csv 0ea9c1e03cb2c8a8816b543365f4d331de2ee716921ba49516382f70ff3d446e ok
+INPUT research/IR3TIB01CNM156N.csv c5334a74fd2967f6bd9cd08849680f891e883b64e3a81ec513385e333f12419a ok
+INPUT research/IR3TIB01FRM156N.csv c978a80fd4f844e9728dc40f7cecdb9315138b9ab6986d8ca8e9a076076ce0b9 ok
+INPUT research/IR3TIB01KRM156N.csv 5a6c60bfedcaf827150320c1040196418bf6139e9f95025ec3b704b1b4966716 ok
+INPUT research/IR3TIB01MXM156N.csv 53582e080744015003d459d32963c24345998f256228cdf7153d8f7c5725ba13 ok
+INPUT research/IR3TIB01NOM156N.csv 63bc10dcbfd1c529248e25316d2a7e465e1e064e1386593b1f1a89e17f36cc3f ok
+INPUT research/IR3TIB01NZM156N.csv 588b4bdf27b1827bde57ede37eb0a85600eeb2f52ab2c1aedb7e3703594e355a ok
+INPUT research/IR3TIB01USM156N.csv 899c4b260b8b492264a93853e0dcff7c8736dbb7d7b2e50a5ce914c16fa23ebd ok
+INPUT research/IR3TIB01ZAM156N.csv 69d1500449f09e9fc177d2bca295ec5228860af114353d02e80d7b87dee241aa ok
+INPUT research/IRSTCB01JPM156N.csv 0c73453b95e7d603332189da8ef8a3eb03883a4f1cad40bf54f28469ea92dede ok
+INPUT research/IRSTCI01BRM156N.csv 4729ff26b1e529d38b69175e95ab984f207bda47e2385e7abf27cca81e6442cc ok
+INPUT research/IRSTCI01KRM156N.csv cd0581e8e9544b5037941155e6b21b7a2847b3963468e7db145ecc5929d9c680 ok
+INPUT research/IRSTCI01ZAM156N.csv b4902306c1767b10f2de714c31156d81230f2e25358d8c183997cca512e73ade ok
+INPUT research/JPNLOLITONOSTSAM.csv 3724c80147bc6e1635314d0a62ac0b7eafb5be8bb301313b8c9de164eb849439 ok
+INPUT research/KORLOLITONOSTSAM.csv 94850b41b07156c9da5a37f6a482ff1905fdacad2b481829f779518b94a290eb ok
+INPUT research/MEXLOLITONOSTSAM.csv 13dd299a7f48d33c5d6360bb5d4a7e54cd69e5259f944f8aa605960536e9099e ok
+INPUT research/NBAUBIS.csv 501ebef60d4769a16bafb828ac57a52314a06d0a72f68b65544e3061f25edc39 ok
+INPUT research/NBBRBIS.csv 795952bd34b9473e07a7ea6de3bed8437614d71deb4b120bd1a794b3852da678 ok
+INPUT research/NBCABIS.csv 506b700e731d0d317fe407799d2f9151306b5b66c6227c3e0fa4630ebae1981f ok
+INPUT research/NBCHBIS.csv cc78d163f9e5c9fcb1892bf35400207bedc421a177594509dd60fed66f7cfbd5 ok
+INPUT research/NBCNBIS.csv e35f6a7b549a4d2b2b7d05bede22113fc15df108893485f690ac1a0a41810f0c ok
+INPUT research/NBGBBIS.csv 1490a38a266713a1ed51d0bbf4511cab1848b66353205eadd7ca02275d5065c7 ok
+INPUT research/NBINBIS.csv c203c5c6aacc94ae92a340ed86fe8d5d1d930111a1ca743d4adeba261a30b823 ok
+INPUT research/NBJPBIS.csv 9dc9f1063c17a4122d2544899ccb895a5884c9fb9c79f72b4573634b9d7f6a76 ok
+INPUT research/NBKRBIS.csv d1812f2f131f399e167956c7be3a9b073fdbae15e507d3831de031b35804e27b ok
+INPUT research/NBMXBIS.csv 57bc3e2cee1a3bedb9947ed7effcfbc03c8f3ccabdff1c8831b6a726e556017a ok
+INPUT research/NBNOBIS.csv ffbffd1037402fe19226b305a2f1d5df1e45a56919e76d3631aa42e879ba205e ok
+INPUT research/NBNZBIS.csv 5b3947e877ceca0802f53dba83e6b8de19e777d3dd249e46c90dc605669756a5 ok
+INPUT research/NBSEBIS.csv 58d05bd11ceef753d3890c4a28f2581f933ffbab5b7b7749bef28ee8d328d96f ok
+INPUT research/NBUSBIS.csv 67c8846426b29e7df8f5310b399de358cadabe6ee443ce884eb28c4bb54f68a0 ok
+INPUT research/NBZABIS.csv c46e1fa30b8871ff5fc6da8e55baf1a3fcd22bf00d165b318f3d084c61c14a58 ok
+INPUT research/NORLOLITONOSTSAM.csv bcd59fa91b961468356280613d666ae1c49394d169d15610544ea71e7539e334 ok
+INPUT research/NZLLOLITONOSTSAM.csv 457c0b6a8fdffc00b658153b43cbf85aca78bd14ead1abe546b56b06f87de796 ok
+INPUT research/RBI_CALLMONEY_M.csv 9bb122c913492c0436042cf1e7f5beae5260f152544c3c76744830e8ece1ad4c ok
+INPUT research/SWELOLITONOSTSAM.csv 96c6d4a55e31386e01037f5fbdc1e36f487c0c661fed08e55e1d9b6503203703 ok
+INPUT research/T10YIE.csv da5476361aac699b56e667b242832ea17bc204f860b510a442af30daae27cf2d ok
+INPUT research/TB3MS.csv cb5ace6b25a2e6c60997ccd660640090d509b17593bcd4a3f53b562a053edf8a ok
+INPUT research/USALOLITONOSTSAM.csv d3f9cafb8504d718c7f096b072b808e56181c5070b4349c94b19a5231e76b747 ok
+INPUT research/Y_000001_SS.csv 3258db55f5d6c3c80cccb730f50c5a1ff5b303a491508064366eb6f31d6a8102 ok
+INPUT research/Y_AUDUSD_X.csv 7e3746b64f5f1bcd83c6477539066eaad0bcc9074fedab22ac6ab95b181cc203 ok
+INPUT research/Y_BNO.csv aee23b1500af3c4e0c28cda4b893c6913d7fbfc9095e5e3d68bbf7495994b04e ok
+INPUT research/Y_BRL_X.csv 346991fa2949ab744942ccef0d32ab5a004e22db58824bf681e2e3f64804798e ok
+INPUT research/Y_BZ_F.csv a9b94564573b7c1e090721ca54f759fc604b49abe20cc65fcdf1e2bfbebe73ab ok
+INPUT research/Y_CAD_X.csv e9c6c5837fcbd7711d65a668a014c4dfbb23a8703f247c29f0864a594d9b3806 ok
+INPUT research/Y_CHF_X.csv adcdafdeb6e27b6b7d24ff4539d6f606e6dde64c5ea4c1f7147849d811c94c48 ok
+INPUT research/Y_CL_F.csv 4967879056bff2e46d27e89d52d2784fcb50ba20d8ba595a2edaba1a2f8a2039 ok
+INPUT research/Y_CNY_X.csv f2b7c309a758c9ae171596ca39dd92e9256f4cae25b86cdd5771a95f6ced60ee ok
+INPUT research/Y_CORN.csv 3022bbd4f1bd09b9b377c2d13ea991020ebd145d34330612adb285d0c4506c3c ok
+INPUT research/Y_CPER.csv 9b401dfeb7473bc38ad7e4e9b25d8e8ab7edacf580a43ad62566e6ee87537856 ok
+INPUT research/Y_CT_F.csv 640e1ad75d9b2abbac79cb009083cd1d99df1e8711893010b6b137ee27d09dc7 ok
+INPUT research/Y_EURUSD_X.csv 1baac2c640608f5ea05452435908084c647d2753c96c2e4dae0afbe582d5b98e ok
+INPUT research/Y_EWA.csv 7b7a2679d71131af0f0a5dccec81def096834836c713c901540b97e098080466 ok
+INPUT research/Y_EWC.csv 0389c6cb5c43d91e1cfd597ec5152c50c8dac40b6fe38de2913198475cba47b0 ok
+INPUT research/Y_EWG.csv b4bf2c75513fc0786e8483e47534271f246afc4a4b4879e4d52eae11c6580d17 ok
+INPUT research/Y_EWH.csv 7d2492c580232e4904501f3a530dfa4c8ac2e8404abc03a3564e960dfdfff4a9 ok
+INPUT research/Y_EWJ.csv 8121a54bacb3dd13421f651db742a1b55a82304146e0beceaae6c33a586aebe7 ok
+INPUT research/Y_EWQ.csv a7468ca9cd7690f504f08ae41664b31866f55af9a7ede4c2b5847222c23ed7de ok
+INPUT research/Y_EWT.csv 31362c0b0b168097b72f7b9ec64aa42707467484ce2a57a1f9cb1131e2a19649 ok
+INPUT research/Y_EWU.csv 2e74c39a04894e8117b70143bcad03ffcbe326dacd19789cee99afcab90ff105 ok
+INPUT research/Y_EWW.csv d09e3b870c3987d04b12d40c6f80f49a83368eb2d4349e3a1a3d3d0fceaa6dad ok
+INPUT research/Y_EWY.csv cb6acbdc3db4048e0d80366517a4ac37614ae05fac7766ba8650377f6a50d6aa ok
+INPUT research/Y_EWZ.csv bd0eee7967e705a4af88d5528d2afccdad719c89094a62cf95ca7a5e5960a5b9 ok
+INPUT research/Y_EZA.csv 13e12ba98a294184d98c7c7c16d6b40146d4843b0f90af90601eb0a213e84042 ok
+INPUT research/Y_EZU.csv 683760d701f87c1fd07c609d50ef5313002526858c2565cabe7e3a38d5d47aeb ok
+INPUT research/Y_FXI.csv 3791a8a57ea531c5bd612f2d3af6f31b9bc5c462067b76d7dee241893e0c012e ok
+INPUT research/Y_GBPUSD_X.csv 497aa54ca97d1a8a15fd32a55c29848a1fa1bb0cac385be4d31acfbc0f95c409 ok
+INPUT research/Y_GC_F.csv c11555c584a48b4343b00508c33051bb71ea012d13834df661f1a74053afb20b ok
+INPUT research/Y_GLD.csv 0da397eacc01358142dd1ddc92c1a26b8695233363ce0a0bfc7f3abeec3276bd ok
+INPUT research/Y_HG_F.csv b91978f3914fee8770b9ea837d7f8ae9d9df389b7df413a591aeb889a254b725 ok
+INPUT research/Y_HO_F.csv 04b717b59978cf9a9309f077c734b217a1758e4aebb74f327b41b6a454eccee4 ok
+INPUT research/Y_INDA.csv 15b503a98cf818b713305b1af99ed4cba6b119f83a7c88dcb50a9092c55754ab ok
+INPUT research/Y_INR_X.csv 959203a1494b53601bd9f43159fbb47bd21bf083871a0269f332da447aed296e ok
+INPUT research/Y_IWM.csv c568efcd4c25ccad49cf6182bfd29932f10678621ae054e56e3860efe4f7fae3 ok
+INPUT research/Y_JPY_X.csv 4dba0a542a0e936ff0bc1195439358c60bf7f18e58db1acc281dfdf5e77f3feb ok
+INPUT research/Y_KC_F.csv 590695d953ae8cf4dcc677cbf575b12ed832be1d7234161ef4094cfe65cd83d4 ok
+INPUT research/Y_KRW_X.csv 735fff136bd043471b33e67235513036009758ad6ffb535f78c251e253edae61 ok
+INPUT research/Y_LE_F.csv bb3dfee59f3149bfcbc6dd5ad2ba61d93e4c2ae28857055a3d43164bfbe1966f ok
+INPUT research/Y_MCHI.csv 46a2a165e765980ea0aff47efce8f56810c6dd8ca22e88ea73a32fbb04adfcba ok
+INPUT research/Y_MXN_X.csv 9b8beabb3c2d185c316ad20df105c6b50d4e1dd168f57ac1e67964342772d337 ok
+INPUT research/Y_NG_F.csv 2835ff031e954d71c3b9481e34f3deefb7ac5b5896842fb2176abd7adeac19c6 ok
+INPUT research/Y_NOKUSD_X.csv a4e5ee47ccf77dcf508a8a5bacf417ef43d444fd5eec9ca299e2bc28690846c4 ok
+INPUT research/Y_NZDUSD_X.csv ea9e3509cc2b96aacb5c10bfe593962328052055a0e22b30d1c14e6ca8d841e5 ok
+INPUT research/Y_PL_F.csv aac7d745ca43f628f1e8ab4e026703356105060733370ea3cb5879238eb16580 ok
+INPUT research/Y_PPLT.csv c569d3ed2657e53cae59fb426826a8a67c2db46390f01e72fc1220f0caa1e435 ok
+INPUT research/Y_QQQ.csv d5e9685ed7e2a5836f756222f2024e7dabe59ae31087ab827099530f5548ee11 ok
+INPUT research/Y_RB_F.csv f1621c6ce868a8b2a055a4f8a77d56c5525bdf116e6f71ea6b02aa9939ddf40c ok
+INPUT research/Y_SB_F.csv 50118f57b2d2a2289bc9b72b8e5517dedacfd901b95a4abd46b5016a84e8f79a ok
+INPUT research/Y_SEKUSD_X.csv babb0e127e24675b9f8623f2469b18bcc66a55139c6726289508da5e4cd10e9d ok
+INPUT research/Y_SI_F.csv 8035ffadc1961a6e74274e8020061588d19d25e9652587b237f411415b5f49ce ok
+INPUT research/Y_SLV.csv a25719ca41bc8c5bc60569a0462acea6ea99bbdf55950db4bcebc6e0942d31da ok
+INPUT research/Y_UNG.csv 97938945c331d1c16430692c2e8e09ff3c36c108e2bb75835fdabac90dfe4f43 ok
+INPUT research/Y_USO.csv 1220540d40bf92d5322c9809c62af12e8b8d32e55cbf4910da3b199bdc8a4cb5 ok
+INPUT research/Y_WEAT.csv b36760e28ade0bd1ec6417e07c72e3743c7f115578f9a6dc3d60e987a00eb68d ok
+INPUT research/Y_ZAR_X.csv 15eb3ed476cc81e8003ff2f416e3f105bebd1b721f029e010bdad857d2c5d6ad ok
+INPUT research/Y_ZC_F.csv d71ba824d0179be986aafcf9d1803f2ecbadedcd6d6a7a8cf58271c19e1019ef ok
+INPUT research/Y_ZS_F.csv 0a3e315de3603c5bf8c672390aac35a635d8b241f1747cb3baae76cf5d7a42f2 ok
+INPUT research/Y_ZW_F.csv 378b18715796c90e39dd172ed47e6e7931f1f1a87176678c198624b2d9d8a886 ok
+INPUT research/Y__AXJO.csv f77741ca8701e8174748d2c77a69407b1f72b7b087f4f1029bb07c6b45e6e004 ok
+INPUT research/Y__BSESN.csv 669937f55adc2fb0cea2db4cbc14e7254032c1aace886dbef0cb0d95703defc7 ok
+INPUT research/Y__BVSP.csv fae134b1548a74818de26f4a3ead908f639c51bfc78eeab69d20dd27a0de7516 ok
+INPUT research/Y__FCHI.csv 47597731b410fdbe61e1e718b476b2176cfea4fabf4f15e70be29eed4c87c59f ok
+INPUT research/Y__FTSE.csv baab5f589b591ccd12f4e238d43d48b46f7d673257eabc378cb9bcde5f83a9bd ok
+INPUT research/Y__GDAXI.csv 2d786a58a342377703e6de7437f88a1fdc06f5455092f0ea84eeae40a568ed2d ok
+INPUT research/Y__GSPC.csv 590e66999a5346ff81ae032ed154b2690dc1ea6ae63a8a1a2c7d9f328ea8613e ok
+INPUT research/Y__GSPTSE.csv cec98c8d978f7d9e603aeb39207100b42b17ba77945df6d119ea742341c9be25 ok
+INPUT research/Y__HSI.csv a15c36bd85158548d92d8ee11e8ee35af874184de7c922004818eb881c7b5e5e ok
+INPUT research/Y__IXIC.csv 24426854df89bdefa2d9e0c2675a707ae5714f9a475f98e18d881cee17fac017 ok
+INPUT research/Y__JN0U_JO.csv 36f5c13b7514e377ce0e595beaed4d4202024b5d223dea202aeca3db5e267cec ok
+INPUT research/Y__KS11.csv a92df958da28f5c67c1e2aa587da569faabf5b1d08ce7831c8dacd6d1248ca0d ok
+INPUT research/Y__MXX.csv 4fd939812b25d7d4af7b7419e83511d42272e36efa853cf0248e615fefdff8f5 ok
+INPUT research/Y__N225.csv c1f877ba26c4f97dbf48e4b339de9e017390d9e495f0ec2e61cf52f61cc29045 ok
+INPUT research/Y__NSEI.csv 2838ad4855de461a7ba692b150e6bdc123498ac0d2d1a9fba8b1815b674f87fc ok
+INPUT research/Y__RUT.csv 6750678c7d83d34c74a84d6c06f4222446fc1bc9ad38eafe98b64a6d763c665d ok
+INPUT research/Y__STOXX50E.csv 13f256997ddb540d7187a3e78114c374eafe79ac470dd0657e3ccc514bd18a6e ok
+INPUT research/Y__TWII.csv 2e1a9387a12079d493c16a68d6ea33d5fdb571d964d0dd17dd75f1c69fae107f ok
+INPUT research/ZAFLOLITONOSTSAM.csv dabb7f74f21f50718a2ba26105ce38337ac05f4e0154d3cd51afeb1bc86e82f0 ok
+INPUT research/aqr_commodities_long_run.xlsx eeb89c65fa7dca2bfbbebb7af2cbecade7b470d6a4da52883e9413a162b5fe75 ok
+INPUT research/cb_au_f2.csv 8564e248506db7610497ede69f0a6f8b97a33467b6783e82a750f7b4d668da75 ok
+INPUT research/cb_au_f2_hist.xls 5cf24d18a93545b8873df925efa385cd7901eec591eb084d0ba19448de845e66 ok
+INPUT research/cb_ca_yields.csv 5663c614423c94baaaadf42880b361f30dc880106da5b667935aa64a9fe78d07 ok
+INPUT research/cb_ca_yields_legacy.csv 0fc6900accb7e01d7a11b95b0a137fbb7be8ca53bd876d034df0c16b1b475482 ok
+INPUT research/cb_de_10y.csv 814a8c19d64833c5b9f3a8019566e522e860df2f6b0714067d0bd70f5e386986 ok
+INPUT research/cb_de_10y_m.csv 8b1b374f639c58af988bb6420cfdb9d5534ce5eecbc69a7f5f6fb1bd52d4987b ok
+INPUT research/cb_de_2y.csv 819e4c359cea8b8aced3eb465438c8c63e4153845021f55be2d0e879d7586829 ok
+INPUT research/cb_de_2y_m.csv edf7b0d97c778a92a69fdc79e7c34b74ad933c9de9a821c7cc5900276e851cc4 ok
+INPUT research/cb_gb_yields.csv b7abaecc71dd23169141cbb2e3094e07aed10f8a25783b91bf4af13cc19b066b ok
+INPUT research/cb_jp_jgb_all.csv ffeb33ecaf557f4e443b9aebc0a2d66550dbd3d9648dcf6a61dd552fc5d7ccdd ok
+INPUT research/cb_jp_jgb_recent.csv 7eb3b736e6d94caca5941bf0d2b202a1a74618563c8cece43a3e0abde3ecacf6 ok
+INPUT research/eia_cl1.xls 9cc86a1300ed8ae3f4d63d6b40940c6f8a6e27f8387510d1d9c36d455bfb6955 ok
+INPUT research/eia_cl2.xls 8e1fdd6527cab5aeb33b1c5c5ee80c9e89386c1f04d182a12cc0c71f6e85671a ok
+INPUT research/eia_cl3.xls ee8f07db822d1b604ce5135c957946f747fc80a4695ef74a71c6d349add681fd ok
+INPUT research/eia_cl4.xls d422d3dcee4316aa32f662282a9558e4143a618127e61bf3f8d026dc2646d8c6 ok
+INPUT research/eia_ho1.xls a28ba468e5a1d5e5243771fbacf5ed00df91a2eaa02dec317a99a18d32a80907 ok
+INPUT research/eia_ho2.xls a181731f11c8bf0dda4d1dd3e2be959cec1abf9b170344c4303f257debf9c7c3 ok
+INPUT research/eia_ho3.xls 472dd52873a8249aa0b56ff5c333f049e85724d5a8b9b458fd9926733102b88a ok
+INPUT research/eia_ho4.xls 89f31241fe426fe11b2b4c8eb84a5374fc5413871a036e3664fadf3d993b5629 ok
+INPUT research/eia_ng1.xls 48f6a770a92bfe98754a9f774d53bf2f16ee4def3c302503462a11c2903bdf38 ok
+INPUT research/eia_ng2.xls bedc7c0064b853d983490ee0e6344ad2a4e38271c7e8373c58403e39ff0bcdb0 ok
+INPUT research/eia_ng3.xls 071fb98d245ceb0de9feb942704cda83ac2aff63456a629ca97a20a50c5ce8f9 ok
+INPUT research/eia_ng4.xls 0a12c159b00f215e980e5f9566f9b892560780bf2eaf8976ec761e748d6949fe ok
+INPUT research/eia_rb1.xls 71e9159cb6035ec9314700b3744b26d29fdd07b8caafffd1f700445c0aeb9d83 ok
+INPUT research/eia_rb2.xls a1c00f9cef89b75bf79417b03af94980a379b8a40b48aeac61e31e46ddf125d6 ok
+INPUT research/eia_rb3.xls 0a85551603a14ed95915dff969c29740a38f4920be6b4977bf3183906a90d85c ok
+INPUT research/eia_rb4.xls dd43b9e30649586aeb04729cdf7d262862784a3d935d08f56d78f4259822e9c4 ok
+INPUT research/french_5f.zip 17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26 ok
+INPUT research/french_intl_countries_ff.zip 6041ff104726d6aadfea76c4ef25af35594e799b90064b76b6bb83bd4acb0091 ok
+INPUT research/french_intl_countries_ff_xdiv.zip 7b59ed2908f984acb6a9f1e4709a054c7f4e3b2c69a7337c8e8a711d33afe8db ok
+INPUT research/msci_manual_gross_local.csv 12defc19ec85ed4a388731f13083df3ef9d04160bb1fb71c02eb78fbc0def775 ok
+INPUT research/oecd_cli.csv 9572ad07c7862e9fc064192fee2abf60717f3651f9610c74864fd8cea87a67f9 ok
+INPUT research/oecd_cpi_yoy.csv c63fed6b584b37d6cfeb6363c6250ecfe3ff3664a60068087460d5d5cf3301d1 ok
+INPUT research/wb_pinksheet_monthly.xlsx ea1c350827878ea3bbe30e3cda16a13fd3bd5b409b8458940dc94a36b5a33154 ok
+MANIFEST CHECK PASS | 239 files in the store, 239 listed, 0 differ or unlisted, 0 missing
+JOB gm_risk run 1.0.0 (gm-3.0.0-risk, code 1.0.0) | engine gm-2.2.1 | gm_engine gm_engine-1.3.0
+GM CODE vs freeze record FREEZE_2026-11-28.json: IDENTICAL (21 files) | engine_ref.json IDENTICAL | A1_INCUMBENT hash 77374d7bef (frozen 77374d7bef)
+CONFIG incumbent  gm-2.0.4-candidate-x1        hash 77374d7bef | vol_floor no | cost_ceiling no | gross_weights no
+CONFIG candidate  gm-3.0.0-risk                hash ed349d7609 | vol_floor yes | cost_ceiling {"max": 0.1, "avg_months": 12, "min_months": 6} | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+CONFIG F1 alone   gm-3.0.0-risk-F1-alone       hash 9ee5692249 | vol_floor yes | cost_ceiling no | gross_weights no
+CONFIG F2 alone   gm-3.0.0-risk-F2-alone       hash 820d8febbc | vol_floor no | cost_ceiling {"max": 0.1, "avg_months": 12, "min_months": 6} | gross_weights no
+CONFIG F3 alone   gm-3.0.0-risk-F3-alone       hash 496069c9e3 | vol_floor no | cost_ceiling no | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+F1 ratio 0.50 min_group 3 groups: equities eq_us_spx,eq_us_ndx,eq_us_r2k,eq_eu_stoxx50,eq_de_dax,eq_gb_ftse,eq_fr_cac,eq_jp_nikkei,eq_ca_tsx,eq_au_asx,eq_hk_hsi,eq_cn,eq_kr_kospi,eq_tw,eq_in,eq_br_ibov,eq_mx_ipc,eq_za; currencies fx_eur,fx_jpy,fx_gbp,fx_chf,fx_aud,fx_nzd,fx_cad,fx_sek,fx_nok,fx_mxn,fx_brl,fx_krw,fx_zar; commodities cm_wti,cm_brent,cm_natgas,cm_heatoil,cm_gasoline,cm_gold,cm_silver,cm_copper,cm_platinum,cm_corn,cm_wheat,cm_soybeans,cm_sugar,cm_coffee,cm_cotton,cm_cattle; notes_2y bd_us_2y,st_de_2y,st_ca_2y,st_au_2y,st_jp_2y; notes_5y bd_us_5y,st_gb_5y; bonds_10y bd_us_10y,bd_us_30y,bd_de_10y,bd_gb_10y,bd_jp_10y,bd_ca_10y,bd_au_10y | never floored: cm_aqr_ew,sp_us_2s10s,sp_us_breakeven10,sp_de_2s10s
+INPUTS built (98s): design inputs cut at the seal vs uncut inputs on design months, cells that differ (expected 0): R 0, D 0, S.E 0, S.C 0, S.V 0, days 0
+NAMES incumbent  vs 65 panel columns: PASS
+NAMES candidate  vs 65 panel columns: PASS
+NAMES F1 alone   vs 65 panel columns: PASS
+NAMES F2 alone   vs 65 panel columns: PASS
+NAMES F3 alone   vs 65 panel columns: PASS
+F2 break-even (no data): excluded when the 12-month mean of v* < 20 x c x (n + 1): eq_us_spx 1.0%, eq_us_ndx 1.0%, eq_us_r2k 1.0%, eq_eu_stoxx50 2.0%, eq_de_dax 2.0%, eq_gb_ftse 2.0%, eq_fr_cac 2.0%, eq_jp_nikkei 2.0%, eq_ca_tsx 2.0%, eq_au_asx 2.0%, eq_hk_hsi 2.0%, eq_cn 1.0%, eq_kr_kospi 1.0%, eq_tw 1.0%, eq_in 1.0%, eq_br_ibov 1.0%, eq_mx_ipc 1.0%, eq_za 1.0%, bd_us_2y 1.0%, bd_us_5y 1.0%, bd_us_10y 1.0%, bd_us_30y 1.0%, bd_de_10y 1.0%, bd_gb_10y 1.0%, bd_jp_10y 1.0%, bd_ca_10y 1.0%, bd_au_10y 1.0%, st_de_2y 1.0%, st_gb_5y 1.0%, st_ca_2y 1.0%, st_au_2y 1.0%, st_jp_2y 1.0%, fx_eur 2.0%, fx_jpy 2.0%, fx_gbp 2.0%, fx_chf 2.0%, fx_aud 2.0%, fx_nzd 2.0%, fx_cad 2.0%, fx_sek 2.0%, fx_nok 2.0%, fx_mxn 8.0%, fx_brl 8.0%, fx_krw 8.0%, fx_zar 8.0%, cm_wti 10.4%, cm_brent 10.4%, cm_natgas 15.6%, cm_heatoil 10.4%, cm_gasoline 10.4%, cm_gold 4.8%, cm_silver 4.8%, cm_copper 4.8%, cm_platinum 4.8%, cm_corn 4.8%, cm_wheat 4.8%, cm_soybeans 4.8%, cm_sugar 4.8%, cm_coffee 4.8%, cm_cotton 4.8%, cm_cattle 4.8%, cm_aqr_ew 4.8%, sp_us_2s10s 3.0%, sp_us_breakeven10 3.0%, sp_de_2s10s 3.0%
+RUNS done: 5 books x (design, 2011-2026) at k = 1 (103s)
+R13 era table: tools/bbgq/lib/repairs2.py sha256 2b802fe7f9108eefbd9e0ed0e2c4de4841340fb5ee0925517d02bb2ad0ddcf8f, read unchanged (ERA_MULT [('1992-12', 6.0), ('2002-12', 2.0)])
+
+====================================================================================================
+DESIGN BLOCK: sealed runs (seal='design'), k = 1, costs x 1, earning months 1975-01..2010-12
+====================================================================================================
+RISK (i) largest single-market loss (position decided at m-1 x k = 1 return in m, before costs, fraction of capital): incumbent -0.09893 | candidate -0.04490 | holds if the candidate's is strictly above: HOLDS
+   five largest losses incumbent: fx_brl 1999-01 -0.09893; eq_au_asx 1987-10 -0.04527; eq_gb_ftse 1987-10 -0.03525; cm_wti 1990-08 -0.02507; fx_cad 1980-03 -0.02490
+   five largest losses candidate: eq_au_asx 1987-10 -0.04490; fx_cad 1976-11 -0.03695; eq_gb_ftse 1987-10 -0.03496; fx_aud 1976-11 -0.03378; cm_wti 1990-08 -0.02522
+RISK (ii) 1975-1989 share of earning months cut by the 5x limit (own weighted gross after the per-market cap > 5.0): incumbent 0.2000 (36 of 180) | candidate 0.0778 (14 of 180) | HOLDS
+RISK (ii) 1990-2010 share of earning months cut by the 5x limit (own weighted gross after the per-market cap > 5.0): incumbent 0.2619 (66 of 252) | candidate 0.0079 (2 of 252) | HOLDS
+RISK (iii) cost per unit of risk (mean cost charged x 12 / std of monthly gross x sqrt 12): incumbent 0.10946 (cost 1.130% of capital a year) | candidate 0.09541 (cost 1.011% a year) | holds if not higher: HOLDS
+RETURN 7.7 H1: gm.stats.paired_sr_test(incumbent net, candidate net, n=10000, block=6, seed=20261101) on common earning months: n 432 (432 expected) | dSR -0.1457 | lb95 -0.2634 | p 0.9574 | holds if identical or lb95 > -0.10 strictly: DOES NOT HOLD
+   printed, not gating: gm.stats.noninferiority H1 False, H2 dSR at twice the costs -0.1328, H3 (tail test 5) True [dd_inc -0.1790, dd_cha -0.1753, wm_inc -0.1790, wm_cha -0.1753, n 432]
+   H3 with both books rescaled to 10% realised volatility over 1975-01..2010-12 (factors 0.970 / 0.945): True [dd_inc -0.1737, dd_cha -0.1656, wm_inc -0.1737, wm_cha -0.1656, n 432]
+
+DECISION | (i) HOLDS | (ii) HOLDS | (iii) HOLDS | RISK HOLDS | RETURN FAILS | CONSEQUENCE 7b
+7b: RISK holds, RETURN does not -> the live line 'risk' labelled 'shadow: lowered the 1975-2010 Sharpe by more than the 0.10 margin'; headline unchanged.
+   (applied only after the independent check of this run, CHECK_RISK_RUN.md, 7e step 6)
+
+REPORTED, NO GATE (design months)
+  incumbent 1975-1989 net  months 180 | return 12.48%/yr | volatility 10.24% | Sharpe 1.219 | worst month -17.90% | worst fall -17.9% | skew -1.22 | excess kurtosis 10.50
+  incumbent 1990-2010 net  months 252 | return 16.34%/yr | volatility 10.35% | Sharpe 1.578 | worst month -9.56% | worst fall -16.9% | skew 0.36 | excess kurtosis 1.66
+  candidate 1975-1989 net  months 180 | return 11.51%/yr | volatility 10.34% | Sharpe 1.113 | worst month -17.53% | worst fall -17.5% | skew -0.92 | excess kurtosis 9.88
+  candidate 1990-2010 net  months 252 | return 15.07%/yr | volatility 10.75% | Sharpe 1.401 | worst month -6.76% | worst fall -10.6% | skew 0.42 | excess kurtosis 1.26
+  F1 alone  1975-1989 net  months 180 | return 12.30%/yr | volatility 10.16% | Sharpe 1.211 | worst month -17.85% | worst fall -17.9% | skew -1.20 | excess kurtosis 10.65
+  F1 alone  1990-2010 net  months 252 | return 15.62%/yr | volatility 10.34% | Sharpe 1.510 | worst month -6.19% | worst fall -12.7% | skew 0.52 | excess kurtosis 1.40
+  F2 alone  1975-1989 net  months 180 | return 11.13%/yr | volatility 10.01% | Sharpe 1.113 | worst month -17.56% | worst fall -17.6% | skew -1.20 | excess kurtosis 10.57
+  F2 alone  1990-2010 net  months 252 | return 14.83%/yr | volatility 10.44% | Sharpe 1.421 | worst month -6.72% | worst fall -10.4% | skew 0.47 | excess kurtosis 1.41
+  F3 alone  1975-1989 net  months 180 | return 13.24%/yr | volatility 10.55% | Sharpe 1.256 | worst month -17.90% | worst fall -17.9% | skew -1.06 | excess kurtosis 9.67
+  F3 alone  1990-2010 net  months 252 | return 17.11%/yr | volatility 10.92% | Sharpe 1.567 | worst month -9.56% | worst fall -16.9% | skew 0.32 | excess kurtosis 1.37
+  F1 alone  RISK measures, described only (never chosen between): (i) -0.04508 | (ii) 1975-1989 0.1944 / 1990-2010 0.2103 | (iii) 0.10193 (cost 1.048%/yr)
+  F2 alone  RISK measures, described only (never chosen between): (i) -0.04507 | (ii) 1975-1989 0.1389 / 1990-2010 0.1548 | (iii) 0.09524 (cost 0.978%/yr)
+  F3 alone  RISK measures, described only (never chosen between): (i) -0.09893 | (ii) 1975-1989 0.0222 / 1990-2010 0.0238 | (iii) 0.11142 (cost 1.202%/yr)
+  PC record 1975-1989 (gm/site_data/series.csv book) months 180 | return 13.00%/yr | volatility 10.62% | Sharpe 1.224 | worst month -19.02% | worst fall -19.0% | skew -1.39 | excess kurtosis 11.21
+  PC record 1990-2010 (gm/site_data/series.csv book) months 252 | return 16.55%/yr | volatility 10.36% | Sharpe 1.597 | worst month -9.59% | worst fall -16.8% | skew 0.32 | excess kurtosis 1.60
+  incumbent (this run) vs PC record 1975-2010: correlation 0.9891 over 432 common months
+  incumbent 1975-1989 gross notional unweighted mean 3.24 largest 5.00 | weighted (own weights) mean 3.24 largest 5.00
+  incumbent 1990-2010 gross notional unweighted mean 3.85 largest 5.00 | weighted (own weights) mean 3.85 largest 5.00
+  candidate 1975-1989 F1 market-months floored 272 | per market fx_cad 134, fx_krw 103, st_jp_2y 9, fx_zar 9, eq_us_r2k 7, eq_us_ndx 3, fx_sek 3, eq_jp_nikkei 2, bd_jp_10y 1, st_de_2y 1
+  candidate 1975-1989 F2 market-months excluded 163 | exits 4 (cost out 0.0518% of capital in total), re-entries 3 (cost in 0.0246%) | per market fx_krw 98, st_jp_2y 40, fx_zar 25
+  candidate 1975-1989 F2 under the R13 era-cost table (repairs2 form 'a': x6 to 1992-12, x2 1993-01..2002-12, by the month the cost is charged) would exclude 2774 market-months | per market st_de_2y 180, fx_cad 180, cm_aqr_ew 180, sp_de_2s10s 180, fx_nok 179, st_jp_2y 177, fx_jpy 176, fx_sek 163, fx_gbp 160, bd_us_2y 157, fx_aud 146, sp_us_2s10s 146, fx_zar 114, fx_nzd 108, eq_jp_nikkei 102, fx_krw 98, fx_chf 64, bd_us_5y 63, bd_de_10y 56, bd_us_10y 54, cm_wti 53, bd_us_30y 26, bd_jp_10y 12
+  candidate 1975-1989 gross notional unweighted mean 3.25 largest 9.72 | weighted (own weights) mean 2.42 largest 5.00
+  candidate 1990-2010 F1 market-months floored 434 | per market fx_cad 100, fx_krw 85, st_jp_2y 72, cm_gold 39, fx_brl 36, eq_au_asx 33, cm_cattle 29, bd_jp_10y 18, cm_platinum 14, cm_silver 4, fx_mxn 2, cm_corn 2
+  candidate 1990-2010 F2 market-months excluded 421 | exits 14 (cost out 0.0786% of capital in total), re-entries 14 (cost in 0.0116%) | per market fx_krw 95, st_jp_2y 78, fx_mxn 70, sp_de_2s10s 66, sp_us_2s10s 45, fx_brl 41, fx_zar 14, sp_us_breakeven10 12
+  candidate 1990-2010 F2 under the R13 era-cost table (repairs2 form 'a': x6 to 1992-12, x2 1993-01..2002-12, by the month the cost is charged) would exclude 1803 market-months | per market st_jp_2y 233, sp_de_2s10s 208, sp_us_2s10s 190, st_de_2y 155, fx_zar 149, fx_krw 138, fx_mxn 130, bd_us_2y 110, cm_aqr_ew 104, fx_brl 45, fx_cad 41, fx_jpy 35, fx_nzd 35, cm_wti 35, fx_aud 34, fx_nok 29, bd_us_5y 28, fx_sek 27, fx_gbp 20, bd_de_10y 13, st_au_2y 13, sp_us_breakeven10 12, fx_chf 8, st_ca_2y 7, eq_ca_tsx 2, cm_natgas 2
+  candidate 1990-2010 gross notional unweighted mean 3.78 largest 7.38 | weighted (own weights) mean 2.79 largest 5.00
+  F1 alone  1975-1989 F1 market-months floored 272 | per market fx_cad 134, fx_krw 103, st_jp_2y 9, fx_zar 9, eq_us_r2k 7, eq_us_ndx 3, fx_sek 3, eq_jp_nikkei 2, bd_jp_10y 1, st_de_2y 1
+  F1 alone  1990-2010 F1 market-months floored 434 | per market fx_cad 100, fx_krw 85, st_jp_2y 72, cm_gold 39, fx_brl 36, eq_au_asx 33, cm_cattle 29, bd_jp_10y 18, cm_platinum 14, cm_silver 4, fx_mxn 2, cm_corn 2
+  F2 alone  1975-1989 F2 market-months excluded 164 | exits 4 (cost out 0.0536% of capital in total), re-entries 3 (cost in 0.0165%) | per market fx_krw 98, st_jp_2y 41, fx_zar 25
+  F2 alone  1975-1989 F2 under the R13 era-cost table (repairs2 form 'a': x6 to 1992-12, x2 1993-01..2002-12, by the month the cost is charged) would exclude 2774 market-months | per market st_de_2y 180, fx_cad 180, cm_aqr_ew 180, sp_de_2s10s 180, fx_nok 179, st_jp_2y 177, fx_jpy 176, fx_sek 163, fx_gbp 160, bd_us_2y 157, fx_aud 146, sp_us_2s10s 146, fx_zar 114, fx_nzd 108, eq_jp_nikkei 102, fx_krw 98, fx_chf 64, bd_us_5y 63, bd_de_10y 56, bd_us_10y 54, cm_wti 53, bd_us_30y 26, bd_jp_10y 12
+  F2 alone  1990-2010 F2 market-months excluded 433 | exits 13 (cost out 0.0792% of capital in total), re-entries 13 (cost in 0.0097%) | per market fx_krw 95, st_jp_2y 89, fx_mxn 70, sp_de_2s10s 66, sp_us_2s10s 45, fx_brl 42, fx_zar 14, sp_us_breakeven10 12
+  F2 alone  1990-2010 F2 under the R13 era-cost table (repairs2 form 'a': x6 to 1992-12, x2 1993-01..2002-12, by the month the cost is charged) would exclude 1824 market-months | per market st_jp_2y 244, sp_de_2s10s 208, sp_us_2s10s 190, st_de_2y 155, fx_zar 149, fx_krw 138, fx_mxn 130, bd_us_2y 110, cm_aqr_ew 104, fx_cad 47, fx_brl 46, fx_jpy 35, fx_nzd 35, cm_wti 35, fx_aud 34, fx_nok 29, bd_us_5y 28, fx_sek 27, fx_gbp 20, bd_de_10y 13, st_au_2y 13, sp_us_breakeven10 12, fx_chf 8, st_ca_2y 7, cm_cattle 3, eq_ca_tsx 2, cm_natgas 2
+  F3 alone  1975-1989 gross notional unweighted mean 3.53 largest 10.47 | weighted (own weights) mean 2.46 largest 5.00
+  F3 alone  1990-2010 gross notional unweighted mean 4.12 largest 7.99 | weighted (own weights) mean 2.99 largest 5.00
+
+====================================================================================================
+2011-01..2026-09 (seal=None runs; described only: the holdout is spent; these lines change no consequence)
+====================================================================================================
+  incumbent 2011-2026 net  months 189 | return 2.70%/yr | volatility 7.22% | Sharpe 0.373 | worst month -5.96% | worst fall -16.1% | skew 0.30 | excess kurtosis 1.95
+  candidate 2011-2026 net  months 189 | return 3.30%/yr | volatility 10.49% | Sharpe 0.315 | worst month -9.20% | worst fall -20.4% | skew -0.05 | excess kurtosis 1.40
+  F1 alone  2011-2026 net  months 189 | return 3.15%/yr | volatility 8.27% | Sharpe 0.381 | worst month -6.07% | worst fall -15.5% | skew 0.34 | excess kurtosis 1.78
+  F2 alone  2011-2026 net  months 189 | return 3.09%/yr | volatility 9.87% | Sharpe 0.313 | worst month -8.19% | worst fall -18.7% | skew -0.13 | excess kurtosis 1.09
+  F3 alone  2011-2026 net  months 189 | return 3.50%/yr | volatility 10.10% | Sharpe 0.346 | worst month -7.50% | worst fall -20.8% | skew 0.08 | excess kurtosis 1.18
+  largest single-market loss: incumbent -0.01989 | candidate -0.02745
+  incumbent limit binding 0.6508 (123 of 189) | cost per unit of risk 0.17219 | cost 1.244%/yr
+  candidate limit binding 0.0952 (18 of 189) | cost per unit of risk 0.13734 | cost 1.441%/yr
+  F1 alone  limit binding 0.5661 (107 of 189) | cost per unit of risk 0.15576 | cost 1.289%/yr
+  F2 alone  limit binding 0.2857 (54 of 189) | cost per unit of risk 0.14056 | cost 1.388%/yr
+  F3 alone  limit binding 0.1905 (36 of 189) | cost per unit of risk 0.18040 | cost 1.822%/yr
+  incumbent 2011-2026 gross notional unweighted mean 4.45 largest 5.00 | weighted (own weights) mean 4.45 largest 5.00
+  candidate 2011-2026 F1 market-months floored 402 | per market st_jp_2y 189, bd_jp_10y 153, cm_gold 27, cm_cattle 23, st_de_2y 6, cm_soybeans 3, bd_de_10y 1
+  candidate 2011-2026 F2 market-months excluded 601 | exits 15 (cost out 0.0620% of capital in total), re-entries 13 (cost in 0.0301%) | per market st_jp_2y 182, sp_de_2s10s 125, sp_us_2s10s 79, st_de_2y 75, st_ca_2y 54, bd_us_2y 35, fx_krw 28, st_au_2y 12, sp_us_breakeven10 11
+  candidate 2011-2026 gross notional unweighted mean 3.90 largest 6.98 | weighted (own weights) mean 3.09 largest 5.00
+  F1 alone  2011-2026 F1 market-months floored 402 | per market st_jp_2y 189, bd_jp_10y 153, cm_gold 27, cm_cattle 23, st_de_2y 6, cm_soybeans 3, bd_de_10y 1
+  F2 alone  2011-2026 F2 market-months excluded 608 | exits 14 (cost out 0.0526% of capital in total), re-entries 12 (cost in 0.0265%) | per market st_jp_2y 189, sp_de_2s10s 125, sp_us_2s10s 79, st_de_2y 75, st_ca_2y 54, bd_us_2y 35, fx_krw 28, st_au_2y 12, sp_us_breakeven10 11
+  F3 alone  2011-2026 gross notional unweighted mean 6.84 largest 14.23 | weighted (own weights) mean 3.59 largest 5.00
+
+GATE R reference (candidate monthly net 2011-01..2026-09, seal=None run, 189 months, 189 present): docs/research/global_macro/review_2026-12-10/risk_run/candidate_net_2011-01_2026-09.csv sha256 7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4
+TRIAL LOG gm/trials.csv: 10 rows appended with family 'risk' | book / pod digest before 6c3d104ee2c7e3a2 (103 rows), after 6c3d104ee2c7e3a2 (103 rows): UNCHANGED
+
+IN PLAIN WORDS: the three rules did what they are for on risk, but they lowered the 1975-2010 Sharpe by more than the allowed 0.10. The new version is shown as a shadow line only; the frozen book stays the headline. This consequence waits for the independent check of the run (CHECK_RISK_RUN.md).
+JOB DONE 104s
