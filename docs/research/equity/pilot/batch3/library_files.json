@@ -1,0 +1,640 @@
+{
+ "ROC": {
+  "investor": "François Rochon",
+  "documents": [
+   {
+    "library_doc": 73,
+    "file": "General Transcripts/Buying Exceptional Businesses & Ignoring the Noise w- François Rochon (TIP709).txt",
+    "words": 10290,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "François Rochon (Giverny Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 276,
+    "file": "General Transcripts/Intelligent & Rational Long-Term Investing w- François Rochon (TIP626).txt",
+    "words": 11620,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "François Rochon (Giverny Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 281,
+    "file": "General Transcripts/Investing In Uncertain Times w- Joel Greenblatt, Bill Miller, Howard Marks, François Rochon (RWH021).txt",
+    "words": 14470,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "portfolio_and_risk",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Bill Miller (); Howard Marks (Oaktree Capital Management); Francois Rochon ()",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 396,
+    "file": "General Transcripts/Navigating an AI-Driven Market w- François Rochon - Constellation Software, Kinsale Capital, & LVMH.txt",
+    "words": 14791,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "François Rochon (Giverny Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 492,
+    "file": "General Transcripts/The Art Of Investing w- François Rochon (RWH016).txt",
+    "words": 15554,
+    "explicit": 3,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "François Rochon (Giverny Capital)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 4
+ },
+ "CAR": {
+  "investor": "Tobias Carlisle",
+  "documents": [
+   {
+    "library_doc": 60,
+    "file": "General Transcripts/Berkshire Hathaway, Moody's, & BellRing Brands - Stock Analysis & Valuation (TIP795).txt",
+    "words": 14405,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig (The Investor's Podcast); Tobias (Acquirers Funds); Hari ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 352,
+    "file": "General Transcripts/Mastermind Discussion Q1 2024 - Spotify, Disney, & Mueller Industries (TIP610).txt",
+    "words": 16305,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast); Toby Carlisle (Acquirers Funds); Hari ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 353,
+    "file": "General Transcripts/Mastermind Discussion Q1 2025 - Ulta Beauty, VeriSign, and Lifco - Bull & Bear Discussion (TIP696).txt",
+    "words": 23425,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast Network); Toby Carlisle (Acquirers Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 354,
+    "file": "General Transcripts/Mastermind Discussion Q2 2024 - Burberry, ICICI Bank, & Playtika Stock Analysis (TIP632).txt",
+    "words": 14449,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Toby (Acquirers Funds); Stig Brodersen (The Investor's Podcast Network); Hari ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 355,
+    "file": "General Transcripts/Mastermind Discussion Q2 2025 - Microsoft, Block, Adyen, and Devon Energy - Bull & Bear (TIP728).txt",
+    "words": 19864,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast Network); Hari (); Toby Carlisle (Acquirers Multiple)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 356,
+    "file": "General Transcripts/Mastermind Discussion Q3 2025 - Uber, Merck, Bath & Body Works - Bull & Bear Case (TIP751).txt",
+    "words": 16043,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (); Hari (); Toby (Acquirers Multiple)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 357,
+    "file": "General Transcripts/Mastermind Discussion Q4 2024 - Exploring Value, Risks, and Opportunities (TIP681).txt",
+    "words": 15508,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast Network); Toby Carlisle (ZIG and DEEP funds); Hari ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 358,
+    "file": "General Transcripts/Mastermind Discussion Q4 2025 - Sanofi, Remitly & Crocs Stock Deep Dive (TIP767).txt",
+    "words": 15310,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Hari (); Stig (); Toby (Acquirers Multiple)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 359,
+    "file": "General Transcripts/Mastermind Q1 2023 - Disney, Spotify, Amgen Stocks & ChatGPT Discussion (TIP528).txt",
+    "words": 17354,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast); Hari Ramachandra (); Tobias Carlisle (Acquirers Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 360,
+    "file": "General Transcripts/Mastermind Q2 2023- Stocks to Buy Now- w- Tobias Carlisle and Hari Ramachandra (TIP557).txt",
+    "words": 15045,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Tobias Carlisle (Acquirer's Funds); Hari Ramachandra (); Stig Brodersen (The Investor's Podcast)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 361,
+    "file": "General Transcripts/Mastermind Q3 2022 w- Tobias Carlisle & Stig Brodersen (TIP475).txt",
+    "words": 10264,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast Network); Tobias Carlisle (Acquirers Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 362,
+    "file": "General Transcripts/Mastermind Q3 2023- Stocks on Our Watchlist w- Tobias Carlisle and Hari Ramachandra (TIP576).txt",
+    "words": 21820,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Tobias Carlisle (Acquirers Funds); Hari Ramachandra (); Stig Brodersen ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 363,
+    "file": "General Transcripts/Mastermind Q4 2022 w- Hari Ramachandra & Tobias Carlisle (TIP496).txt",
+    "words": 13156,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Stig Brodersen (The Investor's Podcast); Hari Ramachandra (); Tobias Carlisle (Acquirer's Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 372,
+    "file": "General Transcripts/Meta, Adobe, & Booking Holdings - Stock Analysis & Valuation (TIP825).txt",
+    "words": 11760,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Tobias Carlisle (Acquirers Funds); Hari Rama (); Stig Brodersen (The Investor's Podcast Network)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 452,
+    "file": "General Transcripts/S&P Global (SPGI), Novo Nordisk (NVO), Deckers (DECK) - Stock Analysis & Valuation (TIP857).txt",
+    "words": 14669,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Hari (); Toby (Acquirers Funds); Stig Brodersen (The Investor's Podcast)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 612,
+    "file": "General Transcripts/Why Warren Buffett’s ‘Risky’ Bets Weren’t Risky at All (TIP764).txt",
+    "words": 18434,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Tobias Carlisle (Acquirers Funds)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 16
+ },
+ "BLO": {
+  "investor": "Chris Bloomstran",
+  "documents": [
+   {
+    "library_doc": 56,
+    "file": "General Transcripts/Berkshire Hathaway 2025 w- Chris Bloomstran (TIP717).txt",
+    "words": 14477,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Bloomstran (Semper Augustus)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 78,
+    "file": "General Transcripts/Celebrating Warren Buffett w- Chris Bloomstran, Nick Sleep, Tom Russo, Chris Davis & More! (RWH057).txt",
+    "words": 18517,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 254,
+    "file": "General Transcripts/How to Value Berkshire Hathaway 2024 w- Chris Bloomstran (TIP625).txt",
+    "words": 15029,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Bloomstran (Semper Augustus Investments Group)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 295,
+    "file": "General Transcripts/Is Berkshire Hathaway Undervalued Right Now- (Chris Bloomstran Explains) (TIP810).txt",
+    "words": 18443,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Bloomstran (Semper Augustus)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 547,
+    "file": "General Transcripts/The Vigilant Investor’s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032).txt",
+    "words": 28259,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Bloomstran (Semper Augustus Investments Group)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 594,
+    "file": "General Transcripts/What Is The REAL Intrinsic Value Of Berkshire Hathaway- w- Chris Bloomstran (TIP548).txt",
+    "words": 16005,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Bloomstran (Semper Augustus)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 6
+ },
+ "DAV": {
+  "investor": "Chris Davis",
+  "documents": [
+   {
+    "library_doc": 1,
+    "file": "General Transcripts/#123 - Chris Davis- Stewardship, Patience, Value Investing.txt",
+    "words": 12253,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 55,
+    "file": "General Transcripts/Beating the S&P For Generations- Masters in Business with Chris Davis.txt",
+    "words": 16981,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 62,
+    "file": "General Transcripts/Bloomberg Wealth- Chris Davis.txt",
+    "words": 4125,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 67,
+    "file": "General Transcripts/Buffett, Munger, Bitcoin & More! w- Ray Dalio, Bill Miller, Chris Davis & Michael Berg (RWH052).txt",
+    "words": 15746,
+    "explicit": 0,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Ray Dalio (Bridgewater Associates); Chris Davis (Davis Advisors); Bill Miller ()",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 77,
+    "file": "General Transcripts/Celebrating Charlie Munger w- Mohnish Pabrai, Tom Gayner, Joel Greenblatt, & Chris Davis (RWH037).txt",
+    "words": 24840,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 78,
+    "file": "General Transcripts/Celebrating Warren Buffett w- Chris Bloomstran, Nick Sleep, Tom Russo, Chris Davis & More! (RWH057).txt",
+    "words": 18517,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 202,
+    "file": "General Transcripts/High Conviction Value Investing - Chris Davis.txt",
+    "words": 11211,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 550,
+    "file": "General Transcripts/The Wealthy Gardener Book Lessons - How to Reach Your Financial Goals & Optimize Time (TIP630).txt",
+    "words": 10340,
+    "explicit": 0,
+    "kind": "secondary",
+    "subject": "career_and_life",
+    "other_investors": "Chris Davis ()",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 582,
+    "file": "General Transcripts/Value Investor Chris Davis on Berkshire Hathaway and Stock-Picking - At Barron's.txt",
+    "words": 3885,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 596,
+    "file": "General Transcripts/What I’ve Learned From Warren Buffett & Charlie Munger w- Chris Davis (RWH035).txt",
+    "words": 23060,
+    "explicit": 0,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Chris Davis (Davis Advisors)",
+    "counts_for_entry": false
+   }
+  ],
+  "long_stock_picking": 4
+ },
+ "SHA": {
+  "investor": "Joseph Shaposhnik",
+  "documents": [
+   {
+    "library_doc": 178,
+    "file": "General Transcripts/Finding Certainty in an Uncertain World - Investing Excellence w- Joseph Shaposhnik (TIP622).txt",
+    "words": 11212,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joseph Shaposhnik (TCW)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 404,
+    "file": "General Transcripts/Owning Best-in-Class Businesses w- Joseph Shaposhnik - Rainwater Equity's Launch (TIP731).txt",
+    "words": 12058,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joseph Shaposhnik (Rainwater Equity)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 569,
+    "file": "General Transcripts/Unconventional Wisdom From The Greatest Minds In Investing w- Joseph Shaposhnik (TIP522).txt",
+    "words": 9088,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joseph Shaposhnik (TCW)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 3
+ },
+ "BRE": {
+  "investor": "Andrew Brenton",
+  "documents": [
+   {
+    "library_doc": 224,
+    "file": "General Transcripts/How Turtle Creek Beat the Market Since 1998 - Value Investing Masterclass w- Andrew Brenton (TIP592).txt",
+    "words": 13672,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 351,
+    "file": "General Transcripts/Mastering the Markets & Weathering Market Drawdowns w- Andrew Brenton (TIP770).txt",
+    "words": 10292,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 403,
+    "file": "General Transcripts/Outperforming the Market, Managing Risk, & Market Inefficiencies w- Andrew Brenton (TIP674).txt",
+    "words": 13064,
+    "explicit": 3,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Andrew Brenton (Turtle Creek Asset Management)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 3
+ },
+ "PAB": {
+  "investor": "Mohnish Pabrai",
+  "documents": [
+   {
+    "library_doc": 77,
+    "file": "General Transcripts/Celebrating Charlie Munger w- Mohnish Pabrai, Tom Gayner, Joel Greenblatt, & Chris Davis (RWH037).txt",
+    "words": 24840,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 286,
+    "file": "General Transcripts/Investing Wisdom from Mohnish Pabrai - Interview w- William Green.txt",
+    "words": 3416,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 379,
+    "file": "General Transcripts/Mohnish Pabrai on Investing and Life Lessons (TIP719).txt",
+    "words": 11754,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 380,
+    "file": "General Transcripts/Mohnish Pabrai on The Power of Compounding (TIP550).txt",
+    "words": 10369,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Mohnish Pabrai (Pabrai Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 381,
+    "file": "General Transcripts/Mohnish Pabrai's Inner Scorecard (TIP628).txt",
+    "words": 11119,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 382,
+    "file": "General Transcripts/Mohnish Pabrai- Berkshire, Big Mistakes & Letting Winners Run (TIP812).txt",
+    "words": 11079,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Mohnish Pabrai (Pabrai Funds)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 595,
+    "file": "General Transcripts/What I’ve Learned From Charlie Munger, Mohnish Pabrai, Tom Gayner, & John Spears (RWH028).txt",
+    "words": 15248,
+    "explicit": 0,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); John Spears (formerly Tweedy, Browne)",
+    "counts_for_entry": false
+   }
+  ],
+  "long_stock_picking": 3
+ },
+ "GRE": {
+  "investor": "Joel Greenblatt",
+  "documents": [
+   {
+    "library_doc": 77,
+    "file": "General Transcripts/Celebrating Charlie Munger w- Mohnish Pabrai, Tom Gayner, Joel Greenblatt, & Chris Davis (RWH037).txt",
+    "words": 24840,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "career_and_life",
+    "other_investors": "Mohnish Pabrai (Pabrai Investment Funds); Joel Greenblatt (Gotham); Chris Davis (Davis Advisers)",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 78,
+    "file": "General Transcripts/Celebrating Warren Buffett w- Chris Bloomstran, Nick Sleep, Tom Russo, Chris Davis & More! (RWH057).txt",
+    "words": 18517,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Thomas Russo (); Nick Sleep (Nomad Investment Partnership); Christopher Bloomstran (Se",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 281,
+    "file": "General Transcripts/Investing In Uncertain Times w- Joel Greenblatt, Bill Miller, Howard Marks, François Rochon (RWH021).txt",
+    "words": 14470,
+    "explicit": 1,
+    "kind": "investor_talk",
+    "subject": "portfolio_and_risk",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Bill Miller (); Howard Marks (Oaktree Capital Management); Francois Rochon ()",
+    "counts_for_entry": false
+   },
+   {
+    "library_doc": 306,
+    "file": "General Transcripts/Joel Greenblatt  Legendary Investor and Author on Patience in the Investing Business.txt",
+    "words": 8268,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 307,
+    "file": "General Transcripts/Joel Greenblatt Columbia Business School Lecture 1 2005.txt",
+    "words": 12928,
+    "explicit": 3,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt ()",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 308,
+    "file": "General Transcripts/Joel Greenblatt Columbia Business School Lecture 2 2005 (VIC writeups discussion).txt",
+    "words": 23242,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 309,
+    "file": "General Transcripts/Joel Greenblatt Columbia Business School Lecture 3 2005 (LEAPS options strategy & distressed bonds).txt",
+    "words": 24657,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Joel Greenblatt (Gotham Capital); Matt Mark (Jet Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 310,
+    "file": "General Transcripts/Joel Greenblatt Columbia Business School Lecture 4 2005 (How to make money in a dying industry).txt",
+    "words": 27866,
+    "explicit": 2,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Brian Gaines (Springhouse Capital); Joel Greenblatt (Gotham Capital)",
+    "counts_for_entry": true
+   },
+   {
+    "library_doc": 311,
+    "file": "General Transcripts/Joel Greenblatt Columbia Business School Lecture 5 2005 incl Rob Goldstein.txt",
+    "words": 18568,
+    "explicit": 3,
+    "kind": "investor_talk",
+    "subject": "stock_picking",
+    "other_investors": "Rob Goldstein (Gotham Capital); Joel Greenblatt (Gotham Capital)",
+    "counts_for_entry": true
+   }
+  ],
+  "long_stock_picking": 7
+ }
+}
