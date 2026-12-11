@@ -91,13 +91,24 @@ def check(v, repo=REPO):
             raise ViewsError("scoreboard members at %s differ from the replay" % L)
         for r in rows:
             m = mem[r["id"]]
-            for k in ("score_all", "score_first", "score_second", "p_ahead", "placebo_p", "clean_score"):
+            for k in ("score_all", "score_first", "score_second", "p_ahead", "p_behind", "placebo_p", "clean_score",
+                      "clean_p_holm", "clean_months_12", "clean_faber_score"):
                 a, b = r.get(k), m.get(k)
                 b = None if (isinstance(b, float) and b != b) else b
                 if (k in m) and not _close(a, b):
                     raise ViewsError("%s %s %s: page %r, replay %r" % (L, r["id"], k, a, b))
-            if list(r.get("ci90") or []) != list(m.get("ci90") or []):
-                raise ViewsError("%s %s: interval differs from the replay" % (L, r["id"]))
+            for k in ("ci90", "clean_ci90"):
+                if list(r.get(k) or []) != list(m.get(k) or []):
+                    raise ViewsError("%s %s: %s differs from the replay" % (L, r["id"], k))
+            for smp in ("all", "first", "second"):                # calls and hit rates shown on the page
+                for h in ("6", "12"):
+                    a = (r.get("describe") or {}).get(smp, {}).get(h) or {}
+                    b = (m.get("describe_" + smp) or {}).get(h) or {}
+                    for k in ("calls", "hit_rate"):
+                        bb = b.get(k)
+                        bb = None if (isinstance(bb, float) and bb != bb) else bb
+                        if not _close(a.get(k), bb):
+                            raise ViewsError("%s %s %s %s %s: page %r, replay %r" % (L, r["id"], smp, h, k, a.get(k), bb))
             for k in ("label", "clean_label", "label_words"):
                 if r.get(k) != m.get(k):
                     raise ViewsError("%s %s %s: page %r, replay %r" % (L, r["id"], k, r.get(k), m.get(k)))
@@ -173,5 +184,8 @@ def load(path=VIEWS, live_path=LIVE, ledger_path=LEDGER, repo=REPO, strict=True)
             if (st[L][j] != 0) != (nm in txt):
                 raise ViewsError("lean sentence %s and E1 disagree on %s" % (L, it))
     _forbidden([v["headline"]["text"]] + v["flags"] + list(v["lean"].values()) +
-               [x["text"] for x in v["readings"]["lines"]])
+               [x["text"] for x in v["readings"]["lines"]] +
+               [t for d in v["plain"].values() for t in d.values()] + list((v.get("sub_names") or {}).values()) +
+               [x.get("source") or "" for x in v["views"]] + [x.get("name") or "" for x in v["views"]] +
+               list(v.get("member_names", {}).values()) + list(v.get("situation_names", {}).values()))
     return v

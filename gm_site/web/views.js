@@ -48,7 +48,9 @@ var renderViews = (function(){
         return {it, j, o, u, n};
       });
       const nmax = Math.max(1, ...rows.map(r => r.n));
-      html += `<div><h3>${esc(V.level_names[L])}</h3><p class="lt">${esc(V.lean[L])}</p><ul class="vw-rows">` + rows.map(r => {
+      const e1r = sbRow("E1", L);
+      const e1line = e1r ? `<p class="lt sm">The combined lean's own replay record: ${sg(e1r.score_all)} points (${esc(e1r.label)}; first half ${sg(e1r.score_first)}, second half ${sg(e1r.score_second)}).</p>` : "";
+      html += `<div><h3>${esc(V.level_names[L])}</h3><p class="lt">${esc(V.lean[L])}</p>${e1line}<ul class="vw-rows">` + rows.map(r => {
         const wu = 50 * r.u / nmax, wo = 50 * r.o / nmax, st = e1.stance ? e1.stance[r.j] : null, m = e1.m ? e1.m[r.j] : null;
         const tip = `${nm(r.it)}: ${r.o} of ${r.n} views overweight, ${r.u} underweight. Combined lean ${m == null ? "not read" : sg(m, 2)} (overweight from ${sg(V.e_cut, 1)}, underweight from ${sg(-V.e_cut, 1)}).`;
         return `<li title="${esc(tip)}"><span class="nm">${esc(nm(r.it))}</span><span class="vw-div" role="img" aria-label="${esc(tip)}">
@@ -76,7 +78,7 @@ var renderViews = (function(){
     const zero = `<line x1="${X(0).toFixed(2)}" x2="${X(0).toFixed(2)}" y1="0" y2="24" stroke="var(--ink-3)" stroke-width="0.3"/>`;
     let cur = null;
     const capOf = (c, who) => !c ? "" : c.note ? `${who}: ${esc(c.note)} (${c.months} months)` : `${who}: middle ${pc(c.median)}` + ((L === "A" && cur === "CASH") ? `, ${c.months} months` : `, ahead of ${bench} in ${Math.round(c.share_ahead * 100)}% of ${c.months} months`);
-    let html = `<div class="row hd"><span>Item</span><span>Lean now</span><span class="pl">Return over the next ${word(+h)} months: like now (colour) and all months (grey)</span></div>`;
+    let html = `<div class="row hd"><span>Item</span><span>Lean now</span><span class="pl">Return over the next ${word(+h)} months: like now (blue overweight, red underweight, dark grey neutral) and all months (light grey)</span></div>`;
     items(L).forEach(it => { cur = it; const c = F[it][h], st = c.stance_now, col = st > 0 ? "var(--long)" : st < 0 ? "var(--short)" : "var(--ink-3)";
       const tip = `${nm(it)}, next ${h} months. ${capOf(c.same, "Like now")}. ${capOf(c.all, "All months")}.`;
       html += `<div class="row"><span>${esc(nm(it))}</span>${chip(st)}<span class="pl"><svg viewBox="0 0 100 24" preserveAspectRatio="none" height="24" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title>${zero}${bar(c.same, 3, col)}${bar(c.all, 14, "var(--mid)")}</svg><div class="cap">${capOf(c.same, "Like now")}. ${capOf(c.all, "All")}.</div></span></div>`; });
@@ -85,7 +87,7 @@ var renderViews = (function(){
   }
 
   /* ---------------------------------------------------------------- (d) each view */
-  function recLine(sb){ if (!sb) return ""; return `<b>${sg(sb.score_all)}</b> pts, ${esc(sb.label)}`; }
+  function recLine(sb){ if (!sb) return ""; return `<b>${sg(sb.score_all)}</b> pts [${sg(sb.score_first)} / ${sg(sb.score_second)}], ${esc(labOf(sb))}`; }
   function sbRow(id, L){ return (V.scoreboard[L] || []).find(r => r.id === id); }
   function stanceStrip(v){
     let out = "";
@@ -103,7 +105,7 @@ var renderViews = (function(){
     v.subrules.forEach(sr => { const st = N.state(v.id, sr.id), P = V.plain[sr.id] || {};
       if (st == null){ const ds = darkSub(sr.id); unread.push(ds ? `${cap(V.sub_names[sr.id] || sr.id)}: source stopped since ${ds}` : `${cap(V.sub_names[sr.id] || sr.id)}: not readable this month`); }
       else if (st !== "off" && P[st]) on.push(P[st]); });
-    let h = on.length ? `<ul>${on.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">None of its rules is on: it holds no tilt this month.</p>`;
+    let h = on.length ? `<ul>${on.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : unread.length === v.subrules.length ? `<p class="muted">No stance this month: none of its rules can be read.</p>` : `<p class="muted">None of its rules is on: it holds no tilt this month.</p>`;
     if (unread.length) h += `<ul>${unread.map(x => `<li class="q">${esc(x)}</li>`).join("")}</ul>`;
     return h;
   }
@@ -118,7 +120,8 @@ var renderViews = (function(){
         <tr><td>Adjusted p, ahead / behind</td><td>${r.label === "too few calls" || r.id === "B1" ? "not tested" : p3(r.p_ahead) + " / " + p3(r.p_behind)}</td></tr>
         <tr><td>Label</td><td><span class="vw-lab">${esc(labOf(r))}</span> ${esc(r.label_words || "")}</td></tr>${clean}
         <tr><td>Calls, hit rate</td><td>${d6.calls == null ? "–" : num(d6.calls)} at six months (${pl(d6.hit_rate, 0)} right), ${d12.calls == null ? "–" : num(d12.calls)} at twelve (${pl(d12.hit_rate, 0)})</td></tr>
-        <tr><td>Shuffled items</td><td>${r.placebo_p == null ? "–" : "placebo p " + r.placebo_p.toFixed(3)}</td></tr></table>`; }).join("");
+        <tr><td>Same calls on shuffled items</td><td>${r.placebo_p == null ? "–" : "placebo p " + r.placebo_p.toFixed(3)}</td></tr></table>`; }).join("") +
+      `<p class="vw-note">Placebo p: how often the same calls on randomly swapped items scored as well (low means the choice of items mattered). Adjusted p: how often chance alone would give a score this far from zero, adjusted for every view tried at the level. Holm p: the after-publication p-value adjusted for the number of views tested. ${esc(cap(V.hindsight))}; ${esc(V.replay_note)}.</p>`;
   }
   function renderViewsList(){
     $("#vwList").innerHTML = V.views.map(v => {
@@ -146,7 +149,7 @@ var renderViews = (function(){
       <circle cx="${X(r.score_all).toFixed(1)}" cy="8" r="4" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/></svg>` : `<span class="k">not computed</span>`;
     const th = COLS.map(([k, t, hs]) => `<th class="${["score_all", "score_first", "p_ahead"].includes(k) ? "n" : ""} ${hs ? "h-s" : ""}" ${S.sk === k ? `aria-sort="${S.sd < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-k="${k}">${t}</button></th>`).join("");
     const body = rows.map(r => `<tr class="${r.what !== "view" ? "base" : ""} ${r.id === "E1" ? "e1" : ""}"><td class="nm">${esc(r.name)} <span class="k">${esc(r.id)}</span></td><td class="h-s">${esc(r.what)}</td>
-      <td class="n"><b>${sg(r.score_all)}</b></td><td class="ci">${ci(r)}</td><td class="n hv">${sg(r.score_first)} / ${sg(r.score_second)}${second(r)}</td><td class="n h-s">${r.label === "too few calls" || r.id === "B1" ? "not tested" : p3(r.p_ahead)}</td><td><span class="vw-lab">${esc(labOf(r))}</span><span class="lw">${esc(r.label_words || V.hindsight)}</span></td></tr>`).join("");
+      <td class="n"><b>${sg(r.score_all)}</b><span class="vw-lab sm">${esc(labOf(r))}</span></td><td class="ci">${ci(r)}</td><td class="n hv">${sg(r.score_first)} / ${sg(r.score_second)}${second(r)}</td><td class="n h-s">${r.label === "too few calls" || r.id === "B1" ? "not tested" : p3(r.p_ahead)}</td><td><span class="vw-lab">${esc(labOf(r))}</span><span class="lw">${esc(r.label_words || V.hindsight)}</span></td></tr>`).join("");
     $("#vwSb").innerHTML = `<thead><tr>${th}</tr></thead><tbody>${body}</tbody>`;
     $("#vwSb").querySelectorAll("th button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; if (S.sk === k) S.sd = -S.sd; else { S.sk = k; S.sd = k === "name" || k === "label" || k === "what" ? 1 : -1; } renderScoreboard(); }));
     const n = rows.filter(r => r.what === "view").length;
@@ -167,8 +170,9 @@ var renderViews = (function(){
     const stat = (r, k, f) => r ? f(r[k]) : "–";
     const rows = [["Return a year", "annual_return", x => pl(x)], ["Volatility", "volatility", x => pl(x)], ["Sharpe ratio", "sharpe", x => x == null ? "–" : x.toFixed(3)], ["Worst fall", "worst_fall", x => pl(x)]];
     const cols = hv.map(([k, rng]) => per(k, rng));
-    const recT = `<h3 class="mh" style="margin-top:6px">Its record in the replay</h3><div class="tw"><table><thead><tr><th></th>${cols.map(c => `<th class="n">${esc(c.lab)}<br>paper</th><th class="n">${esc(c.lab)}<br>baseline</th>`).join("")}</tr></thead><tbody>${rows.map(([t, k, f]) => `<tr><td>${t}</td>${cols.map(c => `<td class="n">${stat(c.r.views, k, f)}</td><td class="n">${stat(c.r.baseline, k, f)}</td>`).join("")}</tr>`).join("")}
-      <tr><td>Difference in Sharpe ratio</td>${cols.map(c => `<td class="n" colspan="2">${c.r.paired ? sg(c.r.paired.dsr, 3) + " (p " + c.r.paired.p.toFixed(3) + "; 90% interval " + sg(c.r.paired.ci90[0], 3) + " to " + sg(c.r.paired.ci90[1], 3) + ")" : "–"}</td>`).join("")}</tr></tbody></table></div>
+    const half = c => `<table class="vw-pt"><thead><tr><th>${esc(c.lab)}</th><th class="n">Paper</th><th class="n">Baseline</th></tr></thead><tbody>${rows.map(([t, k, f]) => `<tr><td>${t}</td><td class="n">${stat(c.r.views, k, f)}</td><td class="n">${stat(c.r.baseline, k, f)}</td></tr>`).join("")}
+      <tr><td>Difference in Sharpe ratio</td><td class="n" colspan="2">${c.r.paired ? sg(c.r.paired.dsr, 3) + "<br><span class=\"k\">p " + c.r.paired.p.toFixed(3) + "; 90% interval " + sg(c.r.paired.ci90[0], 3) + " to " + sg(c.r.paired.ci90[1], 3) + "</span>" : "–"}</td></tr></tbody></table>`;
+    const recT = `<h3 class="mh" style="margin-top:6px">Its record in the replay</h3><div class="vw-pts">${cols.map(half).join("")}</div>
       <p class="vw-note">No difference shown: this is a described line, not a test, and with tilts this small it can barely differ. The baseline here prices 7-10 year Treasuries from month-end yields before the fund existed, so its Sharpe ratio (${cols.map(c => c.r.baseline.sharpe.toFixed(3)).join(" and ")}) differs from the monitor portfolio's own figure for the same mix (${P.part2_baseline.sharpe.toFixed(3)} in ${P.part2_baseline.period[0].slice(0, 4)} to ${P.part2_baseline.period[1].slice(0, 4)}), which uses monthly average yields. Months: ${cols.map(c => `${esc(c.lab)} ${c.r.views.months}`).join(", ")}. Live months: ${V.ledger && V.ledger.months.length ? "recorded from " + esc(mlong(V.ledger.months[0])) + "; no live month has a return yet" : "none yet"}. Written in 2026 with the history known.</p>`;
     $("#vwPp").innerHTML = `<div>${hold}</div><div>${recT}</div>`;
   }

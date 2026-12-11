@@ -101,11 +101,17 @@ function riskBlock(){
   const ix = hold ? M.map((m, i) => m >= hold.from && m <= hold.to ? i : -1).filter(i => i >= 0) : [];
   const hy = annual(ix.map(i => v[i])), sinceLive = iL >= 0 ? comp(v.slice(iL)) : null;
   const lm = v[last];
+  /* S1: the risk side of 2011-2026 against the frozen book on the same months (net + cash for both) */
+  const bk = ix.map(i => { const j = MI0[M[i]]; return j == null || D.series.book[j] == null || r[i] == null ? null : [r[i], D.series.book[j]]; }).filter(x => x);   // returns before interest on cash, as the run report
+  const sdv = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (a.length - 1)) * Math.sqrt(12); };
+  const fall = a => { let l = 1, pk = 1, w = 0; a.forEach(x => { l *= 1 + x; pk = Math.max(pk, l); w = Math.min(w, l / pk - 1); }); return w; };
+  const side = bk.length > 12 ? `In ${hold.from.slice(0, 4)}–${hold.to.slice(0, 4)} it took more risk than the frozen book: volatility ${pct(sdv(bk.map(x => x[0])))} against ${pct(sdv(bk.map(x => x[1])))} a year, worst fall ${pct(fall(bk.map(x => x[0])))} against ${pct(fall(bk.map(x => x[1])))} (returns before interest on cash).` : "";
   const lmCell = lm == null ? `<td class="n">–</td>` : `<td class="n ${held ? "held" : cls(lm)}"${held ? ` title="${esc("Held, not verified: " + ((lr[M[last]] || [])[2] || ""))}"` : ""}>${spct(lm, 1)}${held ? " †" : ""}${lastBefore ? `<br><span class="est">before the rules were written</span>` : ""}</td>`;
   return `<div class="sb" style="margin-top:18px"><p class="asof"><b>${esc(LNAME.risk)}</b> <span class="lv-tag">${esc(K.label)}</span></p>
+    <p class="ex-n" style="margin:2px 0 4px">In plain words: on the years where the rules were checked, it earned less for the risk it took than the frozen book, by more than the margin allowed.</p>
     <p class="ex-n" style="margin:2px 0 8px">The same book with three sizing and limit rules added in December 2026: a floor on how calm a market is assumed to be, a ceiling on trading costs, and the gross limit counted in 10-year bond equivalents. ${esc(K.note)} The frozen book above stays the book of record.</p>
     <div class="tw"><table><thead><tr><th></th><th class="n">${esc(mlab(M[last]))}</th><th class="n">Since its first live month<br><span style="font-weight:400">from ${esc(mlab(K.live_first))}</span></th><th class="n">${hold ? hold.from.slice(0, 4) + "–" + hold.to.slice(0, 4) : "2011–2026"}<br><span style="font-weight:400">a year</span></th></tr></thead>
-    <tbody><tr><td>${esc(LNAME.risk)}</td>${lmCell}<td class="n">${sinceLive == null ? "no live month yet" : spct(sinceLive, 1)}</td>${cellP(hy)}</tr></tbody></table></div></div>`;
+    <tbody><tr><td>${esc(LNAME.risk)}</td>${lmCell}<td class="n">${sinceLive == null ? "no live month yet" : spct(sinceLive, 1)}</td>${cellP(hy)}</tr></tbody></table></div>${side ? `<p class="ex-n">${side}</p>` : ""}</div>`;
 }
 
 /* ---- one chart: $100 grown, Live / 1 year / 5 years / All */

@@ -105,6 +105,14 @@
 .vw-grid tr.out td.rn{color:var(--ink-3)}
 .vw-grid .ab{font-weight:650; color:var(--long)} .vw-grid .bl{font-weight:650; color:var(--short)}
 .vw-note{font:13.5px/1.5 var(--sans); color:var(--ink-3); max-width:760px; margin:10px 0 0}
+.vw-sb .sm{display:none}
+@media (max-width:640px){ .vw-sb .sm{display:inline-block; margin-top:4px} }
+.vw-swipe{display:none}
+@media (max-width:640px){ .vw-swipe{display:block} }
+.vw-lean .lt.sm{font-size:13.5px; color:var(--ink-3); min-height:0; margin-top:-6px}
+.vw-pts{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:10px 24px}
+.vw-pt td, .vw-pt th{font-size:13.5px}
+.vw-pt .k{font-size:12px; color:var(--ink-3)}
 .vw-flags{list-style:none; padding:0; margin:12px 0 0; font:14px/1.5 var(--sans); color:var(--ink-2)}
 .vw-flags li{padding:8px 0; border-top:1px solid var(--rule)}
 .vw-flags li:last-child{border-bottom:1px solid var(--rule)}
@@ -147,11 +155,12 @@
 </section>
 
 <section class="vw-sec" id="scoreboard">
-  <h2>Scoreboard: how often each view has been right</h2>
+  <h2>Scoreboard: how much more often each view was right than a standing stance</h2>
   <p class="vw-hl" id="vwHeadline"></p>
   <div class="prose"><p id="vwSbIntro"></p></div>
   <div class="vw-tools"><div class="ctl" role="group" aria-label="Level" id="vwSbL"></div></div>
   <div class="tw"><table class="vw-sb" id="vwSb"></table></div>
+  <p class="vw-note vw-swipe">Swipe the table to see both halves and the adjusted p-values.</p>
   <p class="vw-note" id="vwSbNote"></p>
   <h3 class="mh">What the record means</h3>
   <ul class="vw-flags" id="vwFlags"></ul>
