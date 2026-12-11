@@ -16,6 +16,8 @@ Checks:
   bands      waiting below 36 live months; band A on / off on invented series; the 7.14 bootstrap is seeded (same value
              twice)
   week       the estimate's arithmetic and risk coverage on invented positions and prices; the previous-Friday window
+  risk       the eleventh line 'risk' (risk candidate ADDENDUM): saved reference read only with its sha256; GATE R on
+             it; 'before the rules were written' before 2027-01; the ten lines' rows unchanged with the line added
   drafts     the three draft workflows parse, are not in .github/workflows, and the live gm_live.yml is unchanged
 python3 tests/gm_record_smoke.py      (also run from tests/run_tests.py)
 """
@@ -302,7 +304,51 @@ def _amend(check):
           str(W["week_after"].date()) == "2026-12-04" and str(W["week_last"].date()) == "2026-12-11")
 
 
+def _risk(check):
+    """Risk candidate ADDENDUM (the eleventh line 'risk', items a-e): GATE R against the saved series with its sha256,
+    the before-the-rules period, the line added without touching the ten lines' rows, no band for it."""
+    ref, why = RC.read_risk_ref()
+    check("risk: the saved reference series is read only with the registered sha256 (189 months 2011-01..2026-09)",
+          ref is not None and why == "" and len(ref) == 189 and str(ref.index[0]) == "2011-01" and
+          str(ref.index[-1]) == "2026-09")
+    bad_ref, why_bad = RC.read_risk_ref(want="0" * 64)
+    check("risk: a reference file with another sha256 is refused (GATE R then fails with the reason)",
+          bad_ref is None and "differs" in why_bad and not RC.gate_r_risk({"risk": ref}, want="0" * 64)["ok"])
+    g_ok = RC.gate_r_risk({"risk": ref})
+    noisy = ref + np.random.default_rng(1).normal(0, 0.02, len(ref))
+    check("risk: GATE R passes on the saved series itself and fails on a noisy one (corr rule, 0.99)",
+          g_ok["ok"] and g_ok["rule"] == "corr" and not RC.gate_r_risk({"risk": noisy})["ok"] and
+          not RC.gate_r_risk({})["ok"])
+    check("risk: rows before 2027-01 are 'before the rules were written', from 2027-01 'live'; other lines always live",
+          RC.period_of("2026-12", "risk") == RC.RISK_BEFORE and RC.period_of("2027-01", "risk") == "live" and
+          RC.period_of("2026-10", "book") == "live")
+    t = pd.Period("2026-11", "M")
+    res = _fake_res()
+    gr = {k: {"ok": True} for k in RC.ALL}
+    ten = RC.compute_returns(res, t, gr, True)
+    res_r = _fake_res()
+    res_r["lines"]["risk"] = pd.Series(0.012, index=res_r["lines"]["book"].index)
+    res_r["runs"]["risk"] = res_r["runs"]["book"]
+    gr_r = dict(gr, risk={"ok": False, "rule": "reference", "why": "reference file missing"})
+    eleven = RC.compute_returns(res_r, t, gr_r, True)
+    check("risk: with the line added the ten lines' computed rows are identical, and the risk rows are held with the "
+          "GATE R reason", [c for c in eleven if c[1] != "risk"] == ten and
+          all(c[3] == RC.HELD and "GATE R" in c[4] for c in eleven if c[1] == "risk") and
+          len([c for c in eleven if c[1] == "risk"]) == 2)
+    rows, add, _r = RC.returns_update([], eleven, "t1")
+    check("risk: the ledger rows of the line carry the period 'before the rules were written' for 2026-10..2026-11",
+          all(r[1] == RC.RISK_BEFORE for r in rows if r[2] == "risk") and
+          all(r[1] == "live" for r in rows if r[2] != "risk"))
+    check("risk: the line has no performance band and no weekly estimate (not in LINES; week.py does not name it)",
+          "risk" not in RC.LINES and '"risk"' not in open(os.path.join(ROOT, "tools", "gm_live", "week.py")).read())
+    from tools.gm_risk import risk as RK
+    from gm import config as CF
+    check("risk: RISK_CANDIDATE's config hash is the registered ed349d7609", CF.cfg_hash(RK.RISK_CANDIDATE) ==
+          RC.RISK_CFG_HASH)
+
+
 def run(check):
+    _risk(check)
     _gate(check)
     _ledger(check)
     _checks(check)

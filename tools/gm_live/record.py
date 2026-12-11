@@ -14,6 +14,12 @@ latest.json), unchanged, plus (entry items):
   7  D3 gap fill from the daily files, market-months from 2026-12 only (in-process; gm/ untouched)
   9  health flags -> status.md and health.json
   10 lines.json: per line, the latest decision's holdings (for the pages)
+  addendum (gm/CHANGES.md risk candidate gm-3.0.0-risk, "ADDENDUM to the strategy-record entry: the eleventh line
+  'risk'", items a-e): the line 'risk' = tools.gm_risk.risk.RISK_CANDIDATE at k = 1, seal=None, on the same inputs and
+  data entries as the book line, the gm_risk wrappers installed only around that one run; GATE R against the deciding
+  run's saved series (sha256 checked); rows of 2026-10..2026-12 have period "before the rules were written"; the first
+  live earning month is 2027-01; no planning Sharpe, no health bands, no weekly estimate (--no-risk leaves it out; the
+  ten lines are bit-identical either way, tested).
 Exit 0 when the run finished (also when a gate failed: the returns are then recorded "held, not verified"), 2 on an
 error. changes.json says what changed (the workflow pushes only what changed).
 """
@@ -38,7 +44,7 @@ for _p in (os.path.join(L.REPO, "tools", "lseg"),):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-2.2.0"   # 2.2.0: D2 fallback (d35c35a item 4)
+VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
 LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 EXTRA = ("spx", "cash")
@@ -62,7 +68,18 @@ STALE_DAYS = 7                         # item 9 (a)
 BAND_N = 36                            # item 9 (b)
 BOOT_N, BOOT_BLOCK, BOOT_SEED = 10000, 12, 20261101   # 7.14 item 1
 OFFICIAL, HELD = "official", "held, not verified"
-ENDED_INPUTS = {"TWEXMMTH.csv": "2019-12"}   # card input that ended by design (the rules switch to DTWEXBGS)
+ENDED_INPUTS = {"TWEXMMTH.csv": "2019-12"}
+# the eleventh line (gm/CHANGES.md, risk candidate gm-3.0.0-risk, consequence 7b and its ADDENDUM, items a-e)
+RISK = "risk"
+RISK_NAME = "Risk rules (shadow)"
+RISK_LABEL = "shadow: lowered the 1975-2010 Sharpe by more than the 0.10 margin"
+RISK_NOTE = "Rules written in December 2026 after seeing 1975-2026; these months are not a test."
+RISK_REF = os.path.join(L.REPO, "docs", "research", "global_macro", "review_2026-12-10", "risk_run",
+                        "candidate_net_2011-01_2026-09.csv")
+RISK_REF_SHA = "7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4"
+RISK_CFG_HASH = "ed349d7609"
+RISK_LIVE_FIRST = "2027-01"            # addendum c: the first earning month that counts as live
+RISK_BEFORE = "before the rules were written"   # card input that ended by design (the rules switch to DTWEXBGS)
 
 
 def _quiet(fn, *a, **kw):
@@ -175,11 +192,26 @@ def card_view(R, D, gspc, ci, days):
     return v
 
 
-def run_lines(M, raw_dir, fills=None):
-    """-> dict: run (live.compute output), rf, lines {name: monthly Series}, runs {name: engine output or rule run},
-    card (view, nets, held, rules), files (card input sha256)."""
-    import holdout as HO
-    import b2_batch as B2
+def run_risk(R, D, S, days):
+    """Addendum a: RISK_CANDIDATE at k = 1, seal=None, the gm_risk wrappers installed only around this one run."""
+    from gm import config as CF
+    from gm import execution as EX
+    from tools.gm_risk import risk as RK
+    if CF.cfg_hash(RK.RISK_CANDIDATE) != RISK_CFG_HASH:
+        raise RuntimeError("RISK_CANDIDATE's config hash is %s, registered %s" % (CF.cfg_hash(RK.RISK_CANDIDATE),
+                                                                               RISK_CFG_HASH))
+    if RK.is_installed():
+        raise RuntimeError("gm_risk wrappers installed before the risk run")
+    with RK.installed():
+        out = _quiet(EX.run_k1, R, RK.RISK_CANDIDATE, D, S, days, seal=None)
+    if RK.is_installed():
+        raise RuntimeError("gm_risk wrappers still installed after the risk run")
+    return out
+
+
+def engine_lines(M, raw_dir, fills=None, risk=True):
+    """The engine part of run_lines: live.compute (book) on the live data entries, BASE and the four pods alone, and,
+    with risk=True, the line 'risk' run LAST, with the gm_risk wrappers installed only around it. -> (run_, rf, runs)."""
     from gm import execution as EX
     P, CF = M["P"], M["CF"]
     from . import rates as RT
@@ -198,6 +230,19 @@ def run_lines(M, raw_dir, fills=None):
         runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
         for p in PODS:
             runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
+        if risk:
+            runs[RISK] = run_risk(R, D, S, days)
+    return run_, rf, runs
+
+
+def run_lines(M, raw_dir, fills=None, risk=True):
+    """-> dict: run (live.compute output), rf, lines {name: monthly Series}, runs {name: engine output or rule run},
+    card (view, nets, held, rules), files (card input sha256). risk=True adds the eleventh line 'risk' (addendum a),
+    computed after the ten lines so they are unchanged."""
+    import holdout as HO
+    import b2_batch as B2
+    run_, rf, runs = engine_lines(M, raw_dir, fills, risk)
+    R, D, days = run_["R"], run_["D"], run_["days"]
     files = card_files(raw_dir)
     from gm import daily as DLm
     gspc = _quiet(DLm.yahoo_daily, "^GSPC")
@@ -212,6 +257,8 @@ def run_lines(M, raw_dir, fills=None):
             cpos[c] = _quiet(B2.rule_run, rules[n], view)["pos"]
     lines["spx"] = R["eq_us_spx"]
     lines["cash"] = rf
+    if risk:
+        lines[RISK] = runs[RISK]["net"]
     for k in list(lines):
         x = pd.Series(lines[k], dtype=float)
         if not isinstance(x.index, pd.PeriodIndex):
@@ -261,11 +308,38 @@ def gate_r(lines, ref):
     return {k: gate_r_line(lines.get(k, pd.Series(dtype=float)), ref[k]) for k in ALL}
 
 
+def read_risk_ref(path=RISK_REF, want=RISK_REF_SHA):
+    """Addendum b: the deciding run's saved monthly net series 2011-01..2026-09 (sha256 checked). -> (Series or None,
+    reason)."""
+    if not os.path.exists(path):
+        return None, "reference file missing"
+    got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    if got != want:
+        return None, "reference file sha256 %s differs from the registered %s" % (got[:12], want[:12])
+    s = pd.read_csv(path, dtype={"month": str})
+    out = pd.Series(s["net"].astype(float).values, index=pd.PeriodIndex(s["month"], freq="M"))
+    return out, ""
+
+
+def gate_r_risk(lines, path=RISK_REF, want=RISK_REF_SHA):
+    """Addendum b: GATE R of the line 'risk' (item 3's thresholds) against the saved series."""
+    ref, why = read_risk_ref(path, want)
+    if ref is None:
+        return {"months": 0, "missing": 0, "nonzero": 0, "corr": None, "maxdiff": None, "meandiff": None,
+                "rule": "reference", "ok": False, "why": why}
+    g = gate_r_line(lines.get(RISK, pd.Series(dtype=float)), ref)
+    g["why"] = ""
+    return g
+
+
 def gate_r_text(g):
     out = ["GATE R (returns continuity, %s..%s, each line against series.csv; corr >= %.2f when >= %d non-zero months, "
            "else every month within %.4f)" % (R_FIRST, R_LAST, R_CORR, R_NONZERO, R_TOL)]
-    for k in ALL:
+    for k in ALL + ((RISK,) if RISK in g else ()):
         v = g[k]
+        if v.get("rule") == "reference":
+            out.append("  %-5s %s | FAIL" % (k, v.get("why")))
+            continue
         out.append("  %-5s months %3d | missing %d | non-zero %3d | %s | largest diff %s | mean diff %s | %s" % (
             k, v["months"], v["missing"], v["nonzero"],
             ("corr %.5f" % v["corr"]) if v["corr"] is not None and v["corr"] == v["corr"] else "rule %s" % v["rule"],
@@ -368,17 +442,23 @@ def differs(old, val, status, why=None):
     return val is not None and abs(float(a) - val) > RESTATE_TOL + 1e-12
 
 
+def period_of(m, ln):
+    """Addendum c: the line 'risk' before its first live month is "before the rules were written", never live."""
+    return RISK_BEFORE if ln == RISK and m < RISK_LIVE_FIRST else "live"
+
+
 def returns_update(old, computed, run_utc, tool=VERSION):
     """computed: [(month, line, value, status, reason)] -> (rows = old unchanged + appended, added, restated)."""
     nw = newest(old)
     app, added, restated = [], [], []
     for m, ln, v, st, why in computed:
         key = (m, ln)
+        per = period_of(m, ln)
         if key not in nw:
-            app.append([m, "live", ln, fmt_ret(v), st, why, run_utc, tool])
+            app.append([m, per, ln, fmt_ret(v), st, why, run_utc, tool])
             added.append(key)
         elif differs(nw[key], v, st, why):
-            app.append([m, "live-restated", ln, fmt_ret(v), st, why, run_utc, tool])
+            app.append([m, per + "-restated", ln, fmt_ret(v), st, why, run_utc, tool])
             restated.append(key)
     return [list(r) for r in old] + app, added, restated
 
@@ -411,11 +491,14 @@ def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=()):
     nw = newest(old_rows)
     fb = filled_by_month(fills_rows)
     out = []
+    lines_here = ALL + ((RISK,) if RISK in res["lines"] else ())
     for t in live_months(dm):
-        for ln in ALL:
+        for ln in lines_here:
             g = gr.get(ln, {"ok": True})
             gw = ""
-            if not g.get("ok", True):
+            if not g.get("ok", True) and g.get("rule") == "reference":
+                gw = g.get("why", "")
+            elif not g.get("ok", True):
                 gw = "corr %.4f" % g["corr"] if g.get("corr") is not None and g["corr"] == g["corr"] else \
                     ("%d months missing" % g["missing"] if g.get("missing") else "largest difference %s" % (
                         "%.5f" % g["maxdiff"] if g.get("maxdiff") is not None else "n/a"))
@@ -510,7 +593,11 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
     if not pos_gate_ok:
         add("pos_gate", "all", "on", "The positions continuity check failed this run; no new decision was recorded.")
     for k, g in gr.items():
-        if not g["ok"]:
+        if not g["ok"] and k == RISK:
+            add("gate_r", k, "on", "This line's returns do not match the deciding run's saved series (returns check "
+                                   "failed%s); its months are recorded as held, not verified." % (
+                                       ": " + g["why"] if g.get("why") else ""))
+        elif not g["ok"]:
             add("gate_r", k, "on", "This line's returns no longer match the frozen record (returns check failed); its "
                                    "live months are recorded as held, not verified.")
     Pm = res["P"]
@@ -691,6 +778,11 @@ def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_l
             if held:
                 out += ["Held, not verified (newest row of each):"] + ["- %s %s: %s" % (r[0], r[2], r[5]) for r in
                                                                        sorted(held)] + [""]
+    rk = sorted(((m, r) for (m, k), r in {(r_[0], r_[2]): r_ for r_ in rr}.items() if k == RISK))
+    if rk:
+        out += ["## The eleventh line '%s' (%s)" % (RISK, RISK_LABEL), "", RISK_NOTE, ""] + [
+            "- %s (%s): %s, %s%s" % (m, r[1], ("%+.2f%%" % (100 * float(r[3]))) if r[3] != "" else "n/a", r[4],
+                                    (" - " + r[5]) if r[5] else "") for m, r in rk[-6:]] + [""]
     out += ["## Data entry D3 (gap fill from daily prices, months from %s)" % FILL_FROM, ""]
     used = [r for r in fills_rows if r["months"]]
     out += (["- %s %s: match %.1f%% over %d months -> %s %s" % (
@@ -728,7 +820,7 @@ def run(args):
     from gm import execution as EX
     days0 = EX.nyse_days(seal=None, gspc=gs)
     fills_rows, fills = ([], {}) if args.no_fill else _quiet(fill_plan, M["P"], M["DL"], days0)
-    res = run_lines(M, args.raw, fills)
+    res = run_lines(M, args.raw, fills, risk=not args.no_risk)
     res["P"] = M["P"]
     run_ = res["run"]
     R, bk = run_["R"], run_["bk"]
@@ -788,6 +880,8 @@ def run(args):
             print("FAIL (positions): " + w)
     # returns
     gr = gate_r(res["lines"], ref)
+    if RISK in res["lines"]:
+        gr[RISK] = gate_r_risk(res["lines"])
     for x in gate_r_text(gr):
         print(x)
     comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
@@ -799,7 +893,7 @@ def run(args):
     # D3: every line's latest month with and without the fill (7.14 item 6 (b); amendment A3 / check S4)
     cmp_line = ""
     if fills and dm is not None:
-        res0 = run_lines(M, args.raw, None)
+        res0 = run_lines(M, args.raw, None, risk=False)
         parts = []
         for ln in LINES:
             a, b = res["lines"][ln].get(dm, np.nan), res0["lines"][ln].get(dm, np.nan)
@@ -835,6 +929,7 @@ def parse_args(argv):
     ap.add_argument("--ref-series", default=os.path.join(L.REPO, "gm", "site_data", "series.csv"))
     ap.add_argument("--today", default=None)
     ap.add_argument("--no-fill", action="store_true", help="data entry D3 off (tests and comparisons only)")
+    ap.add_argument("--no-risk", action="store_true", help="leave out the eleventh line 'risk' (tests only)")
     return ap.parse_args(argv)
 
 
