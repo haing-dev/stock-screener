@@ -23,3 +23,9 @@ month,period,line,ret,status,reason,run_utc,tool
 2026-11,live,c4r5,0.00000000,official,,2026-12-07 03:46,gm_live-2.1.0
 2026-11,live,spx,-0.03360322,official,,2026-12-07 03:46,gm_live-2.1.0
 2026-11,live,cash,0.00343333,official,,2026-12-07 03:46,gm_live-2.1.0
+2026-10,live-restated,book,-0.02437578,"held, not verified",the positions continuity check (GATE CONTINUITY) failed this run,2026-12-11 08:24,gm_live-2.3.0
+2026-10,live-restated,base,-0.02834839,"held, not verified",the positions continuity check (GATE CONTINUITY) failed this run,2026-12-11 08:24,gm_live-2.3.0
+2026-10,live-restated,trend,-0.04848054,"held, not verified",the positions continuity check (GATE CONTINUITY) failed this run,2026-12-11 08:24,gm_live-2.3.0
+2026-10,live-restated,spx,-0.01266079,official,,2026-12-11 08:24,gm_live-2.3.0
+2026-10,live-restated,cash,0.00360000,official,,2026-12-11 08:24,gm_live-2.3.0
+2026-10,before the rules were written,risk,-0.04219495,"held, not verified",the positions continuity check (GATE CONTINUITY) failed this run,2026-12-11 08:24,gm_live-2.3.0
