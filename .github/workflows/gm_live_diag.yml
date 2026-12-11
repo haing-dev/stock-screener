@@ -5,6 +5,10 @@ name: Global Macro Book live diagnostic (one-off, read-only)
 #   git fetch origin gm-live-diag && git show origin/gm-live-diag:diag.md
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = fetch everything and compare cell by cell; raw = only the source's raw monthly answer for three futures (D4 item 14 (b))"
+        default: "full"
 
 concurrency:
   group: gm-live-diag
@@ -33,11 +37,13 @@ jobs:
         run: pip install -r requirements.txt xlrd==2.0.2 pandas==3.0.5 numpy==2.5.3 openpyxl==3.1.5 || pip install -r requirements.txt xlrd
 
       - name: Free downloads (branch macro-data)
+        if: inputs.mode != 'raw'
         run: |
           git clone -q --depth 1 --branch macro-data "$REPO_URL" md
           mkdir -p cache/macro/raw && cp -r md/. cache/macro/raw/ && rm -rf cache/macro/raw/.git md
 
       - name: Refresh the free downloads (as gm_live.yml)
+        if: inputs.mode != 'raw'
         continue-on-error: true
         timeout-minutes: 80
         shell: bash
@@ -48,10 +54,20 @@ jobs:
           cat fetch.log
 
       - name: Euro 3-month rate from the OECD (as gm_live.yml)
+        if: inputs.mode != 'raw'
         continue-on-error: true
         run: python -c "from tools.gm_live import rates as R; print(R.fetch_live('cache/macro/raw/research', ('EZ',)))"
 
+      - name: Raw monthly answer of the source for three futures (read-only; D4 item 14 (b))
+        if: inputs.mode == 'raw'
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p diag_out
+          python -m tools.gm_live_diag.raw diag_out 2>&1 | tee diag_out/run.log
+
       - name: Diagnostic (read-only)
+        if: inputs.mode != 'raw'
         shell: bash
         run: |
           set -o pipefail
@@ -63,9 +79,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p st
-          cp diag_out/diag.md diag_out/run.log st/ 2>/dev/null || true
+          cp diag_out/diag.md diag_out/raw.md diag_out/run.log st/ 2>/dev/null || true
           cp fetch.log st/ 2>/dev/null || true
-          [ -f st/diag.md ] || printf '# gm_live diagnostic\n\nThe diagnostic did not finish (see run.log).\n' > st/diag.md
+          [ -f st/diag.md ] || [ -f st/raw.md ] || printf '# gm_live diagnostic\n\nThe diagnostic did not finish (see run.log).\n' > st/diag.md
           cd st && git init -q -b gm-live-diag
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com add -A
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com commit -q -m "gm live diagnostic ${{ github.run_id }}"
