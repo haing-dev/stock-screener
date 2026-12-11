@@ -68,8 +68,8 @@ PLAIN = {
                   "steep": "The yield curve is among the steepest third of its history."},
     "V07.cape": {"high": "Stocks are expensive against ten years of earnings: in the top fifth of their history.",
                  "low": "Stocks are cheap against ten years of earnings: in the bottom fifth of their history."},
-    "V08b.rank": {"ranked": "Sectors are ranked on their last six months: the three best are favoured and the three "
-                            "worst avoided."},
+    "V08b.rank": {"ranked": "Sectors are ranked on their last six months: the three strongest are favoured and the "
+                            "three weakest avoided."},
     "V09.oil": {"tight": "Oil is up on the year and the nearest contract costs more than the next: supply is tight.",
                 "loose": "Oil is down on the year and the nearest contract costs less than the next: supply is ample."},
     "V09.copper": {"low": "Copper is strong: its yearly change is in the top third of its history.",
@@ -147,7 +147,7 @@ def subrule_name(sid):
         return SUB_NAMES[sid]
     v, rest = sid.split(".", 1)
     if v == "V15":
-        return "situation %s (%s)" % (rest, situation_names().get(rest, rest))
+        return "situation %s, %s" % (rest, situation_names().get(rest, rest))
     return "rule %s" % rest
 
 
@@ -206,7 +206,9 @@ def headline(replay):
 
 def flags_text(replay, census_dark, has_paper):
     """The 3.10 consequence rows that apply, in plain words (from the replay's labels and flags)."""
-    out = []
+    out = ["Names used below: E1 = the combined lean (all views, equal weight); E2 = views weighted by their record so "
+           "far; B1 = the standing ranking (reads nothing of the present); B2 = the regression machine on the board's "
+           "groups."]
     labels = {(m, L): r.get("label") for L, lv in replay["levels"].items() for m, r in lv["members"].items()
               if r["kind"] == "view"}
     if labels and all(x in ("undecided", "too few calls") for x in labels.values()):
@@ -236,6 +238,14 @@ def flags_text(replay, census_dark, has_paper):
     if clean:
         out.append("After publication: %s. Shown beside the replay label; the combined lean keeps equal weights." %
                    "; ".join(clean))
+    few_c = {}
+    for L, lv in replay["levels"].items():
+        for m, r in lv["members"].items():
+            if r.get("clean_label") == "too few clean months":
+                few_c.setdefault(m, []).append(LEVEL_LOWER[L])
+    if few_c:
+        out.append("Too few clean months to judge after publication: %s. Shown with their records; they stay in the "
+                   "combined lean." % ", ".join("%s (%s)" % (m, " and ".join(ls)) for m, ls in sorted(few_c.items())))
     if has_paper:
         out.append("The views paper portfolio is a paper line beside the monitor portfolio; the monitor portfolio stays "
                    "the 60/40 baseline.")

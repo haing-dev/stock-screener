@@ -334,7 +334,7 @@ def main(argv=None):
         if not (a.raw and a.sit and a.ledger and a.appended):
             raise SystemExit("--raw DIR --sit DIR --ledger PATH --appended YYYY-MM-DD needed")
         r = LV.run(a.repo, a.raw, a.sit, a.ledger, a.appended, a.site_dir, a.work or tempfile.mkdtemp(prefix="views_live_"))
-        if r.get("refused"):
+        if r.get("refused"):                      # a wait (3.13 (h)) exits 0; only a refusal exits 3
             sys.exit(3)
         return
     if a.step == "replay":

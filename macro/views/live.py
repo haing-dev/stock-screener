@@ -114,6 +114,12 @@ def month_block(b, k, extra):
                      for L in ("A", "B")}})
 
 
+# MONITOR_PROTOCOL 3.13 (h): month t is appended only when every delay-'none' monthly average the views use is scored at
+# t with data month t (age 0) on the weekly board; until then the step waits for the next Saturday (a wait is not a gap).
+# The menu's month-t returns (V08a / V08b) are NOT waited for: 3.13 (h) names board readings only, and a view whose
+# reading is missing has no stance that month (3.12 item 4); waiting for them would be a new rule.
+READY = ("curve", "fed_gate", "baa", "baa_speed", "y10_12m", "dollar_12m")
+
 GUARDED = ("macro/views", "macro/monitor", "tests/views_smoke.py")     # CHECK_VIEWS_RUN S5: clean code tree
 
 
@@ -127,7 +133,8 @@ def code_clean(repo):
 
 def run(repo, raw, sit, ledger, appended, site_dir, work, board=None, log=print, require_clean=True):
     """-> dict of what happened. Appends at most one month; never rewrites a row (ledger.append refuses). Refuses
-    (no row) while the code it runs has uncommitted changes (CHECK_VIEWS_RUN S5)."""
+    (no row) while the code it runs has uncommitted changes (CHECK_VIEWS_RUN S5). Waits (no row, {'waiting': [...]},
+    exit 0) while a READY reading of month t is not yet month t's on this board (3.13 (h))."""
     from . import ledger as LG
     if require_clean:
         dirty = code_clean(repo)
@@ -136,12 +143,18 @@ def run(repo, raw, sit, ledger, appended, site_dir, work, board=None, log=print,
             return {"appended": 0, "refused": "dirty code tree"}
     rel = VR.PINS["board_history"][0]
     board = board or os.path.join(repo, rel)
-    month = json.load(open(board))["months"][-1]
+    bh = json.load(open(board))
+    month = bh["months"][-1]
     have = LG.months_in(ledger)
     if have and month <= have[-1]:
         log("views live: the board's last month-end %s is already in the ledger (last %s): nothing appended" % (
             month, have[-1]))
         return {"appended": 0, "month": month}
+    k = bh["months"].index(month)
+    late = [x for x in READY if bh["score"][x][k] is not None and bh["age"][x][k] not in (0, None)]
+    if late:
+        log("views live: waiting: month %s readings not yet published on this board: %s" % (month, ", ".join(late)))
+        return {"appended": 0, "month": month, "waiting": late}
     b = live_build(repo, raw, sit, board, work, log=log)
     if str(b.months[-1]) != month:
         raise SystemExit("live build ends %s, the board %s" % (b.months[-1], month))

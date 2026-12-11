@@ -755,6 +755,50 @@ check("(h) ledger: a month already written is refused and the bytes are unchange
 check("(h) ledger: a board hash that is not pinned is refused (gap); a gap is never filled later", ok_hash and ok_gap)
 check("(h) ledger: rows carry the window start 'close of <append day>' and '' for no stance",
       b"close of 2027-01-05" in b1_ and b",V07,A,US,," in b1_ and n1 == 2)
+
+# ====================================================================== (i) live.run guards (3.13 (h), CHECK_VIEWS_RUN S5)
+from macro.views import live as LV  # noqa: E402
+
+
+def _board(path, months, age_fed=0):
+    sc = {x: [50] * len(months) for x in LV.READY}
+    ag = {x: [0] * len(months) for x in LV.READY}
+    ag["fed_gate"][-1] = age_fed
+    with open(path, "w") as f:
+        _json.dump({"months": months, "score": sc, "age": ag}, f)
+
+
+_built = []
+_lb = LV.live_build
+LV.live_build = lambda *a, **k: _built.append(1) or (_ for _ in ()).throw(AssertionError("no build expected"))
+try:
+    bp = os.path.join(TMP, "board_live.json")
+    _board(bp, ["2026-11", "2026-12"], age_fed=1)
+    lw = os.path.join(TMP, "ledger_wait.csv")
+    LG.append(lw, "2026-11", [("V01", "A", "US", 1)], H, [H], "2026-12-11", VERSION)
+    bw = open(lw, "rb").read()
+    r_wait = LV.run(ROOT, None, None, lw, "2027-01-02", TMP, TMP, board=bp, log=lambda *a: None, require_clean=False)
+    check("(i) 3.13 (h): a board whose month-t fed_gate has age 1 writes no row and returns 'waiting' (no build; exit 0 "
+          "in the runner, which exits 3 only on 'refused')", r_wait.get("waiting") == ["fed_gate"] and
+          r_wait.get("appended") == 0 and "refused" not in r_wait and open(lw, "rb").read() == bw and not _built)
+    _board(bp, ["2026-10", "2026-11"], age_fed=0)
+    r_same = LV.run(ROOT, None, None, lw, "2027-01-02", TMP, TMP, board=bp, log=lambda *a: None, require_clean=False)
+    check("(i) live: the board's last month already in the ledger -> nothing appended, no build, bytes unchanged",
+          r_same == {"appended": 0, "month": "2026-11"} and open(lw, "rb").read() == bw and not _built)
+    gr = os.path.join(TMP, "dirty_repo")
+    os.makedirs(os.path.join(gr, "macro", "views"))
+    subprocess.run(["git", "init", "-q", gr], check=True)
+    open(os.path.join(gr, "macro", "views", "x.py"), "w").write("# uncommitted\n")
+    r_dirty = LV.run(gr, None, None, lw, "2027-01-02", TMP, TMP, board=bp, log=lambda *a: None, require_clean=True)
+    os.makedirs(os.path.join(gr, "macro", "monitor"))
+    os.remove(os.path.join(gr, "macro", "views", "x.py"))
+    open(os.path.join(gr, "macro", "monitor", "y.py"), "w").write("# uncommitted\n")
+    r_dirty2 = LV.run(gr, None, None, lw, "2027-01-02", TMP, TMP, board=bp, log=lambda *a: None, require_clean=True)
+    check("(i) live: uncommitted changes in macro/views or macro/monitor -> refused, no build, ledger bytes unchanged",
+          r_dirty.get("refused") == "dirty code tree" and r_dirty2.get("refused") == "dirty code tree" and
+          open(lw, "rb").read() == bw and not _built)
+finally:
+    LV.live_build = _lb
 shutil.rmtree(TMP, ignore_errors=True)
 
 
