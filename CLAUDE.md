@@ -781,8 +781,38 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   dollar +5.2, E1 +3.6 (+3.0 / +3.4 by half), Fidelity -3.9; level B: money/Fed +9.9, dollar +7.0, sector trend +3.7 (adj.
   p 0.052), E1 +0.6 (+4.0 / -11.4); views paper portfolio = 60/40 (no difference shown). E1 stays the headline; live
   ledger (branch monitor-record, views_ledger.csv) is the real test; first live review needs 36 live start months.
-  Monitor rule-change count 0. Dashboard pages (gm_site-6.0.0 home "Macro views") + ledger + 'risk' line: builder agent
-  launched 2026-12-10, independent check after.
+  Monitor rule-change count 0.
+  (5) DASHBOARD + LIVE LEDGER + RISK LINE DONE 2026-12-11: gm_site-6.0.0 published (home = "Macro views": where the
+  views lean now, what each view sees, forecast table, scoreboard, each view's record; old board at board.html;
+  gm_site/views.py refuses a build when a page number differs from replay.json). Data: macro/site_data/views/views.json
+  (`python -m macro.views.runner --step site`), live month views_live.json. Live ledger = branch monitor-record
+  (views_ledger.csv; 378 rows of 2026-11 appended 2026-12-11); weekly step in monitor_week.yml (macro/views/live.py):
+  a month is appended only when its own readings are published (3.13 (h): curve, fed_gate, baa, baa_speed, y10_12m,
+  dollar_12m scored with age 0; else "waiting", exit 0) -> December expected Sat 2027-01-09; weekly status on branch
+  monitor-status. Known limit: a READY source late for a whole month = that month never appended. Strategy record
+  gm_live-2.3.0 = eleventh line 'risk' (shadow; 2026-10..2026-12 "before the rules were written"; first live month
+  2027-01). Checks: CHECK_VIEWS_SITE_AND_RISK_LINE (APPROVED WITH CORRECTIONS, applied; RECHECK APPROVED: 2,358 page
+  values = replay; run_tests ALL TESTS PASSED). Six engine lines bit-identical with the risk line added (real data); the
+  four card lines compared on invented data only. Rehearsal of the weekly live step in runner conditions:
+  docs/research/monitor/views_2026-12/LIVE_STEP_REHEARSAL_2026-12-11.md (378 rows, 0 stances differ).
+  (6) PINNED BOARD vs WEEKLY REBUILD (found 2026-12-11): monitor_week.yml overwrites board_history.json every Saturday,
+  the views pin it by sha256 -> pinned steps would stop ("PIN DIFFERS") and tests/views_smoke.py fail. Fix = 3.13 (i):
+  macro/views/inputs.py pinned_from_git reads the pinned content from git history (ab1e94f; test isolation of
+  tests/gm_site_smoke.py 741e7e4); CHECK_VIEWS_PIN_FIX APPROVED WITH CORRECTIONS (no must-fix; six small SHOULD items
+  being applied by the builder, then rechecked). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
+  monitor-data-2026-12-07 (d28d93a), macro-data-pin-264d0a2, situations-inputs-pin-8a941ad. A push under macro/**
+  WITHOUT "[skip actions]" starts macro.yml, which force-pushes macro-data.
+  (7) STRATEGY RECORD GATE FAILED 2026-12-11 (run 48742124858, started by hand: GitHub's schedules ran 12-17 h late):
+  "FAIL - nothing written"; 2026-10 book / base / trend rows restated "held, not verified"; health flags on the site.
+  NOT the code (same code on the frozen inputs = the record exactly). Cause: Yahoo's monthly futures bars (cattle LE=F,
+  coffee KC=F, cotton CT=F) come and go between downloads in six pairs of months 2023-2026, and November's bar is
+  missing for a changing set of commodities. Evidence + plain account: docs/research/global_macro/live_gate_2026-12-11/
+  (DIAGNOSIS.md); diagnostic tool tools/gm_live_diag + workflow gm_live_diag.yml (by hand, read-only, output branch
+  gm-live-diag). PROPOSED fix = data entry D4 in gm/CHANGES.md (append-only store of the 78 Yahoo monthly files,
+  seeded with the frozen inputs up to 2026-09; first value of a later month wins; count would be 10): NOT IN FORCE;
+  referee review requested 2026-12-11 (file checks/REFEREE_D4_PRICE_STORE.md when done); then Opus builder,
+  independent check, a dry run on the runner, then the real run. Until D4 runs, each monthly run passes or fails with
+  the source's answer of the day.
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
