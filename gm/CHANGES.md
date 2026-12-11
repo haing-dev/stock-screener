@@ -4,78 +4,113 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
-## data: D4, monthly prices of the Yahoo files read from an append-only store seeded with the frozen inputs (PROPOSED 2026-12-11 by the session lead, BEFORE any code; NOT IN FORCE until a referee that did not propose it has reviewed it: TESTING_PROTOCOL 7.14 item 6 (b), (c))
-Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late) ended
-"FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance, latest complete month back
-from 2026-11 to 2026-10. The read-only diagnostic 40 minutes later (run 48746225542, tools/gm_live_diag, branch
-gm-live-diag) found 47 cells, all in cm_cattle, cm_coffee and cm_cotton: in six pairs of months (2023-01/02, 2023-10/11,
-2024-09/10, 2024-12/2025-01, 2025-06/07, 2026-02/03) one download of Yahoo's monthly futures bars has prices where the
-other has none, symbol by symbol, and two downloads 40 minutes apart disagree; November's bar is missing for a different
-set of commodities than on 2026-12-07. The same code on the frozen inputs matches the frozen record exactly (largest
-difference 0.0000 in every rule). Record: docs/research/global_macro/live_gate_2026-12-11/DIAGNOSIS.md. So the gate
-works, but every run re-downloads the whole price history, and whether a month is recorded now depends on which answer
-the source gives that day; the live months themselves change from run to run. No rule, weight, threshold, market,
-label or verdict changes; the frozen record (series.csv, rules_detail, 1975-01..2026-09) and both gates' thresholds are
-not touched; gm/ files are not edited.
-1. Scope: the Yahoo monthly files gm.panel.Y can read in the frozen inputs, i.e. the 78 files Y_<symbol>.csv of
-   tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt (77 in research/, Y_SPY.csv in the raw folder). Every other input (FRED,
-   OECD, central-bank, French, AQR, World Bank and stooq files, the daily D_ files, the ^GSPC days) is read as fetched,
-   as today.
-2. Store: branch gm-price-store, append-only, never force-pushed. One file per symbol, rows "month,value,source,added" in
-   month order; value = the number gm.panel reads for that month from the file (gm.panel._csv with yahoo=True: its rule
-   for Yahoo's date stamps, the last bar of a month). A manifest holds each file's sha256 and the run that last appended.
-3. Seed, made once before the first D4 run from the frozen inputs' 78 files: every month up to 2026-09 that has a value,
-   source "frozen inputs". A month the frozen file lacks stays missing for good: the frozen record was computed without
-   it. Seed check (must hold before the entry is switched on): read through the store alone, gm.panel.Y of every symbol
-   equals gm.panel.Y on the frozen file for every month up to 2026-09, exactly; and the positions gate on the frozen
-   inputs read through the store is exact (largest difference 0.0000).
-4. Each run (gm_live.yml monthly; gm_week.yml reads the same way and never appends), after the fetch and before
-   anything is computed: for each stored symbol the file the panel will read is rebuilt as
+## data: D4, an append-only store for the monthly prices of the 78 Yahoo files; month-end prices of the 16 front futures from their daily files from 2026-10 (proposed 2026-12-11 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md; registered BEFORE any code; NOT IN FORCE until the checks of item 14 pass)
+Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late)
+ended "FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance. The read-only
+diagnostic 40 minutes later (run 48746225542) found 47 cells, all in cm_cattle, cm_coffee and cm_cotton, and two
+downloads 40 minutes apart that disagree. Cause: Yahoo's monthly bars of the front futures ("=F") miss the months that
+start on a Sunday, for a set of symbols that changes from one download to the next. In the frozen inputs 15 of the 16
+front-futures files miss exactly those months (28 per file in 2011-01..2026-09; CT=F misses none); the funds and stock
+indexes miss none, the currencies only before 2011. A missing bar gives no return in that month and the next (the
+engine books 0). November 2026 starts on a Sunday. The same code on the frozen inputs matches the frozen record
+exactly (largest difference 0.0000; confirmed by the referee). Every run re-downloads the whole history, so whether a
+month is recorded depends on which answer the source gives that day. Record:
+docs/research/global_macro/live_gate_2026-12-11/DIAGNOSIS.md. No rule, weight, threshold, market, label or verdict
+changes; the frozen record (series.csv, rules_detail, 1975-01..2026-09) and both gates' thresholds are not touched;
+gm/ files are not edited (everything runs in tools/gm_live, in-process or on the fetch folder).
+1. Scope: the 78 files Y_<symbol>.csv of tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt (77 in research/, Y_SPY.csv in
+   the raw folder). Kind F = the 16 front-futures files of gm.panel.COMMOD (CL=F, BZ=F, NG=F, HO=F, RB=F, GC=F, SI=F,
+   HG=F, PL=F, ZC=F, ZW=F, ZS=F, SB=F, KC=F, CT=F, LE=F); kind B = the other 62 (funds, currencies, stock indexes).
+   Every other input (FRED, OECD, central-bank, French, AQR, World Bank and stooq files, the daily D_ files, the
+   ^GSPC days) is read as fetched. A Y file not among the 78 is read as fetched and named in the status.
+2. Store: branch gm-price-store, append-only, never force-pushed. One file per symbol (its Y file name), rows
+   "month,value,source,added" in month order (month YYYY-MM; value written so that it reads back to the same float;
+   source "frozen inputs", "daily close", "monthly bar", "daily close (D3)"; added = run date and run id). A manifest
+   holds each file's sha256, row count and last month.
+3. Seed, made once before the first D4 run from the frozen inputs' 78 files: every month up to 2026-09 that has a value
+   as gm.panel.Y reads it (gm.panel._csv with yahoo=True), source "frozen inputs". A month the frozen file lacks stays
+   missing for good (the frozen record was computed without it): the Sunday months of 15 front futures and the
+   pre-2011 gaps of BRL, CNY, NOK, SEK and PL. Consequence, accepted: live decisions keep reading the 2026-02 and
+   2026-03 gaps (no return in 2026-02, 2026-03, 2026-04 for the futures-only markets) until they leave the 12-month
+   signal window (decision 2027-03) and the volatility windows, as the frozen book would. Seed checks (must hold
+   before switch-on): read through the store alone, gm.panel.Y of every one of the 78 symbols equals gm.panel.Y on the
+   frozen file in every month up to 2026-09 (value or gap); the positions gate on the frozen inputs read through the
+   store is exact (largest difference 0.0000). (Both shown by the referee on 2026-12-11.)
+4. Each run (monthly gm_live.yml and weekly gm_week.yml), after the fetch and before anything is computed: for each of
+   the 78 symbols the file the panel reads is rebuilt as
    (a) months up to 2026-09: the store's value or nothing; the fresh download is not used there;
    (b) months from 2026-10 that the store holds: the store's value;
-   (c) months from 2026-10 that the store does not hold: the fresh value x k, k = store / fresh at the latest month,
-       among the store's last six months with a value, at which both have one (k differs from 1 when the source has
-       re-scaled an adjusted price after a dividend; printed when |k - 1| > 1e-6). No such month: the symbol takes no
-       fresh month in this run and is named in the status.
-   The rebuilt file is written in the fetch folder under the same name (dates on the first of the month), so gm.panel
-   and everything after it (engine, both gates, E1, the UK fallback, D3, every line) run unchanged.
-5. Appending, only in a monthly run whose positions gate passes: every month of 4 (c) that is at least 2026-10 and
-   complete (the trading days reach its last weekday: record.month_complete) is appended with its value, source
-   "monthly bar" and the run date. A stored value is never changed or removed (append-only check against the branch
-   before the push, as for the ledgers). A month the source did not have stays open and is taken from the first later
-   run that has it: a bar missing one day and present the next enters once and stays.
-   Guard (the session lead's suggestion; the referee keeps or strikes it): for a symbol D3 covers (a commodity symbol
-   whose daily file passes D3's match rate) and whose daily file has a close on the month's last NYSE day or one of the
-   two NYSE days before it, a fresh monthly value more than 0.5% away from that close is not appended and is read as
-   missing in this run (D3 then fills months from 2026-12 from the daily close); the month stays open.
-6. D3 is unchanged: a month from 2026-12 that the rebuilt file still lacks is filled in-process from the daily file
-   under D3's conditions; that value is not stored. When a monthly bar for the month first appears it enters the store
-   by item 5; a difference from the daily close is then a restatement of that month, printed.
+   (c) months from 2026-10 that the store does not hold:
+       kind F: the last close of the month in the daily file D_<symbol>.csv (as gm.daily.yahoo_daily reads it), when
+       (1) the daily file matches the store in at least 95% of the months up to 2026-09 where both have a value
+       (|daily - store| <= 0.5% of store), and (2) that close is dated on the month's last NYSE day (the ^GSPC dates)
+       or one of the two NYSE days before it; otherwise the fresh monthly bar as gm.panel reads it, if any; otherwise
+       nothing. No re-scaling. Where both the daily close and a bar exist and differ by more than 0.5%, printed.
+       kind B: the fresh value x k, k = store / fresh at a = the latest month, among the store's last six months with
+       a value, at which the fresh file also has a value. No such month: the symbol takes no fresh month in this run
+       and is named. Printed: k when |k - 1| > 1e-6 (a fund's dividend or split re-scaling), the range of store /
+       fresh over the common months of that six-month window, and a warning when a currency (=X) or index (^) symbol
+       has |k - 1| > 1e-6 (these are not adjusted). A k mismatch never blocks a symbol.
+   The rebuilt file ("date,value", dates YYYY-MM-01, values as stored) is written over every copy of that file name
+   under research/ and the raw folder (research/ if there is none), so gm.panel and everything after it (engine, both
+   gates, E1, the UK fallback, D3, every line) run unchanged. The fresh Y files are moved out of the raw folder first
+   and their sha256 printed.
+5. Appending, only in a monthly run whose positions gate passes. A month m is SETTLED when (1) record.month_complete
+   gives its last NYSE day, (2) the ^GSPC dates include the first NYSE day after it, and (3) the run's UTC date is at
+   least two calendar days after m's last NYSE day. Every settled month from 2026-10 with a value from 4 (c) is
+   appended with its value and source; a value D3 fills into a settled month (item 6) is appended with source "daily
+   close (D3)". A month not settled is used in the run but not stored, and a monthly run does not take an unsettled
+   month as its decision month (it decides from the month before; the status says "month too fresh to store"). A
+   stored value is never changed or removed. A settled month with no value stays open, is printed every run, and is
+   appended by the first later run that has one. INVARIANT: after a run, every price of a settled month behind a row
+   recorded "official" in that run is in the store. Push order: the store first, after checking that the branch head
+   is the one read at the start of the run and the append-only check (as for the ledgers); if the store push fails,
+   the ledgers are not pushed and the run ends "ERROR". (The proposer's 0.5% guard is struck: replaced by the daily
+   close of kind F.)
+6. D3 (strategy record item 7, A3) stays as registered for every symbol and month it covers, with one change: for the
+   16 kind F symbols the daily close of item 4 (c) also applies to 2026-10 and 2026-11 (D3's first month was 2026-12).
+   Reason: November 2026 starts on a Sunday; a future missing November's bar would otherwise lose its November and
+   December returns. Made after the 2026-11 rows were recorded: counted (item 15).
 7. Old beside new (7.14 item 6 (b)): every monthly run prints the positions gate twice, on the fresh downloads alone
-   (the method before D4; reported, never deciding) and on the rebuilt files (deciding; thresholds as registered). It
-   also prints, per symbol, how many months up to 2026-09 the fresh download now reads differently from the store (a
-   value where the store has none, none where the store has one, a value more than 0.5% away): information only.
+   (the method before D4, with D3 as registered; reported, never deciding) and on the rebuilt files (deciding;
+   thresholds as registered); per symbol, how many months up to 2026-09 the fresh download reads differently from the
+   store (a value where the store has none, none where the store has one, a value more than 0.5% away); and per line
+   the return under the old method and under D4 for 2026-10, 2026-11 and every later month in which a kind F price
+   came from the daily close because the bar was missing. Information only.
 8. Months already recorded: 2026-10 and 2026-11 were recorded from downloads that were not kept. Their prices enter the
-   store at the first D4 run from that run's download, so their rows may be restated once by this entry (reason text
-   "data entry D4"); after that a month's stored prices no longer change.
-9. Failure cases: the store branch cannot be read, or its append-only check fails: the run stops before computing
-   ("ERROR", nothing written). A symbol's fresh file missing or unreadable: the store's months only for that symbol; its
-   market then has no return for new months and is named among the markets held without a return.
-10. Outcomes of the first D4 run and their consequences, written now: (a) gate on the rebuilt files PASS: months are
-    recorded as registered and the store is appended; (b) FAIL: nothing recorded, nothing appended; the cause is then
-    in an input other than the 78 files, the diagnostic names it, and nothing further changes without a new entry.
-11. Not covered (known limits, recorded): the daily D_ files (volatility estimates and next-day trading returns) and the
-    other sources are still read as fetched; if the source later serves full history for the months the frozen inputs
-    lack, the record keeps the frozen history (adopting corrected history would be a separate entry, seen after
-    results).
-12. Code (after the referee's review, by a builder that is not the session lead, checked independently before it is
-    switched on): tools/gm_live/store.py, two steps in gm_live.yml and one in gm_week.yml, tests; the seed pushed to
-    the new branch. Running count of rule changes made after a result (7.14 item 6 (d)): 10 with this entry (9 before;
-    made in sight of run 48742124858).
-The referee is asked in particular: (i) is keeping the frozen inputs' gaps (item 3) right against adopting the fuller
-history now; (ii) is "first value wins" (item 5) acceptable, with or without the guard; (iii) the re-scaling rule 4 (c);
-(iv) should the weekly estimate read the store; (v) anything that could let the store differ from what a run used;
-(vi) whether all 78 files or only the 16 commodity futures should be covered.
+   store at the first D4 run, so their rows may be restated once by this entry (reason text "data entry D4"); after
+   that a month's stored prices no longer change, and a later restatement of a month can come only from another input.
+9. Weekly estimate (gm_week.yml, week.py): reads the store and rebuilds the files as in item 4, never appends; its
+   decision month and positions then equal the monthly run's on the same store and other inputs.
+10. Failure cases: the store branch cannot be read, its manifest sha256 does not match its files, or the append-only
+   check fails: the run stops before computing ("ERROR", nothing written). A kind B symbol's fresh file missing or
+   unreadable: the store's months only, named. A kind F symbol: the daily path of item 4 (c) still applies; if both
+   files are missing, store months only, named; its market then has no return for new months and is named among the
+   markets held without a return.
+11. Outcomes of the first D4 run and their consequences, written now: (a) gate on the rebuilt files PASS: months are
+   recorded as registered, the store is appended, 2026-10 and 2026-11 are restated with old beside new; (b) FAIL:
+   nothing recorded, nothing appended; the cause is in an input other than the 78 files, the diagnostic names it, and
+   nothing further changes without a new entry; (c) ERROR: nothing written.
+12. Reproducibility: each run prints the store commit read and the one written, the sha256 of every rebuilt file and
+   of every fresh Y and D file, and the inputs digest as now. Every official row's Yahoo monthly prices can then be
+   rebuilt from the frozen inputs and the store.
+13. Not covered (known limits): the daily D_ files (volatility estimates and next-day trading returns) and the other
+   sources are still read as fetched; if the source later serves full history for the months the frozen inputs lack,
+   the record keeps the frozen history (adopting it would be a separate entry, seen after results, with the user's yes:
+   it changes locked data and a spent test). Next Sunday months: 2027-08, 2028-10, 2029-04, 2029-07.
+14. Before switch-on, in this order: (a) code by a builder that is not the session lead: tools/gm_live/store.py, steps
+   in gm_live.yml and gm_week.yml, tests T1-T10 of the referee's review section 6 (tests/run_tests.py ALL TESTS PASSED),
+   the seed pushed to the new branch; (b) one read-only diagnostic run (gm_live_diag) that prints, for LE=F, KC=F and
+   CT=F, Yahoo's raw monthly response for 2026-02, 2026-03 and 2026-11: each bar's UTC timestamp and whether its close
+   and adjclose are null; the result is appended below this entry (if a close exists where adjclose is null, our
+   fetch code's list-level fallback in macro/fetch.py drops usable bars; fixing it is a separate entry); (c) a dry run of
+   gm_live.yml on the runner that writes nothing (no ledger, no store push) and prints everything item 7 and item 12
+   name and the values it would store; (d) an independent code check by an agent that neither proposed nor built it.
+15. Running count of rule changes made after a result (7.14 item 6 (d)): 9 before this entry; 10 with D4 (made in
+   sight of run 48742124858); 11 with item 6 (D3's first month moved to 2026-10 for the 16 front futures after the
+   2026-11 rows were recorded). No deciding verdict, pass mark or locked data changes (the frozen inputs are used as
+   they are; live rows move only by the registered restatement rule), so the user's yes is not required; the user is
+   told, in plain words, that the recorded 2026-10 and 2026-11 figures will be restated once.
 
 ## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
 Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
