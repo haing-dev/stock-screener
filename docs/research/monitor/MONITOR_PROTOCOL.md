@@ -1430,3 +1430,9 @@ stance from the words of 3.3, 3.4 and 3.12 with its own code: 0 differing cells 
 months; census counts equal. Its corrections C1 (the truncation gate includes the cut month) and C2 (replay
 pre-flight: fresh pinned inputs, truncation first, code version recorded, no second replay over an existing one) are
 made in the code before the replay; neither changes a stance or a score.
+(h) (added 2026-12-11 with the final check of the pages, CHECK_VIEWS_SITE_AND_RISK_LINE, before the first live append
+after the first one of 2026-11; no rule changed; rule-change count stays 0.) 3.9 'when the board holds month t's
+readings' is read as: every delay-'none' monthly average the views use (curve, fed_gate and FF, baa, baa_speed,
+y10_12m, dollar_12m) is scored at t with data month t (age 0) on the weekly board; until then no row is written and the
+step waits for the next Saturday (a wait is not a gap). Without this the Saturday of 2027-01-02 would have frozen
+December's stances from November's averages.
