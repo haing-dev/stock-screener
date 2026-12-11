@@ -1436,3 +1436,11 @@ readings' is read as: every delay-'none' monthly average the views use (curve, f
 y10_12m, dollar_12m) is scored at t with data month t (age 0) on the weekly board; until then no row is written and the
 step waits for the next Saturday (a wait is not a gap). Without this the Saturday of 2027-01-02 would have frozen
 December's stances from November's averages.
+(h, continued; added 2026-12-11 with the recheck, section RECHECK of CHECK_VIEWS_SITE_AND_RISK_LINE: APPROVED; the code
+of 555851c already does this; no rule changed; rule-change count stays 0.) A READY reading that is not scored at t
+because its source stopped does not hold the append; the views read it as missing (3.12 item 4). Known limit, recorded
+and not fixed (the session lead's reading of macro/views/live.py, not part of the recheck; a fix would be a rule and is
+registered first): the live step appends only the board's last complete month. If a READY reading stays late (scored
+at t, age above 0) at every Saturday run until the board's last month moves on, that month is never appended: a gap for
+every view, with "waiting" in the status log (branch monitor-status) each week. With the board's 2-month carry
+(Store.monthly), a source that stops leaves two such months before its reading goes missing.

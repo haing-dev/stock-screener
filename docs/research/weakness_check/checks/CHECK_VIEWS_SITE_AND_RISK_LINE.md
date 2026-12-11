@@ -291,3 +291,110 @@ Numbers compared: 2,352 page values (0 real mismatches; 1 checker rounding artef
 board (0), 1,246 E1 level-months recomputed (0), 378 ledger rows (0), 84 B1 / B2 cells recomputed independently (0).
 
 Token usage of this check: not available to me (no counter is exposed in this session).
+
+
+## RECHECK (2026-12-11)
+
+APPROVED
+
+Scope: commits adf371b (3.13(h), written before the code), 555851c, d1f9284, d9e16ac on main; gm-site eb7cd43 (run
+48736730577, head d9e16ac, success). Same rules as the first check: own clone, read-only except this file, nothing
+committed, pushed or started, no password. Scratch: /tmp/claude-0/-home-claude/a8a60852-162d-5d9b-8463-3f9415508c73/
+scratchpad/final_check/ (extract2.py, compare3.py, compare2b.py, run_tests3.out, shots/*_v2.png).
+
+1. Diffs (read in full). Files changed since 8c7de8d: MONITOR_PROTOCOL.md (3.13(h) only), this file, gm_site/views.py,
+   gm_site/web/{strategy.js, views.html, views.js}, macro/site_data/views/views.json, macro/views/{live.py, runner.py,
+   site.py}, tests/{gm_record_risk_identity.py, views_smoke.py}, tools/gm_live/record.py. No change to stance, dial,
+   registry, score, series, inputs, ledger or replay code; replay.json unchanged (sha256 7e1991af...); branch
+   monitor-record unchanged (58e75fe).
+   - views.json: exactly ten paths differ from 8c7de8d: flags 12 -> 14 entries (the new "Names used below: E1 = ..."
+     line first and the new "Too few clean months to judge after publication: V03 (asset classes and inside US stocks),
+     V05a (asset classes). ..." line; the replay's own flag sentences unchanged); V08b.rank plain text ("three strongest /
+     three weakest"); six V15 sub-rule names ("situation S12, Washout (opportunity)" form); "built"; and
+     paper.tilts.mean_points 1.0018182726850464 -> 1.0018182726850462 (last floating-point digit, summation order on the
+     rebuild; it is printed as "1 point"). No stance, E1, extra stance, score, interval, p, label, forecast or paper record
+     value changed; the 2026-11 stances are identical and still equal the ledger's 378 rows.
+   - M1: live.py READY = (curve, fed_gate, baa, baa_speed, y10_12m, dollar_12m) = the list of 3.13(h); run() returns
+     {"appended": 0, "month": t, "waiting": [...]} before any build or ledger call when a READY reading is scored at t
+     with age other than 0; nothing is written (no ledger row, no views_live.json); runner.py exits 3 only on "refused",
+     so a wait exits 0 and the workflow's "no ledger change" branch ends the step. tests/views_smoke.py (i) covers the
+     wait (fed_gate age 1: "waiting", no build, ledger bytes unchanged), the same-month path and both dirty-tree paths.
+     One wording gap (record only, below): the code waits only for a READY reading that IS scored at t with age > 0; a
+     READY reading NOT scored at t (score None) does not hold the append, while 3.13(h) says "every ... is scored at t
+     with data month t". Under the board's carry rule (Store.monthly carries a monthly average at most 2 months) an
+     unpublished average is scored with age 1, so the wait triggers as intended; None arises only when a source has been
+     missing for 3+ months (dark), where a strict wait would block every later month. The code's reading is the sensible
+     one; 3.13(h) should say so in one sentence.
+   - How it behaves next (from 1.9 and the carry rule): Saturday 2026-12-12 and the following Saturdays of December: the
+     board's last complete month is still 2026-11, which the ledger holds: nothing. Saturday 2027-01-02 (0 business days
+     after 31 December; 1 January is a holiday): the December averages of FEDFUNDS, GS10, TB3MS and BAA10YM are not yet
+     published, the board carries November's values with age 1: "waiting", no row, exit 0. Saturday 2027-01-09 (five
+     business days later): those averages are published (first business days of January), age 0: December is appended
+     once, appended 2027-01-09, window start "close of 2027-01-09". If one source is still late it waits to 2027-01-16; a
+     wait is not a gap. Later Saturdays of January: nothing; 2027-02-06 (January ends on a Sunday, five business days
+     before): appended if all six are age 0. dollar_12m (Yahoo DXY month-end close) is age 0 from the first board.
+   - Menu returns (V08a / V08b) not waited for: I agree. 3.13(h) names board readings only; adding the menu would be a new
+     rule; month-end fund closes are known on the first trading day after month-end, before any Saturday run; a missing
+     month-t return gives those views no stance that month (3.12 item 4). Suggested (no rule): the live step prints how
+     many menu items lack month t's return when it appends.
+   - M2 (views.js / views.html): each scoreboard row carries `<span class="vw-lab sm">label</span>` in the score cell,
+     shown only at <= 640 px, and the line "Swipe the table to see both halves and the adjusted p-values." (phone only).
+   - M3: seesNow writes "No stance this month: none of its rules can be read." when every sub-rule is unread; views whose
+     rules are readable but off keep "None of its rules is on ..." (V05b, V06, V11, V14 at 2026-11: correct).
+   - M4: the identity test prints "SIX ENGINE LINES IDENTICAL WITH THE RISK LINE ADDED (book, base, trend, carry, econ,
+     value); the four card lines run after the risk run and are not compared here (no card inputs in the cached store)".
+     Re-run by me: six lines net and positions identical, wrappers removed, GATE R PASS 189 months corr 1.00000.
+     record.py: comment moved back to ENDED_INPUTS, unused RISK_NAME removed (no other use in the repo); no behaviour
+     change.
+   - SHOULD items applied: S1, S2 (names line, "Same calls on shuffled items", plain note on placebo / adjusted / Holm p),
+     S3, S4, S5, S6, S7, S8 (views.py now also checks p_behind, clean interval / Holm p / months / four-item score, every
+     calls and hit rate, and runs the word check over plain words, sub-rule names, sources and names), S9, S10, S11, S12,
+     S13. S14 (Health text on the UK rate) not applied (outside this build).
+
+2. Page against replay (fresh preview build of d9e16ac, same method): 2,358 page values compared, 0 mismatches
+   (952 scoreboard / record tables / forecast / paper / combined-lean lines + 1,406 lean counts, chips, strips, E1 view
+   counts; E1 recomputed for 1,246 level-months, 0 differences). New elements:
+   - combined lean's own record: "+3.6 points (undecided; first half +3.0, second half +3.4)" and "+0.6 points (undecided;
+     first half +4.0, second half −11.4)" = replay.json.
+   - collapsed summaries "score pts [first / second], label" for all 26 view-levels = replay.json.
+   - paper record now one table per half: every figure = replay.json.
+   - book page risk sentence: "In 2011–2026 it took more risk than the frozen book: volatility 10.5% against 7.2% a year,
+     worst fall −20.4% against −16.1% (returns before interest on cash)." Recomputed by me from the saved series
+     (candidate_net_2011-01_2026-09.csv, 189 months) and series.csv's book column on the same months: volatility
+     (monthly sample s.d. x sqrt 12) 10.49% and 7.22%, worst fall (compounded, before cash) −20.36% and −16.08%: equal at
+     the printed digits and to the run report. Only the code comment in strategy.js says "(net + cash for both)" while
+     the code uses returns before cash; the page sentence is right (cosmetic).
+
+3. Wording: on the rendered page (all views open) no "winner", "best", "proven", "beats", "outperforms", "behind chance",
+   "ahead of chance", "0.05", "most often", "nearly", "reached", "does not work", and the old heading is gone; required
+   sentences present (headline, names line, too-few-clean-months line, V07 dark words, V15 too few calls, paper line,
+   overlapping windows, "not adjusted for the number of views tried", the hindsight and replay words under every
+   record: 17 times). Book page: no "tested", "safer", "improved", "did what". Phone, 390 px (deviceScaleFactor 1): no
+   page-level horizontal scroll, no console message on either page; in the scoreboard every one of the 20 rows (level A)
+   and 13 rows (level B) shows its label ("undecided", "too few calls" for V15 B, "yardstick, not tested" for B1) inside
+   the visible width next to the score; the hindsight words sit in the last column, reachable by the swipe the page now
+   names. The paper record fits the width (two small tables). V07 reads "No stance this month: none of its rules can be
+   read." followed by "The valuation rule: source stopped since 2025-03" (screenshot v07_390_v2.png).
+
+4. tests/run_tests.py: on a copy of the clone at d9e16ac with the cache and WITHOUT the site workflow's
+   git-ignored live files: ran to the end (17 min 28 s CPU), last lines "SCREENS SMOKE OK" and "ALL TESTS PASSED", exit 0;
+   1,220 "ok", 0 failed checks (the one "FAIL lib gm\trials.csv" line is a planted stop inside a passing check, as in the
+   first run). Included: "monitor views smoke" ok (with the new (i) checks) and the gm_site views checks ok. A first run
+   on a copy that also held the live files I had copied in for the preview (gm/site_data/live_*.json/csv/gz,
+   macro/site_data/views/views_ledger.csv, all git-ignored) STOPPED in tests/gm_site_smoke.py line 622 with
+   "RulesError: rules_markets.csv has no row for: bd_au_10y, ...": gm_site/rules.load_detail adds rows from the real
+   live ledger to the test's mock detail file. That is a test-isolation fault older than this build (it does not occur
+   in a clean checkout, CI or the site workflow, which runs no tests); listed under Open.
+
+5. Published gm-site (eb7cd43) against my preview of d9e16ac: the same 20 files; all 18 non-data files equal with the
+   build stamp masked; data/data.bin is not gzip, holds no readable "score_all", keyinfo plain false, AES-256-GCM,
+   PBKDF2-SHA256 250,000.
+
+Open (record only; none blocks):
+- 3.13(h): add one sentence: "A READY reading that is not scored at t because its source stopped does not hold the
+  append; the views read it as missing (3.12 item 4)." (the code already does this).
+- tests/gm_site_smoke.py reads the git-ignored live ledger (gm/site_data/live_ledger.csv.gz) through rules.load_detail's
+  live rows, so the suite fails when the site workflow's live files are present in the checkout (see 4). Make the test
+  pass an empty or temporary live path. Pre-existing, not from this build.
+- strategy.js comment "(net + cash for both)" -> "(returns before interest on cash, as the run report)".
+- S14 Health text (outside this build).
