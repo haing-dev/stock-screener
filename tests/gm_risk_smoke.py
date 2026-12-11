@@ -288,6 +288,7 @@ def part_a(check):
     try:
         p = os.path.join(tmp, "trials.csv")
         shutil.copy(os.path.join(REPO, "gm", "trials.csv"), p)
+        n_risk0 = int((pd.read_csv(p)["family"] == "risk").sum())     # the deciding run's own rows are already in it
         fake = {"incumbent": {"bk": b2, "cfg": cfg0}, "candidate": {"bk": b2, "cfg": cfg2}}
         rows = RUN.trial_rows(fake, "2026-12-10 00:00", "design")
         sink = []
@@ -296,7 +297,7 @@ def part_a(check):
         dg, nr, _ = DG.trial_rows_digest(p)
         df = pd.read_csv(p)
         check("trial log: rows with family 'risk' appended through gm.trials.log_row; the frozen book / pod digest "
-              "(103 rows) is unchanged", ok and nr == 103 and (df["family"] == "risk").sum() == 2 and
+              "(103 rows) is unchanged", ok and nr == 103 and (df["family"] == "risk").sum() == n_risk0 + 2 and
               df["trial"].iloc[-1] == "risk:candidate:design")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
