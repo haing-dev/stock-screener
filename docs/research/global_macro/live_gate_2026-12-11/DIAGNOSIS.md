@@ -51,12 +51,31 @@ history still gives the frozen record's positions. When the source serves differ
 record, as it should; but then whether a month is recorded depends on which answer the source gives that day, and the
 live months themselves (October, November) change from run to run.
 
-## What is proposed (gm/CHANGES.md, data entry D4, proposed 2026-12-11; a referee decides, not the session lead)
+## The pattern behind it (found later the same day)
 
-Keep the monthly prices in an append-only store: the frozen inputs for every month up to 2026-09, and for each later
-month the first value the source gives once the month is complete. A run reads the store first and the fresh download
-only for months the store does not yet have. Old months can then no longer change under the record, and a bar that
-is missing one day and present the next fills in once and stays.
+- The missing months are exactly the months that START ON A SUNDAY. In the frozen inputs 15 of the 16 front-futures
+  files lack every such month (28 per file in 2011-01..2026-09; cotton lacks none); funds, currencies and stock indexes
+  lack none after 2010 (referee's count, checks/REFEREE_D4_PRICE_STORE.md section 1). The file simply has no row for
+  the month, so the month's return and the next month's are both booked as zero and the price move between the
+  neighbouring months lands in no return (cattle, 2022-12 to 2023-02: +8.2%).
+- The source's own answer was read directly (raw_run_48752230964.md, 09:15 UTC): no bar at all for those months, for
+  cattle, coffee and cotton alike, three times in a row. At 08:37 UTC the same morning cattle and coffee had the bars
+  and cotton did not. So the source's answer changes over hours; our download code drops nothing.
+- November 2026 starts on a Sunday. That is why its price was missing for six commodities on 7 December and for a
+  different five on 11 December, and why, without a fix, December's return of those markets would be lost as well.
+- The daily price files of the same futures have every trading day; where both exist, the daily file's last close of a
+  month equals the monthly bar exactly (3,234 of 3,234 months, referee's check).
+
+## What was registered (gm/CHANGES.md, data entry D4; proposed by the session lead, corrected and approved by a referee; not in force until built, checked and dry-run)
+
+Keep the monthly prices in an append-only store: the frozen inputs for every month up to 2026-09 (gaps included, so
+the frozen record still holds exactly), and for each later month one value, stored once the month is settled: for the
+16 front futures the last daily close of the month (the monthly bar only if the daily file cannot be used), for the
+other 62 files the monthly bar. A run reads the store first and the fresh download only for months the store does
+not yet have. Old months can then no longer change under the record, and the Sunday months no longer lose returns
+from October 2026 on. The October and November 2026 figures will be restated once when the store first runs.
+Filling the old gaps as well was tested by the referee and rejected: it breaks the match with the frozen record (52
+cells) and would re-base a test that has been spent.
 
 ## In plain terms
 
