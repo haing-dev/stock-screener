@@ -112,6 +112,16 @@ gm/ files are not edited (everything runs in tools/gm_live, in-process or on the
    they are; live rows move only by the registered restatement rule), so the user's yes is not required; the user is
    told, in plain words, that the recorded 2026-10 and 2026-11 figures will be restated once.
 
+RESULT of item 14 (b) (run 48752230964, tools/gm_live_diag/raw.py, 2026-12-11 09:15 UTC; copy in
+docs/research/global_macro/live_gate_2026-12-11/raw_run_48752230964.md): for LE=F, KC=F and CT=F the source's monthly
+answer, asked three times each with the parameters of macro/fetch.py, has NO BAR AT ALL for 2023-01, 2023-10, 2024-09,
+2024-12, 2025-06, 2026-02, 2026-03 and 2026-11 (every month since 2023 that starts on a Sunday); no bar has a null
+close, and no bar has a close with a null adjusted close, so our fetch code drops no usable bar and needs no change.
+The bars are stamped at midnight New York time on the first of the month (05:00 or 04:00 UTC). The three answers of
+each symbol agreed in this run, and all three symbols had the gaps; the fetch of 08:37 UTC the same morning (run
+48746225542) had the bars for cattle and coffee and lacked them for cotton, and the frozen inputs (2026-10-30) lack
+them for cattle and coffee and have them for cotton: the answer changes over hours, not between two requests.
+
 ## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
 Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
 the field rule guessed from documentation; D2.2D did not answer with XML). The fallback of the third attempt (item 4)
