@@ -1444,3 +1444,14 @@ registered first): the live step appends only the board's last complete month. I
 at t, age above 0) at every Saturday run until the board's last month moves on, that month is never appended: a gap for
 every view, with "waiting" in the status log (branch monitor-status) each week. With the board's 2-month carry
 (Store.monthly), a source that stops leaves two such months before its reading goes missing.
+(i) (added 2026-12-11, BEFORE the code change and before the first weekly rebuild after the pin; no rule changed;
+rule-change count stays 0; no stance, score or replay number can change.) 3.12 item 12 pins the board by its sha256 at
+the path macro/site_data/monitor/board_history.json on main. That file is rebuilt and committed every Saturday by the
+weekly workflow (1.5), so from the first rebuild after the pin (expected 2026-12-12) the working file no longer has the
+pinned sha256 (shown on a copy of the repository on 2026-12-11: with only the build stamp changed, check_pins stops
+with "PIN DIFFERS" and tests/views_smoke.py ends with exit 1). Reading of item 12: the pinned board is the content with
+the pinned sha256. When the working file has another sha256, every pinned step (census, truncation, dashboard history,
+tests) reads the pinned content from the git history of that path on main (a commit whose file has the pinned sha256),
+checks the sha256 of what it read, and stops with "PIN DIFFERS" if no commit holds it. No view of a pinned step is
+ever computed from a board other than the pinned one. The live step is unchanged: it reads the weekly board (3.9) and
+records that board's sha256 in every ledger row (3.10).
