@@ -13,7 +13,8 @@ const ST = {
   watch: {name: "On watch", cols: ["c2r1", "c3r2", "c4r1", "c4r5"], one: null},
 };
 const LNAME = {book: "Macro book", base: "BASE book", trend: "Trend", carry: "Carry", value: "Value", econ: "Economic trend",
-  c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener", spx: "S&P 500"};
+  c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener", spx: "S&P 500",
+  risk: "Risk rules (shadow line)"};
 const LIVE0 = "2026-10";
 
 /* sentences whose numbers come from the data (check S10) */
@@ -82,6 +83,29 @@ function scoreboard(cols){
     if (g.length) notes.push(`${esc(mlong(lastM))}, last weekly estimate against the official figure. ${g.join("; ")}.`); }
   notes.push("Returns include interest on cash, as a fund holding the collateral in Treasury bills would earn" + (cols.length > 1 ? ", so a rule that held nothing still shows the cash rate" : "") + "; the S&P 500 includes dividends. Past results, paper only.");
   return `<div class="sb tw"><table>${head}<tbody>${body}</tbody></table></div><p class="ex-n">${notes.join(" ")}</p>`;
+}
+
+/* ---- the eleventh line 'risk' (gm/CHANGES.md risk candidate gm-3.0.0-risk, ADDENDUM items c-d): one line beside the
+   frozen book, always under its label and sentence; its saved series 2011-01..2026-09 (D.live.risk), then its own rows
+   of the live ledger. No weekly estimate, no health bands, no planning figure. */
+function riskBlock(){
+  const K = D.live && D.live.risk; if (!K) return "";
+  const L = liveR(), lr = L && L.lines.risk ? L.lines.risk : {};
+  const M = K.months.slice(), r = K.net.slice(), st = K.months.map(() => "saved"), per = K.months.map(() => "");
+  Object.keys(lr).sort().forEach(m => { if (m <= M[M.length - 1]) return; M.push(m); r.push(lr[m][0]); st.push(lr[m][1]); per.push(lr[m][3] || ""); });
+  const MI0 = {}; D.months.forEach((m, i) => MI0[m] = i);
+  const cash = m => MI0[m] != null ? D.series.cash[MI0[m]] : (liveCell("cash", m) || [null])[0];
+  const v = r.map((x, i) => x == null ? null : x + (cash(M[i]) || 0));
+  const last = M.length - 1, lastBefore = per[last] && per[last].indexOf("before") === 0, held = st[last] !== "official" && st[last] !== "saved";
+  const iL = M.indexOf(K.live_first), hold = D.periods.find(p => p.key === "holdout");
+  const ix = hold ? M.map((m, i) => m >= hold.from && m <= hold.to ? i : -1).filter(i => i >= 0) : [];
+  const hy = annual(ix.map(i => v[i])), sinceLive = iL >= 0 ? comp(v.slice(iL)) : null;
+  const lm = v[last];
+  const lmCell = lm == null ? `<td class="n">–</td>` : `<td class="n ${held ? "held" : cls(lm)}"${held ? ` title="${esc("Held, not verified: " + ((lr[M[last]] || [])[2] || ""))}"` : ""}>${spct(lm, 1)}${held ? " †" : ""}${lastBefore ? `<br><span class="est">before the rules were written</span>` : ""}</td>`;
+  return `<div class="sb" style="margin-top:18px"><p class="asof"><b>${esc(LNAME.risk)}</b> <span class="lv-tag">${esc(K.label)}</span></p>
+    <p class="ex-n" style="margin:2px 0 8px">The same book with three sizing and limit rules added in December 2026: a floor on how calm a market is assumed to be, a ceiling on trading costs, and the gross limit counted in 10-year bond equivalents. ${esc(K.note)} The frozen book above stays the book of record.</p>
+    <div class="tw"><table><thead><tr><th></th><th class="n">${esc(mlab(M[last]))}</th><th class="n">Since its first live month<br><span style="font-weight:400">from ${esc(mlab(K.live_first))}</span></th><th class="n">${hold ? hold.from.slice(0, 4) + "–" + hold.to.slice(0, 4) : "2011–2026"}<br><span style="font-weight:400">a year</span></th></tr></thead>
+    <tbody><tr><td>${esc(LNAME.risk)}</td>${lmCell}<td class="n">${sinceLive == null ? "no live month yet" : spct(sinceLive, 1)}</td>${cellP(hy)}</tr></tbody></table></div></div>`;
 }
 
 /* ---- one chart: $100 grown, Live / 1 year / 5 years / All */
@@ -167,7 +191,7 @@ function renderStrategy(key){
   const t = ST[key];
   const one = key === "book" ? bookOne() : key === "watch" ? watchOne() : t.one;
   $("#strat").innerHTML = `<section class="st-open"><p class="kick">Strategies</p><h1>${esc(t.name)}</h1><p class="sub">${esc(one)}</p><p class="tools">${TOOLS_LINE}</p></section>
-    <section>${scoreboard(t.cols)}${chartBlock(t.cols)}</section>
+    <section>${scoreboard(t.cols)}${key === "book" ? riskBlock() : ""}${chartBlock(t.cols)}</section>
     <section class="st-grid"><div><h3 style="margin:18px 0 8px">Holdings by market</h3>${key === "watch" ? watchHoldings() : stratHoldings(key)}</div>
       <div><h3 style="margin:18px 0 8px">Health</h3>${healthBlock(t.cols)}</div></section>`;
   $("#moreTitle").textContent = key === "watch" ? "Where these rules come from and how they tested" : key === "book" ? "How the book works and what we found" : "How " + t.name.toLowerCase() + " works and what we found";

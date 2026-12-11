@@ -221,6 +221,26 @@ def _views(check, tmp, vhome, out):
     check("macro.views.site: plain words for every branch of every sub-rule", bool(SI.plain_words()))
 
 
+def _risk_line(check):
+    """The eleventh line 'risk' on the book page (risk candidate ADDENDUM d): its saved series in D.live.risk with the
+    label and the sentence; words the page must not use."""
+    from gm_site import live as LV
+    k = LV.load_risk()
+    js = open(os.path.join(os.path.dirname(B.__file__), "web", "strategy.js"), encoding="utf-8").read()
+    i = js.index("function riskBlock")
+    blk = js[i:js.index("/* ---- one chart", i)].lower()
+    check("gm_site risk line: the saved series 2011-01..2026-09 is loaded with its sha256, label and sentence exactly as "
+          "registered; a changed sha256 gives none",
+          k is not None and len(k["net"]) == 189 and k["months"][0] == "2011-01" and k["months"][-1] == "2026-09" and
+          k["label"] == "shadow: lowered the 1975-2010 Sharpe by more than the 0.10 margin" and
+          k["note"] == "Rules written in December 2026 after seeing 1975-2026; these months are not a test." and
+          k["live_first"] == "2027-01" and LV.load_risk(want="0" * 64) is None)
+    check("gm_site risk line: shown on the book page only, with the label and sentence from the data; none of the words "
+          "'tested', 'safer', 'improved', 'did what they are for'; no weekly estimate column",
+          'key === "book" ? riskBlock()' in js and "k.label" in blk and "k.note" in blk and
+          not any(w in blk for w in ("tested", "safer", "improved", "did what")) and "week" not in blk)
+
+
 def run(check):
     tmp = tempfile.mkdtemp(prefix="gm_site_smoke_")
     try:
@@ -306,6 +326,7 @@ def _run(check, tmp):
     _monitor(check, tmp, ser, salt)
     _monitor_contract(check)
     _views(check, tmp, vhome, out)
+    _risk_line(check)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)
