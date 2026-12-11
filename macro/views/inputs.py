@@ -3,7 +3,8 @@
 - pins(): checks every pinned hash of 3.12 item 12 (sha256 of board_history.json and states_deciding.csv; the commits of
   the raw store and of situations-inputs must resolve in the repository) and assembles the raw store (macro-data
   264d0a2 + monitor-data d28d93a as cache/macro/raw/monitor) and the menu / targets files (situations-inputs 8a941ade)
-  into a work folder with `git archive` / `git show`. Stops (SystemExit) if anything differs.
+  into a work folder with `git archive` / `git show`. Stops (SystemExit) if anything differs. When the weekly rebuild
+  has moved the working board_history.json on, the pinned board is read from the git history of its path (3.13 (i)).
 - Readings: S(x), G(g), val(x) (only where x is scored, 3.12 item 1), FF (FRED FEDFUNDS monthly from the pinned raw
   store, read as fed_gate reads it, 3.12 item 2), the board's S&P 500 month-end level (3.12 item 3) and the deciding
   states of part 2 (V15). From 1975-01 everything comes from the pinned board_history.json; months before 1975 (needed
@@ -21,6 +22,7 @@ import json
 import os
 import subprocess
 import tarfile
+import tempfile
 
 import numpy as np
 import pandas as pd
@@ -45,15 +47,51 @@ def _git(repo, *args, binary=False):
     return r.stdout if binary else r.stdout.decode()
 
 
+def pinned_from_git(repo, rel, want, out_dir=None, log=print):
+    """3.13 (i): the content of `rel` with sha256 `want` from the git history of that path (commits that touched it,
+    newest first). -> path of a copy OUTSIDE the repository (sha256 checked after writing), or None when no commit
+    holds it (also in a shallow clone, or outside a git repository)."""
+    r = subprocess.run(["git", "-C", repo, "log", "--format=%H", "--", rel], capture_output=True)
+    commits = r.stdout.decode().split() if r.returncode == 0 else []
+    dest = os.path.join(out_dir or tempfile.gettempdir(),
+                        "views_pinned_%s_%s%s" % (os.path.splitext(os.path.basename(rel))[0], want[:12],
+                                                  os.path.splitext(rel)[1]))
+    for c in commits:
+        s = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (c, rel)], capture_output=True)
+        if s.returncode != 0 or hashlib.sha256(s.stdout).hexdigest() != want:
+            continue
+        if not (os.path.exists(dest) and sha256(dest) == want):        # an existing copy is reused only if it checks
+            tmp = "%s.%d.tmp" % (dest, os.getpid())
+            with open(tmp, "wb") as f:
+                f.write(s.stdout)
+            os.replace(tmp, dest)
+        if sha256(dest) != want:
+            raise SystemExit("PIN DIFFERS: the copy of %s from commit %s does not have the pinned sha256: no view is "
+                             "computed" % (rel, c[:7]))
+        log("pinned board read from commit %s: the working file has moved on (weekly rebuild)" % c[:7])
+        return dest
+    return None
+
+
 def check_pins(repo=REPO, board=None, states=None, log=print):
-    """3.12 item 12: every pinned hash; -> dict of what was checked. Stops if any differs."""
+    """3.12 item 12: every pinned hash; -> dict of what was checked. Stops if any differs. 3.13 (i): when the working
+    board_history.json has moved on (weekly rebuild) and no board path is given, the pinned board is read from the git
+    history of its path; a board path given explicitly is checked strictly."""
     out = {}
     for key in ("board_history", "states_deciding"):
         rel, want = VR.PINS[key]
-        p = {"board_history": board, "states_deciding": states}[key] or os.path.join(repo, rel)
-        if not os.path.exists(p):
+        given = {"board_history": board, "states_deciding": states}[key]
+        p = given or os.path.join(repo, rel)
+        got = sha256(p) if os.path.exists(p) else None
+        if key == "board_history" and not given and got != want:
+            q = pinned_from_git(repo, rel, want, log=log)
+            if q is None:
+                raise SystemExit("PIN DIFFERS: %s sha256 %s, pinned %s, and no commit in the git history of that path "
+                                 "holds the pinned content (fetch main's full history, e.g. git fetch --unshallow "
+                                 "origin main): no view is computed" % (rel, got or "(file missing)", want))
+            p, got = q, sha256(q)
+        if got is None:
             raise SystemExit("pinned input missing: %s" % p)
-        got = sha256(p)
         if got != want:
             raise SystemExit("PIN DIFFERS: %s sha256 %s, pinned %s: no view is computed" % (rel, got, want))
         out[key] = {"path": p, "sha256": got}

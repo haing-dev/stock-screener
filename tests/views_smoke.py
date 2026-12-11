@@ -801,6 +801,67 @@ finally:
     LV.live_build = _lb
 shutil.rmtree(TMP, ignore_errors=True)
 
+# ====================================================================== (j) 3.13 (i): the pinned board from git history
+# A throw-away git repository (no real data; works in shallow clones and CI): v1 committed, then v2 committed, then the
+# working file changed again and left uncommitted.
+import hashlib as _hl  # noqa: E402
+PT = tempfile.mkdtemp(prefix="views_pin_")
+PR, PO = os.path.join(PT, "repo"), os.path.join(PT, "copies")
+os.makedirs(os.path.join(PR, "d"))
+os.makedirs(PO)
+pq = lambda *a: subprocess.run(["git", "-C", PR, "-c", "user.email=t@t", "-c", "user.name=t"] + list(a),
+                               capture_output=True)
+rel_b = "d/board.json"
+v1, v2, v3 = b'{"version": "x", "v": 1}\n', b'{"version": "x", "v": 2}\n', b'{"version": "x", "v": 3}\n'
+h1, h2, h3 = (_hl.sha256(x).hexdigest() for x in (v1, v2, v3))
+pq("init", "-q")
+open(os.path.join(PR, rel_b), "wb").write(v1)
+pq("add", rel_b)
+pq("commit", "-q", "-m", "v1")
+open(os.path.join(PR, rel_b), "wb").write(v2)
+pq("commit", "-q", "-am", "v2")
+q2 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
+open(os.path.join(PR, rel_b), "wb").write(v3)
+q3 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
+check("(j) 3.13 (i): the pinned content is found by its sha256 in the path's history when the working file is a later "
+      "commit or uncommitted; the copy has the pinned bytes and lies outside the repository",
+      q2 is not None and q3 == q2 and open(q3, "rb").read() == v1 and not os.path.abspath(q3).startswith(PR + os.sep)
+      and open(os.path.join(PR, rel_b), "rb").read() == v3)
+open(q3, "wb").write(b"damaged")
+q4 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
+check("(j) an existing copy is reused only after its sha256 is checked (a damaged copy is written again)",
+      q4 == q3 and open(q4, "rb").read() == v1)
+check("(j) a sha256 that no commit holds (here: the uncommitted working content) -> nothing found",
+      IN.pinned_from_git(PR, rel_b, h3, out_dir=PO, log=lambda *a: None) is None
+      and IN.pinned_from_git(PT, rel_b, h1, out_dir=PO, log=lambda *a: None) is None)
+_pins = dict(VR.PINS)
+_msgs, _logs = {}, []
+open(os.path.join(PR, "d", "states.csv"), "wb").write(b"month\n")
+try:
+    VR.PINS["states_deciding"] = ("d/states.csv", _hl.sha256(b"month\n").hexdigest())
+    for tag, pin, kw in (("none", _hl.sha256(b"held by no commit").hexdigest(), {}), ("found", h1, {}), ("given", h1, {"board": os.path.join(PR, rel_b)})):
+        VR.PINS["board_history"] = (rel_b, pin)
+        try:
+            IN.check_pins(PR, log=_logs.append, **kw)
+            _msgs[tag] = "no stop"
+        except SystemExit as e:
+            _msgs[tag] = str(e)
+finally:
+    VR.PINS.clear()
+    VR.PINS.update(_pins)
+    _cp = os.path.join(tempfile.gettempdir(), "views_pinned_board_%s.json" % h1[:12])
+    if os.path.exists(_cp) and open(_cp, "rb").read() == v1:
+        os.remove(_cp)
+check("(j) check_pins: no commit holds the pin -> PIN DIFFERS (with the hint to fetch the full history)",
+      _msgs["none"].startswith("PIN DIFFERS") and "full history" in _msgs["none"], _msgs["none"][:80])
+check("(j) check_pins: pinned content found in history -> the board passes (it stops later only at the pinned commits, "
+      "which this throw-away repository lacks) and one line names the commit",
+      _pins["monitor_data"] in _msgs["found"] and not _msgs["found"].startswith("PIN DIFFERS: " + rel_b) and
+      any(x.startswith("pinned board read from commit ") for x in _logs), _msgs["found"][:60])
+check("(j) check_pins: a board path given explicitly stays strict (moved file -> PIN DIFFERS, history not read)",
+      _msgs["given"].startswith("PIN DIFFERS: " + rel_b) and "history" not in _msgs["given"], _msgs["given"][:60])
+shutil.rmtree(PT, ignore_errors=True)
+
 
 # ====================================================================== (a-real) truncation on the pinned inputs
 def reachable():
@@ -816,6 +877,16 @@ def reachable():
 
 if os.environ.get("VIEWS_SMOKE_REAL", "1") != "0" and reachable():
     from macro.views import runner as RU
+    _rb = VR.PINS["board_history"][0]
+    if subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--", _rb], capture_output=True,
+                      text=True).stdout.strip():
+        _po = tempfile.mkdtemp(prefix="views_pin_real_")
+        _q = IN.pinned_from_git(ROOT, _rb, H, out_dir=_po, log=lambda *a: None)
+        check("(j-real) 3.13 (i): the pinned board is found in the git history of %s (sha256 %s...)" % (_rb, H[:12]),
+              _q is not None and IN.sha256(_q) == H)
+        shutil.rmtree(_po, ignore_errors=True)
+    else:
+        print("SKIP (j-real): no git history of the board path here")
     work = os.environ.get("VIEWS_WORK") or RU.default_work()
     full = RU.Build(ROOT, work, log=lambda *a: None)
     check("(a) pins checked: board_history sha256 and states_deciding sha256 as 3.12 item 12; commits resolve",

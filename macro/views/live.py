@@ -166,6 +166,10 @@ def run(repo, raw, sit, ledger, appended, site_dir, work, board=None, log=print,
     except LG.LedgerRefused as e:
         log("views live: NO ROW WRITTEN for %s: %s" % (month, e))
         return {"appended": 0, "month": month, "refused": str(e)}
+    rt = b.series.returns                         # information only: no rule reads this count (3.13 (h) note above)
+    row = rt.reindex(pd.PeriodIndex([month], freq="M")).iloc[0]
+    log("views live: %d of %d menu items lack month %s's return on the rebuilt menu (information only)" % (
+        int(row.isna().sum()), len(rt.columns), month))
     blk = month_block(b, len(b.months) - 1, extra)
     blk.update({"version": VERSION, "built": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
                 "board_sha256": b.pins["board_history"]["sha256"], "appended": appended,
