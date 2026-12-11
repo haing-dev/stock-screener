@@ -460,7 +460,7 @@ def tilt_stats(b):
     base = {PA.KEY[k]: v for k, v in VR.PAPER_BASE.items()}
     one = []
     for t, w in tab.items():
-        keys = set(w) | set(base)
+        keys = sorted(set(w) | set(base))            # a fixed order: the sum does not depend on the hash seed
         one.append(100.0 * sum(max(0.0, w.get(k, 0.0) - base.get(k, 0.0)) for k in keys))
     one = np.asarray(one)
     on = one > 1e-9

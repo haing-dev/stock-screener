@@ -797,6 +797,33 @@ try:
     check("(i) live: uncommitted changes in macro/views or macro/monitor -> refused, no build, ledger bytes unchanged",
           r_dirty.get("refused") == "dirty code tree" and r_dirty2.get("refused") == "dirty code tree" and
           open(lw, "rb").read() == bw and not _built)
+
+    # the information line (menu items lacking month t's return) cannot stop the step: made to raise, live.run still
+    # appends and returns as before (a stand-in build; the rows, the extra stances and the page block are stubs)
+    class _FakeB:
+        months = pd.PeriodIndex(["2026-12"], freq="M")
+        pins = {"board_history": {"path": bp, "sha256": H}}
+        live_facts = {}
+    _stubs = (LV.ledger_rows, LV.month_block, LV.SI.extra_stances, LV.menu_missing_line)
+    _logi = []
+    try:
+        LV.live_build = lambda *a, **k: _FakeB()
+        LV.ledger_rows = lambda b, month, extra: [("V01", "A", "US", 1)]
+        LV.month_block = lambda b, k, extra: {}
+        LV.SI.extra_stances = lambda b, log=None: {}
+        LV.menu_missing_line = lambda b, month: (_ for _ in ()).throw(RuntimeError("planted"))
+        _board(bp, ["2026-11", "2026-12"], age_fed=0)
+        li = os.path.join(TMP, "ledger_info.csv")
+        LG.append(li, "2026-11", [("V01", "A", "US", 1)], H, [H], "2026-12-11", VERSION)
+        r_info = LV.run(ROOT, None, None, li, "2027-01-02", os.path.join(TMP, "site_info"), TMP, board=bp,
+                        log=_logi.append, require_clean=False)
+    finally:
+        LV.ledger_rows, LV.month_block, LV.SI.extra_stances, LV.menu_missing_line = _stubs
+    check("(i) live: the information line raising does not stop the step: the month is appended and the same dict "
+          "returned; one line says it is not available",
+          r_info == {"appended": 1, "month": "2026-12"} and LG.months_in(li) == ["2026-11", "2026-12"] and
+          os.path.exists(os.path.join(TMP, "site_info", LV.LIVE_JSON)) and
+          any(x == "views live: information line not available: planted" for x in _logi), r_info)
 finally:
     LV.live_build = _lb
 shutil.rmtree(TMP, ignore_errors=True)
@@ -822,15 +849,57 @@ open(os.path.join(PR, rel_b), "wb").write(v2)
 pq("commit", "-q", "-am", "v2")
 q2 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
 open(os.path.join(PR, rel_b), "wb").write(v3)
+IN._PIN_CACHE.clear()                                   # search git again for the uncommitted case
 q3 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
 check("(j) 3.13 (i): the pinned content is found by its sha256 in the path's history when the working file is a later "
       "commit or uncommitted; the copy has the pinned bytes and lies outside the repository",
-      q2 is not None and q3 == q2 and open(q3, "rb").read() == v1 and not os.path.abspath(q3).startswith(PR + os.sep)
+      q2 is not None and q3 is not None and open(q2, "rb").read() == v1 and open(q3, "rb").read() == v1 and not os.path.abspath(q3).startswith(PR + os.sep)
       and open(os.path.join(PR, rel_b), "rb").read() == v3)
-open(q3, "wb").write(b"damaged")
+# a planted file or link at any path the resolver would use is never used
+open(q3, "wb").write(b"damaged")                      # the in-process cached copy damaged -> a NEW copy, not this one
 q4 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
-check("(j) an existing copy is reused only after its sha256 is checked (a damaged copy is written again)",
-      q4 == q3 and open(q4, "rb").read() == v1)
+_good = os.path.join(PT, "good_v1.json")
+open(_good, "wb").write(v1)
+os.remove(q4)
+os.symlink(_good, q4)                                 # the cached path replaced by a link (even to the right bytes)
+q5 = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
+check("(j) the in-process cache: a damaged copy or a link at the cached path is not used; a new private copy is made",
+      q4 != q3 and open(q4, "rb").read() == v1 and q5 not in (q3, q4) and not os.path.islink(q5) and
+      open(q5, "rb").read() == v1)
+_victim = os.path.join(PT, "victim.txt")
+open(_victim, "wb").write(b"untouched")
+_pn = IN._pin_name
+_planted = {}
+try:
+    IN._pin_name = lambda rel, want: "fixed.json"         # make every new name predictable, then plant at it
+    for kind in ("link", "file"):
+        IN._PIN_CACHE.clear()
+        fx = os.path.join(PO, "fixed.json")
+        if os.path.lexists(fx):
+            os.remove(fx)
+        if kind == "link":
+            os.symlink(_victim, fx)
+        else:
+            open(fx, "wb").write(v1)                      # even a file holding the right bytes
+        try:
+            _planted[kind] = IN.pinned_from_git(PR, rel_b, h1, out_dir=PO, log=lambda *a: None)
+        except SystemExit as e:
+            _planted[kind] = "stop: " + str(e)[:40]
+finally:
+    IN._pin_name = _pn
+check("(j) a link or file planted at the name a new copy would take is never used or written through (exclusive "
+      "create, no link followed): the resolver stops", all(str(v).startswith("stop: PIN DIFFERS") for v in
+                                                          _planted.values()) and
+      open(_victim, "rb").read() == b"untouched", _planted)
+IN._PIN_CACHE.clear()
+q6 = IN.pinned_from_git(PR, rel_b, h1, log=lambda *a: None)
+_mode = lambda p: os.stat(p).st_mode & 0o777
+check("(j) without out_dir the copy lies in a private folder of this process (mode 0700, prefix views_pinned_), the "
+      "file has mode 0600 and a random name (no shared predictable name)",
+      q6 is not None and open(q6, "rb").read() == v1 and _mode(os.path.dirname(q6)) == 0o700 and _mode(q6) == 0o600 and
+      os.path.basename(os.path.dirname(q6)).startswith("views_pinned_") and
+      os.path.dirname(q6) != tempfile.gettempdir() and
+      os.path.basename(q6) != "views_pinned_board_%s.json" % h1[:12], oct(_mode(os.path.dirname(q6))))
 check("(j) a sha256 that no commit holds (here: the uncommitted working content) -> nothing found",
       IN.pinned_from_git(PR, rel_b, h3, out_dir=PO, log=lambda *a: None) is None
       and IN.pinned_from_git(PT, rel_b, h1, out_dir=PO, log=lambda *a: None) is None)
@@ -849,15 +918,29 @@ try:
 finally:
     VR.PINS.clear()
     VR.PINS.update(_pins)
-    _cp = os.path.join(tempfile.gettempdir(), "views_pinned_board_%s.json" % h1[:12])
-    if os.path.exists(_cp) and open(_cp, "rb").read() == v1:
-        os.remove(_cp)
 check("(j) check_pins: no commit holds the pin -> PIN DIFFERS (with the hint to fetch the full history)",
       _msgs["none"].startswith("PIN DIFFERS") and "full history" in _msgs["none"], _msgs["none"][:80])
 check("(j) check_pins: pinned content found in history -> the board passes (it stops later only at the pinned commits, "
       "which this throw-away repository lacks) and one line names the commit",
       _pins["monitor_data"] in _msgs["found"] and not _msgs["found"].startswith("PIN DIFFERS: " + rel_b) and
-      any(x.startswith("pinned board read from commit ") for x in _logs), _msgs["found"][:60])
+      any(x.startswith("pinned board read from commit ") and x.endswith("has moved on (weekly rebuild)") for x in _logs),
+      _msgs["found"][:60])
+_logs2 = []
+os.remove(os.path.join(PR, rel_b))
+try:
+    VR.PINS["states_deciding"] = ("d/states.csv", _hl.sha256(b"month\n").hexdigest())
+    VR.PINS["board_history"] = (rel_b, h1)
+    IN._PIN_CACHE.clear()
+    try:
+        IN.check_pins(PR, log=_logs2.append)
+    except SystemExit:
+        pass
+finally:
+    VR.PINS.clear()
+    VR.PINS.update(_pins)
+check("(j) check_pins: a missing working board is read from history and the line says 'the working file is missing'",
+      any(x.startswith("pinned board read from commit ") and x.endswith("the working file is missing") for x in _logs2),
+      _logs2[:1])
 check("(j) check_pins: a board path given explicitly stays strict (moved file -> PIN DIFFERS, history not read)",
       _msgs["given"].startswith("PIN DIFFERS: " + rel_b) and "history" not in _msgs["given"], _msgs["given"][:60])
 shutil.rmtree(PT, ignore_errors=True)
@@ -875,18 +958,27 @@ def reachable():
         return False
 
 
+_real = "off"
 if os.environ.get("VIEWS_SMOKE_REAL", "1") != "0" and reachable():
-    from macro.views import runner as RU
     _rb = VR.PINS["board_history"][0]
-    if subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--", _rb], capture_output=True,
-                      text=True).stdout.strip():
-        _po = tempfile.mkdtemp(prefix="views_pin_real_")
-        _q = IN.pinned_from_git(ROOT, _rb, H, out_dir=_po, log=lambda *a: None)
-        check("(j-real) 3.13 (i): the pinned board is found in the git history of %s (sha256 %s...)" % (_rb, H[:12]),
-              _q is not None and IN.sha256(_q) == H)
-        shutil.rmtree(_po, ignore_errors=True)
+    _po = tempfile.mkdtemp(prefix="views_pin_real_")
+    _q = IN.pinned_from_git(ROOT, _rb, H, out_dir=_po, log=lambda *a: None)
+    _qok = _q is not None and IN.sha256(_q) == H
+    shutil.rmtree(_po, ignore_errors=True)
+    _shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"], capture_output=True,
+                              text=True).stdout.strip() == "true"
+    if _shallow and not _qok:
+        # a shallow clone whose history does not hold the pinned board: the whole real block is skipped (a full
+        # clone never skips: there the check below FAILS loudly and the real block does not run)
+        print("SKIP (j-real) and (a) real data: shallow clone, the pinned board is not in its history "
+              "(git fetch --unshallow origin main)")
+        _real = "skipped"
     else:
-        print("SKIP (j-real): no git history of the board path here")
+        check("(j-real) 3.13 (i): the pinned board is found in the git history of %s (sha256 %s...)%s" % (
+            _rb, H[:12], " (shallow clone that holds it)" if _shallow else ""), _qok)
+        _real = "run" if _qok else "failed"
+if _real == "run":
+    from macro.views import runner as RU
     work = os.environ.get("VIEWS_WORK") or RU.default_work()
     full = RU.Build(ROOT, work, log=lambda *a: None)
     check("(a) pins checked: board_history sha256 and states_deciding sha256 as 3.12 item 12; commits resolve",
@@ -898,7 +990,7 @@ if os.environ.get("VIEWS_SMOKE_REAL", "1") != "0" and reachable():
         print("   " + ln)
     check("(a) REAL pinned inputs cut at the monitor's eight dates: every earlier dial, sub-rule state and stance of "
           "every view and of E1 unchanged", ok)
-else:
+elif _real == "off":
     print("SKIP (a) real-data truncation: pinned commits not reachable here (or VIEWS_SMOKE_REAL=0)")
 
 print("\n%s" % ("VIEWS SMOKE OK" if not fails else "VIEWS SMOKE FAILED: %d (%s)" % (len(fails), ", ".join(fails))))

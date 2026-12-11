@@ -4,7 +4,8 @@
   the raw store and of situations-inputs must resolve in the repository) and assembles the raw store (macro-data
   264d0a2 + monitor-data d28d93a as cache/macro/raw/monitor) and the menu / targets files (situations-inputs 8a941ade)
   into a work folder with `git archive` / `git show`. Stops (SystemExit) if anything differs. When the weekly rebuild
-  has moved the working board_history.json on, the pinned board is read from the git history of its path (3.13 (i)).
+  has moved the working board_history.json on, the pinned board is read from the git history of its path reachable
+  from HEAD (3.13 (i)).
 - Readings: S(x), G(g), val(x) (only where x is scored, 3.12 item 1), FF (FRED FEDFUNDS monthly from the pinned raw
   store, read as fed_gate reads it, 3.12 item 2), the board's S&P 500 month-end level (3.12 item 3) and the deciding
   states of part 2 (V15). From 1975-01 everything comes from the pinned board_history.json; months before 1975 (needed
@@ -47,36 +48,91 @@ def _git(repo, *args, binary=False):
     return r.stdout if binary else r.stdout.decode()
 
 
-def pinned_from_git(repo, rel, want, out_dir=None, log=print):
-    """3.13 (i): the content of `rel` with sha256 `want` from the git history of that path (commits that touched it,
-    newest first). -> path of a copy OUTSIDE the repository (sha256 checked after writing), or None when no commit
-    holds it (also in a shallow clone, or outside a git repository)."""
+_PIN_CACHE = {}          # (repo, rel, sha256) -> (path, commit): copies made by THIS process only
+_PIN_DIR = {}            # pid -> private folder of this process (0700)
+
+
+def _private_dir():
+    """A folder only this process uses (tempfile.mkdtemp: mode 0700), removed when the process exits."""
+    pid = os.getpid()
+    if pid not in _PIN_DIR:
+        import atexit
+        import shutil
+        d = tempfile.mkdtemp(prefix="views_pinned_")
+        _PIN_DIR[pid] = d
+        atexit.register(lambda: os.getpid() == pid and shutil.rmtree(d, ignore_errors=True))
+    return _PIN_DIR[pid]
+
+
+def _pin_name(rel, want):
+    """File name of a new copy (a random part; opened exclusively, so an existing file or link is never used)."""
+    import secrets
+    base, ext = os.path.splitext(os.path.basename(rel))
+    return "views_pinned_%s_%s_%s%s" % (base, want[:12], secrets.token_hex(6), ext)
+
+
+def _sha256_nofollow(p):
+    fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    h = hashlib.sha256()
+    with os.fdopen(fd, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _write_private(data, d, rel, want):
+    """data -> a NEW file in folder d (O_CREAT | O_EXCL | O_NOFOLLOW, mode 0600). -> path."""
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+    for _ in range(3):
+        p = os.path.join(d, _pin_name(rel, want))
+        try:
+            fd = os.open(p, flags, 0o600)
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        return p
+    raise SystemExit("PIN DIFFERS: no new private copy of %s could be created in %s (a file already exists at every "
+                     "name tried): no view is computed" % (rel, d))
+
+
+def pinned_from_git(repo, rel, want, out_dir=None, log=print, reason="the working file has moved on (weekly rebuild)"):
+    """3.13 (i): the content of `rel` with sha256 `want` from the git history of that path reachable from HEAD (commits
+    that touched it, newest first; the content is hash-checked, whichever branch HEAD is). -> path of a copy OUTSIDE the
+    repository, in a private folder of this process (or `out_dir`), written to a new file opened exclusively, sha256
+    checked after writing; or None when no commit holds it (also in a shallow clone, or outside a git repository).
+    A copy is reused only inside the same process, and only after its sha256 is checked again."""
+    key = (os.path.abspath(repo), rel, want, out_dir)
+    if key in _PIN_CACHE:
+        q, c = _PIN_CACHE[key]
+        try:
+            ok = not os.path.islink(q) and _sha256_nofollow(q) == want
+        except OSError:
+            ok = False
+        if ok:
+            log("pinned board read from commit %s: %s" % (c[:7], reason))
+            return q
+        del _PIN_CACHE[key]
     r = subprocess.run(["git", "-C", repo, "log", "--format=%H", "--", rel], capture_output=True)
     commits = r.stdout.decode().split() if r.returncode == 0 else []
-    dest = os.path.join(out_dir or tempfile.gettempdir(),
-                        "views_pinned_%s_%s%s" % (os.path.splitext(os.path.basename(rel))[0], want[:12],
-                                                  os.path.splitext(rel)[1]))
     for c in commits:
         s = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (c, rel)], capture_output=True)
         if s.returncode != 0 or hashlib.sha256(s.stdout).hexdigest() != want:
             continue
-        if not (os.path.exists(dest) and sha256(dest) == want):        # an existing copy is reused only if it checks
-            tmp = "%s.%d.tmp" % (dest, os.getpid())
-            with open(tmp, "wb") as f:
-                f.write(s.stdout)
-            os.replace(tmp, dest)
-        if sha256(dest) != want:
+        q = _write_private(s.stdout, out_dir or _private_dir(), rel, want)
+        if _sha256_nofollow(q) != want:
             raise SystemExit("PIN DIFFERS: the copy of %s from commit %s does not have the pinned sha256: no view is "
                              "computed" % (rel, c[:7]))
-        log("pinned board read from commit %s: the working file has moved on (weekly rebuild)" % c[:7])
-        return dest
+        _PIN_CACHE[key] = (q, c)
+        log("pinned board read from commit %s: %s" % (c[:7], reason))
+        return q
     return None
 
 
 def check_pins(repo=REPO, board=None, states=None, log=print):
     """3.12 item 12: every pinned hash; -> dict of what was checked. Stops if any differs. 3.13 (i): when the working
-    board_history.json has moved on (weekly rebuild) and no board path is given, the pinned board is read from the git
-    history of its path; a board path given explicitly is checked strictly."""
+    board_history.json is missing or has moved on (weekly rebuild) and no board path is given, the pinned board is read
+    from the git history of its path reachable from HEAD; a board path given explicitly is checked strictly."""
     out = {}
     for key in ("board_history", "states_deciding"):
         rel, want = VR.PINS[key]
@@ -84,7 +140,8 @@ def check_pins(repo=REPO, board=None, states=None, log=print):
         p = given or os.path.join(repo, rel)
         got = sha256(p) if os.path.exists(p) else None
         if key == "board_history" and not given and got != want:
-            q = pinned_from_git(repo, rel, want, log=log)
+            q = pinned_from_git(repo, rel, want, log=log, reason="the working file is missing" if got is None else
+                                "the working file has moved on (weekly rebuild)")
             if q is None:
                 raise SystemExit("PIN DIFFERS: %s sha256 %s, pinned %s, and no commit in the git history of that path "
                                  "holds the pinned content (fetch main's full history, e.g. git fetch --unshallow "

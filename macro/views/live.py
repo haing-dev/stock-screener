@@ -114,6 +114,14 @@ def month_block(b, k, extra):
                      for L in ("A", "B")}})
 
 
+def menu_missing_line(b, month):
+    """Information only (no rule reads it): how many menu items lack month t's return on the rebuilt menu."""
+    rt = b.series.returns
+    row = rt.reindex(pd.PeriodIndex([month], freq="M")).iloc[0]
+    return "views live: %d of %d menu items lack month %s's return on the rebuilt menu (information only)" % (
+        int(row.isna().sum()), len(rt.columns), month)
+
+
 # MONITOR_PROTOCOL 3.13 (h): month t is appended only when every delay-'none' monthly average the views use is scored at
 # t with data month t (age 0) on the weekly board; until then the step waits for the next Saturday (a wait is not a gap).
 # The menu's month-t returns (V08a / V08b) are NOT waited for: 3.13 (h) names board readings only, and a view whose
@@ -160,16 +168,16 @@ def run(repo, raw, sit, ledger, appended, site_dir, work, board=None, log=print,
         raise SystemExit("live build ends %s, the board %s" % (b.months[-1], month))
     extra = SI.extra_stances(b, log=log)
     allowed = [VR.PINS["board_history"][1]] + [h for h in (git_head_sha256(repo, rel),) if h]
+    try:                                          # information only, before the append: it can never stop the step
+        log(menu_missing_line(b, month))
+    except Exception as e:  # noqa: BLE001
+        log("views live: information line not available: %s" % e)
     try:
         n = LG.append(ledger, month, ledger_rows(b, month, extra), b.pins["board_history"]["sha256"], allowed, appended,
                       VERSION)
     except LG.LedgerRefused as e:
         log("views live: NO ROW WRITTEN for %s: %s" % (month, e))
         return {"appended": 0, "month": month, "refused": str(e)}
-    rt = b.series.returns                         # information only: no rule reads this count (3.13 (h) note above)
-    row = rt.reindex(pd.PeriodIndex([month], freq="M")).iloc[0]
-    log("views live: %d of %d menu items lack month %s's return on the rebuilt menu (information only)" % (
-        int(row.isna().sum()), len(rt.columns), month))
     blk = month_block(b, len(b.months) - 1, extra)
     blk.update({"version": VERSION, "built": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
                 "board_sha256": b.pins["board_history"]["sha256"], "appended": appended,
