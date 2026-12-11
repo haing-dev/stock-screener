@@ -1455,3 +1455,10 @@ tests) reads the pinned content from the git history of that path on main (a com
 checks the sha256 of what it read, and stops with "PIN DIFFERS" if no commit holds it. No view of a pinned step is
 ever computed from a board other than the pinned one. The live step is unchanged: it reads the weekly board (3.9) and
 records that board's sha256 in every ledger row (3.10).
+(j) (added 2026-12-11 with the check of the fix for (i), CHECK_VIEWS_PIN_FIX: APPROVED WITH CORRECTIONS, no must-fix;
+no content changed.) 3.12 item 12 names branch monitor-data-2026-12-07 for both raw-store commits; that branch holds
+d28d93a only. Until today macro-data 264d0a2 and situations-inputs 8a941ade were each kept by one branch that a
+workflow can overwrite (macro.yml on a push under macro/** without "[skip actions]"; situations_inputs.yml on a start by
+hand). From 2026-12-11 each pinned commit is also held by a branch that no workflow writes: monitor-data-2026-12-07
+(d28d93a), macro-data-pin-264d0a2 (264d0a2), situations-inputs-pin-8a941ad (8a941ade). These three branches are never
+moved or deleted.
