@@ -612,6 +612,7 @@ def _run(check, tmp):
                              ["", "", "", "", "0.01", "-0.02", "0.05", "0.012", "3/13", "", "", "0.5", "-0.25", "",
                               "1.0", "vendor_return+vendor_risk" if key == "cm_gold" else ""])
         dpth, mpth = os.path.join(tmp, "rd.csv.gz"), os.path.join(tmp, "rm.csv")
+        nolive = os.path.join(tmp, "no_live_ledger.csv.gz")    # never the checkout's git-ignored live ledger
         import gzip as _gz
         with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
             csv.writer(f_, lineterminator="\n").writerows([hdr] + lines)
@@ -619,7 +620,7 @@ def _run(check, tmp):
             csv.writer(f_, lineterminator="\n").writerows(
                 [["market", "type", "country", "sign_inflation", "sign_trade", "sign_monetary", "sign_risk"]] +
                 [[k_, t_, c_, "-1", "+1", "-1", "+1"] for k_, t_, c_ in mk])
-        det = RU.load_detail(dpth, mpth)
+        det = RU.load_detail(dpth, mpth, live=nolive)
         kg = [d_["key"] for d_ in det["markets"]].index("cm_gold")
         ok_load = (det["source"] == "pc" and det["months"] == posr["months"][i1 - 5:i1 + 1] and det["nk"] == 8 and
                    [d_["type"] for d_ in det["markets"]] == ["eq", "eq", "bd", "bd", "fx", "fx", "cm", "cm"] and
@@ -636,14 +637,14 @@ def _run(check, tmp):
         with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
             csv.writer(f_, lineterminator="\n").writerows([hdr] + lines2)
         try:
-            RU.build(posr, dpth, mpth)
+            RU.build(posr, dpth, mpth, live=nolive)
             refused = False
         except RU.RulesError:
             refused = True
         with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
             csv.writer(f_, lineterminator="\n").writerows([hdr] + [x_ for x_ in lines if x_[0] != posr["months"][i1 - 2]])
         try:
-            RU.load_detail(dpth, mpth)
+            RU.load_detail(dpth, mpth, live=nolive)
             gap = False
         except RU.RulesError:
             gap = True
@@ -652,7 +653,7 @@ def _run(check, tmp):
         with _gz.open(dpth, "wt", encoding="utf-8", newline="") as f_:
             csv.writer(f_, lineterminator="\n").writerows([hdr] + lines3)
         try:
-            RU.load_detail(dpth, mpth)
+            RU.load_detail(dpth, mpth, live=nolive)
             badflag = False
         except RU.RulesError:
             badflag = True

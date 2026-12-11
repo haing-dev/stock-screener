@@ -101,7 +101,7 @@ function riskBlock(){
   const ix = hold ? M.map((m, i) => m >= hold.from && m <= hold.to ? i : -1).filter(i => i >= 0) : [];
   const hy = annual(ix.map(i => v[i])), sinceLive = iL >= 0 ? comp(v.slice(iL)) : null;
   const lm = v[last];
-  /* S1: the risk side of 2011-2026 against the frozen book on the same months (net + cash for both) */
+  /* S1: the risk side of 2011-2026 against the frozen book on the same months (returns before interest on cash, as the run report) */
   const bk = ix.map(i => { const j = MI0[M[i]]; return j == null || D.series.book[j] == null || r[i] == null ? null : [r[i], D.series.book[j]]; }).filter(x => x);   // returns before interest on cash, as the run report
   const sdv = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (a.length - 1)) * Math.sqrt(12); };
   const fall = a => { let l = 1, pk = 1, w = 0; a.forEach(x => { l *= 1 + x; pk = Math.max(pk, l); w = Math.min(w, l / pk - 1); }); return w; };

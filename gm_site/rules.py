@@ -225,10 +225,11 @@ def check_against_positions(det, pos, tol=6e-4):
     return worst
 
 
-def build(pos, detail=DETAIL, markets=MARKETS, log=None):
+def build(pos, detail=DETAIL, markets=MARKETS, log=None, live=LIVE):
     """-> the payload part "rules": {scale, detail}. Refuses a detail file that disagrees with the positions file when
-    both are PC exports (an interim cloud file comes from the free panel and is only shown, not checked)."""
-    det = load_detail(detail, markets)
+    both are PC exports (an interim cloud file comes from the free panel and is only shown, not checked). live: the
+    live ledger load_detail adds (tests pass a path of their own)."""
+    det = load_detail(detail, markets, live)
     sc = scales(pos)
     if log and sc:
         log("rules: line constants (10%% a year over %s..%s): %s" % (
