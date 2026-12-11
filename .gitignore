@@ -23,3 +23,5 @@ gm/site_data/live_week.json
 macro/site_data/monitor/lseg_buckets.csv
 site_key.txt
 screens_site/
+# views live ledger: copied from branch monitor-record by the site workflow (gm_site.yml)
+macro/site_data/views/views_ledger.csv

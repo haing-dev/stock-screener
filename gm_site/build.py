@@ -15,13 +15,16 @@ must be the PC job's real export (verify_export: shape + cell-for-cell equal to 
 Site v5 (gm/CHANGES.md "Strategy record ...", item 10, 2026-12-06): book / trend / carry / value / econ / watch.html =
 one screen per strategy (gm_site/web/page_strategy.html + strategy.js) with the earlier write-up collapsed under it;
 portfolio.html forwards to book.html. The monitor's pages (another track) are composed here, never written here:
-  index.html <- gm_site/web/monitor/home.html, situations.html <- .../situations.html, time-machine.html <-
+  board.html (index.html before site v6) <- gm_site/web/monitor/home.html, situations.html <- .../situations.html, time-machine.html <-
   .../time-machine.html or .../timemachine.html, track-record.html <- .../track-record.html or .../record.html, each
   with gm_site/web/monitor/monitor.js inlined; the page key (body data-page) = the fragment's file stem (home,
   situations, time-machine | timemachine, track-record | record); pages.js calls renderMonitor(page) if monitor.js
   defines it (monitor.js may also replace renderPage / drawAll itself); its data = D.monitor = {file stem: JSON} of
   macro/site_data/monitor/*.json, inside the encrypted payload.
   Without a fragment: Home = a short strategies page, the others a plain "being built" page.
+Site v6 (gm_site-6.0.0, MONITOR_PROTOCOL.md part 3, 3.11 step 5): index.html = the macro views page (web/views.html +
+web/views.js; data D.views from gm_site/views.py, which checks every claim against macro/site_data/views/views.json and
+the replay it was built from, and stops the build with ViewsError if one disagrees).
 The live record enters as D.live (gm_site/live.py: live_returns.csv, live_lines.json, live_health.json, live_week.json,
 copied in by the site workflow; all optional).
 
@@ -54,14 +57,19 @@ BASE = os.path.join(HERE, "web", "base.html")              # site v4: shared hea
 STRATEGY_PAGES = (("book.html", "book", "page_home.html"), ("trend.html", "trend", "page_rule.html"),
                   ("carry.html", "carry", "page_rule.html"), ("value.html", "value", "page_rule.html"),
                   ("econ.html", "econ", "page_rule.html"), ("watch.html", "watch", None))
-MONITOR_PAGES = (("index.html", "home", "Home"), ("situations.html", "situations", "Situations"),
+MONITOR_PAGES = (("board.html", "home", "Board"), ("situations.html", "situations", "Situations"),
                  ("time-machine.html", "time-machine", "Time machine"), ("track-record.html", "track-record", "Track record"))
 MONITOR_WEB = os.path.join(HERE, "web", "monitor")       # owned by the monitor track: <key>.html + monitor.js
 LSEG_ENC = os.path.join(REPO, "macro", "site_data", "monitor", "lseg_buckets.enc")   # monitor-1.0.1 check M5 (sealed)
 # check M1: the monitor track first named two fragments timemachine.html and record.html; both spellings are read
 MONITOR_ALT = {"time-machine": ("time-machine", "timemachine"), "track-record": ("track-record", "record"),
                "home": ("home",), "situations": ("situations",)}
-PAGES = tuple((n, "strategy", r) for n, r, _f in STRATEGY_PAGES) + tuple((n, k, "") for n, k, _t in MONITOR_PAGES)
+PAGES = tuple((n, "strategy", r) for n, r, _f in STRATEGY_PAGES) + tuple((n, k, "") for n, k, _t in MONITOR_PAGES) + \
+    (("index.html", "views", ""),)
+# site v6 (gm_site-6.0.0; MONITOR_PROTOCOL.md part 3, 3.11 step 5): the home page is the macro views page
+# (web/views.html + web/views.js, data D.views from gm_site/views.py); the monitor's own home moves to board.html.
+VIEWS_HTML = os.path.join(HERE, "web", "views.html")
+VIEWS_JS = os.path.join(HERE, "web", "views.js")
 ETF_MAP = os.path.join(REPO, "gm", "site_data", "etf_map.csv")                # site v4 item 4
 TREND_COMPARE = os.path.join(REPO, "gm", "site_data", "trend_compare.json")   # site v4 item 3
 RECORD = os.path.join(HERE, "web", "record.html")           # the technical record (the page of site v1)
@@ -70,7 +78,7 @@ REPORT = os.path.join(REPO, "tools", "bbgq", "results", "gm_site_export_v1.txt")
 PARSER = os.path.join(REPO, "tools", "bbgq", "site_series_from_report.py")
 FIRST_MONTH, N_DESIGN, N_HOLDOUT, HOLDOUT_END = "1975-01", 432, 189, "2026-09"
 OUT = os.path.join(REPO, "macro_book_site")
-VERSION = "gm_site-5.0.0"
+VERSION = "gm_site-6.0.0"
 COLS = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash")
 SHOWN = ("book", "base", "spx", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 DESIGN_END = "2010-12"
@@ -88,6 +96,8 @@ HEADERS = """/*
 /
   Cache-Control: no-cache
 /index.html
+  Cache-Control: no-cache
+/board.html
   Cache-Control: no-cache
 /record.html
   Cache-Control: no-cache
@@ -398,6 +408,7 @@ def worst_quarters(s, n=10):
 
 def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
     from gm_site import live as LIVE
+    from gm_site import views as VIEWS_DATA
     from gm_site import paper as PAPER
     from gm_site import rules as RULES
     macro, positions, pp = PAPER.build(s, strict=paper_strict)
@@ -425,7 +436,7 @@ def payload(s, strategies, built=None, series_path=SERIES, paper_strict=True):
             "stats": stats, "rolling": roll, "quarters": quarters(s), "strategies": strategies["strategies"],
             "repairs": _repairs(), "repairs_pc": _repairs_pc(), "repairs_pc2": _repairs_pc(REPAIRS_PC2), "macro": macro, "positions": positions, "paper": pp, "rules": rules,
             "etf": _etf_map(), "trend_compare": _json_or_none(TREND_COMPARE), "live": LIVE.load(),
-            "monitor": LIVE.load_monitor(), "book_shares": _book_shares()}
+            "monitor": LIVE.load_monitor(), "book_shares": _book_shares(), "views": VIEWS_DATA.load()}
 
 
 def _book_shares():
@@ -560,6 +571,8 @@ def build(password, out_dir=OUT, series_path=SERIES, strategies_path=STRATEGIES,
         frag, mjs, page = monitor_fragment(key, title, monitor_web)
         with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
             f.write(page_html(base, frag, page, "", data["meta"]["built"], mjs, nav=key))
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page_html(base, _read(VIEWS_HTML), "views", "", data["meta"]["built"], _read(VIEWS_JS), nav="views"))
     with open(os.path.join(out_dir, "portfolio.html"), "w", encoding="utf-8") as f:
         f.write(_read(os.path.join(HERE, "web", "portfolio_moved.html")))
     for src, name in ((EPISODES, "episodes.html"), (RECORD, "record.html")):

@@ -109,6 +109,118 @@ def _monitor(check, tmp, ser, salt):
           LV.load_monitor(os.path.join(tmp, "none")) is None)
 
 
+def _visible_text(html):
+    """Text of a fragment without <style>, <script>, tags and the month-step buttons (labels, not data)."""
+    import re
+    h = re.sub(r"<style.*?</style>", " ", html, flags=re.S)
+    h = re.sub(r"<script.*?</script>", " ", h, flags=re.S)
+    h = re.sub(r"<button[^>]*data-vstep[^>]*>.*?</button>", " ", h, flags=re.S)
+    return re.sub(r"<[^>]+>", " ", h)
+
+
+def _views(check, tmp, vhome, out):
+    """Site v6 (MONITOR_PROTOCOL part 3, 3.11 step 5): the macro views page."""
+    import copy
+    import re
+    from gm_site import views as VW
+    from macro.views import site as SI
+    web = os.path.join(os.path.dirname(B.__file__), "web")
+    frag = open(os.path.join(web, "views.html"), encoding="utf-8").read()
+    js = open(os.path.join(web, "views.js"), encoding="utf-8").read()
+    check("gm_site v6: index.html is the macro views page (views fragment + renderViews inlined, page key 'views'), "
+          "the navigation names it 'Macro views' and keeps the board as 'Board' (board.html)",
+          'data-page="views"' in vhome and 'id="vw-root"' in vhome and "var renderViews" in vhome and
+          'data-p="views" aria-current="page">Macro views' in vhome and 'href="board.html" data-p="home">Board' in vhome
+          and "/*__MONITOR_JS__*/" not in vhome)
+    txt = _visible_text(frag)
+    check("gm_site views page: no number typed in the page text (every number comes from the data)",
+          not re.search(r"\d", txt), re.findall(r".{20}\d.{20}", txt)[:5])
+    low = (txt + " " + js).lower()
+    bad = [w for w in VW.FORBIDDEN if w in low]
+    check("gm_site views page: none of the words the replay check forbids (winner, best, top, 'most often right', "
+          "'does not work', 'proven' ...) in the fragment or its script", not bad, bad)
+    if not os.path.exists(VW.VIEWS):
+        check("gm_site views data: macro/site_data/views/views.json exists", False)
+        return
+    v = VW.load(ledger_path=os.path.join(tmp, "no_ledger.csv"))
+    rep_ = json.load(open(os.path.join(VW.REPO, v["replay"]["path"])))
+    check("gm_site views data: every score, interval, adjusted p, placebo p, label and clean label equals replay.json; "
+          "the headline is the no-view sentence; the lean sentence names E1's items", VW.check(v) and
+          v["headline"]["text"] == VW.NO_VIEW and "US stocks" in v["lean"]["A"])
+    sb = {(L, r["id"]): r for L, rows in v["scoreboard"].items() for r in rows}
+    want = {("B", "V08b"): ("p_ahead", "0.052"), ("A", "V13"): ("p_ahead", "0.063"), ("B", "E1"): ("score_second", "-11.4"),
+            ("A", "E2"): ("score_second", "-7.8"), ("A", "V13"): ("score_all", "7.5")}
+    got = {k: ("%.3f" % sb[k][f]) if f.startswith("p_") else ("%.1f" % sb[k][f]) for k, (f, _w) in want.items()}
+    check("gm_site views data: the figures CHECK_VIEWS_RUN job 7 names (V08b B adjusted p 0.052, V13 A 0.063 and +7.5, "
+          "E1 B second half -11.4, E2 A second half -7.8)", all(got[k] == w for k, (_f, w) in want.items()), got)
+    lab = {(L, i): sb[(L, i)]["label"] for (L, i) in sb}
+    check("gm_site views data: labels as job 7 (V15 B too few calls; B1 not tested; V03 A/B and V05a A too few clean "
+          "months; V02 B did not hold up; every other tested member undecided; V07 dark since 2025-03)",
+          lab[("B", "V15")] == "too few calls" and lab[("A", "B1")] == lab[("B", "B1")] == "not tested" and
+          sb[("A", "V03")]["clean_label"] == sb[("B", "V03")]["clean_label"] == sb[("A", "V05a")]["clean_label"] ==
+          "too few clean months" and sb[("B", "V02")]["clean_label"] == "did not hold up" and
+          all(x == "undecided" for k, x in lab.items() if k[1] not in ("B1", "V15") or k == ("A", "V15")) and
+          any(d.get("level") == "A" and d["view"] == "V07" and d["since"] == "2025-03" for d in v["dark"]) and
+          any("V07: no stance: source stopped since 2025-03" in f for f in v["flags"]))
+    k = len(v["months"]) - 1
+    e1 = {L: dict(zip(v["items"][L], v["E1"][L]["stance"][k])) for L in ("A", "B")}
+    check("gm_site views data: the forecast table is E1's at the stance month and equals forecast.table recomputed from "
+          "the same stances (described line; recorded in replay.json)",
+          all(v["forecast"]["levels"][L][it]["6"]["stance_now"] == e1[L][it] for L in e1 for it in e1[L]))
+    pp = v["paper"]
+    check("gm_site views data: paper portfolio holdings add up to one, the baseline is 60/40, tilts average about one "
+          "point and four at most, and the part-2 baseline figure is read from its result file",
+          abs(sum(pp["now"]["views"].values()) - 1) < 1e-5 and pp["now"]["baseline"] == {"US": 0.6, "T10": 0.4} and
+          round(pp["tilts"]["mean_points"]) == 1 and round(pp["tilts"]["max_points"]) == 4 and
+          round(pp["part2_baseline"]["sharpe"], 3) == 0.549 and round(pp["record"]["first"]["baseline"]["sharpe"], 3) ==
+          0.525)
+    # claims refused when the data disagrees
+    bad1 = copy.deepcopy(v)
+    bad1["scoreboard"]["A"][0]["score_all"] += 1
+    bad2 = copy.deepcopy(v)
+    next(r for r in bad2["scoreboard"]["B"] if r["id"] == "V08b")["label"] = "ahead of chance (replay)"
+    bad3 = copy.deepcopy(v)
+    bad3["flags"] = bad3["flags"][1:]
+    bad4 = copy.deepcopy(v)
+    bad4["E1"]["A"]["stance"][k] = [0] * len(v["items"]["A"])
+    refused = []
+    for b in (bad1, bad2, bad3, bad4):
+        try:
+            VW.check(b)
+            refused.append(False)
+        except VW.ViewsError:
+            refused.append(True)
+    try:
+        VW._forbidden(["the winner of the replay"])
+        refused.append(False)
+    except VW.ViewsError:
+        refused.append(True)
+    check("gm_site views claims: a changed score, a label the replay does not give, a missing 3.10 sentence, an E1 "
+          "that disagrees with the forecast table, and a forbidden word all stop the build", all(refused), refused)
+    # lean sentence from the data
+    lv = VW.lean_sentence(v, "A", [1, 0, 0, -1, -1, 0, 0, 0, 0], 15)
+    check("gm_site views lean sentence: names exactly the overweight and underweight items",
+          lv == "Across asset classes the views on balance lean overweight US stocks and underweight 7-10 year "
+                "Treasuries and 20+ year Treasuries (15 views with a stance)." and
+          "do not lean" in VW.lean_sentence(v, "B", [0] * 12, 9), lv)
+    # ledger summary read for the page
+    lp = os.path.join(tmp, "views_ledger.csv")
+    open(lp, "w").write("month,member,level,item,stance,board_hash,appended,window_start,version\n"
+                        "2026-11,V01,A,US,0,h,2026-12-10,close of 2026-12-10,monitor-2.0.0\n"
+                        "2026-11,V07,A,US,,h,2026-12-10,close of 2026-12-10,monitor-2.0.0\n")
+    g = VW.read_ledger(lp)
+    check("gm_site views ledger summary: months, append date, rows; an empty stance is 'no stance'",
+          g["months"] == ["2026-11"] and g["appended"]["2026-11"] == "2026-12-10" and g["rows"] == 2 and
+          g["stances"]["2026-11"][1][3] is None)
+    # payload carries the views (preview build of the test series)
+    info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
+    D = decrypt(open(os.path.join(out, "data", "data.bin"), "rb").read(), "test-pass", info)
+    check("gm_site payload: D.views inside the encrypted payload with the replay's scoreboard and the page parts",
+          D.get("views") and set(D["views"]["scoreboard"]) == {"A", "B"} and D["views"]["lean"]["A"] and
+          D["views"]["readings"]["lines"] and D["views"]["fwd"]["A"]["12"]["M"])
+    check("macro.views.site: plain words for every branch of every sub-rule", bool(SI.plain_words()))
+
+
 def run(check):
     tmp = tempfile.mkdtemp(prefix="gm_site_smoke_")
     try:
@@ -150,13 +262,14 @@ def _run(check, tmp):
           "time-machine/track-record, portfolio.html (forwards to book.html), episodes.html, record.html, data.bin, "
           "keyinfo.json, wrangler.jsonc (Worker macro-book, static assets), .assetsignore, _headers, robots.txt; data.bin "
           "is not gzip / JSON in the clear",
-          files == sorted(["index.html", "book.html", "trend.html", "carry.html", "value.html", "econ.html", "watch.html",
+          files == sorted(["index.html", "board.html", "book.html", "trend.html", "carry.html", "value.html", "econ.html", "watch.html",
                            "situations.html", "time-machine.html", "track-record.html", "portfolio.html",
                            "episodes.html", "record.html", "data/data.bin", "data/keyinfo.json", "wrangler.jsonc",
                            ".assetsignore", "_headers", "robots.txt"]) and wj["name"] == "macro-book" and
           wj["assets"]["directory"] == "./" and "wrangler.jsonc" in open(os.path.join(out, ".assetsignore")).read()
           and blob[:2] != b"\x1f\x8b" and b"book" not in blob, files)
-    html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
+    html = open(os.path.join(out, "board.html"), encoding="utf-8").read()     # site v6: the monitor's home is board.html
+    vhome = open(os.path.join(out, "index.html"), encoding="utf-8").read()   # site v6: index.html = the macro views page
     rec = open(os.path.join(out, "record.html"), encoding="utf-8").read()
     epi = open(os.path.join(out, "episodes.html"), encoding="utf-8").read()
     v4 = {n: open(os.path.join(out, n + ".html"), encoding="utf-8").read() for n in ("book", "trend", "carry", "value",
@@ -189,9 +302,10 @@ def _run(check, tmp):
     B.build("test-pass", out_dir=out2, series_path=ser, salt_path=salt, log=lambda x: None, built="test", preview=True)
     rd = lambda n: open(os.path.join(out2, n + ".html"), encoding="utf-8").read()  # noqa: E731
     check("gm_site monitor pages with the real monitor folder: its fragments where they exist, placeholders elsewhere",
-          monitor_ok(rd("index"), {k: rd(k) for k in ("situations", "time-machine", "track-record")}))
+          monitor_ok(rd("board"), {k: rd(k) for k in ("situations", "time-machine", "track-record")}))
     _monitor(check, tmp, ser, salt)
     _monitor_contract(check)
+    _views(check, tmp, vhome, out)
     info = json.load(open(os.path.join(out, "data", "keyinfo.json"), encoding="utf-8"))
     chk = decrypt(base64.b64decode(info["check"]), "test-pass", info)
     D = decrypt(blob, "test-pass", info)

@@ -8,6 +8,7 @@ import sys
 
 from gm_site import build as B
 from gm_site import paper as P
+from gm_site import views as VW
 
 
 def main(argv):
@@ -30,6 +31,9 @@ def main(argv):
         return 1
     except P.PaperError as e:
         print("REFUSED (the paper's text does not match the data): %s - nothing published" % e)
+        return 1
+    except VW.ViewsError as e:
+        print("REFUSED (the views page's text does not match the data): %s - nothing published" % e)
         return 1
     return 0
 

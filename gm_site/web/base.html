@@ -319,7 +319,7 @@ details.allpos summary{cursor:pointer; color:var(--link); padding:6px 0}
 <div class="nav"><div class="wrap">
   <a class="brand" href="./">The Macro Book</a>
   <nav aria-label="Pages">
-    <a href="./" data-p="home">Home</a><a href="situations.html" data-p="situations">Situations</a><a href="time-machine.html" data-p="time-machine">Time machine</a><a href="track-record.html" data-p="track-record">Track record</a><span class="nsep" aria-hidden="true"></span><a href="book.html" data-p="book">Book</a><a href="trend.html" data-p="trend">Trend</a><a href="carry.html" data-p="carry">Carry</a><a href="value.html" data-p="value">Value</a><a href="econ.html" data-p="econ">Economic trend</a><a href="watch.html" data-p="watch">On watch</a>
+    <a href="./" data-p="views">Macro views</a><a href="board.html" data-p="home">Board</a><a href="situations.html" data-p="situations">Situations</a><a href="time-machine.html" data-p="time-machine">Time machine</a><a href="track-record.html" data-p="track-record">Track record</a><span class="nsep" aria-hidden="true"></span><a href="book.html" data-p="book">Book</a><a href="trend.html" data-p="trend">Trend</a><a href="carry.html" data-p="carry">Carry</a><a href="value.html" data-p="value">Value</a><a href="econ.html" data-p="econ">Economic trend</a><a href="watch.html" data-p="watch">On watch</a>
   </nav>
   <div class="side"><details class="mnav"><summary>More</summary><div class="mnav-m"><a href="episodes.html">Episodes</a><a href="record.html">Technical record</a></div></details><button id="theme" type="button" aria-label="Switch between light and dark">Dark</button></div>
 </div></div>
@@ -684,6 +684,7 @@ function drawAll(){
   COL = {mid: hex(css("--mid")), long: hex(css("--long")), short: hex(css("--short"))};
   paintLegends(); $$(".rf").forEach(drawFig); if ($("#chWorst")) drawWorst();
   if (typeof drawStratAll === "function") drawStratAll();
+  if (typeof drawViews === "function") drawViews();
 }
 async function start(){
   const buf = await (await fetch("data/data.bin", {cache: "no-cache"})).arrayBuffer();

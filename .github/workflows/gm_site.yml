@@ -10,7 +10,7 @@ name: Macro book site
 on:
   push:
     branches: [main]
-    paths: ["gm/site_data/**", "gm_site/**", "macro/site_data/monitor/**", ".github/workflows/gm_site.yml"]
+    paths: ["gm/site_data/**", "gm_site/**", "macro/site_data/monitor/**", "macro/site_data/views/**", ".github/workflows/gm_site.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -64,6 +64,14 @@ jobs:
           if git clone -q --depth 1 --branch gm-live-week "$REPO_URL" wk 2>/dev/null && [ -f wk/week.json ]; then
             cp wk/week.json gm/site_data/live_week.json && echo "weekly estimate found"; fi
           rm -rf wk
+
+      - name: Views ledger (branch monitor-record, if it exists; MONITOR_PROTOCOL 3.9)
+        if: steps.pw.outputs.go == 'yes'
+        run: |
+          if git clone -q --depth 1 --branch monitor-record "$REPO_URL" vrec 2>/dev/null && [ -f vrec/views_ledger.csv ]; then
+            cp vrec/views_ledger.csv macro/site_data/views/views_ledger.csv && echo "views ledger found"
+          else echo "no views ledger yet"; fi
+          rm -rf vrec
 
       - name: Build (encrypted)
         if: steps.pw.outputs.go == 'yes'
