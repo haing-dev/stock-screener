@@ -1,0 +1,18 @@
+uk fallback from: None | rates spliced: {}
+data through 2026-10-30
+positions x volatility 2024-01..2026-09 against the PC export: 1551 market-months (only in the export 0, only in this run 0)
+  book  non-zero 1547 | largest difference 0.0000 | over 0.002: 0 | same sign 1547 (100.00%) | PASS
+  trend non-zero 1530 | largest difference 0.0000 | over 0.002: 0 | same sign 1530 (100.00%) | PASS
+  carry non-zero  886 | largest difference 0.0000 | over 0.002: 0 | same sign 886 (100.00%) | PASS
+  value non-zero  483 | largest difference 0.0000 | over 0.002: 0 | same sign 483 (100.00%) | PASS
+  econ  non-zero 1441 | largest difference 0.0000 | over 0.002: 0 | same sign 1441 (100.00%) | PASS
+reported only, not gated (the 14 stock markets on the licensed MSCI path in the PC export): 462 market-months
+  book  non-zero  461 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  trend non-zero  462 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  carry non-zero    0 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  value non-zero  231 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  econ  non-zero  445 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+book monthly net return 2011-01..2026-09 vs series.csv book: months 189, missing 0, correlation 1.00000 (needs >= 0.99) | PASS
+GATE CONTINUITY: PASS
+why: []
+exit=0

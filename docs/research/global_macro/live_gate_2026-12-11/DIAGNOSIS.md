@@ -1,0 +1,66 @@
+# The strategy record's positions gate failed on 2026-12-11: what happened and why
+
+Written by the session lead on 2026-12-11. Evidence in this folder: status_run_48742124858.md (the failed run's own
+status), diag_run_48746225542.md (read-only diagnostic on freshly fetched data, 40 minutes later),
+gate_on_frozen_inputs.txt (the same code on the frozen inputs).
+
+## What happened
+
+- GitHub started this repository's scheduled jobs 12 to 17 hours late on 10 and 11 December, so the monthly run due
+  2026-12-10 22:17 UTC had not started ten hours later. It was started by hand (run 48742124858, gm_live-2.3.0: the
+  first run with the UK fallback code and the shadow line 'risk').
+- Result: "FAIL - nothing written". Positions x volatility 2024-01..2026-09 against the frozen record: book and Trend
+  18 of 1,551 market-months over the 0.002 tolerance (largest 0.0161); Carry, Value, Economic trend pass. The latest
+  complete month fell back from 2026-11 to 2026-10. No decision was recorded. The returns ledger took rows that say so:
+  2026-10 book, BASE and Trend restated as "held, not verified", the line 'risk' added for 2026-10 as "before the
+  rules were written", and cash / S&P 500 for 2026-10 restated (Kenneth French's file now has October's Treasury-bill
+  return, 0.36%, which replaces the stand-in 0.3375%). The site shows these flags; November's rows and the latest
+  decision on file are unchanged.
+
+## It is the data, not the code
+
+- The same code (engine part of gm_live-2.3.0, UK fallback active, no risk line) on the frozen inputs (the cached store
+  of tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt) matches the frozen record exactly: largest difference 0.0000 in every
+  rule, correlation 1.00000 (gate_on_frozen_inputs.txt).
+- The run of 2026-12-07 (gm_live-2.1.0) passed with no cell over the tolerance (largest difference 0.0016); the weekly
+  estimate of 2026-12-09 still decided at the end of 2026-11.
+
+## Which data
+
+The diagnostic (diag_run_48746225542.md) fetched the free data again 40 minutes after the failed run and compared cell by
+cell:
+
+- 47 cells over the tolerance (the failed run: 18), all in three markets: live cattle 17, coffee 12, cotton 18. Every
+  other gated market matches (0 of 45 differ in any monthly return from 2011).
+- The differences sit in six pairs of months: 2023-01/02, 2023-10/11, 2024-09/10, 2024-12/2025-01, 2025-06/07,
+  2026-02/03. In these months one download has the futures' monthly price bars and the other has none (the panel then
+  reads a return of zero): the frozen record has no bars there for cattle and coffee and has them for cotton; the
+  download of 2026-12-11 08:37 UTC has them for cattle and coffee and lacks them for cotton.
+- Two downloads 40 minutes apart disagree with each other (18 cells against 47; latest complete month 2026-10 against
+  2026-11). November's bar was missing for cattle, coffee, gasoline, heating oil, soybeans and sugar on 2026-12-07; for
+  cotton, gasoline, heating oil, soybeans and sugar in the diagnostic.
+- Source: the monthly bars of the continuous front-month futures on Yahoo (symbols LE=F, KC=F, CT=F and the other
+  "=F" symbols), files Y_<symbol>.csv. This is the known "missing monthly bars" fault (weakness-check item R18;
+  gm_repairs_v2: filling the gaps moves the Sharpe ratio by less than 0.01) in a new form: the gaps come and go from
+  one download to the next, including inside the frozen years.
+
+## Why it matters
+
+Every run downloads the whole price history again and recomputes the book from 1975. The gate then asks that the
+history still gives the frozen record's positions. When the source serves different old bars, the gate stops the
+record, as it should; but then whether a month is recorded depends on which answer the source gives that day, and the
+live months themselves (October, November) change from run to run.
+
+## What is proposed (gm/CHANGES.md, data entry D4, proposed 2026-12-11; a referee decides, not the session lead)
+
+Keep the monthly prices in an append-only store: the frozen inputs for every month up to 2026-09, and for each later
+month the first value the source gives once the month is complete. A run reads the store first and the fresh download
+only for months the store does not yet have. Old months can then no longer change under the record, and a bar that
+is missing one day and present the next fills in once and stays.
+
+## In plain terms
+
+The check that protects the record did its job: it noticed that the free price source had changed three commodities'
+old monthly prices and refused to record anything. Nothing is wrong with the rules or the new code. The weak point is
+that the system re-reads all price history from a free source that does not always give the same answer twice. The
+fix is to keep our own copy of the prices we have already used and only add new months to it.
