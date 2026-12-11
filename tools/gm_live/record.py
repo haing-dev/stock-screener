@@ -68,10 +68,9 @@ STALE_DAYS = 7                         # item 9 (a)
 BAND_N = 36                            # item 9 (b)
 BOOT_N, BOOT_BLOCK, BOOT_SEED = 10000, 12, 20261101   # 7.14 item 1
 OFFICIAL, HELD = "official", "held, not verified"
-ENDED_INPUTS = {"TWEXMMTH.csv": "2019-12"}
+ENDED_INPUTS = {"TWEXMMTH.csv": "2019-12"}   # card input that ended by design (the rules switch to DTWEXBGS)
 # the eleventh line (gm/CHANGES.md, risk candidate gm-3.0.0-risk, consequence 7b and its ADDENDUM, items a-e)
 RISK = "risk"
-RISK_NAME = "Risk rules (shadow)"
 RISK_LABEL = "shadow: lowered the 1975-2010 Sharpe by more than the 0.10 margin"
 RISK_NOTE = "Rules written in December 2026 after seeing 1975-2026; these months are not a test."
 RISK_REF = os.path.join(L.REPO, "docs", "research", "global_macro", "review_2026-12-10", "risk_run",
@@ -79,7 +78,7 @@ RISK_REF = os.path.join(L.REPO, "docs", "research", "global_macro", "review_2026
 RISK_REF_SHA = "7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4"
 RISK_CFG_HASH = "ed349d7609"
 RISK_LIVE_FIRST = "2027-01"            # addendum c: the first earning month that counts as live
-RISK_BEFORE = "before the rules were written"   # card input that ended by design (the rules switch to DTWEXBGS)
+RISK_BEFORE = "before the rules were written"
 
 
 def _quiet(fn, *a, **kw):

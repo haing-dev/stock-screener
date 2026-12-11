@@ -55,7 +55,9 @@ def main(argv=None):
                               g["missing"], g["nonzero"], "%.5f" % g["corr"] if g.get("corr") is not None else "n/a",
                               "%.5f" % g["maxdiff"] if g.get("maxdiff") is not None else "n/a",
                               "%.5f" % g["meandiff"] if g.get("meandiff") is not None else "n/a"))
-    print("TEN LINES IDENTICAL WITH THE RISK LINE ADDED" if not fails else "DIFFERENCES: %s" % fails)
+    print("SIX ENGINE LINES IDENTICAL WITH THE RISK LINE ADDED (book, base, trend, carry, econ, value); the four card "
+          "lines run after the risk run and are not compared here (no card inputs in the cached store)" if not fails
+          else "DIFFERENCES: %s" % fails)
     return 1 if fails else 0
 
 
