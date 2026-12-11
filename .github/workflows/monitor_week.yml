@@ -94,11 +94,45 @@ jobs:
           git commit -q -m "Monitor board $(date -u +%F) [skip actions]"
           git pull -q --rebase origin main && git push -q origin HEAD:main
           gh workflow run gm_site.yml --ref main
+      - name: Views live record (MONITOR_PROTOCOL 3.9; once the board holds a new month-end)
+        # macro/views/live.py: stances of every view, E1, E2, B1, B2 for the board's last month-end, appended to the
+        # append-only ledger views_ledger.csv on branch monitor-record (never force-pushed, never rewritten) and
+        # macro/site_data/views/views_live.json on main ([skip actions]: macro.yml listens to macro/**); then the site
+        # build is started. Nothing is done while the ledger already holds the board's last month.
+        run: |
+          set -o pipefail
+          REC_URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull -q --rebase origin main || true
+          LAST=$(python -c "import json; print(json.load(open('macro/site_data/monitor/board_history.json'))['months'][-1])")
+          if git clone -q --single-branch --branch monitor-record "$REC_URL" rec 2>/dev/null; then echo "ledger branch found"; else
+            git init -q -b monitor-record rec; fi
+          HAVE=$(tail -n 1 rec/views_ledger.csv 2>/dev/null | cut -d, -f1)
+          if [ -n "$HAVE" ] && [ ! "$LAST" \> "$HAVE" ]; then echo "views: the ledger already holds $HAVE (board ends $LAST): nothing to append" | tee views.log; exit 0; fi
+          mkdir -p cache/macro/raw/situations
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+          python -c "from macro.monitor.situations import inputs; inputs.fetch('cache/macro/raw')" 2>&1 | tail -n 30 | tee views_fetch.log
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out "$RUNNER_TEMP/sit_live" 2>&1 | tail -n 8 | tee views_sit.log
+          python -m macro.views.runner --step live --raw cache/macro/raw --sit "$RUNNER_TEMP/sit_live" \
+            --ledger rec/views_ledger.csv --appended "$(date -u +%F)" 2>&1 | tee views.log
+          cd rec
+          git add views_ledger.csv
+          if git diff --cached --quiet; then echo "no ledger change"; exit 0; fi
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "views ledger: month $LAST appended $(date -u +%F)"
+          git push -q "$REC_URL" monitor-record:monitor-record
+          cd ..
+          git config user.name monitor-bot; git config user.email monitor-bot@users.noreply.github.com
+          git add macro/site_data/views/views_live.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Views live month $LAST $(date -u +%F) [skip actions]"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi
+          gh workflow run gm_site.yml --ref main
       - name: Status to branch monitor-status
         if: always()
         run: |
           mkdir -p /tmp/st && cd /tmp/st
           { echo "# Monitor weekly run ${{ github.run_id }}"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
-            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null; echo '```'; } > status.md
+            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null;
+            tail -n 5 $GITHUB_WORKSPACE/views_sit.log $GITHUB_WORKSPACE/views.log 2>/dev/null; echo '```'; } > status.md
           git init -q -b monitor-status && git add status.md && git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m status
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-status:monitor-status

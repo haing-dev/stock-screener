@@ -2,16 +2,22 @@
 
     python3 -m macro.views.runner --step census --out DIR [--work DIR] [--truncation]
         stances, sub-rule states, dials, E1 and the regime census (no outcome) -> DIR/CENSUS.md, DIR/census.csv
-    python3 -m macro.views.runner --step site --out DIR [--site-dir macro/site_data/views]
-        the dashboard JSON with stances, sub-rule states, dials, E1 and census facts; score fields are placeholders that
-        only the logged replay fills (--with-scores REPLAY_JSON, after T08)
+    python3 -m macro.views.runner --step site [--site-dir macro/site_data/views] [--replay PATH]
+        the dashboard JSON with stances, sub-rule states, dials, E1 and census facts; once the logged replay exists
+        (docs/research/monitor/views_2026-12/replay.json, T08) its scores, labels, forecast table and paper record are
+        COPIED in (macro/views/site.py; nothing is re-scored), with B1 / B2 / E2 stances, plain words, readings, dark
+        sources and the time machine's later returns (3.11 step 5)
     python3 -m macro.views.runner --step replay [--out docs/research/monitor/views_2026-12] --i-am-the-logged-run T08
         THE ONE REPLAY RUN (3.11 step 4): B1, B2, E2, scores, Romano-Wolf families, clean months, placebo, forecast
         table, paper portfolio. Refuses without the flag. Log it in docs/research/monitor/TRIAL_LOG.md (T08) first.
         Pre-flight (CHECK_VIEWS_CODE C2): refuses if <out>/replay.json exists or macro/views / tests/views_smoke.py
         have uncommitted changes; records HEAD; fresh pinned inputs in a new temp directory; truncation test first.
     python3 -m macro.views.runner --step ledger --ledger PATH --appended YYYY-MM-DD [--month YYYY-MM]
-        appends the latest month's stances to the append-only ledger (3.9); refuses on a hash that is not pinned.
+        appends the latest month's stances (every view, E1, E2, B1 and B2 at 6 and 12 months) to the append-only ledger
+        (3.9); refuses on a hash that is not pinned.
+    python3 -m macro.views.runner --step live --raw DIR --sit DIR --ledger PATH --appended YYYY-MM-DD [--site-dir D]
+        the weekly live step (macro/views/live.py): on the WEEKLY board, raw store and rebuilt menu; appends the board's
+        last month-end once it is later than the ledger's last month and writes views_live.json.
 
 Every step first checks every pinned hash of 3.12 item 12 and stops if any differs; then it assembles the pinned raw
 store (git archive of macro-data 264d0a2 and monitor-data d28d93a) and the situations inputs (8a941ade) into --work."""
@@ -151,7 +157,7 @@ def _stance_list(x):
     return [None if not h else [int(v) for v in s] for h, s in zip(x["has"], x["stance"])]
 
 
-def step_site(b, site_dir, e2=None, scores=None, log=print):
+def step_site(b, site_dir, e2=None, scores=None, log=print, replay=None):
     """Dashboard JSON: per view its source, date, levels, sub-rules (text, branch tilts), sub-rule states and stance for
     every month from 1975-01; dials; E1; census facts. 'scores' and 'labels' are placeholders (null) that only the logged
     replay fills."""
@@ -189,6 +195,9 @@ def step_site(b, site_dir, e2=None, scores=None, log=print):
                      "series": b.series.availability()},
           "context_not_scored": ["Card 4 (Karsan: windows of days to two months)",
                                  "Macro Compass (tuned on the whole history)"]}
+    if replay and os.path.exists(replay):
+        from . import site as SI
+        SI.enrich(js, b, replay, log=log)
     os.makedirs(site_dir, exist_ok=True)
     p = os.path.join(site_dir, "views.json")
     with open(p, "w") as f:
@@ -293,17 +302,9 @@ def step_replay(b, out, flag, log=print, draws=VR.DRAWS, placebo_n=VR.PLACEBO_N,
 
 
 def step_ledger(b, path, appended, month=None, allowed=None, log=print):
-    from . import ledger as LG
+    from . import ledger as LG, live as LV, site as SI
     month = month or str(b.months[-1])
-    k = [str(p) for p in b.months].index(month)
-    rows = []
-    for v in VR.VIEW_IDS:
-        for L, x in b.res[v]["levels"].items():
-            for j, it in enumerate(VR.LEVELS[L]):
-                rows.append((v, L, it, int(x["stance"][k, j]) if x["has"][k] else None))
-    for L in ("A", "B"):
-        for j, it in enumerate(VR.LEVELS[L]):
-            rows.append(("E1", L, it, int(b.e1[L]["stance"][k, j]) if b.e1[L]["has"][k] else None))
+    rows = LV.ledger_rows(b, month, SI.extra_stances(b, log=log))
     allowed = allowed or [VR.PINS["board_history"][1]]
     n = LG.append(path, month, rows, b.pins["board_history"]["sha256"], allowed, appended, VERSION)
     log("ledger: %d rows appended for %s" % (n, month))
@@ -312,7 +313,10 @@ def step_ledger(b, path, appended, month=None, allowed=None, log=print):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--step", required=True, choices=("census", "replay", "site", "ledger"))
+    ap.add_argument("--step", required=True, choices=("census", "replay", "site", "ledger", "live"))
+    ap.add_argument("--replay", default=os.path.join(REPLAY_OUT, "replay.json"))
+    ap.add_argument("--raw")
+    ap.add_argument("--sit")
     ap.add_argument("--out", default=None)
     ap.add_argument("--work", default=None)
     ap.add_argument("--repo", default=IN.REPO)
@@ -325,6 +329,14 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.step == "replay" and a.logged != "T08":
         raise SystemExit("replay computes outcomes: it runs only as the logged run T08 (--i-am-the-logged-run T08)")
+    if a.step == "live":
+        from . import live as LV
+        if not (a.raw and a.sit and a.ledger and a.appended):
+            raise SystemExit("--raw DIR --sit DIR --ledger PATH --appended YYYY-MM-DD needed")
+        r = LV.run(a.repo, a.raw, a.sit, a.ledger, a.appended, a.site_dir, a.work or tempfile.mkdtemp(prefix="views_live_"))
+        if r.get("refused"):
+            sys.exit(3)
+        return
     if a.step == "replay":
         out = a.out or REPLAY_OUT
         b, pre = replay_preflight(a.repo, out)
@@ -342,7 +354,7 @@ def main(argv=None):
                 sys.exit(1)
     elif a.step == "site":
         _, _, e2 = CE.build(b.months, b.res, b.dials, b.e1, b.series, b.R.meta)
-        step_site(b, a.site_dir, e2=e2)
+        step_site(b, a.site_dir, e2=e2, replay=a.replay)
     elif a.step == "replay":
         step_replay(b, out, a.logged, preflight=pre)
     elif a.step == "ledger":
