@@ -122,6 +122,16 @@ each symbol agreed in this run, and all three symbols had the gaps; the fetch of
 48746225542) had the bars for cattle and coffee and lacked them for cotton, and the frozen inputs (2026-10-30) lack
 them for cattle and coffee and have them for cotton: the answer changes over hours, not between two requests.
 
+RESULT of item 14 (c) (run 48948650148, workflow gm_live_d4_dry.yml, 2026-12-12 08:00 UTC; nothing written; copy in
+docs/research/global_macro/live_gate_2026-12-11/d4_dry_run_48948650148/): store read at 0c0cfe8 (the seed). Deciding
+gate on the rebuilt files PASS (book largest difference 0.0016, no cell over 0.002, correlation 0.99586: the figures of
+the run of 2026-12-07); the method before D4 on the same downloads FAIL (book and Trend 18 cells over 0.002; it would
+decide from 2026-10). Decision month 2026-11. Values it would store: 156 = the 78 files x 2026-10 and 2026-11; all 16
+front futures from the daily close (each daily file matches the store in 100.0% of 197 to 321 months; the monthly bar
+of 2026-11 is missing for all 16), the other 62 from the monthly bar with no k other than 1; no file named, no settled
+month left open. Fresh download against the store up to 2026-09: only Y_CT_F.csv differs (46 months without a bar).
+Old beside new, book: 2026-10 -2.4376% / -2.3551%; 2026-11 +0.7927% / +1.0842% (method before D4 / D4).
+
 ## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
 Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
 the field rule guessed from documentation; D2.2D did not answer with XML). The fallback of the third attempt (item 4)
