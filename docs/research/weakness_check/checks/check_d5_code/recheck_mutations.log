@@ -1,0 +1,12 @@
+BASELINE | FAIL [] | ok 22 |  | 1029s
+M09_missing_file_complete | FAIL ['C-S2'] | ok 21 |  | 446s
+M13_invariant_skips_all_kindF | FAIL ['C-S4'] | ok 21 |  | 466s
+N1_held_pairs_ignores_status_and_text | FAIL ['C-S1b'] | ok 21 |  | 518s
+N2_held_pairs_ignores_text | FAIL [] | ok 22 |  | 537s
+N3_held_pairs_ignores_status | FAIL [] | ok 22 |  | 625s
+N4_recorded_always_true | FAIL ['C-S1c'] | ok 21 |  | 637s
+N5_count_12_without_d5 | FAIL ['C-M1'] | ok 21 |  | 570s
+N6_record_passes_held_None | FAIL [] | ok 22 |  | 604s
+N7_held_from_old_rows_only | FAIL ['C-S1a'] | ok 21 |  | 440s
+N8_count_11_under_d5 | FAIL ['C-M1', 'C-S1c'] | ok 20 |  | 506s
+N9_failed_gate_wording_dropped | FAIL ['C-S1c'] | ok 21 |  | 310s

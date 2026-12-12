@@ -1,0 +1,181 @@
+# 1. D5 off: 004a471 (b_) vs 15cdc93 (r_)
+== pass_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_append.csv          identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+== fail_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== fail_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical
+  status.md              identical after masking times
+== fail_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+
+# 2. D5 on: 5977709 (n_) vs 15cdc93 (r_)
+== pass
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (12 raw diff lines)
+      raw diff kinds: ['count', 'other:+', 'other:+```', 'other:-', 'other:-```', 'srcver']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    15cdc93: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+== fail
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  health.json          differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['flag', 'tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           identical (times masked)
+  returns.csv          identical (times masked)
+  status.md            differs only in expected items (14 raw diff lines)
+      raw diff kinds: ['count', 'flag', 'other:+', 'other:+```', 'other:-', 'other:-```']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    15cdc93: ... This run recorded nothing (the positions check failed), so no result is held for this and no new positions were published. Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+    first part (series, dates) identical: True
+== early
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (12 raw diff lines)
+      raw diff kinds: ['count', 'other:+', 'other:+```', 'other:-', 'other:-```', 'srcver']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    15cdc93: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+== dgs
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (12 raw diff lines)
+      raw diff kinds: ['count', 'other:+', 'other:+```', 'other:-', 'other:-```', 'srcver']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer
+    15cdc93: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer
+    first part (series, dates) identical: True
+== restored
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (12 raw diff lines)
+      raw diff kinds: ['count', 'other:+', 'other:+```', 'other:-', 'other:-```', 'srcver']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more tha
+    15cdc93: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more tha
+    first part (series, dates) identical: True
+== early dry
+only in 5977709: [] | only in 15cdc93: []
+  changes.json         identical (times masked)
+  d4_report.txt        differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['count', 'srcver']
+  d4_would_store.csv   identical (times masked)
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (12 raw diff lines)
+      raw diff kinds: ['count', 'other:+', 'other:+```', 'other:-', 'other:-```', 'srcver']
+  early_source level on -> on
+    5977709: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    15cdc93: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+
+# 3. running count
+r_pass_d5: 12 12 
+r_fail_d5: 12 12 
+r_pass_d5dry: 12 12 
+r_fail_d5dry: 12 12 
+r_early_d5: 12 12 
+r_pass_store: 11 11 
+r_fail_store: 11 11 
+r_pass_dry: 11 11 
+
+# 7. ERROR path tool string (15cdc93)
+--d5 without --store: exit 2, gm_live-2.5.1-d4; --store /nonexistent --d5: exit 2, gm_live-2.5.1-d4; --dry-run without --store: exit 2, gm_live-2.3.0

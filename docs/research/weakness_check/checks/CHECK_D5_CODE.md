@@ -287,3 +287,202 @@ Four smaller things should be fixed:
    written down as allowed or ruled out.
 
 The site needs no change. The full test suite passes, both as the code is now and with the switch-on edit.
+
+## Recheck of 15cdc93
+
+Commit 15cdc93 on main (parent 507dc93) answers M1 and S1-S4. The code changes are in tools/gm_live/record.py,
+sources.py and store.py; the test changes are in tests/gm_sources_smoke.py and tests/run_tests.py. I checked it as
+the same independent checker, using my own runs.
+
+- Worktrees: 15cdc93 as it is, and a switch-on copy with `--d5` added by sed to the record line of the three
+  gm_live.yml copies (3 files, 3 lines; gm_live.yml is byte-identical to the draft).
+- Inputs: the same seven worlds as before (w_pass, w_fail, w_early, w_dgs, w_restored), the real ledgers (ed25800) and
+  the real store (624f2ac).
+- Nothing was pushed to a data branch, no workflow was started, and no code, gm/ file, gm_live.yml copy or CLAUDE.md
+  was edited. Mutations ran in a throw-away worktree and were reverted (`git status` clean).
+- New scripts and logs in check_d5_code/: cmpC.py, mutdrv2.py, inproc2.py (+ inproc2_output.txt),
+  recheck_runs.txt, recheck_mutations.log, recheck_tests.txt.
+
+### Verdict: APPROVED WITH CORRECTIONS
+
+No MUST. M1, S2, S3 and S4 are closed. S1 is closed for normal runs; the correction covers recorded runs and A1 as
+asked. Two small SHOULD items remain in the new flag wording, and neither touches a status, value, row or the store:
+the gate-FAIL wording is untrue when an earlier run's held rows stand, and record.run's `held=` wiring has no test.
+D5 off is still byte-identical to 004a471. D5 on differs from 5977709 only in the four expected places.
+
+### MUST
+
+None.
+
+### SHOULD
+
+**R1. The gate-FAIL wording can be untrue.** record.py:1183-1186 passes `held=set()` and `recorded=False` whenever the
+positions gate fails. The flag then always says "This run recorded nothing (the positions check failed), so no result
+is held for this and no new positions were published."
+
+- On a gate FAIL the record stays as the earlier runs left it (`rr` = the old rows).
+- Example: the run of the 4th holds November because the Fed lags. The run of the 10th fails the positions gate while
+  the Fed still lags. The ledger still shows those November rows "held, not verified" with this run's D5 text, but
+  the flag says "no result is held for this".
+- Item 7 asks for "the lines and months held". The record as the run leaves it (the builder's own rule for case (e)
+  below) has them held.
+- Expected: on a FAIL, list `SRC.held_pairs(d5["map"], rr, HELD)` (rr = the old rows there), and say "This run
+  recorded nothing (the positions check failed) and published no new positions" without "no result is held".
+- Shown from the code and my inproc2 case (b). C-S1c covers only a FAIL with no earlier held rows.
+
+**R2. No test reads the `held=` that record.run passes.** C-S1a uses a run with no earlier rows, where held_pairs gives
+every pair of the map, the same as `held=None`. C-S1b calls held_pairs and health_flags directly, not through
+record.run.
+
+- Mutation N6 (record.run passes `held=None`) is not caught by any test. N7 (held_pairs fed the old rows instead of
+  the rows after this run) is caught by C-S1a.
+- Expected: one record run with `--d5` whose input ledger already holds the November rows as official with this run's
+  values (the A1 world, through record.run, e.g. with `--returns`). It should assert that the early_source flag in
+  health.json says no result is held. That kills N6.
+
+### NOTE
+
+- **R3. Case (e) is right.** A pair held by an earlier run with the same D5 text, not rewritten by this run, is still
+  listed (inproc2 case (e): 0 rows added, 7 pairs listed). Item 7 asks for the lines and months held. Those rows are
+  held in the record this run leaves, for the reason this run still finds, so listing them is right and leaving them
+  out would hide a held result.
+- **R4. Dry run wording.** A `--dry-run` with `--d5` writes the same flag into health.json ("are recorded as held ...
+  The positions just published ..."). status.md turns the first part into "would be recorded as held" through
+  DRY_WORDS, but keeps "The positions just published" (r_pass_d5dry status.md line 351). Nothing was published in a
+  dry run. This goes only to branch gm-live-dry, never to the site, and the sentence is item 7's own ("the decision
+  just published"). Changing it is optional.
+- **R5. The two clauses of held_pairs.** The status check and the reason-text check each make the other redundant
+  today. A row carrying D5 text is always "held, not verified", and an official row never carries D5 text
+  (month_checks; the A1 re-check passes no D5 reason). So N2 (drop the text clause) and N3 (drop the status clause)
+  change nothing, and N1 (drop both) is caught by C-S1b. Keeping both is a reasonable safeguard.
+- **R6. October listed under a November heading.** The flag lists held pairs of every live month under a sentence
+  about the decision month ("They must reach 2026-12-01 ... before November 2026 counts as checked. Until then these
+  results are recorded as held (October 2026: ...; November 2026: ...)"). October's rows need 2026-11-02, not
+  2026-12-01. This wording is not new (5977709 printed the same) and is minor.
+- **R7. The unasked change (ERROR-path health.json) is right.**
+  - Without `--d5` it is unchanged: `getattr(args, "d5", False)` is False, so the old expression decides. My error
+    runs: `--dry-run` without `--store` -> gm_live-2.3.0, as before.
+  - With `--d5` the error health.json says gm_live-2.5.1-d4, like every other output of a `--d5` run. That includes
+    the invocation error `--d5` without `--store` (exit 2) and an unreadable store path. In the first case D5 never
+    ran, but the tool string names the code that refused, which is acceptable.
+- **R8. S3 recording.** C-S3 asserts only what hole.py showed, plus things the entry already says. It checks:
+  - the waiting month comes from the daily close and the later month from the bar;
+  - the store holds 2026-10 and 2026-12 without 2026-11;
+  - D5 holds a line that held cattle in both months;
+  - the next run with the complete file appends 2026-11 from the daily close;
+  - no stored value changes, and the invariant and append-only checks pass at each step.
+
+  The hold in both months comes from items 3 and 6 (a); nothing in C-S3 goes beyond item 8. I see no reason against
+  the coordinator's wording ("a gap in the store while a month waits is a property of item 8 as registered, no
+  amendment"). No reader of the store needs months in a row:
+  - the kind B scale factor uses only kind B files;
+  - kind F reads month by month;
+  - week.py reads the store read-only, as the monthly run does;
+  - after_append / apply_append write in month order and check append-only.
+
+  One thing worth adding to the record: the gap closes only when the daily file catches up. If a daily file stays
+  short for good, the month stays open (named in every status and flagged price_store_open). D5 holds the lines that
+  held the market, so this never produces an official row on an unstored price.
+
+### What I ran (with outputs)
+
+**1. D5 off = 004a471 (recheck_runs.txt).** 15cdc93 against my earlier 004a471 outputs, same worlds and inputs.
+
+- Runs: w_pass and w_fail x plain / `--store` / `--store --dry-run` (6 pairs).
+- Every output file is identical, or identical with run times masked: changes.json, d4_append.csv, d4_report.txt,
+  d4_would_store.csv, ledger.csv.gz, returns.csv, lines.json, latest.json, health.json, status.md.
+- `git diff 5977709 15cdc93`: nothing under gm/ and no workflow changed.
+
+**2. D5 on: 15cdc93 against 5977709 (cmpC.py).** Five worlds with `--d5`, plus `--d5 --dry-run` in w_early.
+
+- After masking run times and the three expected strings (count 11/12, gm_live-2.5.0/2.5.1-d4, gm_sources-1.0.0/1.0.1)
+  and the early_source text, every file is identical in all six runs: changes.json, d4_append.csv /
+  d4_would_store.csv, d4_report.txt, ledger.csv.gz, lines.json, latest.json, returns.csv, health.json, status.md.
+- No status, reason, value, ledger row, store plan or other flag differs.
+- Raw differences, exactly:
+  - returns.csv, lines.json, latest.json, health.json: the tool string;
+  - d4_report.txt: the count line and the gm_sources version in the "## Daily sources" header;
+  - status.md: the same two lines inside the D5 block, and the flag text in w_fail.
+- Flag text:
+  - w_pass, w_early, w_dgs, w_restored and the dry run: identical to 5977709. Every pair was held by this run, so the
+    lists match. In w_dgs, "Steepener (card 3 R2)" is still listed.
+  - w_fail: "Until then these results are recorded as held ... (October 2026: ...; November 2026: ...). The positions
+    just published ..." became "This run recorded nothing (the positions check failed), so no result is held for
+    this and no new positions were published."
+  - The first part (series and their last dates) is identical in every world, and the level is "on" in all.
+
+**3. M1.** The count line in status.md and d4_report.txt:
+
+| run | count |
+|---|---|
+| r_pass_d5, r_fail_d5 (gate FAIL), r_pass_d5dry, r_fail_d5dry | 12 (both files) |
+| r_pass_store, r_fail_store | 11 |
+
+**4. S1 (inproc2.py, one captured record run in the complete d5_world on 15cdc93, then the flag computed as record.run
+does).**
+
+| case | pairs listed | text after "...counts as checked." |
+|---|---|---|
+| (a) earlier rows official, same values, Fed early | none | "No result is held for this: the results concerned were already on record as official and their values have not changed, so they stay official. The positions just published ..." |
+| (b) gate FAIL | none | "This run recorded nothing (the positions check failed), so no result is held for this and no new positions were published." (see R1) |
+| (c) no earlier rows, Fed early | the 7 engine lines, as 5977709 listed them | "Until then these results are recorded as held, not verified (November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). ..." |
+| (d) mixed: book/base/trend official and unchanged, carry/econ/value/risk official but moved by 0.01 | carry, econ, value, risk only (the 4 restated rows) | "... (November 2026: Carry, Economic trend, Value, risk). ..." |
+| (e) held by an earlier run with the same D5 text, nothing new written | the 7 engine lines | as (c) (see R3) |
+
+Read as the site's health box, (a), (c) and (d) are plain and true. (b) is true only when no earlier held rows stand
+(R1). The positions sentence is wrong only in a dry run (R4).
+
+**5. Tests.** I ran tests/gm_sources_smoke.py, tests/gm_store_smoke.py and tests/gm_record_smoke.py on 15cdc93 as it
+is and on the switch-on copy (recheck_tests.txt):
+
+| test | 15cdc93 as is | switch-on copy |
+|---|---|---|
+| gm_sources_smoke.py | GM SOURCES SMOKE OK, 24 ok / 0 FAIL (T1-T15 + C-M1, C-S1a-c, C-S2, C-S3, C-S4), 38 min | same, 38 min |
+| gm_store_smoke.py | GM STORE SMOKE OK, 24 ok / 0 FAIL, 16 min | same, 16 min |
+| gm_record_smoke.py | GM RECORD SMOKE OK, 45 ok / 0 FAIL | same, incl. "drafts: ... after the switch-on, the draft itself" ok |
+
+The times were measured with two or three heavy jobs sharing 2 cores. I did not repeat the full run_tests.py; the
+coordinator runs it on the exact switch-on commit.
+
+### Mutation table (recheck)
+
+Method as before (check_d5_code/mutdrv2.py, log recheck_mutations.log). The baseline with the memo passes 22 of 22;
+T8 and T9 were not re-run per mutation.
+
+| # | defect planted | caught by |
+|---|---|---|
+| M09 | a missing or empty file counts as complete (re-plant) | C-S2 |
+| M13 | the invariant's skip covers every kind F file and month (re-plant) | C-S4 |
+| N1 | held_pairs returns every map pair that has a row (status and reason ignored) | C-S1b |
+| N2 | held_pairs ignores the reason text | none: no behaviour change (R5) |
+| N3 | held_pairs ignores the status | none: no behaviour change (R5) |
+| N4 | `recorded` always True | C-S1c |
+| N5 | the store's default count 12, so 12 is also printed without `--d5` | C-M1 |
+| N6 | record.run passes `held=None` (the flag lists the whole map again) | **none** (R2) |
+| N7 | record.run feeds held_pairs the old rows instead of the rows after this run | C-S1a |
+| N8 | `sources.RUNNING_COUNT = 11` (11 printed under `--d5`) | C-M1, C-S1c |
+| N9 | the gate-FAIL wording branch dropped | C-S1c |
+
+So 9 of the 11 planted defects (2 re-plants and 9 new) change behaviour, and the tests catch 8 of those 9. The one
+they miss is N6, R2. N2 and N3 make no difference to behaviour.
+
+### Summary in plain words
+
+The builder fixed what the first check asked for:
+
+- Reports written with the new rule now print the right count of rule changes (12). Reports without it still print 11.
+- The health note no longer says a result is "held" when the record kept it "official".
+- New tests now catch the two mistakes my first round showed nobody would notice.
+
+With the rule switched off, the program still gives exactly the same output as before the rule existed. With it
+switched on, it gives the same records as the first version: the same labels, the same numbers and the same store,
+apart from the count line, the version names and the corrected health note.
+
+Two small points remain, both about the health note only:
+
+1. When a run fails its positions check, the note says "no result is held", even if an earlier run's held results
+   are still in the record.
+2. The way the main program passes the list of held results to the note has no test of its own.
+
+Neither changes any number or label in the record. The gap in the price store while a month waits can be recorded as
+a property of the rule as registered.
