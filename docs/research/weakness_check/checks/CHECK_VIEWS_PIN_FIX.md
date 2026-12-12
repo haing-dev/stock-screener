@@ -202,3 +202,107 @@ SHOULD:
 The fix does what it says. Pinned steps always use the frozen board, even after the Saturday rebuild changes the file.
 The live record keeps using the new weekly board. All tests pass. The corrections are small hygiene items, plus one
 older risk: two of the frozen data snapshots are kept only on branches that a workflow can overwrite.
+
+## RECHECK (2026-12-12)
+
+Verdict: **APPROVED.** Every SHOULD item is in place as written: 1-5 and 7 in a786252, the rebuilt views.json in
+2368f5b, and item 6 on GitHub. None of my attacks got other content through or made the resolver follow a link. All
+tests pass. Nothing is open that blocks the weekly rebuild or the first unattended live append.
+
+Setup: my own clone, pulled to main accc581, with the lead's refs fetched. The simulated-Saturday worktrees were rebased
+onto it:
+- built stamp only: board sha256 0aaca441…
+- real `MONITOR_REFRESH=weekly monitor_build` rebuild: 117e2732…, with `/built` the only parsed difference
+
+I used private TMPDIRs, wrote nothing to the cache, and made no commit, push or workflow run. I did not read the
+builder's scratch.
+
+R1. Diffs (`git show a786252 2368f5b`)
+- a786252 changes only macro/views/inputs.py (+76/-19), live.py (+12/-4), site.py (+1/-1) and tests/views_smoke.py (+110/-18).
+  - live.py: the count moved into `menu_missing_line(b, month)` and is called before `LG.append` inside
+    `try/except Exception` ("information line not available: …"). The rows, the returned dicts, the READY wait,
+    code_clean and the allowed hashes are untouched.
+  - site.py: `keys = sorted(set(w) | set(base))` only.
+  - inputs.py: the private folder, exclusive create, no-follow reads, the in-process cache, the `reason` text and the
+    docstrings ("reachable from HEAD").
+- No change to stances, scores, the registry, VERSION (monitor-2.0.0) or the workflows. Since 741e7e4 the only other
+  code change in the repo is tools/gm_live_diag (a read-only diagnostic); gm/CHANGES.md changed text only.
+- 2368f5b, parsed against its parent: `/built`, and `/paper/tilts/mean_points` 1.0018182726850462 -> …464. Nothing else.
+- Item 6: `git ls-remote origin` shows macro-data-pin-264d0a2 = 264d0a2…, situations-inputs-pin-8a941ad = 8a941ade…
+  and monitor-data-2026-12-07 = d28d93a…. No workflow names those branches (grep for `pin-` and `monitor-data-2026`
+  in .github/workflows: none). MONITOR_PROTOCOL 3.13 (j) records this.
+
+R2. Attacks on the new resolver (built-stamp worktree, moved board, `check_pins` with no `board=`)
+- (a) The moved board was planted under the old shared name in TMPDIR. It was not used. The copy went to
+  `<TMPDIR>/views_pinned_m77360z6/views_pinned_board_history_4f6fe7ca4b83_<random>.json`, folder mode 0700, file mode
+  0600, content = pin, log "pinned board read from commit 9bb32f3".
+- (b) A second resolution in the same process reused the same path after re-checking it.
+- (c) The cached copy overwritten with the moved board: not used; a new random copy was made.
+- (d) The cached path replaced by a symlink to the correct bytes: not used; a new copy was made.
+- (e) The cached path replaced by a symlink to the moved working file: not used. The working file was unchanged.
+- (f) `out_dir` filled with symlinks to a victim file: the copy took a new random name, is not a link, holds the pin,
+  and the victim was untouched.
+- (g) An `out_dir` that is itself a symlink to a folder is followed. That is the caller's folder; no code outside
+  tests passes `out_dir` (grep).
+- The private folder is deleted when the process exits (none left in any TMPDIR after the runs).
+- The smoke test also forces a fixed name with a link and a file planted there; the resolver stops with PIN DIFFERS
+  and the victim is untouched.
+- Limits:
+  - I ran as root, so I could not test an attack by another user. The modes were checked instead.
+  - Between the check and `IN.readings` opening the path, only the same user could swap the file (0700 folder).
+  - The comment on `_PIN_CACHE` names the key as (repo, rel, sha256) but it also holds `out_dir` (cosmetic).
+
+R3. Live step (real-rebuild worktree; situations runner inputs-only in 18 s; header-only ledger copy, `--appended
+2026-12-11`)
+- CLI run: "0 of 21 menu items lack month 2026-11's return …", "378 rows appended for 2026-11 (board
+  117e2732948e...)", exit 0. The ledger is byte-identical to the one the pre-recheck code wrote. views_live.json differs
+  from that run only in `/built`.
+- Through `live.run`, once normally and once with `menu_missing_line` made to raise KeyError:
+  - both return `{'appended': 378, 'month': '2026-11'}`;
+  - both write views_live.json;
+  - the raising run logs "views live: information line not available: 'planted failure'";
+  - the three ledgers are byte-identical;
+  - the two views_live.json files differ only in `/built`.
+- Against monitor-record's views_ledger.csv (unchanged since the first check): 378 rows, same keys and order, 0 stances
+  differ. The rows carry the working board's hash 117e2732948e.
+
+R4. tests/views_smoke.py
+
+| copy | result |
+|---|---|
+| full clone, built-stamp board | 106 PASS, 0 FAIL, "PASS (j-real) …", VIEWS SMOKE OK, exit 0 |
+| depth 1 of main, no pinned commits | 102 PASS, "SKIP (a) real-data truncation: pinned commits not reachable here", OK, exit 0 |
+| depth 1 of the moved-board commit + pin branches | 102 PASS, "SKIP (j-real) and (a) real data: shallow clone, the pinned board is not in its history (git fetch --unshallow origin main)", OK, exit 0 |
+| depth 1 of the moved-board commit, no pinned commits | 102 PASS, "SKIP (a) …", OK, exit 0 |
+| depth 1 of main + pin branches | 106 PASS, "PASS (j-real) … (shallow clone that holds it)", OK, exit 0 |
+
+Mutations (file restored afterwards; git status clean). Each one ends with exit 1:
+- no sha check on `git show`: 6 (j) FAIL
+- the working file's bytes written: 4 (j) FAIL, then a crash
+- the cache reused without a re-check: 1 (j) FAIL
+- links followed / no exclusive create: crash (ELOOP) in (j)
+- resolver always None: (j) FAIL, then a crash
+- the real board never found, in a FULL clone with the moved board: "FAIL (j-real)", the real block not run, exit 1 with
+  no traceback
+
+So a full clone fails loudly; only a shallow clone skips.
+
+R5. views.json
+- `--step site` on the real-rebuild worktree (moved board; one "pinned board read" line each) under PYTHONHASHSEED 0,
+  1 and 12345: 0, 0 and 1 (`/built`) parsed differences between the seeds.
+- Against the committed macro/site_data/views/views.json: `/built` only, for all three seeds.
+- `python3 tests/gm_site_smoke.py` in a clean worktree at main: GM SITE SMOKE OK (0 FAIL), both without live files and
+  with the gm-live-record files copied in. Its views checks (every score, label and p-value equals replay.json) pass.
+
+R6. Full suite: `python3 tests/run_tests.py` in my clean clone at main accc581 (cache symlinked, no live files) ends
+"VIEWS SMOKE OK" … "ALL TESTS PASSED", exit 0, in 25m08s (real time, with other runs alongside).
+
+Still open (none blocking):
+- the `_PIN_CACHE` comment;
+- a shallow clone that holds the pin commits but not the pinned board now skips the real truncation check, by design,
+  with one SKIP line;
+- the attack by another user (R2 limits).
+
+Plain summary: the corrections are in and work. The frozen board can only come from the frozen content. The weekly
+live record is unchanged, and a failure in its information line can no longer stop it. The dashboard file no longer
+depends on chance ordering. All tests pass.
