@@ -851,9 +851,25 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (Carry -0.65% vs -0.08%, Value +0.10% vs +0.59%; D4 itself moved November by +0.29 pt, the downloads by +0.8).
   Proven by read-only run 48975093918 (tools/gm_live_diag/fx.py, workflow gm_live_diag.yml mode=fx; copy
   fx_run_48975093918.md): recorded returns = return to the 23 Nov observation within 0.01 pt for 5 currencies.
-  The run of the 10th catches late data when it passes. FIX TO REGISTER (own entry, before the run of 2027-01-04):
-  a month counts for a market only when its daily source reaches the month's last trading days; else "held, not
-  verified".
+  The run of the 10th catches late data when it passes.
+  (8) DATA ENTRY D5 REGISTERED 2026-12-12 (gm/CHANGES.md FIRST entry = the referee's text, 004a471; lead's proposal
+  checks/PROPOSAL_D5_DAILY_SOURCES.md; checks/REFEREE_D5_DAILY_SOURCES.md APPROVED WITH CORRECTIONS M1-M12); NOT IN
+  FORCE until item 14: (a) Opus builder (resumed D4 builder; code in tools/gm_live only, behind a new switch `--d5`
+  that needs --store; tests/gm_sources_smoke.py T1-T15), (b) independent code check, (c) dry run
+  (`gh workflow run gm_live_d4_dry.yml --ref main`, read origin/gm-live-dry:status.md), (d) switch on = add `--d5` to
+  the THREE copies of gm_live.yml with "[skip actions]", before the scheduled run of 2027-01-04. RULE: a daily series
+  is COMPLETE for earning month t when it holds an observation dated on or after the first NYSE day of t+1 (the lines
+  earn the next-day form k = 1, so the month-end AND the next day are needed); scope = every daily series the engine
+  reads (17 Fed H.10 DEX, DGS2/5/10/30, DFII10, T10YIE, 10 central-bank series, 30 Yahoo daily D_ files; 16 EIA files
+  = dead list, ended 2024-04-05); a line that held a market of an EARLY series is "held, not verified" (statuses only,
+  never a value); health flag early_source; D4's store appends a futures month only when its daily file is complete.
+  Running count 12; no user's yes needed. KNOWN EFFECTS: engine lines usually held on the 4th, official on the 10th;
+  DECEMBER 2026 cannot be verified by the runs of 4 and 10 January (first NYSE day 2027-01-04; the Fed's week appears
+  2027-01-11): a run by hand on or after 2027-01-12, else the run of 2027-02-04 (a third monthly run on the 13th would
+  close this for good: schedule change, needs the user's word). REFEREE'S SIDE FINDING (report only, never refit): the
+  FROZEN record's April 2024 returns of cm_wti / cm_natgas / cm_heatoil / cm_gasoline end on 5 April (the EIA files
+  stop there and were the first source): cm_wti +5.45% vs -0.44% full month, natgas -10.62% vs -0.89% (verified by the
+  lead on the frozen inputs); May 2024 on are full months from the ETFs / front futures.
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
