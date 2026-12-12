@@ -1144,6 +1144,13 @@ print("\nStrategy record (gm_live 2.0.0, invented series)")
 import gm_record_smoke  # noqa: E402
 gm_record_smoke.run(check)
 
+# Data entry D4 (tools/gm_live/store.py; gm/CHANGES.md first entry, referee review section 6): tests T1-T10 of the
+# append-only price store; T1, T2, T10 on the frozen inputs (one pair of engine runs; SKIP without the cache), the rest on
+# invented files
+print("\nPrice store D4 (gm_store 1.0.0: T1-T10)")
+import gm_store_smoke  # noqa: E402
+gm_store_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],

@@ -20,6 +20,13 @@ latest.json), unchanged, plus (entry items):
   run's saved series (sha256 checked); rows of 2026-10..2026-12 have period "before the rules were written"; the first
   live earning month is 2027-01; no planning Sharpe, no health bands, no weekly estimate (--no-risk leaves it out; the
   ten lines are bit-identical either way, tested).
+  D4 (gm/CHANGES.md data entry D4, registered 2026-12-11): with --store DIR (a checkout of branch gm-price-store) the
+  78 Yahoo files are rebuilt from the store before anything is computed (tools/gm_live/store.py), the decision month is
+  never an unsettled month, the positions gate is printed twice (fresh downloads alone = reported; rebuilt files =
+  deciding), old beside new per symbol and per line, and the values to append go to OUT_DIR/d4_append.csv (the workflow
+  appends and pushes the store BEFORE the ledgers). --dry-run (only with --store) computes and prints everything and
+  writes no ledger, no returns file and no store file (the values it would store: OUT_DIR/d4_would_store.csv). Without
+  --store every output is what gm_live-2.3.0 writes.
 Exit 0 when the run finished (also when a gate failed: the returns are then recorded "held, not verified"), 2 on an
 error. changes.json says what changed (the workflow pushes only what changed).
 """
@@ -45,6 +52,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
+D4_VERSION = "gm_live-2.4.0-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
+D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
 LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
 EXTRA = ("spx", "cash")
@@ -745,10 +754,11 @@ def write_lines(out_dir, pos_ok, prev=None, make=None):
 # =====================================================================================================================
 # main
 # =====================================================================================================================
-def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_line, hl, dm, files):
+def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_line, hl, dm, files, tool=VERSION,
+                d4_lines=()):
     out = ["# Global Macro Book: strategy record", "",
            "Run %s UTC by %s (%s). Free public data only. Paper research only, not investment advice." % (
-               run_utc, VERSION, LIVE_ENGINE), ""]
+               run_utc, tool, LIVE_ENGINE), ""]
     pl = pos_txt.rstrip("\n").split("\n")
     k0 = next((i for i, x in enumerate(pl) if x.startswith("## Result")), 0)
     out += pl[k0:] + [""]
@@ -790,13 +800,117 @@ def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_l
             ["- no month to fill"]) + [""]
     if compare_line:
         out += [compare_line, ""]
+    if d4_lines:
+        out += list(d4_lines) + [""]
     out += health_text(hl)
     out += ["Card inputs (sha256 of the files read): " + ", ".join("%s %s" % (k, v[:12]) for k, v in files.items()), ""]
     return "\n".join(out) + "\n"
 
 
+# =====================================================================================================================
+# data entry D4 (with --store only)
+# =====================================================================================================================
+@contextlib.contextmanager
+def fresh_y(M, fresh_dir, names):
+    """gm.panel.Y reading the fresh downloads of the 78 files (moved out of the raw folder by the rebuild), exactly as
+    gm.panel.Y reads a raw folder (research/ first): the method before D4, for the reported gate and old beside new.
+    Module attribute swap, restored on exit (no gm file is edited)."""
+    P = M["P"]
+    oy = P.Y
+    from . import store as ST
+
+    def y(sym, _o=oy):
+        n = ST.fname(sym)
+        if n in names:
+            p = os.path.join(fresh_dir, "research", n)
+            return P._csv(p if os.path.exists(p) else os.path.join(fresh_dir, n), yahoo=True)
+        return _o(sym)
+    P.Y = y
+    try:
+        yield
+    finally:
+        P.Y = oy
+
+
+def d4_prepare(args, days, today):
+    """Item 4 / 10 / 12: read and check the store (ERROR before anything is computed if it fails), move the fresh files
+    out and write the rebuilt files. -> dict."""
+    from . import store as ST
+    st = ST.load(args.store)
+    commit, man = ST.head_of(args.store), ST.manifest_sha(args.store)
+    fresh_dir = args.fresh_dir or os.path.join(args.out, "d4_fresh")
+    rb = ST.rebuild(args.raw, args.store, fresh_dir, days, st)
+    print("D4 price store: commit read %s | manifest sha256 %s | %d files rebuilt from the store (months up to %s from "
+          "the store only)" % (commit, man, len(rb["files"]), ST.HIST_END))
+    return {"store": st, "rb": rb, "commit": commit, "manifest": man, "fresh_dir": fresh_dir, "too_fresh": None}
+
+
+def d4_old_method(M, raw, fresh_dir, risk):
+    """Item 7: the method before D4 (fresh downloads alone, D3 as registered) on the same run's other inputs."""
+    from . import store as ST
+    from gm import daily as DLm
+    from gm import execution as EX
+    with fresh_y(M, fresh_dir, set(ST.scope_names())):
+        gs = _quiet(DLm.yahoo_daily, "^GSPC")
+        days0 = EX.nyse_days(seal=None, gspc=gs)
+        fr, fl = _quiet(fill_plan, M["P"], M["DL"], days0)
+        res = run_lines(M, raw, fl, risk=risk)
+    return res, fr
+
+
+def d4_reasons(comp, old_ret, res_old, tool):
+    """Item 8: rows restated because of D4 carry the reason text 'data entry D4' -- a row whose newest recorded row was
+    written before D4 and whose value under D4 differs from the value under the method before D4. A held row whose
+    newest row already carries the text keeps it while nothing else moves (no restatement by the text alone)."""
+    nw = newest(old_ret)
+    out = []
+    for m, ln, v, st, why in comp:
+        prev = nw.get((m, ln))
+        if prev is not None:
+            d4_row = prev[7].startswith(D4_VERSION)
+            mark = (why + "; " + D4_REASON) if why else D4_REASON
+            if not d4_row and differs(prev, v, st, why):
+                x = res_old["lines"].get(ln, pd.Series(dtype=float)).get(P_(m), np.nan)
+                ov = None if x is None or x != x else float(x)
+                moved = (ov is None) != (v is None) or (ov is not None and abs(ov - v) > RESTATE_TOL + 1e-12)
+                if moved:
+                    why = mark
+            elif d4_row and st == HELD and prev[5] == mark and not differs(prev, v, st, mark):
+                why = mark
+        out.append((m, ln, v, st, why))
+    return out
+
+
+def d4_months(d4):
+    """Item 7: 2026-10, 2026-11 and every later month in which a kind F price came from the daily close because the bar
+    was missing (and the month after it, whose return also rests on that price)."""
+    ms = {P_("2026-10"), P_("2026-11")}
+    for c in d4["rb"]["files"].values():
+        for m in c["info"].get("daily_for_missing_bar", []):
+            ms |= {P_(m), P_(m) + 1}
+    return sorted(ms)
+
+
+def d4_line_table(res, res_old, months):
+    out = ["Old beside new, per line (earning month: method before D4 = fresh downloads alone with D3 as registered / "
+           "D4 = rebuilt files):"]
+    for t in months:
+        parts = []
+        for ln in ALL + ((RISK,) if RISK in res["lines"] else ()):
+            a = res_old["lines"].get(ln, pd.Series(dtype=float)).get(t, np.nan)
+            b = res["lines"].get(ln, pd.Series(dtype=float)).get(t, np.nan)
+            parts.append("%s %s / %s" % (ln, "%+.4f%%" % (100 * a) if a == a else "n/a",
+                                         "%+.4f%%" % (100 * b) if b == b else "n/a"))
+        out.append("  %s: %s" % (t, "; ".join(parts)))
+    return out
+
+
 def run(args):
     os.makedirs(args.out, exist_ok=True)
+    if args.dry_run and not args.store:
+        raise ValueError("--dry-run is for runs with --store (data entry D4)")
+    tool = D4_VERSION if args.store else VERSION
+    dry = bool(args.dry_run)
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
     today = pd.Timestamp(args.today) if args.today else pd.Timestamp(dt.datetime.now(dt.timezone.utc).date())
     led_in = args.ledger or os.path.join(args.out, "ledger.csv.gz")
@@ -818,15 +932,22 @@ def run(args):
     gs = _quiet(DLm.yahoo_daily, "^GSPC")
     from gm import execution as EX
     days0 = EX.nyse_days(seal=None, gspc=gs)
+    d4 = d4_prepare(args, days0, today) if args.store else None      # D4 item 4: before anything is computed
     fills_rows, fills = ([], {}) if args.no_fill else _quiet(fill_plan, M["P"], M["DL"], days0)
     res = run_lines(M, args.raw, fills, risk=not args.no_risk)
     res["P"] = M["P"]
     run_ = res["run"]
     R, bk = run_["R"], run_["bk"]
     dm = L.decision_month(R, run_["days"], bk["pos"], today)
+    if d4 is not None:                                           # D4 item 5: never an unsettled decision month
+        from . import store as ST
+        dm, d4["too_fresh"] = ST.decide(L.decision_month, R, run_["days"], bk["pos"], today, today)
     print("%s | book %s | engine %s | data through %s | decision month %s | previous ledger rows %d, returns rows %d" % (
-        VERSION, run_["cfg"]["name"], LIVE_ENGINE, pd.DatetimeIndex(run_["days"]).max().date(), dm, len(old_rows),
+        tool, run_["cfg"]["name"], LIVE_ENGINE, pd.DatetimeIndex(run_["days"]).max().date(), dm, len(old_rows),
         len(old_ret)))
+    if d4 is not None and d4["too_fresh"] is not None:
+        print("D4: %s is the latest complete month but is not settled yet: month too fresh to store; decided from %s"
+              % (d4["too_fresh"], dm))
     # positions (live.py, unchanged)
     last = str(max(dm, P_(L.GATE_LAST))) if dm is not None else L.GATE_LAST
     new_rows = L.rows_from_frame(run_["mf"], L.FIRST, last)
@@ -835,15 +956,20 @@ def run(args):
     if dm is None:
         why.append("no complete decision month in the data")
     pos_ok = g["ok"] and not run_["config_problems"] and dm is not None
+    if d4 is not None:
+        print("D4 positions gate on the rebuilt files (DECIDING, thresholds as registered):")
     for x in L.gate_lines(g):
         print(x)
-    changes = {"positions": False, "returns": False, "positions_gate": bool(pos_ok)}
+    changes ={"positions": False, "returns": False, "positions_gate": bool(pos_ok)}
+    if dry:
+        changes["dry_run"] = True
     if pos_ok:
         rows, added, restated, later = L.ledger_update(old_rows, new_rows, dm)
-        L.write_csv_gz(os.path.join(args.out, "ledger.csv.gz"), rows)
-        hdr2, back = L.read_csv_gz(os.path.join(args.out, "ledger.csv.gz"))
-        if hdr2 != L.COLUMNS or back[:len(old_rows)] != [list(r) for r in old_rows] or len(back) != len(rows):
-            raise RuntimeError("append-only check failed after writing the ledger")
+        if not dry:
+            L.write_csv_gz(os.path.join(args.out, "ledger.csv.gz"), rows)
+            hdr2, back = L.read_csv_gz(os.path.join(args.out, "ledger.csv.gz"))
+            if hdr2 != L.COLUMNS or back[:len(old_rows)] != [list(r) for r in old_rows] or len(back) != len(rows):
+                raise RuntimeError("append-only check failed after writing the ledger")
         latest = [r for r in new_rows if r[0] == str(dm)]
         hold = L.holdings(latest)
         held = [r[2] for r in latest if L._num(r[L.COLUMNS.index("book")]) != 0]
@@ -857,7 +983,7 @@ def run(args):
                          % (dm, P_(today) - 1))
         pos_txt = pos_txt.rstrip("\n") + "\n\n" + "\n".join(extra) + "\n"
         from gm import config as CF
-        js = {"tool": VERSION, "run_utc": run_utc, "book": run_["cfg"]["name"], "config_hash": CF.cfg_hash(run_["cfg"]),
+        js = {"tool": tool, "run_utc": run_utc, "book": run_["cfg"]["name"], "config_hash": CF.cfg_hash(run_["cfg"]),
               "engine": LIVE_ENGINE, "decision_month": str(dm), "period": L.period_of(dm),
               "timing": "positions set at the close of the last NYSE day of the decision month, traded at the close of "
                         "the first NYSE day of the next month and held through it",
@@ -868,11 +994,12 @@ def run(args):
               "added": added, "restated": restated, "stale_markets": stale, "data_behind": bool(dm < P_(today) - 1),
               "inputs": dict(zip(("files", "sha256"), digest)),
               "by_type": hold, "columns": list(L.COLUMNS), "markets": [dict(zip(L.COLUMNS, r)) for r in latest]}
-        with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as f:
-            json.dump(js, f, indent=1)
+        if not dry:
+            with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as f:
+                json.dump(js, f, indent=1)
         changes["positions"] = bool(added or restated)
     else:
-        if old_rows:
+        if old_rows and not dry:
             L.write_csv_gz(os.path.join(args.out, "ledger.csv.gz"), old_rows)
         pos_txt = L.status_text(run_utc, False, g, why, None, [], [], [], {}, [], [])
         for w in why:
@@ -884,11 +1011,64 @@ def run(args):
     for x in gate_r_text(gr):
         print(x)
     comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
-    rr, radd, rres = returns_update(old_ret, comp, run_utc)
-    write_returns(os.path.join(args.out, "returns.csv"), rr)
-    if read_returns(os.path.join(args.out, "returns.csv"))[:len(old_ret)] != [list(r) for r in old_ret]:
-        raise RuntimeError("append-only check failed after writing returns.csv")
-    changes["returns"] = bool(radd or rres)
+    d4_lines = []
+    if d4 is not None:                                           # D4 items 7, 8, 5 (old beside new, reasons, append)
+        from . import store as ST
+        res_old, _fr_old = d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk)
+        rold = res_old["run"]
+        dm_old = L.decision_month(rold["R"], rold["days"], rold["bk"]["pos"], today)
+        g_old = L.gate(ref_rows, L.rows_from_frame(rold["mf"], L.FIRST, L.GATE_LAST), rold["bk"]["net"], ref_book)
+        gl_old = ["D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, "
+                  "never deciding; decision month it would take %s):" % dm_old] + L.gate_lines(g_old)
+        for x in gl_old:
+            print(x)
+        comp = d4_reasons(comp, old_ret, res_old, tool)
+        table = d4_line_table(res, res_old, d4_months(d4))
+        for x in table:
+            print(x)
+        added_tag = "%s run %s" % (today.date(), args.run_id or "local")
+        plan, opened = ST.append_plan(d4["store"], d4["rb"], fills, days0, today, added_tag)
+        rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"])
+        for x in rep:
+            print(x)
+        d4.update(plan=plan, opened=opened, g_old=g_old)
+        tf = ([("Month too fresh to store: %s is the latest complete month but not settled (two calendar days after its "
+                "last trading day, with the next trading day in the data); this run decided from %s." %
+                (d4["too_fresh"], dm))] if d4["too_fresh"] is not None else [])
+        d4_lines = (["## Price store (data entry D4)", "", "```"] + tf +
+                    ["Positions gate on the rebuilt files (deciding): %s" % ("PASS" if g["ok"] else "FAIL")] + gl_old +
+                    table + rep + ["```"])
+        d4_lines = [x for x in d4_lines if not (x.startswith("  ") and len(x.split()) == 2 and
+                                                len(x.split()[1]) == 64)]   # the sha256 lists stay in the run log
+        with open(os.path.join(args.out, "d4_report.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(tf + ["Positions gate on the rebuilt files (deciding): %s" % ("PASS" if g["ok"] else
+                                                                                       "FAIL")] + L.gate_lines(g) +
+                              gl_old + table + rep) + "\n")
+    rr, radd, rres = returns_update(old_ret, comp, run_utc, tool)
+    if d4 is not None:                                           # D4 item 5: INVARIANT, then the list of values to append
+        offi = sorted({r[0] for r in rr[len(old_ret):] if r[4] == OFFICIAL})
+        after = ST.after_append(d4["store"], d4["plan"] if pos_ok else [])
+        bad = ST.invariant(after, ST.used_values(d4["rb"], fills), offi, days0, today)
+        if bad:
+            raise RuntimeError("D4 invariant failed: prices behind official rows not in the store: %s" % ", ".join(
+                bad[:10]))
+        print("D4 invariant: every price of a settled month behind the %d official rows of this run is in the store%s"
+              % (len([r for r in rr[len(old_ret):] if r[4] == OFFICIAL]), "" if pos_ok else " (nothing appended: the "
+                 "positions gate failed)"))
+        if dry:
+            ST.write_list(os.path.join(args.out, "d4_would_store.csv"), d4["plan"])
+            print("DRY RUN: nothing written to the ledgers or the store; returns rows that would be added %d, restated "
+                  "%d; values that would be stored %d (d4_would_store.csv; stored only if the positions gate passes: %s)"
+                  % (len(radd), len(rres), len(d4["plan"]), "PASS" if pos_ok else "FAIL"))
+        elif pos_ok:
+            ST.write_list(os.path.join(args.out, "d4_append.csv"), d4["plan"])
+    if not dry:
+        write_returns(os.path.join(args.out, "returns.csv"), rr)
+        if read_returns(os.path.join(args.out, "returns.csv"))[:len(old_ret)] != [list(r) for r in old_ret]:
+            raise RuntimeError("append-only check failed after writing returns.csv")
+    changes["returns"] = bool(radd or rres) and not dry
+    if dry:
+        changes["positions"] = False
     # D3: every line's latest month with and without the fill (7.14 item 6 (b); amendment A3 / check S4)
     cmp_line = ""
     if fills and dm is not None:
@@ -901,19 +1081,41 @@ def run(args):
         cmp_line = "D3 old beside new, returns in %s with the fill / without it: %s." % (dm, "; ".join(parts))
         print(cmp_line)
     hl = health(res, dm, today, ref, rr, fills_rows, pos_ok, gr)
-    hl.update({"tool": VERSION, "run_utc": run_utc, "decision_month": str(dm) if dm is not None else None,
+    if d4 is not None:
+        from . import store as ST
+        hl["flags"].append({"id": "price_store", "line": "all", "level": "info",
+                            "text": "Monthly prices of the 78 Yahoo files come from our own append-only store (data "
+                                    "entry D4): months up to 2026-09 are the frozen inputs; the 16 front futures take "
+                                    "each new month-end price from their daily closes. Next months that start on a "
+                                    "Sunday, where Yahoo's monthly futures bars are often missing: %s." %
+                                    ", ".join(ST.SUNDAY_NEXT)})
+        if d4["too_fresh"] is not None:
+            hl["flags"].append({"id": "month_too_fresh", "line": "all", "level": "info",
+                                "text": "Month too fresh to store: %s ended less than two days before this run or the "
+                                        "next trading day is not in the data yet; this run decided from %s." % (
+                                            d4["too_fresh"], dm)})
+        if d4["opened"]:
+            hl["flags"].append({"id": "price_store_open", "line": "all", "level": "on",
+                                "text": "Finished months still without a stored price: %s." % "; ".join(
+                                    "%s %s" % (n, ",".join(v)) for n, v in sorted(d4["opened"].items()))})
+    hl.update({"tool": tool, "run_utc": run_utc, "decision_month": str(dm) if dm is not None else None,
                "engine": LIVE_ENGINE})
     with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:
         json.dump(hl, f, indent=1, default=str)
-    write_lines(args.out, pos_ok, args.lines, lambda: {"tool": VERSION, "run_utc": run_utc, "positions_gate": True,
-                                                       "decision": str(dm), "lines": lines_json(res, dm)})
-    txt = status_text(run_utc, pos_txt, gr, rr, radd, rres, fills_rows, cmp_line, hl, dm, res["files"])
+    if not dry:
+        write_lines(args.out, pos_ok, args.lines, lambda: {"tool": tool, "run_utc": run_utc, "positions_gate": True,
+                                                           "decision": str(dm), "lines": lines_json(res, dm)})
+    txt = status_text(run_utc, pos_txt, gr, rr, radd, rres, fills_rows, cmp_line, hl, dm, res["files"], tool, d4_lines)
+    if dry:
+        txt = txt.replace("# Global Macro Book: strategy record\n", "# Global Macro Book: strategy record (DRY RUN: "
+                                                                    "nothing recorded, nothing stored)\n", 1)
     with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
         f.write(txt)
     with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
         json.dump(changes, f)
-    print("%s | decision month %s | positions gate %s | returns rows added %d, restated %d | positions changed %s" % (
-        VERSION, dm, "PASS" if pos_ok else "FAIL", len(radd), len(rres), changes["positions"]))
+    print("%s | decision month %s | positions gate %s | returns rows added %d, restated %d | positions changed %s%s" % (
+        tool, dm, "PASS" if pos_ok else "FAIL", len(radd), len(rres), changes["positions"],
+        " | DRY RUN (nothing written)" if dry else ""))
     return 0
 
 
@@ -929,6 +1131,11 @@ def parse_args(argv):
     ap.add_argument("--today", default=None)
     ap.add_argument("--no-fill", action="store_true", help="data entry D3 off (tests and comparisons only)")
     ap.add_argument("--no-risk", action="store_true", help="leave out the eleventh line 'risk' (tests only)")
+    ap.add_argument("--store", default=None, help="data entry D4: a checkout of branch gm-price-store")
+    ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
+    ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID"), help="D4: run id in the store's 'added'")
+    ap.add_argument("--dry-run", action="store_true", help="D4: compute and print everything, write no ledger, no "
+                                                          "returns file and no store file")
     return ap.parse_args(argv)
 
 
@@ -939,13 +1146,17 @@ def main(argv=None):
     except Exception as e:                                       # noqa: BLE001
         traceback.print_exc()
         os.makedirs(args.out, exist_ok=True)
+        for f_ in ("d4_append.csv", "d4_would_store.csv"):
+            if getattr(args, "store", None) and os.path.exists(os.path.join(args.out, f_)):
+                os.remove(os.path.join(args.out, f_))
         with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
             f.write("# Global Macro Book: strategy record\n\n## Result: ERROR - nothing written\n\n%s: %s\n\nThe pages "
                     "keep showing the latest record on file.\n" % (type(e).__name__, str(e)[:300]))
         with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
             json.dump({"positions": False, "returns": False, "error": True}, f)
         with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:   # amendment A6
-            json.dump({"tool": VERSION, "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
+            json.dump({"tool": D4_VERSION if getattr(args, "store", None) else VERSION,
+                       "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
                        "decision_month": None, "bands": {},
                        "flags": [{"id": "error", "line": "all", "level": "on",
                                   "text": "The last monthly run failed; figures are from the run before."}]}, f, indent=1)

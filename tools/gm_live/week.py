@@ -14,6 +14,11 @@ size x sum over markets of position x compounded daily price return. Left out: c
 trading costs (card 4 R1 includes its own costs). Share of risk covered = sum |position x volatility| over markets with
 a price on the latest day / sum over all held markets. The 14 MSCI-source stock markets use their country fund's daily
 price (D_<fund>.csv) in local currency where gm.daily has the currency's daily change, else in dollars (flagged).
+
+Data entry D4 (gm/CHANGES.md, item 9): with --store DIR (a checkout of branch gm-price-store) the 78 Yahoo files are
+rebuilt from the store as in the monthly run (tools/gm_live/store.py) before anything is computed, and the decision month
+is never an unsettled month (the monthly run's rule), so the decision month and positions equal the monthly run's on
+the same store and other inputs. The weekly run NEVER appends to the store. Without --store nothing changes.
 """
 import argparse
 import datetime as dt
@@ -29,6 +34,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 VERSION = "gm_live-week-1.1.0"   # 1.1.0: amendment A4 (decision month, last complete week, coverage per window)
+D4_VERSION = "gm_live-week-1.2.0-d4"   # used ONLY with --store (data entry D4 item 9)
 LEFT_OUT = "carry income, interest on cash and trading costs (card 4 R1 includes its costs)"
 
 
@@ -143,6 +149,8 @@ def run(args):
     import b2_batch as B2
     gs = RC._quiet(DLm.yahoo_daily, "^GSPC")
     days0 = EX.nyse_days(seal=None, gspc=gs)
+    d4 = RC.d4_prepare(args, days0, today) if args.store else None   # D4 item 9: read only, never appended
+    tool = D4_VERSION if d4 is not None else VERSION
     _rows, fills = RC._quiet(RC.fill_plan, M["P"], M["DL"], days0)
     res = RC.run_lines(M, args.raw, fills)
     run_ = res["run"]
@@ -151,8 +159,16 @@ def run(args):
     fd = RC.first_days(W["days"])
     pos_b = res["runs"]["book"]["pos"]
     dec = L.decision_month(run_["R"], run_["days"], pos_b, latest + pd.Timedelta(days=1))   # amendment A4
-    out = {"tool": VERSION, "run_utc": run_utc, "latest_day": str(latest.date()), "left_out": LEFT_OUT,
+    if d4 is not None:                                       # D4 item 9: the monthly run's rule (never unsettled)
+        from . import store as ST
+        dec, d4["too_fresh"] = ST.decide(L.decision_month, run_["R"], run_["days"], pos_b,
+                                         latest + pd.Timedelta(days=1), today)
+    out = {"tool": tool, "run_utc": run_utc, "latest_day": str(latest.date()), "left_out": LEFT_OUT,
            "decision": str(dec) if dec is not None else None, "lines": {}, "notes": {}, "history": prev.get("history", {})}
+    if d4 is not None:
+        out["d4"] = {"store_commit": d4["commit"], "manifest_sha256": d4["manifest"],
+                     "too_fresh": str(d4["too_fresh"]) if d4["too_fresh"] is not None else None,
+                     "named": {n: c["info"]["named"] for n, c in d4["rb"]["files"].items() if c["info"]["named"]}}
     if dec is None or (dec + 1) != cur or cur not in fd.index:
         out["state"] = "no estimate yet: the decision for this month is not on file"
     else:
@@ -202,7 +218,13 @@ def run(args):
     with open(os.path.join(args.out, "week.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, default=float)
     lines = ["# Global Macro Book: weekly estimate", "", "Run %s UTC by %s. ESTIMATE, not the official monthly figure; "
-             "left out: %s." % (run_utc, VERSION, out["left_out"]), "", "State: %s" % out.get("state")]
+             "left out: %s." % (run_utc, tool, out["left_out"]), "", "State: %s" % out.get("state")]
+    if d4 is not None:
+        lines += ["", "Monthly prices of the 78 Yahoo files from the price store (data entry D4), commit %s; read only." %
+                  d4["commit"]]
+        if d4["too_fresh"] is not None:
+            lines.append("Month too fresh to store: %s; positions are the decision of %s, as in the monthly run." % (
+                d4["too_fresh"], dec))
     if out.get("state") == "ok":
         lines += ["", "Month %s, positions decided at the end of %s, traded %s; week %s..%s." % (
             out["month"], out["decision"], out["trade_day"], out["week_from"], out["week_to"]), "",
@@ -226,6 +248,8 @@ def parse_args(argv):
     ap.add_argument("--raw", default=os.path.join(L.REPO, "cache", "macro", "raw"))
     ap.add_argument("--prev", default=None)
     ap.add_argument("--today", default=None)
+    ap.add_argument("--store", default=None, help="data entry D4: a checkout of branch gm-price-store (read only)")
+    ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
     return ap.parse_args(argv)
 
 
