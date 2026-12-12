@@ -29,3 +29,14 @@ month,period,line,ret,status,reason,run_utc,tool
 2026-10,live-restated,spx,-0.01266079,official,,2026-12-11 08:24,gm_live-2.3.0
 2026-10,live-restated,cash,0.00360000,official,,2026-12-11 08:24,gm_live-2.3.0
 2026-10,before the rules were written,risk,-0.04219495,"held, not verified",the positions continuity check (GATE CONTINUITY) failed this run,2026-12-11 08:24,gm_live-2.3.0
+2026-10,live-restated,book,-0.02355112,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-10,live-restated,base,-0.02750147,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-10,live-restated,trend,-0.04721541,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-10,before the rules were written-restated,risk,-0.04128618,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,book,0.01084209,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,base,0.00423408,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,trend,0.01434981,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,carry,-0.00079733,official,,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,econ,-0.00244716,official,data entry D4,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,live-restated,value,0.00591978,official,,2026-12-12 12:26,gm_live-2.4.1-d4
+2026-11,before the rules were written,risk,0.01469752,official,,2026-12-12 12:26,gm_live-2.4.1-d4
