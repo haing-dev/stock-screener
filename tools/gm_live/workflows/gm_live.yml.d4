@@ -1,10 +1,11 @@
-# DRAFT (data entry D4, gm/CHANGES.md first entry, item 14): NOT switched on. Switch-on (CHECK_D4_CODE.md, "Switch-on
-# steps"): in ONE commit copy this file to .github/workflows/gm_live.yml AND to tools/gm_live/gm_live.yml.draft (with
-# gm_week.yml.d4 the same way), replacing these first 8 lines by one line: switched on <date> after CHECK_D4_CODE.md.
-# The commit WITHOUT "[skip actions]" starts a real run.
+# Data entry D4 (gm/CHANGES.md first entry): switched on 2026-12-12 after CHECK_D4_CODE.md and its recheck (dry runs 48948650148 and 48963177049).
+# Three identical copies, keep them in step: .github/workflows/gm_live.yml (the one that runs),
+# tools/gm_live/gm_live.yml.draft (tests/gm_record_smoke.py) and tools/gm_live/workflows/gm_live.yml.d4
+# (tests/gm_store_smoke.py T8).
 # D4 steps: clone the price store (branch gm-price-store) and remember its head; run the record with --store; push the
 # store FIRST (append-only check against the copy taken at the start, branch head unchanged, never forced); only then
-# the ledgers; each run's D4 report goes to d4/<date>_<run id>/ of gm-live-record. A failed store push stops the ledger
+# the ledgers; each run's D4 report goes to d4/<date>_<run id>_<attempt>/ of gm-live-record (a re-run never overwrites
+# an earlier report: CHECK_D4_CODE.md recheck, R1). A failed store push stops the ledger
 # pushes, the run ends "ERROR" and the status branch's health.json carries the error flag.
 name: Global Macro Book live (paper)
 # DRAFT v2 (gm/CHANGES.md "Strategy record ...", registered 2026-12-06): replaces .github/workflows/gm_live.yml only after
@@ -124,7 +125,8 @@ jobs:
           fi
           # D4 item 12: every run's report (store commit read and written, sha256 of the fresh, daily and rebuilt files,
           # values stored) is kept for good in this append-only branch, one new folder per run
-          D4DIR="rec/d4/$(date -u +%Y-%m-%d)_${{ github.run_id }}"
+          D4DIR="rec/d4/$(date -u +%Y-%m-%d)_${{ github.run_id }}_${{ github.run_attempt }}"
+          if [ -e "$D4DIR" ]; then D4DIR="${D4DIR}_$(date -u +%H%M%S)"; fi
           mkdir -p "$D4DIR"
           for f in d4_report.txt d4_store_push.txt d4_append.csv; do [ -f live_out/$f ] && cp live_out/$f "$D4DIR/"; done
           if [ "$LEDGER" = yes ]; then

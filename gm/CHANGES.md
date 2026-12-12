@@ -132,6 +132,41 @@ of 2026-11 is missing for all 16), the other 62 from the monthly bar with no k o
 month left open. Fresh download against the store up to 2026-09: only Y_CT_F.csv differs (46 months without a bar).
 Old beside new, book: 2026-10 -2.4376% / -2.3551%; 2026-11 +0.7927% / +1.0842% (method before D4 / D4).
 
+RESULT of item 14 (c), second dry run (run 48963177049, 2026-12-12 10:42 UTC, on the corrected code gm_live-2.4.1-d4 /
+gm_store-1.0.1; nothing written; copy in docs/research/global_macro/live_gate_2026-12-11/d4_dry_run_48963177049/):
+store read at 0c0cfe8. Deciding gate PASS with the figures of the first dry run (book largest difference 0.0016, no
+cell over 0.002, correlation 0.99586); the method before D4 FAIL (book and Trend 18 cells over 0.002; it would decide
+from 2026-10). The 156 values it would store are those of the first dry run, file by file and digit for digit,
+although the downloads had changed in between (sha256 of the 895 raw files f53dac6c... then 7c5a6720...). Old beside
+new for 2026-10 and 2026-11 as in the first dry run. The open month 2026-12 moved under D4 between the two runs (book
++0.1886% then +0.0728%): an open month is read from the downloads of the day and is neither stored nor recorded.
+
+RESULT of item 14 (d) (docs/research/weakness_check/checks/CHECK_D4_CODE.md): independent code check of f9f90fd APPROVED
+WITH CORRECTIONS (the seed rebuilt independently = the branch; D4 off = commit 6a34474 byte for byte; the checker's own
+re-implementation equal over 9 run dates; no leakage between the two methods in one process). MUST 1: with --store a
+positions-gate FAIL ended ERROR instead of "nothing recorded" (item 11 (b)); corrected, with SHOULD 1-6, in 645a9c3
+(tests T11 and T12; gm_store-1.0.1; gm_live-2.4.1-d4; each run's D4 report kept in gm-live-record under d4/). RECHECK
+of 645a9c3 (c06105a): APPROVED WITH CORRECTIONS (the fix removed -> T11 fails; three planted leaks all caught by T12; the
+seed re-made with gm_store-1.0.1 identical; full suite on the switch-on tree ALL TESTS PASSED), one line of the
+workflow draft to change at switch-on (R1: the d4/ folder name carries the run attempt, so a re-run never overwrites
+an earlier report).
+
+SWITCHED ON 2026-12-12 (this commit): the two D4 workflow drafts copied over .github/workflows/gm_live.yml and
+gm_week.yml and over tools/gm_live/gm_live.yml.draft and gm_week.yml.draft, with R1 applied and the header lines
+reworded; the files tools/gm_live/workflows/*.d4 are kept with the same text (three identical copies of each
+workflow; tests/gm_store_smoke.py T8 reads the .d4 copy, tests/gm_record_smoke.py the .draft copy). Schedules,
+triggers, permissions, concurrency groups and library pins are unchanged. Full suite on this tree: ALL TESTS PASSED.
+D4 is IN FORCE from the first monthly run after this commit; that run is started by hand and its result is recorded
+below. Notes that go with the switch-on (the recheck's R2 and R4; no rule is changed by them):
+ (i) from now on tools/gm_live/record.py is never run WITHOUT --store against the ledgers of branch gm-live-record: a
+     run without it writes rows of the method before D4 and would restate D4 rows back to the downloads of the day;
+ (ii) "nothing recorded" in item 11 (b) means no ledger row and no returns row; the run's D4 report folder
+     (d4/<UTC date>_<run id>_<attempt>/ in gm-live-record) is kept on every run, also on a gate FAIL;
+ (iii) residual limit: the store covers the 78 Yahoo monthly files only. The deciding gate passes with a largest
+     difference of 0.0016 against the limit of 0.002, and that difference comes from inputs outside the store, which
+     are still read as fetched. A later gate failure from another input needs its own entry (referee S4).
+Running count of rule changes after a result: 11 (unchanged by the switch-on).
+
 ## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
 Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
 the field rule guessed from documentation; D2.2D did not answer with XML). The fallback of the third attempt (item 4)

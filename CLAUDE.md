@@ -827,11 +827,18 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   156 values to store, all 16 futures from daily closes; book 2026-10 -2.44% -> -2.36%, 2026-11 +0.79% -> +1.08%);
   (d) CODE CHECK checks/CHECK_D4_CODE.md APPROVED WITH CORRECTIONS (MUST 1: a gate FAIL with --store must record
   nothing; SHOULD 1-6) -> corrections 645a9c3 (gm_store-1.0.1, gm_live-2.4.1-d4, tests T11 T12; each run's D4 report
-  kept in gm-live-record d4/<date>_<run id>/). SWITCH-ON = one commit copying the two .d4 drafts over
-  .github/workflows/gm_live.yml + gm_week.yml AND over tools/gm_live/gm_live.yml.draft + gm_week.yml.draft (header
-  reworded; .d4 files kept: T8 reads them), "[skip actions]", then gm_live.yml started by hand; read gm-live-status.
+  kept in gm-live-record d4/<date>_<run id>_<attempt>/); second dry run 48963177049 on the corrected code = the same
+  156 values and gate figures; RECHECK (c06105a) APPROVED WITH CORRECTIONS (R1 = run attempt in the d4/ folder name).
+  D4 SWITCHED ON 2026-12-12: .github/workflows/gm_live.yml + gm_week.yml now run with --store (three identical copies
+  of each workflow, keep in step: .github/workflows/X.yml, tools/gm_live/X.yml.draft, tools/gm_live/workflows/X.yml.d4;
+  schedules unchanged; full suite ALL TESTS PASSED on that tree). RULES AFTER SWITCH-ON: never run
+  tools/gm_live/record.py WITHOUT --store against the gm-live-record ledgers (it would restate D4 rows back to the
+  downloads of the day); gm-price-store is append-only, never force-pushed, pushed BEFORE the ledgers (a failed store
+  push = ERROR, nothing recorded); a gate FAIL records nothing (no held rows) but keeps its report folder; to rehearse
+  without writing: `gh workflow run gm_live_d4_dry.yml --ref main`, read `origin/gm-live-dry:status.md`.
   Residual limit: the deciding gate passes with a thin margin (0.0016 vs 0.002) whose cause is outside the 78 files
-  (other inputs are still read as fetched): a later failure from another source needs its own entry.
+  (other inputs are still read as fetched): a later failure from another source needs its own entry. Open SHOULD
+  items (not blocking): T12's reference run in a separate process (R3); record.py could refuse to run without --store.
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).

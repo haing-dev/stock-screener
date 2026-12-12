@@ -1,3 +1,7 @@
+# Data entry D4 item 9 / M10 (gm/CHANGES.md first entry): switched on 2026-12-12 after CHECK_D4_CODE.md and its recheck (dry runs 48948650148 and 48963177049).
+# Reads the price store (branch gm-price-store) read only; NEVER writes to it. Three identical copies, keep them
+# in step: .github/workflows/gm_week.yml (the one that runs), tools/gm_live/gm_week.yml.draft and
+# tools/gm_live/workflows/gm_week.yml.d4.
 name: Global Macro Book weekly estimate (paper)
 # DRAFT (gm/CHANGES.md "Strategy record ...", item 8, registered 2026-12-06). NOT switched on: copy to
 # .github/workflows/gm_week.yml only after the independent check.
@@ -64,12 +68,19 @@ jobs:
           if git clone -q --depth 1 --branch gm-live-week "$REPO_URL" prev 2>/dev/null; then cp prev/week.json prev_week.json 2>/dev/null || true; fi
           rm -rf prev
 
+      - name: Price store (branch gm-price-store, read only; data entry D4 item 9)
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch gm-price-store "$REPO_URL" store
+          echo "store commit read: $(git -C store rev-parse HEAD)"
+          python -m tools.gm_live.store verify store
+
       - name: Estimate
         shell: bash
         run: |
           set -o pipefail
           ARGS=""; [ -f prev_week.json ] && ARGS="--prev prev_week.json"
-          python -m tools.gm_live.week week_out --raw cache/macro/raw $ARGS 2>&1 | tee week_out/run.log
+          python -m tools.gm_live.week week_out --raw cache/macro/raw --store store --fresh-dir week_fresh $ARGS 2>&1 | tee week_out/run.log
 
       - name: Publish (branch gm-live-week, force-pushed; estimates only)
         if: success()
