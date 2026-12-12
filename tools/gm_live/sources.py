@@ -18,7 +18,8 @@ import re
 
 import pandas as pd
 
-VERSION = "gm_sources-1.0.1"   # 1.0.1: early_source lists the rows this run records as held (check S1)
+VERSION = "gm_sources-1.0.2"   # 1.0.2: gate-FAIL wording lists rows held earlier (recheck R1); 1.0.1: check S1
+REASON_OPEN = "daily source not complete for "           # item 6 (c): fixed opening of the reason, then the month
 RUNNING_COUNT = 12                                       # item 13: printed by every report written with --d5
 STALE_DAYS = 14                                          # item 3
 DEAD_LAST = pd.Timestamp("2024-04-05")                   # item 4: the 16 EIA files' registered last observation
@@ -269,7 +270,7 @@ def line_reasons(res, ev, lines):
             parts = []
             names = sorted(a | set(b))
             if names:
-                txt = "daily source not complete for %s (needs data dated %s or later): %s" % (t, f1.date(),
+                txt = REASON_OPEN + "%s (needs data dated %s or later): %s" % (t, f1.date(),
                                                                                              ", ".join(names))
                 if b:
                     txt += "; the decision of %s was made before %s reached %s" % (tp - 1, ", ".join(b), f0.date())
@@ -315,10 +316,30 @@ def held_pairs(d5map, rows, held_status):
     return {k for k, txt in d5map.items() if k in nw and nw[k][4] == held_status and txt in nw[k][5]}
 
 
-def health_flags(ev, dm, d5map, names, held=None, recorded=True):
+def held_on_record(rows, held_status):
+    """(month, line) pairs whose NEWEST row in `rows` (the record as a run leaves it) is 'held, not verified' with a D5
+    early-source reason: the reason contains item 6 (c)'s opening for the row's own month (REASON_OPEN + month). Read
+    from the record itself, not from this run's text, which can differ from what an earlier run wrote."""
+    nw = {}
+    for r in rows:
+        nw[(r[0], r[2])] = r
+    return {k for k, r in nw.items() if r[4] == held_status and (REASON_OPEN + r[0]) in r[5]}
+
+
+def _listing(pairs, names):
+    """'Month YYYY: line names; ...' in month order, lines in the ledger's order (record.NAMES)."""
+    hl = {}
+    order = list(names)
+    for (m, ln) in sorted(pairs, key=lambda k: (k[0], order.index(k[1]) if k[1] in order else len(order), k[1])):
+        hl.setdefault(m, []).append(names.get(ln, ln))
+    return "; ".join("%s: %s" % (pd.Period(m, "M").strftime("%B %Y"), ", ".join(v)) for m, v in sorted(hl.items()))
+
+
+def health_flags(ev, dm, d5map, names, held=None, recorded=True, earlier=None):
     """-> list of flags {id, line, level, text}: early_source for the decision month (item 7), dead_source (item 4).
     held: the (month, line) pairs this run's record shows as held because of D5 (held_pairs); None = every pair of
-    d5map. recorded: False when the run recorded nothing (positions gate FAIL)."""
+    d5map. recorded: False when the run recorded nothing (positions gate FAIL); then `earlier` = the pairs the record
+    still holds from earlier runs because of late daily data (held_on_record), listed as standing."""
     out = []
     if dm is not None and str(dm) in ev["months"]:
         t = str(dm)
@@ -326,18 +347,16 @@ def health_flags(ev, dm, d5map, names, held=None, recorded=True):
         if ear:
             f1 = ear[0]["states"][t]["f1"]
             stale = any(r["states"][t]["stale"] for r in ear)
-            pairs = set(d5map) if held is None else set(held)
-            hl = {}
-            order = list(names)                                  # the ledger's line order (record.NAMES)
-            for (m, ln) in sorted(pairs, key=lambda k: (k[0], order.index(k[1]) if k[1] in order else len(order), k[1])):
-                hl.setdefault(m, []).append(names.get(ln, ln))
-            hl = "; ".join("%s: %s" % (pd.Period(m, "M").strftime("%B %Y"), ", ".join(v)) for m, v in sorted(hl.items()))
+            hl = _listing(set(d5map) if held is None else set(held), names)
             month = pd.Period(t, "M").strftime("%B %Y")
             txt = ("Waiting for daily data: %s. They must reach %s, the first trading day after %s, before %s counts as "
                    "checked. " % ("; ".join(_group_text(ear)), f1.date(), month, month))
-            if not recorded:
-                txt += ("This run recorded nothing (the positions check failed), so no result is held for this and no "
-                        "new positions were published.")
+            if not recorded:                                     # recheck R1: never "no result is held" here
+                txt += "This run recorded nothing (the positions check failed) and published no new positions."
+                el = _listing(set(earlier or ()), names)
+                if el:
+                    txt += (" Results recorded earlier as held, not verified, because of late daily data stay as they "
+                            "are (%s)." % el)
             else:
                 if hl:
                     txt += "Until then these results are recorded as held, not verified (%s). " % hl

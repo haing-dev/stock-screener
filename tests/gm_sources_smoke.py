@@ -28,12 +28,14 @@ Added after the code check (CHECK_D5_CODE.md):
 C-M1  every report written with --d5 prints running count 12; without --d5 still 11 (entry item 13)
 C-S1a the early_source flag of the T1 run lists exactly the lines that run records as held
 C-S1b under A1 (official rows, unchanged values) the flag says that no result is held, and names the early series
-C-S1c positions gate FAIL with --d5: the flag says that the run recorded nothing
+C-S1c positions gate FAIL with --d5, no earlier held rows: the flag says the run recorded nothing, lists no row
+C-R1a positions gate FAIL with --d5 while earlier runs' D5-held rows stand: those rows are listed, read from the record
+C-R2  record.run's held= wiring: a --d5 run whose input ledger holds the A1 situation says that no result is held
 C-S2  a missing and a header-only series file count as EARLY and STALE (kills the checker's mutation M09)
 C-S3  item 8 as registered: the store can hold t+1 while t waits; t is appended later, nothing stored changes
 C-S4  the invariant's item 8 skip covers waiting months only (kills the checker's mutation M13)
 T1-T3, T5, T7, T10, T11, T13, T14 need the frozen inputs and the card input files of commit 264d0a2 (git); T8 and T9 the
-frozen inputs; otherwise SKIP. About 35 minutes (seven record runs, one engine run, eight panel builds).
+frozen inputs; otherwise SKIP. About 45 minutes (nine record runs, one engine run, eight panel builds).
 
 python3 tests/gm_sources_smoke.py      (also run from tests/run_tests.py)
 """
@@ -358,6 +360,30 @@ def runs(check, tmp, card):
         "2026-11-23" in fl[0]["text"]
     check("C-S1a early_source flag (T1 run): names the 17 Fed series with their last date and lists exactly the lines "
           "this run records as held (November 2026: the 7 engine lines, in the ledger's order)", ok_s1)
+    # ---- C-R2 the held= that record.run passes (recheck R2): the T1 world again with --d5, its input ledger = the run
+    # without D5 on the same inputs (the November rows official with this run's values) -> A1 keeps them official
+    out_r2 = os.path.join(tmp, "out_r2")
+    os.makedirs(out_r2)
+    for f in ("ledger.csv.gz", "returns.csv", "lines.json"):
+        shutil.copy(os.path.join(R["e_off"]["out"], f), os.path.join(out_r2, f))
+    n_before = len(_rows(out_r2))
+    raw_r2 = GS._copy(base, os.path.join(tmp, "e_r2"))          # the T1 inputs as built (the runs rewrite their raw)
+    _cut_dex(raw_r2, "2026-11-23")
+    rc_r2, txt_r2, _c = GS._record([out_r2, "--raw", raw_r2, "--store", st, "--today",
+                                    "2026-12-04", "--run-id", "t", "--d5"], patch="no_old")
+    fl_r2 = [f for f in json.load(open(os.path.join(out_r2, "health.json")))["flags"] if f["id"] == "early_source"] \
+        if rc_r2 == 0 else []
+    new_r2 = _rows(out_r2)[n_before:] if rc_r2 == 0 else None
+    ok_r2 = rc_r2 == 0 and new_r2 == [] and len(fl_r2) == 1 and \
+        "No result is held for this: the results concerned were already on record as official and their values have " \
+        "not changed, so they stay official." in fl_r2[0]["text"] and \
+        not re.search(r"(October|November|December) 2026: ", fl_r2[0]["text"]) and \
+        "recorded as held" not in fl_r2[0]["text"]
+    print("    C-R2: exit %s | rows written %s | flag %r" % (rc_r2, None if new_r2 is None else len(new_r2),
+                                                           fl_r2[0]["text"][-330:] if fl_r2 else None))
+    check("C-R2 record.run's held= wiring: --d5 run of the T1 world whose input ledger already holds the November rows "
+          "official with this run's values -> no row written, the early_source flag in health.json says no result is "
+          "held (already official, values unchanged) and lists no line", ok_r2)
     return R, base
 
 
@@ -618,8 +644,12 @@ def _main_drop(argv, drop=()):
     return rc, buf.getvalue(), cap.get("plan", [])
 
 
+FAIL_TXT = "This run recorded nothing (the positions check failed) and published no new positions."
+
+
 def extra_runs(check, tmp, card, base):
-    """C-S1c (positions gate FAIL with --d5) and C-S4 (the invariant's item 8 skip set): two more record runs."""
+    """C-S1c and C-R1a (positions gate FAIL with --d5) and C-S4 (the invariant's item 8 skip set): three more record
+    runs."""
     # ---- C-S1c gate FAIL: nothing recorded, so the flag must not say that results are recorded as held
     st = os.path.join(tmp, "store_x")
     ST.seed(CACHE, st, "2026-12-12 seed")
@@ -632,15 +662,59 @@ def extra_runs(check, tmp, card, base):
     flf = [f for f in json.load(open(os.path.join(outf, "health.json")))["flags"] if f["id"] == "early_source"] \
         if os.path.exists(os.path.join(outf, "health.json")) else []
     ok_f = rc == 0 and "## Result: FAIL - nothing written" in status and len(flf) == 1 and \
-        "This run recorded nothing (the positions check failed), so no result is held for this and no new positions " \
-        "were published." in flf[0]["text"] and "recorded as held" not in flf[0]["text"] and \
+        FAIL_TXT in flf[0]["text"] and "recorded as held" not in flf[0]["text"] and \
+        "stay as they are" not in flf[0]["text"] and "no result is held" not in flf[0]["text"].lower() and \
         "running count of rule changes made after a result: 12" in status and \
         (not os.path.exists(os.path.join(outf, "returns.csv")) or _rows(outf) == []) and \
         not os.path.exists(os.path.join(outf, "d4_append.csv"))
     print("    C-S1c: exit %s | %s | flag %s" % (rc, [ln for ln in status.splitlines() if ln.startswith("## Result")][:1],
                                                 [(f["level"], f["text"][-260:]) for f in flf]))
-    check("C-S1c positions gate FAIL with --d5: nothing recorded (no returns row, nothing to store); the early_source "
-          "flag names the early series and says this run recorded nothing (never 'recorded as held'); count 12", ok_f)
+    check("C-S1c positions gate FAIL with --d5, no earlier held rows: nothing recorded (no returns row, nothing to "
+          "store); the early_source flag says this run recorded nothing and published no new positions, lists no row "
+          "and never says 'recorded as held' or 'no result is held'; count 12", ok_f)
+    # ---- C-R1a gate FAIL with rows held by EARLIER runs on the record (recheck R1): their reasons are not the text this
+    # run would write (other series), so they must be read from the record itself
+    from tools.gm_live import record as RC
+    outa = os.path.join(tmp, "out_fail_d5_held")
+    os.makedirs(outa)
+    t0, tl = "2026-12-07 03:46", "gm_live-2.5.1-d4"
+    d5o = "daily source not complete for %s (needs data dated %s or later): %s"
+    planted = [
+        ["2026-10", "live", "trend", "0.01000000", RC.OFFICIAL, "", t0, tl],
+        ["2026-10", "live", "econ", "0.01000000", RC.HELD, d5o % ("2026-10", "2026-11-02", "DGS2"), t0, tl],
+        ["2026-11", "live", "book", "0.00100000", RC.HELD, d5o % ("2026-11", "2026-12-01", "DGS10, DGS2"), t0, tl],
+        ["2026-11", "live", "value", "0.00200000", RC.HELD, "held without a return in 2026-11: cm_cattle; " +
+         d5o % ("2026-11", "2026-12-01", "DGS5"), t0, tl],
+        ["2026-11", "live", "carry", "0.00300000", RC.HELD, "held without a return in 2026-11: cm_cattle", t0, tl],
+        ["2026-11", "live", "trend", "0.00400000", RC.HELD, d5o % ("2026-10", "2026-11-02", "DGS2"), t0, tl],
+        ["2026-10", "live-restated", "econ", "0.01100000", RC.OFFICIAL, "", "2026-12-10 22:17", tl]]
+    RC.write_returns(os.path.join(outa, "returns.csv"), planted)
+    ret_before = open(os.path.join(outa, "returns.csv"), "rb").read()
+    st_a = GS._copy(st, os.path.join(tmp, "st_fa"))
+    st_sha = GS.tree_sha(st_a)
+    rca, txta, _p = _main_drop([outa, "--raw", GS._copy(rawf, os.path.join(tmp, "raw_fail_d5_held")), "--store", st_a,
+                                "--today", "2026-12-11", "--no-risk", "--run-id", "t", "--d5"])
+    status_a = open(os.path.join(outa, "status.md"), encoding="utf-8").read() if os.path.exists(
+        os.path.join(outa, "status.md")) else ""
+    fla = [f for f in json.load(open(os.path.join(outa, "health.json")))["flags"] if f["id"] == "early_source"] \
+        if os.path.exists(os.path.join(outa, "health.json")) else []
+    want_a = FAIL_TXT + " Results recorded earlier as held, not verified, because of late daily data stay as they are " \
+        "(November 2026: Macro book, Value)."
+    ok_a = rca == 0 and "## Result: FAIL - nothing written" in status_a and \
+        "D4 item 11 (b): positions gate FAIL - nothing recorded, nothing appended" in txta and \
+        open(os.path.join(outa, "returns.csv"), "rb").read() == ret_before and \
+        not os.path.exists(os.path.join(outa, "ledger.csv.gz")) and \
+        not os.path.exists(os.path.join(outa, "d4_append.csv")) and GS.tree_sha(st_a) == st_sha and len(fla) == 1 and \
+        want_a in fla[0]["text"] and "no result is held" not in fla[0]["text"].lower() and \
+        "recorded as held, not verified (" not in fla[0]["text"]
+    print("    C-R1a: exit %s | returns.csv unchanged %s | store unchanged %s | flag %r" % (
+        rca, open(os.path.join(outa, "returns.csv"), "rb").read() == ret_before, GS.tree_sha(st_a) == st_sha,
+        fla[0]["text"][fla[0]["text"].find("This run"):][:330] if fla else None))
+    check("C-R1a positions gate FAIL with --d5 while earlier runs' D5-held rows stand (reasons naming other series): "
+          "nothing written (returns.csv byte-identical, no ledger, store unchanged, D4 item 11 (b) line); the flag says "
+          "the run recorded nothing and published no new positions and lists exactly the pairs whose newest row is held "
+          "with an early-source reason for its own month (November 2026: Macro book, Value); never 'no result is held'",
+          ok_a)
     # ---- C-S4 a settled kind F month whose daily file is complete (so not waiting) dropped from the plan: the
     # invariant must fire (the item 8 skip covers waiting months only), the run ends ERROR and records nothing
     out4 = os.path.join(tmp, "out_s4")

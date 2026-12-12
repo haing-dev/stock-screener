@@ -54,7 +54,7 @@ import pandas as pd  # noqa: E402
 VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
 D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
 #                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
-D5_VERSION = "gm_live-2.5.1-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.1: check S1, M1
+D5_VERSION = "gm_live-2.5.2-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.2: recheck R1; 2.5.1: check S1, M1
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -1183,7 +1183,8 @@ def run(args):
             recorded = bool(pos_ok)                              # D4 item 11 (b): a gate FAIL records nothing
             hl["flags"] += SRC.health_flags(d5["ev"], dm, d5["map"], NAMES,
                                             held=SRC.held_pairs(d5["map"], rr, HELD) if recorded else set(),
-                                            recorded=recorded)
+                                            recorded=recorded,       # on a FAIL rr = the old rows (recheck R1)
+                                            earlier=None if recorded else SRC.held_on_record(rr, HELD))
         if d4["opened"]:
             hl["flags"].append({"id": "price_store_open", "line": "all", "level": "on",
                                 "text": "Finished months still without a stored price: %s." % "; ".join(
