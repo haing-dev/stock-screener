@@ -167,6 +167,35 @@ below. Notes that go with the switch-on (the recheck's R2 and R4; no rule is cha
      are still read as fetched. A later gate failure from another input needs its own entry (referee S4).
 Running count of rule changes after a result: 11 (unchanged by the switch-on).
 
+FIRST RUN UNDER D4 (run 48972661428, started by hand, 2026-12-12 12:26 UTC, gm_live-2.4.1-d4 / gm_store-1.0.1; copy in
+docs/research/global_macro/live_gate_2026-12-11/d4_first_run_48972661428/): Result PASS.
+ - Store: read at 0c0cfe8, written 624f2ac (parent 0c0cfe8, not forced): 156 rows added = the 78 files x 2026-10 and
+   2026-11 (32 daily closes for the 16 front futures, 124 monthly bars), 24,338 rows in all, manifest sha256
+   52d30049...; verify against the copy taken at the start: none changed or removed. The 156 values are those of both
+   dry runs, digit for digit.
+ - Deciding gate PASS: book largest difference 0.0016, no cell over 0.002, correlation 0.99586.
+ - Record (branch gm-live-record ed25800, parent 8f55c5f, append-only): returns.csv 31 -> 42 rows (1 added, 10
+   restated, old rows kept); ledger 123 -> 184 rows (the 61 position rows of 2026-11 restated); report folder
+   d4/2026-12-12_48972661428_1/. Site rebuilt by run 48974229024.
+ - Old beside new ON THE RECORD, book: 2026-10 -2.3543% official (run of 7 December), then -2.4376% held, not verified
+   (the failed run of 11 December), now -2.3551% official; 2026-11 -0.0292% held, not verified (7 December: six
+   commodities without a price), now +1.0842% official. Other lines for 2026-11, 7 December -> now: base -0.32% ->
+   +0.42%, Trend +0.27% -> +1.43%, Carry -0.65% -> -0.08%, Economic trend -0.27% -> -0.24%, Value +0.10% -> +0.59%.
+ - What D4 itself changed, on the same downloads (method before D4 / D4): book 2026-10 -2.4376% / -2.3551%, 2026-11
+   +0.7927% / +1.0842%. The rest of November's change (-0.0292% on 7 December against +0.7927%) is NOT D4: it is the
+   downloads themselves, see the finding below. Carry and Value hold no commodity and were restated without the D4
+   reason.
+FINDING of the first run (not D4; open, to be registered as its own entry before the run of 2027-01-04): in the
+downloads of 3 and 7 December the Fed's daily exchange-rate series (H.10, the first source of gm/panel.py
+fx_usd_value) ended on 2026-11-23, and the reader takes the last observation dated in a month as that month's
+end. November's currency returns, and those of the currency-hedged stock markets, were therefore closed a week early
+and recorded as official without any flag. Evidence (read-only run 48975093918, tools/gm_live_diag/fx.py, copy in
+docs/research/global_macro/live_gate_2026-12-11/fx_run_48975093918.md): for the real, the peso, the won, the Canadian
+dollar and the yen the return recorded on 7 December equals the return to the 23 November observation within 0.01
+point (real -8.54%, to 30 November -1.75%); the same series now run to 2026-12-04. Yahoo's monthly bars of the same
+currencies (the stored files) agree with the Fed's 30 November values within 0.6% (a different time of day). The
+scheduled run of the 10th exists to catch late data, and it failed its gate this month.
+
 ## data: UK 3-month rate, fourth attempt for D2 (DMO bill, field rule fixed after a names-only probe) (step 1 registered 2026-12-10, BEFORE the probe runs)
 Coordinator's request of 2026-12-10, after the third attempt (run 48496324476: DMO D2.2A answered with XML but no row met
 the field rule guessed from documentation; D2.2D did not answer with XML). The fallback of the third attempt (item 4)

@@ -77,9 +77,40 @@ from October 2026 on. The October and November 2026 figures will be restated onc
 Filling the old gaps as well was tested by the referee and rejected: it breaks the match with the frozen record (52
 cells) and would re-base a test that has been spent.
 
+## What was built, checked and switched on (2026-12-12)
+
+- Built by an Opus builder (f9f90fd, corrections 645a9c3): tools/gm_live/store.py, the `--store` switch in record.py and
+  week.py, tests/gm_store_smoke.py (T1-T12), the store branch gm-price-store (seed 0c0cfe8: 78 files, 24,182 rows).
+- Two dry runs on GitHub that write nothing (48948650148 and, on the corrected code, 48963177049): the same 156 prices
+  both times although the downloads differed; the continuity check passed with no cell over the limit, while the old
+  method failed it on the same downloads (18 cells).
+- Independent code check and recheck (docs/research/weakness_check/checks/CHECK_D4_CODE.md): approved; one required
+  fix (a failed check must record nothing instead of ending in an error) and one workflow line, both applied.
+- Switched on in commit 1f78322 after the full test suite passed on that exact commit. First real run 48972661428:
+  PASS; 156 prices stored (store 0c0cfe8 -> 624f2ac, nothing changed or removed); record appended (returns 31 -> 42
+  rows, positions of November restated, old rows kept); site rebuilt. Files: d4_first_run_48972661428/.
+- On the record, book: October -2.35% (7 December), -2.44% held (the failed run of 11 December), now -2.36% official.
+  November -0.03% held (7 December, six commodities without a price), now +1.08% official.
+
+## A second fault, seen in the first run (not the price store; open)
+
+November moved by more than the commodity prices explain: on the same downloads the price store changes November by
++0.29 point (+0.79% -> +1.08%); the other +0.8 point is the difference between the downloads of 7 and 12 December.
+Main cause, shown by the read-only run 48975093918 (fx_run_48975093918.md; Carry and Value, which hold no commodity,
+moved by +0.57 and +0.49 point): the Fed's daily exchange-rate file is the first source for currencies, and in
+the downloads of 3 and 7 December it ended on 23 November. The reader takes the last observation dated in a month as
+the month's end, so November's currency returns (and those of the currency-hedged stock markets) were closed a week
+early and written down as official, with no flag. For five currencies the return recorded on 7 December equals the
+return to the 23 November rate within 0.01 point (Brazilian real -8.54% on 7 December, -1.75% to 30 November). The run
+of the 10th is there to catch late data; it failed this month for the first reason. Fix to be registered as its own
+entry before the run of 4 January 2027: a month counts for a market only when its daily source reaches the month's
+last trading days; until then the lines that hold it are "held, not verified".
+
 ## In plain terms
 
 The check that protects the record did its job: it noticed that the free price source had changed three commodities'
 old monthly prices and refused to record anything. Nothing is wrong with the rules or the new code. The weak point is
 that the system re-reads all price history from a free source that does not always give the same answer twice. The
-fix is to keep our own copy of the prices we have already used and only add new months to it.
+fix is to keep our own copy of the prices we have already used and only add new months to it. That copy is now in
+use and the record is running again. Its first run also showed a second, separate weak point: the exchange rates
+arrive a few days late, and the system had been closing the month on the last rate it happened to have.

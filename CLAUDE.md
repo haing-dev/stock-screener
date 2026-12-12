@@ -803,7 +803,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   full suite ALL TESTS PASSED, live ledger byte-identical, views.json identical under three hash seeds). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
   monitor-data-2026-12-07 (d28d93a), macro-data-pin-264d0a2, situations-inputs-pin-8a941ad. A push under macro/**
   WITHOUT "[skip actions]" starts macro.yml, which force-pushes macro-data.
-  (7) STRATEGY RECORD STALLED SINCE 2026-12-11: run 48742124858 (started by hand: GitHub's schedules ran 12-17 h late)
+  (7) STRATEGY RECORD: STALLED 2026-12-11, RUNNING AGAIN SINCE 2026-12-12 (data entry D4 switched on; first run PASS,
+  see the end of this block). History: run 48742124858 (started by hand: GitHub's schedules ran 12-17 h late)
   and the scheduled run 48774444676 both ended "FAIL - nothing written" (book and Trend 18 of 1,551 cells over 0.002);
   2026-10 book / base / trend rows restated "held, not verified"; health flags on the site. NOT the code (same code on
   the frozen inputs = the record exactly). CAUSE: Yahoo's monthly bars of the front futures ("=F") have NO BAR in any
@@ -839,6 +840,20 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Residual limit: the deciding gate passes with a thin margin (0.0016 vs 0.002) whose cause is outside the 78 files
   (other inputs are still read as fetched): a later failure from another source needs its own entry. Open SHOULD
   items (not blocking): T12's reference run in a separate process (R3); record.py could refuse to run without --store.
+  FIRST RUN UNDER D4 = 48972661428 (2026-12-12 12:26 UTC, by hand) PASS: store 0c0cfe8 -> 624f2ac (156 rows = 78 files
+  x 2026-10, 2026-11; none changed), gm-live-record 8f55c5f -> ed25800 (returns 31 -> 42 rows: 1 added, 10 restated;
+  2026-11 positions restated; folder d4/2026-12-12_48972661428_1/), site rebuilt. ON THE RECORD, book: 2026-10 -2.35%
+  (7 Dec) -> -2.44% held (11 Dec) -> -2.36% official; 2026-11 -0.03% held (7 Dec) -> +1.08% official. Evidence:
+  docs/research/global_macro/live_gate_2026-12-11/ (d4_first_run_48972661428/, DIAGNOSIS.md), REVIEW.md section 5.
+  FINDING OF THE FIRST RUN (NOT D4; OPEN): the Fed's H.10 daily exchange rates (first FX source in gm/panel.py
+  fx_usd_value; reader takes the LAST observation dated in a month) ended on 2026-11-23 in the downloads of 3 and 7
+  Dec -> November's FX returns and the currency-hedged stock markets were closed a week early and recorded official
+  (Carry -0.65% vs -0.08%, Value +0.10% vs +0.59%; D4 itself moved November by +0.29 pt, the downloads by +0.8).
+  Proven by read-only run 48975093918 (tools/gm_live_diag/fx.py, workflow gm_live_diag.yml mode=fx; copy
+  fx_run_48975093918.md): recorded returns = return to the 23 Nov observation within 0.01 pt for 5 currencies.
+  The run of the 10th catches late data when it passes. FIX TO REGISTER (own entry, before the run of 2027-01-04):
+  a month counts for a market only when its daily source reaches the month's last trading days; else "held, not
+  verified".
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).

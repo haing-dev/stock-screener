@@ -1,0 +1,5 @@
+store commit read: 0c0cfe8c827166ff4faa13427f7ab0aed1acdb6d
+gm_store-1.0.1 append: 156 rows added; 78 files, 24338 rows; manifest sha256 52d300492355dcb7cdee96faea0ac1951fc75a09f639bb14948e85f125266e70
+gm_store-1.0.1 verify: 78 files, 24338 rows, manifest sha256 52d300492355dcb7cdee96faea0ac1951fc75a09f639bb14948e85f125266e70, 156 rows added since the earlier copy, none changed or removed: OK
+gm_store-1.0.1 push: store pushed: 624f2ac78d0bd793cd2db63234b48c9676023fde
+store commit written: 624f2ac78d0bd793cd2db63234b48c9676023fde

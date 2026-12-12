@@ -129,6 +129,43 @@ UK 3-month rate (class A): no free source passed the registered check in two mor
 OIS file has no overlap with the old series; the Debt Management Office's site blocks automated readers), so by the
 registered fallback the pound, the 10-year gilt and the 5-year gilt hold no position from the February 2027 decision.
 
+## 5. The live record's data (added 2026-12-12; W9 was larger than written above)
+
+**The price source does not give the same answer twice.** On 11 December the monthly live run failed its continuity
+check twice (book and Trend, 18 of 1,551 position cells over the limit) and recorded nothing. The code was not at
+fault: the same code on the saved inputs reproduces the record exactly. Yahoo's monthly price series for the 16 front
+futures have no entry for any month that starts on a Sunday, for a set of markets that changes within hours, and one
+missing month books two months of that market as zero return. November 2026 starts on a Sunday (next: August 2027,
+October 2028). So each monthly run passed or failed on the source's answer of the day; this is also why six
+commodities had "no free November price" on 7 December. Evidence: docs/research/global_macro/live_gate_2026-12-11/.
+
+**Fix, in force since 12 December (data entry D4, gm/CHANGES.md).** The 78 Yahoo monthly files are kept in our own
+append-only store (branch gm-price-store). Months up to September 2026 are the saved inputs, gaps included (filling
+old gaps was tested by the referee and breaks the continuity check itself, 52 cells). From October 2026 the 16 futures
+take each month-end price from their daily series (equal to the monthly entry in 3,234 of 3,234 past months); the
+other 62 files take the monthly entry. A month is stored once and never changes. Referee, independent code check and
+recheck: docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md and CHECK_D4_CODE.md. Two dry runs on GitHub
+gave the same 156 prices although the downloads differed; the first real run (48972661428) passed the continuity
+check with no cell over the limit, stored the 156 prices and restated two months, old rows kept:
+
+| Book, after costs | Recorded 7 December | Now |
+|---|---|---|
+| October 2026 | -2.35% (official) | -2.36% (official) |
+| November 2026 | -0.03% (held, not verified: six commodities without a price) | +1.08% (official) |
+
+Rule changes after a result, running count: 11 (9 at section 4; +1 for the store, +1 for moving the start of the
+daily fill to October 2026 for the futures).
+
+**What remains.** (a) The store covers Yahoo's monthly files only; every other input is still read as fetched, and
+the continuity check passes with a thin margin (largest difference 0.0016 against a limit of 0.002). (b) Found in the
+first run and NOT yet fixed: the Fed's daily exchange rates are the first source for currencies, and in the downloads
+of 3 and 7 December they ended on 23 November. The month was closed on the last rate in the file, a week early, and
+written down as official (Carry -0.65% against -0.08% with the full month; Value +0.10% against +0.59%; neither holds
+a commodity). Of November's 1.1-point restatement of the book, the price store accounts for about 0.3 on the same
+downloads; the other 0.8 is the difference between the downloads of 7 and 12 December, mainly this. The run of the
+10th exists to catch late data and failed this month for the first reason. A rule that holds a month as "not verified" until the
+daily sources reach its last trading days is to be registered before the run of 4 January 2027.
+
 ## In plain terms
 
 The four rules are ordinary and sound; they simply earned much less after 2010, as the same rules did for the large
@@ -140,3 +177,8 @@ accident and the borrowing-limit problem but cost more of the old Sharpe ratio t
 one of its three rules; it therefore runs as a shadow line next to the frozen book, not instead of it.
 The rules themselves are left alone, because any change chosen after looking at 2011-2026 would only look better on
 paper.
+Added 12 December: the live record itself had a data fault. The free price source sometimes leaves out a whole month
+for commodities, so a monthly run could fail or lose returns depending on the day it ran. The record now keeps its
+own copy of the monthly prices it has used and only adds to it; it is running again, with October and November 2026
+restated once. One more fault is known and not yet fixed: exchange rates arrive a few days late, and a run early in
+the month closes the month on the last rate it has.
