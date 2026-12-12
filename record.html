@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Macro Book: Technical Record</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f6f3; --surface:#ffffff; --surface-2:#f1efea; --line:#e3e0d8; --grid:#ebe8e1;
+  --text:#1d1d1b; --text-2:#5c5a55; --text-3:#8a877f;
+  --accent:#1f5fae; --warn-bg:#fbf3e4; --warn-line:#e8cf9f;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --muted-line:#9b988f;
+  --band-holdout: rgba(37,125,224,.07); --band-live: rgba(0,184,148,.10);
+  --pos:#cfe3fb; --pos-2:#8dbdf2; --neg:#fbd6d3; --neg-2:#f1a19c; --mid:#efefef;
+  --badge-book:#dbe9fb; --badge-bench:#ecebe6; --badge-pod:#e3f4ee; --badge-watch:#fdf0d5; --badge-shelf:#f3e3e3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#131312; --surface:#1b1b1a; --surface-2:#232321; --line:#33322f; --grid:#2a2a28;
+    --text:#ecebe7; --text-2:#aaa79f; --text-3:#7f7c75;
+    --accent:#7fb2f0; --warn-bg:#2a2418; --warn-line:#5a4a2a;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --muted-line:#77746d;
+    --band-holdout: rgba(51,140,237,.12); --band-live: rgba(0,168,136,.14);
+    --pos:#1e3a5c; --pos-2:#2b5a8f; --neg:#4a2424; --neg-2:#7a3434; --mid:#383838;
+    --badge-book:#1f3550; --badge-bench:#2c2b28; --badge-pod:#1d3a31; --badge-watch:#3d3220; --badge-shelf:#3d2626;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#131312; --surface:#1b1b1a; --surface-2:#232321; --line:#33322f; --grid:#2a2a28;
+  --text:#ecebe7; --text-2:#aaa79f; --text-3:#7f7c75;
+  --accent:#7fb2f0; --warn-bg:#2a2418; --warn-line:#5a4a2a;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --muted-line:#77746d;
+  --band-holdout: rgba(51,140,237,.12); --band-live: rgba(0,168,136,.14);
+  --pos:#1e3a5c; --pos-2:#2b5a8f; --neg:#4a2424; --neg-2:#7a3434; --mid:#383838;
+  --badge-book:#1f3550; --badge-bench:#2c2b28; --badge-pod:#1d3a31; --badge-watch:#3d3220; --badge-shelf:#3d2626;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);overflow-wrap:break-word;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.25;margin:0}
+h1{font-size:28px} h2{font-size:21px;margin-bottom:6px} h3{font-size:16px}
+p{margin:.4em 0 .8em} a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+header.top .brand{font-family:Charter,Georgia,serif;font-weight:600;font-size:17px;margin-right:auto}
+nav.toc{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;order:2}
+#theme{order:3}
+@media (max-width:760px){nav.toc{order:4;flex-basis:100%;gap:12px;padding-bottom:8px}}
+nav.toc a{color:var(--text-2);text-decoration:none} nav.toc a:hover{color:var(--text)}
+button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--text-3)}
+button.on{background:var(--surface-2);border-color:var(--text-3);font-weight:600}
+section{padding:28px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.lede{font-size:16px;color:var(--text)}
+.muted{color:var(--text-2)} .small{font-size:13px} .tiny{font-size:12px;color:var(--text-3)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+#statusPill{white-space:normal;border-radius:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--text-2)} .tile .v{font-family:Charter,Georgia,serif;font-size:26px;line-height:1.2;margin-top:2px}
+.tile .s{font-size:12px;color:var(--text-3)}
+.caveat{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.caveat ul{margin:.3em 0 .2em 1.1em;padding:0} .caveat li{margin:.25em 0}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--text-2);background:var(--surface-2);position:sticky;top:0}
+td.l,th.l{text-align:left} tr:last-child td{border-bottom:none}
+td.grp{background:var(--surface-2);text-align:left;font-weight:600;color:var(--text-2);font-size:12px;letter-spacing:.02em}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+.controls label{font-size:13px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin:4px 0 2px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:11px;fill:var(--text-3);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.chart text.lab{fill:var(--text);font-size:11.5px}
+.chart text.band{fill:var(--text-2);font-size:11px}
+.charttitle{font-weight:600;font-size:14px;margin-top:14px}
+.chartsub{font-size:12.5px;color:var(--text-3);margin-bottom:4px}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.12);opacity:0;transition:opacity .08s;max-width:280px}
+#tip .row{display:flex;justify-content:space-between;gap:14px} #tip .m{color:var(--text-2);margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr} h1{font-size:23px} .tile .v{font-size:22px}}
+.reg .item{border-top:1px solid var(--grid);padding:12px 0}
+.reg .item:first-child{border-top:none}
+.reg .head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.reg .name{font-weight:600}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:999px;color:var(--text)}
+.b-book{background:var(--badge-book)} .b-benchmark{background:var(--badge-bench)} .b-pod{background:var(--badge-pod)}
+.b-watch{background:var(--badge-watch)} .b-shelf{background:var(--badge-shelf)} .b-und{background:var(--mid)}
+.rd{font-size:11.5px;padding:1px 7px;border-radius:999px;white-space:nowrap} .rd-shown{background:var(--pos-2)} .rd-und{background:var(--mid)} .rd-not{background:var(--neg-2)}
+.ok{color:var(--text)} .no{color:var(--text-3);text-decoration:line-through} .kpi{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.kpi .big{font-family:Charter,Georgia,serif;font-size:40px;line-height:1} ol.find li{margin:.35em 0}
+.reg ul.tests{margin:6px 0 0 0;padding:0;list-style:none}
+.reg ul.tests li{margin:4px 0;font-size:13.5px}
+.reg details.item>summary{cursor:pointer;list-style:none;display:block}
+.reg details.item>summary::-webkit-details-marker{display:none}
+.reg details.item>summary .head::before{content:"▸";color:var(--text-3);margin-right:2px}
+.reg details.item[open]>summary .head::before{content:"▾"}
+.reg .desc{display:block;margin-top:3px;color:var(--text-2)}
+.reg .src{color:var(--accent)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.verb{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border-radius:6px;padding:6px 8px;margin-top:4px;color:var(--text-2)}
+.qgrid td{min-width:62px}
+.qcell{border-radius:4px;padding:3px 6px;display:inline-block;min-width:56px}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#lock .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 24px;max-width:380px;width:100%}
+#lock input[type=password]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);margin:12px 0 8px}
+#lock .btn{width:100%;background:var(--text);color:var(--surface);border:none;padding:10px;font-weight:600;margin-top:8px}
+#lockMsg{color:#c0392b;font-size:13px;min-height:1.2em;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 40px;color:var(--text-3);font-size:12.5px}
+.methods p,.methods li{font-size:14px} .methods ul{padding-left:1.1em}
+</style>
+</head>
+<body>
+<div id="lock">
+  <form class="box" id="lockForm" autocomplete="off">
+    <h1 style="font-size:22px">Macro book: technical record</h1>
+    <p class="muted small">Private research page. Enter the password to open the data; it is decrypted in this browser.</p>
+    <input type="password" id="pw" placeholder="Password" aria-label="Password" autofocus>
+    <label class="small muted"><input type="checkbox" id="remember"> Remember on this device</label>
+    <button class="btn" id="unlockBtn" type="submit">Open</button>
+    <div id="lockMsg" role="status"></div>
+  </form>
+</div>
+
+<div id="shell" hidden>
+<header class="top"><div class="wrap">
+  <div class="brand"><a href="./" style="color:inherit;text-decoration:none">The Macro Book</a> <span class="muted" style="font-weight:400">technical record</span></div>
+  <nav class="toc">
+    <a href="#overview">Overview</a><a href="#growth">Growth</a><a href="#explore">Alpha over time</a>
+    <a href="#parts">Parts</a><a href="#checks">Checks</a><a href="#tables">Tables</a><a href="#register">Register</a><a href="#methods">Methods</a>
+  </nav>
+  <button id="theme" type="button" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+</div></header>
+
+<main class="wrap">
+<section id="overview">
+  <div class="pill" id="statusPill"></div>
+  <p class="small muted" style="margin:10px 0 0">This is the detailed research record. For the plain explanation, read <a href="book.html">the book page</a>.</p>
+  <h1 style="margin-top:6px">A rules-based macro book, on paper</h1>
+  <p class="lede" id="lede"></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="tablewrap"><table id="headTable"></table></div>
+  <p class="tiny" id="headNote"></p>
+  <div class="caveat">
+    <strong>Read this first</strong>
+    <ul id="caveats"></ul>
+  </div>
+</section>
+
+<section id="growth">
+  <h2>Growth of one dollar</h2>
+  <p class="muted small">Each line compounds the monthly returns above cash (log scale, so equal slopes mean equal percentage gains). Shaded: the holdout years, run once after the rules were frozen; live months will follow.</p>
+  <div class="controls"><label><input type="checkbox" id="addCash"> add cash back (total return)</label></div>
+  <div class="legend" id="lgGrowth"></div>
+  <div class="chart" id="chGrowth"></div>
+  <div class="charttitle">Falls from the previous high</div>
+  <div class="chartsub">How far each line sat below its own best level so far.</div>
+  <div class="legend" id="lgDD"></div>
+  <div class="chart" id="chDD"></div>
+</section>
+
+<section id="explore">
+  <h2>Alpha against the market, over time</h2>
+  <p class="muted small">For any strategy: its return that the S&amp;P 500 does not explain (alpha, per year) and how much it moves with the S&amp;P (beta), each over the 36 months up to the date shown.</p>
+  <div class="controls"><label>Strategy <select id="pick"></select></label></div>
+  <p class="small" id="pickDesc"></p>
+  <div class="grid2">
+    <div><div class="charttitle">Rolling 36-month alpha vs the S&amp;P 500 (per year)</div><div class="chart" id="chAlpha"></div></div>
+    <div><div class="charttitle">Rolling 36-month beta to the S&amp;P 500</div><div class="chart" id="chBeta"></div></div>
+  </div>
+  <div class="grid2">
+    <div><div class="charttitle">Growth of one dollar vs the S&amp;P 500</div><div class="legend" id="lgPickG"></div><div class="chart" id="chPickG"></div></div>
+    <div><div class="charttitle">Falls from the previous high</div><div class="legend" id="lgPickD"></div><div class="chart" id="chPickD"></div></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table id="pickTable"></table></div>
+</section>
+
+<section id="parts">
+  <h2>The four parts of the book</h2>
+  <p class="muted small">Each sleeve run alone at the book's 10% risk target. The book holds all four together, which is why it is steadier than any one of them.</p>
+  <div class="legend" id="lgPods"></div>
+  <div class="chart" id="chPods"></div>
+  <h2 style="margin-top:26px">Watch-list investor rules</h2>
+  <p class="muted small">Four rules taken from investors' own words that passed their design-period tests. They were written after 2010, so they can never join the core book on history; they sit on a watch list at a small fixed size and must earn their place live. Two of them (the steepeners) are now "undecided" because their own disproof test holds.</p>
+  <div class="legend" id="lgCards"></div>
+  <div class="chart" id="chCards"></div>
+</section>
+
+<section id="checks">
+  <h2>What the checks say (December 2026)</h2>
+  <p class="muted small">After the holdout, an independent weakness check listed 37 weak points in how the book was tested. The fixes below were written down first (TESTING_PROTOCOL 7.14, 2 Dec 2026) and then computed from this page's series and from AQR's public factor files. They are descriptive: they change no rule except two labels.</p>
+  <div class="card">
+    <h3>The figure to plan on</h3>
+    <div class="kpi"><div class="big" id="planSR"></div><div class="small" id="planTxt"></div></div>
+    <div class="chart" id="chPlan" style="margin-top:8px"></div>
+    <p class="tiny" id="planNote"></p>
+  </div>
+  <div class="card">
+    <h3>Is it just us? Our strategies against AQR's published versions</h3>
+    <p class="small muted">Sharpe up to 2010 (open dot; from 1975, or from the first month with data) and from 2011 (filled dot), ours and AQR's matching public factor. If both fell by a similar amount, the drop is shared by the whole strategy type rather than caused by how we fitted ours.</p>
+    <div class="legend" id="lgAqr"></div>
+    <div class="chart" id="chAqr"></div>
+    <div class="tablewrap"><table id="aqrTable"></table></div>
+  </div>
+  <div class="card">
+    <h3>Shown, undecided, or shown not to work</h3>
+    <p class="small muted">Each item's Sharpe with its 90% range (block bootstrap). A reading is given only for the period the item was judged on: "shown" needs its best registered label and a range above zero; "shown not to work" needs the whole range below 0.2; everything else is undecided and keeps being tracked. On the other period only the range is described (grey).</p>
+    <div class="tablewrap"><table id="readTable"></table></div>
+  </div>
+  <div class="card">
+    <h3>The six holdout marks, part by part (2011-2026)</h3>
+    <p class="small muted">The book passed all six. Here each part is held to the same marks: Sharpe at least 0.3, worst fall smaller than 25%, correlation with the S&amp;P at most 0.3, a gain in 2022, at least half of quarters up, worst quarter smaller than 12.5%. Struck-through figures miss their mark.</p>
+    <div class="tablewrap"><table id="r04Table"></table></div>
+  </div>
+  <div class="card" id="insideCard">
+    <h3>Inside the book: where the return came from</h3>
+    <p class="small muted">Each part's contribution to the book's Sharpe, measured inside the book (positions as held, before costs), with trading costs as a separate negative bar. The parts, a small caps term and costs add up to the book. Computed on the PC by job gm_repairs_v1 (December 2026).</p>
+    <div class="legend" id="lgInside"></div>
+    <div class="chart" id="chInside"></div>
+    <p class="tiny" id="insideNote"></p>
+  </div>
+  <div class="card" id="pc2Card">
+    <h3>Costs and data, re-run on the research computer (3 December 2026)</h3>
+    <p class="small muted">The book's Sharpe when one input is replaced. Nothing here changes a rule or a label; the first row is the book as run.</p>
+    <div class="tablewrap"><table id="pc2Table"></table></div>
+    <p class="tiny" id="pc2Note"></p>
+  </div>
+  <div class="card">
+    <h3>What else came out</h3>
+    <ol class="find small" id="findings"></ol>
+  </div>
+</section>
+
+<section id="tables">
+  <h2>By period</h2>
+  <p class="muted small">Every strategy in each period. Design = the years the rules were built and chosen on; holdout = years nobody looked at until the one-time check; eras split both.</p>
+  <div class="controls" id="metricBtns"></div>
+  <div class="tablewrap"><table id="periodTable"></table></div>
+  <p class="tiny" id="periodNote"></p>
+
+  <h2 style="margin-top:26px">Quarter by quarter since 2011</h2>
+  <p class="muted small">Compounded return above cash in each calendar quarter. Blue = gain, red = loss; darker = larger.</p>
+  <div class="controls" id="qBtns"></div>
+  <div class="tablewrap"><table id="qTable" class="qgrid"></table></div>
+</section>
+
+<section id="register">
+  <h2>Strategy register</h2>
+  <p class="muted small">What each strategy is, where it stands, and the registered test results, copied line for line from the result reports (file and line shown). Set-aside strategies have no series here.</p>
+  <div id="reg"></div>
+</section>
+
+<section id="methods" class="methods">
+  <h2>How this was tested</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Rules first, data second.</strong> Every rule, weight and test was written down in the project's change log before the code that ran it. Results could not change rules after the fact.</li>
+      <li><strong>Design years 1975-2010.</strong> The rules were built and compared on these years only; 2011 onward was sealed by code, not by promise.</li>
+      <li><strong>One holdout, 2011-2026.</strong> After the rules were frozen, the sealed years were run exactly once (29 Nov 2026) against six marks fixed in advance. That test is spent: nothing here can be re-tested on those years.</li>
+      <li><strong>One-day delay.</strong> Signals are read at each month-end close and traded at the close of the next trading day (k = 1); a one-month delay and doubled costs are reported beside.</li>
+      <li><strong>Costs.</strong> Every trade pays a per-market cost in basis points plus futures roll costs; all returns shown are after costs.</li>
+      <li><strong>Returns above cash.</strong> Futures earn the move above the cash rate, so every series is a monthly return in excess of cash. The S&amp;P 500 line is its total return minus cash.</li>
+      <li><strong>What "alpha vs the market" means here.</strong> For each strategy, a straight-line fit of its monthly return on the S&amp;P 500's: the slope is beta (how much of a market move it carries); the part left over, times 12, is alpha per year. Its t value uses Newey-West errors (6 lags); roughly, |t| above 2 is unlikely to be luck alone. Rolling charts use the last 36 months. Timing: each strategy's month is traded with the one-day delay, while the S&amp;P month runs from month-end close to month-end close, so the regression pairs months that are offset by one trading day (as in the registered holdout correlation test).</li>
+      <li><strong>Sharpe</strong> = average monthly return / its standard deviation × √12. <strong>Worst fall</strong> = deepest drop of the compounded line below its previous high, counting the period start as a high.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Limits</h3>
+    <ul>
+      <li>Paper only. Nothing here is a trading record or investment advice.</li>
+      <li>The design numbers were chosen among many tried variants, so they flatter the method; the holdout shows how much (about a quarter of the design Sharpe survived).</li>
+      <li>The statistics on this page are descriptive. The registered verdicts are those in the register, quoted from the reports.</li>
+      <li>The investor rules were written down after 2010 from interviews, so their design results are hindsight; only live months can test them.</li>
+      <li>Data: free public sources plus a few Bloomberg back-extensions before 2011 (corn, gold, oil); no paid data is shown market by market. The book's bonds are 10-year and 2-5 year government bonds; no short-rate futures are held.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const BUILD = "2026-12-12 12:56 UTC";
+const $ = s => document.querySelector(s);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const sess = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}, del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let INFO = null, KEY = null, D = null;
+
+/* ---------------------------------------------------------------- theme */
+(function(){ const t = store.get("mb-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; })();
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const nxt = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nxt; store.set("mb-theme", nxt);
+  if (D) renderCharts();
+});
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------------------------------------------------------------- crypto (same scheme as the other project sites) */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function gunzipJSON(buf){ const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")); return JSON.parse(await new Response(s).text()); }
+async function deriveKey(pw){ const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(INFO.salt), iterations:INFO.iter, hash:"SHA-256"}, k, {name:"AES-GCM", length:256}, true, ["decrypt"]); }
+async function openBlob(buf){ if (INFO.plain) return gunzipJSON(buf); const u = new Uint8Array(buf);
+  return gunzipJSON(await crypto.subtle.decrypt({name:"AES-GCM", iv:u.slice(0, 12)}, KEY, u.slice(12))); }
+async function tryKey(k){ KEY = k; try { const c = await openBlob(b64(INFO.check).buffer); return !!(c && c.ok); } catch(e){ return false; } }
+
+/* ---------------------------------------------------------------- formatting */
+const fin = x => x !== null && x !== undefined && isFinite(x);
+const pct = (x, d=1, sign=false) => fin(x) ? ((sign && x > 0 ? "+" : "") + (100*x).toFixed(d) + "%") : "–";
+const num = (x, d=2, sign=false) => fin(x) ? ((sign && x > 0 ? "+" : "") + x.toFixed(d)) : "–";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mlab = m => { const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return M[+m.slice(5,7)-1] + " " + m.slice(0,4); };
+
+/* ---------------------------------------------------------------- strategy metadata */
+const NAMES = {book:"Book", base:"BASE book", spx:"S&P 500", trend:"Trend", carry:"Carry", econ:"Economic trend", value:"Value",
+  c2r1:"Not paid to hold", c3r2:"Steepener", c4r1:"Year-end window", c4r5:"Disinflation steepener"};
+const GROUPS = [["Books", ["book","base"]], ["Market", ["spx"]], ["Parts of the book", ["trend","carry","econ","value"]],
+  ["Watch-list rules", ["c2r1","c3r2","c4r1","c4r5"]]];
+const ORDER = GROUPS.flatMap(g => g[1]);
+const strat = k => (D.strategies || []).find(s => s.key === k) || {};
+
+/* ---------------------------------------------------------------- series helpers */
+function ret(k, withCash){ const r = D.series[k], c = D.series.cash; return r.map((v, i) => v == null ? null : (withCash && c[i] != null ? v + c[i] : v)); }
+function growth(r){ const out = new Array(r.length).fill(null); let lvl = null;
+  for (let i = 0; i < r.length; i++){ if (r[i] == null){ if (lvl != null) out[i] = lvl; continue; } lvl = (lvl == null ? 1 : lvl) * (1 + r[i]); out[i] = lvl; }
+  // start the line at 1 the month before its first return
+  const f = r.findIndex(v => v != null); if (f > 0) out[f-1] = 1; return out; }
+function drawdown(g){ let pk = null; return g.map(v => { if (v == null) return null; pk = pk == null ? Math.max(v, 1) : Math.max(pk, v); return v / pk - 1; }); }
+
+/* ---------------------------------------------------------------- SVG line chart */
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const CHARTS = [];
+function niceStep(span, n){ const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+function chart(host, o){
+  host.innerHTML = "";
+  const W = Math.max(280, host.clientWidth), narrow = W < 560;
+  const H = o.height || (narrow ? 220 : 280);
+  const months = D.months, N = months.length;
+  let i0 = N, i1 = 0;
+  o.series.forEach(s => s.vals.forEach((v, i) => { if (v != null){ i0 = Math.min(i0, i); i1 = Math.max(i1, i); } }));
+  if (i0 > i1){ host.innerHTML = '<p class="tiny">No data for this view.</p>'; return; }
+  const lastV = s => { for (let i = s.vals.length - 1; i >= 0; i--) if (s.vals[i] != null) return s.vals[i]; return null; };
+  const maxLen = Math.max(0, ...o.series.map(s => (s.name + (o.endfmt && lastV(s) != null ? " " + o.endfmt(lastV(s)) : "")).length));
+  const labW = (o.labels === false || narrow) ? 8 : Math.min(200, 18 + 6.6 * maxLen);
+  const m = {l: 46, r: labW, t: 18, b: 24}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const tf = v => o.log ? Math.log10(v) : v;
+  let lo = Infinity, hi = -Infinity;
+  o.series.forEach(s => s.vals.forEach((v, i) => { if (v != null && i >= i0 && i <= i1 && (!o.log || v > 0)){ lo = Math.min(lo, tf(v)); hi = Math.max(hi, tf(v)); } }));
+  if (o.zero && !o.log){ lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (o.fixLo != null) lo = Math.min(lo, o.fixLo);
+  if (hi - lo < 1e-9){ hi += 0.5; lo -= 0.5; }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const X = i => m.l + (i - i0) / Math.max(1, i1 - i0) * pw, Y = v => m.t + (hi - tf(v)) / (hi - lo) * ph;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": o.aria || "chart"}, host);
+  // period bands
+  const P = D.period; let a = null;
+  for (let i = i0; i <= i1 + 1; i++){
+    const p = i <= i1 ? P[i] : null;
+    if (a && (p !== a.p)){ if (a.p !== "design"){ const x0 = X(a.s) - pw / (i1 - i0 + 1) / 2, x1 = X(i - 1) + pw / (i1 - i0 + 1) / 2;
+        el("rect", {x: Math.max(m.l, x0), y: m.t, width: Math.max(0, Math.min(m.l + pw, x1) - Math.max(m.l, x0)), height: ph, fill: css(a.p === "live" ? "--band-live" : "--band-holdout")}, svg);
+        if (Math.min(m.l + pw, x1) - Math.max(m.l, x0) > 34){ const t = el("text", {x: Math.max(m.l, x0) + 4, y: m.t - 5, class: "band"}, svg); t.textContent = a.p === "live" ? "Live" : "Holdout"; } }
+      a = null; }
+    if (p && !a) a = {p, s: i};
+  }
+  // y grid and ticks
+  let ticks = [];
+  if (o.log){ const cands = []; for (let e = -3; e <= 4; e++) [1, 2, 5].forEach(k => cands.push(k * Math.pow(10, e)));
+    ticks = cands.filter(v => Math.log10(v) >= lo && Math.log10(v) <= hi);
+    if (ticks.length > 7) ticks = ticks.filter(v => [1].includes(+(v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9))).toFixed(0)));
+  } else { const st = niceStep(hi - lo, narrow ? 4 : 6); for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-12; v += st) ticks.push(+v.toFixed(10)); }
+  ticks.forEach(v => { const y = Y(v);
+    el("line", {x1: m.l, x2: m.l + pw, y1: y, y2: y, stroke: css(Math.abs(v) < 1e-12 && !o.log ? "--muted-line" : "--grid"), "stroke-width": 1}, svg);
+    const t = el("text", {x: m.l - 6, y: y + 3.5, "text-anchor": "end"}, svg); t.textContent = o.yfmt(v); });
+  if (o.ref != null){ const y = Y(o.ref); el("line", {x1: m.l, x2: m.l + pw, y1: y, y2: y, stroke: css("--muted-line"), "stroke-width": 1, "stroke-dasharray": "3 3"}, svg); }
+  // x ticks: years
+  const y0 = +months[i0].slice(0, 4), y1 = +months[i1].slice(0, 4), span = y1 - y0;
+  const every = span > 40 ? (narrow ? 10 : 5) : span > 15 ? (narrow ? 5 : 5) : span > 6 ? 2 : 1;
+  for (let i = i0; i <= i1; i++){ const mm = months[i]; if (mm.slice(5) === "01" && (+mm.slice(0, 4)) % every === 0){
+      const t = el("text", {x: X(i), y: H - 6, "text-anchor": "middle"}, svg); t.textContent = mm.slice(0, 4); } }
+  // lines
+  const ends = [];
+  o.series.forEach(s => { let d = "", pen = false;
+    for (let i = i0; i <= i1; i++){ const v = s.vals[i]; if (v == null || (o.log && v <= 0)){ pen = false; continue; }
+      d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; }
+    el("path", {d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: s.dim ? .55 : 1, "stroke-dasharray": s.dash || ""}, svg);
+    let li = -1; for (let i = i1; i >= i0; i--) if (s.vals[i] != null){ li = i; break; }
+    if (li >= 0) ends.push({s, y: Y(s.vals[li]), v: s.vals[li], x: X(li)}); });
+  // direct labels at the right end, pushed apart
+  if (o.labels !== false && !narrow){ ends.sort((a, b) => a.y - b.y);
+    for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k-1].y < 14) ends[k].y = ends[k-1].y + 14;
+    ends.forEach(e => { el("circle", {cx: e.x, cy: Y(e.v), r: 3, fill: e.s.color, stroke: css("--surface"), "stroke-width": 1.5}, svg);
+      const t = el("text", {x: m.l + pw + 8, y: e.y + 4, class: "lab"}, svg); t.textContent = e.s.name + (o.endfmt ? " " + o.endfmt(e.v) : ""); }); }
+  // hover
+  const vline = el("line", {y1: m.t, y2: m.t + ph, stroke: css("--text-3"), "stroke-width": 1, opacity: 0}, svg);
+  const dots = o.series.map(s => el("circle", {r: 4, fill: s.color, stroke: css("--surface"), "stroke-width": 2, opacity: 0}, svg));
+  const hit = el("rect", {x: m.l, y: m.t, width: pw, height: ph, fill: "transparent"}, svg);
+  const move = ev => { const r = svg.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(i0, Math.min(i1, Math.round(i0 + (px * W / r.width - m.l) / pw * (i1 - i0)))), x = X(i);
+    vline.setAttribute("x1", x); vline.setAttribute("x2", x); vline.setAttribute("opacity", .6);
+    let h = `<div class="m">${mlab(months[i])} · ${P[i]}</div>`;
+    o.series.forEach((s, k) => { const v = s.vals[i]; if (v == null){ dots[k].setAttribute("opacity", 0); }
+      else { dots[k].setAttribute("cx", x); dots[k].setAttribute("cy", Y(v)); dots[k].setAttribute("opacity", 1); }
+      h += `<div class="row"><span><span class="swatch" style="background:${s.color}"></span>${esc(s.name)}</span><b>${o.tipfmt ? o.tipfmt(v) : o.yfmt(v)}</b></div>`; });
+    showTip(ev.touches ? ev.touches[0] : ev, h); };
+  const leave = () => { vline.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); hideTip(); };
+  hit.addEventListener("mousemove", move); hit.addEventListener("mouseleave", leave);
+  hit.addEventListener("touchstart", move, {passive: true}); hit.addEventListener("touchmove", move, {passive: true}); hit.addEventListener("touchend", leave);
+}
+const tipEl = $("#tip");
+function showTip(e, html){ tipEl.innerHTML = html; tipEl.style.opacity = 1; const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tipEl.style.left = Math.max(8, x) + "px"; tipEl.style.top = Math.max(8, y) + "px"; }
+function hideTip(){ tipEl.style.opacity = 0; }
+function legend(host, series){ host.innerHTML = series.map(s => `<span><span class="swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`).join(""); }
+
+/* ---------------------------------------------------------------- render */
+const COLORS = () => [css("--s1"), css("--s2"), css("--s3"), css("--s4")];
+const gfmt = v => v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2);
+let PICK = "book", METRIC = "sharpe", QSER = "book";
+
+function renderCharts(){
+  const C = COLORS(), cash = $("#addCash").checked;
+  const g = [["book", C[0]], ["spx", C[1]], ["base", C[2]]].map(([k, c]) => ({name: NAMES[k], color: c, vals: growth(ret(k, cash))}));
+  legend($("#lgGrowth"), g);
+  chart($("#chGrowth"), {series: g, log: true, yfmt: v => "$" + gfmt(v), endfmt: v => "$" + gfmt(v), aria: "Growth of one dollar, log scale", height: 320});
+  const dd = g.map(s => ({...s, vals: drawdown(s.vals)}));
+  legend($("#lgDD"), dd);
+  chart($("#chDD"), {series: dd, yfmt: v => pct(v, 0), tipfmt: v => pct(v, 1), zero: true, labels: false, aria: "Drawdowns", height: 200});
+  // explorer
+  const k = PICK, ro = D.rolling[k];
+  chart($("#chAlpha"), {series: [{name: NAMES[k], color: C[0], vals: ro.alpha}], yfmt: v => pct(v, 0), tipfmt: v => pct(v, 1, true), zero: true, labels: false, aria: "Rolling alpha"});
+  chart($("#chBeta"), {series: [{name: NAMES[k], color: C[0], vals: ro.beta}], yfmt: v => num(v, 1), tipfmt: v => num(v, 2), zero: true, labels: false, aria: "Rolling beta"});
+  const pg = (k === "spx" ? [["spx", C[1]]] : [[k, C[0]], ["spx", C[1]]]).map(([kk, c]) => ({name: NAMES[kk], color: c, vals: growth(ret(kk, false))}));
+  legend($("#lgPickG"), pg); legend($("#lgPickD"), pg);
+  chart($("#chPickG"), {series: pg, log: true, yfmt: v => "$" + gfmt(v), labels: false, aria: "Growth vs S&P"});
+  chart($("#chPickD"), {series: pg.map(s => ({...s, vals: drawdown(s.vals)})), yfmt: v => pct(v, 0), tipfmt: v => pct(v, 1), zero: true, labels: false, aria: "Drawdowns vs S&P"});
+  const pods = ["trend", "carry", "econ", "value"].map((kk, i) => ({name: NAMES[kk], color: C[i], vals: growth(ret(kk, false))}));
+  legend($("#lgPods"), pods);
+  chart($("#chPods"), {series: pods, log: true, yfmt: v => "$" + gfmt(v), endfmt: v => "$" + gfmt(v), aria: "Growth of the four pods"});
+  const cards = ["c2r1", "c3r2", "c4r1", "c4r5"].map((kk, i) => ({name: NAMES[kk], color: C[i], vals: growth(ret(kk, false))}));
+  legend($("#lgCards"), cards);
+  chart($("#chCards"), {series: cards, log: true, yfmt: v => "$" + gfmt(v), endfmt: v => "$" + gfmt(v), aria: "Growth of the watch-list rules"});
+  if (D.repairs) renderChecks();
+}
+
+function statCells(s, metric){
+  if (!s || !fin(s.n) || s.n === 0) return "–";
+  if (metric === "alpha") return fin(s.alpha) ? `${pct(s.alpha, 1, true)}${fin(s.alpha_t) ? ` <span class="tiny">(t ${num(s.alpha_t, 1)})</span>` : ""}` : "–";
+  if (metric === "sharpe") return num(s.sharpe, 2);
+  if (metric === "beta") return num(s.beta, 2);
+  if (metric === "maxdd") return pct(s.maxdd, 1);
+  if (metric === "ann") return pct(s.ann, 1, true);
+  if (metric === "vol") return pct(s.vol, 1);
+  if (metric === "corr") return num(s.corr, 2);
+  if (metric === "n") return s.n;
+  return "–";
+}
+const METRICS = [["sharpe", "Sharpe"], ["alpha", "Alpha vs S&P (t)"], ["beta", "Beta"], ["maxdd", "Worst fall"], ["ann", "Return / yr"], ["vol", "Volatility"], ["corr", "Correlation"], ["n", "Months"]];
+
+function renderHead(){
+  const P = D.periods.filter(p => ["design", "holdout", "live"].includes(p.key));
+  const st = D.stats.book, sp = D.stats.spx, book = strat("book");
+  $("#statusPill").textContent = "Status: " + (book.status_note || "paper record");
+  const h = st.holdout || {}, d = st.design || {};
+  $("#lede").innerHTML = `${esc(book.description || "")} It was designed on 1975-2010 and then checked once on the sealed years ${esc(P.find(p => p.key === "holdout")?.label.replace("Holdout ", "") || "")}. It passed every mark set in advance, but earned far less than in design.`;
+  const tiles = [["Sharpe, design", num(d.sharpe, 2), "1975-2010, fitted years"], ["Sharpe, holdout", num(h.sharpe, 2), "unseen years, one-time check"],
+    ["Alpha vs S&P, holdout", pct(h.alpha, 1, true), fin(h.alpha_t) ? `per year · t ${num(h.alpha_t, 1)}` : "per year"],
+    ["Worst fall, holdout", pct(h.maxdd, 1), "from a previous high"], ["Correlation with S&P, holdout", num(h.corr, 2), "−1 to +1"]];
+  const RP = D.repairs && D.repairs.planning;
+  if (RP) tiles.splice(2, 0, ["Planning Sharpe", num(RP.sharpe, 2), `90% range ${num(RP.lo, 2)} to ${num(RP.hi, 2)}`]);
+  if (st.live && st.live.n) tiles.push(["Sharpe, live", st.live.n >= 12 ? num(st.live.sharpe, 2) : "–", st.live.n + " live months"]);
+  $("#tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join("");
+  const rows = [["Sharpe ratio", s => num(s.sharpe, 2)], ["Average return per year, above cash", s => pct(s.ann, 1, true)], ["Volatility per year", s => pct(s.vol, 1)],
+    ["Worst fall", s => pct(s.maxdd, 1)], ["Alpha vs S&P per year (t value)", s => fin(s.alpha) ? pct(s.alpha, 1, true) + (fin(s.alpha_t) ? ` (t ${num(s.alpha_t, 1)})` : "") : "–"],
+    ["Beta to the S&P", s => num(s.beta, 2)], ["Correlation with the S&P", s => num(s.corr, 2)], ["Months", s => s.n || 0]];
+  let t = `<thead><tr><th class="l">The book</th>${P.map(p => `<th>${esc(p.label)}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(([lab, f]) => { t += `<tr><td class="l">${lab}</td>${P.map(p => `<td>${(st[p.key] && st[p.key].n >= 12) || lab === "Months" ? f(st[p.key] || {}) : "–"}</td>`).join("")}</tr>`; });
+  t += `<tr><td class="grp" colspan="${P.length + 1}">For comparison: S&amp;P 500 above cash</td></tr>`;
+  [["Sharpe ratio", s => num(s.sharpe, 2)], ["Worst fall", s => pct(s.maxdd, 1)]].forEach(([lab, f]) => {
+    t += `<tr><td class="l">${lab}</td>${P.map(p => `<td>${sp[p.key] && sp[p.key].n >= 12 ? f(sp[p.key]) : "–"}</td>`).join("")}</tr>`; });
+  $("#headTable").innerHTML = t + "</tbody>";
+  $("#headNote").textContent = "Monthly returns after costs, above cash, traded one day after each month-end signal. Descriptive figures computed on this page's series; the registered results are in the register below.";
+  const live = st.live && st.live.n ? `${st.live.n} live months so far.` : "No live months yet: the live paper record starts after this export.";
+  $("#caveats").innerHTML = [
+    `The holdout Sharpe (${num(h.sharpe, 2)}) is ${fin(h.sharpe) && fin(d.sharpe) && d.sharpe > 0 ? Math.round(100 * h.sharpe / d.sharpe) + "%" : "a fraction"} of the design Sharpe (${num(d.sharpe, 2)}). Design years were used to build and choose the rules, so their numbers are flattered.`,
+    RP ? `Since 2 Dec 2026 the figure to plan on is the holdout Sharpe itself, ${num(RP.sharpe, 2)} (90% range ${num(RP.lo, 2)} to ${num(RP.hi, 2)}). It replaces the earlier registered 1.18, which an independent weakness check found not credible (TESTING_PROTOCOL 7.14; see Checks).` : `The registered expected Sharpe of 1.18 is not a usable expectation; plan on roughly 0.3-0.4.`,
+    `The one-time holdout was run on the whole book even though none of its parts had qualified under the rules (weakness check R04-R05). Part by part, the 2011-2026 results are weak; see Checks.`,
+    `The holdout report also found the book nearly flat in 2016-2020, and that doubling costs or trading a month late each roughly halves the holdout Sharpe (0.20 and 0.22).`,
+    `Paper only. These are simulated returns, not a trading account, and not investment advice. ${live}`].map(x => `<li>${x}</li>`).join("");
+}
+
+function renderPick(){
+  const k = PICK, s = strat(k);
+  $("#pickDesc").innerHTML = `<b>${esc(s.name || NAMES[k])}</b> <span class="pill">${esc(s.status || "")}</span> ${esc(s.description || "")}`;
+  const P = D.periods;
+  let t = `<thead><tr><th class="l">${esc(NAMES[k])}</th>${P.map(p => `<th>${esc(p.label)}</th>`).join("")}</tr></thead><tbody>`;
+  METRICS.forEach(([m, lab]) => { t += `<tr><td class="l">${lab}</td>${P.map(p => `<td>${statCells(D.stats[k][p.key], m)}</td>`).join("")}</tr>`; });
+  $("#pickTable").innerHTML = t + "</tbody>";
+}
+
+function renderPeriodTable(){
+  const P = D.periods;
+  $("#metricBtns").innerHTML = METRICS.filter(m => m[0] !== "n").map(([m, lab]) => `<button type="button" data-m="${m}" class="${m === METRIC ? "on" : ""}">${lab}</button>`).join("");
+  $("#metricBtns").querySelectorAll("button").forEach(b => b.onclick = () => { METRIC = b.dataset.m; renderPeriodTable(); });
+  let t = `<thead><tr><th class="l">Strategy</th>${P.map(p => `<th>${esc(p.label)}</th>`).join("")}</tr></thead><tbody>`;
+  GROUPS.forEach(([g, ks]) => { t += `<tr><td class="grp" colspan="${P.length + 1}">${g}</td></tr>`;
+    ks.forEach(k => { t += `<tr><td class="l">${esc(NAMES[k])}</td>${P.map(p => `<td>${statCells(D.stats[k][p.key], METRIC)}</td>`).join("")}</tr>`; }); });
+  $("#periodTable").innerHTML = t + "</tbody>";
+  $("#periodNote").textContent = "Fewer than 12 months: no figure. Alpha and beta are against the S&P 500's excess return; t values use Newey-West errors (6 lags), shown from 36 months.";
+}
+
+function qcolor(v){ if (!fin(v)) return "transparent"; const a = Math.abs(v);
+  if (a < 0.005) return css("--mid"); return v > 0 ? css(a > 0.04 ? "--pos-2" : "--pos") : css(a > 0.04 ? "--neg-2" : "--neg"); }
+function renderQuarters(){
+  $("#qBtns").innerHTML = [["book", "Book"], ["base", "BASE book"], ["spx", "S&P 500"]].map(([k, lab]) => `<button type="button" data-k="${k}" class="${k === QSER ? "on" : ""}">${lab}</button>`).join("");
+  $("#qBtns").querySelectorAll("button").forEach(b => b.onclick = () => { QSER = b.dataset.k; renderQuarters(); });
+  const Q = D.quarters, years = [...new Set(Q.map(q => q.q.slice(0, 4)))];
+  let t = `<thead><tr><th class="l">Year</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Year</th></tr></thead><tbody>`;
+  years.forEach(y => { let prod = 1, ok = true;
+    t += `<tr><td class="l">${y}</td>`;
+    for (let k = 1; k <= 4; k++){ const q = Q.find(z => z.q === `${y}Q${k}`); const v = q ? q[QSER] : null;
+      if (!q || !q.complete) ok = false; if (fin(v)) prod *= 1 + v;
+      t += `<td>${q ? `<span class="qcell" style="background:${qcolor(v)}" title="${q.complete ? "" : "partial quarter"}">${pct(v, 1, true)}${q.complete ? "" : "*"}</span>` : ""}</td>`; }
+    t += `<td><b>${ok ? pct(prod - 1, 1, true) : "–"}</b></td></tr>`; });
+  $("#qTable").innerHTML = t + "</tbody>";
+}
+
+const BADGE = {"book": "b-book", "benchmark": "b-benchmark", "pod of the book": "b-pod", "watch list (Incubator)": "b-watch", "watch list (undecided)": "b-und", "set aside (Shelved)": "b-shelf"};
+function renderRegister(){
+  const order = ["book", "benchmark", "pod of the book", "watch list (Incubator)", "watch list (undecided)", "set aside (Shelved)"];
+  const heads = {"book": "The book", "benchmark": "Yardsticks", "pod of the book": "Parts of the book", "watch list (Incubator)": "Watch list (Incubator)", "watch list (undecided)": "Watch list (undecided: own falsifier holds)", "set aside (Shelved)": "Set aside (Shelved)"};
+  let h = "";
+  order.forEach(st => { const items = D.strategies.filter(s => s.status === st); if (!items.length) return;
+    h += `<div class="card reg"><h3>${heads[st]}</h3>`;
+    items.forEach(s => { h += `<details class="item"${s.key === "book" ? " open" : ""}><summary><span class="head"><span class="name">${esc(s.name)}</span><span class="badge ${BADGE[s.status] || ""}">${esc(s.status)}</span><span class="tiny">${esc(s.family || "")} · ${(s.tests || []).length} registered lines</span></span>`;
+      h += `<span class="small desc">${esc(s.description || "")}</span></summary>`;
+      if (s.why) h += `<p class="small" style="margin:.4em 0"><b>Why set aside:</b> ${esc(s.why)}</p>`;
+      if (s.status_note) h += `<p class="tiny" style="margin:.3em 0">${esc(s.status_note)}${s.config ? " · " + esc(s.config) : ""}</p>`;
+      if (s.tests && s.tests.length){ h += `<ul class="tests">`;
+        s.tests.forEach(t => { h += `<li>${esc(t.summary)}<div class="verb mono"><span class="src">${esc(t.source)}</span> ${esc(t.text)}</div></li>`; });
+        h += `</ul>`; }
+      h += `</details>`; });
+    h += `</div>`; });
+  $("#reg").innerHTML = h;
+}
+
+/* ---------------------------------------------------------------- checks (TESTING_PROTOCOL 7.14) */
+const RNAME = {book: "Book", base: "BASE book", trend: "Trend", carry: "Carry", econ: "Economic trend", value: "Value",
+  c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener",
+  "equal-risk pods": "Four parts, equal risk", "45/25/15/15 risk-share pods": "Four parts, book's shares"};
+const RDC = {"shown": "rd-shown", "undecided": "rd-und", "shown not to work": "rd-not"};
+function hchart(host, rows, o){   // horizontal dot / range chart: rows [{label, marks:[{v, color, open, lo, hi}]}]
+  host.innerHTML = ""; if (!rows.length) return;
+  const W = Math.max(280, host.clientWidth), narrow = W < 560, rh = o.rh || 30, labW = narrow ? 110 : 190;
+  const H = rows.length * rh + 34, m = {l: labW, r: 16, t: 8, b: 24}, pw = W - m.l - m.r;
+  let lo = o.lo, hi = o.hi; const X = v => m.l + (v - lo) / (hi - lo) * pw;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": o.aria || "chart"}, host);
+  const st = niceStep(hi - lo, narrow ? 4 : 8);
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st){ const x = X(v);
+    el("line", {x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: css(Math.abs(v) < 1e-9 ? "--muted-line" : "--grid"), "stroke-width": 1}, svg);
+    const t = el("text", {x, y: H - 8, "text-anchor": "middle"}, svg); t.textContent = num(v, Math.abs(st) < 0.5 ? 1 : 0); }
+  (o.refs || []).forEach(r => { const x = X(r.v); el("line", {x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: r.color, "stroke-width": 1.5, "stroke-dasharray": "4 3"}, svg); });
+  rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+    const t = el("text", {x: m.l - 8, y: y + 4, "text-anchor": "end", class: "lab"}, svg); t.textContent = r.label;
+    r.marks.forEach((k, j) => { const yy = y + (r.marks.length > 1 ? (j - (r.marks.length - 1) / 2) * 9 : 0);
+      if (fin(k.lo) && fin(k.hi)) el("line", {x1: X(k.lo), x2: X(k.hi), y1: yy, y2: yy, stroke: k.color, "stroke-width": 3, "stroke-linecap": "round", opacity: .45}, svg);
+      if (fin(k.from)) el("line", {x1: X(k.from), x2: X(k.v), y1: yy, y2: yy, stroke: k.color, "stroke-width": 2}, svg);
+      if (fin(k.from)) el("circle", {cx: X(k.from), cy: yy, r: 4.5, fill: css("--surface"), stroke: k.color, "stroke-width": 2}, svg);
+      el("circle", {cx: X(k.v), cy: yy, r: 5, fill: k.color, stroke: css("--surface"), "stroke-width": 1.5}, svg); }); });
+}
+function renderChecks(){
+  const R = D.repairs, sec = $("#checks"); if (!R){ sec.hidden = true; return; } sec.hidden = false;
+  const C = COLORS(), P = R.planning;
+  $("#planSR").textContent = num(P.sharpe, 2);
+  $("#planTxt").innerHTML = `Sharpe of the book on the 2011-2026 years nobody had seen, with its 90% range <b>${num(P.lo, 2)} to ${num(P.hi, 2)}</b>. It replaces the registered 1.18. Any backtest figure here should be read beside the same figure times ${num(P.ratio, 2)}, the share of the design Sharpe that survived.`;
+  const vr = Object.entries(P.variants);
+  hchart($("#chPlan"), [{label: "Planning figure", marks: [{v: P.sharpe, lo: P.lo, hi: P.hi, color: C[0]}]},
+    {label: "Registered (dropped)", marks: [{v: P.registered_expected, color: C[1]}]}, {label: "Design (fitted)", marks: [{v: P.design, color: C[2]}]}],
+    {lo: -0.2, hi: 1.6, aria: "Planning Sharpe with range"});
+  $("#planNote").textContent = "Other figures printed beside it and not used: " + vr.map(([k, v]) => `${k}: ${num(v, 2)}`).join(" · ") +
+    `. Live warning line: a 36-month Sharpe below ${num(P.band36, 2)}.`;
+  // AQR
+  const A = R.aqr || [], lab = {book: "Whole book", trend: "Trend", carry: "Carry", value: "Value"};
+  legend($("#lgAqr"), [{name: "Ours", color: C[0]}, {name: "AQR public factor", color: C[1]}]);
+  hchart($("#chAqr"), A.map(a => ({label: lab[a.ours], marks: [{from: a.ours_design, v: a.ours_after, color: C[0]}, {from: a.aqr_design, v: a.aqr_after, color: C[1]}]})),
+    {lo: -0.4, hi: 1.6, rh: 38, aria: "Sharpe before and after 2011, ours and AQR"});
+  let t = `<thead><tr><th class="l">Ours</th><th class="l">AQR factor</th><th>Ours to 2010</th><th>Ours 2011+</th><th>AQR to 2010</th><th>AQR 2011+</th><th class="l">Reading</th></tr></thead><tbody>`;
+  A.forEach(a => { t += `<tr><td class="l">${lab[a.ours]}</td><td class="l">${esc(a.aqr)}</td><td>${num(a.ours_design, 2)} <span class="tiny">(from ${esc(a.ours_first)})</span></td><td>${num(a.ours_after, 2)}</td><td>${num(a.aqr_design, 2)} <span class="tiny">(from ${esc(a.aqr_first)})</span></td><td>${num(a.aqr_after, 2)} <span class="tiny">(to ${esc(a.aqr_last)})</span></td><td class="l small">${a.reading === "ours only" ? "drop is ours only" : "drop shared with the published factor"}</td></tr>`; });
+  $("#aqrTable").innerHTML = t + "</tbody>";
+  // three-way
+  const items = [...new Set(R.reading.map(r => r.item))];
+  t = `<thead><tr><th class="l">Item</th><th>Design Sharpe (range)</th><th class="l">Reading</th><th>2011-2026 Sharpe (range)</th><th class="l">Reading</th><th class="l">Registered label</th></tr></thead><tbody>`;
+  items.forEach(k => { const d = R.reading.find(r => r.item === k && r.period === "design"), h = R.reading.find(r => r.item === k && r.period === "holdout");
+    const cell = r => !r ? `<td>–</td><td></td>` : `<td>${num(r.sharpe, 2)} <span class="tiny">(${num(r.lo, 2)} to ${num(r.hi, 2)})</span></td><td class="l">` +
+      (r.judged ? `<span class="rd ${RDC[r.reading]}">${r.reading}</span>${r.reading_b !== r.reading ? ` <span class="tiny">(${r.reading_b} if any Incubator label counted)</span>` : ""}` : `<span class="tiny muted">${esc(r.reading)}</span>`) + `</td>`;
+    t += `<tr><td class="l">${RNAME[k] || k}</td>${cell(d)}${cell(h)}<td class="l tiny">${esc((d && d.label) || (h && h.label) || "")}</td></tr>`; });
+  $("#readTable").innerHTML = t + "</tbody>";
+  // six marks
+  const mk = (v, ok) => `<span class="${ok ? "ok" : "no"}">${v}</span>`;
+  t = `<thead><tr><th class="l">2011-2026</th><th>Sharpe</th><th>Worst fall</th><th>Corr. S&amp;P</th><th>2022</th><th>Quarters up</th><th>Worst qtr</th><th>Met</th></tr></thead><tbody>`;
+  R.r04.forEach(r => { t += `<tr><td class="l">${RNAME[r.item] || r.item}</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; });
+  if (R.tsmom_criteria){ const r = R.tsmom_criteria; t += `<tr><td class="grp" colspan="8">Outside yardstick</td></tr><tr><td class="l">AQR trend factor (TSMOM, to ${esc(r.end)})</td><td>${mk(num(r.sharpe, 2), r.sharpe >= 0.3)}</td><td>${mk(pct(r.worst_fall, 1), r.worst_fall > -0.25)}</td><td>${mk(num(r.corr_spx, 2), r.corr_spx <= 0.3)}</td><td>${mk(pct(r.y2022, 1, true), r.y2022 > 0)}</td><td>${mk(pct(r.q_pos, 0), r.q_pos >= 0.5)}</td><td>${mk(pct(r.q_worst, 1), r.q_worst > -0.125)}</td><td><b>${r.met} of 6</b></td></tr>`; }
+  $("#r04Table").innerHTML = t + "</tbody>" + (R.tsmom_criteria ? `<caption class="tiny" style="caption-side:bottom;text-align:left;padding-top:6px">AQR's trend factor runs at ${pct(R.tsmom_criteria.vol, 1)} volatility; restated at 10% like the book, its worst fall is ${pct(R.tsmom_criteria.fall10, 1)} and it meets ${R.tsmom_criteria.met10} of 6. Economic trend's figures are set by one month (${esc(R.econ_flag.month)}, ${pct(R.econ_flag.ret, 1)}); the PC job checks whether that month is real.</caption>` : "");
+  const PC = D.repairs_pc, C2 = COLORS();
+  if (PC){ const parts = ["trend", "carry", "econ", "value", "costs"], lab = {trend: "Trend", carry: "Carry", econ: "Economic trend", value: "Value", costs: "Trading costs"};
+    legend($("#lgInside"), [{name: "Design 1975-2010", color: C2[2]}, {name: "Holdout 2011-2026", color: C2[0]}]);
+    hchart($("#chInside"), parts.map(k => ({label: lab[k], marks: [{v: PC.r17.design[k].contrib, color: C2[2], lo: 0, hi: PC.r17.design[k].contrib}, {v: PC.r17.holdout[k].contrib, color: C2[0], lo: 0, hi: PC.r17.holdout[k].contrib}]})).concat(
+      [{label: "Book (sum)", marks: [{v: PC.r17.design.book, color: C2[2]}, {v: PC.r17.holdout.book, color: C2[0]}]}]), {lo: -0.2, hi: 1.6, rh: 34, aria: "Sharpe contributions"});
+    $("#insideNote").textContent = `Holdout: trend ${num(PC.r17.holdout.trend.contrib, 2, true)}, carry ${num(PC.r17.holdout.carry.contrib, 2, true)}, economic trend ${num(PC.r17.holdout.econ.contrib, 2, true)}, value ${num(PC.r17.holdout.value.contrib, 2, true)}, caps ${num(PC.r17.holdout.caps.contrib, 2, true)}, costs ${num(PC.r17.holdout.costs.contrib, 2, true)} = ${num(PC.r17.holdout.book, 2)}. Costs took about ${num(-PC.r17.holdout.costs.mean, 1)}% a year in both periods. The book's overall risk scaling did not rise after 2010 (average ${num(PC.scaler["1990-2010"], 3)} in 1990-2010, ${num(PC.scaler["2021-01..2026-09"], 3)} in 2021-26).`;
+  } else { $("#insideCard").hidden = true; }
+  const P2 = D.repairs_pc2;
+  if (P2){ const r = (lab, o) => `<tr><td class="l" style="white-space:normal">${lab}</td><td>${num(o.design, 2)}</td><td>${num(o.holdout, 2)}</td></tr>`;
+    $("#pc2Table").innerHTML = `<thead><tr><th class="l">Input replaced</th><th>1975-2010</th><th>2011-2026</th></tr></thead><tbody>` +
+      r("None: the book as run", P2.r13.as_run) +
+      r("Our cost table x 6 before 1993 and x 2 in 1993-2002 (trading was dearer then)", P2.r13.a) +
+      r("Published cost table (Hurst, Ooi and Pedersen 2017) with the same era steps", P2.r13.b) +
+      r("Published cost table, no era steps", P2.r13.c) +
+      r(`Missing commodity months filled from daily prices (missing market-months ${P2.r18.missing_before.design} to ${P2.r18.missing_after.design} before 2011, ${P2.r18.missing_before.holdout} to ${P2.r18.missing_after.holdout} after)`, P2.r18.book) +
+      r("US inflation as first published, not as later revised", P2.r09.card_rule) +
+      r("Era costs (our table), filled months and first-published inflation together", P2.all) + "</tbody>";
+    const bad = P2.r10.markets.filter(m => m.doubtful).map(m => m.market.replace("cm_", "")).join(", ");
+    $("#pc2Note").textContent = `Free commodity returns against LSEG front-contract returns, months before 2011: ${P2.r10.n} markets compared, median correlation ${num(P2.r10.corr_median, 2)}, lowest ${num(P2.r10.corr_worst, 2)}. ${P2.r10.doubtful} markets differ by more than the limit set beforehand (correlation under 0.9 or an average gap over 1 point a month): ${bad}. Source: PC job gm_repairs_v2.`;
+  } else { $("#pc2Card").hidden = true; }
+  const r17 = R.r17 || {}, r16 = R.r16 || {};
+  $("#findings").innerHTML = [
+    PC ? `<b>The book's 0.37 is now explained.</b> Inside the book, trend contributed ${num(PC.r17.holdout.trend.contrib, 2)} of Sharpe in 2011-2026, carry ${num(PC.r17.holdout.carry.contrib, 2)}, economic trend ${num(PC.r17.holdout.econ.contrib, 2)} and value nothing; trading costs took ${num(-PC.r17.holdout.costs.contrib, 2)}. The parts shown alone on this page look weaker (0.05 when mixed) mainly because each alone pays its own trading costs and uses its own risk scaling; inside the book they share both (not split further). The book did not gain by taking more risk after 2010.` : `<b>The parts don't add up to the book yet.</b> In the design years, the four parts mixed in the book's own shares track the book closely (Sharpe ${num(r17.design_mix, 2)} against ${num(r17.design_book, 2)}, correlation ${num(r17.design_corr, 2)}). In 2011-2026 the same mix gives only ${num(r17.mix_share, 2)} against ${num(r17.book, 2)} for the book (${num(r17.ex_mix, 2)} against ${num(r17.ex_book, 2)} without ${esc(r17.ex_month)}). Something inside the book, such as its overall risk scaling, caps or costs, may account for the gap. A job on the PC will split the book's return into its parts; until then the book's 0.37 is not fully explained.`,
+    PC ? `<b>The "worst month" test that emptied the core book is too strict.</b> On invented data where a part truly works, it wrongly rejects that part ${pct(Math.min(...PC.r05_synth.map(r => r.fail3)), 0)} to ${pct(Math.max(...PC.r05_synth.map(r => r.fail3)), 0)} of the time. With the failed Value part left out of the comparison, trend would have cleared it (worst fall ${num(PC.r05.find(r => r.form === "Value-out form" && r.part === "trend").fall, 1, true)} points, worst month ${num(PC.r05.find(r => r.form === "Value-out form" && r.part === "trend").month, 1, true)} points better); carry still would not. Nothing is re-labelled from this: it is a description.` : "",
+    PC ? `<b>Choices made on the design years did not matter after 2010.</b> The rival book that lost the design-years comparison earned ${num(PC.r21.challenger, 2)} in 2011-2026, about the same as ours (${num(PC.r21.book, 2)}). Taking out the markets whose data breaks during 2011-2026 lowers the book's result (to ${num(PC.r27[0].holdout, 2)}), so the breaks did not flatter it. The independent rebuild matches the engine within 0.02 of Sharpe for every part.` : "",
+    PC && PC.r18 ? `<b>Missing commodity months found.</b> ${PC.r18.design.missing} of ${PC.r18.design.of} commodity months before 2011 (and ${PC.r18.holdout.missing} of ${PC.r18.holdout.of} after) have no return. Cause: the free monthly futures files skip a monthly bar now and then, and each missing bar removes two months. Replacing them (daily data or LSEG) is the next data repair.` : "",
+    `<b>One month dominates Economic trend.</b> Run alone, it lost ${pct(-(R.econ_flag.ret), 1).replace("+", "")} in ${esc(R.econ_flag.month)} (about ${num(R.econ_flag.sds, 0)} times its usual monthly swing) while the book gained ${pct(R.econ_flag.book, 1, true)}. Without that month its 2011-2026 Sharpe is ${num(R.econ_flag.sharpe_without, 2)}. ${PC ? `Inside the book the same part contributed ${num(PC.r17.holdout.econ.contrib, 2, true)} (own Sharpe ${num(PC.r17.holdout.econ.own, 2)} before costs), so the big loss belongs to the stand-alone version only.` : "The PC job checks whether this is real or a quirk of how the part is scaled when run alone."}`,
+    `<b>The easy marks.</b> The book ran at ${pct(r16.vol, 1)} volatility, below its 10% target, which makes the fall limits easier. Scaled to 10%, its worst fall would be about ${pct(r16.fall10, 0)} and its worst quarter about ${pct(r16.q10, 0)}: still inside the marks, but closer. AQR's public trend factor also gained in 2022, so "2022 positive" was an easy mark for this kind of book.`,
+    `<b>Two watch-list rules downgraded.</b> "Steepener" and "Disinflation steepener" (the same US 2-year/10-year trade) are now "undecided": their own built-in disproof test holds. They stay on the watch list for the live record only.`,
+    `<b>Rule changes made after seeing a result: 5.</b> From now on every rule change needs a separate referee, the old result printed beside the new, and your yes when it changes a verdict.`,
+    `<b>Still open.</b> 37 weak points were mapped: 7 fixed, 6 more answered on this page, 7 need a job on the PC (${PC ? "5 answered by the December job" : "5 being built now"}), 8 need new data, an outside source or your yes (opening the 45 set-aside markets), 7 change how future work is done, 2 need no action. Map: docs/research/weakness_check/REPAIR_PLAN_2026-12.md.`].filter(x => x).map(x => `<li>${x}</li>`).join("");
+}
+
+function renderAll(){ renderHead(); renderPick(); renderPeriodTable(); renderQuarters(); renderRegister(); renderChecks(); renderCharts(); }
+
+async function start(){
+  const buf = await (await fetch("data/data.bin", {cache: "no-cache"})).arrayBuffer();
+  D = await openBlob(buf);
+  $("#lock").hidden = true; $("#shell").hidden = false;
+  $("#pick").innerHTML = GROUPS.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}">${esc(NAMES[k])}</option>`).join("")}</optgroup>`).join("");
+  $("#pick").value = PICK;
+  $("#pick").onchange = () => { PICK = $("#pick").value; renderPick(); renderCharts(); };
+  $("#addCash").onchange = renderCharts;
+  const M = D.meta;
+  $("#foot").textContent = `Data ${mlab(M.first)} to ${mlab(M.last)} (${M.months} months; holdout to ${M.holdout_end ? mlab(M.holdout_end) : "–"}; live months ${M.live_months}). Built ${M.built} · ${M.version}. Paper research, not investment advice.`;
+  renderAll();
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderCharts, 150); });
+}
+function showLock(msg){ $("#shell").hidden = true; $("#lock").hidden = false; $("#lockMsg").textContent = msg; $("#pw").focus(); }
+$("#lockForm").addEventListener("submit", async ev => {
+  ev.preventDefault(); const btn = $("#unlockBtn"); btn.disabled = true; btn.textContent = "Opening…"; $("#lockMsg").textContent = "";
+  try {
+    const typed = $("#pw").value; let k = await deriveKey(typed), ok = await tryKey(k);
+    if (!ok && typed.trim() !== typed){ k = await deriveKey(typed.trim()); ok = await tryKey(k); }
+    if (!ok){ $("#lockMsg").textContent = "That password didn't open the data. Check it and try again."; return; }
+    const kj = JSON.stringify({salt: INFO.salt, k: toB64(await crypto.subtle.exportKey("raw", k))});
+    sess.set("mb-key", kj); if ($("#remember").checked) store.set("mb-key", kj);
+    $("#pw").value = ""; await start();
+  } catch(e){ $("#lockMsg").textContent = "Couldn't open the data: " + e.message; }
+  finally { btn.disabled = false; btn.textContent = "Open"; }
+});
+(async () => {
+  try { INFO = await (await fetch("data/keyinfo.json", {cache: "no-cache"})).json(); }
+  catch(e){ showLock("No data yet: the site has not been published."); return; }
+  if (INFO.plain){ await start(); return; }
+  const saved = sess.get("mb-key") || store.get("mb-key");
+  if (saved){ try { const {salt, k} = JSON.parse(saved);
+      if (salt === INFO.salt){ const key = await crypto.subtle.importKey("raw", b64(k), {name: "AES-GCM"}, true, ["decrypt"]);
+        if (await tryKey(key)){ await start(); return; } } } catch(e){}
+    store.del("mb-key"); sess.del("mb-key"); }
+  showLock("");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/board.html
+  Cache-Control: no-cache
+/record.html
+  Cache-Control: no-cache
+/episodes.html
+  Cache-Control: no-cache
+/trend.html
+  Cache-Control: no-cache
+/carry.html
+  Cache-Control: no-cache
+/value.html
+  Cache-Control: no-cache
+/econ.html
+  Cache-Control: no-cache
+/portfolio.html
+  Cache-Control: no-cache
+/book.html
+  Cache-Control: no-cache
+/watch.html
+  Cache-Control: no-cache
+/situations.html
+  Cache-Control: no-cache
+/time-machine.html
+  Cache-Control: no-cache
+/track-record.html
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-cache
