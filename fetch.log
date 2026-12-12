@@ -1,0 +1,7 @@
+== fetch
+/home/runner/work/stock-screener/stock-screener/macro/fetch.py:119: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+  dt = pd.to_datetime(d.iloc[:, 0], errors="coerce")
+fetch: 93 ok, 1 failed ['CAPE']; FRED key set
+== research_fetch
+research fetch: 797 ok (0 kept from the previous run), 30 failed in 836s: ['Y_CYB', 'XTEXVA01TWM667S', 'PSILVERUSDM', 'RBEUBIS', 'CES1000000001', 'IRLTLT01INM156N', 'IR3TIB01INM156N', 'CPALTT01AUM659N', 'CPALTT01NZM659N', 'CPALTT01TWM659N', 'CPALTT01EZM659N', 'NAEXKP01CNQ657S', 'INTGSTINM193N', 'DEXGEUS', 'DEXFRUS', 'DEXITUS', 'french_intl_countries.zip', 'dallas_korea_indProd.xls', 'dallas_korea_realGDP.xls', 'msci_world', 'msci_em', 'msci_korea', 'msci_brazil', 'msci_china', 'msci_india', 'msci_japan', 'msci_taiwan', 'msci_mexico', 'msci_eafe', 'msci_acwi']
+done in 939s
