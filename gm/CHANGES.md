@@ -4,6 +4,97 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
+Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily
+exchange-rate files (H.10, gm.panel.DEX, the first source of gm/panel.py fx_usd_value) ended on 2026-11-23. gm/panel.py
+takes a month's value as the last observation dated in that month that a file holds on the day of the run, so
+November's currency returns, and those of the currency-hedged stock markets, were the returns to 23 November, and
+were recorded "official" for Carry (-0.65%, full month -0.08%) and Value (+0.10%, full month +0.59%) with no flag
+(read-only run 48975093918: BRL, MXN, KRW, CAD, JPY recorded returns equal the returns to the 23 November values
+within the ledger's rounding). The referee found the same class of fault in two more places: (1) the lines earn the
+next-day form (gm/execution.py k1_returns): a month's return also uses each market's daily price on the first NYSE
+day of the next month, and without it the engine falls back silently to the month-end form (frozen inputs, August
+2026, Fed files complete to 31 August but nothing on 1 September: Carry -0.70 point, Value +0.45, book -0.16); (2) when
+a fetch fails, the workflow keeps the copy restored from branch macro-data (264d0a2, 2026-11-01): Fed files to
+2026-10-23, DGS10 to 2026-10-28, Yahoo daily files to 2026-10-30. Rows recorded so far are not affected: 2026-10 and
+2026-11 were restated on 2026-12-12 from files that reach December. No rule, weight, threshold, market, label,
+verdict or number of the frozen record changes; gm/ files are not edited (everything runs in tools/gm_live).
+1. Scope = the DAILY SERIES the engine reads, listed by code from gm/panel.py's and gm/daily.py's own tables:
+   (a) the 17 Fed H.10 files of gm.panel.DEX; (b) DGS2, DGS5, DGS10, DGS30, DFII10, T10YIE; (c) ten central-bank
+   series as gm.daily.cb_daily(cc, n) reads them: DE 2 and 10 (cb_de_2y.csv, cb_de_10y.csv), JP 2 and 10
+   (cb_jp_jgb_all.csv and cb_jp_jgb_recent.csv together), GB 5 and 10 (cb_gb_yields.csv), CA 2 and 10
+   (cb_ca_yields.csv), AU 2 and 10 (cb_au_f2_hist.xls and cb_au_f2.csv together); (d) the 16 EIA files
+   eia_{cl,ng,ho,rb}{1,2,3,4}.xls; (e) the 30 Yahoo daily files D_<symbol>.csv of gm.daily EQ_DAILY and CM_DAILY;
+   (f) every stooq file S_<name>.csv that gm/panel.py asks for, when it exists (none today: stooq is switched off).
+   Not in scope: monthly files (at most 3 observations dated in any calendar month), among them the 78 Yahoo monthly
+   files (data entry D4), cb_de_10y_m.csv, cb_de_2y_m.csv, cb_ca_yields_legacy.csv, the FRED/OECD/BIS monthly files,
+   French, AQR, World Bank, the manual MSCI file and the OECD SDMX files; and the card rule input files
+   (card_inputs.FILES), which enter decisions only and keep their own staleness flag (strategy record item 9).
+2. Calendar: NYSE days = the ^GSPC daily dates, as now. f(m) = the first NYSE day of month m.
+3. A series is COMPLETE for earning month t when it holds an observation dated on or after f(t+1); otherwise it is
+   EARLY for t. (This covers the month-end value of t and the next-day price on f(t+1); a local holiday at month end
+   resolves when the source has passed it; no cutoff and no tolerance.) An EARLY series is STALE when its last
+   observation is more than 14 calendar days before the run date.
+4. Dead list: the 16 EIA files, last observation 2024-04-05 (they also end there on branch macro-data, and the live
+   energy returns equal the frozen ones). A dead series is ignored while its last observation is that date. If it
+   shows a later one, the markets it feeds (item 5) are held with the reason "dead source revived: <file>" and a
+   health flag (id dead_source, level on); taking it back into the engine needs its own entry. A series not on this
+   list that stops is EARLY in every later month until an entry deals with it.
+5. Markets per series (a fixed table built by code; a superset, no "winning source" logic): Fed currency c -> the
+   currency market of c (gm.panel.FXM) and every stock market quoted in c (gm.panel.EQUITY); DGSn -> bd_us_<n>y, DGS2
+   and DGS10 also sp_us_2s10s, DGS10 also sp_us_breakeven10; DFII10, T10YIE -> sp_us_breakeven10; central-bank series
+   (cc, n) -> the BONDS market (cc, 10) for n = 10 and the SHORT market (cc, n), DE also sp_de_2s10s; EIA root -> its
+   gm.panel.EIA_ROOT market; Yahoo daily symbol -> its EQ_DAILY / CM_DAILY market; stooq file -> the markets of
+   gm.panel's tables that read it (STQ_Y, STQ_FX by currency as for the Fed, EQUITY index fallbacks, COMMOD).
+6. Effect, in tools/gm_live/record.py only, for every line that earns engine returns (book, base, trend, carry, econ,
+   value, risk, c2r1, c3r2, c4r1, c4r5) and every live earning month t of the run:
+   (a) the line is "held, not verified" when it held into t (position decided at t-1 not zero, the test of
+       held_without_return, card positions included) a market of an EARLY series;
+   (b) every engine line (book, base, trend, carry, econ, value, risk) is held when an EARLY series has no observation
+       dated on or after f(t) (the positions of t-1 that earn t were set without it);
+   (c) reason text, added to the line's other reasons: "daily source not complete for <t> (needs data dated <f(t+1)>
+       or later): <series names, sorted, comma-separated>" and for (b) "; the decision of <t-1> was made before
+       <series names> reached <f(t)>". No date of the day in the text, so the same early state gives the same text;
+   (d) it is a month-level reason, but under amendment A1 an official row whose value has not moved beyond the
+       restatement tolerance stays official whatever D5 says (as with the two gates);
+   (e) when f(t+1) is not in the ^GSPC dates the existing reason "holding cut at the month-end" applies alone;
+   (f) S&P 500 and cash keep their rules. Later runs restate by the existing rules (A1, A2); old rows are kept.
+7. Decision and positions: unchanged (decision month rule, D4's settled-month rule, COVER, the positions gate). When
+   any series is EARLY for the decision month, the health flag early_source (line all; level "waiting" when no
+   EARLY series is STALE, "on" otherwise) names each EARLY series with its last observation date, the lines and
+   months held, and says that the decision just published used these series and is restated when they are complete.
+8. Data entry D4, item 5, changed in one point: a kind F month whose value comes from the daily file D_<symbol>.csv
+   is appended to the store only when that daily file is COMPLETE for the month (item 3); until then the month is used
+   in the run, not stored, and named open in the status. Nothing else in D4 changes; no stored value changes. Rows
+   written with D5 keep a tool string ending in "-d4" (D4 item 8 reads that suffix).
+9. Reported every run (status.md and the run's d4/ report folder): the D5 table (series, file(s), last observation,
+   f(t+1) of each live month, COMPLETE / EARLY / STALE / dead, markets) and, per line and live month, the status with
+   and without D5 (old beside new; D5 changes statuses, never a value).
+10. Not changed: every file under gm/; the frozen record and its inputs (the frozen record's April 2024 energy returns,
+    which end on 5 April because the EIA files stop there, stay as they are: locked, spent months); both gates and
+    their thresholds; D3; D4 except item 8 here; the weekly estimate (its figures are estimates); the card lines'
+    decisions; every verdict, pass mark and locked data set.
+11. Known effects, accepted: on the run of the 4th the Fed's weekly file rarely reaches the new month's first trading
+    day, so the engine lines will usually be held on the 4th and official on the 10th. December 2026: f(2027-01) =
+    2027-01-04 and the Fed's week of 4-8 January appears on 2027-01-11, so the scheduled runs of 4 and 10 January
+    cannot verify December; a monthly run started by hand on or after 2027-01-12 can, otherwise the run of 2027-02-04.
+12. Old beside new at registration: (a) the months on record (2026-10, 2026-11) are complete under D5 with today's
+    files: no status changes, to be shown by the dry run of item 14 (c); (b) test world with the Fed files cut at
+    2026-11-23 (as on 7 December): the engine lines held for 2026-11, Carry and Value included; the card lines, S&P
+    500 and cash official; (c) test world with the Fed files complete to 2026-11-30 but nothing on 2026-12-01: the
+    same holds (the proposed cutoff would have passed it). The downloads of 7 December were not kept, so that run
+    itself cannot be repeated.
+13. Running count of rule changes after a result (7.14 item 6 (d)): 12 (11 + this entry; item 8 is part of the same
+    rule and was written before any affected result). No deciding verdict, pass mark or locked data changes (only
+    statuses and the timing of a store append), so the user's yes is not required; the user is told in plain words.
+14. Before switch-on, in this order: (a) code by an Opus builder that neither proposed nor refereed D5, in tools/gm_live
+    only, with tests T1-T15 of the referee's review section 5 (tests/run_tests.py ALL TESTS PASSED, including
+    tests/gm_store_smoke.py and tests/gm_record_smoke.py); (b) an independent code check by an agent that neither
+    proposed, refereed nor built it; (c) a dry run on the runner that writes nothing (`gh workflow run
+    gm_live_d4_dry.yml --ref main`, read origin/gm-live-dry:status.md), result appended below this entry; (d) switch on
+    before the scheduled run of 2027-01-04 (if the workflows need no change, switching on = merging the code after (a)-
+    (c); any workflow change goes to all three copies of each workflow, with "[skip actions]").
+
 ## data: D4, an append-only store for the monthly prices of the 78 Yahoo files; month-end prices of the 16 front futures from their daily files from 2026-10 (proposed 2026-12-11 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md; registered BEFORE any code; NOT IN FORCE until the checks of item 14 pass)
 Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late)
 ended "FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance. The read-only
