@@ -381,3 +381,90 @@ record move forward again, where the old method fails.
 One fix is needed first. When the continuity check fails, the run should end as a plain "failed, nothing recorded".
 At the moment it crashes with an error instead, because the S&P and cash lines are always marked official. The
 switch-on also has to update two draft copies, or the test suite fails.
+
+## RECHECK 2026-12-12 (corrections round, commit 645a9c3)
+
+The same independent checker wrote this recheck. I worked in a fresh clone and a private scratch folder
+(/tmp/claude-0/-home-claude/a8a60852-162d-5d9b-8463-3f9415508c73/scratchpad/d4_recheck/) and checked only what changed
+in 645a9c3. Nothing was changed in the code. No workflow was started, and nothing was pushed except this file.
+
+### Verdict: APPROVED WITH CORRECTIONS
+
+The code may be switched on as it stands. MUST 1 does exactly what item 11 (b) says and leaves no side door. With D4
+off, the outputs are still byte-identical to 6a34474, on a PASS world and on a FAIL world. T12 is a real end-to-end
+test: it catches all three leaks I planted. The new text writer reproduces the seed byte for byte.
+
+One small change to the DRAFT is needed in the switch-on commit itself (MUST R1 below; it is not a code change). As
+drafted, a GitHub re-run of the same run id on the same day would overwrite that run's d4/ report folder in
+gm-live-record.
+
+| Item | What I ran | What it showed |
+|---|---|---|
+| A. MUST 1 | Read the hunk. Ran record.py with `--store` on my own gate-FAIL world (frozen inputs + invented months to 2026-12-10; US 10-year yields shifted from 2023; prior ledgers from gm-live-record). Removed the fix in a scratch copy (`if False:`) and ran T11. | FAIL world: GATE CONTINUITY FAIL; it printed "D4 item 11 (b): positions gate FAIL - nothing recorded, nothing appended"; exit 0; status.md "## Result: FAIL - nothing written" with the gate report; changes.json `{"positions": false, "returns": false, "positions_gate": false}`; returns.csv = the 30 input rows; ledger = input ledger; no latest.json; no d4_append.csv; store byte-identical to the seed; invariant "0 official rows"; health.json flags include pos_gate and price_store (no error flag). Fix removed: T11 FAILS with "ERROR RuntimeError: D4 invariant failed: prices behind official rows not in the store: Y_000001_SS.csv 2026-10, ...", exit 2. Fix restored: T11 ok. No side door: the append plan is written only when `pos_ok`; the invariant sees no new official row; lines.json is carried; the decision-month line and health are written as before. PASS path: the only code change sits in the `not pos_ok` branch. On my PASS world, 645a9c3 against f9f90fd (tool string masked) gives the same ledger.csv.gz, lines.json, returns.csv, health.json and changes.json. d4_append.csv, latest.json (inputs digest), d4_report and status differ only because 1.0.1 now keeps the full repr text of the invented 16-17-digit values. Those values differ by at most 1e-15 relative and change no ledger or return figure. Real Yahoo values have at most 6 decimals: the runner's second dry run 48963177049 gives the same 156 rows, values and sources as the first. |
+| B. D4 off = 6a34474 | record.py without `--store`, new code against the earlier outputs of 6a34474 on identical inputs; run minute masked. | PASS world (frozen inputs, `--today 2026-11-04`): changes, health, latest, ledger.csv.gz, lines, returns, status all SAME. FAIL world (w7, `--today 2026-12-11`, the method before D4 fails the gate): changes, health, ledger.csv.gz, lines, returns, status all SAME. So a FAIL without `--store` still records its held rows exactly as before. |
+| C. T12 end to end | My runner `my/run_t1112.py` runs T11+T12 on a scratch copy with: break 3 (old method computed first + gm.panel.Y not restored); break 4 (the method before D4 reads the rebuilt store files instead of the fresh downloads); break 5 (the D4 run reads the fresh downloads: they are copied back over the rebuilt files right after the rebuild). | break 3: CAUGHT ("a run did not finish with a recorded decision": the D4 run's gate fails). break 4: CAUGHT (old-method lines = run without `--store`: False; gate equal: False). break 5: CAUGHT (the D4 run's gate fails). Unbroken (in the full suite): T12 ok. Decision month D4 2026-11 = without the old method 2026-11; the old method 2026-10; ledger, lines, returns, deciding gate and d4_append.csv equal; 10 files differ from the store in old months. T12 is in-process; the three runs share one Python process. That is acceptable: a leak that outlives a run (break 3) still fails it. |
+| D. fmt_values | Seed re-made with gm_store-1.0.1 from the frozen inputs, compared with `diff -r` against `git archive origin/gm-price-store`. Fuzzed 95,011 values: prices 0.01-1e6 x k, 1e-12..0.01, 1e6..1e300, 17-digit randoms, integers, negatives, 0.0, -0.0, 5e-324, max float, 0.1, 2/3, 1e16. Mixed store: my earlier store with 154 rows appended by 1.0.0, plus 76 new 1.0.1 rows (61 of them longer than 15 digits). | Seed: 78 files, 24,182 rows, manifest sha256 fbc99b7a8fea7a8ee59418cc1188ca872eb85c992e6dd13863f7f3b07eef96c1, identical byte for byte. Fuzz: in every group, pandas' read = Python float(text) = gm.panel._csv's read for all values; NaN refused; -0.0 written "-0.0". Values whose repr pandas misreads are rounded until both readers agree: max relative change 4.9e-15 in the price range, 3.2e-11 below 0.01, 4.9e-8 above 1e6 (no series is there). The stored value is float(text) and is what the run uses. Mixed store: apply_append ok, `verify --prev` ok (76 added, none changed), the rebuild read-back passes for all 78 files, and the rebuilt 2026-12 values = the stored floats. |
+| E. Drafts | Parsed both .d4 drafts and the switched-on copies (yaml.safe_load). Read Store / Record / Update the site / Status line by line. Tested the folder logic in bash. | Order is right. Store step (`set -o pipefail`, also bash -e): append, `verify --prev`, push with the head check; never `-f`. A failed push fails the step, the Record step (`if: success()`) is skipped, so no ledger push. Status gets "# ERROR: the price store push failed ..." and health.json is overwritten with the 'error' flag. Record step: the ledger files and their append-only checks run only when changes.json says so (LEDGER=yes). The d4/<date>_<run id>/ folder is committed every run, also on a gate FAIL (a report, not a record row). The site dispatch runs only when LEDGER=yes. Nothing new is read: gm_site.yml copies only ledger.csv.gz, returns.csv and lines.json from gm-live-record; week.py, gm_site/live.py and the "Previous ledger" steps read named files only. Trap: GitHub's "Re-run" keeps github.run_id. A re-run on the same UTC date writes into the same d4/ folder and overwrites the first attempt's d4_report.txt / d4_store_push.txt, changing files of an earlier run in an append-only branch -> MUST R1. No other quoting or pipefail trap found; the `a && b \|\| c` construct does not trip -e. |
+| F. "-d4" suffix | Searched every classification by tool string. | Only one place: record.d4_reasons (`prev[7].endswith("-d4")`). A later bump (gm_live-2.5.0-d4) is still recognised, so no second "data entry D4" restatement. week.py's "gm_live-week-1.2.0-d4" ends the same way but writes no returns rows. A non-D4 record run after switch-on would write "gm_live-2.3.0" rows and could restate D4 rows back to the fresh downloads. After switch-on nothing runs record.py without `--store` (the monthly and dry-run workflows both pass it; gm_live_diag writes only gm-live-diag), so this is a usage rule, not a code fault (SHOULD R2). |
+| G. Switch-on simulation | Scratch worktree at 645a9c3. Copied gm_live.yml.d4 to .github/workflows/gm_live.yml and tools/gm_live/gm_live.yml.draft, and gm_week.yml.d4 to .github/workflows/gm_week.yml and tools/gm_live/gm_week.yml.draft. Replaced the header block (8 lines / 3 lines) with "# switched on 2026-12-12 after CHECK_D4_CODE.md (dry run 48948650148)" and kept the .d4 files. Then ran tests and diffed against main. | (i) gm_record_smoke `_drafts` ok (sha 15181a33...); gm_store_smoke T8 ok (5 of 5); gm_d2_smoke PASSED. Only these two test files read the workflow files. FULL SUITE on the simulated tree: ALL TESTS PASSED (27 min 52 s), including T1-T12. (ii) Differences against main are D4 only: the switch-on line, the Price store step, `--store store --run-id`, the Store step, the Record step's LEDGER/d4 lines, and the two Status lines (ERROR text, error flag). gm_week.yml: the line, the read-only store step, `--store store --fresh-dir week_fresh`. Cron (`17 22 4,10 * *`, `41 13 * * 2`), triggers, permissions, concurrency groups, env and library pins are unchanged. (iii) gm_live.yml has `push: branches [main], paths [tools/gm_live/**, .github/workflows/gm_live.yml]`. The switch-on commit touches both, so pushed WITHOUT "[skip actions]" it starts a real monthly run at once. No other workflow's push paths match the four files (gm_week.yml has no push trigger). gm_record_risk_identity was not re-run: the risk line did not change in this round. |
+| H. Against the registration | Read items 1-15. | MUST 1 = item 11 (b) as written. The d4/ report folder goes beyond item 12 (which only asks to print) and is a sound addition. The dry-run wording ("would be recorded / would be restated") is correct throughout status.md and the run log of dry run 48963177049. The version strings are internal. Nothing contradicts the entry. Running count stays 11 (no rule change in this round). |
+
+### MUST (in the switch-on commit; draft text only)
+
+R1. In the Record step of tools/gm_live/workflows/gm_live.yml.d4 (and so in .github/workflows/gm_live.yml and
+tools/gm_live/gm_live.yml.draft), replace
+
+```
+          D4DIR="rec/d4/$(date -u +%Y-%m-%d)_${{ github.run_id }}"
+```
+
+with
+
+```
+          D4DIR="rec/d4/$(date -u +%Y-%m-%d)_${{ github.run_id }}_${{ github.run_attempt }}"
+          if [ -e "$D4DIR" ]; then D4DIR="${D4DIR}_$(date -u +%H%M%S)"; fi
+```
+
+Tested in a scratch copy: the YAML parses, T8 still passes (5 of 5), and an existing folder gets a new name.
+
+### SHOULD
+
+- R2. Write into the D4 entry (or the handoff) that after switch-on record.py is never run without `--store` against
+  gm-live-record. Optionally, refuse in record.py to write returns rows without `--store` once the previous rows end
+  in "-d4".
+- R3. T12 runs its three record runs in one process. A later version could run run C (without `--store`) in a
+  subprocess, so that a leak surviving a run cannot also bend the reference.
+- R4. On a gate FAIL the draft now commits a report folder to gm-live-record. Say so in the entry's item 11 (b) note
+  ("nothing recorded" = no ledger or returns row; the run's report is kept), so nobody reads it as a broken promise.
+
+### Switch-on steps (as I would have the lead do them)
+
+1. In ONE commit:
+   - apply R1 to tools/gm_live/workflows/gm_live.yml.d4;
+   - copy gm_live.yml.d4 to .github/workflows/gm_live.yml and tools/gm_live/gm_live.yml.draft, and gm_week.yml.d4 to
+     .github/workflows/gm_week.yml and tools/gm_live/gm_week.yml.draft;
+   - replace the header block of those four copies with one line ("switched on <date> after CHECK_D4_CODE.md");
+   - keep the .d4 files;
+   - record the switch-on under the D4 entry in gm/CHANGES.md (date, this check, dry runs 48948650148 and 48963177049).
+2. Run `python3 tests/run_tests.py` on that tree with the frozen inputs present, and wait for ALL TESTS PASSED (about
+   28 min).
+3. Push with "[skip actions]", then start gm_live.yml by hand. This is safer than letting the push start it: the run
+   then begins only once the lead is watching.
+4. Read gm-live-status:
+   - store commit read 0c0cfe8, "store pushed: <sha>";
+   - 156 rows stored (2026-10, 2026-11);
+   - deciding gate PASS;
+   - 2026-10/11 rows restated with old beside new.
+
+   Then `git show origin/gm-price-store:manifest.csv` (78 files, last month 2026-11) and `git ls-tree origin/gm-live-record
+   d4/` (one new folder).
+5. Tell the user in plain words that the October and November 2026 figures were restated once (running count 11).
+
+### In plain words
+
+The fixes work. When the check of past positions fails, the run now stops cleanly, records nothing and stores
+nothing. Before, it crashed with an error. With the store switched off, the program still behaves exactly as before.
+The new end-to-end test catches every way I tried to make the old and new calculations leak into each other. The
+store's number format is safe and leaves the existing store untouched. One line of the workflow draft should change
+when it is switched on, so that re-running the same job never overwrites the report an earlier attempt left behind.
+Apart from that, it is ready to switch on.
