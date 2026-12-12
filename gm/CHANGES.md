@@ -181,6 +181,8 @@ docs/research/global_macro/live_gate_2026-12-11/d4_first_run_48972661428/): Resu
    (the failed run of 11 December), now -2.3551% official; 2026-11 -0.0292% held, not verified (7 December: six
    commodities without a price), now +1.0842% official. Other lines for 2026-11, 7 December -> now: base -0.32% ->
    +0.42%, Trend +0.27% -> +1.43%, Carry -0.65% -> -0.08%, Economic trend -0.27% -> -0.24%, Value +0.10% -> +0.59%.
+ - First weekly estimate under D4 (run 48975199813, started by hand, 2026-12-12 12:54 UTC, gm_live-week-1.2.0-d4):
+   state ok; store read at 624f2ac, read only; the store and the record were not touched.
  - What D4 itself changed, on the same downloads (method before D4 / D4): book 2026-10 -2.4376% / -2.3551%, 2026-11
    +0.7927% / +1.0842%. The rest of November's change (-0.0292% on 7 December against +0.7927%) is NOT D4: it is the
    downloads themselves, see the finding below. Carry and Value hold no commodity and were restated without the D4
