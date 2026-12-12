@@ -1,0 +1,133 @@
+{
+ "flags": [
+  {
+   "id": "gb_rate",
+   "line": "all",
+   "level": "on",
+   "text": "UK 3-month rate: the official series ended 2026-01 and is carried forward to 2027-01. No registered replacement (D2, three attempts): from the 2027-02 decision fx_gbp, bd_gb_10y and st_gb_5y hold no position (registered fallback, gm/CHANGES.md D2 third attempt, item 4)."
+  },
+  {
+   "id": "ez_rate",
+   "line": "all",
+   "level": "info",
+   "text": "Euro 3-month rate from the OECD's euro-area series (data entry E1) from 2026-10; latest month 2026-11."
+  },
+  {
+   "id": "c2_walcl",
+   "line": "c2r1",
+   "level": "on",
+   "text": "Review condition: the Fed's balance sheet is larger than a year earlier."
+  },
+  {
+   "id": "c3_ffrange",
+   "line": "c3r2",
+   "level": "on",
+   "text": "Review condition: the Fed funds rate moved 0.25 points over 12 months (flag below 0.50)."
+  },
+  {
+   "id": "falsifier",
+   "line": "c3r2",
+   "level": "info",
+   "text": "Undecided: the rule's own falsifier held in testing, so it is watched, not trusted."
+  },
+  {
+   "id": "falsifier",
+   "line": "c4r5",
+   "level": "info",
+   "text": "Undecided: the rule's own falsifier held in testing, so it is watched, not trusted."
+  },
+  {
+   "id": "bands_wait",
+   "line": "all",
+   "level": "waiting",
+   "text": "Performance bands start after 36 live months; 2 so far."
+  },
+  {
+   "id": "price_store",
+   "line": "all",
+   "level": "info",
+   "text": "Monthly prices of the 78 Yahoo files come from our own append-only store (data entry D4): months up to 2026-09 are the frozen inputs; the 16 front futures take each new month-end price from their daily closes. Next months that start on a Sunday, where Yahoo's monthly futures bars are often missing: 2027-08, 2028-10, 2029-04, 2029-07."
+  }
+ ],
+ "bands": {
+  "book": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   },
+   "B": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "base": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "trend": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "carry": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "econ": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "value": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "c2r1": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "c3r2": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "c4r1": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  },
+  "c4r5": {
+   "A": {
+    "state": "waiting",
+    "live_months": 2,
+    "need": 36
+   }
+  }
+ },
+ "tool": "gm_live-2.4.1-d4",
+ "run_utc": "2026-12-12 12:26",
+ "decision_month": "2026-11",
+ "engine": "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
+}
