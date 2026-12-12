@@ -799,8 +799,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   the views pin it by sha256 -> pinned steps would stop ("PIN DIFFERS") and tests/views_smoke.py fail. Fix = 3.13 (i):
   macro/views/inputs.py pinned_from_git reads the pinned content from git history (ab1e94f; test isolation of
   tests/gm_site_smoke.py 741e7e4); CHECK_VIEWS_PIN_FIX APPROVED WITH CORRECTIONS (no must-fix; six small SHOULD items
-  applied in a786252 + views.json rebuilt 2368f5b, builder's full suite ALL TESTS PASSED; recheck by the checker
-  requested 2026-12-12: see the RECHECK section of that file). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
+  applied in a786252 + views.json rebuilt 2368f5b, builder's full suite ALL TESTS PASSED; RECHECK 2026-12-12 APPROVED:
+  full suite ALL TESTS PASSED, live ledger byte-identical, views.json identical under three hash seeds). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
   monitor-data-2026-12-07 (d28d93a), macro-data-pin-264d0a2, situations-inputs-pin-8a941ad. A push under macro/**
   WITHOUT "[skip actions]" starts macro.yml, which force-pushes macro-data.
   (7) STRATEGY RECORD STALLED SINCE 2026-12-11: run 48742124858 (started by hand: GitHub's schedules ran 12-17 h late)
@@ -819,13 +819,19 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   monthly bar in 3,234 of 3,234 months), the other 62 the monthly bar re-scaled to the store; a month is stored once
   settled; the store is pushed before the ledgers; weekly estimate reads it. Running count 11 (10 with D4, 11 with
   D3's start moved to 2026-10 for the futures). NO user's yes needed (no verdict, pass mark or locked data changes);
-  the recorded 2026-10 and 2026-11 figures will be restated once. NOT IN FORCE: item 14 order = (a) build by an Opus
-  builder (resumed 2026-12-12 after a usage-limit cut; scratch .../scratchpad/d4_build; delivers tools/gm_live/store.py,
-  the switch in record.py / week.py, tests/gm_store_smoke.py T1-T10, the seed branch, workflow DRAFTS
-  tools/gm_live/workflows/*.d4 and a dry-run workflow gm_live_d4_dry.yml), (b) raw-answer diagnostic DONE (result under
-  the entry), (c) dry run on the runner that writes nothing, (d) independent code check; then switch on (copy the
-  drafts over gm_live.yml / gm_week.yml with "[skip actions]", start the monthly run by hand, read gm-live-status).
-  Until then every monthly run fails or passes with the source's answer of the day.
+  the recorded 2026-10 and 2026-11 figures will be restated once. ITEM 14 STATUS (2026-12-12): (a) BUILT f9f90fd
+  (tools/gm_live/store.py gm_store, --store switch in record.py / week.py, tests/gm_store_smoke.py, drafts
+  tools/gm_live/workflows/*.d4, dry-run workflow gm_live_d4_dry.yml -> branch gm-live-dry; seed = branch gm-price-store
+  0c0cfe8: 78 files, 24,182 rows, manifest sha256 fbc99b7a...); (b) raw-answer diagnostic DONE; (c) DRY RUN on the runner
+  48948650148 PASS (deciding gate 0 cells over, largest 0.0016; method before D4 FAIL 18 cells; decision month 2026-11;
+  156 values to store, all 16 futures from daily closes; book 2026-10 -2.44% -> -2.36%, 2026-11 +0.79% -> +1.08%);
+  (d) CODE CHECK checks/CHECK_D4_CODE.md APPROVED WITH CORRECTIONS (MUST 1: a gate FAIL with --store must record
+  nothing; SHOULD 1-6) -> corrections 645a9c3 (gm_store-1.0.1, gm_live-2.4.1-d4, tests T11 T12; each run's D4 report
+  kept in gm-live-record d4/<date>_<run id>/). SWITCH-ON = one commit copying the two .d4 drafts over
+  .github/workflows/gm_live.yml + gm_week.yml AND over tools/gm_live/gm_live.yml.draft + gm_week.yml.draft (header
+  reworded; .d4 files kept: T8 reads them), "[skip actions]", then gm_live.yml started by hand; read gm-live-status.
+  Residual limit: the deciding gate passes with a thin margin (0.0016 vs 0.002) whose cause is outside the 78 files
+  (other inputs are still read as fetched): a later failure from another source needs its own entry.
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
