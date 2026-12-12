@@ -799,20 +799,33 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   the views pin it by sha256 -> pinned steps would stop ("PIN DIFFERS") and tests/views_smoke.py fail. Fix = 3.13 (i):
   macro/views/inputs.py pinned_from_git reads the pinned content from git history (ab1e94f; test isolation of
   tests/gm_site_smoke.py 741e7e4); CHECK_VIEWS_PIN_FIX APPROVED WITH CORRECTIONS (no must-fix; six small SHOULD items
-  being applied by the builder, then rechecked). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
+  applied in a786252 + views.json rebuilt 2368f5b, builder's full suite ALL TESTS PASSED; recheck by the checker
+  requested 2026-12-12: see the RECHECK section of that file). Pin branches that no workflow writes (3.13 (j), NEVER move or delete):
   monitor-data-2026-12-07 (d28d93a), macro-data-pin-264d0a2, situations-inputs-pin-8a941ad. A push under macro/**
   WITHOUT "[skip actions]" starts macro.yml, which force-pushes macro-data.
-  (7) STRATEGY RECORD GATE FAILED 2026-12-11 (run 48742124858, started by hand: GitHub's schedules ran 12-17 h late):
-  "FAIL - nothing written"; 2026-10 book / base / trend rows restated "held, not verified"; health flags on the site.
-  NOT the code (same code on the frozen inputs = the record exactly). Cause: Yahoo's monthly futures bars (cattle LE=F,
-  coffee KC=F, cotton CT=F) come and go between downloads in six pairs of months 2023-2026, and November's bar is
-  missing for a changing set of commodities. Evidence + plain account: docs/research/global_macro/live_gate_2026-12-11/
-  (DIAGNOSIS.md); diagnostic tool tools/gm_live_diag + workflow gm_live_diag.yml (by hand, read-only, output branch
-  gm-live-diag). PROPOSED fix = data entry D4 in gm/CHANGES.md (append-only store of the 78 Yahoo monthly files,
-  seeded with the frozen inputs up to 2026-09; first value of a later month wins; count would be 10): NOT IN FORCE;
-  referee review requested 2026-12-11 (file checks/REFEREE_D4_PRICE_STORE.md when done); then Opus builder,
-  independent check, a dry run on the runner, then the real run. Until D4 runs, each monthly run passes or fails with
-  the source's answer of the day.
+  (7) STRATEGY RECORD STALLED SINCE 2026-12-11: run 48742124858 (started by hand: GitHub's schedules ran 12-17 h late)
+  and the scheduled run 48774444676 both ended "FAIL - nothing written" (book and Trend 18 of 1,551 cells over 0.002);
+  2026-10 book / base / trend rows restated "held, not verified"; health flags on the site. NOT the code (same code on
+  the frozen inputs = the record exactly). CAUSE: Yahoo's monthly bars of the front futures ("=F") have NO BAR in any
+  month that starts on a Sunday, for a set of symbols that changes over hours (frozen inputs: 15 of 16 futures files
+  lack them, cotton has them; 2026-12-11: the reverse for cattle / coffee / cotton). One missing bar = two months
+  booked as zero return. November 2026 starts on a Sunday (next: 2027-08, 2028-10). Evidence + plain account:
+  docs/research/global_macro/live_gate_2026-12-11/ (DIAGNOSIS.md, both diagnostics); tool tools/gm_live_diag (diag.py,
+  raw.py) + workflow gm_live_diag.yml (by hand, input mode=full|raw, read-only, output branch gm-live-diag).
+  FIX = DATA ENTRY D4, REGISTERED 2026-12-11 (gm/CHANGES.md first entry = the referee's text; checks/
+  REFEREE_D4_PRICE_STORE.md APPROVED WITH CORRECTIONS M1-M10): append-only store (new branch gm-price-store) of the
+  78 Yahoo monthly files, seeded with the frozen inputs up to 2026-09 (their gaps kept: filling them breaks the gate,
+  52 cells); from 2026-10 the 16 front futures take the month-end price from their DAILY file (identical to the
+  monthly bar in 3,234 of 3,234 months), the other 62 the monthly bar re-scaled to the store; a month is stored once
+  settled; the store is pushed before the ledgers; weekly estimate reads it. Running count 11 (10 with D4, 11 with
+  D3's start moved to 2026-10 for the futures). NO user's yes needed (no verdict, pass mark or locked data changes);
+  the recorded 2026-10 and 2026-11 figures will be restated once. NOT IN FORCE: item 14 order = (a) build by an Opus
+  builder (resumed 2026-12-12 after a usage-limit cut; scratch .../scratchpad/d4_build; delivers tools/gm_live/store.py,
+  the switch in record.py / week.py, tests/gm_store_smoke.py T1-T10, the seed branch, workflow DRAFTS
+  tools/gm_live/workflows/*.d4 and a dry-run workflow gm_live_d4_dry.yml), (b) raw-answer diagnostic DONE (result under
+  the entry), (c) dry run on the runner that writes nothing, (d) independent code check; then switch on (copy the
+  drafts over gm_live.yml / gm_week.yml with "[skip actions]", start the monthly run by hand, read gm-live-status).
+  Until then every monthly run fails or passes with the source's answer of the day.
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
