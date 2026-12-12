@@ -779,7 +779,7 @@ def head_of(store_dir):
 # =====================================================================================================================
 # item 7 and item 12: what a run prints
 # =====================================================================================================================
-def report_lines(rb, plan, opened, store_commit, man_sha, d5_waiting=None):
+def report_lines(rb, plan, opened, store_commit, man_sha, d5_waiting=None, running_count=RUNNING_COUNT):
     """Item 12 and the per-symbol parts of item 7 and of the first run's list (referee section 6)."""
     L = ["## Price store (data entry D4, %s)" % VERSION,
          "store commit read: %s | manifest sha256 %s" % (store_commit, man_sha),
@@ -841,7 +841,7 @@ def report_lines(rb, plan, opened, store_commit, man_sha, d5_waiting=None):
     L += ["  %s %s" % (k, v) for k, v in sorted(rb["rebuilt_sha"].items())]
     L.append("next months that start on a Sunday (a missing monthly futures bar is expected there): %s" %
              ", ".join(SUNDAY_NEXT))
-    L.append("running count of rule changes made after a result: %d" % RUNNING_COUNT)
+    L.append("running count of rule changes made after a result: %d" % running_count)   # D5 item 13: 12 with --d5
     return L
 
 

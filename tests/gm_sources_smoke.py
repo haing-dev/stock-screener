@@ -24,8 +24,16 @@ T12 D4: --dry-run wording unchanged; a kind F daily file one NYSE day short is u
 T13 positions clause: DEXJPUS ending before f(t) holds every engine line, Value included
 T14 holding cut first: f(t+1) not in the ^GSPC dates -> the holding-cut reason only
 T15 calendar: f(2027-01) = 2027-01-04 when 1 January is closed
+Added after the code check (CHECK_D5_CODE.md):
+C-M1  every report written with --d5 prints running count 12; without --d5 still 11 (entry item 13)
+C-S1a the early_source flag of the T1 run lists exactly the lines that run records as held
+C-S1b under A1 (official rows, unchanged values) the flag says that no result is held, and names the early series
+C-S1c positions gate FAIL with --d5: the flag says that the run recorded nothing
+C-S2  a missing and a header-only series file count as EARLY and STALE (kills the checker's mutation M09)
+C-S3  item 8 as registered: the store can hold t+1 while t waits; t is appended later, nothing stored changes
+C-S4  the invariant's item 8 skip covers waiting months only (kills the checker's mutation M13)
 T1-T3, T5, T7, T10, T11, T13, T14 need the frozen inputs and the card input files of commit 264d0a2 (git); T8 and T9 the
-frozen inputs; otherwise SKIP. About 25 minutes (five record runs, one engine run, eight panel builds).
+frozen inputs; otherwise SKIP. About 35 minutes (seven record runs, one engine run, eight panel builds).
 
 python3 tests/gm_sources_smoke.py      (also run from tests/run_tests.py)
 """
@@ -315,6 +323,7 @@ def runs(check, tmp, card):
         txt = re.sub(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", "T", txt).replace(RC.D5_VERSION, "TOOL").replace(RC.D4_VERSION,
                                                                                                          "TOOL")
         txt = re.sub(r"\nkind F months used in this run but not stored [^\n]*", "", txt)    # D5 item 8 line
+        txt = re.sub(r"(running count of rule changes made after a result: )\d+", r"\1N", txt)   # D5 item 13 (C-M1)
         return re.sub(r"\n\n```\n## Daily sources .*?```", "", txt, flags=re.S)
     st_same = strip(open(os.path.join(con["out"], "status.md")).read()) == \
         strip(open(os.path.join(coff["out"], "status.md")).read())
@@ -323,12 +332,32 @@ def runs(check, tmp, card):
           "latest %s, health %s, status.md without the D5 section %s identical; rows held for D5 %d" % (
               same_rows, sorted(tools), led, lj, lt, hj, st_same, len(d5held)))
     check("T3 every series complete: no row held for D5; returns, ledger, lines.json, latest.json, health.json and "
-          "status.md identical to D5 off (run time and tool string masked, D5 section removed)",
+          "status.md identical to D5 off (run time, tool string and running count masked, D5 section removed)",
           ok_all and same_rows and led and lj and lt and hj and st_same and not d5held)
     check("T10 D5 on / off when nothing is early (frozen inputs + invented complete months): identical (same runs as T3)",
           ok_all and same_rows and led and lj and hj)
     check("T12 (c) rows written with --d5 carry tool %s, which ends in '-d4' (D4 item 8 reads the suffix)" %
           RC.D5_VERSION, RC.D5_VERSION.endswith("-d4") and {r[7] for r in ron} == {RC.D5_VERSION})
+    # ---- C-M1 running count (entry item 13; TESTING_PROTOCOL 7.14 item 6 (d))
+    cnt = {}
+    for k in ("c_off", "c_on", "e_on"):
+        for f in ("status.md", "d4_report.txt"):
+            txt = open(os.path.join(R[k]["out"], f), encoding="utf-8").read()
+            cnt[(k, f)] = re.findall(r"running count of rule changes made after a result: (\d+)", txt)
+    print("    C-M1: running count printed %s" % {"%s/%s" % k: v for k, v in cnt.items()})
+    check("C-M1 running count: every report written with --d5 (status.md, d4_report.txt) prints 'running count of rule "
+          "changes made after a result: 12'; without --d5 it still prints 11 (D5 not in force on that path)",
+          ok_all and all(v == ["12"] for k, v in cnt.items() if k[0] != "c_off") and
+          all(v == ["11"] for k, v in cnt.items() if k[0] == "c_off"))
+    # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 7 engine lines)
+    held_txt = ("Until then these results are recorded as held, not verified (November 2026: Macro book, BASE book, "
+                "Trend, Carry, Economic trend, Value, risk).")
+    ok_s1 = ok_all and len(fl) == 1 and held_txt in fl[0]["text"] and "published for the end of November 2026 used " \
+        "these data and are restated when the data are complete" in fl[0]["text"] and \
+        "17 series (AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, MXN, NOK, NZD, SEK, TWD, ZAR) up to " \
+        "2026-11-23" in fl[0]["text"]
+    check("C-S1a early_source flag (T1 run): names the 17 Fed series with their last date and lists exactly the lines "
+          "this run records as held (November 2026: the 7 engine lines, in the ledger's order)", ok_s1)
     return R, base
 
 
@@ -488,6 +517,58 @@ def cheap(check, tmp, R, base):
           "in 2026-11 %s, flag dead_source 'on': %s" % (ok_dead, holders, ok_rev))
     check("T7 dead list: EIA files ending 2024-04-05 ignored; one with a later date -> 'dead source revived: "
           "eia_cl2.xls' for the lines holding cm_wti, flag dead_source 'on'", ok_dead and ok_rev)
+    # ---- C-S1b A1: earlier rows official with the same values, the run then finds the 17 Fed files early
+    fed = {s.name: "2026-11-23" for s in SRC.series_list() if s.group == "fed"}
+    eve = _ev(base, fed, days)
+    mfe = SRC.line_reasons(res, eve, lines)
+    rows_a, _x, _y = RC.returns_update([], comp0, "t0", RC.D5_VERSION)
+    c_a = RC.compute_returns(res, dm, gr, True, rows_a, [], d5=mfe)
+    rows_b, add_b, res_b = RC.returns_update(rows_a, c_a, "t1", RC.D5_VERSION)
+    held_b = SRC.held_pairs(mfe, rows_b, RC.HELD)
+    fl_b = [f for f in SRC.health_flags(eve, dm, mfe, RC.NAMES, held=held_b) if f["id"] == "early_source"]
+    rows_h, _x, _y = RC.returns_update([], RC.compute_returns(res, dm, gr, True, [], [], d5=mfe), "t2", RC.D5_VERSION)
+    held_h = SRC.held_pairs(mfe, rows_h, RC.HELD)
+    ok_b = sum(1 for k in mfe if k[0] == NOV) == 7 and not add_b and not res_b and held_b == set() and \
+        len(fl_b) == 1 and fl_b[0]["level"] == "waiting" and "recorded as held" not in fl_b[0]["text"] and \
+        "No result is held for this: the results concerned were already on record as official and their values have " \
+        "not changed, so they stay official." in fl_b[0]["text"] and "up to 2026-11-23" in fl_b[0]["text"] and \
+        "restated when the data are complete" in fl_b[0]["text"] and held_h == {k for k in mfe if k[0] == NOV}
+    print("    C-S1b: D5 map pairs for 2026-11 %d; rows added %d, restated %d; pairs held after the run %d (without earlier "
+          "rows %d); flag %r" % (sum(1 for k in mfe if k[0] == NOV), len(add_b), len(res_b), len(held_b), len(held_h),
+                                 fl_b[0]["text"][-330:] if fl_b else None))
+    check("C-S1b early_source flag under A1 (the checker's inproc.py world): 7 D5 map pairs, 0 rows held (official rows "
+          "with unchanged values stay official) -> the flag names the early Fed series with their last date and says "
+          "in plain words that no result is held; level 'waiting'; with no earlier rows the same pairs are held", ok_b)
+    # ---- C-S2 a missing file (DEXUSEU.csv) and a header-only file (D_GC_F.csv) count as EARLY, and STALE
+    raw_s2 = GS._copy(base, os.path.join(tmp, "s2"))
+    for p in raw_files(raw_s2, "DEXUSEU.csv"):
+        os.remove(p)
+    open(os.path.join(raw_s2, "research", "D_GC_F.csv"), "w").write("date,value\n")
+    ev2 = _ev(raw_s2, {}, days)
+    st2 = {r["series"].name: r for r in ev2["rows"] if r["series"].name in ("DEXUSEU", "D_GC_F")}
+    m2 = SRC.line_reasons(res, ev2, lines)
+    comp2 = RC.compute_returns(res, dm, gr, True, d5=m2)
+    mk2 = set(st2["DEXUSEU"]["series"].markets) | set(st2["D_GC_F"]["series"].markets)
+    ok2 = all(r["last"] is None and all(v["state"] == "early" and v["stale"] and not v["has_f0"]
+                                        for v in r["states"].values()) for r in st2.values())
+    bad2 = []
+    for mm, ln, _v, stt, why in comp2:
+        if ln in RC.EXTRA:
+            if stt != RC.OFFICIAL:
+                bad2.append((mm, ln, stt))
+            continue
+        want = ln in ENGINE or bool(SRC.held_markets(ln, mm, res) & mk2)
+        if (stt == RC.HELD) != want or (want and not ("DEXUSEU" in why or "D_GC_F" in why)):
+            bad2.append((mm, ln, stt))
+    holders2 = sorted({ln for mm, ln, _v, stt, _w in comp2 if ln not in ENGINE and ln not in RC.EXTRA and stt == RC.HELD})
+    fl2 = [f for f in SRC.health_flags(ev2, dm, m2, RC.NAMES) if f["id"] == "early_source"]
+    print("    C-S2: DEXUSEU (no file) and D_GC_F (header only): states %s; card lines held for them %s; rows not as "
+          "expected %s; flag %s" % ({k: [v["state"] for v in r["states"].values()] for k, r in st2.items()}, holders2,
+                                    bad2, [f["level"] for f in fl2]))
+    check("C-S2 a missing series file (DEXUSEU.csv) and a header-only one (D_GC_F.csv) are EARLY and STALE in every live "
+          "month: the lines that held their markets are held (every engine line too: no data on or after f(t)), S&P "
+          "500 and cash official, flag early_source level 'on'",
+          ok2 and not bad2 and [f["level"] for f in fl2] == ["on"])
     # ---- T4 (b): Japan's two files are one series
     raw4 = GS._copy(base, os.path.join(tmp, "t4"))
     jp = os.path.join(raw4, "research", "cb_jp_jgb_all.csv")
@@ -507,6 +588,145 @@ def cheap(check, tmp, R, base):
 # =====================================================================================================================
 # pure and frozen-input tests (T4 (a), T6, T8, T9, T12 (a, b), T15)
 # =====================================================================================================================
+def _main_drop(argv, drop=()):
+    """record.main in-process (stdout and stderr captured) with the method before D4 replaced by the D4 run itself (as
+    gm_store_smoke._record 'no_old') and the (file, month) rows in `drop` removed from the store's append plan.
+    -> (rc, stdout, rows the plan held before the drop)."""
+    from tools.gm_live import record as RC
+    from tools.gm_live import store as STm
+    cap = {}
+    o_rl, o_old, o_ap = RC.run_lines, RC.d4_old_method, STm.append_plan
+
+    def rl(*a, **k):
+        r = o_rl(*a, **k)
+        cap["last"] = r
+        return r
+
+    def ap(*a, **k):
+        rows, op = o_ap(*a, **k)
+        cap.setdefault("plan", []).extend(rows)
+        return [r for r in rows if (r[0], r[1]) not in set(drop)], op
+    RC.run_lines = rl
+    RC.d4_old_method = lambda *a, **k: (cap["last"], [])
+    STm.append_plan = ap
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            rc = RC.main(argv)
+    finally:
+        RC.run_lines, RC.d4_old_method, STm.append_plan = o_rl, o_old, o_ap
+    return rc, buf.getvalue(), cap.get("plan", [])
+
+
+def extra_runs(check, tmp, card, base):
+    """C-S1c (positions gate FAIL with --d5) and C-S4 (the invariant's item 8 skip set): two more record runs."""
+    # ---- C-S1c gate FAIL: nothing recorded, so the flag must not say that results are recorded as held
+    st = os.path.join(tmp, "store_x")
+    ST.seed(CACHE, st, "2026-12-12 seed")
+    rawf = GS.real_world(os.path.join(tmp, "raw_fail_d5"), card, fail=True)
+    outf = os.path.join(tmp, "out_fail_d5")
+    rc, txt, _p = _main_drop([outf, "--raw", rawf, "--store", GS._copy(st, os.path.join(tmp, "st_f")), "--today",
+                              "2026-12-11", "--no-risk", "--run-id", "t", "--d5"])
+    status = open(os.path.join(outf, "status.md"), encoding="utf-8").read() if os.path.exists(
+        os.path.join(outf, "status.md")) else ""
+    flf = [f for f in json.load(open(os.path.join(outf, "health.json")))["flags"] if f["id"] == "early_source"] \
+        if os.path.exists(os.path.join(outf, "health.json")) else []
+    ok_f = rc == 0 and "## Result: FAIL - nothing written" in status and len(flf) == 1 and \
+        "This run recorded nothing (the positions check failed), so no result is held for this and no new positions " \
+        "were published." in flf[0]["text"] and "recorded as held" not in flf[0]["text"] and \
+        "running count of rule changes made after a result: 12" in status and \
+        (not os.path.exists(os.path.join(outf, "returns.csv")) or _rows(outf) == []) and \
+        not os.path.exists(os.path.join(outf, "d4_append.csv"))
+    print("    C-S1c: exit %s | %s | flag %s" % (rc, [ln for ln in status.splitlines() if ln.startswith("## Result")][:1],
+                                                [(f["level"], f["text"][-260:]) for f in flf]))
+    check("C-S1c positions gate FAIL with --d5: nothing recorded (no returns row, nothing to store); the early_source "
+          "flag names the early series and says this run recorded nothing (never 'recorded as held'); count 12", ok_f)
+    # ---- C-S4 a settled kind F month whose daily file is complete (so not waiting) dropped from the plan: the
+    # invariant must fire (the item 8 skip covers waiting months only), the run ends ERROR and records nothing
+    out4 = os.path.join(tmp, "out_s4")
+    drop = (("Y_GC_F.csv", "2026-11"),)
+    rc4, txt4, plan4 = _main_drop([out4, "--raw", GS._copy(base, os.path.join(tmp, "raw_s4")), "--store",
+                                   GS._copy(st, os.path.join(tmp, "st_s4")), "--today", "2026-12-04", "--run-id", "t",
+                                   "--d5"], drop)
+    status4 = open(os.path.join(out4, "status.md"), encoding="utf-8").read() if os.path.exists(
+        os.path.join(out4, "status.md")) else ""
+    ch4 = json.load(open(os.path.join(out4, "changes.json"))) if os.path.exists(os.path.join(out4, "changes.json")) else {}
+    in_plan = [r for r in plan4 if (r[0], r[1]) in drop]
+    ok4 = rc4 == 2 and in_plan and in_plan[0][3] == ST.DAILY and "## Result: ERROR - nothing written" in status4 and \
+        "D4 invariant failed" in status4 and "Y_GC_F.csv 2026-11" in status4 and ch4.get("error") is True and \
+        not ch4.get("returns") and not os.path.exists(os.path.join(out4, "returns.csv")) and \
+        not os.path.exists(os.path.join(out4, "d4_append.csv"))
+    print("    C-S4: Y_GC_F.csv 2026-11 in the plan before the drop %s; exit %s; status %s" % (
+        [r[:4] for r in in_plan], rc4, [ln for ln in status4.splitlines() if "invariant" in ln or "Result" in ln][:2]))
+    check("C-S4 item 8 skip set: with --store --d5, a settled kind F month with a complete daily file (Y_GC_F.csv "
+          "2026-11, daily close, not waiting) removed from the append plan -> the invariant fires, the run ends ERROR, "
+          "no returns row, nothing to store", ok4)
+
+
+def t_hole(check, tmp):
+    """C-S3: item 8 as registered lets the store hold t+1 while t waits (the checker's hole.py world)."""
+    from tools.gm_live import record as RC
+    w = GS.World(tmp, end="2027-01-06")
+    st = GS._seeded(tmp, w)
+    prev0 = os.path.join(tmp, "prev0")
+    shutil.copytree(st, prev0)
+    today = pd.Timestamp("2027-01-06")
+    days = w.days
+    le = "Y_LE_F.csv"
+    raw = w.fresh(os.path.join(tmp, "raw"))
+    w.write_d(raw, le, cut="2026-11-30")                        # ends before f(2026-12) = 2026-12-01
+    rb = ST.rebuild(raw, st, raw + "_fresh", days)
+    waiting = {}
+    plan, _o = ST.append_plan(ST.load(st), rb, {}, days, today, "t", d5=True, waiting=waiting)
+    src = {str(m): v[1] for m, v in rb["files"][le]["new"].items()}
+    skip = {(n, m) for n, ms in waiting.items() for m in ms}
+    inv1 = ST.invariant(ST.after_append(ST.load(st), plan), ST.used_values(rb, {}), ["2026-11", "2026-12"], days, today,
+                        skip=skip)
+    before = ST.load(st)
+    ST.apply_append(st, plan)
+    v1 = ST.verify(st, prev0)
+    held1 = sorted(m for m in ST.load(st)[le] if m >= "2026-10")
+    # D5 on the same daily file: a line that held cattle into 2026-11 and 2026-12 is held in both months
+    dl = os.path.join(raw, "research", ST.daily_name(le))
+    obs = pd.DatetimeIndex(pd.to_datetime(pd.read_csv(dl)["date"]))
+    ser = SRC.Series("D_LE_F", "yahoo", [ST.daily_name(le)], ["cm_cattle"], "LE=F", lambda: obs)
+    ev = SRC.evaluate([ser], days, today, [P_("2026-11"), P_("2026-12")])
+    idx = pd.period_range("2026-09", "2026-12", freq="M")
+    pos_hold = pd.DataFrame({"cm_cattle": [1.0] * 4, "fx_eur": [0.5] * 4}, index=idx)
+    pos_none = pd.DataFrame({"cm_cattle": [0.0] * 4, "fx_eur": [0.5] * 4}, index=idx)
+    fake = {"runs": {"trend": {"pos": pos_hold}, "carry": {"pos": pos_none}},
+            "card": {"pos": {"c3r2": pos_none}, "held": {"card 4 R1": pd.Series(False, index=idx)}}}
+    m = SRC.line_reasons(fake, ev, ["trend", "c3r2"])
+    held_ok = sorted(m) == [("2026-11", "trend"), ("2026-12", "trend")]
+    # the next run with the complete daily file appends 2026-11 from the daily close and changes no stored value
+    prev1 = os.path.join(tmp, "prev1")
+    shutil.copytree(st, prev1)
+    raw2 = w.fresh(os.path.join(tmp, "raw2"))
+    rb2 = ST.rebuild(raw2, st, raw2 + "_fresh", days)
+    w2 = {}
+    plan2, _o2 = ST.append_plan(ST.load(st), rb2, {}, days, today, "t2", d5=True, waiting=w2)
+    inv2 = ST.invariant(ST.after_append(ST.load(st), plan2), ST.used_values(rb2, {}), ["2026-11", "2026-12"], days,
+                        today, skip=set())
+    mid = ST.load(st)
+    ST.apply_append(st, plan2)
+    v2 = ST.verify(st, prev1)
+    after = ST.load(st)
+    unchanged = all(after[n][mm] == r for n, rows in mid.items() for mm, r in rows.items())
+    le_new = [r for r in plan2 if r[0] == le]
+    ok = src.get("2026-11") == ST.DAILY and src.get("2026-12") == ST.BAR and waiting == {le: ["2026-11"]} and \
+        [r[1] for r in plan if r[0] == le] == ["2026-10", "2026-12"] and held1[-2:] == ["2026-10", "2026-12"] and \
+        "2026-11" not in held1 and inv1 == [] and v1["added_rows"] == len(plan) and held_ok and \
+        [(r[1], r[3]) for r in le_new] == [("2026-11", ST.DAILY)] and not w2 and inv2 == [] and \
+        v2["added_rows"] == len(plan2) and unchanged and before[le].keys() <= after[le].keys()
+    print("    C-S3: LE=F sources in the run %s; waiting %s; stored after run 1 %s; D5 holds %s; run 2 appends %s, other "
+          "stored values unchanged %s; invariants %s / %s" % (src, waiting, held1, sorted(m), [(r[1], r[3]) for r in le_new],
+                                                             unchanged, inv1, inv2))
+    check("C-S3 item 8 as registered (no amendment): a kind F daily file ending before f(t+1) -> t (daily close) waits "
+          "while t+1 (monthly bar, settled) is stored, so the store holds t+1 without t; a line that held the market is "
+          "held for both months; the next run with the complete file appends t from the daily close and changes no "
+          "stored value; append-only check and invariant pass at each step", ok)
+
+
 def t4a(check, tmp, ok4b, jp_last):
     from tools.gm_live import live as L
     raw = GS._copy(CACHE, os.path.join(tmp, "t4a"))
@@ -830,6 +1050,7 @@ def run(check):
         t6(check)
         t15(check)
         t12ab(check, os.path.join(tmp, "t12"))
+        t_hole(check, os.path.join(tmp, "hole"))
         if not GS._have_cache():
             for k in ("T1", "T2", "T3", "T4", "T5", "T7", "T8", "T9", "T10", "T11", "T12 (c)", "T13", "T14"):
                 check("%s SKIP (no frozen inputs)" % k, True)
@@ -846,6 +1067,7 @@ def run(check):
             return
         ok4b, jp = cheap(check, tmp, R, base)
         t4a(check, tmp, ok4b, jp)
+        extra_runs(check, tmp, card, base)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

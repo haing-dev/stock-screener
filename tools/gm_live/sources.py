@@ -18,7 +18,8 @@ import re
 
 import pandas as pd
 
-VERSION = "gm_sources-1.0.0"
+VERSION = "gm_sources-1.0.1"   # 1.0.1: early_source lists the rows this run records as held (check S1)
+RUNNING_COUNT = 12                                       # item 13: printed by every report written with --d5
 STALE_DAYS = 14                                          # item 3
 DEAD_LAST = pd.Timestamp("2024-04-05")                   # item 4: the 16 EIA files' registered last observation
 REG_COUNTS = {"fed": 17, "treasury": 4, "real": 2, "cb": 10, "eia": 16, "yahoo": 30}   # item 1 (a)-(e)
@@ -304,8 +305,20 @@ def _group_text(rows):
     return out
 
 
-def health_flags(ev, dm, d5map, names):
-    """-> list of flags {id, line, level, text}: early_source for the decision month (item 7), dead_source (item 4)."""
+def held_pairs(d5map, rows, held_status):
+    """(month, line) pairs that the record holds because of D5 after this run: the newest row of the pair (rows = the
+    returns rows as this run leaves them, old rows plus the appended ones) is 'held, not verified' and its reason
+    carries the pair's D5 text. Under amendment A1 an unchanged official row stays official and is not counted."""
+    nw = {}
+    for r in rows:
+        nw[(r[0], r[2])] = r
+    return {k for k, txt in d5map.items() if k in nw and nw[k][4] == held_status and txt in nw[k][5]}
+
+
+def health_flags(ev, dm, d5map, names, held=None, recorded=True):
+    """-> list of flags {id, line, level, text}: early_source for the decision month (item 7), dead_source (item 4).
+    held: the (month, line) pairs this run's record shows as held because of D5 (held_pairs); None = every pair of
+    d5map. recorded: False when the run recorded nothing (positions gate FAIL)."""
     out = []
     if dm is not None and str(dm) in ev["months"]:
         t = str(dm)
@@ -313,17 +326,28 @@ def health_flags(ev, dm, d5map, names):
         if ear:
             f1 = ear[0]["states"][t]["f1"]
             stale = any(r["states"][t]["stale"] for r in ear)
-            held = {}
+            pairs = set(d5map) if held is None else set(held)
+            hl = {}
             order = list(names)                                  # the ledger's line order (record.NAMES)
-            for (m, ln) in sorted(d5map, key=lambda k: (k[0], order.index(k[1]) if k[1] in order else len(order), k[1])):
-                held.setdefault(m, []).append(names.get(ln, ln))
-            hl = "; ".join("%s: %s" % (pd.Period(m, "M").strftime("%B %Y"), ", ".join(v)) for m, v in sorted(held.items()))
+            for (m, ln) in sorted(pairs, key=lambda k: (k[0], order.index(k[1]) if k[1] in order else len(order), k[1])):
+                hl.setdefault(m, []).append(names.get(ln, ln))
+            hl = "; ".join("%s: %s" % (pd.Period(m, "M").strftime("%B %Y"), ", ".join(v)) for m, v in sorted(hl.items()))
             month = pd.Period(t, "M").strftime("%B %Y")
             txt = ("Waiting for daily data: %s. They must reach %s, the first trading day after %s, before %s counts as "
-                   "checked. Until then these results are recorded as held, not verified (%s). The positions just "
-                   "published for the end of %s used these data and are restated when the data are complete." % (
-                       "; ".join(_group_text(ear)), f1.date(), month, month, hl or "no line holds the markets concerned",
-                       month))
+                   "checked. " % ("; ".join(_group_text(ear)), f1.date(), month, month))
+            if not recorded:
+                txt += ("This run recorded nothing (the positions check failed), so no result is held for this and no "
+                        "new positions were published.")
+            else:
+                if hl:
+                    txt += "Until then these results are recorded as held, not verified (%s). " % hl
+                elif d5map:
+                    txt += ("No result is held for this: the results concerned were already on record as official and "
+                            "their values have not changed, so they stay official. ")
+                else:
+                    txt += "No result is held for this: no line held the markets concerned. "
+                txt += ("The positions just published for the end of %s used these data and are restated when the data "
+                        "are complete." % month)
             if stale:
                 txt += " Some of these data are more than %d days old, which is longer than the usual publication " \
                        "delay: the source may have stopped or the download failed." % STALE_DAYS

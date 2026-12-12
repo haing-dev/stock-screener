@@ -54,7 +54,7 @@ import pandas as pd  # noqa: E402
 VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
 D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
 #                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
-D5_VERSION = "gm_live-2.5.0-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix)
+D5_VERSION = "gm_live-2.5.1-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.1: check S1, M1
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -1098,7 +1098,9 @@ def run(args):
             d5["waiting"] = {}
             plan, opened = ST.append_plan(d4["store"], d4["rb"], fills, days0, today, added_tag, d5=True,
                                           waiting=d5["waiting"])
-            rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"], d5_waiting=d5["waiting"])
+            from . import sources as SRC
+            rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"], d5_waiting=d5["waiting"],
+                                  running_count=SRC.RUNNING_COUNT)      # D5 item 13
         for x in rep:
             print(x)
         d4.update(plan=plan, opened=opened, g_old=g_old)
@@ -1178,7 +1180,10 @@ def run(args):
                                             d4["too_fresh"], dm)})
         if d5 is not None:                                       # D5 items 7 and 4
             from . import sources as SRC
-            hl["flags"] += SRC.health_flags(d5["ev"], dm, d5["map"], NAMES)
+            recorded = bool(pos_ok)                              # D4 item 11 (b): a gate FAIL records nothing
+            hl["flags"] += SRC.health_flags(d5["ev"], dm, d5["map"], NAMES,
+                                            held=SRC.held_pairs(d5["map"], rr, HELD) if recorded else set(),
+                                            recorded=recorded)
         if d4["opened"]:
             hl["flags"].append({"id": "price_store_open", "line": "all", "level": "on",
                                 "text": "Finished months still without a stored price: %s." % "; ".join(
@@ -1244,7 +1249,8 @@ def main(argv=None):
         with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
             json.dump({"positions": False, "returns": False, "error": True}, f)
         with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:   # amendment A6
-            json.dump({"tool": D4_VERSION if getattr(args, "store", None) else VERSION,
+            json.dump({"tool": D5_VERSION if getattr(args, "d5", False) else D4_VERSION if getattr(args, "store", None)
+                       else VERSION,
                        "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
                        "decision_month": None, "bands": {},
                        "flags": [{"id": "error", "line": "all", "level": "on",

@@ -1153,7 +1153,7 @@ gm_store_smoke.run(check)
 
 # Data entry D5 (tools/gm_live/sources.py, record.py --d5, store.py item 8; gm/CHANGES.md first entry, referee review
 # REFEREE_D5_DAILY_SOURCES.md section 5): tests T1-T15 on the frozen inputs + invented later months (SKIP without them)
-print("\nDaily sources D5 (gm_sources 1.0.0: T1-T15; about 25 minutes)")
+print("\nDaily sources D5 (gm_sources 1.0.1: T1-T15 + C-M1, C-S1a-c, C-S2-S4; about 35 minutes)")
 import gm_sources_smoke  # noqa: E402
 gm_sources_smoke.run(check)
 
