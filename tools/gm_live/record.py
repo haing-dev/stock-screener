@@ -54,6 +54,7 @@ import pandas as pd  # noqa: E402
 VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
 D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
 #                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
+D5_VERSION = "gm_live-2.5.0-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix)
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -366,8 +367,9 @@ def first_days(days):
     return EX.month_firsts(pd.DatetimeIndex(days))
 
 
-def month_checks(name, t, res, gate_ok, pos_ok, gate_why=""):
-    """-> (value or None, status, reason) for line `name`, earning month t."""
+def month_checks(name, t, res, gate_ok, pos_ok, gate_why="", d5_reason=""):
+    """-> (value or None, status, reason) for line `name`, earning month t. d5_reason (data entry D5 item 6, only with
+    --d5): a month-level reason added after the others, unless the holding-cut reason applies (item 6 (e))."""
     x = res["lines"][name].get(t, np.nan)
     val = None if x is None or x != x else float(x)
     why = []
@@ -385,6 +387,8 @@ def month_checks(name, t, res, gate_ok, pos_ok, gate_why=""):
     fd = first_days(res["run"]["days"])
     if (t + 1) not in fd.index:
         why.append("holding cut at the month-end: the next month's first trading day is not in the data")
+    elif d5_reason:
+        why.append(d5_reason)
     return val, (HELD if why else OFFICIAL), "; ".join(why)
 
 
@@ -496,8 +500,10 @@ def filled_by_month(fills_rows):
     return out
 
 
-def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=()):
-    """Item 4 with amendment A1 (run-level checks decide only new or moved months) and A3 (filled market-months named)."""
+def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=(), d5=None):
+    """Item 4 with amendment A1 (run-level checks decide only new or moved months) and A3 (filled market-months named).
+    d5 (only with --d5): {(month, line): reason} of data entry D5; a month-level reason that A1's re-check drops like
+    the gates (D5 item 6 (d))."""
     nw = newest(old_rows)
     fb = filled_by_month(fills_rows)
     out = []
@@ -512,7 +518,10 @@ def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=()):
                 gw = "corr %.4f" % g["corr"] if g.get("corr") is not None and g["corr"] == g["corr"] else \
                     ("%d months missing" % g["missing"] if g.get("missing") else "largest difference %s" % (
                         "%.5f" % g["maxdiff"] if g.get("maxdiff") is not None else "n/a"))
-            v, st, why = month_checks(ln, t, res, g.get("ok", True), pos_ok, gw)
+            if d5 is None:
+                v, st, why = month_checks(ln, t, res, g.get("ok", True), pos_ok, gw)
+            else:
+                v, st, why = month_checks(ln, t, res, g.get("ok", True), pos_ok, gw, d5.get((str(t), ln), ""))
             if unchanged_official(nw.get((str(t), ln)), v):
                 v2, st2, why2 = month_checks(ln, t, res, True, True, "")
                 v, st, why = v2, st2, why2
@@ -907,6 +916,28 @@ def d4_line_table(res, res_old, months):
     return out
 
 
+def d5_evaluate(M, res, dm, today):
+    """Data entry D5 items 1-6: the series (scope checked against item 1's counts: a table that changed stops the run),
+    their states for every live month, and the reason per (month, line). -> dict."""
+    from . import sources as SRC
+    sl = SRC.series_list(M["P"], M["DL"])
+    bad = SRC.check_scope(sl)
+    if bad:
+        raise RuntimeError("D5: the daily series the engine reads differ from data entry D5 item 1: %s" % "; ".join(bad))
+    ev = SRC.evaluate(sl, res["run"]["days"], today, live_months(dm))
+    lines5 = [ln for ln in ALL + ((RISK,) if RISK in res["lines"] else ()) if ln not in EXTRA]
+    return {"ev": ev, "map": SRC.line_reasons(res, ev, lines5), "series": sl}
+
+
+def d5_report(d5, comp):
+    """D5 item 9: the table and, per line and live month, the status without and with D5."""
+    from . import sources as SRC
+    w = {(m, ln): st for m, ln, _v, st, _w in d5["without"]}
+    on = [(m, ln, w.get((m, ln), ""), st) for m, ln, _v, st, _w in comp if ln not in EXTRA]
+    return SRC.report_lines(d5["ev"], on) + ["D5 reasons this run: %d (month, line) pairs" % len(d5["map"])] + [
+        "  %s %s: %s" % (m, ln, r) for (m, ln), r in sorted(d5["map"].items())]
+
+
 DRY_WORDS = (("## Result: PASS - new months recorded", "## Result: PASS - new months would be recorded (DRY RUN: nothing was "
                                                              "recorded)"),
              ("- months added: ", "- months that would be added: "),
@@ -932,7 +963,9 @@ def run(args):
     os.makedirs(args.out, exist_ok=True)
     if args.dry_run and not args.store:
         raise ValueError("--dry-run is for runs with --store (data entry D4)")
-    tool = D4_VERSION if args.store else VERSION
+    if args.d5 and not args.store:
+        raise ValueError("--d5 is for runs with --store (data entry D5 builds on D4)")
+    tool = D5_VERSION if args.d5 else D4_VERSION if args.store else VERSION
     dry = bool(args.dry_run)
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
     today = pd.Timestamp(args.today) if args.today else pd.Timestamp(dt.datetime.now(dt.timezone.utc).date())
@@ -1033,7 +1066,15 @@ def run(args):
         gr[RISK] = gate_r_risk(res["lines"])
     for x in gate_r_text(gr):
         print(x)
-    comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
+    d5 = d5_evaluate(M, res, dm, today) if args.d5 else None
+    if d5 is None:
+        comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
+    else:                                                        # D5 item 6 and item 9 (status without D5 beside)
+        comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows, d5=d5["map"])
+        d5["without"] = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
+        d5["lines"] = d5_report(d5, comp)
+        for x in d5["lines"]:
+            print(x)
     d4_lines = []
     if d4 is not None:                                           # D4 items 7, 8, 5 (old beside new, reasons, append)
         from . import store as ST
@@ -1050,8 +1091,14 @@ def run(args):
         for x in table:
             print(x)
         added_tag = "%s run %s" % (today.date(), args.run_id or "local")
-        plan, opened = ST.append_plan(d4["store"], d4["rb"], fills, days0, today, added_tag)
-        rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"])
+        if d5 is None:
+            plan, opened = ST.append_plan(d4["store"], d4["rb"], fills, days0, today, added_tag)
+            rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"])
+        else:                                                    # D5 item 8: a kind F month waits for a complete file
+            d5["waiting"] = {}
+            plan, opened = ST.append_plan(d4["store"], d4["rb"], fills, days0, today, added_tag, d5=True,
+                                          waiting=d5["waiting"])
+            rep = ST.report_lines(d4["rb"], plan, opened, d4["commit"], d4["manifest"], d5_waiting=d5["waiting"])
         for x in rep:
             print(x)
         d4.update(plan=plan, opened=opened, g_old=g_old)
@@ -1066,7 +1113,9 @@ def run(args):
         with open(os.path.join(args.out, "d4_report.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(tf + ["Positions gate on the rebuilt files (deciding): %s" % ("PASS" if g["ok"] else
                                                                                        "FAIL")] + L.gate_lines(g) +
-                              gl_old + table + rep) + "\n")
+                              gl_old + table + rep + (d5["lines"] if d5 is not None else [])) + "\n")
+        if d5 is not None:
+            d4_lines = d4_lines + ["", "```"] + d5["lines"] + ["```"]
     if d4 is not None and not pos_ok:            # D4 item 11 (b): a positions-gate FAIL records nothing
         rr, radd, rres = [list(r) for r in old_ret], [], []
         print("D4 item 11 (b): positions gate FAIL - nothing recorded, nothing appended")
@@ -1077,7 +1126,11 @@ def run(args):
     if d4 is not None:                                           # D4 item 5: INVARIANT, then the list of values to append
         offi = sorted({r[0] for r in rr[len(old_ret):] if r[4] == OFFICIAL})
         after = ST.after_append(d4["store"], d4["plan"] if pos_ok else [])
-        bad = ST.invariant(after, ST.used_values(d4["rb"], fills), offi, days0, today)
+        if d5 is None:
+            bad = ST.invariant(after, ST.used_values(d4["rb"], fills), offi, days0, today)
+        else:                                                    # D5 item 8: months withheld on purpose are not owed
+            bad = ST.invariant(after, ST.used_values(d4["rb"], fills), offi, days0, today,
+                               skip={(n, m) for n, ms in d5["waiting"].items() for m in ms})
         if bad:
             raise RuntimeError("D4 invariant failed: prices behind official rows not in the store: %s" % ", ".join(
                 bad[:10]))
@@ -1123,6 +1176,9 @@ def run(args):
                                 "text": "Month too fresh to store: %s ended less than two days before this run or the "
                                         "next trading day is not in the data yet; this run decided from %s." % (
                                             d4["too_fresh"], dm)})
+        if d5 is not None:                                       # D5 items 7 and 4
+            from . import sources as SRC
+            hl["flags"] += SRC.health_flags(d5["ev"], dm, d5["map"], NAMES)
         if d4["opened"]:
             hl["flags"].append({"id": "price_store_open", "line": "all", "level": "on",
                                 "text": "Finished months still without a stored price: %s." % "; ".join(
@@ -1165,6 +1221,8 @@ def parse_args(argv):
     ap.add_argument("--store", default=None, help="data entry D4: a checkout of branch gm-price-store")
     ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
     ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID"), help="D4: run id in the store's 'added'")
+    ap.add_argument("--d5", action="store_true", help="data entry D5 (needs --store): a month is verified only when "
+                                                     "every daily source it reads has passed it")
     ap.add_argument("--dry-run", action="store_true", help="D4: compute and print everything, write no ledger, no "
                                                           "returns file and no store file")
     return ap.parse_args(argv)

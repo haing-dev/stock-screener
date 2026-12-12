@@ -1151,6 +1151,12 @@ print("\nPrice store D4 (gm_store 1.0.1: T1-T12; T11-T12 about 7 minutes)")
 import gm_store_smoke  # noqa: E402
 gm_store_smoke.run(check)
 
+# Data entry D5 (tools/gm_live/sources.py, record.py --d5, store.py item 8; gm/CHANGES.md first entry, referee review
+# REFEREE_D5_DAILY_SOURCES.md section 5): tests T1-T15 on the frozen inputs + invented later months (SKIP without them)
+print("\nDaily sources D5 (gm_sources 1.0.0: T1-T15; about 25 minutes)")
+import gm_sources_smoke  # noqa: E402
+gm_sources_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],

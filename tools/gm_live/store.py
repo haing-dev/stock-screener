@@ -428,7 +428,8 @@ def compose(name, kind, srows, fresh, daily, days):
             if n_both:
                 rate = float(((mlast.loc[both] - st.loc[both]).abs() <= MATCH_TOL * st.loc[both].abs()).mean())
         ok = n_both > 0 and rate >= MATCH_MIN
-        info.update(n_both=n_both, rate=rate, daily_ok=ok, daily_file=dl is not None)
+        info.update(n_both=n_both, rate=rate, daily_ok=ok, daily_file=dl is not None,
+                    daily_last=dl.index.max() if dl is not None and len(dl) else None)   # read by D5 item 8 only
         if dl is None:
             info["named"].append("no daily file")
         elif not ok:
@@ -612,11 +613,15 @@ def latest_settled(days, today):
     return best
 
 
-def append_plan(store, rb, fills, days, today, added):
+def append_plan(store, rb, fills, days, today, added, d5=False, waiting=None):
     """Item 5: every settled month from 2026-10 that the store does not hold, with its value from 4 (c) and its source;
     a value D3 filled into a settled month with source 'daily close (D3)'. -> (rows [file, month, value text, source,
-    added], open {file: [settled months from 2026-10 still without a value]})."""
+    added], open {file: [settled months from 2026-10 still without a value]}).
+    d5 (data entry D5 item 8, only with --d5): a kind F month whose value comes from its daily file (source 'daily
+    close' or 'daily close (D3)') is appended only when that daily file holds a date on or after the first NYSE day of
+    the next month; otherwise it is left out and named in `waiting` {file: [months]} (used in the run, not stored)."""
     fb = fills_by_name(fills)
+    kf = kind_f_names() if d5 else set()
     rows, opened = [], {}
     last = latest_settled(days, today)
     for n in sorted(rb["files"]):
@@ -629,6 +634,13 @@ def append_plan(store, rb, fills, days, today, added):
         for m in sorted(cand):
             if str(m) in held or not settled(m, days, today)[0]:
                 continue
+            if d5 and n in kf and cand[m][1] in (DAILY, D3):
+                f1 = _first_day(days, m + 1)
+                dlast = c["info"].get("daily_last")
+                if f1 is None or dlast is None or pd.Timestamp(dlast).normalize() < f1:
+                    if waiting is not None:
+                        waiting.setdefault(n, []).append(str(m))
+                    continue
             rows.append([n, str(m), cand[m][0], cand[m][1], added])
         if last is not None:
             m = P_(NEW_FROM)
@@ -666,9 +678,17 @@ def used_values(rb, fills):
     return out
 
 
-def invariant(store_after, used, official_months, days, today):
+def _first_day(days, m):
+    days = pd.DatetimeIndex(days).normalize()
+    inside = days[days.to_period("M") == P_(m)]
+    return inside.min() if len(inside) else None
+
+
+def invariant(store_after, used, official_months, days, today, skip=None):
     """Item 5 INVARIANT: every price of a settled month behind a row recorded 'official' in this run is in the store. A
-    row of earning month t rests on the prices of t - 1 and t; checked for all 78 files. -> list of violations."""
+    row of earning month t rests on the prices of t - 1 and t; checked for all 78 files. -> list of violations.
+    skip (data entry D5 item 8, only with --d5): (file, month) pairs left out of the store on purpose (their daily
+    source is early, so D5 holds every line that held the market)."""
     if not official_months:
         return []
     top = max(P_(m) for m in official_months)
@@ -676,6 +696,8 @@ def invariant(store_after, used, official_months, days, today):
     for n, u in used.items():
         for m, v in u.items():
             if m < P_(NEW_FROM) or m > top or not settled(m, days, today)[0]:
+                continue
+            if skip and (n, str(m)) in skip:
                 continue
             r = store_after.get(n, {}).get(str(m))
             if r is None or r[0] != v:
@@ -757,7 +779,7 @@ def head_of(store_dir):
 # =====================================================================================================================
 # item 7 and item 12: what a run prints
 # =====================================================================================================================
-def report_lines(rb, plan, opened, store_commit, man_sha):
+def report_lines(rb, plan, opened, store_commit, man_sha, d5_waiting=None):
     """Item 12 and the per-symbol parts of item 7 and of the first run's list (referee section 6)."""
     L = ["## Price store (data entry D4, %s)" % VERSION,
          "store commit read: %s | manifest sha256 %s" % (store_commit, man_sha),
@@ -801,6 +823,10 @@ def report_lines(rb, plan, opened, store_commit, man_sha):
         "; ".join("%s: %s" % (n, ", ".join(x)) for n, x in named) or "none"))
     L.append("settled months still without a value (open; stored by the first later run that has one): %s" % (
         "; ".join("%s %s" % (n, ",".join(v)) for n, v in sorted(opened.items())) or "none"))
+    if d5_waiting is not None:
+        L.append("kind F months used in this run but not stored until their daily file reaches the next month's first "
+                 "trading day (open; data entry D5 item 8): %s" % ("; ".join("%s %s" % (n, ",".join(v)) for n, v in
+                                                                             sorted(d5_waiting.items())) or "none"))
     L.append("fresh download against the store, months up to %s (value where the store has none / none where the store "
              "has one / more than 0.5%% away):" % HIST_END)
     diff = [(n, rb["files"][n]["info"]["fresh_diff"]) for n in sorted(rb["files"])]

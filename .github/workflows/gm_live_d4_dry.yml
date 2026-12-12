@@ -3,6 +3,7 @@ name: Global Macro Book live, D4 dry run (writes nothing)
 # price store does (tools/gm_live/workflows/gm_live.yml.d4) up to and including the record run with --store --dry-run:
 # the same fetch steps as gm_live.yml, the store read and checked, the 78 Yahoo files rebuilt, both positions gates,
 # old beside new, the values it would store. It pushes NOTHING to gm-live-record, gm-live-status or gm-price-store.
+# Data entry D5 (gm/CHANGES.md first entry): the record run carries --d5 (daily sources must pass each month).
 # Output: branch gm-live-dry (force-pushed): status.md, run.log, d4_report.txt, d4_would_store.csv, health.json,
 # fetch.log.   git fetch origin gm-live-dry && git show origin/gm-live-dry:status.md
 on:
@@ -76,7 +77,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --run-id "${{ github.run_id }}" --dry-run 2>&1 | tee live_out/run.log
+          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --d5 --run-id "${{ github.run_id }}" --dry-run 2>&1 | tee live_out/run.log
 
       - name: Output (branch gm-live-dry, force-pushed; nothing else is pushed)
         if: always()
