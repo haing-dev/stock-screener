@@ -1,9 +1,11 @@
-# DRAFT (data entry D4, gm/CHANGES.md first entry, item 14): NOT switched on. Switch-on = copy this file over
-# .github/workflows/gm_live.yml in ONE commit after the checks of item 14 (c) dry run and (d) independent code check have
-# passed and branch gm-price-store holds the seed (the commit WITHOUT "[skip actions]" starts a real run).
+# DRAFT (data entry D4, gm/CHANGES.md first entry, item 14): NOT switched on. Switch-on (CHECK_D4_CODE.md, "Switch-on
+# steps"): in ONE commit copy this file to .github/workflows/gm_live.yml AND to tools/gm_live/gm_live.yml.draft (with
+# gm_week.yml.d4 the same way), replacing these first 8 lines by one line: switched on <date> after CHECK_D4_CODE.md.
+# The commit WITHOUT "[skip actions]" starts a real run.
 # D4 steps: clone the price store (branch gm-price-store) and remember its head; run the record with --store; push the
 # store FIRST (append-only check against the copy taken at the start, branch head unchanged, never forced); only then
-# the ledgers. A failed store push stops the ledger pushes and the run ends "ERROR".
+# the ledgers; each run's D4 report goes to d4/<date>_<run id>/ of gm-live-record. A failed store push stops the ledger
+# pushes, the run ends "ERROR" and the status branch's health.json carries the error flag.
 name: Global Macro Book live (paper)
 # DRAFT v2 (gm/CHANGES.md "Strategy record ...", registered 2026-12-06): replaces .github/workflows/gm_live.yml only after
 # the independent check. Runs tools/gm_live/record.py (gm_live-2.0.0) instead of live.py: the same positions and gate,
@@ -100,10 +102,13 @@ jobs:
         if: success()
         shell: bash
         run: |
-          if [ ! -f live_out/d4_append.csv ]; then echo "positions gate did not pass: nothing to store; store commit written: $(cat store_head.txt) (unchanged)"; exit 0; fi
-          python -m tools.gm_live.store append store live_out/d4_append.csv
-          python -m tools.gm_live.store verify store --prev store_prev
-          python -m tools.gm_live.store push store --expected-head "$(cat store_head.txt)" --message "price store: run ${{ github.run_id }}" | tee -a live_out/run.log
+          set -o pipefail
+          echo "store commit read: $(cat store_head.txt)" | tee live_out/d4_store_push.txt
+          if [ ! -f live_out/d4_append.csv ]; then echo "positions gate did not pass: nothing to store; store commit written: $(cat store_head.txt) (unchanged)" | tee -a live_out/d4_store_push.txt; exit 0; fi
+          python -m tools.gm_live.store append store live_out/d4_append.csv | tee -a live_out/d4_store_push.txt
+          python -m tools.gm_live.store verify store --prev store_prev | tee -a live_out/d4_store_push.txt
+          python -m tools.gm_live.store push store --expected-head "$(cat store_head.txt)" --message "price store: run ${{ github.run_id }}" | tee -a live_out/d4_store_push.txt
+          cat live_out/d4_store_push.txt >> live_out/run.log
 
       - name: Record (branch gm-live-record, append-only, never force-pushed)
         id: record
@@ -111,11 +116,18 @@ jobs:
         shell: bash
         run: |
           echo "changed=no" >> "$GITHUB_OUTPUT"
+          LEDGER=no
           python3 -c "import json,sys; j=json.load(open('live_out/changes.json')); sys.exit(0 if (j.get('positions') or j.get('returns')) else 1)" \
-            || { echo "no month added or restated: nothing to record"; exit 0; }
+            && LEDGER=yes || echo "no month added or restated: the ledgers are not touched (the run's D4 report is still kept)"
           if ! git clone -q --depth 1 --branch gm-live-record "$REPO_URL" rec 2>/dev/null; then
             rm -rf rec && mkdir rec && cd rec && git init -q -b gm-live-record && git remote add origin "$REPO_URL" && cd ..
           fi
+          # D4 item 12: every run's report (store commit read and written, sha256 of the fresh, daily and rebuilt files,
+          # values stored) is kept for good in this append-only branch, one new folder per run
+          D4DIR="rec/d4/$(date -u +%Y-%m-%d)_${{ github.run_id }}"
+          mkdir -p "$D4DIR"
+          for f in d4_report.txt d4_store_push.txt d4_append.csv; do [ -f live_out/$f ] && cp live_out/$f "$D4DIR/"; done
+          if [ "$LEDGER" = yes ]; then
           if [ -f rec/ledger.csv.gz ]; then
             python3 -c "import csv,gzip,sys; r=lambda p: list(csv.reader(gzip.open(p,'rt',encoding='utf-8'))); a=r('rec/ledger.csv.gz'); b=r('live_out/ledger.csv.gz'); sys.exit(0 if b[:len(a)]==a else 'append-only check failed: the new ledger does not start with the recorded rows')"
           fi
@@ -124,6 +136,7 @@ jobs:
           fi
           for f in ledger.csv.gz latest.json returns.csv lines.json; do [ -f live_out/$f ] && cp live_out/$f rec/; done
           cp live_out/status.md rec/
+          fi
           cd rec
           git config user.name gm-live-bot; git config user.email gm-live-bot@users.noreply.github.com
           git add -A
@@ -132,7 +145,7 @@ jobs:
           ok=0; for i in 1 2 3; do if git push -q origin HEAD:gm-live-record; then ok=1; break; fi; sleep 5; done
           [ "$ok" = 1 ] || { echo "push to gm-live-record failed"; exit 1; }
           [ "$(git ls-remote origin refs/heads/gm-live-record | cut -f1)" = "$(git rev-parse HEAD)" ] || { echo "gm-live-record is not at the new commit"; exit 1; }
-          echo "changed=yes" >> "$GITHUB_OUTPUT"
+          [ "$LEDGER" = yes ] && echo "changed=yes" >> "$GITHUB_OUTPUT" || true
 
       - name: Update the site (start gm_site.yml; a push by this job's token would not start it)
         if: always() && steps.record.outputs.changed == 'yes'
@@ -150,7 +163,10 @@ jobs:
           if [ "${{ steps.record.outcome }}" = "failure" ]; then printf '# LEDGER PUSH FAILED: the new month was NOT recorded (see the run log)\n\n' > st/status.md; fi
           if [ -f live_out/status.md ]; then cat live_out/status.md >> st/status.md; else
             printf '# Global Macro Book: monthly paper portfolio\n\n## Result: ERROR - the run did not finish (see run.log)\n\nThe page keeps showing the latest decision on file.\n' > st/status.md; fi
-          cp live_out/run.log live_out/health.json live_out/d4_report.txt live_out/d4_append.csv st/ 2>/dev/null || true
+          cp live_out/run.log live_out/health.json live_out/d4_report.txt live_out/d4_append.csv live_out/d4_store_push.txt st/ 2>/dev/null || true
+          if [ "${{ steps.store.outcome }}" = "failure" ]; then
+            python3 -c "import json,datetime; json.dump({'tool': 'gm_live D4 workflow', 'run_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'), 'decision_month': None, 'bands': {}, 'flags': [{'id': 'error', 'line': 'all', 'level': 'on', 'text': 'The last monthly run failed (the price store could not be saved); nothing was recorded and figures are from the run before.'}]}, open('st/health.json', 'w'), indent=1)"
+          fi
           cp fetch.log st/ 2>/dev/null || true
           cd st && git init -q -b gm-live-status
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com add -A

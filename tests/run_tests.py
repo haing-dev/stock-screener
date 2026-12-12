@@ -1147,7 +1147,7 @@ gm_record_smoke.run(check)
 # Data entry D4 (tools/gm_live/store.py; gm/CHANGES.md first entry, referee review section 6): tests T1-T10 of the
 # append-only price store; T1, T2, T10 on the frozen inputs (one pair of engine runs; SKIP without the cache), the rest on
 # invented files
-print("\nPrice store D4 (gm_store 1.0.0: T1-T10)")
+print("\nPrice store D4 (gm_store 1.0.1: T1-T12; T11-T12 about 7 minutes)")
 import gm_store_smoke  # noqa: E402
 gm_store_smoke.run(check)
 

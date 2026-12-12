@@ -34,7 +34,7 @@ if REPO not in sys.path:
 
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_store-1.0.0"
+VERSION = "gm_store-1.0.1"   # 1.0.1: shortest text gm.panel reads back exactly; 000001.SS warned as an index
 INPUT_MANIFEST = os.path.join(REPO, "tools", "gm_risk", "INPUT_MANIFEST_2026-12-10.txt")   # item 1: the 78 files
 N_FILES = 78
 HIST_END = "2026-09"            # item 4 (a): months up to here come from the store only
@@ -108,13 +108,21 @@ def kind_of(name, kf=None):
     return "F" if name in (kf if kf is not None else kind_f_names()) else "B"
 
 
+INDEX_NO_CARET = frozenset(("Y_000001_SS.csv",))     # Shanghai Composite (000001.SS): an index without '^'
+
+
 def sym_class(name):
-    """'currency' (=X), 'index' (^) or 'fund' from the file name (gm.panel's sanitising maps '=X' to '_X', '^' to '_')."""
+    """'currency' (=X), 'index' (^, or an index symbol without '^') or 'fund' from the file name (gm.panel's sanitising
+    maps '=X' to '_X', '^' to '_')."""
     if name.endswith("_X.csv"):
         return "currency"
-    if name.startswith("Y__"):
+    if name.startswith("Y__") or name in INDEX_NO_CARET:
         return "index"
     return "fund"
+
+
+def article(word):
+    return ("an " if word[:1] in "aeiou" else "a ") + word
 
 
 def daily_name(name):
@@ -124,23 +132,56 @@ def daily_name(name):
 # =====================================================================================================================
 # store files (item 2)
 # =====================================================================================================================
-SIG_MAX = 15                    # pandas' default csv float parser (gm.panel's reader) is exact up to 15 significant
-                                # digits, not for 16-17 (tested on 200,000 values: repr text differed in 25%)
+SIG_MAX = 15        # first try after repr: 15 significant digits, then 14, 13, ... (pandas' default csv float parser,
+                    # gm.panel's reader, is not exact for every repr text: on 200,000 values 25% of 16-17 digit texts read
+                    # back differently; shorter texts are not guaranteed either, so every text is read back and checked)
+
+
+def panel_floats(texts):
+    """How gm.panel's reader (pandas.read_csv, default float parser) reads each text."""
+    if not texts:
+        return []
+    x = pd.read_csv(io.StringIO("value\n" + "\n".join(texts) + "\n"))["value"].astype(float)   # as gm.panel._csv
+    return [float(v) for v in x]
+
+
+def fmt_values(vals):
+    """Texts of values to store: for each value, the shortest text that BOTH gm.panel's reader and Python read back to
+    exactly that float -- Python's repr if it qualifies, else the shortest of 15, 14, ..., 1 significant digits that
+    does. If none does (seen below 0.01 with many digits), the value itself is rounded to 15, then 14, ... significant
+    digits until one is read back exactly: the stored value is then float(text), which callers use (never the
+    unrounded number)."""
+    vals = [float(v) for v in vals]
+    for v in vals:
+        if not math.isfinite(v):
+            raise StoreError("a stored value must be a finite number")
+    out = [repr(v) for v in vals]
+    back = panel_floats(out)
+    bad = [i for i, (v, b) in enumerate(zip(vals, back)) if b != v]
+    for i in bad:
+        out[i] = _search(vals[i])
+        d = SIG_MAX
+        while out[i] is None and d > 0:                    # round the value itself: 15, 14, ... significant digits
+            w = float("%.*g" % (d, vals[i]))
+            out[i] = repr(w) if panel_floats([repr(w)])[0] == w else _search(w)
+            d -= 1
+        if out[i] is None:
+            raise StoreError("no text reads back exactly to %r in gm.panel's reader" % vals[i])
+    return out
+
+
+def _search(v):
+    best = None
+    for d in range(SIG_MAX, 0, -1):
+        t = "%.*g" % (d, v)
+        if float(t) == v and panel_floats([t])[0] == v:
+            best = t
+    return best
 
 
 def fmt_value(v):
-    """Text of a value to store: Python's shortest repr, rounded to 15 significant digits when it is longer, so that
-    Python and gm.panel's pandas reader both read it back to the same float. The stored value IS float(text) (callers
-    use it, never the unrounded number)."""
-    v = float(v)
-    if not math.isfinite(v):
-        raise StoreError("a stored value must be a finite number")
-    t = repr(v)
-    if len(re.sub(r"[^0-9]", "", t.split("e")[0].split("E")[0]).lstrip("0")) > SIG_MAX:
-        t = repr(float("%.*g" % (SIG_MAX, v)))
-    if repr(float(t)) != t:
-        raise StoreError("value %r: text %s does not read back to itself" % (v, t))
-    return t
+    """fmt_values for one value."""
+    return fmt_values([v])[0]
 
 
 def _rows_text(rows, header=HEADER):
@@ -291,7 +332,10 @@ def seed(frozen_raw, store_dir, added):
             raise StoreError("frozen input %s missing" % n)
         s = panel_read(frozen_raw, n)
         s = s[(s.index <= end) & s.notna()]
-        rows = [[str(m), fmt_value(v), FROZEN, added] for m, v in s.items()]
+        texts = fmt_values(list(s.values))
+        if any(float(t) != v for t, v in zip(texts, s.values)):
+            raise StoreError("%s: a frozen value cannot be written so that it reads back the same" % n)
+        rows = [[str(m), t, FROZEN, added] for (m, _v), t in zip(s.items(), texts)]
         write_file(os.path.join(store_dir, n), rows)
         counts[n] = len(rows)
     with open(os.path.join(store_dir, README), "w", encoding="utf-8") as f:
@@ -737,8 +781,8 @@ def report_lines(rb, plan, opened, store_commit, man_sha):
             nk += 1
             L.append("  %s k %.8f at %s, range %.8f..%.8f%s" % (n, c["k"], c["anchor"], c["k_range"][0],
                                                                 c["k_range"][1],
-                                                                " | WARNING: a %s is not adjusted, k should be 1" %
-                                                                sym_class(n) if c["warn"] else ""))
+                                                                " | WARNING: %s is not adjusted, k should be 1" %
+                                                                article(sym_class(n)) if c["warn"] else ""))
     if not nk:
         L.append("  none")
     L.append("kind F daily files (match with the store up to %s, needs 95%% within 0.5%%):" % HIST_END)

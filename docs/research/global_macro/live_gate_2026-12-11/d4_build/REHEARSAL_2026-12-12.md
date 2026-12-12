@@ -371,3 +371,134 @@ values to store. Run 3's reported gate on the fresh downloads alone FAILS (histo
 rebuilt files PASSES. Weekly: decision 2026-11 = the monthly run's; its 78 rebuilt files byte-identical to run 2's; the
 store tree unchanged.
 
+
+## Round 2 (after the code check's corrections; gm_live-2.4.1-d4, gm_store-1.0.1; 2026-12-12)
+
+Same invented world (rehearsal_make_raw.py; ledgers in = gm-live-record 8f55c5f), a scratch store = the pushed seed
+(manifest fbc99b7a...) with a local bare remote, plus a FAIL world (US 10-year yields DGS10 / GS10 shifted up 1 point
+from 2023: an input outside the 78). The draft's Record step was run as written (text taken from gm_live.yml.d4, run id
+and remote substituted) against a local copy of gm-live-record after runs 1, 2 and 4.
+
+### Dry run (status says 'would be recorded / would be restated'; run after run 1, so 0 values left to store; the one 'DRY RUN:' print line below still says 'restated 20': it was reworded to 'that would be restated' right after this run)
+
+```
+D4 price store: commit read 5599224d02803f1ed1668764c602a328fd4cadbf | manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8 | 78 files rebuilt from the store (months up to 2026-09 from the store only)
+gm_live-2.4.1-d4 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-11 | previous ledger rows 122, returns rows 30
+GATE CONTINUITY: PASS
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-10):
+GATE CONTINUITY: PASS
+values to store this run (settled months the store does not hold): 0
+settled months still without a value (open; stored by the first later run that has one): Y_HO_F.csv 2026-11; Y_RB_F.csv 2026-11
+D4 invariant: every price of a settled month behind the 15 official rows of this run is in the store
+DRY RUN: nothing written to the ledgers or the store; returns rows that would be added 1, restated 20; values that would be stored 0 (d4_would_store.csv; stored only if the positions gate passes: PASS)
+gm_live-2.4.1-d4 | decision month 2026-11 | positions gate PASS | returns rows that would be added 1, would be restated 20 | positions changed False | DRY RUN (nothing written)
+```
+
+### Run 1 (real, scratch ledgers)
+
+```
+D4 price store: commit read 3fa9a5e6d8e4506ea71f3cac332f87778ebc1240 | manifest sha256 fbc99b7a8fea7a8ee59418cc1188ca872eb85c992e6dd13863f7f3b07eef96c1 | 78 files rebuilt from the store (months up to 2026-09 from the store only)
+gm_live-2.4.1-d4 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-11 | previous ledger rows 122, returns rows 30
+GATE CONTINUITY: PASS
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-10):
+GATE CONTINUITY: PASS
+values to store this run (settled months the store does not hold): 154
+settled months still without a value (open; stored by the first later run that has one): Y_HO_F.csv 2026-11; Y_RB_F.csv 2026-11
+D4 invariant: every price of a settled month behind the 15 official rows of this run is in the store
+gm_live-2.4.1-d4 | decision month 2026-11 | positions gate PASS | returns rows added 1, restated 20 | positions changed True
+```
+
+### Run 2 (same inputs again)
+
+```
+D4 price store: commit read 5599224d02803f1ed1668764c602a328fd4cadbf | manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8 | 78 files rebuilt from the store (months up to 2026-09 from the store only)
+gm_live-2.4.1-d4 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-11 | previous ledger rows 244, returns rows 51
+GATE CONTINUITY: PASS
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-10):
+GATE CONTINUITY: PASS
+values to store this run (settled months the store does not hold): 0
+settled months still without a value (open; stored by the first later run that has one): Y_HO_F.csv 2026-11; Y_RB_F.csv 2026-11
+D4 invariant: every price of a settled month behind the 0 official rows of this run is in the store
+gm_live-2.4.1-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 0 | positions changed False
+```
+
+### Run 3 (fresh files with changed old months)
+
+```
+D4 price store: commit read 5599224d02803f1ed1668764c602a328fd4cadbf | manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8 | 78 files rebuilt from the store (months up to 2026-09 from the store only)
+gm_live-2.4.1-d4 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-11 | previous ledger rows 244, returns rows 51
+GATE CONTINUITY: PASS
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-10):
+GATE CONTINUITY: FAIL
+values to store this run (settled months the store does not hold): 0
+settled months still without a value (open; stored by the first later run that has one): Y_HO_F.csv 2026-11; Y_RB_F.csv 2026-11
+D4 invariant: every price of a settled month behind the 0 official rows of this run is in the store
+gm_live-2.4.1-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 0 | positions changed False
+```
+
+### Run 4 (gate FAIL with --store: nothing recorded, nothing appended; ledger, returns and lines byte-identical to the inputs; store unchanged)
+
+```
+D4 price store: commit read 5599224d02803f1ed1668764c602a328fd4cadbf | manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8 | 78 files rebuilt from the store (months up to 2026-09 from the store only)
+gm_live-2.4.1-d4 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-11 | previous ledger rows 244, returns rows 51
+GATE CONTINUITY: FAIL
+FAIL (positions): book: 73 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0150)
+FAIL (positions): trend: 4 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0033)
+FAIL (positions): carry: 22 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0073)
+FAIL (positions): carry: same sign in 96.32% of 897 non-zero market-months (needs 98%)
+FAIL (positions): value: 73 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0082)
+FAIL (positions): value: same sign in 97.14% of 489 non-zero market-months (needs 98%)
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-10):
+GATE CONTINUITY: FAIL
+values to store this run (settled months the store does not hold): 0
+settled months still without a value (open; stored by the first later run that has one): Y_HO_F.csv 2026-11; Y_RB_F.csv 2026-11
+D4 item 11 (b): positions gate FAIL - nothing recorded, nothing appended
+D4 invariant: every price of a settled month behind the 0 official rows of this run is in the store (nothing appended: the positions gate failed)
+gm_live-2.4.1-d4 | decision month 2026-11 | positions gate FAIL | returns rows added 0, restated 0 | positions changed False
+```
+
+### Gate FAIL without --store, new code (byte-identical to the code of 6a34474 on the same inputs: all files equal, run minute masked)
+
+```
+gm_live-2.3.0 | book gm-2.0.4-candidate-x1 | engine gm-2.2.2-live (gm-2.2.1 + live data entries v1) | data through 2026-12-10 | decision month 2026-10 | previous ledger rows 244, returns rows 51
+GATE CONTINUITY: FAIL
+FAIL (positions): book: 73 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0150)
+FAIL (positions): trend: 4 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0033)
+FAIL (positions): carry: 22 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0073)
+FAIL (positions): carry: same sign in 96.32% of 897 non-zero market-months (needs 98%)
+FAIL (positions): value: 73 of 1551 market-months differ from the PC export by more than 0.002 (largest 0.0082)
+FAIL (positions): value: same sign in 97.14% of 489 non-zero market-months (needs 98%)
+gm_live-2.3.0 | decision month 2026-10 | positions gate FAIL | returns rows added 0, restated 6 | positions changed False
+```
+
+### Store step after run 1
+
+```
+store commit read: 3fa9a5e6d8e4506ea71f3cac332f87778ebc1240
+gm_store-1.0.1 append: 154 rows added; 78 files, 24336 rows; manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8
+gm_store-1.0.1 verify: 78 files, 24336 rows, manifest sha256 039839e3bab695ee1ed7ebdda517482a83ec1d4377dcc7086b87b3eca1a933a8, 154 rows added since the earlier copy, none changed or removed: OK
+gm_store-1.0.1 push: store pushed: 5599224d02803f1ed1668764c602a328fd4cadbf
+store commit written: 5599224d02803f1ed1668764c602a328fd4cadbf
+```
+
+### Branch gm-live-record after runs 1, 2 and 4 with the draft's Record step
+
+```
+./d4/2026-12-12_r1/d4_append.csv
+./d4/2026-12-12_r1/d4_report.txt
+./d4/2026-12-12_r1/d4_store_push.txt
+./d4/2026-12-12_r2/d4_append.csv
+./d4/2026-12-12_r2/d4_report.txt
+./d4/2026-12-12_r4/d4_report.txt
+./latest.json
+./ledger.csv.gz
+./lines.json
+./returns.csv
+./status.md
+```
+
+(Runs 2 and 4: no store step was simulated, so no d4_store_push.txt; on the runner the Store step writes it every run.)
+Run 1 changed the ledgers (site dispatch output changed=yes); runs 2 and 4 added only their D4 folder (changed=no).
+Readers of gm-live-record copy named files only (gm_site.yml: ledger.csv.gz, returns.csv, lines.json; the monthly and
+dry-run workflows' Previous ledger step: ledger.csv.gz, returns.csv, lines.json); week.py does not read the branch.
+

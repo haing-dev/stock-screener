@@ -19,7 +19,14 @@ T8  push order: a moved branch head stops the push; a failed push is reported; i
 T9  weekly: reads the store, writes nothing to it; the same rebuilt files and decision month as the monthly run
 T10 reproduction: with D4 on and fresh files = frozen files, every panel cell and every engine line up to 2026-09 equals
     D4 off; record.py without --store keeps gm_live-2.3.0 as its tool (frozen inputs for the engine part; SKIP without)
-Invented files everywhere except T1, T2, T10. No network.
+T11 (D4 item 11 (b), check MUST 1) a positions-gate FAIL with --store and new S&P / cash months ends FAIL (exit 0, the
+    gate report in status.md), writes no returns row, no ledger row, no d4_append.csv; the store is untouched
+T12 end to end (check SHOULD 1): record.run --store on a world whose fresh files differ from the store in old months;
+    the same run with the method before D4 patched out gives the same decision month, ledger, lines, deciding gate and
+    d4_append.csv; the method before D4 inside the D4 run equals a run without --store on the same fresh files
+T11 and T12 need the frozen inputs AND the card input files of branch macro-data at commit 264d0a2 (read from git;
+SKIP otherwise); about 6 minutes (four record runs).
+Invented files everywhere except T1, T2, T10, T11, T12 (frozen inputs + invented later months). No network.
 
 python3 tests/gm_store_smoke.py      (also run from tests/run_tests.py)
 """
@@ -277,6 +284,14 @@ def t4(check, tmp):
           inf[cur]["warn"] and "k 0.98000000" in rep and "k 8.0000" in rep and "WARNING" in rep and
           any("store months only" in x for x in inf[gone]["named"]) and not rb["files"][gone]["new"] and
           "Y_NEWSYM.csv" in " ".join(rb["other_y"]) and hist_kept and inf[rev]["fresh_diff"] == (1, 1, 1) and cont)
+    check("T4 the k warning class: Y_000001_SS.csv (Shanghai, no '^') is an index; '^' files index; '=X' currency",
+          ST.sym_class("Y_000001_SS.csv") == "index" and ST.sym_class("Y__N225.csv") == "index" and
+          ST.sym_class("Y_EURUSD_X.csv") == "currency" and ST.sym_class("Y_GLD.csv") == "fund" and
+          "an index" in ST.article("index") and "a currency" == ST.article("currency"))
+    tx = ST.fmt_values([4186.700195, 0.00012345678901234567, 1 / 3.0, 97.8195111965309])
+    check("T4 stored text: the shortest text that gm.panel's reader and Python both read back to the same float (repr "
+          "when it qualifies)", tx[0] == "4186.700195" and tx[3] == "97.8195111965309" and
+          all(ST.panel_floats([t])[0] == float(t) for t in tx))
     bad = [[fund, "2026-09", "1.0", "monthly bar", "x"]]
     try:
         ST.apply_append(st, bad)
@@ -464,6 +479,13 @@ def t8(check, tmp):
     i_stat = next(i for i, n in enumerate(names) if n.startswith("Status"))
     stat = steps[i_stat]["run"]
     rec_if = steps[i_rec].get("if", "")
+    rec_run = steps[i_rec]["run"]
+    check("T8 draft monthly workflow: each run's D4 report (d4_report.txt with the sha256 lists, the store push output) is "
+          "kept in a new folder d4/<date>_<run id> of the append-only branch gm-live-record, also when the ledgers do "
+          "not change; on a failed store push the status branch's health.json carries the error flag",
+          'rec/d4/' in rec_run and "d4_report.txt" in rec_run and "d4_store_push.txt" in rec_run and
+          rec_run.index("D4DIR=") < rec_run.index('if [ "$LEDGER" = yes ]') and "'id': 'error'" in stat and
+          "st/health.json" in stat)
     check("T8 draft monthly workflow: the store is pushed (step 'store', no continue-on-error) BEFORE the ledgers; the "
           "ledger step runs only after a successful store step; the status says ERROR when the store push failed",
           i_store < i_rec and not steps[i_store].get("continue-on-error") and "success()" in rec_if and
@@ -514,12 +536,282 @@ def t9(check, tmp):
           before == after and same_files and ok_dm and no_write and "ST.decide" in src and "d4_prepare" in src)
 
 
+# =====================================================================================================================
+# T11, T12: record.run on the frozen inputs + card inputs + invented later months
+# =====================================================================================================================
+CARD_COMMIT = "264d0a2cc2f74d02264b30a52d5e8f0950db9cca"     # card_inputs.COMMIT (branch macro-data-pin-264d0a2)
+
+
+def _card_files():
+    """{path: bytes} of the 19 card input files from git (sha256 = card_inputs.FILES), or None."""
+    import card_inputs as CIN
+    out = {}
+    for k, want in CIN.FILES.items():
+        r = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (CARD_COMMIT, k)], capture_output=True)
+        if r.returncode != 0 or hashlib.sha256(r.stdout).hexdigest() != want:
+            return None
+        out[k] = r.stdout
+    return out
+
+
+def real_world(dst, card, old_diff=False, fail=False):
+    """Frozen inputs + card files + INVENTED rows after 2026-09 to 2026-12-10 (Oct / Nov bars, a December bar + live
+    row; 15 futures without the November bar; daily files; other date,value files and the CA / DE / GB / JP central-bank
+    files carried forward). old_diff: the fresh Y files also differ from the store in old months (Sunday months put back
+    for six futures, two values changed, three files re-scaled). fail: US 10-year yields shifted up 1 point from 2023
+    (an input outside the 78: the positions gate fails)."""
+    _copy(CACHE, dst)
+    for k, b in card.items():
+        p = os.path.join(dst, *k.split("/"))
+        if not os.path.exists(p):
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "wb").write(b)
+    rs = os.path.join(dst, "research")
+    days = pd.bdate_range("2026-10-01", "2026-12-10")
+    days = days[~days.isin(pd.to_datetime(["2026-11-26"]))]
+    rng = np.random.default_rng(7)
+
+    def walk(last, n):
+        return last * np.cumprod(1 + rng.normal(0.0002, 0.008, n))
+
+    def write(p, rows):
+        open(p, "w").write("date,value\n" + "".join("%s,%s\n" % r for r in rows))
+    dl = {}
+    for f in sorted(os.listdir(rs)):
+        if f.startswith("D_") and f.endswith(".csv"):
+            x = pd.read_csv(os.path.join(rs, f))
+            x = x[pd.to_datetime(x["date"]) < pd.Timestamp("2026-10-30")]
+            new = days[days >= "2026-10-30"]
+            rows = list(zip(x["date"], x["value"])) + [(d.strftime("%Y-%m-%d"), round(v, 6)) for d, v in
+                                                       zip(new, walk(float(x["value"].iloc[-1]), len(new)))]
+            write(os.path.join(rs, f), rows)
+            dl[f] = pd.Series([float(v) for _d, v in rows], index=pd.to_datetime([d for d, _v in rows]))
+    kf = ST.kind_f_names()
+    back = {"Y_LE_F.csv", "Y_KC_F.csv", "Y_SB_F.csv", "Y_ZS_F.csv", "Y_ZW_F.csv", "Y_GC_F.csv"}
+    for n, where in ST.scope():
+        p = os.path.join(rs, n) if where == "research" else os.path.join(dst, n)
+        x = pd.read_csv(p)
+        x = x[pd.to_datetime(x["date"]) < pd.Timestamp("2026-10-01")]
+        rows = [(d, float(v)) for d, v in zip(x["date"], x["value"])]
+        dn = "D_" + n[2:]
+        if dn in dl:
+            s = dl[dn]
+            bars = {m: float(s[s.index.to_period("M") == pd.Period(m)].iloc[-1]) for m in ("2026-10", "2026-11")}
+            dec = float(s.iloc[-1])
+        else:
+            v = walk(rows[-1][1], 3)
+            bars, dec = {"2026-10": round(v[0], 6), "2026-11": round(v[1], 6)}, round(v[2], 6)
+        for m in ("2026-10", "2026-11"):
+            if not (n in kf and n != "Y_CT_F.csv" and m == "2026-11"):
+                rows.append((m + "-01", bars[m]))
+        rows += [("2026-12-01", dec), ("2026-12-10", dec)]
+        if old_diff:
+            if n in back and dn in dl:
+                for m in ("2025-06", "2026-02", "2026-03"):
+                    s = dl[dn]
+                    rows.append((m + "-01", float(s[s.index.to_period("M") == pd.Period(m)].iloc[-1])))
+            sc = {"Y_SPY.csv": 1.02, "Y_EWG.csv": 0.97, "Y__GSPC.csv": 1.01}.get(n, 1.0)
+            rows = [(d, v * sc * (1.03 if (n == "Y__N225.csv" and d == "2026-07-01") or
+                                          (n == "Y_EWJ.csv" and d == "2026-08-01") else 1.0)) for d, v in rows]
+            rows.sort()
+        write(p, [(d, round(v, 6)) for d, v in rows])
+    for dp, _d, fs in os.walk(dst):
+        for f in fs:
+            if not f.endswith(".csv") or f.startswith(("Y_", "D_")):
+                continue
+            p = os.path.join(dp, f)
+            try:
+                x = pd.read_csv(p)
+            except Exception:                                   # noqa: BLE001
+                continue
+            if list(x.columns)[:2] != ["date", "value"] or not len(x):
+                continue
+            d = pd.to_datetime(x["date"], errors="coerce")
+            if d.isna().any() or not (pd.Timestamp("2026-08-31") <= d.max() < pd.Timestamp("2026-11-01")):
+                continue
+            last = x["value"].iloc[-1]
+            if (d.dt.day == 1).all():
+                rows = [(str(m) + "-01", last) for m in pd.period_range(d.max().to_period("M") + 1, "2026-11", freq="M")]
+            else:
+                rows = [(t.strftime("%Y-%m-%d"), last) for t in days if t > d.max()]
+            txt = open(p).read()
+            open(p, "a").write(("" if txt.endswith("\n") else "\n") + "".join("%s,%s\n" % r for r in rows))
+    for f, fmt, mon in (("cb_ca_yields.csv", "%Y-%m-%d", False), ("cb_de_10y.csv", "%Y-%m-%d", False),
+                        ("cb_de_2y.csv", "%Y-%m-%d", False), ("cb_de_10y_m.csv", None, True),
+                        ("cb_de_2y_m.csv", None, True), ("cb_gb_yields.csv", "%d %b %Y", False),
+                        ("cb_jp_jgb_all.csv", "%Y/%m/%d", False)):
+        p = os.path.join(rs, f)
+        lines = [ln for ln in open(p, encoding="utf-8", errors="replace").read().splitlines() if ln.strip()]
+        head, rest = lines[-1].split(",", 1)
+        q = '"' if head.startswith('"') else ""
+        d0 = head.strip('"')
+        if mon:
+            add = [str(m) for m in pd.period_range(pd.Period(d0, "M") + 1, "2026-11", freq="M")]
+        else:
+            t0 = pd.to_datetime(d0, format=fmt)
+            add = [("%d/%d/%d" % (t.year, t.month, t.day)) if fmt == "%Y/%m/%d" else t.strftime(fmt)
+                   for t in days if t > t0]
+        open(p, "a", encoding="utf-8").write("".join("%s%s%s,%s\n" % (q, a, q, rest) for a in add))
+    if fail:
+        for rel in ("research/DGS10.csv", "DGS10.csv", "research/GS10.csv", "GS10.csv"):
+            p = os.path.join(dst, rel)
+            if os.path.exists(p):
+                x = pd.read_csv(p)
+                v = pd.to_numeric(x["value"], errors="coerce")
+                x["value"] = np.where(pd.to_datetime(x["date"]) >= pd.Timestamp("2023-01-01"), v + 1.0, v)
+                x.to_csv(p, index=False)
+    return dst
+
+
+def _record(argv, patch=None):
+    """record.run in-process (stdout captured). patch: 'no_old' = the method before D4 replaced by the D4 run itself
+    (the check's run B); 'capture' = the old-method result and the first run_lines result kept. -> (rc, stdout, cap)."""
+    from tools.gm_live import record as RC
+    cap = {}
+    o_rl, o_old = RC.run_lines, RC.d4_old_method
+
+    def rl(*a, **k):
+        r = o_rl(*a, **k)
+        cap.setdefault("main", r)
+        cap["last"] = r
+        return r
+
+    def old_cap(*a, **k):
+        r = o_old(*a, **k)
+        cap["old"] = r[0]
+        return r
+    RC.run_lines = rl
+    if patch == "no_old":
+        RC.d4_old_method = lambda *a, **k: (cap["last"] if "last" in cap else o_rl(a[0], a[1], None, risk=a[3]), [])
+    else:
+        RC.d4_old_method = old_cap
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            try:
+                rc = RC.run(RC.parse_args(argv))
+            except Exception as e:                          # noqa: BLE001  (record.main would end ERROR)
+                rc = 2
+                print("ERROR %s: %s" % (type(e).__name__, str(e)[:200]))
+    finally:
+        RC.run_lines, RC.d4_old_method = o_rl, o_old
+    return rc, buf.getvalue(), cap
+
+
+def _block(txt, start):
+    """The gate lines printed after the line starting with `start`, up to 'GATE CONTINUITY'."""
+    L_, on = [], False
+    for ln in txt.splitlines():
+        if ln.startswith(start):
+            on = True
+            continue
+        if on:
+            L_.append(ln)
+            if ln.startswith("GATE CONTINUITY"):
+                break
+    return L_
+
+
+def _mask_returns(p):
+    import csv
+    rows = list(csv.reader(open(p, encoding="utf-8")))
+    return [r[:6] + r[7:] for r in rows]
+
+
+def t11_t12(check, tmp):
+    card = _card_files() if _have_cache() else None
+    if card is None:
+        check("T11 SKIP (frozen inputs or the card input files of commit 264d0a2 not available)", True)
+        check("T12 SKIP (frozen inputs or the card input files of commit 264d0a2 not available)", True)
+        return
+    import json
+    import time
+    t0 = time.time()
+    st0 = os.path.join(tmp, "store0")
+    ST.seed(CACHE, st0, "2026-12-12 seed")
+    common = ["--today", "2026-12-11", "--no-risk", "--run-id", "t"]
+    # T11
+    rawf = real_world(os.path.join(tmp, "raw_fail"), card, fail=True)
+    stf = _copy(st0, os.path.join(tmp, "store_f"))
+    before = tree_sha(stf)
+    outf = os.path.join(tmp, "out_fail")
+    rc, txt, _c = _record([outf, "--raw", rawf, "--store", stf] + common)
+    status = open(os.path.join(outf, "status.md")).read() if os.path.exists(os.path.join(outf, "status.md")) else ""
+    rets = open(os.path.join(outf, "returns.csv")).read().splitlines() if os.path.exists(
+        os.path.join(outf, "returns.csv")) else ["?", "?"]
+    if rc != 0:
+        print("    T11: " + " ".join(ln for ln in txt.splitlines() if ln.startswith("ERROR"))[:300])
+    print("    T11: exit %s | %s | returns rows %d | ledger written %s | d4_append.csv %s | store unchanged %s" % (
+        rc, [ln for ln in txt.splitlines() if ln.startswith("D4 item 11")][:1], len(rets) - 1,
+        os.path.exists(os.path.join(outf, "ledger.csv.gz")), os.path.exists(os.path.join(outf, "d4_append.csv")),
+        tree_sha(stf) == before))
+    check("T11 gate FAIL with --store and new S&P / cash months: ends FAIL (exit 0, gate report in status.md), no "
+          "returns row, no ledger row, no d4_append.csv, store untouched",
+          rc == 0 and "## Result: FAIL - nothing written" in status and "GATE CONTINUITY: FAIL" in status and
+          "nothing recorded, nothing appended" in status and len(rets) == 1 and
+          not os.path.exists(os.path.join(outf, "ledger.csv.gz")) and
+          not os.path.exists(os.path.join(outf, "d4_append.csv")) and tree_sha(stf) == before and
+          "ERROR" not in status.split("## Health flags")[0])
+    # T12
+    base = real_world(os.path.join(tmp, "raw_e2e"), card, old_diff=True)
+    ra, rb_, rc_ = (_copy(base, os.path.join(tmp, x)) for x in ("raw_a", "raw_b", "raw_c"))
+    sa, sb = _copy(st0, os.path.join(tmp, "store_a")), _copy(st0, os.path.join(tmp, "store_b"))
+    oa, ob, oc = (os.path.join(tmp, x) for x in ("out_a", "out_b", "out_c"))
+    rcA, tA, cA = _record([oa, "--raw", ra, "--store", sa] + common)
+    rcB, tB, cB = _record([ob, "--raw", rb_, "--store", sb] + common, patch="no_old")
+    rcC, tC, cC = _record([oc, "--raw", rc_] + common)
+
+    def js(p):
+        j = json.load(open(p))
+        j.pop("run_utc", None)
+        return j
+    if not (rcA == rcB == rcC == 0 and os.path.exists(os.path.join(oa, "latest.json")) and
+            os.path.exists(os.path.join(ob, "latest.json"))):
+        print("    T12: exit %s %s %s %s" % (rcA, rcB, rcC, " ".join(ln for ln in (tA + tB + tC).splitlines()
+                                                                   if ln.startswith(("ERROR", "GATE CONTINUITY")))))
+        check("T12 end to end: D4 run = the same run without the method before D4 ...", False, "a run did not finish "
+              "with a recorded decision")
+        return
+    dmA = js(os.path.join(oa, "latest.json"))["decision_month"]
+    dmB = js(os.path.join(ob, "latest.json"))["decision_month"]
+    same = {
+        "decision month": dmA == dmB,
+        "ledger.csv.gz": open(os.path.join(oa, "ledger.csv.gz"), "rb").read() ==
+        open(os.path.join(ob, "ledger.csv.gz"), "rb").read(),
+        "lines.json": js(os.path.join(oa, "lines.json")) == js(os.path.join(ob, "lines.json")),
+        "returns.csv (run time masked)": _mask_returns(os.path.join(oa, "returns.csv")) ==
+        _mask_returns(os.path.join(ob, "returns.csv")),
+        "deciding gate": _block(tA, "D4 positions gate on the rebuilt files") ==
+        _block(tB, "D4 positions gate on the rebuilt files") != [],
+        "d4_append.csv": open(os.path.join(oa, "d4_append.csv")).read() == open(os.path.join(ob, "d4_append.csv")).read(),
+    }
+    old_lines = {k: cA["old"]["lines"][k].equals(cC["main"]["lines"][k]) for k in cC["main"]["lines"]}
+    gA_old = _block(tA, "D4 positions gate on the fresh downloads alone")
+    gC = [ln for ln in tC.splitlines() if ln.startswith(("positions x volatility", "  ", "reported only", "book monthly",
+                                                          "GATE CONTINUITY"))][:len(gA_old)]
+    dm_old = [ln for ln in tA.splitlines() if "decision month it would take" in ln]
+    dmC = js(os.path.join(oc, "latest.json"))["decision_month"] if os.path.exists(os.path.join(oc, "latest.json")) \
+        else None
+    diff_rows = sum(1 for ln in tA.splitlines() if ln.startswith("  Y_") and " / " in ln and "sha" not in ln)
+    print("    T12: exit %s %s %s | decision month D4 %s, without the old method %s, the method before D4 %s (run without "
+          "--store: %s) | equal: %s | old-method lines = run without --store: %s | old-method gate = run without "
+          "--store: %s (deciding %s, old %s) | files whose fresh download differs from the store in old months: %d | "
+          "%.0f s for T11 + T12" % (
+              rcA, rcB, rcC, dmA, dmB, dm_old[0].split("take ")[-1].rstrip("):") if dm_old else None, dmC, same,
+              all(old_lines.values()), gA_old == gC, _block(tA, "D4 positions gate on the rebuilt files")[-1:],
+              gA_old[-1:], diff_rows, time.time() - t0))
+    check("T12 end to end: D4 run = the same run without the method before D4 (decision month, ledger, lines, returns, "
+          "deciding gate, d4_append.csv) and its method-before-D4 lines and gate = a run without --store on the same "
+          "fresh files", rcA == rcB == rcC == 0 and all(same.values()) and all(old_lines.values()) and gA_old == gC and
+          diff_rows > 0, str(same))
+
+
 def run(check):
     tmp = tempfile.mkdtemp(prefix="gm_store_")
     try:
         st = t1(check, os.path.join(tmp, "t1"))
         t2_t10(check, os.path.join(tmp, "t2"), st)
-        for i, f in enumerate((t3, t4, t5, t5b, t6, t7, t8, t9), 3):
+        for i, f in enumerate((t3, t4, t5, t5b, t6, t7, t8, t9, t11_t12), 3):
             d = os.path.join(tmp, "t%d" % i)
             os.makedirs(d)
             f(check, d)

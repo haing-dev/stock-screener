@@ -1,6 +1,6 @@
-# DRAFT (data entry D4 item 9 / M10): NOT switched on. Switch-on = copy this file over .github/workflows/gm_week.yml in
-# the same commit as gm_live.yml.d4 (after the checks of item 14). The weekly estimate reads the price store (branch
-# gm-price-store) and rebuilds the 78 Yahoo files as the monthly run does; it NEVER writes to the store.
+# DRAFT (data entry D4 item 9 / M10): NOT switched on. Switch-on: copy this file to .github/workflows/gm_week.yml AND to
+# tools/gm_live/gm_week.yml.draft in the same commit as gm_live.yml.d4, replacing these first 3 lines by one line: switched
+# on <date> after CHECK_D4_CODE.md. Reads the price store (branch gm-price-store) read only; NEVER writes to it.
 name: Global Macro Book weekly estimate (paper)
 # DRAFT (gm/CHANGES.md "Strategy record ...", item 8, registered 2026-12-06). NOT switched on: copy to
 # .github/workflows/gm_week.yml only after the independent check.

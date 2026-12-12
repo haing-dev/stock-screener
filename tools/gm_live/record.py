@@ -52,7 +52,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
-D4_VERSION = "gm_live-2.4.0-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
+D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
+#                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
+D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
 LINES = ("book", "base", "trend", "carry", "econ", "value", "c2r1", "c3r2", "c4r1", "c4r5")
@@ -867,7 +869,7 @@ def d4_reasons(comp, old_ret, res_old, tool):
     for m, ln, v, st, why in comp:
         prev = nw.get((m, ln))
         if prev is not None:
-            d4_row = prev[7].startswith(D4_VERSION)
+            d4_row = prev[7].endswith(D4_SUFFIX)
             mark = (why + "; " + D4_REASON) if why else D4_REASON
             if not d4_row and differs(prev, v, st, why):
                 x = res_old["lines"].get(ln, pd.Series(dtype=float)).get(P_(m), np.nan)
@@ -903,6 +905,27 @@ def d4_line_table(res, res_old, months):
                                          "%+.4f%%" % (100 * b) if b == b else "n/a"))
         out.append("  %s: %s" % (t, "; ".join(parts)))
     return out
+
+
+DRY_WORDS = (("## Result: PASS - new months recorded", "## Result: PASS - new months would be recorded (DRY RUN: nothing was "
+                                                             "recorded)"),
+             ("- months added: ", "- months that would be added: "),
+             (" (first recorded in this run)", " (would be recorded for the first time)"),
+             ("- months restated (new rows appended, old rows kept): ", "- months that would be restated (new rows would be "
+                                                                         "appended, old rows kept): "),
+             ("- ledger rows in total: ", "- ledger rows in total if recorded: "),
+             (". Ledger rows ", ". Ledger rows if recorded "),
+             ("Nothing was added to the ledger.", "Nothing would be added to the ledger."),
+             ("no new decision was recorded", "no new decision would be recorded"),
+             ("are recorded as held, not verified", "would be recorded as held, not verified"))
+
+
+def dry_wording(txt):
+    """D4 --dry-run: the status says what WOULD be recorded or restated, never that anything was recorded."""
+    for a, b in DRY_WORDS:
+        txt = txt.replace(a, b)
+    import re
+    return re.sub(r"Rows added (\d+), restated (\d+)\.", r"Rows that would be added \1, that would be restated \2.", txt)
 
 
 def run(args):
@@ -1044,7 +1067,13 @@ def run(args):
             f.write("\n".join(tf + ["Positions gate on the rebuilt files (deciding): %s" % ("PASS" if g["ok"] else
                                                                                        "FAIL")] + L.gate_lines(g) +
                               gl_old + table + rep) + "\n")
-    rr, radd, rres = returns_update(old_ret, comp, run_utc, tool)
+    if d4 is not None and not pos_ok:            # D4 item 11 (b): a positions-gate FAIL records nothing
+        rr, radd, rres = [list(r) for r in old_ret], [], []
+        print("D4 item 11 (b): positions gate FAIL - nothing recorded, nothing appended")
+        d4_lines = d4_lines[:-1] + ["Positions gate FAIL: nothing recorded, nothing appended (data entry D4 item 11 (b))."] + \
+            d4_lines[-1:]
+    else:
+        rr, radd, rres = returns_update(old_ret, comp, run_utc, tool)
     if d4 is not None:                                           # D4 item 5: INVARIANT, then the list of values to append
         offi = sorted({r[0] for r in rr[len(old_ret):] if r[4] == OFFICIAL})
         after = ST.after_append(d4["store"], d4["plan"] if pos_ok else [])
@@ -1057,8 +1086,8 @@ def run(args):
                  "positions gate failed)"))
         if dry:
             ST.write_list(os.path.join(args.out, "d4_would_store.csv"), d4["plan"])
-            print("DRY RUN: nothing written to the ledgers or the store; returns rows that would be added %d, restated "
-                  "%d; values that would be stored %d (d4_would_store.csv; stored only if the positions gate passes: %s)"
+            print("DRY RUN: nothing written to the ledgers or the store; returns rows that would be added %d, that would "
+                  "be restated %d; values that would be stored %d (d4_would_store.csv; stored only if the positions gate passes: %s)"
                   % (len(radd), len(rres), len(d4["plan"]), "PASS" if pos_ok else "FAIL"))
         elif pos_ok:
             ST.write_list(os.path.join(args.out, "d4_append.csv"), d4["plan"])
@@ -1107,14 +1136,16 @@ def run(args):
                                                            "decision": str(dm), "lines": lines_json(res, dm)})
     txt = status_text(run_utc, pos_txt, gr, rr, radd, rres, fills_rows, cmp_line, hl, dm, res["files"], tool, d4_lines)
     if dry:
+        txt = dry_wording(txt)
         txt = txt.replace("# Global Macro Book: strategy record\n", "# Global Macro Book: strategy record (DRY RUN: "
                                                                     "nothing recorded, nothing stored)\n", 1)
     with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
         f.write(txt)
     with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
         json.dump(changes, f)
-    print("%s | decision month %s | positions gate %s | returns rows added %d, restated %d | positions changed %s%s" % (
-        tool, dm, "PASS" if pos_ok else "FAIL", len(radd), len(rres), changes["positions"],
+    print("%s | decision month %s | positions gate %s | returns rows %s %d, %s %d | positions changed %s%s" % (
+        tool, dm, "PASS" if pos_ok else "FAIL", "that would be added" if dry else "added", len(radd),
+        "would be restated" if dry else "restated", len(rres), changes["positions"],
         " | DRY RUN (nothing written)" if dry else ""))
     return 0
 
