@@ -1,0 +1,3 @@
+run 2027-01-04: (Timestamp('2027-01-04 00:00:00'), {'early': (17, ['DEXUSEU', 'DEXJPUS', 'DEXUSUK', 'DEXSZUS']), 'complete': (46, ['DGS2', 'DGS5', 'DGS10', 'DGS30']), 'dead': (16, ['eia_rb1', 'eia_rb2', 'eia_rb3', 'eia_rb4'])}, [('early_source', 'waiting')])
+run 2027-01-10 (same files): (Timestamp('2027-01-04 00:00:00'), {'early': (17, ['DEXUSEU', 'DEXJPUS', 'DEXUSUK', 'DEXSZUS']), 'complete': (46, ['DGS2', 'DGS5', 'DGS10', 'DGS30']), 'dead': (16, ['eia_rb1', 'eia_rb2', 'eia_rb3', 'eia_rb4'])}, [('early_source', 'waiting')])
+run 2027-01-12 (all files to 2027-01-11): (Timestamp('2027-01-04 00:00:00'), {'complete': (63, ['DEXUSEU', 'DEXJPUS', 'DEXUSUK', 'DEXSZUS']), 'dead': (16, ['eia_rb1', 'eia_rb2', 'eia_rb3', 'eia_rb4'])}, [])

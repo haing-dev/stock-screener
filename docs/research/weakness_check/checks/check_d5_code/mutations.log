@@ -1,0 +1,15 @@
+BASELINE | FAIL [] | ok 17 |  | 1556s
+M01_f1_minus_1day | FAIL ['T2'] | ok 14 |  | 360s
+M02_last_month_end | FAIL ['T15', 'T2'] | ok 13 |  | 358s
+M03_drop_clause_b | FAIL ['T5', 'T13'] | ok 13 |  | 371s
+M04_drop_A1_guard_under_d5 | FAIL ['T11'] | ok 14 |  | 499s
+M05_d5_changes_value | FAIL ['T1'] | ok 14 |  | 508s
+M06_store_incomplete_kindF | FAIL ['T12 (b)'] | ok 14 |  | 417s
+M07_run_date_in_reason | FAIL ['T1', 'T13'] | ok 13 |  | 303s
+M08_drop_family_real_and_count | FAIL ['T8', 'T9'] | ok 15 |  | 661s
+M09_missing_file_complete | FAIL [] | ok 15 |  | 277s
+M10_level_ignores_stale | FAIL ['T5'] | ok 14 |  | 223s
+M11_d5_before_cut | FAIL [] | ok 15 |  | 208s
+M12_f_from_calendar_not_gspc | FAIL ['T15'] | ok 14 |  | 234s
+BASELINE | FAIL [] | ok 17 |  | 1008s
+M13_invariant_skips_all_kindF | FAIL [] | ok 15 |  | 293s

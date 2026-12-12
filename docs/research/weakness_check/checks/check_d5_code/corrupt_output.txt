@@ -1,0 +1,57 @@
+empty DEXUSEU.csv RAISES EmptyDataError No columns to parse from file
+empty DGS10.csv RAISES EmptyDataError No columns to parse from file
+empty cb_de_10y.csv OK {'cb_daily DE 10': ('early', True)} 
+empty cb_gb_yields.csv OK {'cb_daily GB 5': ('early', True), 'cb_daily GB 10': ('early', True)} 
+empty cb_jp_jgb_all.csv OK {'cb_daily JP 2': ('early', True), 'cb_daily JP 10': ('early', True)} 
+empty cb_ca_yields.csv OK {'cb_daily CA 2': ('early', True), 'cb_daily CA 10': ('early', True)} 
+empty cb_au_f2.csv OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+empty cb_au_f2_hist.xls OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+empty D_GC_F.csv RAISES EmptyDataError No columns to parse from file
+empty D__GSPC.csv RAISES EmptyDataError No columns to parse from file
+empty eia_cl1.xls RAISES ValueError Excel file format cannot be determined, you must specify an engine manually.
+header DEXUSEU.csv OK {'DEXUSEU': ('early', True)} 
+header DGS10.csv OK {'DGS10': ('early', True)} 
+header cb_de_10y.csv OK {'cb_daily DE 10': ('early', True)} 
+header cb_gb_yields.csv OK {'cb_daily GB 5': ('early', True), 'cb_daily GB 10': ('early', True)} 
+header cb_jp_jgb_all.csv OK {'cb_daily JP 2': ('early', True), 'cb_daily JP 10': ('early', True)} 
+header cb_ca_yields.csv OK {'cb_daily CA 2': ('early', True), 'cb_daily CA 10': ('early', True)} 
+header cb_au_f2.csv OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+header cb_au_f2_hist.xls OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+header D_GC_F.csv OK {'D_GC_F': ('early', True)} 
+header D__GSPC.csv OK {'D__GSPC': ('cut', False)} 
+header eia_cl1.xls RAISES ValueError Excel file format cannot be determined, you must specify an engine manually.
+garbage DEXUSEU.csv RAISES UnicodeDecodeError 'utf-8' codec can't decode byte 0x80 in position 128: invalid start byte
+garbage DGS10.csv RAISES UnicodeDecodeError 'utf-8' codec can't decode byte 0x80 in position 128: invalid start byte
+garbage cb_de_10y.csv OK {'cb_daily DE 10': ('early', True)} 
+garbage cb_gb_yields.csv OK {'cb_daily GB 5': ('early', True), 'cb_daily GB 10': ('early', True)} 
+garbage cb_jp_jgb_all.csv OK {'cb_daily JP 2': ('early', True), 'cb_daily JP 10': ('early', True)} 
+garbage cb_ca_yields.csv OK {'cb_daily CA 2': ('early', True), 'cb_daily CA 10': ('early', True)} 
+garbage cb_au_f2.csv OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+garbage cb_au_f2_hist.xls OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+garbage D_GC_F.csv RAISES UnicodeDecodeError 'utf-8' codec can't decode byte 0x80 in position 128: invalid start byte
+garbage D__GSPC.csv RAISES UnicodeDecodeError 'utf-8' codec can't decode byte 0x80 in position 128: invalid start byte
+garbage eia_cl1.xls RAISES ValueError Excel file format cannot be determined, you must specify an engine manually.
+baddates DEXUSEU.csv OK {'DEXUSEU': ('early', True)} 
+baddates DGS10.csv OK {'DGS10': ('early', True)} 
+baddates cb_de_10y.csv OK {'cb_daily DE 10': ('early', True)} 
+baddates cb_gb_yields.csv OK {'cb_daily GB 5': ('early', True), 'cb_daily GB 10': ('early', True)} 
+baddates cb_jp_jgb_all.csv OK {'cb_daily JP 2': ('early', True), 'cb_daily JP 10': ('early', True)} 
+baddates cb_ca_yields.csv OK {'cb_daily CA 2': ('early', True), 'cb_daily CA 10': ('early', True)} 
+baddates cb_au_f2.csv OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+baddates cb_au_f2_hist.xls OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+baddates D_GC_F.csv OK {'D_GC_F': ('early', True)} 
+baddates D__GSPC.csv OK {'D__GSPC': ('cut', False)} 
+baddates eia_cl1.xls RAISES ValueError Excel file format cannot be determined, you must specify an engine manually.
+badvalue DEXUSEU.csv OK {'DEXUSEU': ('early', True)} 
+badvalue DGS10.csv OK {'DGS10': ('early', True)} 
+badvalue cb_de_10y.csv OK {'cb_daily DE 10': ('early', True)} 
+badvalue cb_gb_yields.csv OK {'cb_daily GB 5': ('early', True), 'cb_daily GB 10': ('early', True)} 
+badvalue cb_jp_jgb_all.csv OK {'cb_daily JP 2': ('early', True), 'cb_daily JP 10': ('early', True)} 
+badvalue cb_ca_yields.csv OK {'cb_daily CA 2': ('early', True), 'cb_daily CA 10': ('early', True)} 
+badvalue cb_au_f2.csv OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+badvalue cb_au_f2_hist.xls OK {'cb_daily AU 2': ('early', True), 'cb_daily AU 10': ('early', True)} 
+badvalue D_GC_F.csv OK {'D_GC_F': ('early', True)} 
+badvalue D__GSPC.csv OK {'D__GSPC': ('cut', False)} 
+badvalue eia_cl1.xls RAISES ValueError Excel file format cannot be determined, you must specify an engine manually.
+
+[exited with code 0]

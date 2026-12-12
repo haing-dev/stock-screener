@@ -1,0 +1,7 @@
+suite_asis (run_tests.py, stopped at the 2-hour limit in 'Situations runner'): ok=1251 FAIL=0; D5 section ok=17; D4 section ok=24
+suite_sw (run_tests.py, stopped at the 2-hour limit in 'Situations runner'): ok=1251 FAIL=0; D5 section ok=17; D4 section ok=24
+tail_asis (header + 'Situations runner' to the end): ALL TESTS PASSED | real	20m17.334s | exit 0
+tail_sw (header + 'Situations runner' to the end): ALL TESTS PASSED | real	20m11.315s | exit 0
+
+  ok   drafts: three draft workflows parse; gm_live.yml is either the 2026-12-03 file or, after the switch-on, the draft itself  (9db2a738c4fc5c20)
+    T8: files read 301 (present 239): D5 series files 77, monthly 162; problems []; planted Fed currency -> ['scope: fed: 18 series, registered 17']; planted 10 rows in one month of TB3MS.csv -> ['TB3MS.csv: 10 dated observations in one month, not a D5 series'

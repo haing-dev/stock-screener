@@ -1,0 +1,127 @@
+# A: D5 off, code 004a471 (b_) vs 5977709 (n_), same world, same ledgers/store copies; times masked
+== pass_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_append.csv          identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+== fail_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== fail_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical
+  status.md              identical after masking times
+== fail_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+== early_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_append.csv          identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+
+# B: D5 on vs D5 off, code 5977709
+== pass: n_pass_store vs n_pass_d5
+returns rows 63 63 | month/period/line/value identical: True | status changed rows: 7 | official->held: 7 | held->official: 0
+old reason not contained in new: []
+ledger identical: True
+lines.json identical except tool/run_utc: True
+latest.json identical except tool/run_utc: True
+health flags off: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store'] on: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store', 'early_source']
+health non-flag keys equal (tool/run_utc masked): True
+flags other than D5 equal: True
+d4_append.csv identical: True
+   last line: gm_live-2.5.0-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 21 | positions changed True
+== fail: n_fail_store vs n_fail_d5
+returns rows 42 42 | month/period/line/value identical: True | status changed rows: 0 | official->held: 0 | held->official: 0
+old reason not contained in new: []
+ledger identical: True
+lines.json identical except tool/run_utc: True
+health flags off: ['held_no_return', 'pos_gate', 'gate_r', 'gate_r', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store'] on: ['held_no_return', 'pos_gate', 'gate_r', 'gate_r', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store', 'early_source']
+health non-flag keys equal (tool/run_utc masked): True
+flags other than D5 equal: True
+   last line: gm_live-2.5.0-d4 | decision month 2026-11 | positions gate FAIL | returns rows added 0, restated 0 | positions changed False
+== early: n_early_store vs n_early_d5
+returns rows 63 63 | month/period/line/value identical: True | status changed rows: 7 | official->held: 7 | held->official: 0
+old reason not contained in new: []
+ledger identical: True
+lines.json identical except tool/run_utc: True
+latest.json identical except tool/run_utc: True
+health flags off: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store'] on: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store', 'early_source']
+health non-flag keys equal (tool/run_utc masked): True
+flags other than D5 equal: True
+d4_append.csv identical: True
+   last line: gm_live-2.5.0-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 21 | positions changed True
+== dgs: n_dgs_store vs n_dgs_d5
+returns rows 63 63 | month/period/line/value identical: True | status changed rows: 8 | official->held: 8 | held->official: 0
+old reason not contained in new: []
+ledger identical: True
+lines.json identical except tool/run_utc: True
+latest.json identical except tool/run_utc: True
+health flags off: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store'] on: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store', 'early_source']
+health non-flag keys equal (tool/run_utc masked): True
+flags other than D5 equal: True
+d4_append.csv identical: True
+   last line: gm_live-2.5.0-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 21 | positions changed True
+== restored: n_restored_store vs n_restored_d5
+returns rows 63 63 | month/period/line/value identical: True | status changed rows: 8 | official->held: 8 | held->official: 0
+old reason not contained in new: []
+ledger identical: True
+lines.json identical except tool/run_utc: True
+latest.json identical except tool/run_utc: True
+health flags off: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store'] on: ['held_no_return', 'gb_rate', 'ez_rate', 'c3_ffrange', 'falsifier', 'falsifier', 'bands_wait', 'price_store', 'early_source']
+health non-flag keys equal (tool/run_utc masked): True
+flags other than D5 equal: True
+d4_append.csv identical: True
+   last line: gm_live-2.5.0-d4 | decision month 2026-11 | positions gate PASS | returns rows added 0, restated 21 | positions changed True
+
+== dry run with D5 (early world)
+gm_live-2.5.0-d4 | decision month 2026-11 | positions gate PASS | returns rows that would be added 0, would be restated 21 | positions changed False | DRY RUN (nothing written)
+== --d5 without --store
+ValueError: --d5 is for runs with --store (data entry D5 builds on D4)
+exit 2
+    raise ValueError("--d5 is for runs with --store (data entry D5 builds on D4)")
+ValueError: --d5 is for runs with --store (data entry D5 builds on D4)
+exit 2

@@ -1,0 +1,4 @@
+LE rows appended: [('2026-10', 'daily close'), ('2026-12', 'monthly bar')]
+waiting: {'Y_LE_F.csv': ['2026-11']}
+LE new months in run: {'2026-10': 'daily close', '2026-11': 'daily close', '2026-12': 'monthly bar'}
+store LE months >= 2026-10: ['2026-10', '2026-12']

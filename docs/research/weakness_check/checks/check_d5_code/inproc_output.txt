@@ -1,0 +1,10 @@
+run rc 0
+card c2r1 holds into 2026-11: [] into 2026-10: []
+card c3r2 holds into 2026-11: ['bd_us_10y', 'bd_us_2y'] into 2026-10: ['bd_us_10y', 'bd_us_2y']
+card c4r5 holds into 2026-11: [] into 2026-10: []
+DGS early -> held (2026-11): ['base', 'book', 'c3r2', 'carry', 'econ', 'risk', 'trend', 'value']
+   c3r2 daily source not complete for 2026-11 (needs data dated 2026-12-01 or later): DGS10, DGS2
+   c4r5 None
+   c2r1 None
+D5 map pairs 2026-11: 7 of which final status held: 0
+flag: [('early_source', 'waiting', 'TWD, ZAR) up to 2026-11-23. They must reach 2026-12-01, the first trading day after November 2026, before November 2026 counts as checked. Until then these results are recorded as held, not verified (November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete.')]
