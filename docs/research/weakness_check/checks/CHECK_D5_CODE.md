@@ -486,3 +486,156 @@ Two small points remain, both about the health note only:
 
 Neither changes any number or label in the record. The gap in the price store while a month waits can be recorded as
 a property of the rule as registered.
+
+## Second recheck of 3ca4f80
+
+Verdict: APPROVED. There is no MUST and no SHOULD. R1 and R2 are closed. Three notes follow; none needs a change before switch-on.
+
+Commit 3ca4f80 (parent b1b7954) answers R1 and R2 of the recheck. The code diff is tools/gm_live/record.py (5 lines)
+and tools/gm_live/sources.py; the tests are tests/gm_sources_smoke.py and tests/run_tests.py. No workflow, gm/,
+week.py or store.py change.
+
+I checked it as the same independent checker, with my own runs:
+
+- worktrees at 3ca4f80 as it is, and a switch-on copy (`--d5` added by sed to the record line of the three
+  gm_live.yml copies; gm_live.yml is byte-identical to the draft);
+- the same worlds, real ledgers (ed25800) and real store (624f2ac) as before;
+- one extra ledger with planted rows, for R1.
+
+Nothing was pushed to a data branch, no workflow was started, and no code, gm/, workflow file, CLAUDE.md or
+gm/CHANGES.md was edited. Mutations ran in a throw-away worktree and were reverted (`git status` clean). Scripts and
+logs are in check_d5_code/: recheck2_runs.txt, recheck2_mutations.log, recheck2_tests.txt, mutdrv3.py, runB.sh,
+recin_r1_planted_rows.csv.
+
+### MUST
+
+None.
+
+### SHOULD
+
+None.
+
+### NOTE
+
+- **Q1. A source that came back after it was registered as ended.** A row held only because of "dead source revived"
+  (item 4) is not listed in the gate-FAIL sentence. That fits its wording ("because of late daily data"), and the
+  dead_source flag names those markets separately. But a recorded run (PASS) does list such a pair under "recorded as
+  held". The two paths differ only when the early_source flag and a revived source occur together. No change is
+  needed.
+- **Q2. No flag when the decision month is complete.** The early_source flag (and so the gate-FAIL list) exists only
+  when a series is EARLY for the decision month (item 7). If a run fails its gate after every series has caught up,
+  earlier D5-held rows are not mentioned in any flag. They stay visible in the record with their reasons. This
+  follows item 7's scope.
+- **Q3. Months other than the decision month.** The gate-FAIL list can name months other than the decision month, for
+  example "October 2026: Economic trend; November 2026: ...". The sentence before it is about the decision month's
+  cutoff date. This is the same wording note as R6. It is still true: those rows "stay as they are".
+
+### Item by item
+
+**1. R1 is closed.** The gate-FAIL wording no longer says "no result is held".
+
+- Tests: C-S1c (no earlier held rows: no list, no "no result is held") and C-R1a (planted rows) pass.
+- My own planted run (`s_fail_d5_held`: the w_fail world, the real ledger with four rows appended, `--d5`) gives:
+  
+  - Rows planted as the newest rows (check_d5_code/recin_r1_planted_rows.csv):
+    - 2026-10 econ held with a D5 text for 2026-10;
+    - 2026-11 risk (period "before the rules were written-restated") held with a D5 text and the positions clause;
+    - 2026-11 book held with a D5 text plus "; data entry D4";
+    - 2026-11 c3r2 held only for "dead source revived: eia_cl2.xls".
+  - Flag: "This run recorded nothing (the positions check failed) and published no new positions. Results recorded
+    earlier as held, not verified, because of late daily data stay as they are (October 2026: Economic trend;
+    November 2026: Macro book, risk)."
+  - So October is listed under its own month, the risk line is listed, and the D5 text followed by another reason is
+    listed. The dead-source-only row is not listed (Q1).
+  - Nothing was written: returns.csv out = in, byte for byte.
+  - C-R1a covers the rest:
+    - a D5 text naming other series than this run's: listed;
+    - another reason followed by a D5 text: listed;
+    - a non-D5 reason only: not listed;
+    - a D5 opening for the wrong month: not listed;
+    - a pair whose newest row is official: not listed.
+- Restated rows and reasons rewritten under A2 are read from the newest row, which is right.
+- The risk line's rows (period "before the rules were written...") are keyed by month and line like any other row,
+  and are listed as "risk".
+- There are no rows before 2026-10 in returns.csv. Only D5 ever writes the opening "daily source not complete for
+  <month>", so no other reason can match it.
+- Reason texts written by 5977709 and 15cdc93 runs use the same opening, so a record written by any D5 version is read
+  correctly. The reasons that 3ca4f80 writes are byte-identical to 15cdc93's in all five worlds (see 3).
+- Read as a site reader would: "This run recorded nothing (the positions check failed) and published no new
+  positions. Results recorded earlier as held, not verified, because of late daily data stay as they are (...)." is
+  plain and true in each case. With no such pair, only the first sentence is given.
+
+**2. R2 is closed.** N6 (record.run passes `held=None`) is now caught by C-R2. The new defects are in the mutation
+table below.
+
+**3. Nothing else moved.**
+
+- D5 on, 3ca4f80 against 15cdc93 (cmpC.py), in five worlds plus two dry runs:
+  - PASS worlds (w_pass, w_early, w_dgs, w_restored) and the w_early dry run: every file is identical apart from
+    gm_live-2.5.1/2.5.2-d4 (returns.csv, lines.json, latest.json, health.json, status.md) and gm_sources-1.0.1/1.0.2
+    (the D5 header in d4_report.txt and status.md). The early_source text is identical. The D5 reason texts in
+    returns.csv are byte for byte those of 15cdc93.
+  - Gate-FAIL world w_fail and its dry run: apart from the version strings, only the early_source text differs, from
+    "..., so no result is held for this and no new positions were published." to "... and published no new
+    positions."; returns.csv, lines.json and ledger are identical.
+- D5 off: 3ca4f80 against 004a471, pass and fail x plain / `--store` / `--store --dry-run`. All 6 pairs are identical, or identical with run times masked (0 differences; recheck2_runs.txt 3a).
+- Count: 12 in status.md and d4_report.txt with `--d5`: PASS, gate FAIL, both dry runs, and the planted FAIL run. 11
+  without `--d5`: `--store` and `--store --dry-run`, PASS and FAIL.
+
+**4. Tests (recheck2_tests.txt).**
+
+| test | 3ca4f80 as is | switch-on copy |
+|---|---|---|
+| gm_sources_smoke.py | GM SOURCES SMOKE OK, 26 ok / 0 FAIL (T1-T15, C-M1, C-S1a-c, C-S2-S4, C-R1a, C-R2), 45 min | same, 45 min |
+| gm_store_smoke.py | GM STORE SMOKE OK, 24 ok / 0 FAIL, 18 min | same, 18 min |
+| gm_record_smoke.py | GM RECORD SMOKE OK, 45 ok / 0 FAIL | same, incl. the "drafts ... after the switch-on" check |
+
+The times were measured with 4-5 heavy jobs sharing 2 cores.
+
+**5. The rest of the diff.**
+
+- REASON_OPEN replaces the literal in line_reasons without changing the text: the reasons are byte-identical, see 3.
+- _listing gives the same order and wording on the PASS path: the flag text is identical, see 3.
+- held_on_record is used only on the FAIL path.
+- Version strings were bumped (gm_live-2.5.2-d4, gm_sources-1.0.2). The D4 suffix "-d4" is kept.
+- Nothing I see should not go into force.
+
+### Mutation table (second recheck)
+
+Method as before (mutdrv3.py, log recheck2_mutations.log). The baseline with the memo passes 24 of 24 (T8 and T9 not
+re-run).
+
+| # | defect planted | caught by |
+|---|---|---|
+| N6 | record.run passes `held=None` (re-plant) | C-R2 |
+| P1 | FAIL path passes `earlier=None` | C-R1a |
+| P2 | FAIL path reads this run's map instead of the record | C-S1c, C-R1a |
+| P3 | held_on_record ignores the status | none: no behaviour change (an official row never carries the D5 opening, as R5 above) |
+| P4 | held_on_record ignores the month (any D5 opening counts) | C-R1a |
+| P5 | held_on_record reads the oldest row instead of the newest | C-R1a |
+| P6 | REASON_OPEN altered in line_reasons ("daily source incomplete for ") | T1, T13 |
+| P7 | REASON_OPEN altered in held_on_record (space dropped) | C-R1a |
+| P8 | FAIL list dropped | C-R1a |
+| P9 | old FAIL wording back ("so no result is held for this") | C-S1c, C-R1a |
+
+So 9 of the 10 planted defects change behaviour, and the tests catch all 9. P3 makes no difference.
+
+### Summary in plain words
+
+The builder fixed the two small points from the last round.
+
+1. When a run fails its positions check, the health note no longer says "no result is held". It now lists the
+   results that earlier runs left "held, not verified" because of late data, and it reads that list from the record
+   itself.
+2. A new test checks that the main program passes the right information to the note. The mistake that went unnoticed
+   last time is now caught.
+
+My own runs show that nothing else changed:
+
+- the same labels, numbers, reasons and price store as the previous version;
+- with the rule switched off, exactly the same output as before the rule existed;
+- the right count of rule changes (12 with the rule, 11 without).
+
+I planted ten deliberate mistakes in the new code. The tests caught every one that changes behaviour; the remaining
+one makes no difference. The price, store and record tests pass both as the code is now and with the switch-on edit.
+I found nothing that should keep this version from being switched on.

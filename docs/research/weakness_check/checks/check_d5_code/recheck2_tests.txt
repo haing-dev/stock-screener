@@ -1,0 +1,19 @@
+t3_sources: ok=26 FAIL=0 | SMOKE OK | real 45m0.278s | exit 0
+t3sw_sources: ok=26 FAIL=0 | SMOKE OK | real 45m0.563s | exit 0
+t3_store: ok=24 FAIL=0 | SMOKE OK | real 18m26.128s | exit 0
+t3sw_store: ok=24 FAIL=0 | SMOKE OK | real 18m25.837s | exit 0
+r3_record: ok=45 FAIL=0 | SMOKE OK | real 0m0.973s | exit 0
+r3sw_record: ok=45 FAIL=0 | SMOKE OK | real 0m1.040s | exit 0
+(t3/r3 = 3ca4f80 as is; t3sw/r3sw = switch-on copy)
+  ok   C-S3 item 8 as registered (no amendment): a kind F daily file ending before f(t+1) -> t (daily close) waits while t+1 (monthly bar, settled) is stored, so the store holds t+1 without t; a line that held the market is held for both months; the next run with the complete file appends t from the
+  ok   C-M1 running count: every report written with --d5 (status.md, d4_report.txt) prints 'running count of rule changes made after a result: 12'; without --d5 it still prints 11 (D5 not in force on that path)
+  ok   C-S1a early_source flag (T1 run): names the 17 Fed series with their last date and lists exactly the lines this run records as held (November 2026: the 7 engine lines, in the ledger's order)
+    C-R2: exit 0 | rows written 0 | flag 'ing day after November 2026, before November 2026 counts as checked. No result is held for this: the results concerned were already on record as official and their values have not changed, so they stay official. The positions just published for the end of No
+  ok   C-R2 record.run's held= wiring: --d5 run of the T1 world whose input ledger already holds the November rows official with this run's values -> no row written, the early_source flag in health.json says no result is held (already official, values unchanged) and lists no line
+  ok   C-S1b early_source flag under A1 (the checker's inproc.py world): 7 D5 map pairs, 0 rows held (official rows with unchanged values stay official) -> the flag names the early Fed series with their last date and says in plain words that no result is held; level 'waiting'; with no earlier rows t
+  ok   C-S2 a missing series file (DEXUSEU.csv) and a header-only one (D_GC_F.csv) are EARLY and STALE in every live month: the lines that held their markets are held (every engine line too: no data on or after f(t)), S&P 500 and cash official, flag early_source level 'on'
+  ok   C-S1c positions gate FAIL with --d5, no earlier held rows: nothing recorded (no returns row, nothing to store); the early_source flag says this run recorded nothing and published no new positions, lists no row and never says 'recorded as held' or 'no result is held'; count 12
+    C-R1a: exit 0 | returns.csv unchanged True | store unchanged True | flag 'This run recorded nothing (the positions check failed) and published no new positions. Results recorded earlier as held, not verified, because of late daily data stay as they are (November 2026: Macro book, Value). Some of
+  ok   C-R1a positions gate FAIL with --d5 while earlier runs' D5-held rows stand (reasons naming other series): nothing written (returns.csv byte-identical, no ledger, store unchanged, D4 item 11 (b) line); the flag says the run recorded nothing and published no new positions and lists exactly the 
+  ok   C-S4 item 8 skip set: with --store --d5, a settled kind F month with a complete daily file (Y_GC_F.csv 2026-11, daily close, not waiting) removed from the append plan -> the invariant fires, the run ends ERROR, no returns row, nothing to store
+  ok   drafts: three draft workflows parse; gm_live.yml is either the 2026-12-03 file or, after the switch-on, the draft itself  (9db2a738c4fc5c20)

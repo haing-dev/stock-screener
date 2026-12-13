@@ -1,11 +1,11 @@
-"""5977709 --d5 (A) vs 15cdc93 --d5 (B): list every difference after masking run times only; then after also masking the
+"""one --d5 run (A) vs another code version's --d5 run (B): list every difference after masking run times only; then after also masking the
 four expected changes (count 11->12, tool 2.5.0->2.5.1, gm_sources 1.0.0->1.0.1, early_source flag text)."""
 import sys, os, re, gzip, json, difflib
 a, b = sys.argv[1], sys.argv[2]
 T = lambda s: re.sub(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?Z?", "<T>", s)
 def exp(s):
-    s = s.replace("gm_live-2.5.0-d4", "TOOL").replace("gm_live-2.5.1-d4", "TOOL")
-    s = s.replace("gm_sources-1.0.0", "SRCV").replace("gm_sources-1.0.1", "SRCV")
+    s = re.sub(r"gm_live-2\.5\.\d-d4", "TOOL", s)
+    s = re.sub(r"gm_sources-1\.0\.\d", "SRCV", s)
     s = re.sub(r"(running count of rule changes made after a result: )1[12]", r"\1N", s)
     return s
 def flagfree(s, f):
@@ -18,7 +18,7 @@ def flagfree(s, f):
     # status.md may print the flag text too
     return re.sub(r"Waiting for daily data:[^\n]*", "<EARLY_TEXT>", s), None
 fa, fb = sorted(os.listdir(a)), sorted(os.listdir(b))
-print("only in 5977709:", sorted(set(fa) - set(fb)), "| only in 15cdc93:", sorted(set(fb) - set(fa)))
+print("only in A:", sorted(set(fa) - set(fb)), "| only in B:", sorted(set(fb) - set(fa)))
 flags = {}
 for f in sorted(set(fa) & set(fb)):
     pa, pb = os.path.join(a, f), os.path.join(b, f)
@@ -53,6 +53,6 @@ for f in sorted(set(fa) & set(fb)):
 if flags.get("a") is not None:
     for x, y in zip(flags["a"], flags["b"]):
         print("  early_source level %s -> %s" % (x["level"], y["level"]))
-        print("    5977709: ..." + x["text"][x["text"].find("checked.") + 8:][:420])
-        print("    15cdc93: ..." + y["text"][y["text"].find("checked.") + 8:][:420])
+        print("    A: ..." + x["text"][x["text"].find("checked.") + 8:][:420])
+        print("    B: ..." + y["text"][y["text"].find("checked.") + 8:][:420])
         print("    first part (series, dates) identical:", x["text"][:x["text"].find("checked.")] == y["text"][:y["text"].find("checked.")])

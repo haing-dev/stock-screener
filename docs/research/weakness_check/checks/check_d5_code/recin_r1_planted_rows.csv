@@ -1,0 +1,5 @@
+month,period,line,ret,status,reason,run_utc,tool
+2026-10,live-restated,econ,-0.02200000,"held, not verified",daily source not complete for 2026-10 (needs data dated 2026-11-02 or later): DEXUSEU,2026-12-10 22:17,gm_live-2.5.2-d4
+2026-11,before the rules were written-restated,risk,0.01400000,"held, not verified",daily source not complete for 2026-11 (needs data dated 2026-12-01 or later): DEXJPUS; the decision of 2026-10 was made before DEXJPUS reached 2026-11-02,2026-12-10 22:17,gm_live-2.5.2-d4
+2026-11,live-restated,c3r2,-0.01800000,"held, not verified",dead source revived: eia_cl2.xls,2026-12-10 22:17,gm_live-2.5.2-d4
+2026-11,live-restated,book,0.01080000,"held, not verified",daily source not complete for 2026-11 (needs data dated 2026-12-01 or later): DEXUSEU; data entry D4,2026-12-10 22:17,gm_live-2.5.2-d4

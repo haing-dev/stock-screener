@@ -1,0 +1,11 @@
+BASELINE | FAIL [] | ok 24 |  | 1154s
+N6_record_passes_held_None | FAIL ['C-R2'] | ok 23 |  | 1318s
+P1_fail_earlier_None | FAIL ['C-R1a'] | ok 23 |  | 1436s
+P2_fail_reads_this_runs_map | FAIL ['C-S1c', 'C-R1a'] | ok 22 |  | 1174s
+P3_hor_ignores_status | FAIL [] | ok 24 |  | 294s
+P4_hor_ignores_month | FAIL ['C-R1a'] | ok 23 |  | 285s
+P5_hor_oldest_row | FAIL ['C-R1a'] | ok 23 |  | 293s
+P6_open_altered_in_line_reasons | FAIL ['T1', 'T13'] | ok 22 |  | 289s
+P7_open_altered_in_hor | FAIL ['C-R1a'] | ok 23 |  | 279s
+P8_fail_list_dropped | FAIL ['C-R1a'] | ok 23 |  | 291s
+P9_fail_old_wording_back | FAIL ['C-S1c', 'C-R1a'] | ok 22 |  | 297s

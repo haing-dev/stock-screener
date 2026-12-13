@@ -1,0 +1,205 @@
+# 3a. D5 off: 004a471 (b_) vs 3ca4f80 (s_)
+== pass_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_append.csv          identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  latest.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical after masking times
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== pass_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+== fail_plain
+files only in A: [] only in B: []
+  changes.json           identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical after masking times
+  status.md              identical after masking times
+== fail_store
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  health.json            identical after masking times
+  ledger.csv.gz          identical
+  lines.json             identical
+  returns.csv            identical
+  status.md              identical after masking times
+== fail_dry
+files only in A: [] only in B: []
+  changes.json           identical
+  d4_report.txt          identical
+  d4_would_store.csv     identical
+  health.json            identical after masking times
+  status.md              identical after masking times
+
+# 3b. D5 on: 15cdc93 (A = r_) vs 3ca4f80 (B = s_)
+== pass
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['srcver', 'tool']
+  early_source level on -> on
+    A: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    B: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+== fail
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  health.json          differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['flag', 'tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           identical (times masked)
+  returns.csv          identical (times masked)
+  status.md            differs only in expected items (6 raw diff lines)
+      raw diff kinds: ['flag', 'srcver', 'tool']
+  early_source level on -> on
+    A: ... This run recorded nothing (the positions check failed), so no result is held for this and no new positions were published. Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+    B: ... This run recorded nothing (the positions check failed) and published no new positions. Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+    first part (series, dates) identical: True
+== early
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['srcver', 'tool']
+  early_source level on -> on
+    A: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    B: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+== dgs
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['srcver', 'tool']
+  early_source level on -> on
+    A: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer
+    B: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer
+    first part (series, dates) identical: True
+== restored
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_append.csv        identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  latest.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  ledger.csv.gz        identical (times masked)
+  lines.json           differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  returns.csv          differs only in expected items (42 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['srcver', 'tool']
+  early_source level on -> on
+    A: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more tha
+    B: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, Steepener (card 3 R2), risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more tha
+    first part (series, dates) identical: True
+== early dry
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  d4_would_store.csv   identical (times masked)
+  health.json          differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['tool']
+  status.md            differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['srcver', 'tool']
+  early_source level on -> on
+    A: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    B: ... Until then these results are recorded as held, not verified (October 2026: Macro book, BASE book, Trend, Carry, Economic trend, risk; November 2026: Macro book, BASE book, Trend, Carry, Economic trend, Value, risk). The positions just published for the end of November 2026 used these data and are restated when the data are complete. Some of these data are more than 14 days old, which is longer than the usual publica
+    first part (series, dates) identical: True
+== fail dry
+only in A: [] | only in B: []
+  changes.json         identical (times masked)
+  d4_report.txt        differs only in expected items (2 raw diff lines)
+      raw diff kinds: ['srcver']
+  d4_would_store.csv   identical (times masked)
+  health.json          differs only in expected items (4 raw diff lines)
+      raw diff kinds: ['flag', 'tool']
+  status.md            differs only in expected items (6 raw diff lines)
+      raw diff kinds: ['flag', 'srcver', 'tool']
+  early_source level on -> on
+    A: ... This run recorded nothing (the positions check failed), so no result is held for this and no new positions were published. Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+    B: ... This run recorded nothing (the positions check failed) and published no new positions. Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+    first part (series, dates) identical: True
+
+# reasons in returns.csv byte for byte (15cdc93 vs 3ca4f80)
+pass rows 63 63 | month/period/line/value/status/reason identical: True
+fail rows 42 42 | month/period/line/value/status/reason identical: True
+early rows 63 63 | month/period/line/value/status/reason identical: True
+dgs rows 63 63 | month/period/line/value/status/reason identical: True
+restored rows 63 63 | month/period/line/value/status/reason identical: True
+
+# 3c. running count (status.md, d4_report.txt)
+s_pass_d5: 12 12 
+s_fail_d5: 12 12 
+s_early_d5dry: 12 12 
+s_fail_d5dry: 12 12 
+s_fail_d5_held: 12 12 
+s_pass_store: 11 11 
+s_fail_store: 11 11 
+s_pass_dry: 11 11 
+s_fail_dry: 11 11 
+
+# 1. planted gate-FAIL run s_fail_d5_held (w_fail, real ledger + recin_r1_planted_rows.csv, --d5)
+gm_live-2.5.2-d4 | decision month 2026-11 | positions gate FAIL | returns rows added 0, restated 0 | positions changed False
+on Waiting for daily data: central banks' daily bond yields: 2 series (Australia 10-year, Australia 2-year) up to 2026-10-28. They must reach 2026-12-01, the first trading day after November 2026, before November 2026 counts as checked. This run recorded nothing (the positions check failed) and published no new positions. Results recorded earlier as held, not verified, because of late daily data stay as they are (October 2026: Economic trend; November 2026: Macro book, risk). Some of these data are more than 14 days old, which is longer than the usual publication delay: the source may have stopped or the download failed.
+returns.csv out == input (nothing written)
