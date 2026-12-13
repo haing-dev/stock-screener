@@ -901,6 +901,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   macro/monitor_week.yml.draft is an older copy (no push trigger, no views step). Every weekly run commits the board
   (it carries its build time) and force-pushes monitor-data: pull before pushing after a Saturday. GitHub may still
   fire the late scheduled run of 12 December (one more harmless rebuild).
+  (10) SITE, RECORD PAGE (2026-12-13, f775ce2, text only, published): gm_site/web/record.html states the count of rule
+  changes made after a result ("12 so far"; it still said 5, the count of 2 December). Update that sentence whenever
+  the running count in gm/CHANGES.md changes (5 at 7.14; +1 MSCI markets out of the gated cells, +1 D3, +1 A1, +1 risk
+  package, +2 D4, +1 D5 = 12).
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
