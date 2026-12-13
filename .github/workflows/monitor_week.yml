@@ -130,9 +130,12 @@ jobs:
       - name: Status to branch monitor-status
         if: always()
         run: |
+          # "|| true" (2026-12-13, run 49049365903): tail returns 1 when one of its files is missing, and this step runs
+          # with bash -e. views_sit.log exists only in a week that appends a month; build.log / test.log are missing
+          # when an earlier step failed. Without it the step failed, the run was marked failed and no status was pushed.
           mkdir -p /tmp/st && cd /tmp/st
           { echo "# Monitor weekly run ${{ github.run_id }}"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
-            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null;
-            tail -n 5 $GITHUB_WORKSPACE/views_sit.log $GITHUB_WORKSPACE/views.log 2>/dev/null; echo '```'; } > status.md
+            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null || true;
+            tail -n 5 $GITHUB_WORKSPACE/views_sit.log $GITHUB_WORKSPACE/views.log 2>/dev/null || true; echo '```'; } > status.md
           git init -q -b monitor-status && git add status.md && git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m status
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-status:monitor-status
