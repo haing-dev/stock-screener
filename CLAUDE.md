@@ -845,28 +845,46 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-11 positions restated; folder d4/2026-12-12_48972661428_1/), site rebuilt. ON THE RECORD, book: 2026-10 -2.35%
   (7 Dec) -> -2.44% held (11 Dec) -> -2.36% official; 2026-11 -0.03% held (7 Dec) -> +1.08% official. Evidence:
   docs/research/global_macro/live_gate_2026-12-11/ (d4_first_run_48972661428/, DIAGNOSIS.md), REVIEW.md section 5.
-  FINDING OF THE FIRST RUN (NOT D4; OPEN): the Fed's H.10 daily exchange rates (first FX source in gm/panel.py
+  FINDING OF THE FIRST RUN (NOT D4; FIXED BY D5, see (8)): the Fed's H.10 daily exchange rates (first FX source in gm/panel.py
   fx_usd_value; reader takes the LAST observation dated in a month) ended on 2026-11-23 in the downloads of 3 and 7
   Dec -> November's FX returns and the currency-hedged stock markets were closed a week early and recorded official
   (Carry -0.65% vs -0.08%, Value +0.10% vs +0.59%; D4 itself moved November by +0.29 pt, the downloads by +0.8).
   Proven by read-only run 48975093918 (tools/gm_live_diag/fx.py, workflow gm_live_diag.yml mode=fx; copy
   fx_run_48975093918.md): recorded returns = return to the 23 Nov observation within 0.01 pt for 5 currencies.
   The run of the 10th catches late data when it passes.
-  (8) DATA ENTRY D5 REGISTERED 2026-12-12 (gm/CHANGES.md FIRST entry = the referee's text, 004a471; lead's proposal
-  checks/PROPOSAL_D5_DAILY_SOURCES.md; checks/REFEREE_D5_DAILY_SOURCES.md APPROVED WITH CORRECTIONS M1-M12); NOT IN
-  FORCE until item 14: (a) Opus builder (resumed D4 builder; code in tools/gm_live only, behind a new switch `--d5`
-  that needs --store; tests/gm_sources_smoke.py T1-T15), (b) independent code check, (c) dry run
-  (`gh workflow run gm_live_d4_dry.yml --ref main`, read origin/gm-live-dry:status.md), (d) switch on = add `--d5` to
-  the THREE copies of gm_live.yml with "[skip actions]", before the scheduled run of 2027-01-04. RULE: a daily series
-  is COMPLETE for earning month t when it holds an observation dated on or after the first NYSE day of t+1 (the lines
-  earn the next-day form k = 1, so the month-end AND the next day are needed); scope = every daily series the engine
-  reads (17 Fed H.10 DEX, DGS2/5/10/30, DFII10, T10YIE, 10 central-bank series, 30 Yahoo daily D_ files; 16 EIA files
-  = dead list, ended 2024-04-05); a line that held a market of an EARLY series is "held, not verified" (statuses only,
-  never a value); health flag early_source; D4's store appends a futures month only when its daily file is complete.
-  Running count 12; no user's yes needed. KNOWN EFFECTS: engine lines usually held on the 4th, official on the 10th;
-  DECEMBER 2026 cannot be verified by the runs of 4 and 10 January (first NYSE day 2027-01-04; the Fed's week appears
-  2027-01-11): a run by hand on or after 2027-01-12, else the run of 2027-02-04 (a third monthly run on the 13th would
-  close this for good: schedule change, needs the user's word). REFEREE'S SIDE FINDING (report only, never refit): the
+  (8) DATA ENTRY D5 = LATE-DATA RULE, IN FORCE SINCE 2026-12-13 (gm/CHANGES.md FIRST entry = the referee's text,
+  004a471, with the results recorded under it; lead's proposal checks/PROPOSAL_D5_DAILY_SOURCES.md; checks/
+  REFEREE_D5_DAILY_SOURCES.md APPROVED WITH CORRECTIONS M1-M12). RULE: a daily series is COMPLETE for earning month t
+  when it holds an observation dated on or after the first NYSE day of t+1 (the lines earn the next-day form k = 1,
+  so the month-end AND the next day are needed); scope = every daily series the engine reads (17 Fed H.10 DEX,
+  DGS2/5/10/30, DFII10, T10YIE, 10 central-bank series, 30 Yahoo daily D_ files = 63 live; 16 EIA files = dead list,
+  ended 2024-04-05); a line that held a market of an EARLY series is "held, not verified" (statuses only, never a
+  value; an unchanged official row stays official); health flags early_source (level "waiting"; "on" when a series
+  is more than 14 days old) and dead_source; D4's store appends a futures month only when its daily file is complete.
+  CODE: tools/gm_live/sources.py (gm_sources-1.0.2), switch `--d5` in record.py (needs --store; gm_live-2.5.2-d4;
+  prints running count 12), tests/gm_sources_smoke.py (26 checks, in run_tests). HISTORY: build 5977709; code check
+  checks/CHECK_D5_CODE.md 6e23bf1 APPROVED WITH CORRECTIONS (M1 count printed 11, S1-S4) -> 15cdc93; recheck b1b7954
+  (R1 wording after a gate FAIL, R2 a missing test) -> 3ca4f80; second recheck 511969f APPROVED (no MUST, no
+  SHOULD); dry run 49045493862 PASS (all 63 series complete for 2026-10 and 2026-11; no status or value change;
+  nothing to store); SWITCHED ON f92b9a4: .github/workflows/gm_live.yml runs `--store --d5` (three identical copies,
+  keep in step; gm_week.yml unchanged; schedules unchanged); full suite on that tree ALL TESTS PASSED (1,270
+  checks); FIRST RUN UNDER D5 = 49047378061 (2026-12-13 01:00 UTC, by hand) PASS: nothing added, restated or
+  relabelled, store unchanged (624f2ac), gm-live-record ed25800 -> e67c6c9 (only the report folder
+  d4/2026-12-13_49047378061_1/). Evidence: docs/research/global_macro/live_gate_2026-12-11/ (d5_dry_run_49045493862/,
+  d5_first_run_49047378061/, fed_calendar_count.py, DIAGNOSIS.md), REVIEW.md section 5. Running count 12; no user's
+  yes needed. RULES AFTER SWITCH-ON: the monthly run is always `--store --d5` (never run record.py against the
+  gm-live-record ledgers without both: a run without --d5 would restate held rows to official); rehearse with
+  gm_live_d4_dry.yml (it carries --d5). KNOWN EFFECTS: engine lines usually held on the 4th, official on the 10th
+  (lead's count on the Fed's usual Monday release, 60 months 2026-12..2031-11: the 4th complete in 0-7, the 10th in
+  48-59, a run on the 13th in 60); a local holiday on the next month's first NYSE day also holds that market's lines
+  until its source has passed it; DECEMBER 2026 cannot be verified by the runs of 4 and 10 January (first NYSE day
+  2027-01-04; the Fed's week appears 2027-01-11): a run by hand on or after 2027-01-12, else the run of 2027-02-04
+  (a third monthly run on the 13th would close this for good: schedule change, needs the user's word; ASKED
+  2026-12-12 and 13, NOT ANSWERED; no reminder or scheduled task was created). STORE PROPERTY (item 8 as registered;
+  check notes S3 / R8): the store can hold month t+1 of a futures file while month t waits for its daily file (flag
+  price_store_open; the lines that held the market are held meanwhile). Wording notes left as they are: R4 (a dry
+  run's flag says "positions just published"), R6 (two held months listed under the later month's date), Q1-Q3 of
+  the second recheck. REFEREE'S SIDE FINDING (report only, never refit): the
   FROZEN record's April 2024 returns of cm_wti / cm_natgas / cm_heatoil / cm_gasoline end on 5 April (the EIA files
   stop there and were the first source): cm_wti +5.45% vs -0.44% full month, natgas -10.62% vs -0.89% (verified by the
   lead on the frozen inputs); May 2024 on are full months from the ETFs / front futures.

@@ -175,7 +175,8 @@ result official. A futures price taken from a daily series enters the price stor
 complete. The rule changes labels and the timing of a store entry only: no return, position or old month changes.
 Referee, independent code check and two rechecks: docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md
 and CHECK_D5_CODE.md (final verdict: approved, nothing left to fix). The rehearsal on GitHub (run 49045493862)
-found every series complete for October and November 2026 and changed no label and no number.
+and the first real run (49047378061, 13 December) found every series complete for October and November 2026 and
+changed no label and no number: the record stands as written on 12 December, and the price store is unchanged.
 
 What to expect from now on: the run of the 4th will usually leave the month "held, not verified", because the Fed
 publishes a week's rates on the following Monday, and the run of the 10th will usually make it official (on the

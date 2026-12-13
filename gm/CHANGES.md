@@ -204,6 +204,22 @@ by them):
      the file was later than that calendar (it ended on 23 November in the downloads of 3 and 7 December).
 Running count of rule changes after a result: 12 (item 13).
 
+FIRST RUN UNDER D5 (run 49047378061, started by hand, 2026-12-13 01:00 UTC, on f92b9a4 = gm_live-2.5.2-d4 /
+gm_sources-1.0.2 / gm_store-1.0.1; copy in docs/research/global_macro/live_gate_2026-12-11/d5_first_run_49047378061/):
+Result PASS.
+ - Deciding gate PASS: book largest difference 0.0016, no cell over 0.002, correlation 0.99586.
+ - D5: live months 2026-10 (needs 2026-11-02) and 2026-11 (needs 2026-12-01); all 63 live series COMPLETE for both,
+   the 16 EIA files dead; status without D5 / with D5 = official / official for the 11 lines in both months; D5
+   reasons 0; no early_source, dead_source or price_store_open flag.
+ - Store: read at 624f2ac, no row to add, verify OK (78 files, 24,338 rows, none changed or removed), nothing pushed:
+   branch gm-price-store unchanged.
+ - Record (branch gm-live-record e67c6c9, parent ed25800, append-only): no returns row and no ledger row added or
+   restated; returns.csv, ledger.csv.gz, lines.json, latest.json and status.md are unchanged, only the report folder
+   d4/2026-12-13_49047378061_1/ was added. The site was not rebuilt (nothing changed). The status report is that of
+   the dry run 49045493862, line for line, apart from the run time and the dry-run wording.
+ - Old beside new: nothing on the record moved. October and November 2026 stay as recorded on 12 December (book
+   -2.36% and +1.08%, official). The first month D5 can hold is December 2026 (note (ii) above).
+
 ## data: D4, an append-only store for the monthly prices of the 78 Yahoo files; month-end prices of the 16 front futures from their daily files from 2026-10 (proposed 2026-12-11 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md; registered BEFORE any code; NOT IN FORCE until the checks of item 14 pass)
 Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late)
 ended "FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance. The read-only

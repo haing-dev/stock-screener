@@ -126,6 +126,10 @@ of the 10th is there to catch late data; it failed this month for the first reas
 - Switched on f92b9a4 (2026-12-13): the monthly workflow runs with `--store --d5` (three identical copies of
   gm_live.yml; the weekly estimate is unchanged; the schedule is unchanged). Full test suite on that tree: all
   passed, 1,270 checks. Count of rule changes after a result: 12.
+- First real run under the rule, 49047378061 (started by hand, 2026-12-13 01:00 UTC; d5_first_run_49047378061/):
+  PASS. Every live series complete for October and November 2026; no result added, restated or relabelled; the
+  price store unchanged (624f2ac); the record branch gained only the run's report folder (e67c6c9). December 2026
+  is the first month the rule can hold.
 - What it means for the calendar (fed_calendar_count.py, a count on the Fed's usual Monday release, not a test): the
   run of the 4th will usually leave the month "held, not verified" and the run of the 10th will usually make it
   official (the 10th is enough in 48 to 59 of the next 60 months; a run on the 13th in all 60). December 2026 cannot
