@@ -1,5 +1,5 @@
-# DRAFT, NOT SWITCHED ON (plan v1.1 step 2; MONITOR_PROTOCOL.md 1.5). To switch on: copy to
-# .github/workflows/monitor_week.yml after the independent check, with the user's go.
+# LIVE since 2026-12-07 (f258af6; plan v1.1 step 2; MONITOR_PROTOCOL.md 1.5). This file is the source: the older copy
+# macro/monitor_week.yml.draft has neither the push trigger nor the views step and is kept only as the checked draft.
 #
 # Market monitor weekly refresh: every Saturday fetch the free data the board reads (FRED / ALFRED, Yahoo, Kenneth French,
 # Shiller, World Bank, EIA, AAII, CFTC, the Fed's EBP file, OECD, Cboe VIX / VIX3M / SKEW / VVIX / put-call, SqueezeMetrics,

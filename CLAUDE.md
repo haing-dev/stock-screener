@@ -888,6 +888,19 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   FROZEN record's April 2024 returns of cm_wti / cm_natgas / cm_heatoil / cm_gasoline end on 5 April (the EIA files
   stop there and were the first source): cm_wti +5.45% vs -0.44% full month, natgas -10.62% vs -0.89% (verified by the
   lead on the frozen inputs); May 2024 on are full months from the ETFs / front futures.
+  (9) WEEKLY MONITOR RUN, FIRST REAL REBUILD SINCE THE PIN FIX (2026-12-13; GitHub's Saturday schedule was about 12 h
+  late, so the run was started by hand: `gh workflow run monitor_week.yml --ref main`). Run 49049365903 did all its
+  work (data store, board, tests, board commit d7734de, site build, views step "nothing to append") but FAILED in its
+  last step "Status to branch monitor-status": `tail` returns 1 when a log is missing (views_sit.log exists only in a
+  week that appends a month) and the step runs with bash -e, so the run was marked failed and monitor-status stayed at
+  7 December. FIX 880af25 (`|| true` on both tail lines; reproduced and tested with the workflow's shell settings).
+  Run 49049952468 PASS end to end (monitor-status 94883dc: 93 fetches ok, 3 failed as on 7 December = ritter_ipo.csv,
+  mspd, multpl_earnings.csv; 85 indicators, 623 months to 2026-11; the ledger holds 2026-11, nothing to append). On
+  the rebuilt board (main 1e413f6) tests/views_smoke.py 106 PASS, 0 FAIL (pinned board read from git history),
+  gm_site_smoke and monitor_smoke OK; site builds 49049601288 and 49050197797 OK. The workflow file is the source;
+  macro/monitor_week.yml.draft is an older copy (no push trigger, no views step). Every weekly run commits the board
+  (it carries its build time) and force-pushes monitor-data: pull before pushing after a Saturday. GitHub may still
+  fire the late scheduled run of 12 December (one more harmless rebuild).
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
