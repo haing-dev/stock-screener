@@ -129,7 +129,7 @@ UK 3-month rate (class A): no free source passed the registered check in two mor
 OIS file has no overlap with the old series; the Debt Management Office's site blocks automated readers), so by the
 registered fallback the pound, the 10-year gilt and the 5-year gilt hold no position from the February 2027 decision.
 
-## 5. The live record's data (added 2026-12-12; W9 was larger than written above)
+## 5. The live record's data (added 2026-12-12, extended 2026-12-13; W9 was larger than written above)
 
 **The price source does not give the same answer twice.** On 11 December the monthly live run failed its continuity
 check twice (book and Trend, 18 of 1,551 position cells over the limit) and recorded nothing. The code was not at
@@ -154,17 +154,43 @@ check with no cell over the limit, stored the 156 prices and restated two months
 | November 2026 | -0.03% (held, not verified: six commodities without a price) | +1.08% (official) |
 
 Rule changes after a result, running count: 11 (9 at section 4; +1 for the store, +1 for moving the start of the
-daily fill to October 2026 for the futures).
+daily fill to October 2026 for the futures); 12 with the late-data rule below.
+
+**A second fault, found in that first run: a month could be closed before its data had arrived.** The Fed's daily
+exchange rates are the first source for currencies, and in the downloads of 3 and 7 December they ended on 23
+November. The month was closed on the last rate in the file, a week early, and written down as official (Carry
+-0.65% against -0.08% with the full month; Value +0.10% against +0.59%; neither holds a commodity). Of November's
+1.1-point restatement of the book, the price store accounts for about 0.3 on the same downloads; the other 0.8 is
+the difference between the downloads of 7 and 12 December, mainly this. The run of the 10th exists to catch late
+data and failed this month for the first reason. The referee found the same weakness in two more places: a line's
+monthly return also uses each market's price on the first trading day of the next month, and without it the engine
+quietly used the month-end price; and when a download fails, the run keeps an older saved copy of the file.
+
+**Fix, in force since 13 December (data entry D5, gm/CHANGES.md).** A month's result counts as verified only when
+every daily series the engine reads (63 live series: the Fed's 17 exchange rates, 6 Treasury series, 10
+central-bank yield series, 30 daily price series) holds a date on or after the next month's first New York trading
+day. Until then each line that held a market of a late series is written down as "held, not verified", with the
+late series named, and a health note says what is waited for; a later run that finds the data complete makes the
+result official. A futures price taken from a daily series enters the price store only once that series is
+complete. The rule changes labels and the timing of a store entry only: no return, position or old month changes.
+Referee, independent code check and two rechecks: docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md
+and CHECK_D5_CODE.md (final verdict: approved, nothing left to fix). The rehearsal on GitHub (run 49045493862)
+found every series complete for October and November 2026 and changed no label and no number.
+
+What to expect from now on: the run of the 4th will usually leave the month "held, not verified", because the Fed
+publishes a week's rates on the following Monday, and the run of the 10th will usually make it official (on the
+Fed's usual calendar the 10th is enough in 48 to 59 of the next 60 months, a run on the 13th in all 60;
+live_gate_2026-12-11/fed_calendar_count.py). December 2026 is the known exception: its first trading day after the
+month-end is 4 January and that week's rates appear on 11 January, after both scheduled runs, so December becomes
+official with a run on or after 12 January, otherwise with the run of 4 February.
 
 **What remains.** (a) The store covers Yahoo's monthly files only; every other input is still read as fetched, and
-the continuity check passes with a thin margin (largest difference 0.0016 against a limit of 0.002). (b) Found in the
-first run and NOT yet fixed: the Fed's daily exchange rates are the first source for currencies, and in the downloads
-of 3 and 7 December they ended on 23 November. The month was closed on the last rate in the file, a week early, and
-written down as official (Carry -0.65% against -0.08% with the full month; Value +0.10% against +0.59%; neither holds
-a commodity). Of November's 1.1-point restatement of the book, the price store accounts for about 0.3 on the same
-downloads; the other 0.8 is the difference between the downloads of 7 and 12 December, mainly this. The run of the
-10th exists to catch late data and failed this month for the first reason. A rule that holds a month as "not verified" until the
-daily sources reach its last trading days is to be registered before the run of 4 January 2027.
+the continuity check passes with a thin margin (largest difference 0.0016 against a limit of 0.002). (b) The
+late-data rule labels a month, it does not replace a source: a series that stops for good keeps its markets "held"
+until a new entry deals with it. (c) Found by the referee in the old record and left as it is, because those months
+are locked: the energy agency's daily files stop on 5 April 2024 and were the first source then, so the record's
+April 2024 returns of the four energy markets end on that day (crude oil +5.45% in the record, -0.44% over the full
+month; natural gas -10.62% against -0.89%). From May 2024 the months are complete.
 
 ## In plain terms
 
@@ -180,5 +206,7 @@ paper.
 Added 12 December: the live record itself had a data fault. The free price source sometimes leaves out a whole month
 for commodities, so a monthly run could fail or lose returns depending on the day it ran. The record now keeps its
 own copy of the monthly prices it has used and only adds to it; it is running again, with October and November 2026
-restated once. One more fault is known and not yet fixed: exchange rates arrive a few days late, and a run early in
-the month closes the month on the last rate it has.
+restated once. A second fault showed in the same run: exchange rates arrive a few days late, and a run early in
+the month had closed the month on the last rate it had. Since 13 December a month's result is marked "held, not
+verified" until every daily source has passed the first trading day of the next month. That rule changes labels,
+never numbers; in most months the result will be provisional on the 4th and final on the 10th.

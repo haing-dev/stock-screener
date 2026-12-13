@@ -92,7 +92,7 @@ cells) and would re-base a test that has been spent.
 - On the record, book: October -2.35% (7 December), -2.44% held (the failed run of 11 December), now -2.36% official.
   November -0.03% held (7 December, six commodities without a price), now +1.08% official.
 
-## A second fault, seen in the first run (not the price store; open)
+## A second fault, seen in the first run (not the price store; fixed by data entry D5, in force since 2026-12-13)
 
 November moved by more than the commodity prices explain: on the same downloads the price store changes November by
 +0.29 point (+0.79% -> +1.08%); the other +0.8 point is the difference between the downloads of 7 and 12 December.
@@ -102,9 +102,35 @@ the downloads of 3 and 7 December it ended on 23 November. The reader takes the 
 the month's end, so November's currency returns (and those of the currency-hedged stock markets) were closed a week
 early and written down as official, with no flag. For five currencies the return recorded on 7 December equals the
 return to the 23 November rate within 0.01 point (Brazilian real -8.54% on 7 December, -1.75% to 30 November). The run
-of the 10th is there to catch late data; it failed this month for the first reason. Fix to be registered as its own
-entry before the run of 4 January 2027: a month counts for a market only when its daily source reaches the month's
-last trading days; until then the lines that hold it are "held, not verified".
+of the 10th is there to catch late data; it failed this month for the first reason.
+
+## What was registered, built, checked and switched on for it (data entry D5, 2026-12-12 and 13)
+
+- Registered before any code (gm/CHANGES.md first entry, 004a471; proposed by the session lead, corrected and approved
+  by a referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md): a month counts as verified only when
+  every daily series the engine reads holds a date on or after the next month's first NYSE day (the lines are paid
+  from the day after the month-end, so the month-end price and the next day's price are both needed). Until then each
+  line that held a market of a late series is "held, not verified", with the series named. Labels only: no return,
+  position or stored price changes; a futures month taken from a daily file enters the price store only when that
+  file is complete. The referee added two cases of the same fault: the next-day price missing (the engine then used
+  the month-end price without saying so) and a failed download that leaves an older saved copy in place.
+- Built 5977709 (tools/gm_live/sources.py; switch `--d5` in record.py; tests/gm_sources_smoke.py). Independent code
+  check 6e23bf1: approved with corrections (the report printed the old count of rule changes; the health note said
+  "recorded as held" when nothing was held; two tests missing) -> 15cdc93. Recheck b1b7954: two small points (the
+  note's wording after a failed positions check; one more missing test) -> 3ca4f80. Second recheck 511969f: approved,
+  nothing left to fix. Report: docs/research/weakness_check/checks/CHECK_D5_CODE.md.
+- Rehearsal on GitHub, run 49045493862 (d5_dry_run_49045493862/; it writes nothing): PASS. All 63 live daily series
+  are complete for October 2026 (needs data dated 2 November or later) and November 2026 (needs 1 December); the 16
+  energy-agency files are registered as ended (5 April 2024). No label and no number changes; nothing to store. An
+  earlier rehearsal on the first build (d5_dry_run_49008003255_preview/) gave the same report.
+- Switched on f92b9a4 (2026-12-13): the monthly workflow runs with `--store --d5` (three identical copies of
+  gm_live.yml; the weekly estimate is unchanged; the schedule is unchanged). Full test suite on that tree: all
+  passed, 1,270 checks. Count of rule changes after a result: 12.
+- What it means for the calendar (fed_calendar_count.py, a count on the Fed's usual Monday release, not a test): the
+  run of the 4th will usually leave the month "held, not verified" and the run of the 10th will usually make it
+  official (the 10th is enough in 48 to 59 of the next 60 months; a run on the 13th in all 60). December 2026 cannot
+  be verified by the runs of 4 and 10 January: the first NYSE day of January is the 4th and the Fed's rates for that
+  week appear on 11 January. A run on or after 12 January verifies it, otherwise the run of 4 February.
 
 ## In plain terms
 
@@ -113,4 +139,6 @@ old monthly prices and refused to record anything. Nothing is wrong with the rul
 that the system re-reads all price history from a free source that does not always give the same answer twice. The
 fix is to keep our own copy of the prices we have already used and only add new months to it. That copy is now in
 use and the record is running again. Its first run also showed a second, separate weak point: the exchange rates
-arrive a few days late, and the system had been closing the month on the last rate it happened to have.
+arrive a few days late, and the system had been closing the month on the last rate it happened to have. That is
+fixed as well: a month's result now stays marked "held, not verified" until every daily source has passed the
+first trading day of the next month, and only then becomes official. The rule changes labels, never numbers.
