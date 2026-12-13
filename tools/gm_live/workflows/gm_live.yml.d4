@@ -1,4 +1,10 @@
-# Data entry D4 (gm/CHANGES.md first entry): switched on 2026-12-12 after CHECK_D4_CODE.md and its recheck (dry runs 48948650148 and 48963177049).
+# Data entry D5 (gm/CHANGES.md first entry): switched on after CHECK_D5_CODE.md, its recheck and the dry run recorded
+# under the entry. The record runs with --d5: a month counts as verified only when every daily series the engine reads
+# holds a date on or after the next month's first NYSE day; until then the lines that held its markets are "held, not
+# verified" (statuses only, never a value), and a futures month taken from a daily file is stored only when that file
+# is complete. The weekly estimate (gm_week.yml) is not changed by D5.
+# Data entry D4 (gm/CHANGES.md): switched on 2026-12-12 after CHECK_D4_CODE.md and its recheck (dry runs 48948650148
+# and 48963177049).
 # Three identical copies, keep them in step: .github/workflows/gm_live.yml (the one that runs),
 # tools/gm_live/gm_live.yml.draft (tests/gm_record_smoke.py) and tools/gm_live/workflows/gm_live.yml.d4
 # (tests/gm_store_smoke.py T8).
@@ -96,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --run-id "${{ github.run_id }}" 2>&1 | tee live_out/run.log
+          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --d5 --run-id "${{ github.run_id }}" 2>&1 | tee live_out/run.log
 
       - name: Store (branch gm-price-store, append-only, never force-pushed; BEFORE the ledgers)
         id: store

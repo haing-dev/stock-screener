@@ -1,0 +1,8 @@
+earning months: 60 from 2026-12 to 2031-11
+months whose next month's first NYSE day is the 4th: ['2027-01', '2029-09']
+run of the  4th, next day: complete in  0 of 60
+run of the  4th, same day: complete in  7 of 60
+run of the 10th, next day: complete in 48 of 60 | not: 2026-12, 2027-04, 2027-12, 2028-03, 2028-06, 2028-09, 2029-08, 2029-11, 2030-05, 2031-01, 2031-02, 2031-10
+run of the 10th, same day: complete in 59 of 60 | not: 2026-12
+run of the 13th, next day: complete in 60 of 60 | not: 
+run of the 13th, same day: complete in 60 of 60 | not: 

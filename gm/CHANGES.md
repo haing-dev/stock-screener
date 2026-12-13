@@ -95,6 +95,115 @@ verdict or number of the frozen record changes; gm/ files are not edited (everyt
     before the scheduled run of 2027-01-04 (if the workflows need no change, switching on = merging the code after (a)-
     (c); any workflow change goes to all three copies of each workflow, with "[skip actions]").
 
+RESULT of item 14 (a) (build, commit 5977709, 2026-12-12 15:30 UTC; Opus builder that neither proposed nor refereed
+D5): code in tools/gm_live only. tools/gm_live/sources.py (gm_sources-1.0.0): the series list of item 1 built from
+gm/panel.py's and gm/daily.py's own tables (79 series: 17 Fed, 6 Treasury, 10 central-bank, 16 EIA, 30 Yahoo daily),
+items 2-4 (COMPLETE / EARLY / STALE / dead), the market map of item 5, the reasons of item 6, the flags of item 7, the
+table of item 9. tools/gm_live/record.py: a switch `--d5` that needs `--store` (gm_live-2.5.0-d4); tools/gm_live/
+store.py takes the arguments of item 8 only when record passes `--d5` (gm_store-1.0.1 unchanged). Without `--d5`
+every output is byte for byte that of 004a471. Tests T1-T15 in tests/gm_sources_smoke.py (in tests/run_tests.py);
+the builder's full suite ALL TESTS PASSED. The dry-run workflow gm_live_d4_dry.yml carries `--d5`; gm_live.yml was not
+changed. So D5 sat behind a switch and switching on is a workflow change (item 14 (d), second case). Rehearsal from
+the real ledgers and store with invented later months: docs/research/global_macro/live_gate_2026-12-11/d4_build/
+REHEARSAL_D5_2026-12-12.md.
+
+RESULT of item 14 (b) (docs/research/weakness_check/checks/CHECK_D5_CODE.md, commit 6e23bf1; an agent that neither
+proposed, refereed nor built D5): independent code check of 5977709 APPROVED WITH CORRECTIONS. Verified: D5 off =
+004a471 byte for byte in 7 pairs of runs (gate PASS and gate FAIL worlds, plain / --store / --store --dry-run, and a
+world with the Fed files cut at 2026-11-23); D5 on changes statuses, reasons and flags only in five worlds (a stale
+central-bank file, a gate FAIL, the Fed files cut at 2026-11-23, the Treasury files cut at 2026-11-23, the copy
+restored from macro-data after failed fetches): no return, ledger row, position or store value moved, S&P 500 and
+cash stayed official, a dry run wrote nothing, `--d5` without `--store` is refused; items 1-10 one by one (79
+series; f(2027-01) = 2027-01-04; in a January world the runs of 2027-01-04 and 2027-01-10 wait and the run of
+2027-01-12 verifies December, as item 11 says); 10 of 12 planted defects caught by the tests. MUST M1: with `--d5`
+the report still printed the running count 11 (item 13 says 12). SHOULD S1: the early_source flag said "recorded as
+held" also when no row was held (rows that stay official under 6 (d); a gate FAIL that records nothing); S2 and S4:
+no test for "a missing or empty daily file is EARLY" and none guarding the months the store's invariant skips (the
+two planted defects not caught); S3: see the note below. Corrections in 15cdc93 (gm_live-2.5.1-d4,
+gm_sources-1.0.1; tests C-M1, C-S1a-c, C-S2, C-S3, C-S4; the path without `--d5` still byte-identical to 004a471
+and still prints 11).
+RECHECK of 15cdc93 (same file, commit b1b7954): APPROVED WITH CORRECTIONS, no MUST. M1, S2, S3, S4 closed; D5 off =
+004a471 in 6 pairs of runs; D5 on = 5977709 in five worlds apart from the count, the version strings and the flag's
+text; 8 of 9 new planted defects caught. SHOULD R1: after a positions-gate FAIL the flag always said "no result is
+held", although results held by an earlier run can still stand on the record; R2: no test read the `held=` that
+record.run passes (the defect not caught). Second corrections in 3ca4f80 (gm_live-2.5.2-d4, gm_sources-1.0.2; tests
+C-R1a, C-R2): after a gate FAIL the flag says that the run recorded nothing and published no new positions, and lists
+the results the record still holds for late daily data, read from the record itself (newest row held, reason opening
+"daily source not complete for <that month>"); a run that records is unchanged.
+SECOND RECHECK of 3ca4f80 (same file, commit 511969f): APPROVED, no MUST and no SHOULD. R1 and R2 closed: the
+checker's own gate-FAIL run on the real ledger with four planted rows lists exactly the results held for late daily
+data, each under its own month, and writes nothing; of 10 newly planted defects 9 change behaviour and all 9 are
+caught (the defect of R2 by C-R2). With `--d5` every output equals that of 15cdc93 apart from the version strings
+and, in the gate-FAIL world, the flag's new sentence; the reason texts in returns.csv are byte for byte the same;
+without `--d5` the output is that of 004a471 in 6 pairs of runs; the count prints 12 with `--d5`, 11 without. Three
+notes, no change needed: a result held only for "dead source revived" is not in the gate-FAIL list (the dead_source
+flag names its markets); the early_source flag exists only while a series is EARLY for the decision month (item 7),
+so a gate FAIL after every series has caught up lists nothing (the rows stay on the record with their reasons); the
+list can name months other than the decision month.
+
+NOTE on item 8 (the check's S3; the text of item 8 is not changed): item 8 holds back only a month whose value comes
+from a daily file that is not yet complete. A later month of the same file whose value comes from the monthly bar
+(D4 item 5: the daily file holds no close in that month) is appended once settled, so the store can hold month t+1
+of a file while month t waits (test C-S3: months 2026-10 and 2026-12 stored, 2026-11 appended by the next run with
+the completed daily file). No stored value changes and none is lost; the waiting month is used in the run from the
+download of the day, as item 8 says, is named open in every status (health flag price_store_open) and closes only
+when the daily file catches up. Under item 6 the lines that held the market are "held, not verified" meanwhile, so
+no official result rests on a price that is not in the store. The checker read the store code for this case (the
+re-scaling of the monthly files uses those files only; the futures are read month by month; the weekly estimate reads
+the store without writing; appends are written in month order and checked append-only) and accepts it as a property
+of item 8 as registered.
+
+NOTE on item 3 (lead, recorded with the switch-on; no rule changes): a bar dated on the day of the run counts as an
+observation. A scheduled run can fall on f(t+1) itself only when a month's first NYSE day is the 4th (for t =
+2026-12..2031-11: January 2027 and September 2029), and it starts at 22:17 UTC or later, after the NYSE close, so a
+Yahoo daily file can already hold that day. By their publication calendars the Fed's weekly file and the Treasury's
+next-business-day series do not hold f(t+1) on that day, so every line that held a currency, a stock market quoted in
+a foreign currency or a Treasury market is held under 6 (a) (in practice every engine line) whatever the Yahoo files
+show; a result that is official on such a day and later moves is restated by the existing rules (A1, A2).
+
+NOTES on wording, left as they are (the recheck's R4 and R6; no rule, status or value depends on them): (i) in a dry
+run the flag's sentence "The positions just published ..." appears although a dry run publishes nothing; it reaches
+branch gm-live-dry only; (ii) when two live months are held, both are listed under the sentence that names the later
+month's date.
+
+RESULT of item 14 (c) (run 49045493862, workflow gm_live_d4_dry.yml with `--d5`, 2026-12-13 00:40 UTC, code at
+511969f = gm_live-2.5.2-d4 / gm_sources-1.0.2 / gm_store-1.0.1; nothing written; copy in
+docs/research/global_macro/live_gate_2026-12-11/d5_dry_run_49045493862/): Result PASS. Store read at 624f2ac.
+Deciding gate PASS (book largest difference 0.0016, no cell over 0.002, correlation 0.99586); the method before D4
+FAIL (book and Trend 18 cells over 0.002; reported only). Decision month 2026-11; live months 2026-10 (needs data
+dated 2026-11-02 or later) and 2026-11 (needs 2026-12-01). D5 table: all 63 live series COMPLETE for both months
+(last dates: the Fed's 17 files 2026-12-04, the Treasury series 2026-12-10 and 2026-12-11, the central banks
+2026-12-09 to 2026-12-11, the 30 Yahoo daily files 2026-12-11); the 16 EIA files dead (2024-04-05). Old beside new
+(item 12 (a)): status without D5 / with D5 = official / official for each of the 11 lines in both months; D5 reasons
+0; no early_source and no dead_source flag. Returns rows that would be added 0, restated 0; values to store 0; no
+futures month waiting under item 8. The running count printed is 12.
+An earlier rehearsal of the same workflow on the code as first built (run 49008003255, 2026-12-12 18:23 UTC,
+gm_live-2.5.0-d4, before the corrections; copy in .../d5_dry_run_49008003255_preview/) gave the same report, line for
+line, apart from the run time, the version strings, the hashes of the downloads and the count, which it printed as 11
+(the check's M1, seen on the runner).
+
+SWITCHED ON 2026-12-13 (this commit): `--d5` added to the record line of .github/workflows/gm_live.yml and of its two
+copies tools/gm_live/gm_live.yml.draft and tools/gm_live/workflows/gm_live.yml.d4 (three identical copies; header
+lines reworded). gm_week.yml is not changed (the weekly estimate is outside D5, item 10); the dry-run workflow has
+carried `--d5` since the build. Schedules, triggers, permissions, concurrency groups and library pins are unchanged.
+Full suite on this tree (3ca4f80 with this workflow change; the commits since then add check reports and evidence
+only): ALL TESTS PASSED, 1,270 checks, none failed. D5 is IN FORCE from the first monthly run after this commit;
+that run is started by hand and its result is recorded below. Notes that go with the switch-on (no rule is changed
+by them):
+ (i) the monthly run is always `--store --d5`. tools/gm_live/record.py refuses `--d5` without `--store`; it is never
+     run against the ledgers of branch gm-live-record without both (a run without `--d5` computes the statuses of the
+     method before D5 and would restate a held row to official);
+ (ii) December 2026 (item 11): f(2027-01) = 2027-01-04, so the scheduled runs of 4 and 10 January 2027 leave
+     December's engine lines "held, not verified"; they are verified by a monthly run on or after 2027-01-12, started
+     by hand, otherwise by the run of 2027-02-04. A third scheduled run later in the month would remove this case; a
+     schedule change needs the user's word and has not been made;
+ (iii) lead's calendar count, not a test (docs/research/global_macro/live_gate_2026-12-11/fed_calendar_count.py): if
+     the Fed publishes each week's rates on the following Monday, then over the 60 earning months 2026-12..2031-11 the
+     run of the 4th finds the Fed's files complete in 0 to 7 months, the run of the 10th in 48 to 59, a run on the
+     13th in all 60 (the range = whether a file published on the run's own day is picked up). In late November 2026
+     the file was later than that calendar (it ended on 23 November in the downloads of 3 and 7 December).
+Running count of rule changes after a result: 12 (item 13).
+
 ## data: D4, an append-only store for the monthly prices of the 78 Yahoo files; month-end prices of the 16 front futures from their daily files from 2026-10 (proposed 2026-12-11 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md; registered BEFORE any code; NOT IN FORCE until the checks of item 14 pass)
 Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late)
 ended "FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance. The read-only
