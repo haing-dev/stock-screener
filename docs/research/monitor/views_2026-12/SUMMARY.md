@@ -66,3 +66,18 @@ stance is written down before the outcome and scored 6 and 12 months later (firs
 
 **The lean now (readings of end November 2026).** Combined: overweight US stocks, underweight 7-10 year and long
 Treasuries, neutral on the rest and on every sector.
+
+**Status on 13 December 2026.**
+- The dashboard is live (site version gm_site-6.0.0): where the views lean now, what each view sees, the 6 and 12
+  month forecast table, the scoreboard and each view's record. Every number on the page is checked against the replay
+  when the site is built (2,358 values).
+- The live ledger has its first month: the stances of end November 2026 (378 rows, written down on 11 December). A
+  month is added only when its own readings are published, so December is expected with the weekly run of Saturday
+  9 January 2027.
+- Found and fixed on 11 December: the weekly rebuild overwrites the saved board that the replay is tied to. The views
+  now read that board from the repository's history. Confirmed on 13 December after the first real weekly rebuild:
+  the views tests pass on the rebuilt board (106 checks, none failed) and the site was rebuilt without error.
+- The weekly run of 13 December (started by hand, because GitHub's Saturday schedule was about 12 hours late) rebuilt
+  the board and found nothing to add to the ledger, as expected. Its last step, which only writes a status note,
+  failed on a missing log file; that step was fixed the same hour and the next run passed from start to finish.
+- Known limit: if a source stays late for a whole month, that month is never added to the ledger.
