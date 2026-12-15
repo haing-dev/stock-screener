@@ -1006,6 +1006,30 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   prompt for the ten roster investors short of documents: docs/research/equity/
   INVESTOR_MATERIAL_SEARCH_PROMPT_2026-12-10.md (given to the user). Other near-roster names (not added): Russo, Baker
   (pass, 2 documents), Bloomstran (just shy), Spier, Begg (need the v3 record check on WRDS).
+- STATUS 2026-12-15 (PURCHASE STUDY, A19; read after the 2026-12-10 statuses): USER 2026-12-10: starting from the
+  transcripts "doesn't work too well" -> explore the portfolio history instead (which new positions they bought, when,
+  what the screening measures looked like then, which turned out well; reverse engineer from the track record,
+  transcripts as context). BUILT AND REGISTERED BEFORE ANY OUTCOME (V04_REGISTRATION A19, trial T005): spec
+  docs/research/equity/purchases/PURCHASE_STUDY_SPEC_v1.md; module tools/equity/wrds/eq_rev.py 1.0.1 (seal-exempt job
+  13 `purchase_study`, code 436bb137...; tests/eq_rev_smoke.py, in run_tests); WRDS jobs eq_rev_pull_v1 (pull) and
+  eq_rev_v1 (report parts 1-5, positions, export of eq_rev_positions to the user's PC only); roster 16 + the control
+  group of 6 as a comparison only. 13F books 2009-12..2025-12 -> purchases NEW1 (new position >= 1% of the book),
+  NEW, CONV -> 37 measures at the quarter-end BEFORE the purchase quarter as places against same-sector, same-size
+  stocks -> outcomes 12 / 36 months from the quarter-end and from the filing, and while held -> look-alike score
+  fitted on purchases to 2016-12, checked on 2018-2024 -> style against selection. Nothing can promote a screen (rule
+  v3 picked these investors on these years); a look-alike score can only become a PAPER candidate (lift >= 2.0 with
+  interval > 1.25 AND look-alike 12-month excess > 0), judged live. purchases/SAID_PROFILE_v1.md = what ten investors
+  say, in the study's measures (written first). Independent check purchases/CHECK_EQ_REV_1.0.0.md: APPROVED WITH
+  CORRECTIONS (applied = 1.0.1, A19 item 11; one proposal, S3, kept as registered and recorded). Helpers:
+  tools/bbgq/jobs/rev_workbook_v1.py (local PC job: named workbook -> G:\My Drive\Screener project\Investor purchases;
+  counts only come back; queue it in WRDS results\local\jobs AFTER the export has downloaded),
+  tools/equity/purchases/summarize_rev.py REPORT.txt OUT.md (report -> write-up tables).
+  STATE 2026-12-15: lib 1.0.1 on the PC runner (read back identical); eq_rev_pull_v1 and eq_rev_v1 queued in
+  Screenerdata\runner\jobs; WRDS LOGIN FAILED since 2026-12-15 16:11 PC time (Duo): the user must log in once in
+  PowerShell (ssh ttdlisa@wrds-cloud.wharton.upenn.edu). NOTHING HAS RUN ON REAL DATA YET. NEXT: read
+  runner\results\eq_rev_v1.txt (statistics only; it names investors -> keep it OFF the public repo, write-up to a
+  private project doc), queue the workbook job, run summarize_rev.py, write the findings with a plain summary, then the
+  A19 run record + TRIAL_LOG T005 result + SEAL_LOG.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently

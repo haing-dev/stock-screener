@@ -1153,4 +1153,57 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
     their own words point to and the direction, with the recipe or card line (54 lines). It is set beside the
     measured profiles when the result is read; it enters no number of the study. The six investors without a card
     (Harnisch, Singer, August, Robotti, Greenberg, Sacerdote) have only their purchases.
+11. **Independent check and `eq_rev` 1.0.1 (2026-12-15, before `report()` ran on any real data).** Check by a
+    separate agent (Opus, high effort; `purchases/CHECK_EQ_REV_1.0.0.md`): APPROVED WITH CORRECTIONS, two must-fix,
+    four should-fix, nine notes; no look-ahead found (405 measure values recomputed by hand from the raw mock inputs,
+    0 mismatches; one T3 line recomputed independently, identical; fit, check and look-alike dates share no outcome
+    month). Version 1.0.1: code 436bb13779256284..., input unchanged (e1fa79cedd121e5b...), lock id d87f18b3b5fcc6cf...
+    The spec text is unchanged (SHA-256 fe049f9d...); where 1.0.1 makes a reading of it exact, this item is the
+    record. No outcome of any investor had been computed when these were fixed.
+    - **M1 (count of looks).** The bar printed in part 1 adds the control pool's look-alike lines to the tries
+      (spec 8.2: "the two pools"); 1.0.0 left them out.
+    - **M2 (matched stocks, spec 4).** The groups are a partition, so "the other stocks of its sector at that date"
+      needs every stock of that sector and date in one group. Reading now coded: when ANY cell of a sector at a
+      date has fewer than 10 other stocks, the whole sector at that date is one matched group. (1.0.0 put only the
+      small cells together; it differs only for sectors of 51 to 54 stocks, where the five cells straddle the limit.)
+    - **S1 (new position and spell, spec 3).** "Not held at the quarter-end before" and "filed the quarter before"
+      are read from the 13F rows themselves, before a CRSP quarter-end price is required: the stock counts as held
+      the quarter before when that 13F lists a CUSIP that CRSP has ever given the share line; a quarter counts as
+      filed when the investor has any 13F row in it. A spell is closed only when the investor files the next quarter
+      and that 13F does not list the stock. Departure from `eq_conv` 1.1.0 (which reads both from priced rows, so a
+      holding without a price for one quarter came back as a new position); the job prints how many flags differ.
+    - **S2 (filer numbers).** In a quarter in which one of an investor's filer numbers reports that did not report
+      the quarter before, while the investor did report, no new position and no addition is counted (a change in
+      reporting cannot be told from a purchase; the same reason as for a first filing). Quarters in which a number
+      stops beside another are printed with their flags, which stay counted (shares can only fall there, so
+      additions may be understated). With the frozen list this should touch Horizon Kinetics alone (second number
+      to 2018-12); the job prints the quarters and counts.
+    - **S3 (score with a whole family missing, spec 7 T4): NOT changed, reading recorded.** A weighted family with
+      no measure present for a stock counts as the peer median (zero) and stays in the divisor, as the registered
+      code of 2026-12-10 says. The check proposed averaging over the families present instead. Reason for keeping:
+      that reading spreads the scores of stocks with missing data more widely, so more of them end among the
+      look-alikes; the registered one puts fewer there (unknown counts as average). The job now prints, for every
+      score, the share of scored stock-quarters and of look-alikes with such a family.
+    - **S4 (while held, spec 6 and 7 T3).** Beat, winner and loser while held use the place inside the matched group
+      of q over the holding window, (rank - 0.5) / stocks in the group, as every other window (1.0.0 used "above the
+      median of the others" and printed no winner or loser share).
+    - **Smaller points.** N5: the T4 heading says that the lift's interval resamples single purchases, which come
+      in clusters, so it is on the narrow side (the gate itself is unchanged). N6 (spec 6): an open spell ends at
+      the last quarter-end at which the position is reported; when reports break off (a missing filing, or a
+      quarter without a price), that is earlier than the investor's last filing, and the user's file now says
+      "reports break off" instead of "still held". N7: a docstring. N9: the direction of the CRSP share factor is
+      read from the data (the same known split as for the price factor) instead of assumed. Also: a 13F row without
+      a CUSIP matches no share line.
+    - **Accepted as limits (not changed).** N1: the estimate-revision measure (and the forward earnings yield only
+      if the unadjusted estimates table were unreadable) sets I/B/E/S estimates on the share basis of the pull date
+      against prices on the 2025-12 basis: for a stock that split in 2026 the measure is off by the split ratio (a
+      copied engine function, the same in `eq_recall` and `eq_score`). N2: the 13F holder count is missing at
+      2025-12; no purchase uses that date. N3: a report part is about 45,000 characters at most (cap 60,000); four
+      investors per part stays. N8: for an investor with one new position the T1 "first weight" is that holding's
+      weight (no name is printed).
+    - **Tests.** `tests/eq_rev_smoke.py` now holds the six cases of the check (count line; sectors of 8 to 80
+      stocks; a price gap; a filer number starting and stopping; a whole family missing; the place while held
+      recomputed from the returns) and the share-factor direction both ways; ends REV SMOKE OK.
+    - **Run order.** `eq_rev_pull_v1` was queued on 2026-12-15 under 1.0.0 (`pull()` is identical in 1.0.1; it
+      stores holdings and prints counts). `eq_rev_v1` (the report) runs 1.0.1. No `report()` ran under 1.0.0.
 

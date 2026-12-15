@@ -13,6 +13,10 @@
    whole stock set, style against selection), counts and shares only, no identifier in the text; positions() stores
    the named rows and prints none of them; the seal drops rows dated after 2025-12.
 7. The job files pass tools/equity/seal_check.py; a job with another export, function, argument list or name does not.
+8. (1.0.1, the cases of the independent check) M1 the count of looks adds the control pool; M2 a sector of 51 to 54
+   stocks is one matched group; S1 a holding without a quarter-end price for one quarter is not a new position
+   afterwards and its spell stays open; S2 a filer number that starts beside another: no flag in that quarter; S3 a
+   weighted family with no measure present counts as zero (the recorded reading); S4 the place while held.
 
 python3 tests/eq_rev_smoke.py   ->  REV SMOKE OK
 """
@@ -96,6 +100,34 @@ assert close(sc[0], ((0.5 * 0.4 - 0.5 * 0.2) / 2 + 0.2 * 0.1) / 2), sc
 assert close(sc[1], (0.5 * 0.4 + 0.2 * 0.1) / 2), sc
 assert np.isnan(sc[2])                                               # 1 of 3 weighted measures present: no score
 assert V.score_rows(T, dict(a, bp=0.0, roe=0.0)) is None             # fewer than two weights
+# S3 (recorded reading): a weighted family with no measure present counts as zero and stays in the divisor
+T3 = pd.DataFrame({"r_" + k: np.nan for k in V.KEYS}, index=range(2))
+T3["r_ey"], T3["r_bp"], T3["r_roe"], T3["r_n1"] = [0.4, 0.4], [0.2, 0.2], [0.1, 0.1], [0.3, np.nan]
+a3 = dict(a, n1=0.3)
+inf = {}
+sc3 = V.score_rows(T3, a3, inf)
+assert close(sc3[0], ((0.5 * 0.4 - 0.5 * 0.2) / 2 + 0.2 * 0.1 + 0.3 * 0.3) / 3), sc3
+assert close(sc3[1], ((0.5 * 0.4 - 0.5 * 0.2) / 2 + 0.2 * 0.1 + 0.0) / 3), sc3
+assert list(inf["famiss"]) == [False, True]
+# M2: when any cell of a sector and date is small, the whole sector at that date is one matched group
+
+
+def groups_of(sizes):
+    d_ = pd.concat([pd.DataFrame({"t": 201003, "gsector": sec_, "permno": 1000 * j_ + np.arange(n_),
+                                  "mcap_co": 1.0 + np.arange(n_)}) for j_, (sec_, n_) in enumerate(sizes.items())],
+                   ignore_index=True)
+    return V.add_groups(d_)
+
+
+for n_ in (8, 40, 50, 51, 52, 53, 54):
+    d_ = groups_of({"50": n_})
+    assert d_.grp.nunique() == 1 and (d_.grp == "201003|50").all() and d_.cell.nunique() == min(5, n_), n_
+for n_ in (55, 80):
+    d_ = groups_of({"50": n_})
+    assert d_.grp.nunique() == 5 and (d_.grp == d_.cell).all() and d_.groupby("grp").size().min() >= 11, n_
+d_ = groups_of({"50": 52, "45": 80})                                 # sectors are judged one by one
+assert d_[d_.gsector == "50"].grp.nunique() == 1 and d_[d_.gsector == "45"].grp.nunique() == 5
+assert set(d_[d_.gsector == "50"].gid) & set(d_[d_.gsector == "45"].gid) == set()
 # look-alikes: top fifth inside the cell; small cells fall back to the sector
 n = 30
 Ef = pd.DataFrame({"t": 201003, "gsector": "45", "cell": ["201003|45|1"] * 20 + ["201003|45|2"] * 10})
@@ -171,6 +203,63 @@ plines.clear()
 V.pull(mk_sql(), lambda n, d: store.__setitem__(n, d), load_mem, lambda *a: plines.append(" ".join(map(str, a))))
 assert len(queries) == nq and "ALL PULLS COMPLETE" in "\n".join(plines)
 print("pull(): three data sets, frozen filer list, resumable: OK")
+
+# ------------------------------------------------------------------- 3b. books on four stocks (S1, S2, N9 of the check)
+TQ = [201003, 201006, 201009, 201012, 201103, 201106, 201109, 201112]
+TNAMES = pd.DataFrame({"permno": [1, 2, 3, 4], "cusip": ["AAAAAAAA", "BBBBBBBB", "CCCCCCCC", "DDDDDDDD"],
+                       "namedt": pd.Timestamp("1990-01-01"), "nend": pd.Timestamp("2099-12-31")})
+
+
+def tiny_books(rows, nofac=(), fac_of=None):
+    fr_ = [(p_, q_, 10.0, (fac_of or {}).get((p_, q_), 1.0)) for p_ in (1, 2, 3, 4) for q_ in TQ if (p_, q_) not in nofac]
+    D_ = {"s34": pd.DataFrame([(mg, V.ym_end(q_), cu, sh_, 10.0) for mg, q_, cu, sh_ in rows],
+                              columns=["mgrno", "rdate", "cusip", "sh", "px34"]),
+          "names": TNAMES, "fac": pd.DataFrame(fr_, columns=["permno", "yyyymm", "px", "fac"])}
+    tl = []
+    g_, cov_ = V.books(D_, lambda *a_: tl.append(" ".join(map(str, a_))))
+    return g_, cov_, "\n".join(tl)
+
+
+# S1: stock A (permno 1) is bought in 2010-06 and held to the end; CRSP has no price for it at 2010-12. Stock B is
+# held from the first filing and sold after 2011-06.
+rows_ = [(10678, q_, "BBBBBBBB", 100.0) for q_ in TQ if q_ <= 201106] + [(10678, q_, "AAAAAAAA", 50.0) for q_ in TQ if q_ >= 201006]
+rows_ += [(10678, q_, "ZZZZZZZZ", 5.0) for q_ in TQ]                 # a holding CRSP does not know: filed every quarter
+g_, cov_, tx_ = tiny_books(rows_, nofac={(1, 201012)})
+ga_ = g_[g_.permno == 1].sort_values("ym")
+assert list(ga_.ym) == [201006, 201009, 201103, 201106, 201109, 201112] and list(ga_.new) == [True] + [False] * 5, ga_
+assert ga_.spell.nunique() == 2 and not ga_.closed.any()             # the price gap closes nothing: never sold
+assert not ga_["add"].any() and "1 new-position flags dropped and 0 added" in tx_, tx_
+gb_ = g_[g_.permno == 2]
+assert not gb_.new.any() and gb_.closed.all() and gb_.x_ym.iloc[0] == 201106    # first filing: not new; sold: closed
+assert (g_.last_qi == V.qi_of(201112)).all() and "share factor check not available" in tx_
+# ... and a quarter with a 13F but no priced holding still counts as filed: B is new the quarter after
+rows_ = [(10678, 201003, "ZZZZZZZZ", 5.0), (10678, 201006, "BBBBBBBB", 100.0), (10678, 201006, "ZZZZZZZZ", 5.0)]
+g_, cov_, tx_ = tiny_books(rows_)
+assert g_.new.sum() == 1 and "0 new-position flags dropped and 1 added" in tx_, tx_
+# S2: Stahl's second number starts in 2010-12 with the same book (shares double) plus stock C, and stops after
+# 2011-06; D is a real new position in 2011-03, C a real addition in 2011-09
+rows_ = [(44850, q_, cu_, 100.0) for q_ in TQ for cu_ in ("AAAAAAAA", "BBBBBBBB")]
+rows_ += [(49373, q_, cu_, 100.0) for q_ in (201012, 201103, 201106) for cu_ in ("AAAAAAAA", "BBBBBBBB", "CCCCCCCC")]
+rows_ += [(44850, q_, "DDDDDDDD", 30.0) for q_ in TQ if q_ >= 201103]
+rows_ += [(44850, 201109, "CCCCCCCC", 40.0), (44850, 201112, "CCCCCCCC", 80.0)]
+g_, cov_, tx_ = tiny_books(rows_)
+assert not g_[g_.ym == 201012].new.any() and not g_[g_.ym == 201012]["add"].any(), g_[g_.ym == 201012]
+assert list(g_[g_.new].permno) == [4] and list(g_[g_.new].ym) == [201103]
+assert list(g_[g_["add"]].permno) == [3] and list(g_[g_["add"]].ym) == [201112]
+assert ("quarters in which a number starts: 1 (new / addition flags not counted there: 1 / 2)" in tx_
+        and "quarters in which a number stops beside another: 1 (flags there, counted: 0 / 0" in tx_
+        and "a filer number starts: Murray Stahl, 201012" in tx_ and "a filer number stops: Murray Stahl, 201109" in tx_), tx_
+# N9: the share factor's direction is read from the data (the known 4:1 split); either convention gives no addition
+for fb_, fa_, sgn_ in ((4.0, 1.0, "+1"), (1.0, 4.0, "-1")):
+    TN2 = TNAMES.assign(permno=[14593, 2, 3, 4])
+    fr_ = [(14593, q_, 10.0, fb_ if q_ <= 202006 else fa_) for q_ in (202003, 202006, 202009, 202012)]
+    D_ = {"s34": pd.DataFrame([(10678, V.ym_end(q_), "AAAAAAAA", 100.0 * (4 if q_ >= 202009 else 1), 10.0)
+                               for q_ in (202003, 202006, 202009, 202012)], columns=["mgrno", "rdate", "cusip", "sh", "px34"]),
+          "names": TN2, "fac": pd.DataFrame(fr_, columns=["permno", "yyyymm", "px", "fac"])}
+    tl_ = []
+    g_, _ = V.books(D_, lambda *a_: tl_.append(" ".join(map(str, a_))))
+    assert not g_["add"].any() and close(g_.shadj.max(), g_.shadj.min()) and ("direction check: " + sgn_) in "\n".join(tl_)
+print("books on four stocks: price gap (S1), filer number starting and stopping (S2), share factor direction (N9): OK")
 
 # ------------------------------------------------------------------------------------------ invented market and books
 rng = np.random.default_rng(20261210)
@@ -427,6 +516,8 @@ assert B is not None
 txt = "\n".join(lines)
 assert "rows dated later dropped unread" in txt and re.search(r"\((\d+) rows dated later", txt).group(1) != "0"
 assert "CRSP price factor direction check: -1" in txt, txt[:600]
+assert "CRSP share factor direction check: +1" in txt and "0 new-position flags dropped and 0 added" in txt, txt[:900]
+assert "quarters in which a number starts: 0 " in txt and "stops beside another: 0 " in txt
 E, g, ev, cov = B["E"], B["g"], B["ev"], B["cov"]
 assert int(E.t.max()) == 202512 and int(B["u"].yyyymm.max()) == 202512
 c = cov.set_index("inv")
@@ -474,6 +565,19 @@ h1 = ev[(ev.inv == "William Harnisch") & ev.new & ev.closed & ev.has_q].iloc[0]
 assert h1.mh == 3 * (V.qi_of(int(h1.end_ym)) - V.qi_of(int(h1.q))) and h1.end_ym == V.ym_add(int(h1.x_ym), 3)
 i1 = int(np.flatnonzero(permno == h1.permno)[0])
 assert close(h1.Rh, np.prod(1 + ret[i1, mi[int(h1.q)] + 1:mi[int(h1.end_ym)] + 1]) - 1, 1e-9)
+# S4: the place while held = (rank inside the matched group of q - 0.5) / stocks in the group, from the window returns
+nchk = 0
+for _, hh in ev[(ev.inv == "William Harnisch") & ev.new & ev.closed & ev.has_q].head(40).iterrows():
+    rq_ = E.iloc[int(hh.row_q)]
+    mates = E[(E.gid == rq_.gid) & (E.permno != hh.permno)]
+    j0_, j1_ = mi[int(hh.q)], mi[int(hh.end_ym)]
+    im = [int(np.flatnonzero(permno == p_)[0]) for p_ in mates.permno]
+    if not all(alive[i_, j0_ + 1:j1_ + 1].all() for i_ in im):
+        continue
+    Rm = np.array([np.prod(1 + ret[i_, j0_ + 1:j1_ + 1]) - 1 for i_ in im])
+    assert close(hh.xh, hh.Rh - Rm.mean(), 1e-9) and close(hh.ph, ((Rm < hh.Rh).sum() + 0.5) / (len(Rm) + 1.0), 1e-12)
+    nchk += 1
+assert nchk >= 10 and "bh" not in ev.columns
 print("books: new positions, additions, split, two filers, filing gap, foreign and new lines, outcomes: OK")
 
 # --------------------------------------------------------------------------------------------- 5. no look-ahead
@@ -506,6 +610,9 @@ assert "PULLS INCOMPLETE" not in t1
 m = re.search(r"window 12L stock-quarters\s+(\d+)\s+beat ([\d.]+)%  win ([\d.]+)%  lose ([\d.]+)%  mean excess ([+-][\d.]+)", t1)
 assert m and abs(float(m.group(2)) - 50) < 1.0 and abs(float(m.group(3)) - 20) < 2.5 and abs(float(m.group(5))) < 0.2, m and m.groups()
 assert abs(float(m.group(3)) - float(m.group(4))) < 0.3, m.groups()      # winners and losers are symmetric
+cl_ = re.search(r"roster investors (\d+), roster pool (\d+), control pool (\d+) .*?0\.025 / (\d+) = ([\d.]+)", t1, re.S)
+assert cl_ and int(cl_.group(4)) == 10 + int(cl_.group(1)) + int(cl_.group(2)) + int(cl_.group(3)), cl_ and cl_.groups()
+assert int(cl_.group(3)) >= 1 and close(float(cl_.group(5)), round(0.025 / int(cl_.group(4)), 5), 1e-9)   # M1
 U = V.universe_wd(E)
 assert U["roe"] > 0.03 and U["opm"] > 0.03, U         # the planted quality premium shows in the whole stock set
 lines.clear()
@@ -518,6 +625,9 @@ assert hd and float(hd.group(1)) > 8 and float(hd.group(2)) < 0.01, hd and hd.gr
 roe = re.search(r"^roe\s+quali \|\s+(\d+) \|\s+([\d.]+)\s+([\d.]+) \|\s+([+-][\d.]+)", blk, re.M)
 assert roe and float(roe.group(4)) > 0.15, roe and roe.groups()                             # he buys quality
 assert "P weights (fit purchases" in blk and re.search(r"roe \+0\.\d\d", blk)
+wh = re.search(r"NEW1: \d+ purchases.*?while held\s+(\d+)\s+([\d.]+)\s+([+-][\d.]+)\s+([+-][\d.]+)\s+([\d.]+)\s+([\d.]+) ", blk, re.S)
+assert wh and float(wh.group(2)) > 60 and float(wh.group(5)) > float(wh.group(6)), wh and wh.groups()   # S4: win and lose shares
+assert re.search(r"counts as the peer median: \d+% of the scored stock-quarters, \d+% of the look-alikes", blk)       # S3
 lift = re.search(r"P score:.*?recall, check purchases\s+n (\d+): look-alikes ([\d.]+)%, base ([\d.]+)%, lift ([\d.]+)", blk, re.S)
 assert lift and float(lift.group(4)) >= 2.0, lift and lift.groups()                         # the profile finds later buys
 assert re.search(r"look-alike stocks in his sectors, 12 months: dates \d+, stocks per date \d+, mean excess \+", blk)
@@ -552,7 +662,11 @@ P = saved["eq_rev_positions"]
 ptxt = "\n".join(lines)
 assert len(P) == len(ev) and "COMPANY" not in ptxt and "TK0" not in ptxt and "ALL DONE" in ptxt
 assert P.company.notna().all() and {"investor", "company", "ticker", "purchase_quarter", "pe", "place_roe", "excess_12m_pts",
-                                    "result_12m", "excess_while_held_pts"} <= set(P.columns)
+                                    "result_12m", "excess_while_held_pts", "place_while_held", "reports_break_off",
+                                    "still_held_at_last_filing"} <= set(P.columns)
+assert not (P.still_held_at_last_filing & P.reports_break_off).any()
+dg = P[P.investor == "Stan Druckenmiller"]                           # his reports stop for three quarters in 2011
+assert dg.reports_break_off.sum() >= 1 and (dg[dg.reports_break_off].last_reported_quarter_end == 201012).all()
 assert (P[P.investor == "Bob Robotti"].company == "FOREIGN PLC").sum() == 1
 assert set(P.result_12m.unique()) <= {"winner", "loser", "middle", ""}
 x_ = P[(P.investor == "William Harnisch") & P.excess_12m_pts.notna()]

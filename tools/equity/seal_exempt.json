@@ -400,8 +400,8 @@
   {
    "registered_job": "purchase_study",
    "module": "eq_rev",
-   "code_sha256": "b49d9d3bd32a554c4f5b45435dc12f05aa2659cff40e897463720be95a0e648d",
-   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A19 (2026-12-10); spec docs/research/equity/purchases/PURCHASE_STUDY_SPEC_v1.md",
+   "code_sha256": "436bb13779256284f5623a87cdfdde6c45293e9756ba1b2c94c5382b53be52e9",
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A19 (2026-12-10; item 11 of 2026-12-15 = eq_rev 1.0.1 after the independent check, before any report run; 1.0.0 was b49d9d3b...); spec docs/research/equity/purchases/PURCHASE_STUDY_SPEC_v1.md",
    "output": "counts, shares, medians, means, intervals and p-values per investor and pooled (no company, no identifier, no row); positions() stores one named row per purchase on WRDS (eq_rev_positions) for the user's own file, exported to the user's PC and never read by Claude",
    "names": [
     {

@@ -96,7 +96,10 @@ def status(r):
     if bool(r.get("still_held_at_last_filing")):
         return "Still held at the last report"
     q = r.get("last_reported_quarter_end")
-    return "Last reported %s" % ("%dQ%d" % (int(q) // 100, (int(q) % 100) // 3) if pd.notna(q) else "")
+    qs = "%dQ%d" % (int(q) // 100, (int(q) % 100) // 3) if pd.notna(q) else ""
+    if bool(r.get("reports_break_off")):
+        return "Last reported %s (no sale seen: a gap in the reports)" % qs
+    return "Last reported %s" % qs
 
 
 def write_sheet(wb, title, d):
@@ -132,7 +135,8 @@ def main():
         return
     P = pd.read_csv(SRC, low_memory=False)
     print("rows read: %d, columns: %d" % (len(P), P.shape[1]))
-    for b in ("new_position", "new_position_1pct", "addition", "conviction_purchase", "still_held_at_last_filing"):
+    for b in ("new_position", "new_position_1pct", "addition", "conviction_purchase", "still_held_at_last_filing",
+              "reports_break_off"):
         if b in P.columns:
             P[b] = P[b].astype(str).str.lower().isin(["true", "1", "1.0"])
     P["kind"] = [kind(r) for r in P.to_dict("records")]

@@ -33,6 +33,19 @@ announced by t and estimates dated by t; the smoke test re-computes the measures
 date and requires the same numbers.
 
 1.0.0 (2026-12-10): first version.
+1.0.1 (2026-12-15): corrections of the independent check (purchases/CHECK_EQ_REV_1.0.0.md; A19 item 11), made
+before report() ran on any real data. M1: the count of looks adds the control pool's tries. M2: when any cell of a
+sector and date is small, the whole sector at that date is one matched group (the groups are a partition, so 'the
+other stocks of its sector' needs all of them together). S1: 'filed' and 'held the quarter before' are read from the
+13F rows themselves, before a CRSP price is required (a holding without a quarter-end price for one quarter is not a
+new position afterwards and its spell is not closed); the count of flags this changes is printed. S2: quarters in
+which one of an investor's filer numbers starts or stops beside another are printed, and no new position or addition
+is counted in a start quarter. S3: unchanged and recorded (a weighted family with no measure present counts as the
+peer median, zero); the share of look-alikes it touches is printed. S4: 'while held' uses the place inside the
+matched group like every other window (beat, winner, loser). N5: the lift interval's limit is printed. N6: the user's
+file separates 'still held at the last filing' from a spell that breaks off. N9: the share factor's direction is
+read from the data like the price factor's. Also: a 13F row without a CUSIP matches no share line. pull() is
+unchanged.
 """
 import json
 import math
@@ -47,7 +60,7 @@ INVESTORS = json.loads("[{\"name\": \"William Harnisch\", \"group\": \"roster\",
 CONV_V2 = json.loads("{\"Dev Kantesaria\": [12, 31], \"Chris Hohn\": [72, 82], \"Glenn Greenberg\": [135, 97], \"Val Zlatev\": [46, 115], \"Derek Pilecki\": [189, 128], \"Bill Nygren and Alex Fitch\": [492, 955], \"Alex Sacerdote\": [589, 329], \"Bob Robotti\": [347, 238], \"Li Lu\": [10, 7], \"Warren Buffett\": [134, 118], \"Henry Ellenbogen\": [189, 219], \"Jim Chanos\": [121, 64], \"John Lennon\": [276, 128], \"Peter Keefe\": [190, 178], \"Arnold Van Den Berg\": [681, 481]}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_rev-1.0.0"
+VERSION = "eq_rev-1.0.1"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 
 # registered constants (A19; spec v1)
@@ -756,7 +769,8 @@ def base_panel(D, out):
 
 def price_panel(msf, s):
     """per line-month, from the line's own prices and returns up to that month (modelled on eq_recall 1.2.1
-    price_measures / price_measures2): p03 = split-adjusted close / highest month-end close of months t-11 .. t - 1;
+    price_measures / price_measures2): p03 = split-adjusted close / highest month-end close of the twelve months
+    t-11 .. t, minus 1 (0 at a new high);
     p02 = compound return of months t-5 .. t-1 (at least 4 of the 5); vol = standard deviation of the monthly returns
     of months t-11 .. t (at least 9 of the 12)"""
     m = msf[["permno", "yyyymm", "mi", "ret", "prc", "cfpr"]].copy()
@@ -915,13 +929,17 @@ def measure_panel(D, u, msf, s, rets, out):
 
 def add_groups(E):
     """cell = quarter-end x sector x size fifth (company market value inside the sector at that date); the matched
-    group of a stock is its cell, or its sector at that date when the cell has fewer than MIN_GROUP other stocks"""
+    group of a stock is its cell. When any cell of a sector at that date has fewer than MIN_GROUP other stocks, the
+    whole sector at that date is one group (1.0.1, M2: the groups are a partition, so 'the other stocks of its
+    sector' needs every stock of that sector and date in the same group; the five cells of a sector differ by at most
+    one stock, so this only matters for sectors of 51 to 54 stocks)"""
     pct = E.groupby(["t", "gsector"]).mcap_co.rank(pct=True, method="first")
     E["fifth"] = np.ceil(pct * 5).clip(1, 5).fillna(3).astype(int)
     sd = E.t.astype(str) + "|" + E.gsector.astype(str)
     E["cell"] = sd + "|" + E.fifth.astype(str)
     n = E.groupby("cell").permno.transform("size")
-    E["grp"] = E.cell.where(n >= MIN_GROUP + 1, sd)
+    small = (n < MIN_GROUP + 1).groupby(sd).transform("any")
+    E["grp"] = E.cell.where(~small, sd)
     E["gid"] = pd.factorize(E.grp)[0]
     return E
 
@@ -955,14 +973,37 @@ def add_outcomes(E, rets):
 
 
 # ------------------------------------------------------------------------------------------------ books and events
+NO_CUSIP = ("00000nan", "0000None", "0000<NA>", "00000000", "0000NULL")     # what cusip8() makes of a missing CUSIP
+
+
 def qi_of(ym):
     return (ym // 100) * 4 + (ym % 100) // 3 - 1
+
+
+def share_direction(fac, out):
+    """1.0.1 (N9): direction of the CRSP share factor in rev_fac, read from the data like the price factor's
+    (price_direction): the line with the known 4:1 split of 2020-08. +1 = the factor is larger before a split
+    (split-adjusted shares = shares x factor); -1 = the reverse (shares / factor)"""
+    a = fac[(fac.permno == 14593) & fac.yyyymm.isin([202006, 202009])].drop_duplicates("yyyymm").set_index("yyyymm").fac
+    if len(a) == 2 and a.loc[202006] > 0 and a.loc[202009] > 0 and a.loc[202006] != a.loc[202009]:
+        s = 1.0 if a.loc[202006] / a.loc[202009] > 1 else -1.0
+        out("CRSP share factor direction check: %+d" % s)
+        return s
+    out("share factor check not available; factor taken as larger before a split (+1)")
+    return 1.0
 
 
 def books(D, out):
     """one book per investor and 13F quarter-end (all its filer numbers summed): holdings matched to a CRSP common
     line with a quarter-end price, weights, weight rank, new positions, additions, conviction purchases (R2 / A4, as
-    eq_conv 1.1.0) and holding spells. Returns (book rows, per-investor coverage table)."""
+    eq_conv 1.1.0) and holding spells. Returns (book rows, per-investor coverage table).
+
+    1.0.1. S1: whether the investor filed a quarter, and whether it held a stock the quarter before, are read from
+    the 13F rows themselves (any CUSIP that CRSP has given the share line), before a quarter-end price is required:
+    a holding that lacks a price for one quarter is not a new position the quarter after, and its spell is not
+    closed. S2: in a quarter in which a filer number reports that did not report the quarter before (while the
+    investor did), no new position or addition is counted: a change in reporting cannot be told from a purchase.
+    N9: the share factor's direction is read from the data."""
     inv_of, grp_of = {}, {}
     for r in INVESTORS:
         grp_of[r["name"]] = r["group"]
@@ -979,11 +1020,18 @@ def books(D, out):
     h = h[(h.ym % 100).isin([3, 6, 9, 12]) & (h.ym >= Q0) & (h.ym <= Q1)]
     h["cusip"] = cusip8(h.cusip)
     h["v34"] = h.sh * pd.to_numeric(h.px34, errors="coerce") if "px34" in h.columns else np.nan
+    fset = {}                                   # (investor, quarter) -> the filer numbers that report (S2)
+    for a_, b_, c_ in zip(h.inv, qi_of(h.ym), h.mgrno.astype(int)):
+        fset.setdefault((a_, int(b_)), set()).add(int(c_))
+    filed = set(fset)                           # S1: every quarter with a 13F row, priced or not
     h = h.groupby(["inv", "ym", "rdate", "cusip"], as_index=False).agg(sh=("sh", "sum"), v34=("v34", "sum"))
     nm = D["names"].copy()
     nm["namedt"], nm["nend"] = pd.to_datetime(nm.namedt), pd.to_datetime(nm.nend)
     nm["cusip"] = cusip8(nm.cusip)
     nm["permno"] = pd.to_numeric(nm.permno, errors="coerce")
+    nm = nm[~nm.cusip.isin(NO_CUSIP)]           # 1.0.1: a 13F row without a CUSIP matches no share line
+    hm = h[["inv", "ym", "cusip"]].merge(nm[["cusip", "permno"]].dropna().drop_duplicates(), on="cusip", how="inner")
+    held_raw = set(zip(hm.inv, qi_of(hm.ym).astype(int), hm.permno.astype(int)))     # S1
     m = h.merge(nm[["cusip", "permno", "namedt", "nend"]], on="cusip", how="inner")
     m = m[(m.rdate >= m.namedt) & (m.rdate <= m.nend)].sort_values("permno").drop_duplicates(["inv", "ym", "cusip"])
     fac = D["fac"].copy()
@@ -992,9 +1040,10 @@ def books(D, out):
     if "fac" not in fac.columns:
         fac["fac"] = 1.0
     fac = fac.dropna(subset=["permno", "yyyymm"]).drop_duplicates(["permno", "yyyymm"], keep="last")
+    s_sh = share_direction(fac, out)
     m = m.merge(fac.rename(columns={"yyyymm": "ym"})[["permno", "ym", "px", "fac"]], on=["permno", "ym"], how="inner")
     m = m[m.px > 0].copy()
-    m["fac"] = m.fac.where(m.fac > 0, 1.0).fillna(1.0)
+    m["fac"] = np.power(m.fac.where(m.fac > 0, 1.0).fillna(1.0), s_sh)      # multiply shares by this to adjust
     m["v"] = m.sh * m.px
     m["shadj"] = m.sh * m.fac
     g = m.groupby(["inv", "ym", "permno"], as_index=False).agg(v=("v", "sum"), shadj=("shadj", "sum"), px=("px", "first"),
@@ -1005,13 +1054,43 @@ def books(D, out):
     g["w"] = g.v / g.tot
     g["rank"] = g.groupby(["inv", "qi"]).w.rank(ascending=False, method="first")
     g["nhold"] = g.groupby(["inv", "qi"]).permno.transform("size")
-    filed = set(zip(g.inv, g.qi))
+    filed_p = set(zip(g.inv, g.qi))             # quarters with a priced holding (the reading of eq_conv 1.1.0)
     prev = g[["inv", "permno", "qi", "shadj"]].rename(columns={"shadj": "shadj0"})
     prev = prev.assign(qi=prev.qi + 1)
     g = g.merge(prev, on=["inv", "permno", "qi"], how="left")
     havep = np.array([(a, b - 1) in filed for a, b in zip(g.inv, g.qi)], dtype=bool)
-    g["new"] = havep & g.shadj0.isna().to_numpy()
-    g["add"] = havep & g.shadj0.notna().to_numpy() & (g.shadj >= 1.2 * g.shadj0).to_numpy()
+    heldp = np.array([(a, b - 1, c) in held_raw for a, b, c in zip(g.inv, g.qi, g.permno)], dtype=bool)
+    nopx = g.shadj0.isna().to_numpy()
+    new_priced = np.array([(a, b - 1) in filed_p for a, b in zip(g.inv, g.qi)], dtype=bool) & nopx
+    new = havep & ~heldp & nopx
+    add = havep & ~nopx & (g.shadj >= 1.2 * g.shadj0).to_numpy()
+    n_s1 = (int((new_priced & ~new).sum()), int((~new_priced & new).sum()))
+    # S2: quarters in which a filer number starts (it did not report the quarter before, the investor did), and
+    # quarters in which one stops beside another that goes on
+    start_q, stop_q = set(), set()
+    for (a_, b_), cur in fset.items():
+        prv = fset.get((a_, b_ - 1))
+        if prv is None or cur == prv:
+            continue
+        if cur - prv:
+            start_q.add((a_, b_))
+        elif prv - cur:
+            stop_q.add((a_, b_))
+    in_start = np.array([(a, b) in start_q for a, b in zip(g.inv, g.qi)], dtype=bool)
+    in_stop = np.array([(a, b) in stop_q for a, b in zip(g.inv, g.qi)], dtype=bool)
+    n_start = (int((new & in_start).sum()), int((add & in_start).sum()))
+    n_stop = (int((new & in_stop).sum()), int((add & in_stop).sum()))
+    g["new"], g["add"] = new & ~in_start, add & ~in_start
+    out("13F books: 'filed' and 'held the quarter before' are read from the 13F rows before a price is required "
+        "(S1): %d new-position flags dropped and %d added against the reading from priced rows (eq_conv 1.1.0)" % n_s1)
+    out("filer numbers (S2): %d investors report under more than one number; quarters in which a number starts: %d "
+        "(new / addition flags not counted there: %d / %d); quarters in which a number stops beside another: %d "
+        "(flags there, counted: %d / %d; additions can be understated in such a quarter)" % (
+            sum(1 for r in INVESTORS if len(r["mgrnos"]) > 1), len(start_q), n_start[0], n_start[1], len(stop_q),
+            n_stop[0], n_stop[1]))
+    for kind, qs in (("starts", start_q), ("stops", stop_q)):
+        for a_, b_ in sorted(qs)[:12]:
+            out("   a filer number %s: %s, %d" % (kind, a_, (b_ // 4) * 100 + (b_ % 4 + 1) * 3))
     g["bought_v"] = np.where(g.new, g.v, np.where(g["add"], (g.shadj - g.shadj0) / g.fac * g.px, 0.0))
     g["conv_a"] = (g.new | g["add"]) & (g["rank"] <= 5)
     g["conv_b"] = (g.new | g["add"]) & (g.bought_v >= 0.01 * g.tot)
@@ -1020,8 +1099,13 @@ def books(D, out):
     g["spell"] = brk.cumsum()
     sp = g.groupby("spell")
     g["s_qi"], g["x_qi"], g["w_max"] = sp.qi.transform("min"), sp.qi.transform("max"), sp.w.transform("max")
-    g["closed"] = np.array([(a, b + 1) in filed for a, b in zip(g.inv, g.x_qi)], dtype=bool)
+    g["closed"] = np.array([((a, b + 1) in filed) and ((a, b + 1, c) not in held_raw)
+                            for a, b, c in zip(g.inv, g.x_qi, g.permno)], dtype=bool)
     g["x_ym"] = (g.x_qi // 4) * 100 + (g.x_qi % 4 + 1) * 3
+    last_qi = {}
+    for a_, b_ in filed:
+        last_qi[a_] = max(last_qi.get(a_, b_), b_)
+    g["last_qi"] = g.inv.map(last_qi)           # the investor's last filing (N6: 'still held' against 'breaks off')
     g["group"] = g.inv.map(grp_of)
     # coverage per investor (counts and value shares; no holding is printed)
     cov = []
@@ -1111,7 +1195,7 @@ def event_table(g, E, rets, groups):
     # open spells: to the last quarter-end at which it is reported; never past 2025-12
     Rh = np.full(len(ev), np.nan)
     xh = np.full(len(ev), np.nan)
-    bh = np.full(len(ev), np.nan)
+    ph = np.full(len(ev), np.nan)
     mh = np.zeros(len(ev))
     end = np.where(ev.closed, [ym_add(int(x), 3) for x in ev.x_ym], ev.x_ym.astype(int))
     end = np.minimum(end, SEAL_YM)
@@ -1131,8 +1215,10 @@ def event_table(g, E, rets, groups):
         oth = R[mem != row]
         if len(own) != 1 or len(oth) < 1:
             continue
-        Rh[i], xh[i], bh[i], mh[i] = own[0], own[0] - oth.mean(), float(own[0] > np.median(oth)), t1 - t0
-    ev["Rh"], ev["xh"], ev["bh"], ev["mh"] = Rh, xh, bh, mh
+        Rh[i], xh[i], mh[i] = own[0], own[0] - oth.mean(), t1 - t0
+        # 1.0.1 (S4): the place inside the matched group, as add_outcomes: (rank - 0.5) / stocks in the group
+        ph[i] = ((oth < own[0]).sum() + 0.5 * (oth == own[0]).sum() + 0.5) / (len(oth) + 1.0)
+    ev["Rh"], ev["xh"], ev["ph"], ev["mh"] = Rh, xh, ph, mh
     ev["end_ym"] = end
     return ev.reset_index(drop=True)
 
@@ -1204,14 +1290,12 @@ OUT_HEAD = ("window                              n   beat%  mean x  med x   win%
 def outcome_line(label, d, name, E, groups, with_p=False):
     """one line of T3. name = outcome window of OUTC, or 'h' (while held). x in points (percentage points of return)"""
     if name == "h":
-        x, R, beat = d.xh, d.Rh, d.bh
-        pl = None
+        x, R, pl = d.xh, d.Rh, d.ph
     elif name == "3":
         x, R, pl = d.x3, None, d.pl3
-        beat = (pl > 0.5).astype(float).where(pl.notna())
     else:
         x, R, pl = d["x" + name], d["R" + name], d["pl" + name]
-        beat = (pl > 0.5).astype(float).where(pl.notna())
+    beat = (pl > 0.5).astype(float).where(pl.notna())
     ok = x.notna().to_numpy()
     n = int(ok.sum())
     if n < MIN_N:
@@ -1221,8 +1305,7 @@ def outcome_line(label, d, name, E, groups, with_p=False):
     p = float("nan")
     if with_p and name in ("12", "36"):
         p = placebo_p(E["x" + name].to_numpy(float), d.row_q.to_numpy(float)[ok].astype(np.int64), groups)
-    win = float((pl[ok] > 0.8).mean()) if pl is not None else float("nan")
-    lose = float((pl[ok] < 0.2).mean()) if pl is not None else float("nan")
+    win, lose = float((pl[ok] > 0.8).mean()), float((pl[ok] < 0.2).mean())
     dbl = float((R[ok] >= 1.0).mean()) if R is not None else float("nan")
     hlf = float((R[ok] <= -0.5).mean()) if R is not None else float("nan")
     res = dict(n=n, beat=float(beat[ok].mean()), mean=float(xv.mean()), median=float(np.median(xv)), p=p, lo=lo, hi=hi)
@@ -1290,14 +1373,20 @@ def weights_from(d, min_n=MIN_N):
     return a, raw
 
 
-def score_rows(E, a):
+def score_rows(E, a, info=None):
     """score of every stock-quarter: average over the families of the mean of weight x r over the family's measures
     with a nonzero weight (a missing r is left out of its family's mean; a family with none present adds zero). No
-    score with fewer than two nonzero weights, or when fewer than half of the nonzero-weight measures are present."""
+    score with fewer than two nonzero weights, or when fewer than half of the nonzero-weight measures are present.
+
+    1.0.1 (S3, reading recorded in A19 item 11): a weighted family with no measure present for a stock counts as the
+    peer median (zero) and stays in the divisor. The other reading (average over the families present) spreads the
+    scores of stocks with missing data more widely and so puts more of them among the look-alikes; this one puts
+    fewer. info, when given, receives 'famiss': scored stock-quarters with such a family."""
     nz = [k for k in SCORE_KEYS if a.get(k, 0.0) != 0.0]
     if len(nz) < 2:
         return None
     tot, present, nfam = np.zeros(len(E)), np.zeros(len(E)), 0
+    empty = np.zeros(len(E), dtype=bool)
     for f in SCORE_FAMS:
         ks = [k for k in nz if FAM[k] == f]
         if not ks:
@@ -1306,9 +1395,12 @@ def score_rows(E, a):
         M = np.column_stack([a[k] * E["r_" + k].to_numpy(float) for k in ks])
         cnt = (~np.isnan(M)).sum(axis=1)
         present += cnt
+        empty |= cnt == 0
         tot += np.where(cnt > 0, np.nansum(M, axis=1) / np.maximum(cnt, 1), 0.0)
     sc = tot / nfam
     sc[present < math.ceil(len(nz) / 2.0)] = np.nan
+    if info is not None:
+        info["famiss"] = empty & np.isfinite(sc)
     return sc
 
 
@@ -1380,13 +1472,18 @@ def wline(tag, a, raw):
 
 def score_block(tag, a, E, d_fit_rows, d_chk_rows, secw, out):
     """recall and look-alike outcome of one weight vector; returns the dict the candidate rule reads"""
-    sc = score_rows(E, a)
+    info = {}
+    sc = score_rows(E, a, info)
     if sc is None:
         out("%s score: fewer than two nonzero weights; no score" % tag)
         return None
     look, base = lookalike(E, sc)
     rf, rc = recall_of(d_fit_rows, look, base), recall_of(d_chk_rows, look, base)
-    out("%s score: stock-quarters scored %.0f%%" % (tag, 100 * float(np.isfinite(sc).mean())))
+    scored, lk = np.isfinite(sc), (look == 1.0).to_numpy()
+    out("%s score: stock-quarters scored %.0f%%; a weighted family with no measure present counts as the peer median: "
+        "%.0f%% of the scored stock-quarters, %.0f%% of the look-alikes" % (
+            tag, 100 * float(scored.mean()), 100 * float(info["famiss"][scored].mean()) if scored.any() else float("nan"),
+            100 * float(info["famiss"][lk].mean()) if lk.any() else float("nan")))
     for nm_, r in (("fit purchases (in sample)", rf), ("check purchases", rc)):
         if not r["measurable"]:
             out("   recall, %-26s n %d: fewer than %d scored purchases" % (nm_, r["n"], MIN_N))
@@ -1587,7 +1684,8 @@ def investor_block(B, name, U, out):
     res["head"] = head
     # T4
     out("\nT4 look-alike score (fit = purchases to %d; check = purchases from %d; weights = median place against "
-        "same-size sector peers)" % (FIT_END, CHECK_START))
+        "same-size sector peers; the lift's interval resamples single purchases, which come in clusters, so it is on "
+        "the narrow side)" % (FIT_END, CHECK_START))
     if len(dprof) < MIN_N:
         out("too few purchases with measures")
         res["w"] = None
@@ -1705,11 +1803,12 @@ def report(load, save, out, part=1):
         tc = pooled_profile("control", res_c, E, out)
         pooled_style("control", res_c, out)
         ntr = sum(r["tries"] for r in res_r)
+        nall = 10 + ntr + tr + tc               # 1.0.1 (M1): the control pool's lines are tries too (spec 8.2)
         out("\n## 5. Count of looks (spec 8.2)")
         out("headline lines: %d roster investors measured + 1 pool; look-alike outcome lines (tries under P1): roster "
             "investors %d, roster pool %d, control pool %d (control investors' own lines are not printed). With the ten "
             "investors read so far the bar for any of them is 0.025 / %d = %.5f" % (
-                sum(1 for r in res_r if r.get("head")), ntr, tr, tc, 10 + ntr + tr, 0.025 / max(10 + ntr + tr, 1)))
+                sum(1 for r in res_r if r.get("head")), ntr, tr, tc, nall, 0.025 / nall))
     else:
         names = roster[(part - 2) * BLOCK:(part - 1) * BLOCK]
         if not names:
@@ -1760,7 +1859,10 @@ def positions(load, save, out):
         "first_seen_quarter_end": ev.q, "measures_as_of": ev.tm,
         "new_position": ev.new, "new_position_1pct": ev.new1, "addition": ev["add"], "conviction_purchase": ev.conv,
         "weight_pct": pc(ev.w), "rank_in_book": ev["rank"], "holdings_in_book": ev.nhold, "largest_weight_pct": pc(ev.w_max),
-        "quarters_held": ev.x_qi - ev.qi + 1, "still_held_at_last_filing": ~ev.closed, "last_reported_quarter_end": ev.x_ym,
+        "quarters_held": ev.x_qi - ev.qi + 1,
+        "still_held_at_last_filing": ~ev.closed & (ev.x_qi >= ev.last_qi),        # 1.0.1 (N6)
+        "reports_break_off": ~ev.closed & (ev.x_qi < ev.last_qi),                 # no sale seen: a gap in the reports
+        "last_reported_quarter_end": ev.x_ym,
         "sector": ev.sec_q.where(ev.sec_q.notna(), ev.sec_m).map(SECTOR_NAMES),
         "market_value_bn": pd.to_numeric(ev.mcap_m, errors="coerce") / 1e9, "size_fifth_in_sector": ev.fifth_m,
         "in_test_universe": ev.r3_m,
@@ -1779,7 +1881,8 @@ def positions(load, save, out):
         "return_36m_pct": pc(ev.R36), "excess_36m_pts": pc(ev.x36), "place_36m": pc(ev.pl36),
         "return_12m_from_filing_pct": pc(ev.R12f), "excess_12m_from_filing_pts": pc(ev.x12f),
         "return_36m_from_filing_pct": pc(ev.R36f), "excess_36m_from_filing_pts": pc(ev.x36f),
-        "return_while_held_pct": pc(ev.Rh), "excess_while_held_pts": pc(ev.xh), "months_in_held_window": ev.mh,
+        "return_while_held_pct": pc(ev.Rh), "excess_while_held_pts": pc(ev.xh), "place_while_held": pc(ev.ph),
+        "months_in_held_window": ev.mh,
     })
     for kk in KEYS:
         P["place_" + kk] = pc(ev["p_" + kk])
