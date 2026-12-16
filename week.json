@@ -1,0 +1,319 @@
+{
+ "tool": "gm_live-week-1.2.0-d4",
+ "run_utc": "2026-12-16 07:01",
+ "latest_day": "2026-12-14",
+ "left_out": "carry income, interest on cash and trading costs (card 4 R1 includes its costs)",
+ "decision": "2026-11",
+ "lines": {
+  "book": {
+   "month_so_far": 0.023989837139614705,
+   "week": 0.014998004890071566,
+   "covered": 0.4921048962725327,
+   "covered_week": 0.9316253347040819,
+   "markets": 61,
+   "no_price": [
+    "bd_au_10y",
+    "bd_gb_10y",
+    "cm_gasoline",
+    "cm_heatoil",
+    "cm_natgas",
+    "cm_wti",
+    "eq_au_asx",
+    "eq_br_ibov",
+    "eq_ca_tsx",
+    "eq_de_dax",
+    "eq_fr_cac",
+    "eq_gb_ftse",
+    "eq_jp_nikkei",
+    "eq_kr_kospi",
+    "eq_mx_ipc",
+    "eq_za",
+    "fx_aud",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_jpy",
+    "fx_krw",
+    "fx_mxn",
+    "fx_nok",
+    "fx_nzd",
+    "fx_sek",
+    "fx_zar",
+    "st_au_2y",
+    "st_gb_5y"
+   ]
+  },
+  "base": {
+   "month_so_far": 0.018828548319327953,
+   "week": 0.009177975728818882,
+   "covered": 0.4488290632618944,
+   "covered_week": 0.9463439050939344,
+   "markets": 61,
+   "no_price": [
+    "bd_au_10y",
+    "bd_gb_10y",
+    "cm_gasoline",
+    "cm_heatoil",
+    "cm_natgas",
+    "cm_wti",
+    "eq_au_asx",
+    "eq_br_ibov",
+    "eq_ca_tsx",
+    "eq_de_dax",
+    "eq_fr_cac",
+    "eq_gb_ftse",
+    "eq_jp_nikkei",
+    "eq_kr_kospi",
+    "eq_mx_ipc",
+    "eq_za",
+    "fx_aud",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_jpy",
+    "fx_krw",
+    "fx_mxn",
+    "fx_nok",
+    "fx_nzd",
+    "fx_sek",
+    "fx_zar",
+    "st_au_2y",
+    "st_gb_5y"
+   ]
+  },
+  "trend": {
+   "month_so_far": 0.018334914690405532,
+   "week": 0.014624112720319814,
+   "covered": 0.5442832420668614,
+   "covered_week": 0.8990259356170109,
+   "markets": 61,
+   "no_price": [
+    "bd_au_10y",
+    "bd_gb_10y",
+    "cm_gasoline",
+    "cm_heatoil",
+    "cm_natgas",
+    "cm_wti",
+    "eq_au_asx",
+    "eq_br_ibov",
+    "eq_ca_tsx",
+    "eq_de_dax",
+    "eq_fr_cac",
+    "eq_gb_ftse",
+    "eq_jp_nikkei",
+    "eq_kr_kospi",
+    "eq_mx_ipc",
+    "eq_za",
+    "fx_aud",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_jpy",
+    "fx_krw",
+    "fx_mxn",
+    "fx_nok",
+    "fx_nzd",
+    "fx_sek",
+    "fx_zar",
+    "st_au_2y",
+    "st_gb_5y"
+   ]
+  },
+  "carry": {
+   "month_so_far": 0.022690054338076956,
+   "week": 0.019921270973396833,
+   "covered": 0.21482586845438184,
+   "covered_week": 0.9338997327832672,
+   "markets": 26,
+   "no_price": [
+    "bd_au_10y",
+    "bd_gb_10y",
+    "fx_aud",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_jpy",
+    "fx_krw",
+    "fx_mxn",
+    "fx_nok",
+    "fx_nzd",
+    "fx_sek",
+    "fx_zar",
+    "st_au_2y",
+    "st_gb_5y"
+   ]
+  },
+  "econ": {
+   "month_so_far": -0.004243232274130383,
+   "week": -0.006098542216203276,
+   "covered": 0.5240616994835844,
+   "covered_week": 0.9900760670581631,
+   "markets": 61,
+   "no_price": [
+    "bd_au_10y",
+    "bd_gb_10y",
+    "cm_gasoline",
+    "cm_heatoil",
+    "cm_natgas",
+    "cm_wti",
+    "eq_au_asx",
+    "eq_br_ibov",
+    "eq_ca_tsx",
+    "eq_de_dax",
+    "eq_fr_cac",
+    "eq_gb_ftse",
+    "eq_jp_nikkei",
+    "eq_kr_kospi",
+    "eq_mx_ipc",
+    "eq_za",
+    "fx_aud",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_jpy",
+    "fx_krw",
+    "fx_mxn",
+    "fx_nok",
+    "fx_nzd",
+    "fx_sek",
+    "fx_zar",
+    "st_au_2y",
+    "st_gb_5y"
+   ]
+  },
+  "value": {
+   "month_so_far": 0.003990969294776069,
+   "week": -0.0104545377741057,
+   "covered": 0.40156406565435304,
+   "covered_week": 1.0,
+   "markets": 20,
+   "no_price": [
+    "eq_au_asx",
+    "eq_ca_tsx",
+    "eq_de_dax",
+    "eq_fr_cac",
+    "eq_gb_ftse",
+    "eq_jp_nikkei",
+    "fx_brl",
+    "fx_cad",
+    "fx_chf",
+    "fx_eur",
+    "fx_gbp",
+    "fx_krw",
+    "fx_nok",
+    "fx_sek"
+   ]
+  },
+  "c2r1": {
+   "month_so_far": 0.0,
+   "week": 0.0,
+   "covered": null,
+   "covered_week": null,
+   "markets": 0,
+   "no_price": []
+  },
+  "c3r2": {
+   "month_so_far": -0.010495006171978145,
+   "week": -0.011873736163405368,
+   "covered": 1.0,
+   "covered_week": 1.0,
+   "markets": 2,
+   "no_price": []
+  },
+  "c4r5": {
+   "month_so_far": -0.00969541767060807,
+   "week": -0.009627275732484264,
+   "covered": 1.0,
+   "covered_week": 1.0,
+   "markets": 2,
+   "no_price": []
+  },
+  "c4r1": {
+   "month_so_far": -0.019364188807547308,
+   "week": -0.012324254227966073,
+   "covered": 1.0,
+   "covered_week": 1.0,
+   "markets": 1,
+   "no_price": []
+  }
+ },
+ "notes": {
+  "eq_cn": "fund price in dollars (no daily currency rate)",
+  "eq_hk_hsi": "fund price in dollars (no daily currency rate)",
+  "eq_in": "fund price in dollars (no daily currency rate)",
+  "eq_tw": "fund price in dollars (no daily currency rate)"
+ },
+ "history": {
+  "2026-12": {
+   "book": {
+    "estimate": 0.023989837139614705,
+    "as_of": "2026-12-14"
+   },
+   "base": {
+    "estimate": 0.018828548319327953,
+    "as_of": "2026-12-14"
+   },
+   "trend": {
+    "estimate": 0.018334914690405532,
+    "as_of": "2026-12-14"
+   },
+   "carry": {
+    "estimate": 0.022690054338076956,
+    "as_of": "2026-12-14"
+   },
+   "econ": {
+    "estimate": -0.004243232274130383,
+    "as_of": "2026-12-14"
+   },
+   "value": {
+    "estimate": 0.003990969294776069,
+    "as_of": "2026-12-14"
+   },
+   "c2r1": {
+    "estimate": 0.0,
+    "as_of": "2026-12-14"
+   },
+   "c3r2": {
+    "estimate": -0.010495006171978145,
+    "as_of": "2026-12-14"
+   },
+   "c4r5": {
+    "estimate": -0.00969541767060807,
+    "as_of": "2026-12-14"
+   },
+   "c4r1": {
+    "estimate": -0.019364188807547308,
+    "as_of": "2026-12-14"
+   },
+   "spx": {
+    "estimate": -0.05667325382198207,
+    "as_of": "2026-12-14"
+   }
+  }
+ },
+ "d4": {
+  "store_commit": "624f2ac78d0bd793cd2db63234b48c9676023fde",
+  "manifest_sha256": "52d300492355dcb7cdee96faea0ac1951fc75a09f639bb14948e85f125266e70",
+  "too_fresh": null,
+  "named": {}
+ },
+ "state": "ok",
+ "month": "2026-12",
+ "trade_day": "2026-12-01",
+ "week_from": "2026-12-05",
+ "week_to": "2026-12-11",
+ "spx": {
+  "month_so_far": -0.05667325382198207,
+  "week": -0.031642824800795055
+ }
+}
