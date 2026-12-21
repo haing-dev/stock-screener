@@ -381,3 +381,196 @@ old data, and picking that way makes its history look better than it really was.
 its label (and whether it gets a line at all: it can still fail one of its own risk checks). From January 2027 its real
 months count. After this, no more variants of the risk rules are tried on old data; the next change has to come from
 what the live months show. This is the 13th rule change made after seeing results.
+
+---
+
+## ADDENDUM RULING 2026-12-21
+
+Asked by the session lead after the build (commit a8703bd; entry pasted at fa3f5c1). Written before the independent
+code check and before any RISK2 number on real data exists. I pulled main at a70f92a and checked each fact myself.
+I wrote no code and ran nothing from tools/gm_risk or tools/bbgq/jobs. The only things I ran were sha256 comparisons
+of files, and tests/gm_sources_smoke.py at a8703bd~1 and at HEAD without a cache.
+
+### A. Facts checked
+
+FACT 1 (the PC store holds 17 converted files): CONFIRMED.
+- tools/bbgq/build_engine.py (lines 200-230) rewrites every binary .xls input as xlsx bytes under the same name. Before
+  shipping it, each converted file must read back identically with every pd.read_excel call gm makes on it. For each
+  file, the zip's inputs_manifest.json records "original_sha256", "sha256" (the bytes shipped), "converted" (text) and
+  the list "converted".
+- The manifest holds 17 .xls files: research/cb_au_f2_hist.xls and the 16 eia_{cl,ho,ng,rb}{1-4}.xls.
+- I recomputed gm_engine.original_digest (tools/bbgq/lib/gm_engine.py line 711) over the 239 lines of
+  INPUT_MANIFEST_2026-12-10.txt. It gives 378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414, which is
+  FREEZE_2026-11-28.json's free_inputs_original_digest. So the manifest holds exactly the ORIGINAL bytes of the frozen
+  record's inputs, and the PC store is that record's store in its shipped form.
+- On branch macro-data-pin-264d0a2 (= the restored cache), all 17 .xls originals equal the manifest.
+
+FACT 2 (the cloud store): CONFIRMED.
+- Against the manifest, macro-data-pin-264d0a2 has 170 files equal, 67 different (all Y_ Yahoo monthly files) and 2
+  missing: research/RBI_CALLMONEY_M.csv and research/msci_manual_gross_local.csv.
+- gm/data/RBI_CALLMONEY_M.csv equals the manifest's line (9bb122c9...).
+- Build log docs/research/global_macro/review_2026-12-10/risk2_run/build_gates_cloud_2026-12-21.txt:
+  - gate (a) in the cloud: wrapped = unwrapped 24 of 24, and 1 of 24 against engine_ref.json (both forms);
+  - gate (b): truncation at 8 of 8 cut dates, 0 differing stages, PASS/FAIL and cell counts only;
+  - tests/gm_risk2_smoke.py --full: 85 passed, 0 failed.
+- Gate (c) without a cache: tests/gm_sources_smoke.py fails T6 ("local holidays") at a8703bd~1 AND at HEAD, with the
+  same failure line. Between those commits nothing under tools/gm_live, gm/, tests/gm_sources_smoke.py or
+  tests/gm_store_smoke.py changed. The cache form (gm_store_smoke T2, gm_sources_smoke T9) I could not run (no cache
+  here); the code check must.
+
+FACT 3 (first run's platform; 1.429 / 1.284): CONFIRMED as a fact, CORRECTED as a gate.
+- RISK_RUN_REPORT.txt records no Python or library versions.
+- engine_ref.json's "libraries" (python 3.13.18, numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, xlrd 2.0.2; made
+  2026-11-27) belong to engine_ref.json's own run, not to the risk run of 2026-12-10.
+- The 1975-2010 Sharpe of the incumbent and gm-3.0.0-risk (1.429 / 1.284) is not a report line. It is in the entry's
+  RESULT paragraph and was recomputed by CHECK_RISK_RUN.md to 1.4292 / 1.2835.
+- Item 5 names it ("i.e. 1.429 over 1975-2010"). I rule it a gated figure (see C3).
+
+FACT 4 (trial rows): CONFIRMED.
+- The job appends the two rows to a temporary copy of lib\gm\trials.csv through run.py append_trials, prints the
+  digest before and after, and prints the two CSV lines for the lead.
+
+### B. Rulings
+
+R1. Item 4: option (i), tightened. The rule is in the addendum text below.
+- It checks what the engine reads (the converted bytes, against the zip's own record) and ties that record to the
+  freeze through original_digest. So the check reaches back to the registered originals by the same route the frozen
+  holdout run used.
+- Option (ii) would hash files the engine never opens, which proves nothing about the run. Option (iii) would close
+  the entry over a description error.
+- The reproduction gate of item 5 remains the check on what the engine actually computes from these bytes.
+
+R2. Gate (a) is met by BOTH:
+- the cloud form already logged (wrappers installed with the keys off = unwrapped, 24 of 24); AND
+- the PC job gm_risk2_gate_a_v1 on the PC store: 24 of 24 against engine_ref.json with difference 0, wrappers
+  installed and keys off, under the input check of R1. It must pass and its report must be committed BEFORE the
+  deciding job is queued.
+- A failure follows item 8 (a): fix, re-run every gate, no RISK2 run.
+
+R3. Gate (b), run on the restored cache, is accepted.
+- Truncation is a property of the code, not of the store.
+- Item 3 is read as: no RETURN, COST, RISK or other performance figure of RISK2, and no figure from which one follows.
+- A positions-only comparison printed as PASS/FAIL with cell counts is not such a figure. Neither is the count of F1
+  floored market-months: F1 is the first package's rule, whose counts were already printed.
+- No repeat on the PC is required.
+
+R4. Gate (c) is met in this form:
+- the full suite shows no failure except named tests that fail with the same lines at a8703bd~1 on the same inputs,
+  in code and test files the build did not change; AND
+- tests/gm_risk2_smoke.py --full passes all its checks.
+- The code check runs both commits on both input forms (no cache; restored cache) and lists the failing test ids.
+- This exception covers the deciding run only. Item 9 (the live line) needs ALL TESTS PASSED with no exception,
+  because the failing tests (gm_sources T6/T9, gm_store T2) belong to D4/D5, the live record's own code. The full
+  suite passed all 1,270 checks at the D5 switch-on (2026-12-13), so the lead finds the cause in a separate piece of
+  work, outside this entry.
+
+R5. The platform is printed as the job does it now:
+- "first risk run: not recorded";
+- engine_ref.json's versions, labelled as engine_ref.json's.
+
+R6. 1.429 and 1.284 become GATED figures. The gate is then 22 figures plus the csv. Code change in C3.
+
+R7. Trial rows as the job does it now, with the conditions in the text below.
+
+R8. Count: this addendum changes no definition of RISK2, F1, F3, a measure, a pass mark, a verdict or locked data.
+It corrects item 4's description of the store and states how items 2, 3 and 5 are read. It is written before any
+RISK2 number and before the code check. It is not a rule change made after a result, so the count stays 13.
+
+### C. What the jobs must do (the builder changes them; CHECK_RISK2_CODE.md covers this addendum)
+
+C1. Both PC jobs (gm_risk2_v1.py, gm_risk2_gate_a_v1.py) replace the file-by-file manifest check with the check of
+addendum item 1, steps (a)-(g), in that order:
+- every STOP happens before any input is built;
+- the job prints each step's result;
+- it prints the counts "exact N, converted by record M" (222 / 17 expected, printed, not required);
+- it prints the zip's sha256;
+- risk.py and run.py stay byte-identical, so the job must not call run.check_manifest on the PC store.
+
+C2. Tests on invented data (tests/gm_risk2_smoke.py) for each STOP of addendum item 1, and one PASS case:
+- a converted file not in the zip's "converted" list -> STOP;
+- a converted file whose bytes differ from the zip's "sha256" -> STOP;
+- a zip whose original_digest differs from the freeze -> STOP;
+- a non-.xls file that differs -> STOP;
+- zip missing -> STOP;
+- a file not listed -> STOP;
+- a file missing -> STOP;
+- a store with 222 exact files and 17 recorded conversions -> PASS.
+
+C3. gm_risk2_v1.py moves INFO_1975_2010 into the gate. The 1975-2010 Sharpe of the incumbent and gm-3.0.0-risk,
+formatted to 3 decimals, must equal "1.429" and "1.284". The gate is then 22 figures plus the csv. The test for a
+planted mismatch covers both.
+
+### D. Addendum text for gm/CHANGES.md (paste unchanged directly under the entry "risk version gm-3.1.0-risk2")
+
+```
+ADDENDUM 2026-12-21 to the entry "risk version gm-3.1.0-risk2" (referee's ruling on the build's findings,
+docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md section "ADDENDUM RULING 2026-12-21"; written BEFORE
+the independent code check and before any number of RISK2 exists; it changes no definition of RISK2, F1, F3, a
+measure, a pass mark, a verdict or locked data, so it is not a rule change made after a result: running count 13,
+unchanged).
+Found by the build (a8703bd) and checked by the referee:
+- the PC store local\work\free holds 17 of the 239 files (the 16 EIA files eia_{cl,ho,ng,rb}{1-4}.xls and
+  cb_au_f2_hist.xls) as xlsx content under the same name, because the PC has no xlrd (tools/bbgq/build_engine.py);
+- the zip work\free\gm_free_inputs.zip records, for every file, original_sha256 and the sha256 of the bytes shipped,
+  and lists the converted files;
+- the 239 lines of INPUT_MANIFEST_2026-12-10.txt give gm_engine.original_digest = 378d65b09c23d2342b4020071da030dc
+  633dc936ffd520525a5b41283a204414 = FREEZE_2026-11-28.json free_inputs_original_digest.
+So item 4's file-by-file check, as written, would stop on the frozen record's own store. Items 2, 3, 4, 5 and 8 (b)
+are read as follows.
+1. Item 4, input check (both PC jobs, gm_risk2_v1 and gm_risk2_gate_a_v1), in this order, every STOP before any input
+   is built:
+   (a) the manifest file's sha256 = ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76;
+   (b) work\free\gm_free_inputs.zip exists and its inputs_manifest.json can be read (zm); its sha256 is printed;
+   (c) gm_engine.original_digest(zm) = the freeze record's free_inputs_original_digest (378d65b0...);
+   (d) zm's file set = the manifest's 239 paths (raw/ prefix mapped as engine_ref.json maps it), and for each,
+       zm original_sha256 = the manifest's sha256;
+   (e) every file on disk under work\free\raw and work\free\research is listed; none of the 239 is missing;
+   (f) each file is "exact" if its sha256 = the manifest's, or "converted by record" if ALL of these hold: its name
+       ends in .xls; it is in zm["converted"]; zm's entry for it carries "converted"; and its sha256 on disk = zm's
+       "sha256" for it. Any other file that differs: STOP;
+   (g) printed: exact N, converted by record M (222 / 17 expected).
+   A STOP in (a)-(f) is item 8 (b) ("not run: registered inputs not available"). No other store, no original files
+   placed beside the store, no other conversion. Item 5's reproduction gate remains the check that the engine
+   computes the 2026-12-10 figures from these bytes.
+2. Item 2 gate (a) is met by both:
+   - the cloud form logged in docs/research/global_macro/review_2026-12-10/risk2_run/build_gates_cloud_2026-12-21.txt
+     (wrappers installed with the keys off = unwrapped, 24 of 24); and
+   - the PC job tools/bbgq/jobs/gm_risk2_gate_a_v1.py: 24 of 24 reference cells against engine_ref.json, difference
+     0, with the wrappers installed and the keys off, under the input check of item 1. It runs no risk config.
+   That job passes, and its report is committed, BEFORE the deciding job is queued. A failure follows item 8 (a).
+3. Item 2 gate (b): the truncation test with RISK2's keys on, run on the store restored from macro-data 264d0a2
+   (8 of 8 cut dates PASS, positions only, PASS/FAIL and cell counts printed), is accepted. Truncation is a property
+   of the code. Item 3 is read as: no return, cost, risk or other performance figure of RISK2, and no figure from which
+   one follows, before the deciding job. Positions compared and printed only as PASS/FAIL and cell counts, and counts of
+   F1's floored market-months, are not such figures.
+4. Item 2 gate (c), for the deciding run only: the full suite shows no failure except named tests that fail with the
+   same lines at a8703bd~1 on the same inputs, in code and test files the build did not change; and
+   tests/gm_risk2_smoke.py --full passes all its checks. Known at this addendum: without a cache gm_sources_smoke T6;
+   with the restored cache gm_store_smoke T2 and gm_sources_smoke T9. The code check runs both commits on both input
+   forms and lists the test ids. Item 9 (the live line) needs ALL TESTS PASSED with no exception: those tests belong to
+   D4 / D5, the live record's own code, and their cause is found in a separate piece of work.
+5. Item 4, platform: the job prints the PC's versions beside "first risk run (2026-12-10): not recorded" and beside
+   engine_ref.json's versions, labelled as engine_ref.json's (made 2026-11-27).
+6. Item 5: the 1975-2010 Sharpe of the incumbent and of gm-3.0.0-risk is GATED to 3 decimals: 1.429 and 1.284 (source:
+   the RESULT paragraph of the entry "risk candidate gm-3.0.0-risk"; CHECK_RISK_RUN.md recomputed 1.4292 and 1.2835).
+   The reproduction gate is then 22 figures plus the 2011-2026 csv within 1e-8.
+7. Item 6, trial log:
+   - the job appends the two RISK2 rows to a temporary copy of lib\gm\trials.csv (digest before and after printed,
+     book / pod rows 103, unchanged) and prints them as CSV lines;
+   - the lead appends those lines verbatim to gm/trials.csv in one commit, after which tests/holdout_smoke.py passes;
+   - the run check confirms the appended lines equal the printed ones byte for byte.
+8. Code changes needed (the builder makes them; the independent code check CHECK_RISK2_CODE.md covers this addendum):
+   - items 1 and 6 in the PC jobs;
+   - tests on invented data for each STOP of item 1 (a)-(f) and one PASS case with 17 recorded conversions;
+   - a planted mismatch of each of the two figures of item 6.
+   risk.py and run.py stay byte-identical; the jobs do not call run.check_manifest on the PC store.
+Running count of rule changes made after a result: 13.
+```
+
+### E. In plain words
+
+The PC holds the right data, but 17 old-format spreadsheets were saved in a newer format so the PC could open them.
+The rule as written would have stopped the run over that. The ruling accepts those 17 files only when the PC's own
+record shows they came from exactly the registered originals. The run must also first reproduce the old results,
+including the two headline figures 1.429 and 1.284. Nothing about the new version has been measured yet, and the
+count of rule changes stays at 13.
