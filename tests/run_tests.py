@@ -1220,6 +1220,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_rev smoke", _r.returncode == 0 and "REV SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# B3 stage 1 data check (tools/bbgq/jobs/b3_datacheck_v1.py; docs/research/b3/STAGE1_DATA_CHECK.md): invented
+# workbooks / catalogs; counts and dates, planted states, planted values refused, seal and held-back tables never opened
+print("\nB3 stage 1 data check (b3_datacheck 1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "b3_datacheck_smoke.py")],
+                    capture_output=True, text=True)
+check("b3_datacheck smoke", _r.returncode == 0 and "B3 DATACHECK SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Investor screens (screens/: frozen Kantesaria recipe on public data, replay, sealed record, private site;
 # docs/research/equity/CORRECTIONS_2026-12-08.md): rules by hand, real SEC samples, planted rows, ledger, site build
 print("\nInvestor screens (screens 1.0.0, real SEC samples + planted rows)")

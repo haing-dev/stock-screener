@@ -18,7 +18,7 @@ It reads these files and nothing else:
 | `work\bbg\LOCK` | the lock id written by the build | no |
 | `work\bbg\catalog.csv` | one row per file / sheet / ticker / field: label, status, first, last, count, n_design, n_sealed, copy_group, untouched flag, source | no (metadata written by `bbgdata.build`) |
 | `work\lseg\manifest.json`, `work\lseg\LOCK`, `work\lseg\catalog.csv` | the same for LSEG (`lsegdata.build`): fn, code, field, per, status, first, last, n_design, n_sealed, copy_group, untouched, wrong_reason | no |
-| `lib\untouched_markets.csv` | the registered list of held-back Bloomberg series (361 rows, 45 markets); its sha256 must equal the hash in the Bloomberg manifest | no |
+| `lib\untouched_markets.csv` | the registered list of held-back Bloomberg series (360 rows, 45 markets); its sha256 must equal the hash in the Bloomberg manifest | no |
 
 It never opens: the pulled workbooks, `work\bbg\design\*`, `work\bbg\sealed\*`, `work\lseg\design\*`, `work\lseg\sealed\*`,
 `replaced_first.pkl`, `calendar*.pkl`, any live store. It never creates a `bbgdata.Panel` or `lsegdata.Panel` (the only
@@ -50,7 +50,7 @@ Input kinds. "Gating" kinds decide whether a rule can be served; "info" kinds ar
 |---|---|---|---|
 | commodity | `return_index` (excess-return index, monthly) | file 1 `Returns` (S&P GSCI / BCOM ER) | Datastream `GS<xx>EXR` (cocoa, hogs, feeder, KC wheat, aluminium, zinc, nickel, lead, gasoil) |
 | commodity | `front` (1st generic) | file 1 `Curves` `<root>1`, file 5 `ComFront` `<root>1` | `HP:<root>c1` (CC LH FC KW SM BO LGO); LME `DS:L..CASH` |
-| commodity | `far` (about 12 months out) | file 1 `Curves` `CC6 LH7 FC6 KW6 SM8 BO8 LA13 LX13 LN13 LL13 QS13`, file 5 `ComCurve` `<root>12` | `HP:CCc6 LHc6 FCc6 KWc6 SMc8 BOc8 LGOc12`; LME `DS:L..3MTH` (a 3-month point, noted as such) |
+| commodity | `far` (about 12 months out) | file 1 `Curves` `CC6 LH7 FC6 KW6 SM8 BO8 LA13 LX13 LN13 LL13 QS13`, file 5 `ComCurve` `<root>12` | `HP:CCc6 LHc6 FCc6 KWc6 SMc8 BOc8 LGOc12` (LME `DS:L..3MTH` is a 3-month point: reported as info kind `far_3m`, NOT counted as `far`) |
 | currency | `spot` (monthly) | file 3 `FXSpot` `USD<ccy>` (CNY also CNH) | `RH:<ccy>=` (CNY also CNH=) |
 | currency | `forward` (1M, 3M or 12M points / NDF outright) | file 3 `FXForwards` | `RH:<ccy>1M= / 3M= / 1MO= / 3MO= / 1MNDF= / 3MNDF=` where pulled |
 | bond | `yield_long` (10-year yield) | file 3 `YieldsExtra` `... 10` | none pulled |
@@ -97,7 +97,9 @@ Bloomberg row, identity `confirmed` when all hold:
 - the catalog row's ticker equals the expected ticker exactly and the field is `PX_LAST`;
 - the catalog row's label (row 2 of the workbook block, written by the request builder) equals the registered label in
   `untouched_markets.csv` (support rows: the label in `docs/data_requests/bloomberg_v5/bloomberg_v5_tickers.csv`),
-  compared after trimming spaces and ignoring case. This catches shifted or mislabelled blocks;
+  compared after trimming spaces and ignoring case. This catches shifted or mislabelled blocks. (Checked on the request
+  templates before the run: the 360 registered labels equal the row-2 labels of the templates of files 1-7 and of the
+  re-pull / visit templates R2-R7, R9, R10 that carry held-back tickers; 0 differences.);
 - the registered label carries no `?` (a `?` marks a ticker the request builder guessed; Bloomberg returned data for that
   code, but nothing in the workbook says that the code is the instrument named). Such rows get identity `guess`;
 - status is `ok` and `copy_group` is empty;
@@ -204,16 +206,21 @@ matches the manifest, the 120-month rule, sealed_access.log size before and afte
 
 `ROW |` lines, one per market x input kind x candidate, columns:
 `market | class | kind | role | source | where | code | field | per | status | first | last | months | to_2010 |
-from_2011 | missing | longest_gap | identity | enough | note`
-(`first`, `last` as YYYY-MM; `months` etc. as integers; daily rows show days in the note and `-` in the month columns).
+from_2011 | missing | longest_gap | design_months_exact | design_gap_exact | identity | enough | note`
+(`where` = `<file digit>/<sheet>` for Bloomberg, `<L file>/<function>` for LSEG; `first`, `last` as YYYY-MM; counts as
+integers; the two `design_..._exact` columns are `-` unless the optional presence pass ran; daily rows show days in the
+note and `-` in the month columns and in `enough`).
 
 `MARKET |` lines, one per market: `market | class | trend | carry | value | econ | served kinds | open or missing kinds`.
 
-`REPLACE |` lines (section 7) and `SUPPORT |` lines (support inputs per country).
+`REPLACE |` lines (section 7: each tried candidate as `code status/identity/months`) and `SUPPORT |` lines (support
+inputs per country).
 
 `EXTRA |` lines: catalog rows flagged held back that are not in the expected list (names and counts only).
 
 `TOTAL |` lines: rows by status and identity; markets by class and rule word (`yes` / `open` / `no`).
+
+`META | guard` (opens, distinct files, refused) and `META | sealed_access_log` close the header part.
 
 Last lines: `SELF-CHECK PASS` (or `SELF-CHECK FAIL`, in which case NO table is printed) and `=== END ===`.
 
@@ -231,6 +238,14 @@ cell), and no table. The test `tests/b3_datacheck_smoke.py` plants such attempts
 The lead reads the report (names, dates, counts, words only), commits it as `docs/research/b3/STAGE1_REPORT_v1.txt`, and
 records its sha256 under "Record" below; that locks the stage-1 table. The table then goes to the user with a plain
 summary. Stage 2 waits for her yes.
+
+## Amendments made while building the job (2026-12-21, before any run)
+
+- LME 3-month points (`DS:L..3MTH`) are info kind `far_3m`, not `far` (a 3-month point is not the about-12-month point
+  the engine's commodity carry uses; counting it would decide a stage-3 question here).
+- Two presence columns were added to the `ROW` line (always `-` in the default catalog mode); `where` names the file;
+  `REPLACE` shows the months of each tried candidate; the guard line shows opens and distinct files.
+- The registered list has 360 rows (the first draft said 361, counting the header).
 
 ## Record
 
