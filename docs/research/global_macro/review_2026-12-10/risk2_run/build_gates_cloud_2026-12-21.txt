@@ -1,0 +1,88 @@
+# Build gates of gm-3.1.0-risk2 (entry item 2 (a), (b)), cloud, 2026-12-21: python3 tests/gm_risk2_smoke.py --full on the store restored from macro-data 264d0a2 (cache/macro/raw; NOT the registered 239-file store). PASS / FAIL and counts only.
+PASS | risk.py sha256 unchanged (5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5)
+PASS | run.py sha256 unchanged (51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0)
+PASS | manifest, GATE R csv of 2026-12-10 and freeze record: registered sha256
+PASS | risk2.py and the two jobs edit nothing under gm/ (git: no change under gm/ since the registration commit)
+PASS | RISK2 name gm-3.1.0-risk2, version gm-3.1.0-risk2, code 1.0.0, config hash 3c0890a465
+PASS | RISK2 has no cost_ceiling key (F2 absent)
+PASS | RISK2 vol_floor == risk.VOL_FLOOR (F1 object equal) and a deep copy (no shared dict or list)
+PASS | RISK2 gross_weights == risk.GROSS_WEIGHTS (F3 object equal, 65 columns) and a copy
+PASS | RISK2's F1 / F3 equal gm-3.0.0-risk's (RISK_CANDIDATE) and its other keys equal A1_INCUMBENT's
+PASS | RISK2 = variant(A1_INCUMBENT, name, vol_floor, gross_weights) without cost_ceiling = gm-3.0.0-risk minus its cost_ceiling key, renamed
+PASS | RISK2 definition check passes; keys on for risk.py's wrappers; check_supported accepts it
+PASS | RISK2 names fit the 65 panel columns
+PASS | planted wrong RISK2 (with a cost_ceiling) refused by the definition check
+PASS | planted wrong RISK2 (ratio 0.4) refused by the definition check
+PASS | planted wrong RISK2 (a 30-year weight 1.0) refused by the definition check
+PASS | planted wrong RISK2 (another gross_cap) refused by the definition check
+PASS | planted wrong RISK2 (another name) refused by the definition check
+PASS | a missing panel column is refused by validate_names
+PASS | module import does not change risk.py's objects (VOL_FLOOR, GROSS_WEIGHTS, COST_CEILING as registered)
+PASS | PAYLOAD blocks of both jobs are what build_risk2_job.py writes from the repository files
+PASS | gm_risk2_v1.py carries tools/__init__.py byte for byte (sha256 e3b0c44298fc1c14)
+PASS | gm_risk2_v1.py carries tools/gm_risk/__init__.py byte for byte (sha256 925bdf9bdb8d417f)
+PASS | gm_risk2_v1.py carries tools/gm_risk/risk.py byte for byte (sha256 5b99b67fdb3713c6)
+PASS | gm_risk2_v1.py carries tools/gm_risk/run.py byte for byte (sha256 51ca76ce75d38e22)
+PASS | gm_risk2_v1.py carries tools/gm_risk/risk2.py byte for byte (sha256 3e10c8738c7fabfb)
+PASS | gm_risk2_v1.py carries tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt byte for byte (sha256 ce51b1769668a448)
+PASS | gm_risk2_v1.py carries ref/candidate_net_2011-01_2026-09.csv byte for byte (sha256 7582128610d15218)
+PASS | gm_risk2_gate_a_v1.py carries tools/__init__.py byte for byte (sha256 e3b0c44298fc1c14)
+PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/__init__.py byte for byte (sha256 925bdf9bdb8d417f)
+PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/risk.py byte for byte (sha256 5b99b67fdb3713c6)
+PASS | the job carries risk.py / run.py / manifest / old GATE R csv with the registered sha256
+PASS | the job's 2026-12-10 figures (20) = the figures read from RISK_RUN_REPORT.txt (20)
+PASS | the job's 2011-2026 Sharpe beside lines = the report's
+PASS | the job's reproduction list covers the four books' era Sharpe, (i)-(iii) of incumbent and gm-3.0.0-risk, RETURN n / dSR / lb95 / p (20 figures + the csv)
+PASS | clean interpreter: the job writes its PAYLOAD, checks every sha256 and imports risk.py, run.py, risk2.py from its own copy (FROM_COPY True; PASSLINES 12 13)
+PASS | decision letter: all hold, lb95 above -0.10 -> 8d
+PASS | decision letter: RETURN better than the incumbent (dSR > 0) -> 8d
+PASS | decision letter: lb95 exactly -0.10 (equal does not hold) -> 8e
+PASS | decision letter: lb95 below -0.10 -> 8e
+PASS | decision letter: RETURN not computable (lb95 nan) -> 8e
+PASS | decision letter: (i) tie (does not hold) -> 8f
+PASS | decision letter: (i) worse -> 8f
+PASS | decision letter: (i) not computable -> 8f
+PASS | decision letter: (ii) tie in 1975-1989 -> 8f
+PASS | decision letter: (ii) higher in 1990-2010 -> 8f
+PASS | decision letter: (ii) incumbent 0 in an era (counts as held) -> 8d
+PASS | decision letter: (ii) not computable -> 8f
+PASS | decision letter: (iii) tie (holds) -> 8d
+PASS | decision letter: (iii) higher -> 8f
+PASS | decision letter: (iii) not computable -> 8f
+PASS | decision letter: RISK fails while RETURN holds -> 8f
+PASS | decision letter: identical series -> 8g
+PASS | decision letter: n 431 -> 8g
+PASS | decision letter: n 432 but identical series flag from the job -> 8g
+PASS | store with a file that differs: STOP before any build (item 8 (b)); no input built, no book run
+PASS | store with a missing file: STOP before any build (item 8 (b)); no input built, no book run
+PASS | store with a file not listed: STOP before any build (item 8 (b)); no input built, no book run
+PASS | a converted file in the store still STOPS the job (the check is not changed); its NOTE line says the zip records it as converted with original_sha256 equal to the manifest's
+PASS | synthetic figures: 20 figures formed like the report's (n 371)
+PASS | clean synthetic run: REPRODUCTION GATE PASS (21 of 21), then RISK2 run sealed and seal=None, decision letter f, GATE R csv written (190 lines), 2 trial rows family 'risk', digest UNCHANGED, running count 13, plain summary
+PASS | the RISK2 books ran only after the gate line (order of runs: 8 reproduction runs, then RISK2)
+PASS | GATE R csv in the form of run.py save_gate_r: header month,net and 189 months 2011-01..2026-09
+PASS | trial rows: risk:risk2:design and risk:risk2:2011-2026 with RISK2's hash and the risk2 version note
+PASS | a planted mismatch in each of the 20 reproduction figures (and the market and month of (i)) stops the job at the gate: no RISK2 book run, no design block, item 8 (c)
+PASS | GATE R csv of 2026-12-10 with 2e-8 off in one month: STOP before RISK2
+PASS | GATE R csv of 2026-12-10 with 5e-9 off in one month: gate passes
+PASS | GATE R csv of 2026-12-10 with one month missing: STOP before RISK2
+PASS | RISK2 net identical to the incumbent's -> letter g
+PASS | n of the paired test not the expected count -> letter g
+PASS | a crash after RISK2's run started -> STOP naming entry item 8 (g), numbers in the error scrubbed
+PASS | temporary folders removed after every run
+PASS | (4) synthetic job checks time 30s
+PASS | gate (a): wrappers removed after the run
+PASS | gate (a), cached store: the 24 reference cells with the wrappers installed and the keys off are UNCHANGED (wrapped = unwrapped fingerprint, 24 of 24 items identical)
+INFO | gate (a), cached store vs engine_ref.json: wrapped 1 of 24 PASS, unwrapped 1 of 24 PASS (the cached store is macro-data 264d0a2, not the registered 239-file store: 67 Yahoo files differ, two files missing; the 24-of-24 form runs on the PC: tools/bbgq/jobs/gm_risk2_gate_a_v1.py) | 206s
+PASS | gate (a): wrapped and unwrapped pass the same reference items
+PASS | gate (b) structure, cached store, RISK2 sealed: v* missing exactly where v is; v* >= v; floored = (v* > v); F2 mask all False; 'f2_h' None (no F2); F1 market-months floored to 2010-12: 729
+PASS | gate (b) truncation 1980-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (97271 cells compared) | 41s
+PASS | gate (b) truncation 1984-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (124699 cells compared) | 33s
+PASS | gate (b) truncation 1989-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (152433 cells compared) | 32s
+PASS | gate (b) truncation 1993-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (180505 cells compared) | 33s
+PASS | gate (b) truncation 1998-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (209631 cells compared) | 33s
+PASS | gate (b) truncation 2002-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (240087 cells compared) | 33s
+PASS | gate (b) truncation 2007-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (271539 cells compared) | 33s
+PASS | gate (b) truncation 2010-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (296105 cells compared) | 33s
+PASS | GATE (b) TRUNCATION TEST (RISK2 keys on, 8 cut dates) PASS (358s)
+GM RISK2 SMOKE OK | 85 passed, 0 failed | full | 595s
