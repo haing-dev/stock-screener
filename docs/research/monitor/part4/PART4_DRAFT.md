@@ -1,7 +1,7 @@
 # Part 4. Scored forecasts, scenario box, situation ledger, monthly read (DRAFT, corrected after the independent check)
 
 > **Checked:** docs/research/monitor/part4/CHECK_PART4_REGISTRATION.md (95af266), APPROVED WITH CORRECTIONS. All MUST items
-> M1-M10 and SHOULD items S1-S17 (the check has no S13) are applied in commit COMMIT_APPLIED, with the session lead's
+> M1-M10 and SHOULD items S1-S17 (the check has no S13) are applied in commit 5ae04bb, with the session lead's
 > rulings where the check left a choice (M1, M6, M7, S5, S9, M8, M9). **Awaiting recheck. NOT yet part of
 > MONITOR_PROTOCOL.md.** The table at the end maps every item to the section changed. Monitor rule-change count: 0
 > (parts 1-3 are not changed by any correction).
