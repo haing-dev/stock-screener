@@ -1,0 +1,1699 @@
+{
+ "version": "events_v1",
+ "status": "DRAFT for the independent check; frozen (with this file's sha256) only when part 4 is inserted into MONITOR_PROTOCOL.md",
+ "written": "2026-12-21",
+ "protocol": "MONITOR_PROTOCOL part 4 (draft docs/research/monitor/part4/PART4_DRAFT.md)",
+ "notation": {
+  "o": "the cycle's origin: an NYSE day (a date of the ^GSPC daily file)",
+  "o_plus_h": "o+20, o+63, o+252 = the 20th, 63rd, 252nd NYSE day after o for horizons of 4, 13 and 52 weeks; o-k = the k-th NYSE day before o",
+  "value": "X(d) = the last observation of X dated on or before d, and not older than its maximum age (daily 5 calendar days, weekly 8); otherwise X(d) is missing (4.6)",
+  "TR": "TR(A; d1, d2) = A(d2)/A(d1) - 1 on the adjusted close (both values read from one download)",
+  "h": "the horizon in weeks: 4, 13 or 52, or a window named in the event"
+ },
+ "series": {
+  "GSPC": {
+   "source": "Yahoo ^GSPC, daily close (price index, no dividends)",
+   "store_file": "monitor-data:D__GSPC.csv",
+   "frequency": "daily",
+   "kind": "price",
+   "first_date": "1970-01-02",
+   "status": "held",
+   "note": ""
+  },
+  "VIXCLS": {
+   "source": "FRED VIXCLS, daily close",
+   "store_file": "monitor-data:VIXCLS.csv",
+   "frequency": "daily",
+   "kind": "level",
+   "first_date": "1990-01-02",
+   "status": "held",
+   "note": ""
+  },
+  "DGS10": {
+   "source": "FRED DGS10, 10-year Treasury constant-maturity yield, daily",
+   "store_file": "monitor-data:DGS10.csv",
+   "frequency": "daily",
+   "kind": "yield (percent)",
+   "first_date": "1962-01-02",
+   "status": "held",
+   "note": ""
+  },
+  "DTWEXBGS": {
+   "source": "FRED DTWEXBGS, broad dollar index (Fed H.10), daily, published weekly",
+   "store_file": "monitor-data:DTWEXBGS.csv",
+   "frequency": "daily",
+   "kind": "level",
+   "first_date": "2006-01-02",
+   "status": "held",
+   "note": ""
+  },
+  "WALCL": {
+   "source": "FRED WALCL, Fed total assets, weekly (Wednesday), millions of dollars",
+   "store_file": "monitor-data:WALCL.csv",
+   "frequency": "weekly",
+   "kind": "level",
+   "first_date": "2002-12-18",
+   "status": "held",
+   "note": ""
+  },
+  "WTREGEN": {
+   "source": "FRED WTREGEN, Treasury General Account, weekly (Wednesday), millions of dollars",
+   "store_file": "monitor-data:WTREGEN.csv",
+   "frequency": "weekly",
+   "kind": "level",
+   "first_date": "2002-12-18",
+   "status": "held",
+   "note": ""
+  },
+  "RRPONTSYD": {
+   "source": "FRED RRPONTSYD, overnight reverse repos, daily, billions of dollars",
+   "store_file": "monitor-data:RRPONTSYD.csv",
+   "frequency": "daily",
+   "kind": "level",
+   "first_date": "2003-02-07",
+   "status": "held",
+   "note": ""
+  },
+  "CPILFENS": {
+   "source": "FRED CPILFENS, core CPI, not seasonally adjusted (never revised), monthly",
+   "store_file": "monitor-data:CPILFENS.csv",
+   "frequency": "monthly",
+   "kind": "index",
+   "first_date": "1957-01",
+   "status": "held",
+   "note": "stand-in for the cards' CPILFESL (seasonally adjusted, revised): the 12-month change is the quantity used"
+  },
+  "UNRATE_FR": {
+   "source": "ALFRED first release of UNRATE, monthly",
+   "store_file": "monitor-data:UNRATE_FR.csv",
+   "frequency": "monthly",
+   "kind": "rate (percent)",
+   "first_date": "1960-03",
+   "status": "held",
+   "note": ""
+  },
+  "GS10": {
+   "source": "FRED GS10, monthly average of the 10-year yield",
+   "store_file": "monitor-data:GS10.csv",
+   "frequency": "monthly",
+   "kind": "yield (percent)",
+   "first_date": "1953-04",
+   "status": "held",
+   "note": ""
+  },
+  "GS2": {
+   "source": "FRED GS2, monthly average of the 2-year yield",
+   "store_file": "monitor-data:GS2.csv",
+   "frequency": "monthly",
+   "kind": "yield (percent)",
+   "first_date": "1976-06",
+   "status": "held",
+   "note": ""
+  },
+  "TB3MS": {
+   "source": "FRED TB3MS, 3-month T-bill, monthly average",
+   "store_file": "monitor-data:TB3MS.csv",
+   "frequency": "monthly",
+   "kind": "yield (percent)",
+   "first_date": "1934-01",
+   "status": "held",
+   "note": "used only by the situation ledger's behaving state (relative to T-bills)"
+  },
+  "SPY": {
+   "source": "Yahoo SPY, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_SPY.csv -> forecast-data:D_SPY.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1993-01-29",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "SHY": {
+   "source": "Yahoo SHY, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_SHY.csv -> forecast-data:D_SHY.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2002-07-30",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "IEF": {
+   "source": "Yahoo IEF, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_IEF.csv -> forecast-data:D_IEF.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2002-07-30",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "TLT": {
+   "source": "Yahoo TLT, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_TLT.csv -> forecast-data:D_TLT.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2002-07-30",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "GLD": {
+   "source": "Yahoo GLD, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_GLD.csv -> forecast-data:D_GLD.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2004-11-18",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "EFA": {
+   "source": "Yahoo EFA, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_EFA.csv -> forecast-data:D_EFA.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2001-08-27",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLB": {
+   "source": "Yahoo XLB, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLB.csv -> forecast-data:D_XLB.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLE": {
+   "source": "Yahoo XLE, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLE.csv -> forecast-data:D_XLE.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLF": {
+   "source": "Yahoo XLF, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLF.csv -> forecast-data:D_XLF.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLI": {
+   "source": "Yahoo XLI, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLI.csv -> forecast-data:D_XLI.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLK": {
+   "source": "Yahoo XLK, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLK.csv -> forecast-data:D_XLK.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLP": {
+   "source": "Yahoo XLP, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLP.csv -> forecast-data:D_XLP.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLU": {
+   "source": "Yahoo XLU, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLU.csv -> forecast-data:D_XLU.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLV": {
+   "source": "Yahoo XLV, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLV.csv -> forecast-data:D_XLV.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "XLY": {
+   "source": "Yahoo XLY, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_XLY.csv -> forecast-data:D_XLY.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "1998-12-22",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "DGS2": {
+   "source": "FRED DGS2, 2-year Treasury constant-maturity yield, daily",
+   "store_file": "situations-data:DGS2.csv -> forecast-data:DGS2.csv",
+   "frequency": "daily",
+   "kind": "yield (percent)",
+   "first_date": "1976-06-01",
+   "status": "same fetch (situations inputs)",
+   "note": ""
+  },
+  "DCOILWTICO": {
+   "source": "FRED DCOILWTICO, WTI spot (EIA), daily",
+   "store_file": "situations-data:DCOILWTICO.csv -> forecast-data:DCOILWTICO.csv",
+   "frequency": "daily",
+   "kind": "price",
+   "first_date": "1986-01-02",
+   "status": "same fetch (situations inputs)",
+   "note": "stand-in for card 5's LSEG front WTI contract (licensed)"
+  },
+  "DEXUSEU": {
+   "source": "FRED DEXUSEU, dollars per euro (Fed H.10), daily",
+   "store_file": "forecast-data:DEXUSEU.csv",
+   "frequency": "daily",
+   "kind": "level",
+   "first_date": "1999-01-04",
+   "status": "new",
+   "note": "stand-in for FXE (price part); first date from the copy on branch macro-data research/DEXUSEU.csv"
+  },
+  "DEXJPUS": {
+   "source": "FRED DEXJPUS, yen per dollar (Fed H.10), daily",
+   "store_file": "forecast-data:DEXJPUS.csv",
+   "frequency": "daily",
+   "kind": "level",
+   "first_date": "1971-01-04",
+   "status": "new",
+   "note": "stand-in for FXY (price part; FXY rises when this falls); first date from macro-data research/DEXJPUS.csv"
+  },
+  "T5YIFR": {
+   "source": "FRED T5YIFR, 5-year, 5-year forward inflation expectation, daily",
+   "store_file": "forecast-data:T5YIFR.csv",
+   "frequency": "daily",
+   "kind": "rate (percent)",
+   "first_date": "2003-01-02",
+   "status": "new",
+   "note": "first date from macro-data T5YIFR.csv"
+  },
+  "FEDTARGET": {
+   "source": "FRED DFEDTARU (upper limit of the target range, daily, from 2008-12-16) spliced with DFEDTAR (target rate, daily, to 2008-12-15)",
+   "store_file": "forecast-data:DFEDTARU.csv + DFEDTAR.csv",
+   "frequency": "daily",
+   "kind": "rate (percent)",
+   "first_date": "1982-09-27",
+   "status": "new",
+   "note": "not held in any store today; first dates as documented by FRED, to be confirmed by the first fetch (4.6 item 2)"
+  },
+  "ITB": {
+   "source": "Yahoo ITB, daily adjusted close",
+   "store_file": "forecast-data:D_ITB.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-05-01",
+   "status": "new",
+   "note": "first month from the monthly copy monitor-data:Y_ITB.csv; the daily file is expected to start in that month"
+  },
+  "IYT": {
+   "source": "Yahoo IYT, daily adjusted close",
+   "store_file": "forecast-data:D_IYT.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2004-01-01",
+   "status": "new",
+   "note": "first month from the monthly copy monitor-data:Y_IYT.csv; the daily file is expected to start in that month"
+  },
+  "XRT": {
+   "source": "Yahoo XRT, daily adjusted close",
+   "store_file": "forecast-data:D_XRT.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-06-01",
+   "status": "new",
+   "note": "first month from the monthly copy monitor-data:Y_XRT.csv; the daily file is expected to start in that month"
+  },
+  "HG_F": {
+   "source": "Yahoo HG=F, front copper futures, daily close (continuous front contract, price)",
+   "store_file": "forecast-data:D_HG_F.csv",
+   "frequency": "daily",
+   "kind": "price",
+   "first_date": "2000-08-30",
+   "status": "new",
+   "note": "first date from macro-data research/D_HG_F.csv; stand-in for LSEG front copper and PCOPPUSDM; roll days add small jumps"
+  },
+  "CC_F": {
+   "source": "Yahoo CC=F, front cocoa futures, daily close (continuous front contract, price)",
+   "store_file": "forecast-data:D_CC_F.csv",
+   "frequency": "daily",
+   "kind": "price",
+   "first_date": "2000-01",
+   "status": "new",
+   "note": "only a monthly copy exists today (macro-data research/Y_CC_F.csv from 2000-01); daily start to be confirmed by the first fetch; roll days add jumps"
+  }
+ },
+ "events": [
+  {
+   "id": "C1_POLICY_LOWER",
+   "cards": [
+    1,
+    3
+   ],
+   "questions": [
+    "card1-Q1 (second part: FEDFUNDS lower)",
+    "card3-Q1 (Fed rate at least 0.25 lower)"
+   ],
+   "sentence": "The Fed's policy rate (top of its target range) is lower at the horizon than at the origin.",
+   "series": [
+    "FEDTARGET"
+   ],
+   "comparison": "FEDTARGET(o+h) < FEDTARGET(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of FEDTARGET(o) - FEDTARGET(o-252)",
+   "sheet_shows": [
+    "FEDTARGET now",
+    "FEDFUNDS last monthly average"
+   ],
+   "asked": "every cycle",
+   "note": "card 3 asks 'at least 0.25 lower'; every change of the target range since it began (2008-12-16) has been 0.25 or more, so one event serves both cards; the 1982-2008 target (DFEDTAR) also moved in smaller steps, which count as lower here"
+  },
+  {
+   "id": "C1_Y10_UP",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q2"
+   ],
+   "sentence": "The 10-year Treasury yield is higher at the horizon than at the origin.",
+   "series": [
+    "DGS10"
+   ],
+   "comparison": "DGS10(o+h) > DGS10(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of DGS10(o) - DGS10(o-252)",
+   "sheet_shows": [
+    "DGS10 now and its changes over 20/63/252 NYSE days"
+   ],
+   "asked": "every cycle",
+   "note": "card 1 names GS10 (monthly average); the daily yield is used so that 4 weeks can resolve"
+  },
+  {
+   "id": "C1_SPY_GT_SHY",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q3"
+   ],
+   "sentence": "US stocks (SPY) return more than 1-3 year Treasuries (SHY), dividends and coupons included.",
+   "series": [
+    "SPY",
+    "SHY"
+   ],
+   "comparison": "TR(SPY; o, o+h) > TR(SHY; o, o+h)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of TR(SPY; o-252, o) - TR(SHY; o-252, o)",
+   "sheet_shows": [
+    "both 20/63/252-day total returns"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C1_NETLIQ_UP",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q4 (probability part)"
+   ],
+   "sentence": "Fed assets minus the Treasury's cash account minus reverse repos is higher at the horizon.",
+   "series": [
+    "WALCL",
+    "WTREGEN",
+    "RRPONTSYD"
+   ],
+   "comparison": "N(o+h) > N(o), N(d) = WALCL(d) - WTREGEN(d) - 1000 x RRPONTSYD(d) (millions of dollars)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of N(o) - N(o-252)",
+   "sheet_shows": [
+    "N now and its 13- and 52-week changes"
+   ],
+   "asked": "every cycle",
+   "note": "the one line on the Treasury's borrowing plan is logged text, never scored"
+  },
+  {
+   "id": "C1_LEADERS_DOWN",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q5 (first part)"
+   ],
+   "sentence": "Two or more of ITB (home builders), IYT (transport) and XRT (retail) close 20% or more below their 12-month high.",
+   "series": [
+    "ITB",
+    "IYT",
+    "XRT"
+   ],
+   "comparison": "count over {ITB, IYT, XRT} of [close(o+h) <= 0.80 x max close over the 252 NYSE days ending at o+h] >= 2",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of the mean over the three of close(o)/close(o-252) - 1",
+   "sheet_shows": [
+    "today's count (reported, not scored: card 1)",
+    "each fund's distance from its 12-month high"
+   ],
+   "asked": "every cycle",
+   "note": "card 1 says 'Compass window'; the 12-month high is read on daily closes here"
+  },
+  {
+   "id": "C1_CORE_CPI_UP",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q6"
+   ],
+   "sentence": "The 12-month rise of core consumer prices in the latest release before the horizon is higher than in the latest release before the origin.",
+   "series": [
+    "CPILFENS"
+   ],
+   "comparison": "q(m_h) > q(m_0); q(m) = 100 x (CPILFENS(m)/CPILFENS(m-12) - 1); m_d = the latest month whose last day + 15 calendar days <= d",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of q(m_0) - q(m_0 - 12)",
+   "sheet_shows": [
+    "q(m_0)",
+    "which month m_h will be"
+   ],
+   "asked": "every cycle",
+   "note": "not asked at a horizon where m_h = m_0 (no release in the window; known at the origin from the lag rule)"
+  },
+  {
+   "id": "C1_USD_DOWN",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q7"
+   ],
+   "sentence": "The broad dollar index is lower at the horizon than at the origin.",
+   "series": [
+    "DTWEXBGS"
+   ],
+   "comparison": "DTWEXBGS(o+h) < DTWEXBGS(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of DTWEXBGS(o) - DTWEXBGS(o-252)",
+   "sheet_shows": [
+    "level, changes, date of the last published value"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C1_GOLD_UP",
+   "cards": [
+    1
+   ],
+   "questions": [
+    "card1-Q8 (gold)"
+   ],
+   "sentence": "Gold (GLD) is higher at the horizon than at the origin.",
+   "series": [
+    "GLD"
+   ],
+   "comparison": "GLD(o+h) > GLD(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "control"
+   ],
+   "trend_reading": "sign of GLD(o) - GLD(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C1_COPPER_UP",
+   "cards": [
+    1,
+    5
+   ],
+   "questions": [
+    "card1-Q8 (copper)",
+    "card5-Q8 (probability part)"
+   ],
+   "sentence": "Copper (front futures) is higher at the horizon than at the origin.",
+   "series": [
+    "HG_F"
+   ],
+   "comparison": "HG_F(o+h) > HG_F(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card1",
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of HG_F(o) - HG_F(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": "card 1 names PCOPPUSDM (monthly), card 5 the LSEG front contract (licensed); the free daily front contract is the stand-in for both"
+  },
+  {
+   "id": "C2_Y10_UP25",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q1"
+   ],
+   "sentence": "The 10-year Treasury yield is at least 0.25 percentage point higher at the horizon than at the origin.",
+   "series": [
+    "DGS10"
+   ],
+   "comparison": "DGS10(o+h) - DGS10(o) >= 0.25",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of DGS10(o) - DGS10(o-252)",
+   "sheet_shows": [
+    "DGS10 now and changes"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C2_STOCK_BOND_CORR_W",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q2"
+   ],
+   "sentence": "Over the next 13 weeks, weekly returns of SPY and IEF move together (correlation above zero).",
+   "series": [
+    "SPY",
+    "IEF"
+   ],
+   "comparison": "Pearson correlation of weekly total returns of SPY and IEF over (o, o+63] > 0; weekly points = o and the last NYSE day of each calendar week (Monday-Sunday) after o up to o+63 (o+63 itself is the last point)",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of the same correlation over (o-63, o]",
+   "sheet_shows": [
+    "the correlation over the last 13 and 52 weeks"
+   ],
+   "asked": "every cycle (13 weeks only, as the card states)",
+   "note": ""
+  },
+  {
+   "id": "C2_US_ALL_FALL",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q3 (US part)"
+   ],
+   "sentence": "Over 13 weeks the US 10-year bond, the dollar and the S&P 500 all fall.",
+   "series": [
+    "DGS10",
+    "DTWEXBGS",
+    "GSPC"
+   ],
+   "comparison": "DGS10(o+63) > DGS10(o) AND DTWEXBGS(o+63) < DTWEXBGS(o) AND GSPC(o+63) < GSPC(o)",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "each of the three 13-week changes so far"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": "the card's dollar index for the US is the broad dollar here (DTWEXBGS)"
+  },
+  {
+   "id": "C2_SPX_DOWN4",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q4"
+   ],
+   "sentence": "The S&P 500 falls at least 4% from the origin to the horizon.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(o+h)/GSPC(o) - 1 <= -0.04",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "the S&P 500's 12-month change",
+    "10 x the 12-month change of GS10 (the card's 'given')"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C2_US_LAGS_EAFE",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q5"
+   ],
+   "sentence": "US stocks (SPY) return less than non-US developed stocks (EFA), in dollars.",
+   "series": [
+    "SPY",
+    "EFA"
+   ],
+   "comparison": "TR(SPY; o, o+h) < TR(EFA; o, o+h)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of TR(EFA; o-252, o) - TR(SPY; o-252, o)",
+   "sheet_shows": [
+    "both 20/63/252-day total returns"
+   ],
+   "asked": "every cycle",
+   "note": "EFA is the stand-in for 'the equal-weight non-US stock indexes of the panel'"
+  },
+  {
+   "id": "C2_EUR_UP",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q7 (FXE)"
+   ],
+   "sentence": "The euro is higher against the dollar at the horizon.",
+   "series": [
+    "DEXUSEU"
+   ],
+   "comparison": "DEXUSEU(o+h) > DEXUSEU(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of DEXUSEU(o) - DEXUSEU(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C2_YEN_UP",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q7 (FXY)"
+   ],
+   "sentence": "The yen is higher against the dollar at the horizon (fewer yen per dollar).",
+   "series": [
+    "DEXJPUS"
+   ],
+   "comparison": "DEXJPUS(o+h) < DEXJPUS(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of DEXJPUS(o-252) - DEXJPUS(o)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C2_CORE_CPI_GE3",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q8 (first part)"
+   ],
+   "sentence": "The 12-month rise of core consumer prices in the latest release before the horizon is 3.0% or more.",
+   "series": [
+    "CPILFENS"
+   ],
+   "comparison": "q(m_h) >= 3.0 (q and m_d as C1_CORE_CPI_UP)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of q(m_0) - q(m_0 - 12)",
+   "sheet_shows": [
+    "q(m_0)",
+    "which month m_h will be"
+   ],
+   "asked": "every cycle",
+   "note": "asked at every horizon (a release need not fall in the window)"
+  },
+  {
+   "id": "C2_FWD_INFL_UP",
+   "cards": [
+    2
+   ],
+   "questions": [
+    "card2-Q8 (second part)"
+   ],
+   "sentence": "The market's 5-year, 5-year forward inflation rate is higher at the horizon.",
+   "series": [
+    "T5YIFR"
+   ],
+   "comparison": "T5YIFR(o+h) > T5YIFR(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card2",
+    "control"
+   ],
+   "trend_reading": "sign of T5YIFR(o) - T5YIFR(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C3_CURVE_STEEPER",
+   "cards": [
+    3
+   ],
+   "questions": [
+    "card3-Q3"
+   ],
+   "sentence": "The 10-year yield minus the 2-year yield is larger at the horizon than at the origin.",
+   "series": [
+    "DGS10",
+    "DGS2"
+   ],
+   "comparison": "(DGS10 - DGS2)(o+h) > (DGS10 - DGS2)(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of (DGS10-DGS2)(o) - (DGS10-DGS2)(o-252)",
+   "sheet_shows": [
+    "the spread now and its changes"
+   ],
+   "asked": "every cycle",
+   "note": "card 3 names GS10 minus GS2 (monthly averages); daily yields are used so that 4 weeks can resolve; 'wider' read as 'larger' (steeper); the reason (premium or cuts) is logged text"
+  },
+  {
+   "id": "C3_STOCK_BOND_CORR_D",
+   "cards": [
+    3
+   ],
+   "questions": [
+    "card3-Q4"
+   ],
+   "sentence": "Over the window, daily returns of SPY and IEF move together (correlation above zero).",
+   "series": [
+    "SPY",
+    "IEF"
+   ],
+   "comparison": "Pearson correlation of daily total returns of SPY and IEF over (o, o+h] > 0",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of the same correlation over (o-63, o]",
+   "sheet_shows": [
+    "the correlation over the last 20, 63 and 252 NYSE days"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C3_VIX_ABOVE25",
+   "cards": [
+    3
+   ],
+   "questions": [
+    "card3-Q5"
+   ],
+   "sentence": "The VIX closes above 25 on at least one day in the window.",
+   "series": [
+    "VIXCLS"
+   ],
+   "comparison": "max of VIXCLS over (o, o+h] > 25",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of VIXCLS(o) - VIXCLS(o-252)",
+   "sheet_shows": [
+    "VIX now, its 252-day high and low"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C3_MOVE_EXTENDS",
+   "cards": [
+    3
+   ],
+   "questions": [
+    "card3-Q6"
+   ],
+   "sentence": "The market with the largest 6-month move (in units of its own volatility) moves at least half a unit further the same way.",
+   "series": [
+    "SPY",
+    "TLT",
+    "IEF",
+    "GLD",
+    "EFA",
+    "DCOILWTICO",
+    "HG_F",
+    "DEXUSEU",
+    "DEXJPUS",
+    "DTWEXBGS"
+   ],
+   "comparison": "at o, for each listed market with 252 observations before o (at least 5 markets must qualify, else no outcome at that origin): r = X(o)/X(o-126) - 1, s = sd of its daily simple returns over the 126 NYSE days to o x sqrt(126), z = r/s; m = the market with the largest |z| (ties: list order). Event: sign(X_m(o+h)/X_m(o) - 1) = sign(r_m) and |X_m(o+h)/X_m(o) - 1| >= 0.5 x s_m",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of r_m x (X_m(o) - X_m(o-252)) (the chosen move with or against its own 12-month change)",
+   "sheet_shows": [
+    "which market is chosen, its r, s and z"
+   ],
+   "asked": "every cycle",
+   "note": "the card's 'panel' is the fixed list of markets held here (markets with a free daily source)"
+  },
+  {
+   "id": "C3_SPX_DOWN10",
+   "cards": [
+    3
+   ],
+   "questions": [
+    "card3-Q10"
+   ],
+   "sentence": "The S&P 500 is more than 10% lower at the horizon than at the origin.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(o+h)/GSPC(o) - 1 < -0.10",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card3",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": "card 3 names SPY; the price index is used (no dividends), as 'lower' is a price statement"
+  },
+  {
+   "id": "C4_FALL3_IN_4W",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q1 (4 weeks)"
+   ],
+   "sentence": "Within 4 weeks the S&P 500 has a peak-to-trough fall of more than 3% on closes.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "max over o <= i < j <= o+20 of (1 - GSPC(j)/GSPC(i)) > 0.03",
+   "horizons": [
+    4
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "largest fall on closes in the last 20 and 63 NYSE days"
+   ],
+   "asked": "every cycle (4 weeks only)",
+   "note": "card 4 names SPY; the price index is used"
+  },
+  {
+   "id": "C4_FALL10_IN_13W",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q1 (13 weeks)"
+   ],
+   "sentence": "Within 13 weeks the S&P 500 has a peak-to-trough fall of more than 10% on closes.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "max over o <= i < j <= o+63 of (1 - GSPC(j)/GSPC(i)) > 0.10",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "largest fall on closes in the last 63 and 252 NYSE days"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": ""
+  },
+  {
+   "id": "C4_WIDER_4W",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q2"
+   ],
+   "sentence": "The S&P 500's realised volatility over the next 4 weeks is above that of the last 4 weeks.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "sd of daily log returns of GSPC over (o, o+20] > sd over (o-20, o] (20 returns each)",
+   "horizons": [
+    4
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of sd over (o-20, o] - sd over (o-252, o]",
+   "sheet_shows": [
+    "both realised volatilities"
+   ],
+   "asked": "every cycle (4 weeks only)",
+   "note": "the card names a baseline of 0.5; the registered baselines of 4.7 are used, 0.5 is printed beside"
+  },
+  {
+   "id": "C4_VIX_UP",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q3"
+   ],
+   "sentence": "The VIX is higher at the horizon than at the origin.",
+   "series": [
+    "VIXCLS"
+   ],
+   "comparison": "VIXCLS(o+h) > VIXCLS(o)",
+   "horizons": [
+    4,
+    13
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of VIXCLS(o) - VIXCLS(o-252)",
+   "sheet_shows": [
+    "VIX now, changes"
+   ],
+   "asked": "every cycle (4 and 13 weeks, as the card states)",
+   "note": ""
+  },
+  {
+   "id": "C4_UP_TO_EXPIRY",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q4 (first part)"
+   ],
+   "sentence": "The S&P 500 is higher at the close of the next monthly option expiry than at the origin.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(X) > GSPC(o); X = the third Friday of the first month whose third Friday is after o; if that Friday is not an NYSE day, the NYSE day before it",
+   "horizons": [
+    "to X"
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "X, NYSE days to X (counted on the weekday calendar), whether X is a quarterly expiry (March, June, September, December)"
+   ],
+   "asked": "every cycle (window o to X)",
+   "note": ""
+  },
+  {
+   "id": "C4_DOWN_AFTER_EXPIRY",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q4 (second part)"
+   ],
+   "sentence": "The S&P 500 is lower 5 NYSE days after that expiry than at the expiry close.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(X+5) < GSPC(X), X as C4_UP_TO_EXPIRY, X+5 = the fifth NYSE day after X",
+   "horizons": [
+    "X to X+5"
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "X"
+   ],
+   "asked": "every cycle (window X to X+5)",
+   "note": ""
+  },
+  {
+   "id": "C4_SEASON_TO_JAN15",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q6 (first part)"
+   ],
+   "sentence": "The S&P 500 is higher on 15 January than at the origin (asked October to mid-January).",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(J) > GSPC(o); J = the last NYSE day on or before the first 15 January after o",
+   "horizons": [
+    "to J"
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "J"
+   ],
+   "asked": "only in cycles whose origin falls from 1 October to 14 January",
+   "note": ""
+  },
+  {
+   "id": "C4_SEASON_FALL5",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q6 (second part)"
+   ],
+   "sentence": "From 15 January, the S&P 500 falls 5% or more before the day after March's option expiry (asked October to mid-January).",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "min of GSPC over (J, XM+1] <= 0.95 x GSPC(J); J as C4_SEASON_TO_JAN15; XM = March's expiry after J (as X); XM+1 = the next NYSE day",
+   "horizons": [
+    "J to XM+1"
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "J, XM"
+   ],
+   "asked": "only in cycles whose origin falls from 1 October to 14 January",
+   "note": "5% is the card reader's figure, not a quote"
+  },
+  {
+   "id": "C4_ROTATION_REVERSES",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q7"
+   ],
+   "sentence": "Over 4 weeks, the sector funds with the best 6-month return do worse than those with the worst.",
+   "series": [
+    "XLB",
+    "XLE",
+    "XLF",
+    "XLI",
+    "XLK",
+    "XLP",
+    "XLU",
+    "XLV",
+    "XLY"
+   ],
+   "comparison": "rank the nine funds by TR over (o-126, o]; top 4 and bottom 4 (ties: list order). Event: mean TR over (o, o+20] of the top 4 < mean of the bottom 4",
+   "horizons": [
+    4
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of (mean 252-day TR of the top 4) - (mean of the bottom 4) at o",
+   "sheet_shows": [
+    "the two groups and their 6-month returns"
+   ],
+   "asked": "every cycle (4 weeks only)",
+   "note": "card 4 names the five best and five worst of the Macro Compass industry ETFs (not held daily); the nine original sector funds, top and bottom four, are the stand-in; June to August are tallied apart in reports"
+  },
+  {
+   "id": "C4_STOCKS_BONDS_FALL",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q8 (first part)"
+   ],
+   "sentence": "Over 13 weeks both SPY and TLT lose money (total return).",
+   "series": [
+    "SPY",
+    "TLT"
+   ],
+   "comparison": "TR(SPY; o, o+63) < 0 AND TR(TLT; o, o+63) < 0",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of TR(SPY; o-252, o)",
+   "sheet_shows": [
+    "both 13- and 52-week total returns"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": ""
+  },
+  {
+   "id": "C4_CURVE_M3_STEEPER",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q8 (second part)"
+   ],
+   "sentence": "GS10 minus GS2 (monthly averages) is larger in the third month after the origin's month than in the origin's month.",
+   "series": [
+    "GS10",
+    "GS2"
+   ],
+   "comparison": "(GS10 - GS2)(M+3) > (GS10 - GS2)(M); M = the calendar month of o",
+   "horizons": [
+    "month M+3"
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of (GS10-GS2)(M-1) - (GS10-GS2)(M-13)",
+   "sheet_shows": [
+    "(GS10-GS2) of the last published month"
+   ],
+   "asked": "every cycle (window month M to M+3)",
+   "note": "'wider' read as 'larger' (steeper), as C3_CURVE_STEEPER; the analyst does not know month M's full average at the origin"
+  },
+  {
+   "id": "C4_FED_ASSETS_UP",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q10 (first part)"
+   ],
+   "sentence": "The Fed's total assets are higher in 13 weeks.",
+   "series": [
+    "WALCL"
+   ],
+   "comparison": "WALCL(o+63) > WALCL(o)",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of WALCL(o) - WALCL(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": ""
+  },
+  {
+   "id": "C4_SPX_UP_13W",
+   "cards": [
+    4
+   ],
+   "questions": [
+    "card4-Q10 (second part)"
+   ],
+   "sentence": "The S&P 500 is higher in 13 weeks.",
+   "series": [
+    "GSPC"
+   ],
+   "comparison": "GSPC(o+63) > GSPC(o)",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card4",
+    "control"
+   ],
+   "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": "card 4 names SPY; the price index is used; the crowd tag (crowd long / short / neither) is logged and tallied, never scored"
+  },
+  {
+   "id": "C5_WTI_UP",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q1 (probability part)"
+   ],
+   "sentence": "WTI crude oil is higher at the horizon than at the origin.",
+   "series": [
+    "DCOILWTICO"
+   ],
+   "comparison": "DCOILWTICO(o+h) > DCOILWTICO(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of DCOILWTICO(o) - DCOILWTICO(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": "the oil-stocks part (rising or falling against the seasonal norm) is logged text"
+  },
+  {
+   "id": "C5_JOBLESS_GAP",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q5 (first part)"
+   ],
+   "sentence": "The unemployment rate (first release) is 0.5 point or more above its 12-month low in the latest release before 13 weeks.",
+   "series": [
+    "UNRATE_FR"
+   ],
+   "comparison": "g(m_h) >= 0.5; g(m) = UNRATE_FR(m) - min(UNRATE_FR(m-12), ..., UNRATE_FR(m-1)); m_d = the latest month whose last day + 7 calendar days <= d; h = 63 NYSE days",
+   "horizons": [
+    13
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of g(m_0) - g(m_0 - 12)",
+   "sheet_shows": [
+    "g(m_0)",
+    "the board's sahm tile (3-month form) for reference"
+   ],
+   "asked": "every cycle (13 weeks only)",
+   "note": "the card's plain words (UNRATE against its 12-month low) are used, not the 3-month Sahm form"
+  },
+  {
+   "id": "C5_WTI_TREND_GOES_ON",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q7 (probability part, oil)"
+   ],
+   "sentence": "WTI keeps the direction of its last 13 weeks.",
+   "series": [
+    "DCOILWTICO"
+   ],
+   "comparison": "sign(X(o+h) - X(o)) = sign(X(o) - X(o-63)); a zero change on either side = no",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of X(o) - X(o-63) (the event's own 13-week direction)",
+   "sheet_shows": [
+    "13-week change",
+    "CFTC net speculative length against a year ago (shown; the positioning part is logged text)"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C5_COPPER_TREND_GOES_ON",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q7 (probability part, copper)"
+   ],
+   "sentence": "Copper keeps the direction of its last 13 weeks.",
+   "series": [
+    "HG_F"
+   ],
+   "comparison": "as C5_WTI_TREND_GOES_ON on HG_F",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of X(o) - X(o-63)",
+   "sheet_shows": [
+    "13-week change"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C5_COCOA_TREND_GOES_ON",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q7 (probability part, cocoa)"
+   ],
+   "sentence": "Cocoa keeps the direction of its last 13 weeks.",
+   "series": [
+    "CC_F"
+   ],
+   "comparison": "as C5_WTI_TREND_GOES_ON on CC_F",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of X(o) - X(o-63)",
+   "sheet_shows": [
+    "13-week change"
+   ],
+   "asked": "every cycle",
+   "note": ""
+  },
+  {
+   "id": "C5_COCOA_UP",
+   "cards": [
+    5
+   ],
+   "questions": [
+    "card5-Q9 (probability part)"
+   ],
+   "sentence": "Cocoa (front futures) is higher at the horizon than at the origin.",
+   "series": [
+    "CC_F"
+   ],
+   "comparison": "CC_F(o+h) > CC_F(o)",
+   "horizons": [
+    4,
+    13,
+    52
+   ],
+   "answered_by": [
+    "card5",
+    "control"
+   ],
+   "trend_reading": "sign of CC_F(o) - CC_F(o-252)",
+   "sheet_shows": [
+    "level, changes"
+   ],
+   "asked": "every cycle",
+   "note": "inventory-to-grinding ratio and arrivals are logged text"
+  }
+ ],
+ "logged_only": [
+  {
+   "question": "card1-Q1 (four-way Fed stance)",
+   "reason": "The R2 / R3 / R4 conditions are read on monthly board readings with publication delays (no 4-week resolution on monthly data) and the answer is a four-way probability, not a yes/no event; the 'FEDFUNDS lower' part is scored as C1_POLICY_LOWER"
+  },
+  {
+   "question": "card1-Q4 (Treasury borrowing line)",
+   "reason": "a sentence, not a probability"
+  },
+  {
+   "question": "card1-Q5 (Compass jobs alarm)",
+   "reason": "the Macro Compass that defines the alarm is paused and not computed live; the board's sahm tile is shown on the sheet instead"
+  },
+  {
+   "question": "card1-Q9 (policy brake)",
+   "reason": "the dated public act that would count is chosen by the analyst; deciding whether it happened needs judgement"
+  },
+  {
+   "question": "card1-Q10 (fat pitch)",
+   "reason": "a free-form trade with its own cap and target; scored in units of its cap, not as a yes/no event"
+  },
+  {
+   "question": "card2-Q3 (UK, Japan, Germany)",
+   "reason": "non-US daily 10-year yields, currencies and stock indexes are not held in any weekly store (nine new series); the US part is scored as C2_US_ALL_FALL"
+  },
+  {
+   "question": "card2-Q6 (US 10-year against non-US 10-year bonds)",
+   "reason": "non-US daily bond data are not held in any weekly store"
+  },
+  {
+   "question": "card2-Q9 (two dissents)",
+   "reason": "resolves from the text of the Fed's statement; no series"
+  },
+  {
+   "question": "card2-Q10 (what the rules miss; overrides)",
+   "reason": "the development and the forecast are the analyst's own; overrides need the rule layer's shadow positions"
+  },
+  {
+   "question": "card3-Q2 (most hawkish central bank)",
+   "reason": "the bank is the analyst's pick and the card scores it on LSEG spot rates (licensed)"
+  },
+  {
+   "question": "card3-Q7 (scheduled event)",
+   "reason": "the event and its date are the analyst's pick"
+  },
+  {
+   "question": "card3-Q8 (open rule-layer positions)",
+   "reason": "needs the rule layer's shadow paper record and a judgement of the kind of risk"
+  },
+  {
+   "question": "card3-Q9 (core PCE, 3-month against 12-month, as first published)",
+   "reason": "needs three index levels from one release vintage; the stores keep only each month's first value; adding vintages is more than a small addition"
+  },
+  {
+   "question": "card4-Q4 (days to X, quarterly or not)",
+   "reason": "a statement read from the calendar, not a forecast (printed on the sheet)"
+  },
+  {
+   "question": "card4-Q5 (scheduled Fed, inflation, jobs, election days)",
+   "reason": "no store holds the calendar of those dates; the days are the analyst's list"
+  },
+  {
+   "question": "card4-Q9 (volatility ranking)",
+   "reason": "scored by rank correlation against last quarter's ranking, not a yes/no probability"
+  },
+  {
+   "question": "card4-Q10 (crowd tag)",
+   "reason": "a tag naming a positioning figure, tallied, never scored"
+  },
+  {
+   "question": "card5-Q1 (oil stocks against the seasonal norm)",
+   "reason": "a text answer from public reports not held in any store"
+  },
+  {
+   "question": "card5-Q2 (WTI first against second contract)",
+   "reason": "no free second-contract WTI series is held since the EIA files ended on 2024-04-05; the card scores it on the LSEG curve (licensed)"
+  },
+  {
+   "question": "card5-Q3 (barrels lost)",
+   "reason": "the pre-event level depends on which disruption the analyst names"
+  },
+  {
+   "question": "card5-Q4 (producer group announcement)",
+   "reason": "resolves from an announcement's text; no series"
+  },
+  {
+   "question": "card5-Q5 (WTI lower; does the rise look large)",
+   "reason": "'WTI lower' is the complement of C5_WTI_UP at 13 weeks (not asked twice); 'looks large' is judgement"
+  },
+  {
+   "question": "card5-Q6 (thin market)",
+   "reason": "the move whose half must be reversed is not defined (the day's move or the run before it)"
+  },
+  {
+   "question": "card5-Q7 (speculative positions)",
+   "reason": "the positioning statement is logged text; the price part is scored (C5_*_TREND_GOES_ON)"
+  },
+  {
+   "question": "card5-Q8 (exchange stocks; the fourfold path)",
+   "reason": "exchange inventory data are not held; the price part is C1_COPPER_UP"
+  },
+  {
+   "question": "card5-Q9 (inventory to grinding; arrivals)",
+   "reason": "the ratio and arrivals are not held; the price part is C5_COCOA_UP"
+  },
+  {
+   "question": "card5-Q10 (real room)",
+   "reason": "'a nominal high' has no stated window and the commodity is the analyst's pick"
+  }
+ ]
+}
