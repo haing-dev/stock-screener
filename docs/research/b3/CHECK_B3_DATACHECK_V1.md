@@ -254,3 +254,106 @@ missing it still prints a full-looking table instead of one clear "not complete"
 switch that would load the held-back data into memory, which should be taken out. Separately, I found that Korea's bond
 futures were pulled from both data sources without being marked as held back; that should be fixed in the lists before
 the one-time run.
+
+## RECHECK of v2 (2026-12-21, same checker)
+
+Object: `tools/bbgq/jobs/b3_datacheck_v2.py`, commit ea6c051, sha256
+`a8474fdb63834967eddec350931bc2411459cefb81346a01ae00d3d09b607228` (confirmed). I read the v1 -> v2 diff and the whole of
+v2's `_check`, `produce` and `main`. I re-ran the builder's smoke test (all checks ok, "B3 DATACHECK SMOKE OK"; the
+`run_tests.py` hook now names v2 and compiles), and my four scripts pointed at v2 and at the new fixture (invented data
+only).
+
+### Verdict: APPROVED to queue
+
+No MUST is left. Three small remaining points are listed at the end; none blocks the run.
+
+### Items
+
+| item | closed? | evidence |
+|---|---|---|
+| M1 commodity Value | yes | `RULES["commodity"]["value"] = None` -> word `n/a`; every commodity MARKET line reads `n/a` in the value column; totals carry an `n/a` count |
+| M2 far point | yes | see below |
+| M3 fail closed | yes | each case gives exactly one line, `DATA CHECK NOT COMPLETE | <input> | <error type>`, with no table and nothing taken from file contents. Cases tried: lseg or bbg manifest missing; `work\lseg` or `work\bbg` missing; manifest without `seal_date`; manifest that is a JSON list; catalog hash not a string; LOCK missing; catalog not UTF-8; list missing; list with wrong columns. Any other error gives `JOB ERROR | <type>` and exit 1. The input names in these lines are constants; the error part is a type name |
+| M4 presence pass | yes | no `presence()`, no pandas / numpy / pickle import, no `B3_PRESENCE` read (the only environment variable read is `BBG_WORK`). The allow list is the six metadata files, `lib\untouched_markets.csv` and `lib\lseg_untouched.csv`, so no table can be opened: a `BBG_WORK` pointing elsewhere can only reach files named manifest.json / LOCK / catalog.csv, and anything under `sealed` is refused. With `B3_PRESENCE=design` or `" Design "` set, the output is the same as without it |
+| S1 free text | yes | `source`, the LSEG `file`, and EXTRA files / sheets / tickers / fields / codes only by shape, else `[withheld]`. The planted values `1234`, `1,234`, `.5`, `-0,75`, `R1234`, `4321`, `43.21`, EXTRA `1234 Comdty` / `5678` are no longer printed; `R12` is printed as designed. The widened scan refuses `.5 5. 1,5 1 234 -.75 Infinity 1·5 1٫5` |
+| S2 count bounds | yes | months above the first-to-last span, design or later counts above their spans, a non-digit count, an unknown status or an unknown `per`: no counts or dates are printed (`counts inconsistent: not printed`). Planted 98765 / 55555 / 1234.5 are not printed |
+| S3 forwards | yes | word `new code` (explained in a NOTE line) |
+| S4 words | yes | `no licensed`, `guess`, `open`; NOTE lists the free sources not checked |
+| S7 versions | yes | read as text with a fixed regex; with pandas made unimportable the job still prints both versions |
+| S8 guard wording | yes | in the docstring and design section 8; my guard test gives the same results as for v1 (os.open / _io.open / mmap / os.replace still not covered; the job uses none of them) |
+| S9 EXTRA split | yes | "codes of the 45 markets that are not candidates" / "held-back codes of other markets" |
+| S5 Korea | reported | `seal_warning` lines by code (status word, flag yes/no); the pattern check against `lib\lseg_untouched.csv` prints only the six fixed probe codes and covered / NOT covered; the file's text is never printed (a bad pattern gives "not done") |
+| S6 | decided | full report stays private; the public repo gets a summary plus the sha256 (design s11) |
+
+M2, checked against the request builders myself:
+- File 1 `Curves` ~12m = `build_bloomberg.py` ALT column 6: CC6 LH7 FC6 KW6 SM8 BO8 LA13 LX13 LN13 LL13. QS13 is the
+  registered Curves row in `untouched_markets.csv`. These equal `FAR_CURVES`.
+- File 5 `ComCurve` = `build_bloomberg_v5.py` COM_CURVE, generics 2 to 12 for every root. v2 counts the same generic as
+  Curves for CC, LH, FC, KW, SM and BO; it counts 12 for QS and the four LME roots, and reports CC12 KW12 LH12 FC12 SM12
+  BO12 as `far_long` (info).
+- LSEG pulled CCc1-6, LHc1-6, FCc1-6, KWc1-9, SMc1-9, BOc1-9 and LGOc1-12 (`LOCK_LSEG_v5.json`). So c6 / c6 / c6 / c6 /
+  c8 / c8 / c12 are the registered-equivalent points, and lean hogs c6 is the nearest pulled point to generic 7, with
+  the note.
+- `classify_v2.py` lists exactly these 22 `far` rows.
+
+### New things in v2 that could print a value
+
+- FARPOINT and NOTE lines: constants only.
+- seal_warning (META) lines carry:
+  - candidate codes, which are constants;
+  - Korea codes, also constants;
+  - a status word from a fixed set or `other`;
+  - yes / no;
+  - RUB / EM-yield codes, printed only when they fully match a fixed shape;
+  - probe codes, which are constants.
+- `[withheld]`: a constant that replaces the original text, which is never printed.
+- `counts inconsistent`: prints neither the counts nor the dates.
+- The final scan skips META lines, but that is not a hole. Every META line is built by `Report.meta()`, with no direct
+  append anywhere in the file. `meta()` checks the key against a fixed list, the characters, and each token with the
+  widened scan; only 64-hex hashes, and version strings on the four version keys, are exempt. What a META line can carry
+  is constants, the recomputed lock ids and list hash (one-way hashes; the registered ones are already public), the
+  start time, row and open counts, and the reader / Python versions.
+- Residual risk, unchanged: an integer that falls inside the bounds of a count field (e.g. 87) is printed as a count.
+  That needs a reader to write a value into a count column, which neither reader does.
+
+### Korea note: the builder's corrections are right
+
+- `lseg_check_v3.py` lines 148-160 compute the GAP line from the observation keys (months between consecutive keys), not
+  from values. My v1 note called line 157 a stale-run count from values. That was wrong: it is a gap count of missing
+  months.
+- `tools/bbgq/results/bbg_visit_merge_v1.txt` line 525 reads `KE1 Comdty|PX_LAST [JUMP(1)]; KAA1 Comdty|PX_LAST
+  [SHORT,STALE(2),NONPOS(12)]`, made by the `bbg_check_v2` code. `bbg_check_v2.py` lines 105-134 define them:
+  - STALE = runs of unchanged values;
+  - NONPOS = number of non-positive values;
+  - JUMP = number of robust-z moves above the limit.
+
+  These are value-derived COUNTS over design years only (KE1 1999-2010, KAA1 2008-2010). No value was printed. One
+  addition: the same value checks ran on these series and printed nothing else. So "no other flag" is also weakly
+  value-derived, in the same design years. That includes the LSEG stale check, which skipped only flagged instruments.
+- Market: the futures are not one of the 45 markets. They are a different instrument of one of them, the Korea
+  government bond market (class bond, market `Korea`; registered rows GVSK3YR Index and GVSK10YR Index, file 3
+  YieldsExtra, and GVSK10YR Index, file 7 DailyRates: `untouched_markets.csv` lines 71, 72, 358).
+- How serious, in plain words: small. Nobody has seen a price, return or result of Korean bonds or their futures. What
+  was printed is when the data start and stop, how many months exist, and that one futures series had one unusually
+  large move, two flat stretches and twelve zero-or-negative prices before 2011. None of that says whether a strategy
+  would have made money in Korean bonds. Adding the codes to both held-back lists (the note's section 3 lines) before the
+  one-time run closes the gap. It is a registered change: both lock ids change, so the job's registered ids would need a
+  new job version.
+
+### Remaining small points (not blocking)
+
+- R1. `requirement()` ranks `guess` worse than `open` even when free data could fill the same requirement. Examples:
+  RUB trend / carry (forward guessed, local 3-month rate free) and CNY value (China CPI code guessed, OECD CPI free) read
+  `guess`; `open` (or "guess / open") would be more accurate. The plain summary should say this.
+- R2. A NOT COMPLETE line exits 0; only JOB ERROR exits 1. That is fine for the runner, which saves stdout either way.
+- R3. Residual from section 1: an in-bounds integer in a count field is printed as a count (see above).
+
+### Plain summary of the recheck
+
+The new version fixes everything asked for. It no longer says commodities can use the value rule. It counts only
+contracts about one year out. When a file is missing it prints one clear "not complete" line and nothing else. The
+switch that could load held-back data is gone completely. I tried my earlier tricks again and none of them prints a
+number now. It can be put on the PC and run. On Korea: the builder was right that one line I flagged only counted
+missing months. The real exposure is a few counts of odd price moves in Korean bond futures before 2011. That is too
+little to say anything about how Korean bonds would have done, but those futures should be added to the held-back lists
+before the one-time run.
