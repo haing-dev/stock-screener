@@ -918,8 +918,21 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   pinned on gm-price-store) and lacks RBI_CALLMONEY_M.csv and the licensed MSCI file; the 239-file store lives on the
   PC (local\work\free). NOT BUILT YET: order in entry item 13 (builder, code check, PC run, run check, live line).
   PROPOSALS WAITING FOR CHECK / BUILD: docs/research/monitor/PROPOSAL_PART4_FORECASTS_2026-12-21.md (scored
-  forecasts, scenarios, situation ledger 2.16, monthly read; writer agent drafting docs/research/monitor/part4/);
-  B3 stage 1 (docs/research/b3/, job tools/bbgq/jobs/b3_datacheck_v1.py: dates and counts only); gate diagnostic
+  forecasts, scenarios, situation ledger 2.16, monthly read);
+  B3 stage 1 (docs/research/b3/STAGE1_DATA_CHECK.md): job tools/bbgq/jobs/b3_datacheck_v2.py (sha256 a8474fdb...607228;
+  v1 = the checked original, NEVER queue it) reads only the readers' inventory lists (names, months, counts; no table,
+  no value; stdlib only); CHECK_B3_DATACHECK_V1.md APPROVED WITH CORRECTIONS (M1-M4 applied in v2), RECHECK APPROVED TO
+  QUEUE (3c7de1b). NOT QUEUED YET: the PC was off the bridge on 2026-12-21. TO QUEUE: copy the file under a new unique
+  outputs name, write it to Documents\WRDS results\local\jobs\b3_datacheck_v2.py, read back, compare sha256; report =
+  local\results\b3_datacheck_v2.txt; the FULL report stays on the PC / private notes, the public repo gets a summary
+  (market names, rule words, month counts, replacement list) + the report's sha256. SEAL GAP (docs/research/b3/
+  SEAL_GAP_KOREA_2026-12-21.md): Korea bond futures KE1 / KAA1 (Bloomberg lock v2) and KTBc1 / 10TBc1 (LSEG lock v5)
+  are NOT flagged held back, and tools/lseg/lseg_untouched.csv has no RUB or EM-yield patterns; only flag counts of
+  design years were ever printed (bbg_visit_merge_v1.txt line 525), no value. Closing it changes both locks = registered
+  change with a referee AND the user's yes (not asked yet); needed before stage 3 and before any LSEG replacement pull.
+  Part 4 draft written (docs/research/monitor/part4/PART4_DRAFT.md 4.0-4.19, macro/forecasts/events_v1.json 42 scored
+  events, POWER_PART4.md: first deciding look after 26 cycles = 2028-12; single playbooks record only); independent
+  check running (CHECK_PART4_REGISTRATION.md). Gate diagnostic
   (tools/gm_live_diag mode=econ: the 0.0016 gap is Economic trend's fetched inputs, 0.0000 on the saved inputs).
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
