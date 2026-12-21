@@ -904,7 +904,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (10) SITE, RECORD PAGE (2026-12-13, f775ce2, text only, published): gm_site/web/record.html states the count of rule
   changes made after a result ("12 so far"; it still said 5, the count of 2 December). Update that sentence whenever
   the running count in gm/CHANGES.md changes (5 at 7.14; +1 MSCI markets out of the gated cells, +1 D3, +1 A1, +1 risk
-  package, +2 D4, +1 D5 = 12).
+  package, +2 D4, +1 D5 = 12; +1 risk2 on 2026-12-21 = 13, page updated).
   (11) USER 2026-12-20: "go ahead with any steps other than the LSEG one" (she has lost LSEG access for now) = (a) harden
   the record's inputs + scored forecasts / monthly read, (b) third monthly run on the 13th (DONE 774b5b3), (c) B3
   DATA CHECK only (the run itself needs her yes again), (d) risk version without the cost ceiling.
