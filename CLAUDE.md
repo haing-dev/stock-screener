@@ -879,8 +879,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   48-59, a run on the 13th in 60); a local holiday on the next month's first NYSE day also holds that market's lines
   until its source has passed it; DECEMBER 2026 cannot be verified by the runs of 4 and 10 January (first NYSE day
   2027-01-04; the Fed's week appears 2027-01-11): a run by hand on or after 2027-01-12, else the run of 2027-02-04
-  (a third monthly run on the 13th would close this for good: schedule change, needs the user's word; ASKED
-  2026-12-12 and 13, NOT ANSWERED; no reminder or scheduled task was created). STORE PROPERTY (item 8 as registered;
+  (CLOSED 2026-12-20: the user said go ahead -> THIRD MONTHLY RUN ON THE 13TH, cron `17 22 4,10,13 * *` in the three
+  copies of gm_live.yml; the run of 13 January 2027 is expected to make December official). STORE PROPERTY (item 8 as registered;
   check notes S3 / R8): the store can hold month t+1 of a futures file while month t waits for its daily file (flag
   price_store_open; the lines that held the market are held meanwhile). Wording notes left as they are: R4 (a dry
   run's flag says "positions just published"), R6 (two held months listed under the later month's date), Q1-Q3 of

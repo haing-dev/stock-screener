@@ -220,6 +220,13 @@ Result PASS.
  - Old beside new: nothing on the record moved. October and November 2026 stay as recorded on 12 December (book
    -2.36% and +1.08%, official). The first month D5 can hold is December 2026 (note (ii) above).
 
+SCHEDULE, THIRD MONTHLY RUN (2026-12-20, on the user's word "go ahead"; this commit): cron `17 22 4,10 * *` ->
+`17 22 4,10,13 * *` in the three copies of gm_live.yml. The run of the 13th is an ordinary monthly run (`--store
+--d5`); no rule, status or value changes, so the running count stays 12. It closes note (ii): on the Fed's usual
+calendar the week of 4 January 2027 is published on 11 January, so the run of 13 January verifies December 2026
+(lead's count: complete on the 13th in 60 of 60 months 2026-12..2031-11; fed_calendar_count.py). GitHub starts
+scheduled runs many hours late, so "the 13th" can mean the 14th UTC.
+
 ## data: D4, an append-only store for the monthly prices of the 78 Yahoo files; month-end prices of the 16 front futures from their daily files from 2026-10 (proposed 2026-12-11 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D4_PRICE_STORE.md; registered BEFORE any code; NOT IN FORCE until the checks of item 14 pass)
 Why. Run 48742124858 (2026-12-11, gm_live-2.3.0, started by hand because GitHub's schedule ran 12-17 hours late)
 ended "FAIL - nothing written": book and Trend 18 of 1,551 market-months over the 0.002 tolerance. The read-only

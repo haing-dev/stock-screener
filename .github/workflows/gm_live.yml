@@ -27,7 +27,9 @@ name: Global Macro Book live (paper)
 # force-pushes status.md (+ logs) to branch gm-live-status.
 on:
   schedule:
-    - cron: "17 22 4,10 * *"       # 4th and 10th of each month, 22:17 UTC: after month-end; the 10th catches late data
+    - cron: "17 22 4,10,13 * *"    # 4th, 10th and 13th of each month, 22:17 UTC: after month-end; the 10th catches late
+                                   # data; the 13th (user's word 2026-12-20) verifies a month whose daily data were
+                                   # still late on the 10th (data entry D5; December 2026 is the first such month)
   workflow_dispatch:
   push:
     branches: [main]
