@@ -1,12 +1,14 @@
 {
  "version": "events_v1",
- "status": "DRAFT for the independent check; frozen (with this file's sha256) only when part 4 is inserted into MONITOR_PROTOCOL.md",
+ "status": "DRAFT, corrected after CHECK_PART4_REGISTRATION.md (95af266); frozen (with this file's sha256) only when part 4 is inserted into MONITOR_PROTOCOL.md",
  "written": "2026-12-21",
  "protocol": "MONITOR_PROTOCOL part 4 (draft docs/research/monitor/part4/PART4_DRAFT.md)",
  "notation": {
   "o": "the cycle's origin: an NYSE day (a date of the ^GSPC daily file)",
   "o_plus_h": "o+20, o+63, o+252 = the 20th, 63rd, 252nd NYSE day after o for horizons of 4, 13 and 52 weeks; o-k = the k-th NYSE day before o",
-  "value": "X(d) = the last observation of X dated on or before d, and not older than its maximum age (daily 5 calendar days, weekly 8); otherwise X(d) is missing (4.6)",
+  "value": "X(d) = the last observation of X dated on or before d, and not older than its maximum age (daily 5 calendar days, weekly 8); otherwise X(d) is missing; monthly series: month m counts on d only when its lag has passed AND it had been published by d (4.6 item 1)",
+  "frozen": "every quantity that defines an event at o (chosen market, groups, X, J, XM, m_0, m_h, trend sign, both rates) is computed once at the cycle and frozen (4.6 item 3)",
+  "comparison1": "false = level event, left out of comparison 1's deciding set (4.8 item 2); still asked, scored and shown",
   "TR": "TR(A; d1, d2) = A(d2)/A(d1) - 1 on the adjusted close (both values read from one download)",
   "h": "the horizon in weeks: 4, 13 or 52, or a window named in the event"
  },
@@ -191,27 +193,9 @@
    "status": "same fetch (situations inputs)",
    "note": ""
   },
-  "XLF": {
-   "source": "Yahoo XLF, daily adjusted close (dividends reinvested)",
-   "store_file": "situations-data:D_XLF.csv -> forecast-data:D_XLF.csv",
-   "frequency": "daily",
-   "kind": "total-return level",
-   "first_date": "1998-12-22",
-   "status": "same fetch (situations inputs)",
-   "note": ""
-  },
   "XLI": {
    "source": "Yahoo XLI, daily adjusted close (dividends reinvested)",
    "store_file": "situations-data:D_XLI.csv -> forecast-data:D_XLI.csv",
-   "frequency": "daily",
-   "kind": "total-return level",
-   "first_date": "1998-12-22",
-   "status": "same fetch (situations inputs)",
-   "note": ""
-  },
-  "XLK": {
-   "source": "Yahoo XLK, daily adjusted close (dividends reinvested)",
-   "store_file": "situations-data:D_XLK.csv -> forecast-data:D_XLK.csv",
    "frequency": "daily",
    "kind": "total-return level",
    "first_date": "1998-12-22",
@@ -245,12 +229,12 @@
    "status": "same fetch (situations inputs)",
    "note": ""
   },
-  "XLY": {
-   "source": "Yahoo XLY, daily adjusted close (dividends reinvested)",
-   "store_file": "situations-data:D_XLY.csv -> forecast-data:D_XLY.csv",
+  "KBE": {
+   "source": "Yahoo KBE, daily adjusted close (dividends reinvested)",
+   "store_file": "situations-data:D_KBE.csv -> forecast-data:D_KBE.csv",
    "frequency": "daily",
    "kind": "total-return level",
-   "first_date": "1998-12-22",
+   "first_date": "2005-11-15",
    "status": "same fetch (situations inputs)",
    "note": ""
   },
@@ -335,6 +319,96 @@
    "status": "new",
    "note": "first month from the monthly copy monitor-data:Y_XRT.csv; the daily file is expected to start in that month"
   },
+  "SMH": {
+   "source": "Yahoo SMH, daily adjusted close",
+   "store_file": "forecast-data:D_SMH.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2000-06",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_SMH.csv"
+  },
+  "IGV": {
+   "source": "Yahoo IGV, daily adjusted close",
+   "store_file": "forecast-data:D_IGV.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2001-07",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_IGV.csv"
+  },
+  "VOX": {
+   "source": "Yahoo VOX, daily adjusted close",
+   "store_file": "forecast-data:D_VOX.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2004-09",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_VOX.csv"
+  },
+  "KRE": {
+   "source": "Yahoo KRE, daily adjusted close",
+   "store_file": "forecast-data:D_KRE.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-06",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_KRE.csv"
+  },
+  "KIE": {
+   "source": "Yahoo KIE, daily adjusted close",
+   "store_file": "forecast-data:D_KIE.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2005-11",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_KIE.csv"
+  },
+  "ITA": {
+   "source": "Yahoo ITA, daily adjusted close",
+   "store_file": "forecast-data:D_ITA.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-05",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_ITA.csv"
+  },
+  "XBI": {
+   "source": "Yahoo XBI, daily adjusted close",
+   "store_file": "forecast-data:D_XBI.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-02",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_XBI.csv"
+  },
+  "XME": {
+   "source": "Yahoo XME, daily adjusted close",
+   "store_file": "forecast-data:D_XME.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-06",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_XME.csv"
+  },
+  "GDX": {
+   "source": "Yahoo GDX, daily adjusted close",
+   "store_file": "forecast-data:D_GDX.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2006-05",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_GDX.csv"
+  },
+  "IYR": {
+   "source": "Yahoo IYR, daily adjusted close",
+   "store_file": "forecast-data:D_IYR.csv",
+   "frequency": "daily",
+   "kind": "total-return level",
+   "first_date": "2000-06",
+   "status": "new",
+   "note": "Macro Compass industry ETF (macro/registry.py INDUSTRIES); first month from the monthly copy monitor-data:Y_IYR.csv"
+  },
   "HG_F": {
    "source": "Yahoo HG=F, front copper futures, daily close (continuous front contract, price)",
    "store_file": "forecast-data:D_HG_F.csv",
@@ -381,12 +455,13 @@
     "control"
    ],
    "trend_reading": "sign of FEDTARGET(o) - FEDTARGET(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "FEDTARGET now",
     "FEDFUNDS last monthly average"
    ],
    "asked": "every cycle",
-   "note": "card 3 asks 'at least 0.25 lower'; every change of the target range since it began (2008-12-16) has been 0.25 or more, so one event serves both cards; the 1982-2008 target (DFEDTAR) also moved in smaller steps, which count as lower here"
+   "note": "card 1 names FEDFUNDS (monthly effective rate), card 3 scores on FEDFUNDS; the target range's top is used: the effective rate moves by basis points without a policy change. Card 3 asks 'at least 0.25 lower'; every change of the target range since it began (2008-12-16) has been 0.25 or more, so one event serves both cards; the 1982-2008 target (DFEDTAR) also moved in smaller steps, which count as lower here"
   },
   {
    "id": "C1_Y10_UP",
@@ -411,6 +486,7 @@
     "control"
    ],
    "trend_reading": "sign of DGS10(o) - DGS10(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "DGS10 now and its changes over 20/63/252 NYSE days"
    ],
@@ -441,6 +517,7 @@
     "control"
    ],
    "trend_reading": "sign of TR(SPY; o-252, o) - TR(SHY; o-252, o)",
+   "comparison1": true,
    "sheet_shows": [
     "both 20/63/252-day total returns"
    ],
@@ -472,6 +549,7 @@
     "control"
    ],
    "trend_reading": "sign of N(o) - N(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "N now and its 13- and 52-week changes"
    ],
@@ -502,13 +580,14 @@
     "card1",
     "control"
    ],
-   "trend_reading": "sign of the mean over the three of close(o)/close(o-252) - 1",
+   "trend_reading": "state reading: the count at o >= 2 counts as up",
+   "comparison1": false,
    "sheet_shows": [
     "today's count (reported, not scored: card 1)",
     "each fund's distance from its 12-month high"
    ],
    "asked": "every cycle",
-   "note": "card 1 says 'Compass window'; the 12-month high is read on daily closes here"
+   "note": "card 1 says 'Compass window'; the 12-month high is read on daily closes here; level event: out of comparison 1's deciding set (part 4, 4.8 item 2)"
   },
   {
    "id": "C1_CORE_CPI_UP",
@@ -522,7 +601,7 @@
    "series": [
     "CPILFENS"
    ],
-   "comparison": "q(m_h) > q(m_0); q(m) = 100 x (CPILFENS(m)/CPILFENS(m-12) - 1); m_d = the latest month whose last day + 15 calendar days <= d",
+   "comparison": "q(m_h) > q(m_0); q(m) = 100 x (CPILFENS(m)/CPILFENS(m-12) - 1); m_d = the latest month that counts on d by part 4 section 4.6 item 1 (its last day + 15 calendar days <= d AND published by d)",
    "horizons": [
     4,
     13,
@@ -533,12 +612,13 @@
     "control"
    ],
    "trend_reading": "sign of q(m_0) - q(m_0 - 12)",
+   "comparison1": true,
    "sheet_shows": [
     "q(m_0)",
     "which month m_h will be"
    ],
    "asked": "every cycle",
-   "note": "not asked at a horizon where m_h = m_0 (no release in the window; known at the origin from the lag rule)"
+   "note": "not asked at a horizon where m_h = m_0 (no release in the window: the outcome would be known at o)"
   },
   {
    "id": "C1_USD_DOWN",
@@ -563,6 +643,7 @@
     "control"
    ],
    "trend_reading": "sign of DTWEXBGS(o) - DTWEXBGS(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes, date of the last published value"
    ],
@@ -592,6 +673,7 @@
     "control"
    ],
    "trend_reading": "sign of GLD(o) - GLD(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -624,6 +706,7 @@
     "control"
    ],
    "trend_reading": "sign of HG_F(o) - HG_F(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -653,6 +736,7 @@
     "control"
    ],
    "trend_reading": "sign of DGS10(o) - DGS10(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "DGS10 now and changes"
    ],
@@ -681,6 +765,7 @@
     "control"
    ],
    "trend_reading": "sign of the same correlation over (o-63, o]",
+   "comparison1": true,
    "sheet_shows": [
     "the correlation over the last 13 and 52 weeks"
    ],
@@ -710,6 +795,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "each of the three 13-week changes so far"
    ],
@@ -739,12 +825,13 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "the S&P 500's 12-month change",
     "10 x the 12-month change of GS10 (the card's 'given')"
    ],
    "asked": "every cycle",
-   "note": ""
+   "note": "card 2 names SPY; the price index is used"
   },
   {
    "id": "C2_US_LAGS_EAFE",
@@ -770,6 +857,7 @@
     "control"
    ],
    "trend_reading": "sign of TR(EFA; o-252, o) - TR(SPY; o-252, o)",
+   "comparison1": true,
    "sheet_shows": [
     "both 20/63/252-day total returns"
    ],
@@ -799,6 +887,7 @@
     "control"
    ],
    "trend_reading": "sign of DEXUSEU(o) - DEXUSEU(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -828,6 +917,7 @@
     "control"
    ],
    "trend_reading": "sign of DEXJPUS(o-252) - DEXJPUS(o)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -856,13 +946,14 @@
     "card2",
     "control"
    ],
-   "trend_reading": "sign of q(m_0) - q(m_0 - 12)",
+   "trend_reading": "state reading: q(m_0) >= 3.0 counts as up",
+   "comparison1": false,
    "sheet_shows": [
     "q(m_0)",
     "which month m_h will be"
    ],
    "asked": "every cycle",
-   "note": "asked at every horizon (a release need not fall in the window)"
+   "note": "level event: out of comparison 1's deciding set (part 4, 4.8 item 2); not asked at a horizon where m_h = m_0 (the outcome q(m_0) >= 3.0 is on the sheet)"
   },
   {
    "id": "C2_FWD_INFL_UP",
@@ -887,6 +978,7 @@
     "control"
    ],
    "trend_reading": "sign of T5YIFR(o) - T5YIFR(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -917,6 +1009,7 @@
     "control"
    ],
    "trend_reading": "sign of (DGS10-DGS2)(o) - (DGS10-DGS2)(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "the spread now and its changes"
    ],
@@ -947,6 +1040,7 @@
     "control"
    ],
    "trend_reading": "sign of the same correlation over (o-63, o]",
+   "comparison1": true,
    "sheet_shows": [
     "the correlation over the last 20, 63 and 252 NYSE days"
    ],
@@ -975,12 +1069,13 @@
     "card3",
     "control"
    ],
-   "trend_reading": "sign of VIXCLS(o) - VIXCLS(o-252)",
+   "trend_reading": "state reading: VIXCLS(o) > 25 counts as up",
+   "comparison1": false,
    "sheet_shows": [
     "VIX now, its 252-day high and low"
    ],
    "asked": "every cycle",
-   "note": ""
+   "note": "level event: out of comparison 1's deciding set (part 4, 4.8 item 2)"
   },
   {
    "id": "C3_MOVE_EXTENDS",
@@ -1014,11 +1109,12 @@
     "control"
    ],
    "trend_reading": "sign of r_m x (X_m(o) - X_m(o-252)) (the chosen move with or against its own 12-month change)",
+   "comparison1": true,
    "sheet_shows": [
     "which market is chosen, its r, s and z"
    ],
    "asked": "every cycle",
-   "note": "the card's 'panel' is the fixed list of markets held here (markets with a free daily source)"
+   "note": "the card's 'panel' is the fixed list of markets held here (markets with a free daily source); the market, r, s and z are computed once from the sheet's data and frozen (part 4, 4.6 item 3); if fewer than 5 markets qualify on the sheet, the event is not asked that cycle"
   },
   {
    "id": "C3_SPX_DOWN10",
@@ -1043,6 +1139,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -1070,6 +1167,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "largest fall on closes in the last 20 and 63 NYSE days"
    ],
@@ -1097,6 +1195,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "largest fall on closes in the last 63 and 252 NYSE days"
    ],
@@ -1124,6 +1223,7 @@
     "control"
    ],
    "trend_reading": "sign of sd over (o-20, o] - sd over (o-252, o]",
+   "comparison1": true,
    "sheet_shows": [
     "both realised volatilities"
    ],
@@ -1152,6 +1252,7 @@
     "control"
    ],
    "trend_reading": "sign of VIXCLS(o) - VIXCLS(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "VIX now, changes"
    ],
@@ -1179,6 +1280,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "X, NYSE days to X (counted on the weekday calendar), whether X is a quarterly expiry (March, June, September, December)"
    ],
@@ -1206,6 +1308,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "X"
    ],
@@ -1233,6 +1336,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "J"
    ],
@@ -1260,6 +1364,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "J, XM"
    ],
@@ -1274,19 +1379,30 @@
    "questions": [
     "card4-Q7"
    ],
-   "sentence": "Over 4 weeks, the sector funds with the best 6-month return do worse than those with the worst.",
+   "sentence": "Over 4 weeks, the five industry funds with the best 6-month return do worse than the five with the worst.",
    "series": [
-    "XLB",
-    "XLE",
-    "XLF",
+    "SMH",
+    "IGV",
+    "VOX",
+    "KBE",
+    "KRE",
+    "KIE",
+    "ITB",
+    "XRT",
+    "IYT",
     "XLI",
-    "XLK",
-    "XLP",
+    "ITA",
+    "XLE",
     "XLU",
+    "XLP",
     "XLV",
-    "XLY"
+    "XBI",
+    "XLB",
+    "XME",
+    "GDX",
+    "IYR"
    ],
-   "comparison": "rank the nine funds by TR over (o-126, o]; top 4 and bottom 4 (ties: list order). Event: mean TR over (o, o+20] of the top 4 < mean of the bottom 4",
+   "comparison": "rank the 20 Macro Compass industry funds by TR over (o-126, o] (a fund needs 126 daily returns; at least 16 must qualify, else the event is not asked); top 5 and bottom 5 (ties: list order); the two groups are frozen at the cycle. Event: mean TR over (o, o+20] of the top 5 < mean of the bottom 5",
    "horizons": [
     4
    ],
@@ -1294,12 +1410,13 @@
     "card4",
     "control"
    ],
-   "trend_reading": "sign of (mean 252-day TR of the top 4) - (mean of the bottom 4) at o",
+   "trend_reading": "sign of (mean 252-day TR of the top 5) - (mean of the bottom 5) at o",
+   "comparison1": true,
    "sheet_shows": [
     "the two groups and their 6-month returns"
    ],
    "asked": "every cycle (4 weeks only)",
-   "note": "card 4 names the five best and five worst of the Macro Compass industry ETFs (not held daily); the nine original sector funds, top and bottom four, are the stand-in; June to August are tallied apart in reports"
+   "note": "card 4 names the five best and five worst of the Macro Compass industry ETFs (macro/registry.py INDUSTRIES, the same 20 funds); June to August are tallied apart in reports"
   },
   {
    "id": "C4_STOCKS_BONDS_FALL",
@@ -1323,6 +1440,7 @@
     "control"
    ],
    "trend_reading": "sign of TR(SPY; o-252, o)",
+   "comparison1": true,
    "sheet_shows": [
     "both 13- and 52-week total returns"
    ],
@@ -1351,6 +1469,7 @@
     "control"
    ],
    "trend_reading": "sign of (GS10-GS2)(M-1) - (GS10-GS2)(M-13)",
+   "comparison1": true,
    "sheet_shows": [
     "(GS10-GS2) of the last published month"
    ],
@@ -1378,6 +1497,7 @@
     "control"
    ],
    "trend_reading": "sign of WALCL(o) - WALCL(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -1405,6 +1525,7 @@
     "control"
    ],
    "trend_reading": "sign of GSPC(o) - GSPC(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -1434,6 +1555,7 @@
     "control"
    ],
    "trend_reading": "sign of DCOILWTICO(o) - DCOILWTICO(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],
@@ -1452,7 +1574,7 @@
    "series": [
     "UNRATE_FR"
    ],
-   "comparison": "g(m_h) >= 0.5; g(m) = UNRATE_FR(m) - min(UNRATE_FR(m-12), ..., UNRATE_FR(m-1)); m_d = the latest month whose last day + 7 calendar days <= d; h = 63 NYSE days",
+   "comparison": "g(m_h) >= 0.5; g(m) = UNRATE_FR(m) - min(UNRATE_FR(m-12), ..., UNRATE_FR(m-1)); m_d = the latest month that counts on d by part 4 section 4.6 item 1 (its last day + 7 calendar days <= d AND published by d); h = 63 NYSE days",
    "horizons": [
     13
    ],
@@ -1460,7 +1582,8 @@
     "card5",
     "control"
    ],
-   "trend_reading": "sign of g(m_0) - g(m_0 - 12)",
+   "trend_reading": "state reading: g(m_0) >= 0.5 counts as up",
+   "comparison1": true,
    "sheet_shows": [
     "g(m_0)",
     "the board's sahm tile (3-month form) for reference"
@@ -1491,6 +1614,7 @@
     "control"
    ],
    "trend_reading": "sign of X(o) - X(o-63) (the event's own 13-week direction)",
+   "comparison1": true,
    "sheet_shows": [
     "13-week change",
     "CFTC net speculative length against a year ago (shown; the positioning part is logged text)"
@@ -1521,6 +1645,7 @@
     "control"
    ],
    "trend_reading": "sign of X(o) - X(o-63)",
+   "comparison1": true,
    "sheet_shows": [
     "13-week change"
    ],
@@ -1550,6 +1675,7 @@
     "control"
    ],
    "trend_reading": "sign of X(o) - X(o-63)",
+   "comparison1": true,
    "sheet_shows": [
     "13-week change"
    ],
@@ -1579,6 +1705,7 @@
     "control"
    ],
    "trend_reading": "sign of CC_F(o) - CC_F(o-252)",
+   "comparison1": true,
    "sheet_shows": [
     "level, changes"
    ],

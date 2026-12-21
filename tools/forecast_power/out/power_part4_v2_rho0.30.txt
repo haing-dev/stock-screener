@@ -1,0 +1,41 @@
+# power_part4 v2 (registered test; seed 20261221, worlds 2000 per skill, rho 0.30, tau 0.25)
+deciding events (4-week windows): control 32, of which 29 in comparison 1 (level events out); per card {'card1': 9, 'card2': 7, 'card3': 6, 'card4': 6, 'card5': 6}
+calibration: S=0.00 control skill 0.0001, playbook skill 0.0000; S=0.02 control skill 0.0202, playbook skill 0.0203; S=0.05 control skill 0.0502, playbook skill 0.0504; S=0.10 control skill 0.1002, playbook skill 0.1007
+
+## true skill S = 0.00
+look | comparison 1: shown / shown-small / not-to-work | pooled: shown / shown-small / not-to-work | single playbooks card1..card5: not-to-work (52 only) | single playbooks: p below 0.05/3 (printed only, never a label) | answers: comp1 / card1..5 / pooled
+26 | 0.011 / 0.001 / 0.752 | 0.013 / 0.000 / 0.764 | 0.000 0.000 0.000 0.000 0.000 | 0.022 0.018 0.029 0.024 0.023 | 753 / 234 / 182 / 156 / 155 / 156 / 883
+39 | 0.009 / 0.000 / 0.921 | 0.010 / 0.002 / 0.931 | 0.000 0.000 0.000 0.000 0.000 | 0.018 0.017 0.026 0.024 0.015 | 1130 / 351 / 273 / 234 / 233 / 234 / 1325
+52 | 0.007 / 0.002 / 0.978 | 0.007 / 0.004 / 0.978 | 0.451 0.377 0.324 0.296 0.302 | 0.018 0.018 0.021 0.018 0.018 | 1507 / 468 / 364 / 312 / 311 / 312 / 1767
+any 'shown' (comparison 1 or 3) at any of the three looks: 0.038
+any single playbook 'shown not to work' at 52 cycles: 0.882
+answers at the 13-cycle report: 376 / 117 / 91 / 78 / 77 / 78 / 441
+
+## true skill S = 0.02
+look | comparison 1: shown / shown-small / not-to-work | pooled: shown / shown-small / not-to-work | single playbooks card1..card5: not-to-work (52 only) | single playbooks: p below 0.05/3 (printed only, never a label) | answers: comp1 / card1..5 / pooled
+26 | 0.232 / 0.000 / 0.013 | 0.277 / 0.000 / 0.011 | 0.000 0.000 0.000 0.000 0.000 | 0.113 0.115 0.100 0.112 0.095 | 753 / 234 / 182 / 156 / 155 / 156 / 883
+39 | 0.371 / 0.000 / 0.012 | 0.427 / 0.000 / 0.012 | 0.000 0.000 0.000 0.000 0.000 | 0.154 0.141 0.127 0.131 0.119 | 1130 / 351 / 273 / 234 / 233 / 234 / 1325
+52 | 0.480 / 0.000 / 0.010 | 0.562 / 0.000 / 0.009 | 0.011 0.011 0.013 0.014 0.010 | 0.190 0.179 0.146 0.153 0.134 | 1507 / 468 / 364 / 312 / 311 / 312 / 1767
+any 'shown' (comparison 1 or 3) at any of the three looks: 0.805
+any single playbook 'shown not to work' at 52 cycles: 0.055
+answers at the 13-cycle report: 376 / 117 / 91 / 78 / 77 / 78 / 441
+
+## true skill S = 0.05
+look | comparison 1: shown / shown-small / not-to-work | pooled: shown / shown-small / not-to-work | single playbooks card1..card5: not-to-work (52 only) | single playbooks: p below 0.05/3 (printed only, never a label) | answers: comp1 / card1..5 / pooled
+26 | 0.703 / 0.000 / 0.000 | 0.757 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.000 | 0.295 0.250 0.219 0.221 0.216 | 753 / 234 / 182 / 156 / 155 / 156 / 883
+39 | 0.880 / 0.000 / 0.000 | 0.905 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.000 | 0.422 0.347 0.297 0.307 0.295 | 1130 / 351 / 273 / 234 / 233 / 234 / 1325
+52 | 0.955 / 0.000 / 0.000 | 0.975 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.001 | 0.527 0.446 0.387 0.399 0.385 | 1507 / 468 / 364 / 312 / 311 / 312 / 1767
+any 'shown' (comparison 1 or 3) at any of the three looks: 0.997
+any single playbook 'shown not to work' at 52 cycles: 0.001
+answers at the 13-cycle report: 376 / 117 / 91 / 78 / 77 / 78 / 441
+
+## true skill S = 0.10
+look | comparison 1: shown / shown-small / not-to-work | pooled: shown / shown-small / not-to-work | single playbooks card1..card5: not-to-work (52 only) | single playbooks: p below 0.05/3 (printed only, never a label) | answers: comp1 / card1..5 / pooled
+26 | 0.966 / 0.000 / 0.000 | 0.980 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.000 | 0.573 0.467 0.411 0.402 0.432 | 753 / 234 / 182 / 156 / 155 / 156 / 883
+39 | 0.998 / 0.000 / 0.000 | 1.000 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.000 | 0.753 0.635 0.584 0.567 0.601 | 1130 / 351 / 273 / 234 / 233 / 234 / 1325
+52 | 1.000 / 0.000 / 0.000 | 1.000 / 0.000 / 0.000 | 0.000 0.000 0.000 0.000 0.000 | 0.876 0.764 0.717 0.714 0.731 | 1507 / 468 / 364 / 312 / 311 / 312 / 1767
+any 'shown' (comparison 1 or 3) at any of the three looks: 1.000
+any single playbook 'shown not to work' at 52 cycles: 0.000
+answers at the 13-cycle report: 376 / 117 / 91 / 78 / 77 / 78 / 441
+
+runtime 61 s

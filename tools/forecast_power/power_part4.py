@@ -1,38 +1,32 @@
-"""Power check for MONITOR_PROTOCOL part 4 (scored forecasts), on INVENTED forecasts only.
+"""Power check for MONITOR_PROTOCOL part 4 (scored forecasts), on INVENTED forecasts only. Version 2 (2026-12-21).
 
-Written 2026-12-21 with the draft of part 4 (docs/research/monitor/part4/PART4_DRAFT.md), before any code of the forecast
-layer and before any forecast exists. Nothing here reads a market series. Every assumption is a named constant below and
-is restated in docs/research/monitor/part4/POWER_PART4.md.
+Version 1 (commit 8de64b9; outputs out/power_part4_rho*.txt, out/power_part4_boot4_null_rho0.30.txt, kept unchanged)
+compared answer sets and tests and led to the choice "4-week answers decide, t-test on cycle means". Version 2 simulates
+the test AS IT WILL BE REGISTERED after the independent check (CHECK_PART4_REGISTRATION.md, 95af266):
+  - M1  comparison 1 (control against the base rates) leaves out the three level events (field "comparison1": false in
+        macro/forecasts/events_v1.json); they stay in comparisons 2a-2e and 3;
+  - M6  "shown" only for comparisons 1 and 3: Holm over these two at 0.05/3 per look AND the 90% interval of the skill
+        above 0; "shown not to work" for 1 and 3: one-sided test of "skill >= 0.02" rejected with a Holm-adjusted p (over
+        1 and 3) below 0.05/3; both at once = "shown, but below the useful size" (not shown); single playbooks: no
+        label at 26 and 39 cycles, at 52 cycles "shown not to work" if the one-sided test of "skill >= 0.02" rejects at
+        0.05/5, never "shown";
+  - M10 Newey-West lag 1 cycle in every deciding comparison;
+  - S2  both baselines clipped to [0.02, 0.98] before any Brier score (no effect here: invented usual rates lie in
+        0.15-0.85);
+  - S3  the skill = mean d / mean over the same cycles of the per-cycle mean Brier of B; the interval is centred on it.
+The world (unchanged from version 1): structure read from events_v1.json (who answers which event, at which windows);
+one cycle every 28 days; per event a usual rate p0 ~ U(P0_LO, P0_HI); outcome over k four-week blocks y = 1{X > z},
+X = sum of k block shocks / sqrt(k), block shock = sqrt(RHO) * s_e * G_b + sqrt(1 - RHO) * eps; the control sees
+X + sigma_c * eta, a playbook sees the same and its own X + sigma_p * eta'; each states the exact conditional chance;
+three runs add logit noise TAU, are clipped to [0.02, 0.98] and averaged. sigma_c and sigma_p are calibrated so that
+the control's Brier skill against the usual rate, and each playbook's against the control, equal S.
+The trend-conditional rate is taken equal to the usual rate (comparison 1 is run once).
+This model is the pessimistic end of the range; the independent check's own model (tools/forecast_power/check/) is the
+optimistic end (POWER_PART4.md section 6).
 
-Structure taken from macro/forecasts/events_v1.json: which analyst answers which event at which horizons. Per cycle (one
-every 28 days) every analyst answers its events; the control answers all of them. An answer resolves after its window;
-a checkpoint at cycle N reads every answer resolved by then.
-
-Invented world (per replication):
-  - each event e has a usual rate p0_e ~ U(P0_LO, P0_HI), known exactly (the comparator 'usual rate');
-  - its outcome over a window of k four-week blocks starting at cycle c is y = 1{X > z_e}, X = sum of k block shocks / sqrt(k),
-    block shock u_{e,b} = sqrt(RHO) * s_e * G_b + sqrt(1 - RHO) * eps_{e,b}  (G_b common to all events in block b, s_e = +-1),
-    so windows that overlap share shocks (13 weeks: 3 blocks, 52 weeks: 13 blocks) and events of one cycle are correlated;
-  - the control sees T_c = X + sigma_c * eta; a playbook analyst sees the same T_c and its own T_p = X + sigma_p * eta';
-    each states the exact conditional probability, then each of three runs adds logit noise N(0, TAU^2), is clipped to
-    [0.02, 0.98], and the three are averaged (part 4: three runs, mean, clipping);
-  - sigma_c is set so that the control's Brier skill against the usual rate equals the target S, and sigma_p so that the
-    playbook's Brier skill against the control equals S (skill = 1 - mean Brier(A) / mean Brier(B), measured on 600,000
-    invented answers). S = 0 for the control means: some information exactly offset by run noise.
-Deciding statistic per comparison (method "t", the one part 4 registers): d_c = mean over the comparison's resolved answers of
-cycle c of Brier(B) - Brier(A); one-sided t-test of mean d_c > 0 with a Newey-West variance and N - 1 degrees of freedom;
-90% interval of the skill = (mean d -+ t_0.95 x se) / mean Brier(B). Method "boot4" (stationary block bootstrap of whole
-cycles, mean block 4, centred p) is kept only to show why it was not chosen: it rejects too often with 13-52 cycles.
-Answer sets ("variants"): "4" = answers whose window is at most about 4 weeks (4-week horizon, to X, X to X+5): windows
-of different cycles do not overlap; "4+13" adds 13-week and other windows up to about 4 months; "all" adds 52 weeks.
-Labels: shown = Holm-adjusted p < alpha over the seven comparisons AND the interval's lower end > 0; shown not to work =
-the interval's upper end < SMALLEST (0.02); else undecided. Two alpha settings: 0.05 at every look, and 0.05 / 3 at each
-of three looks (26, 39, 52 cycles), which is what part 4 registers.
-
-Run: python3 tools/forecast_power/power_part4.py                       (main run: rho 0.30, 2,000 replications, about 2 minutes)
-     python3 tools/forecast_power/power_part4.py --rho 0.1 --reps 1000      (and --rho 0.5: sensitivity, about 1.5-2 minutes each)
-     python3 tools/forecast_power/power_part4.py --skills 0 --reps 300 --methods t,boot4   (why not the bootstrap)
-Seed fixed (SEED); output in tools/forecast_power/out/. Needs numpy and scipy.
+Run: python3 tools/forecast_power/power_part4.py                  (rho 0.30, 2,000 worlds per skill level, a few minutes)
+     python3 tools/forecast_power/power_part4.py --rho 0.1 --reps 1000   (and --rho 0.5)
+Seed fixed (SEED); output tools/forecast_power/out/power_part4_v2_rho<rho>.txt. Needs numpy and scipy.
 """
 import argparse
 import json
@@ -41,38 +35,37 @@ import time
 
 import numpy as np
 from scipy.stats import norm
+from scipy.stats import t as tdist
 
 SEED = 20261221
 P0_LO, P0_HI = 0.15, 0.85      # assumption: spread of usual rates over events
-RHO = 0.30                     # assumption: correlation of outcome shocks of different events inside one block (sensitivity 0.10, 0.50)
+RHO = 0.30                     # assumption: correlation of different events' shocks inside one 4-week block
 TAU = 0.25                     # assumption: run-to-run noise of one AI answer on the logit scale
 RUNS = 3
 CLIP = (0.02, 0.98)
 SKILLS = [0.0, 0.02, 0.05, 0.10]
-CHECKS = [13, 26, 39, 52]
-METHODS = ["boot4", "t"]        # stationary block bootstrap (mean block 4 cycles) | t-test with Newey-West variance
-VARIANTS = {"4": ("4", "to X", "X to X+5"), "4+13": ("4", "to X", "X to X+5", "13", "to J", "month M+3", "J to XM+1"),
-            "all": None}
-NWLAG = {"4": 1, "4+13": 4, "all": 14}   # Newey-West lag (cycles) per variant: the longest resolution lag in it
+LOOKS = [26, 39, 52]
+REPORT = 13                    # descriptive report, no label
 SMALLEST = 0.02                # smallest useful Brier skill (convention of part 4)
 ALPHA = 0.05
-LOOKS = 3                      # deciding looks at 26, 39 and 52 cycles: a second label set uses ALPHA / LOOKS at each look
-# window classes: (span in 4-week blocks, cycles until resolved)
-CLASS = {"4": (1, 1), "13": (3, 4), "52": (13, 14), "to X": (1, 1), "X to X+5": (1, 2), "to J": (3, 4),
-         "J to XM+1": (3, 7), "month M+3": (3, 5)}
-SEASONAL_SHARE = 3.5 / 12.0    # share of cycles with an origin from 1 October to 14 January
+NLOOKS = 3
+NWLAG = 1                      # M10
+DECIDING = ("4", "to X", "X to X+5")          # 4-week answers (4.8 item 3)
+CLASS = {"4": (1, 1), "to X": (1, 1), "X to X+5": (1, 2)}   # (span in 4-week blocks, cycles until resolved)
 ANALYSTS = ["card1", "card2", "card3", "card4", "card5"]
-COMPS = ["control vs usual rate"] + ["%s vs control" % a for a in ANALYSTS] + ["five playbooks pooled vs control"]
+COMPS = ["control vs base rates"] + ["%s vs control" % a for a in ANALYSTS] + ["five playbooks pooled vs control"]
 
 
 def load_structure(path):
     ev = json.load(open(path))["events"]
-    events = []
+    out = []
     for e in ev:
-        hs = [str(h) for h in e["horizons"]]
-        events.append(dict(id=e["id"], cards=["card%d" % c for c in e["cards"]], classes=hs,
-                           seasonal=e["asked"].startswith("only in cycles")))
-    return events
+        hs = [str(h) for h in e["horizons"] if str(h) in DECIDING]
+        if not hs:
+            continue
+        out.append(dict(id=e["id"], cards=["card%d" % c for c in e["cards"]], classes=hs,
+                        comp1=e.get("comparison1", True)))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ forecasts
@@ -120,56 +113,25 @@ def calibrate(target, f, lo=-3.0, hi=6.0, it=30):
     return np.exp(0.5 * (lo + hi))
 
 
-# ------------------------------------------------------------------------------------------------ bootstrap
-def stationary_idx(n, L, B, rng):
-    """B x n matrix of cycle indices (circular stationary bootstrap, mean block L)."""
-    idx = np.empty((B, n), dtype=np.int64)
-    idx[:, 0] = rng.integers(0, n, B)
-    newb = rng.random((B, n)) < 1.0 / L
-    starts = rng.integers(0, n, (B, n))
-    for j in range(1, n):
-        idx[:, j] = np.where(newb[:, j], starts[:, j], (idx[:, j - 1] + 1) % n)
-    return idx
-
-
-def test(SA, SB, CN, idx):
-    """SA, SB: per-cycle sums of Brier (analyst, comparator); CN: per-cycle counts. -> p, skill, lo, hi."""
-    n = CN.sum()
-    if n == 0:
-        return 1.0, np.nan, np.nan, np.nan
-    D = (SB.sum() - SA.sum()) / n
-    sk = 1 - SA.sum() / SB.sum()
-    a, b, c = SA[idx].sum(1), SB[idx].sum(1), CN[idx].sum(1)
-    ok = c > 0
-    Ds = (b[ok] - a[ok]) / c[ok]
-    p = (1 + np.sum(Ds - D >= D)) / (1 + ok.sum())
-    sks = 1 - a[ok] / b[ok]
-    lo, hi = np.percentile(sks, [5, 95])
-    return p, sk, lo, hi
-
-
-def ttest_nw(SA, SB, CN, lag):
-    """Per-cycle mean differences d_c = (SB_c - SA_c) / CN_c (cycles with answers, equal weight); one-sided t-test of
-    mean d > 0 with a Newey-West (Bartlett) variance of the given lag and N - 1 degrees of freedom. -> p, skill, lo, hi
-    (lo, hi = 90% interval of the skill: (mean d -+ t_0.95 x se) / mean per-answer Brier of the comparator)."""
-    from scipy.stats import t as tdist
+# ------------------------------------------------------------------------------------------------ test (4.8 items 4-6)
+def nw_test(SA, SB, CN, lag=NWLAG):
+    """Per-cycle mean differences d_c = (SB_c - SA_c) / CN_c over cycles with answers. -> dict with
+    p (one-sided, H0 mean d <= 0), p_nw (one-sided, H0 skill >= SMALLEST), skill, lo, hi (90% interval of the skill)."""
     ok = CN > 0
     n = int(ok.sum())
     if n < 3:
-        return 1.0, np.nan, np.nan, np.nan
+        return None
     d = (SB[ok] - SA[ok]) / CN[ok]
+    bb = np.mean(SB[ok] / CN[ok])                       # S3: mean over cycles of the per-cycle mean Brier of B
     m = d.mean()
     e = d - m
     v = np.dot(e, e) / n
     for j in range(1, min(lag, n - 1) + 1):
         v += 2 * (1 - j / (lag + 1)) * np.dot(e[j:], e[:-j]) / n
     se = np.sqrt(max(v, 1e-18) / n)
-    tt = m / se
-    p = tdist.sf(tt, n - 1)
-    bb = SB[ok].sum() / CN[ok].sum()
     q = tdist.ppf(0.95, n - 1)
-    sk = 1 - SA[ok].sum() / SB[ok].sum()
-    return p, sk, (m - q * se) / bb, (m + q * se) / bb
+    return dict(p=tdist.sf(m / se, n - 1), p_nw=tdist.cdf((m - SMALLEST * bb) / se, n - 1),
+                skill=m / bb, lo=(m - q * se) / bb, hi=(m + q * se) / bb)
 
 
 def holm(ps):
@@ -184,153 +146,142 @@ def holm(ps):
     return adj
 
 
-# ------------------------------------------------------------------------------------------------ one replication
-def replicate(events, sig, rng, Bn, n_cycles, rho):
+def labels(res, N):
+    """Registered labels at look N for the seven comparisons: 'shown', 'shown_small', 'notwork', 'undecided', 'none'."""
+    out = ["none"] * 7
+    a = ALPHA / NLOOKS
+    two = [0, 6]
+    if all(res[i] is not None for i in two):
+        ps = holm([res[i]["p"] for i in two])
+        pn = holm([res[i]["p_nw"] for i in two])
+        for k, i in enumerate(two):
+            sh = ps[k] < a and res[i]["lo"] > 0
+            nw = pn[k] < a
+            out[i] = "shown_small" if (sh and nw) else "shown" if sh else "notwork" if nw else "undecided"
+    for i in range(1, 6):
+        if N == 52 and res[i] is not None:
+            out[i] = "notwork" if res[i]["p_nw"] < ALPHA / 5 else "undecided"
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ one world
+def replicate(events, sig, rng, n_cycles, rho):
     ne = len(events)
-    nb = n_cycles + 20
+    nb = n_cycles + 4
     p0 = rng.uniform(P0_LO, P0_HI, ne)
     z = norm.isf(p0)
     sgn = rng.choice([-1.0, 1.0], ne)
     G = rng.standard_normal(nb)
     U = np.sqrt(rho) * sgn[:, None] * G[None, :] + np.sqrt(1 - rho) * rng.standard_normal((ne, nb))
     cs = np.concatenate([np.zeros((ne, 1)), np.cumsum(U, 1)], 1)
-    seasonal_on = rng.random(n_cycles) < SEASONAL_SHARE
     sc, sp = sig
-    # items: list of arrays per comparison key
-    rows = []   # (cycle, lag, class number, event index, span)
-    cls = list(CLASS)
+    rows = []
     for ei, e in enumerate(events):
         for cl in e["classes"]:
             span, lag = CLASS[cl]
             for c in range(n_cycles):
-                if e["seasonal"] and not seasonal_on[c]:
-                    continue
-                rows.append((c, lag, cls.index(cl), ei, span))
-    rows = np.array(rows)
-    c_, lag_, cl_, ei_, span_ = rows.T
+                rows.append((c, lag, ei, span))
+    c_, lag_, ei_, span_ = np.array(rows).T
     x = (cs[ei_, c_ + span_] - cs[ei_, c_]) / np.sqrt(span_)
     y = (x > z[ei_]).astype(float)
     tc = x + sc * rng.standard_normal(len(x))
     pc = runs_mean(cond_prob(tc / sc ** 2, 1 / sc ** 2, z[ei_]), rng)
-    bs_u = (p0[ei_] - y) ** 2
+    bs_u = (np.clip(p0[ei_], *CLIP) - y) ** 2           # S2
     bs_c = (pc - y) ** 2
     bs_p = {}
-    for a in ANALYSTS:   # each playbook analyst: own information and own runs on its own events
+    for a in ANALYSTS:
         tp = x + sp * rng.standard_normal(len(x))
         pp = runs_mean(cond_prob(tc / sc ** 2 + tp / sp ** 2, 1 / sc ** 2 + 1 / sp ** 2, z[ei_]), rng)
         bs_p[a] = (pp - y) ** 2
-    card_of = [set(e["cards"]) for e in events]
-    mine = {a: np.array([a in card_of[i] for i in ei_]) for a in ANALYSTS}
+    comp1 = np.array([events[i]["comp1"] for i in ei_])
+    mine = {a: np.array([a in events[i]["cards"] for i in ei_]) for a in ANALYSTS}
     res = {}
-    for N in CHECKS:
+    for N in [REPORT] + LOOKS:
         done = (c_ + lag_) <= N
-        idx4 = stationary_idx(N, 4, Bn, rng) if "boot4" in METHODS else None
-        for variant, keep in VARIANTS.items():
-            use = done if keep is None else done & np.isin(cl_, [cls.index(k) for k in keep])
-            def sums(mask, a_bs, b_bs):
-                SA = np.bincount(c_[mask], a_bs[mask], N)
-                SB = np.bincount(c_[mask], b_bs[mask], N)
-                CN = np.bincount(c_[mask], None, N).astype(float)
-                return SA, SB, CN
-            groups = [sums(use, bs_c, bs_u)]
-            for a in ANALYSTS:
-                groups.append(sums(use & mine[a], bs_p[a], bs_c))
-            pooled = [np.zeros(N), np.zeros(N), np.zeros(N)]
-            for g in groups[1:]:
-                for k in range(3):
-                    pooled[k] = pooled[k] + g[k]
-            groups.append(tuple(pooled))
-            for M in METHODS:
-                out = [test(*g, idx4) if M == "boot4" else ttest_nw(*g, NWLAG[variant]) for g in groups]
-                ps = np.array([o[0] for o in out])
-                adj = holm(ps)
-                for al, tag in ((ALPHA, M), (ALPHA / LOOKS, M + "/looks")):
-                    lab = []
-                    for o, pa in zip(out, adj):
-                        if pa < al and o[2] > 0:
-                            lab.append(1)
-                        elif o[3] < SMALLEST:
-                            lab.append(-1)
-                        else:
-                            lab.append(0)
-                    res[(N, variant, tag)] = (np.array(lab), np.array([o[1] for o in out]), np.array([g[2].sum() for g in groups]),
-                                              ps)
+
+        def sums(mask, a_bs, b_bs):
+            return (np.bincount(c_[mask], a_bs[mask], N), np.bincount(c_[mask], b_bs[mask], N),
+                    np.bincount(c_[mask], None, N).astype(float))
+        groups = [sums(done & comp1, bs_c, bs_u)]
+        for a in ANALYSTS:
+            groups.append(sums(done & mine[a], bs_p[a], bs_c))
+        pooled = [sum(g[k] for g in groups[1:]) for k in range(3)]
+        groups.append(tuple(pooled))
+        res[N] = ([nw_test(*g) for g in groups], [g[2].sum() for g in groups])
     return res
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=2000)
-    ap.add_argument("--boot", type=int, default=999, help="bootstrap resamples (method boot4 only)")
     ap.add_argument("--rho", type=float, default=RHO)
     ap.add_argument("--events", default=os.path.join(os.path.dirname(__file__), "..", "..", "macro", "forecasts", "events_v1.json"))
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "out"))
     ap.add_argument("--skills", default=",".join(str(s) for s in SKILLS))
-    ap.add_argument("--methods", default="t", help="t and/or boot4, comma-separated (boot4 is slow and over-rejects: section 3 of POWER_PART4.md)")
     a = ap.parse_args()
     t0 = time.time()
     rng = np.random.default_rng(SEED)
     events = load_structure(a.events)
-    global METHODS
-    METHODS = a.methods.split(",")
     skills = [float(s) for s in a.skills.split(",")]
-    # calibration (independent of rho: skill is a property of one answer)
     cal = {}
     for s in skills:
         sc = calibrate(s, lambda sg: skill_of(sg, None, 600000, np.random.default_rng(SEED + 1)))
-        if s == 0:
-            sp = 1e6      # no extra information: the playbook equals the control in expectation (own runs)
-        else:
-            sp = calibrate(s, lambda sg: skill_of(sc, sg, 600000, np.random.default_rng(SEED + 2), "control"))
+        sp = 1e6 if s == 0 else calibrate(s, lambda sg: skill_of(sc, sg, 600000, np.random.default_rng(SEED + 2), "control"))
         chk_c = skill_of(sc, None, 600000, np.random.default_rng(SEED + 3))
         chk_p = skill_of(sc, sp, 600000, np.random.default_rng(SEED + 3), "control") if s > 0 else 0.0
         cal[s] = (sc, sp, chk_c, chk_p)
-        print("calibration S=%.2f: sigma_c %.3f (check %.4f), sigma_p %.3g (check %.4f)" % (s, sc, chk_c, sp, chk_p), flush=True)
-    results = {}
+        print("calibration S=%.2f: sigma_c %.3f (skill %.4f), sigma_p %.3g (skill %.4f)" % (s, sc, chk_c, sp, chk_p), flush=True)
+    cnt = {k: sum(k in e["cards"] for e in events) for k in ANALYSTS}
+    lines = ["# power_part4 v2 (registered test; seed %d, worlds %d per skill, rho %.2f, tau %.2f)" % (SEED, a.reps, a.rho, TAU),
+             "deciding events (4-week windows): control %d, of which %d in comparison 1 (level events out); per card %s"
+             % (len(events), sum(e["comp1"] for e in events), cnt),
+             "calibration: " + "; ".join("S=%.2f control skill %.4f, playbook skill %.4f" % (s, cal[s][2], cal[s][3]) for s in skills), ""]
     for s in skills:
-        acc = {}
+        L = {N: {k: np.zeros(7) for k in ("shown", "shown_small", "notwork", "rawpass")} for N in LOOKS}
+        nsum = {N: np.zeros(7) for N in [REPORT] + LOOKS}
+        ever13 = 0
+        any_pb_nw52 = 0
         for r in range(a.reps):
-            res = replicate(events, cal[s][:2], rng, a.boot, max(CHECKS), a.rho)
-            for k, (lab, sk, n, ps) in res.items():
-                A = acc.setdefault(k, dict(shown=np.zeros(7), notwork=np.zeros(7), any_shown=0, n=np.zeros(7), sk=np.zeros(7), raw=np.zeros(7)))
-                A["raw"] += ps < ALPHA
-                A["shown"] += lab == 1
-                A["notwork"] += lab == -1
-                A["any_shown"] += int((lab == 1).any())
-                A["n"] += n
-                A["sk"] += np.nan_to_num(sk)
-            if s == 0:   # looks across checkpoints: ever 'shown' at 26, 39 or 52 (sequential looks)
-                for variant in VARIANTS:
-                    for M in [m + x for m in METHODS for x in ("", "/looks")]:
-                        for looks in ((26, 39, 52), (26, 52), (39, 52)):
-                            ever = any((res[(N, variant, M)][0] == 1).any() for N in looks)
-                            key = ("ever", looks, variant, M)
-                            acc.setdefault(key, dict(count=0))["count"] += int(ever)
-            if (r + 1) % 100 == 0:
-                print("  S=%.2f rep %d (%.0f s)" % (s, r + 1, time.time() - t0), flush=True)
-        results[s] = acc
+            res = replicate(events, cal[s][:2], rng, max(LOOKS), a.rho)
+            ev = False
+            for N in LOOKS:
+                R, n = res[N]
+                nsum[N] += np.array(n)
+                lab = labels(R, N)
+                for i, l in enumerate(lab):
+                    if l in ("shown", "shown_small", "notwork"):
+                        L[N][l][i] += 1
+                    if R[i] is not None and R[i]["p"] < ALPHA / NLOOKS:
+                        L[N]["rawpass"][i] += 1
+                if lab[0] == "shown" or lab[6] == "shown":
+                    ev = True
+                if N == 52 and any(lab[i] == "notwork" for i in range(1, 6)):
+                    any_pb_nw52 += 1
+            ever13 += ev
+            nsum[REPORT] += np.array(res[REPORT][1])
+            if (r + 1) % 500 == 0:
+                print("  S=%.2f world %d (%.0f s)" % (s, r + 1, time.time() - t0), flush=True)
+        R_ = a.reps
+        lines.append("## true skill S = %.2f" % s)
+        lines.append("look | comparison 1: shown / shown-small / not-to-work | pooled: shown / shown-small / not-to-work | "
+                     "single playbooks card1..card5: not-to-work (52 only) | single playbooks: p below 0.05/3 (printed only, never a label) | answers: comp1 / card1..5 / pooled")
+        for N in LOOKS:
+            g = L[N]
+            lines.append("%d | %.3f / %.3f / %.3f | %.3f / %.3f / %.3f | %s | %s | %s" % (
+                N, g["shown"][0] / R_, g["shown_small"][0] / R_, g["notwork"][0] / R_,
+                g["shown"][6] / R_, g["shown_small"][6] / R_, g["notwork"][6] / R_,
+                " ".join("%.3f" % (g["notwork"][i] / R_) for i in range(1, 6)),
+                " ".join("%.3f" % (g["rawpass"][i] / R_) for i in range(1, 6)),
+                " / ".join("%.0f" % (x / R_) for x in nsum[N])))
+        lines.append("any 'shown' (comparison 1 or 3) at any of the three looks: %.3f" % (ever13 / R_))
+        lines.append("any single playbook 'shown not to work' at 52 cycles: %.3f" % (any_pb_nw52 / R_))
+        lines.append("answers at the 13-cycle report: %s" % " / ".join("%.0f" % (x / R_) for x in nsum[REPORT]))
+        lines.append("")
+    lines.append("runtime %.0f s" % (time.time() - t0))
     os.makedirs(a.out, exist_ok=True)
-    lines = ["# power_part4 output (seed %d, reps %d, bootstrap %d, rho %.2f, tau %.2f, %d events)" % (SEED, a.reps, a.boot, a.rho, TAU, len(events)),
-             "calibration: " + "; ".join("S=%.2f sigma_c=%.3f (control skill %.4f) sigma_p=%.3g (playbook skill %.4f)" % (s, cal[s][0], cal[s][2], cal[s][1], cal[s][3]) for s in skills), ""]
-    for s in skills:
-        acc = results[s]
-        for variant in VARIANTS:
-            for M in [m + x for m in METHODS for x in ("", "/looks")]:
-                lines.append("## S=%.2f variant=%s method=%s   (cells: P(shown) / P(shown not to work) / P(raw one-sided p < 0.05); mean resolved answers)" % (s, variant, M))
-                lines.append("cycles | " + " | ".join(COMPS) + " | any shown")
-                for N in CHECKS:
-                    A = acc[(N, variant, M)]
-                    sh, nw, rw, nn = A["shown"] / a.reps, A["notwork"] / a.reps, A["raw"] / a.reps, A["n"] / a.reps
-                    lines.append("%d | " % N + " | ".join("%.3f/%.3f/%.3f (n %.0f)" % (x, y, w, m) for x, y, w, m in zip(sh, nw, rw, nn))
-                                 + " | %.3f" % (A["any_shown"] / a.reps))
-                if s == 0:
-                    for looks in ((26, 39, 52), (26, 52), (39, 52)):
-                        lines.append("ever shown at looks %s (any comparison): %.3f" % (looks, acc[("ever", looks, variant, M)]["count"] / a.reps))
-                lines.append("")
     txt = "\n".join(lines)
-    open(os.path.join(a.out, "power_part4_rho%.2f.txt" % a.rho), "w").write(txt + "\n")
+    open(os.path.join(a.out, "power_part4_v2_rho%.2f.txt" % a.rho), "w").write(txt + "\n")
     print(txt)
-    print("runtime %.0f s" % (time.time() - t0))
 
 
 if __name__ == "__main__":
