@@ -1,21 +1,23 @@
-"""Smoke test for tools/bbgq/jobs/b3_datacheck_v1.py (B3 stage 1 data check; docs/research/b3/STAGE1_DATA_CHECK.md).
+"""Smoke test for tools/bbgq/jobs/b3_datacheck_v2.py (B3 stage 1 data check; docs/research/b3/STAGE1_DATA_CHECK.md;
+version 2 = version 1 with the corrections of docs/research/b3/CHECK_B3_DATACHECK_V1.md).
 
 Everything here is INVENTED: mock Bloomberg workbooks (one block per held-back row of the real registered list
-tools/bbgq/untouched_markets.csv, plus the support rows) are built into a real bbgdata catalog with bbgdata.build;
-the LSEG side is a mock catalog / manifest / LOCK / long tables written directly in the lsegdata layout. No licensed
-data. Checks:
-  T1  counts and dates of the report equal the generation parameters (months, to 2010, from 2011, first, last,
-      missing, gap bound); planted states: short, gap, invalid, absent, copy group, label mismatch, wrong series,
-      LSEG copy, guessed codes, a held-back LSEG row without its flag (seal warning)
-  T2  rule words, REPLACE and SUPPORT lines for planted markets; the 45 markets; every registered row reported
-  T3  a planted attempt to print a value is refused: Report cells (float, numpy float, bool, decimal text, scientific
-      text, nan), META values, and a whole run where one cell carries a float -> only "SELF-CHECK FAIL", no table
-  T4  the seal is not opened: catalog mode opens exactly the 7 metadata files, never a table; a planted open of a
-      sealed table and a planted write are refused by the guard; Panel is never built; sealed_access.log and every
-      file under work/ are unchanged; presence mode opens design tables only and gives the exact design gap
-  T5  locks: mock locks -> MISMATCH + NOT AS REGISTERED; with the registered ids patched to the mock ids -> AS
-      REGISTERED; a catalog edited after the build -> DOES NOT MATCH
-  T6  the job as the PC runner runs it (cwd = local, lib/, BBG_WORK), exit 0, END line, its own sha256 printed
+tools/bbgq/untouched_markets.csv, plus the support rows and two Korea bond futures) are built into a real bbgdata
+catalog with bbgdata.build; the LSEG side is a mock catalog / manifest / LOCK / long tables written directly in the
+lsegdata layout. No licensed data. Checks:
+  T1  counts and dates equal the generation parameters; planted states (short, gap, invalid, absent, copy group, label
+      mismatch, guessed ticker, daily, LSEG wrong series / copy / invalid / missing flag / short / duplicate rows)
+  T2  rule words, REPLACE, SUPPORT, EXTRA (split, S9), NOTE lines; the 45 markets; every registered row reported
+  T3  planted values refused (cells, META values, wider decimal scan S1, a float in a count or a note)
+  T4  seal: only the metadata files are opened, no table, no Panel, no write, sealed_access.log unchanged; a planted
+      sealed read gives one NOT COMPLETE line
+  T5  locks: MISMATCH / AS REGISTERED / catalog edited
+  T6  the job as the PC runner runs it; with pandas / numpy made unimportable it still completes (S7)
+  M1  commodity value = n/a;  M2 far point per root (FARPOINT lines, far_long, a planted cocoa case);
+  M3  fail closed: one line per missing or malformed input, nothing echoed; JOB ERROR line for other errors;
+  M4  no presence pass in the code, an inherited B3_PRESENCE changes nothing;
+  S1  free-text routes (source, file, EXTRA names) withheld unless they have the expected shape;
+  S2  count bounds;  S3 forward route = new code;  S4 guess / no licensed words;  S5 seal warnings by code
 
 python3 tests/b3_datacheck_smoke.py [--keep]     prints "B3 DATACHECK SMOKE OK"
 """
@@ -38,14 +40,14 @@ import pandas as pd
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BBGQ = os.path.join(REPO, "tools", "bbgq")
-JOB = os.path.join(BBGQ, "jobs", "b3_datacheck_v1.py")
+JOB = os.path.join(BBGQ, "jobs", "b3_datacheck_v2.py")
 sys.path[:0] = [os.path.join(BBGQ, "lib"), os.path.join(REPO, "tools", "lseg")]
 import bbgdata  # noqa: E402
 import lsegdata  # noqa: E402
 
 
 def load_job():
-    spec = importlib.util.spec_from_file_location("b3_datacheck_v1", JOB)
+    spec = importlib.util.spec_from_file_location("b3_datacheck_v2", JOB)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -85,7 +87,11 @@ PLANT = {
     ("3", "YieldsExtra", "RUGE10Y Index"): ("invalid", None),
     ("3", "YieldsExtra", "GSAB10YR Index"): ("absent", None),
     ("1", "Curves", "KW1 Comdty"): ("label", (1990, 1, 442)),
+    ("1", "Curves", "CC6 Comdty"): ("short", (2005, 1, 60)),            # M2: cocoa's ~12m points short ...
+    ("5", "ComCurve", "CC6 Comdty"): ("short", (2005, 1, 60)),          # ... while CC12 (about 2.4 years) is long
 }
+KOREA_BBG = [("3", "RatesFutExtra", "KE1 Comdty", "Korea 3y 1st ?"), ("3", "RatesFutExtra", "KAA1 Comdty",
+                                                                         "Korea 10y 1st ?")]
 COPY_GROUP = [("3", "YieldsExtra", t) for t in ("GTWN10Y Index", "PDSF10YR Index", "GCOL10Y Index",
                                                 "CLGB10Y Index", "GRPE10Y Index")]
 SUPPORT = [("2", "EconIntl", tk, lab) for tk, lab in J.BBG_CPI.values()] + \
@@ -98,7 +104,7 @@ def bbg_blocks():
     blocks = {}
     for r in rows:
         blocks.setdefault((r["file"], r["sheet"]), []).append((r["ticker"], r["label"]))
-    for f, s, tk, lab in SUPPORT:
+    for f, s, tk, lab in SUPPORT + KOREA_BBG:
         blocks.setdefault((f, s), []).append((tk, lab))
     return blocks
 
@@ -159,7 +165,9 @@ def write_bbg(bbg_dir):
 LSEG_PLANT = {"M|HP:CCc6|CLOSE": "wrong-series", "M|RH:TRY3M=|BID": "copy", "M|RH:HUF3M=|BID": "invalid",
               "M|RH:PEN=|BID": "noflag", "M|DS:GSFCEXR|X": "short"}
 LSEG_DUP = "M|RH:CNY=|BID"            # also present as a secondary copy from another file
-LSEG_EXTRA = ["M|HP:OJc1|CLOSE", "M|RH:ILS=|BID"]       # held back, not among the 45 markets
+LSEG_EXTRA = ["M|HP:OJc1|CLOSE", "M|RH:ILS=|BID",       # held back, not among the 45 markets
+              "M|HP:KTBc1|CLOSE", "M|HP:10TBc1|CLOSE",  # Korea bond futures: not flagged (S5)
+              "M|RH:RUB=|BID", "M|HP:CCc3|CLOSE"]        # RUB (no pattern: not flagged), cocoa c3 (not a candidate)
 
 
 def lseg_candidate_keys():
@@ -251,7 +259,7 @@ def write_lseg(work):
 
 # ------------------------------------------------------------------------------------------------ parsing
 COLS = ["market", "class", "kind", "role", "source", "where", "code", "field", "per", "status", "first", "last",
-        "months", "to2010", "from2011", "missing", "gap", "pmonths", "pgap", "identity", "enough", "note"]
+        "months", "to2010", "from2011", "missing", "gap", "identity", "enough", "note"]
 
 
 def rows_of(lines, kind="ROW"):
@@ -276,6 +284,50 @@ def tree_hash(d):
     return h
 
 
+# ------------------------------------------------------------------------------------------------ helpers for v2
+def edit_catalog(work, side, match, changes):
+    """Change fields of the catalog rows for which match(row) is true (the manifest is left as is)."""
+    p = os.path.join(work, side, "catalog.csv")
+    rows = list(csv.DictReader(open(p, newline="", encoding="utf-8")))
+    cols = list(rows[0].keys())
+    n = 0
+    for r in rows:
+        if match(r):
+            r.update(changes)
+            n += 1
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    open(p, "w", encoding="utf-8", newline="").write(buf.getvalue())
+    return n
+
+
+def add_catalog_row(work, side, changes):
+    p = os.path.join(work, side, "catalog.csv")
+    rows = list(csv.DictReader(open(p, newline="", encoding="utf-8")))
+    new = {c: "" for c in rows[0]}
+    new.update(changes)
+    rows.append(new)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()), lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    open(p, "w", encoding="utf-8", newline="").write(buf.getvalue())
+
+
+def produce_in(local, work=None):
+    return J.produce(work or os.path.join(local, "work"), local, "x" * 64, ("bbgdata-mock", "lsegdata-mock"))
+
+
+def copy_local(local, tmp, name):
+    dst = os.path.join(tmp, name)
+    shutil.copytree(local, dst)
+    return dst
+
+
 # ------------------------------------------------------------------------------------------------ main
 def main():
     keep = "--keep" in sys.argv
@@ -294,6 +346,7 @@ def main():
         lseg_lock = write_lseg(work)
         for f in ("untouched_markets.csv", "live_sources.csv"):
             shutil.copy(os.path.join(BBGQ, f), os.path.join(local, "lib", f))
+        shutil.copy(os.path.join(REPO, "tools", "lseg", "lseg_untouched.csv"), os.path.join(local, "lib"))
         shutil.copy(os.path.join(BBGQ, "lib", "bbgdata.py"), os.path.join(local, "lib"))
         shutil.copy(os.path.join(REPO, "tools", "lseg", "lsegdata.py"), os.path.join(local, "lib"))
         shutil.copy(JOB, os.path.join(local, "jobs"))
@@ -301,43 +354,37 @@ def main():
             open(os.path.join(work, root, "sealed_access.log"), "w").write("2026-11-01T00:00:00Z\tmock line\n")
         before = tree_hash(work)
         unt = os.path.join(local, "lib", "untouched_markets.csv")
+        lun = os.path.join(local, "lib", "lseg_untouched.csv")
+        src = open(JOB, encoding="utf-8").read()
 
-        # ---------------------------------------------------------------- T4 seal (catalog mode, in process)
+        # ---------------------------------------------------------------- T4 seal (in process)
         print("T4 seal")
-        panel_calls = []
-        orig_bp, orig_lp = bbgdata.Panel, lsegdata.Panel
+        panel_calls, pickle_calls = [], []
+        orig_bp, orig_lp, orig_rp = bbgdata.Panel, lsegdata.Panel, pd.read_pickle
 
         def no_panel(*a, **k):
             panel_calls.append(1)
             raise AssertionError("Panel must not be built")
-        bbgdata.Panel = lsegdata.Panel = no_panel
-        orig_rp = pd.read_pickle
-        pickle_calls = []
 
         def spy_rp(*a, **k):
             pickle_calls.append(a[0] if a else k)
             return orig_rp(*a, **k)
+        bbgdata.Panel = lsegdata.Panel = no_panel
         pd.read_pickle = spy_rp
         try:
-            lines, guard = J.run(work, unt, "catalog", "x" * 64, ("bbgdata-mock", "lsegdata-mock"))
+            lines, guard = J.run(work, unt, "x" * 64, ("bbgdata-mock", "lsegdata-mock"), lun)
         finally:
             bbgdata.Panel, lsegdata.Panel = orig_bp, orig_lp
             pd.read_pickle = orig_rp
         opened = sorted(os.path.relpath(p, os.path.realpath(local)) for p in set(guard.opened))
-        want = sorted(os.path.normcase(x) for x in [os.path.join("work", "bbg", "manifest.json"),
-                                                    os.path.join("work", "bbg", "LOCK"),
-                                                    os.path.join("work", "bbg", "catalog.csv"),
-                                                    os.path.join("work", "lseg", "manifest.json"),
-                                                    os.path.join("work", "lseg", "LOCK"),
-                                                    os.path.join("work", "lseg", "catalog.csv"),
-                                                    os.path.join("lib", "untouched_markets.csv")])
-        check("T4a catalog mode opens exactly the 7 metadata files", opened == want, opened)
-        check("T4b no table read (read_pickle never called), no Panel built", not pickle_calls and not panel_calls,
-              (pickle_calls, panel_calls))
+        want = sorted(os.path.normcase(x) for x in [
+            os.path.join("work", s, n) for s in ("bbg", "lseg") for n in ("manifest.json", "LOCK", "catalog.csv")] +
+            [os.path.join("lib", "untouched_markets.csv"), os.path.join("lib", "lseg_untouched.csv")])
+        check("T4a opens exactly the 6 metadata files + the two lists", opened == want, opened)
+        check("T4b no table read, no Panel built", not pickle_calls and not panel_calls, (pickle_calls, panel_calls))
         check("T4c nothing refused in a normal run", not guard.refused, guard.refused)
-        check("T4d sealed_access.log reported unchanged", any(l == "META | sealed_access_log | unchanged"
-                                                              for l in lines), "")
-        check("T4e every file under work/ unchanged (no write)", tree_hash(work) == before, "")
+        check("T4d sealed_access.log reported unchanged", "META | sealed_access_log | unchanged" in lines, "")
+        check("T4e every file under work/ unchanged", tree_hash(work) == before, "")
         g = J.Guard([os.path.join(work, "bbg", "catalog.csv")])
         with g:
             for path, mode, label in ((os.path.join(work, "bbg", "sealed", "monthly.pkl"), "rb", "sealed"),
@@ -351,24 +398,23 @@ def main():
                 except J.GuardError:
                     check("T4f guard refuses %s" % label, True)
             try:
-                pd.read_pickle(os.path.join(work, "bbg", "sealed", "monthly.pkl"))
-                check("T4g pandas read of a sealed table refused under the guard", False, "read")
+                pd.read_pickle(os.path.join(work, "bbg", "design", "monthly.pkl"))
+                check("T4g pandas read of a table refused under the guard", False, "read")
             except J.GuardError:
-                check("T4g pandas read of a sealed table refused under the guard", True)
+                check("T4g pandas read of a table refused under the guard", True)
         check("T4h open restored after the guard", open(os.path.join(work, "bbg", "LOCK")).read().strip() == bbg_lock,
               "")
-        # planted sealed read inside the check itself
         orig_check = J._check
 
-        def bad_check(rep, work_, u, mode):
+        def bad_check(rep_, work_, u, lu):
             open(os.path.join(work_, "bbg", "sealed", "monthly.pkl"), "rb")
         J._check = bad_check
         try:
-            bl, bg = J.run(work, unt, "catalog")
+            bl, bc = produce_in(local)
         finally:
             J._check = orig_check
-        check("T4i a planted sealed read stops the job (GUARD STOP, refused 1, no ROW)",
-              any(l.startswith("GUARD STOP") for l in bl) and not rows_of(bl) and len(bg.refused) == 1, bl[-6:])
+        check("T4i planted sealed read -> one line 'DATA CHECK NOT COMPLETE | guard | GuardError'",
+              bl == ["DATA CHECK NOT COMPLETE | guard | GuardError"] and bc == 0, bl)
         check("T4j work/ still unchanged", tree_hash(work) == before, "")
 
         # ---------------------------------------------------------------- T1 counts and dates
@@ -380,34 +426,29 @@ def main():
             x = find(R, **kw)
             return x[0] if len(x) == 1 else None
         r = one(source="BBG", code="SPGSIAP Index", where="1/Returns")
-        check("T1a normal BBG monthly: 1990-01..2026-10, 442 = 252 + 190, missing 0, gap 0, confirmed, enough yes",
+        check("T1a normal BBG monthly: 1990-01..2026-10, 442 = 252 + 190, missing 0, gap 0, confirmed, yes",
               r and (r["first"], r["last"], r["months"], r["to2010"], r["from2011"], r["missing"], r["gap"],
                      r["identity"], r["enough"]) == ("1990-01", "2026-10", "442", "252", "190", "0", "0",
                                                      "confirmed", "yes"), r)
         r = one(source="BBG", code="SPGSCCP Index", where="1/Returns")
-        check("T1b short series: 100 months (96 + 4), enough no", r and (r["first"], r["last"], r["months"],
-                                                                         r["to2010"], r["from2011"], r["enough"]) ==
+        check("T1b short: 100 months (96 + 4), enough no", r and (r["first"], r["last"], r["months"], r["to2010"],
+                                                                  r["from2011"], r["enough"]) ==
               ("2003-01", "2011-04", "100", "96", "4", "no"), r)
         r = one(source="BBG", code="SPGSLHP Index", where="1/Returns")
         check("T1c gap: 437 months, missing 5, gap bound <=5", r and (r["months"], r["missing"], r["gap"],
                                                                      r["enough"]) == ("437", "5", "<=5", "yes"), r)
         r = one(source="BBG", code="RUGE10Y Index")
-        check("T1d invalid block: status invalid, identity no data", r and (r["status"], r["identity"],
-                                                                            r["enough"]) == ("invalid", "no data",
-                                                                                             "no"), r)
+        check("T1d invalid: status invalid, identity no data", r and (r["status"], r["identity"], r["enough"]) ==
+              ("invalid", "no data", "no"), r)
         r = one(source="BBG", code="GSAB10YR Index")
-        check("T1e absent block: not in catalog", r and (r["status"], r["identity"]) == ("absent", "not in catalog"),
-              r)
+        check("T1e absent: not in catalog", r and (r["status"], r["identity"]) == ("absent", "not in catalog"), r)
         cps = [one(source="BBG", code=c[2]) for c in COPY_GROUP]
-        check("T1f copy group of 5 tickers: status copy, identity copy, 0 months",
-              all(c and (c["status"], c["identity"], c["months"], c["enough"]) == ("copy", "copy", "0", "no")
-                  for c in cps), cps)
+        check("T1f copy group of 5: copy, 0 months", all(c and (c["status"], c["identity"], c["months"], c["enough"])
+                                                         == ("copy", "copy", "0", "no") for c in cps), cps)
         r = one(source="BBG", code="KW1 Comdty", where="1/Curves")
-        check("T1g label mismatch: identity label differs, enough no", r and (r["identity"], r["enough"]) ==
-              ("label differs", "no"), r)
+        check("T1g label mismatch -> label differs", r and (r["identity"], r["enough"]) == ("label differs", "no"), r)
         r = one(source="BBG", code="GVTL10YR Index")
-        check("T1h guessed ticker ('?'): identity guess, enough no", r and (r["identity"], r["enough"]) ==
-              ("guess", "no"), r)
+        check("T1h guessed ticker -> guess", r and (r["identity"], r["enough"]) == ("guess", "no"), r)
         r = one(source="BBG", code="CC1 Comdty", where="6/DailyFutures")
         nd = len(pd.bdate_range("2008-01-01", "2010-12-31"))
         ns = len(pd.bdate_range("2011-01-01", "2012-12-31"))
@@ -415,198 +456,324 @@ def main():
               r and r["months"] == "-" and r["enough"] == "-" and
               r["note"].startswith("daily: %d days to 2010 / %d days from 2011" % (nd, ns)), r)
         r = one(source="LSEG", code="GSCCEXR")
-        check("T1j0 LSEG where = file/function", r and r["where"] == "L1a/DS", r)
-        check("T1j LSEG normal: 1985-01..2026-10, 502 = 312 + 190, confirmed, yes",
-              r and (r["first"], r["last"], r["months"], r["to2010"], r["from2011"], r["identity"], r["enough"]) ==
-              ("1985-01", "2026-10", "502", "312", "190", "confirmed", "yes"), r)
+        check("T1j LSEG normal: L1a/DS, 1985-01..2026-10, 502 = 312 + 190, confirmed, yes",
+              r and (r["where"], r["first"], r["last"], r["months"], r["to2010"], r["from2011"], r["identity"],
+                     r["enough"]) == ("L1a/DS", "1985-01", "2026-10", "502", "312", "190", "confirmed", "yes"), r)
         r = one(source="LSEG", code="CCc6")
-        check("T1k LSEG wrong series", r and (r["status"], r["identity"], r["enough"]) ==
-              ("wrong-series", "wrong series", "no"), r)
+        check("T1k LSEG wrong series", r and (r["identity"], r["enough"]) == ("wrong series", "no"), r)
         r = one(source="LSEG", code="TRY3M=")
         check("T1l LSEG copy", r and (r["identity"], r["enough"]) == ("copy", "no"), r)
         r = one(source="LSEG", code="HUF3M=")
         check("T1m LSEG invalid", r and (r["status"], r["identity"]) == ("invalid", "no data"), r)
         r = one(source="LSEG", code="PEN=", kind="spot")
-        check("T1n held-back LSEG row without its flag: identity flag missing + seal warning",
+        check("T1n held-back LSEG row without its flag -> flag missing + seal warning",
               r and r["identity"] == "flag missing" and
               any(l.startswith("META | seal_warning") and "PEN=" in l for l in lines), r)
         r = one(source="LSEG", code="GSFCEXR")
         check("T1o LSEG short (108 months): enough no", r and (r["months"], r["enough"]) == ("108", "no"), r)
         r = one(source="LSEG", code="CHCONPRCF")
-        check("T1p guessed LSEG code: identity guess", r and r["identity"] == "guess", r)
+        check("T1p guessed LSEG code -> guess", r and r["identity"] == "guess", r)
         r = one(source="LSEG", code="CNY=", kind="spot")
-        check("T1q duplicate LSEG rows: primary reported, note says 2 rows",
-              r and r["months"] == "502" and "2 catalog rows" in r["note"], r)
+        check("T1q duplicate LSEG rows: primary reported, note 2 rows", r and r["months"] == "502" and
+              "2 catalog rows" in r["note"], r)
         r = one(source="BBG", code="BZSTSETA Index")
-        check("T1r policy rate listed as info with its note", r and r["kind"] == "policy_rate" and
-              "never counted" in r["note"], r)
+        check("T1r policy rate is info", r and r["kind"] == "policy_rate" and "never counted" in r["note"], r)
         r = one(source="LSEG", code="LAH3MTH")
-        check("T1s LME 3-month point listed as far_3m, not counted as far", r and r["kind"] == "far_3m" and
-              "not counted as far" in r["note"], r)
+        check("T1s LME 3-month point = far_3m, not far", r and r["kind"] == "far_3m", r)
 
-        # ---------------------------------------------------------------- T2 words, replace, support
-        print("T2 rule words and lists")
+        # ---------------------------------------------------------------- M1, M2
+        print("M1 / M2")
         M = {p[0]: p for p in rows_of(lines, "MARKET")}
-        check("T2a 45 MARKET lines", len(M) == 45, len(M))
-        check("T2b MARKETS as registered for the 3 classes",
-              sum(1 for l in lines if l.startswith("MARKETS |") and l.endswith("as registered")) == 3, "")
+        check("M1a every commodity value = n/a", all(M[m][4] == "n/a" for m in J.COMMODITIES),
+              [M[m][4] for m in J.COMMODITIES])
+        check("M1b TOTAL commodity value: n/a 11, yes 0",
+              any(l.startswith("TOTAL | markets | commodity | value |") and "| yes 0 |" in l and "| n/a 11" in l
+                  for l in lines), [l for l in lines if "commodity | value" in l])
         unt_rows = list(csv.DictReader(open(unt, newline="", encoding="utf-8")))
+        far = sorted((r_["file"], r_["sheet"], r_["ticker"]) for r_ in unt_rows
+                     if J.classify_bbg(r_) and J.classify_bbg(r_)[2] == "far")
+        want_far = sorted([("1", "Curves", "%s%d Comdty" % (k, v)) for k, v in J.FAR_CURVES.items()] +
+                          [("5", "ComCurve", "%s%d Comdty" % (k, v)) for k, v in J.FAR_COMCURVE.items()])
+        check("M2a far = registered ~12m generics only (22 rows)", far == want_far, far)
+        check("M2b registered file 1 ~12m generics = build_bloomberg.py ALT",
+              all(("%s%d Comdty" % (k, v)) in open(os.path.join(REPO, "docs", "data_requests", "build_bloomberg.py"))
+                  .read() for k, v in J.FAR_CURVES.items()), "")
+        r = one(source="BBG", code="CC12 Comdty", where="5/ComCurve")
+        check("M2c ComCurve CC12 = far_long (info, not counted)", r and r["kind"] == "far_long" and
+              r["enough"] == "yes" and "not counted as far" in r["note"], r)
+        r = one(source="BBG", code="LA12 Comdty", where="5/ComCurve")
+        check("M2d ComCurve LA12 = far (monthly root)", r and r["kind"] == "far", r)
+        check("M2e cocoa: ~12m points short, CC12 long, LSEG c6 wrong series -> carry no licensed",
+              M["cocoa"][3] == "no licensed" and "not served far" in M["cocoa"][6], M["cocoa"])
+        fp = {p[0]: p for p in rows_of(lines, "FARPOINT")}
+        check("M2f FARPOINT per root: cocoa CC6 / CC6 / HP:CCc6; gasoil QS13 / QS12 / HP:LGOc12; LME none",
+              len(fp) == 11 and fp["cocoa"][2] == "file 1 Curves CC6 Comdty" and
+              fp["cocoa"][3] == "file 5 ComCurve CC6 Comdty" and fp["cocoa"][4] == "LSEG HP:CCc6" and
+              fp["gasoil"][2] == "file 1 Curves QS13 Comdty" and fp["gasoil"][3] == "file 5 ComCurve QS12 Comdty"
+              and fp["aluminium"][4].startswith("LSEG none"), fp.get("cocoa"))
+
+        # ---------------------------------------------------------------- T2 / S3 / S4 words and lists
+        print("T2 words and lists")
+        check("T2a 45 MARKET lines", len(M) == 45, len(M))
+        check("T2b MARKETS as registered", sum(1 for l in lines if l.startswith("MARKETS |") and
+                                                l.endswith("as registered")) == 3, "")
         nb = len(find(R, source="BBG", role="set-aside"))
         check("T2c every registered held-back row reported once (%d)" % len(unt_rows), nb == len(unt_rows), nb)
-        check("T2d soybean meal: return index not served -> trend no, value no, econ no; carry yes",
-              M["soybean meal"][2:6] == ["no", "yes", "no", "no"], M["soybean meal"])
-        check("T2e cocoa: short BBG index but LSEG GSCCEXR serves -> trend yes", M["cocoa"][2] == "yes", M["cocoa"])
-        check("T2f aluminium carry yes from BBG far points (LME 3-month not needed)", M["aluminium"][3] == "yes",
-              M["aluminium"])
-        check("T2g bond words: South Africa (yield absent) trend no; Korea trend open, econ open",
-              M["South Africa"][2] == "no" and M["Korea"][2] == "open" and M["Korea"][5] == "open",
+        check("T2d soybean meal: trend no licensed, carry yes, value n/a, econ no licensed",
+              M["soybean meal"][2:6] == ["no licensed", "yes", "n/a", "no licensed"], M["soybean meal"])
+        check("T2e cocoa trend yes via LSEG GSCCEXR", M["cocoa"][2] == "yes", M["cocoa"])
+        check("S4a South Africa (yield absent) trend no licensed; Korea trend open, econ open",
+              M["South Africa"][2] == "no licensed" and M["Korea"][2] == "open" and M["Korea"][5] == "open",
               (M["South Africa"], M["Korea"]))
-        check("T2h Taiwan bond (copy) -> yield not served -> all no", M["Taiwan"][2:6] == ["no"] * 4, M["Taiwan"])
-        check("T2i Thailand bond (guessed ticker only) -> no", M["Thailand"][2] == "no", M["Thailand"])
-        check("T2j India bond value: GIND10YR confirmed + India CPI confirmed -> value yes",
-              M["India"][4] == "yes", M["India"])
-        check("T2k currency: TRY trend yes (spot + forwards), econ open", M["TRY"][2] == "yes" and M["TRY"][5] ==
-              "open", M["TRY"])
+        check("S4b Taiwan (copy) -> no licensed", M["Taiwan"][2:6] == ["no licensed"] * 4, M["Taiwan"])
+        check("S4c Thailand (guessed ticker only, long enough) -> guess", M["Thailand"][2:6] == ["guess"] * 4,
+              M["Thailand"])
+        check("T2f India bond value yes (yield + CPI confirmed)", M["India"][4] == "yes", M["India"])
+        check("S3a TRY trend and carry = new code (forwards), value yes, econ open",
+              M["TRY"][2:6] == ["new code", "new code", "yes", "open"], M["TRY"])
+        check("S3b RUB (forwards guessed, LSEG none) -> carry guess", M["RUB"][3] == "guess", M["RUB"])
+        check("S4d NOTE lines: words and the free sources not checked",
+              any(l.startswith("NOTE | words:") for l in lines) and
+              any(l.startswith("NOTE | free sources not checked") and "stooq" in l for l in lines), "")
+        check("T2g LME carry note on the metals' MARKET line", "cash vs 3-month" in M["zinc"][6], M["zinc"])
         rp = {(p[0], p[2]): p for p in rows_of(lines, "REPLACE")}
-        check("T2l REPLACE South Africa yield_long proposes ZA10YT=RR", ("South Africa", "yield_long") in rp and
-              "ZA10YT=RR" in rp[("South Africa", "yield_long")][5], rp.get(("South Africa", "yield_long")))
-        check("T2m REPLACE soybean meal return_index names BCOMSM and no LSEG pull",
-              ("soybean meal", "return_index") in rp and "BCOMSM Index ok/confirmed/60 months" in rp[("soybean meal", "return_index")][3] and
-              "none pulled" in rp[("soybean meal", "return_index")][4], rp.get(("soybean meal", "return_index")))
-        check("T2n no REPLACE line for a served input (cocoa return_index)", ("cocoa", "return_index") not in rp, "")
+        check("T2h REPLACE South Africa yield_long proposes ZA10YT=RR", "ZA10YT=RR" in
+              rp.get(("South Africa", "yield_long"), ["", "", "", "", "", ""])[5], rp.get(("South Africa",
+                                                                                         "yield_long")))
+        check("T2i REPLACE soybean meal return_index names BCOMSM with its months",
+              "BCOMSM Index ok/confirmed/60 months" in rp.get(("soybean meal", "return_index"), ["", "", "", ""])[3],
+              rp.get(("soybean meal", "return_index")))
         sp = {p[0]: p for p in rows_of(lines, "SUPPORT")}
-        check("T2o SUPPORT: 19 countries; Korea CPI from LSEG yes; Russia CPI guess -> open",
-              len(sp) == 19 and sp["Korea"][1].startswith("local_cpi yes") and sp["Russia"][1].startswith(
-                  "local_cpi open"), (len(sp), sp.get("Korea"), sp.get("Russia")))
-        ex = [l for l in lines if l.startswith("EXTRA | LSEG")]
-        check("T2p EXTRA lists held-back LSEG codes outside the 45 markets", ex and "HP:OJc1" in ex[0] and
-              "RH:ILS=" in ex[0] and " | 2 | " in ex[0], ex)
-        check("T2q no BBG held-back rows outside the registered list",
-              any(l == "EXTRA | BBG | held-back rows outside the expected tickers | 0" for l in lines), "")
+        check("T2j SUPPORT 19 countries; Korea CPI yes; Russia open", len(sp) == 19 and
+              sp["Korea"][1].startswith("local_cpi yes") and sp["Russia"][1].startswith("local_cpi open"), "")
+        exl = [l for l in lines if l.startswith("EXTRA | LSEG")]
+        ours = [l for l in exl if "codes of the 45 markets that are not candidates" in l]
+        others = [l for l in exl if "held-back codes of other markets" in l]
+        check("S9 EXTRA LSEG split: ours = CCc3, KTBc1, 10TBc1, RUB=; others = OJc1, ILS=",
+              ours and others and all(x in ours[0] for x in ("HP:CCc3", "HP:KTBc1", "HP:10TBc1", "RH:RUB=")) and
+              " | 4 | " in ours[0] and all(x in others[0] for x in ("HP:OJc1", "RH:ILS=")) and " | 2 | " in others[0],
+              exl)
+        check("T2k no BBG held-back rows outside the registered list",
+              "EXTRA | BBG | held-back rows outside the registered tickers | 0" in lines, "")
 
-        # ---------------------------------------------------------------- T3 planted values refused
-        print("T3 planted values")
+        # ---------------------------------------------------------------- S5 seal warnings by code
+        print("S5 seal warnings")
+        sw = [l for l in lines if l.startswith("META | seal_warning")]
+        check("S5a Korea bond futures named with flag no (BBG KE1, KAA1; LSEG KTBC1, 10TBC1); LKTBC1 not in catalog",
+              all(any(x in l and "held-back flag no" in l for l in sw) for x in ("KE1 Comdty", "KAA1 Comdty",
+                                                                                  "HP:KTBC1", "HP:10TBC1")) and
+              any("HP:LKTBC1 not in catalog" in l for l in sw), sw)
+        check("S5b RUB= not flagged -> warning", any("RH:RUB=" in l and "not flagged" in l for l in sw), sw)
+        check("S5c pattern check: RUB= and KR10YT=RR NOT covered, KTBC1 NOT covered",
+              all(any(("pattern check %s NOT covered" % x) in l for l in sw) for x in ("RUB=", "KR10YT=RR", "KTBC1")),
+              sw)
+
+        # ---------------------------------------------------------------- T3 / S1 planted values
+        print("T3 / S1 planted values")
         for label, val in (("float", 101.25), ("numpy float", np.float64(3.5)), ("bool", True),
                            ("decimal text", "101.2500"), ("scientific text", "1e+16"), ("nan text", "nan"),
-                           ("negative decimal in text", "level -0.37 seen"), ("numpy int", np.int64(5)),
-                           ("date object", dt.date(2010, 1, 31))):
+                           ("negative decimal", "level -0.37 seen"), ("numpy int", np.int64(5)),
+                           ("date object", dt.date(2010, 1, 31)), ("leading dot", ".5"), ("trailing dot", "5."),
+                           ("comma decimal", "1,5"), ("negative leading dot", "-.75"), ("thousands space", "1 234"),
+                           ("Infinity", "Infinity"), ("middle dot", "1\u00b75"), ("arabic decimal", "1\u066b5")):
             rp_ = J.Report()
             rp_.add("ROW", "cocoa", val)
             out = rp_.final()
             check("T3a cell refused: %s" % label, len(out) == 1 and out[0].startswith("SELF-CHECK FAIL") and
-                  repr(val) not in out[0] and str(val) not in out[0].split("|", 1)[1], out)
-        rp_ = J.Report()
-        rp_.meta("job", 1.5)
-        check("T3b META float refused", rp_.final()[0].startswith("SELF-CHECK FAIL"), "")
+                  str(val) not in out[0].split("|", 1)[1], out)
+        for label, vals in (("float", (1.5,)), ("decimal text", ("1234.5",)), ("decimal after a word",
+                                                                                ("sha256 12.5",))):
+            rp_ = J.Report()
+            rp_.meta("untouched_csv", *vals)
+            check("T3b META %s refused" % label, rp_.final()[0].startswith("SELF-CHECK FAIL"), rp_.lines)
         rp_ = J.Report()
         rp_.meta("level", "x")
         check("T3c META unknown key refused", rp_.final()[0].startswith("SELF-CHECK FAIL"), "")
         rp_ = J.Report()
-        rp_.lines.append("ROW | cocoa | 98.765")            # bypassing add(): caught by the final scan
-        check("T3d final scan catches a line that bypassed the cell check", rp_.final()[0].startswith(
+        rp_.meta("python", "3.15.0")
+        rp_.meta("job_sha256", "a" * 64)
+        check("T3d META version string and hash pass", rp_.refused is None, rp_.refused)
+        rp_ = J.Report()
+        rp_.lines.append("ROW | cocoa | 98.765")
+        check("T3e final scan catches a line that bypassed the cell check", rp_.final()[0].startswith(
             "SELF-CHECK FAIL"), "")
         orig_judge = J.judge
 
-        def leaky_judge(c, row):
-            o = orig_judge(c, row)
-            if c["code"] == "SPGSIAP Index":
-                o["months"] = 1234.5678                    # a value slipping into a count column
-            return o
-        J.judge = leaky_judge
-        try:
-            ll, _ = J.run(work, unt, "catalog")
-        finally:
-            J.judge = orig_judge
-        check("T3e whole run with one float cell -> only SELF-CHECK FAIL, no table, value not printed",
-              ll[0].startswith("SELF-CHECK FAIL") and len(ll) == 2 and "1234" not in "\n".join(ll), ll)
+        def leaky(field, value):
+            def f(c, row):
+                o = orig_judge(c, row)
+                if c["code"] == "SPGSIAP Index":
+                    o[field] = value
+                return o
+            return f
+        for field, value, label in (("months", 1234.5678, "float in a count"), ("note", "level %s" % 87.125,
+                                                                               "float in a note")):
+            J.judge = leaky(field, value)
+            try:
+                ll, _ = J.run(work, unt)
+            finally:
+                J.judge = orig_judge
+            check("T3f %s -> only SELF-CHECK FAIL" % label, ll[0].startswith("SELF-CHECK FAIL") and len(ll) == 2 and
+                  str(value) not in "\n".join(ll), ll)
+        check("T3g the normal report holds no decimal-looking text",
+              not J.FLOATY.search("\n".join(l for l in lines if not l.startswith("META |"))), "")
+        # S1: catalog free-text routes
+        l1 = copy_local(local, tmp, "local_s1")
+        w1 = os.path.join(l1, "work")
+        edit_catalog(w1, "bbg", lambda r: r["ticker"] == "SPGSIAP Index" and r["sheet"] == "Returns",
+                     {"source": "1234"})
+        edit_catalog(w1, "lseg", lambda r: r["code"] == "GSCCEXR", {"file": "4321"})
+        add_catalog_row(w1, "bbg", {"file": "1", "sheet": "Returns", "ticker": "1234 Comdty", "field": "5678",
+                                    "status": "ok", "per": "M", "untouched": "1"})
+        add_catalog_row(w1, "lseg", {"file": "L1a", "fn": "HP", "code": "9876", "field": "CLOSE", "per": "M",
+                                     "status": "ok", "untouched": "1"})
+        out, code = produce_in(l1)
+        txt = "\n".join(l for l in out if not l.startswith("META |"))     # META holds lock hashes (random hex)
+        R1 = rows_of(out)
+        r = [x for x in R1 if x["code"] == "SPGSIAP Index" and x["where"] == "1/Returns"][0]
+        r2 = [x for x in R1 if x["code"] == "GSCCEXR"][0]
+        check("S1a BBG source '1234' -> 'source not allowed'; LSEG file '4321' -> withheld",
+              "source not allowed" in r["note"] and r2["where"] == "[withheld]/DS", (r["note"], r2["where"]))
+        check("S1b EXTRA names '1234 Comdty', '5678', '9876' withheld; none of them printed",
+              "1234" not in txt and "5678" not in txt and "9876" not in txt and "[withheld]" in txt and
+              out[-2].startswith("SELF-CHECK PASS"), [l for l in out if l.startswith("EXTRA")])
+        # S2: count bounds
+        l2 = copy_local(local, tmp, "local_s2")
+        w2 = os.path.join(l2, "work")
+        edit_catalog(w2, "bbg", lambda r: r["ticker"] == "SPGSIAP Index" and r["sheet"] == "Returns",
+                     {"n_design": "98765"})
+        edit_catalog(w2, "lseg", lambda r: r["code"] == "GSCCEXR", {"n_sealed": "55555"})
+        edit_catalog(w2, "bbg", lambda r: r["ticker"] == "CC1 Comdty" and r["sheet"] == "DailyFutures",
+                     {"n_design": "77777"})
+        out, _ = produce_in(l2)
+        txt = "\n".join(l for l in out if not l.startswith("META |"))
+        R2 = rows_of(out)
+        a = [x for x in R2 if x["code"] == "SPGSIAP Index" and x["where"] == "1/Returns"][0]
+        b = [x for x in R2 if x["code"] == "GSCCEXR"][0]
+        c = [x for x in R2 if x["code"] == "CC1 Comdty" and x["where"] == "6/DailyFutures"][0]
+        check("S2 counts beyond the span -> 'counts inconsistent', no counts printed, enough no",
+              all(x["months"] == "-" and "counts inconsistent" in x["note"] for x in (a, b, c)) and
+              a["enough"] == "no" and b["enough"] == "no" and "98765" not in txt and "55555" not in txt and
+              "77777" not in txt, (a, b, c))
 
-        def leaky_note(c, row):
-            o = orig_judge(c, row)
-            if c["code"] == "SPGSIAP Index":
-                o["note"] = "last level %s" % 87.125
-            return o
-        J.judge = leaky_note
+        # ---------------------------------------------------------------- M3 fail closed
+        print("M3 fail closed")
+        cases = []
+        lm = copy_local(local, tmp, "m3_no_lseg")
+        shutil.rmtree(os.path.join(lm, "work", "lseg"))
+        cases.append(("work/lseg missing", lm, "DATA CHECK NOT COMPLETE | work/lseg | FileNotFoundError"))
+        lm = copy_local(local, tmp, "m3_no_bbg_manifest")
+        os.remove(os.path.join(lm, "work", "bbg", "manifest.json"))
+        cases.append(("bbg manifest missing", lm, "DATA CHECK NOT COMPLETE | bbg manifest.json | FileNotFoundError"))
+        lm = copy_local(local, tmp, "m3_seal_date")
+        mp = os.path.join(lm, "work", "lseg", "manifest.json")
+        m = json.load(open(mp))
+        m.pop("seal_date")
+        json.dump(m, open(mp, "w"))
+        cases.append(("manifest without seal_date", lm, "DATA CHECK NOT COMPLETE | lseg manifest.json | KeyError"))
+        lm = copy_local(local, tmp, "m3_bad_json")
+        open(os.path.join(lm, "work", "bbg", "manifest.json"), "w").write('{"seal_date": 1234.5678, ')
+        cases.append(("manifest not JSON", lm, "DATA CHECK NOT COMPLETE | bbg manifest.json | JSONDecodeError"))
+        lm = copy_local(local, tmp, "m3_utf8")
+        with open(os.path.join(lm, "work", "lseg", "catalog.csv"), "ab") as f:
+            f.write(b"\xe9 1234.5678\n")
+        cases.append(("catalog not UTF-8", lm, "DATA CHECK NOT COMPLETE | lseg catalog.csv | UnicodeDecodeError"))
+        lm = copy_local(local, tmp, "m3_columns")
+        cp = os.path.join(lm, "work", "bbg", "catalog.csv")
+        rows = list(csv.reader(open(cp, newline="", encoding="utf-8")))
+        k = rows[0].index("n_sealed")
+        open(cp, "w", newline="", encoding="utf-8").write("\n".join(",".join(x[:k] + x[k + 1:]) for x in rows))
+        cases.append(("catalog column missing", lm, "DATA CHECK NOT COMPLETE | bbg catalog.csv | KeyError"))
+        lm = copy_local(local, tmp, "m3_no_list")
+        os.remove(os.path.join(lm, "lib", "untouched_markets.csv"))
+        cases.append(("registered list missing", lm,
+                      "DATA CHECK NOT COMPLETE | untouched_markets.csv | FileNotFoundError"))
+        for label, lm, want_line in cases:
+            out, code = produce_in(lm)
+            check("M3 %s -> exactly one line" % label, out == [want_line] and code == 0 and "1234" not in out[0],
+                  out[:3])
+        lm = copy_local(local, tmp, "m3_runner")
+        os.remove(os.path.join(lm, "work", "bbg", "LOCK"))
+        p = subprocess.run([sys.executable, os.path.join("jobs", "b3_datacheck_v2.py")], cwd=lm,
+                           env=dict(os.environ, BBG_WORK=os.path.join(lm, "work"), PYTHONPATH=""),
+                           capture_output=True, text=True, timeout=600)
+        check("M3 runner form: LOCK missing -> one stdout line, empty stderr, exit 0",
+              p.stdout.strip().splitlines() == ["DATA CHECK NOT COMPLETE | bbg LOCK | FileNotFoundError"] and
+              p.stderr == "" and p.returncode == 0, (p.stdout[-300:], p.stderr[-300:]))
+        orig_check = J._check
+
+        def boom(*a, **k):
+            raise RuntimeError("cell text 1234.5678 secret")
+        J._check = boom
         try:
-            ll, _ = J.run(work, unt, "catalog")
+            out, code = produce_in(local)
         finally:
-            J.judge = orig_judge
-        check("T3f float hidden in a text note -> SELF-CHECK FAIL", ll[0].startswith("SELF-CHECK FAIL") and
-              "87.125" not in "\n".join(ll), ll)
-        txt = "\n".join(l for l in lines if not l.startswith("META |"))
-        check("T3g the normal report holds no decimal-looking text", not J.FLOATY.search(txt), "")
+            J._check = orig_check
+        check("M3 any other error -> 'JOB ERROR | RuntimeError', exit 1, no message text",
+              out == ["JOB ERROR | RuntimeError"] and code == 1, out)
+
+        # ---------------------------------------------------------------- M4 no presence pass
+        print("M4 no presence pass")
+        check("M4a no presence code path in v2 (no read_pickle, no B3_PRESENCE, no table path on the read list)",
+              "read_pickle" not in src and "B3_PRESENCE" not in src and "monthly.pkl" not in src and
+              "long.pkl" not in src and "presence" not in src.lower().replace("no presence", ""), "")
+        env = dict(os.environ, BBG_WORK=work, PYTHONPATH="", B3_PRESENCE=" Design ")
+        p = subprocess.run([sys.executable, os.path.join("jobs", "b3_datacheck_v2.py")], cwd=local, env=env,
+                           capture_output=True, text=True, timeout=600)
+        check("M4b inherited B3_PRESENCE changes nothing (same ROW lines, guard 8 distinct files)",
+              rows_of(p.stdout.splitlines()) == R and "distinct files 8 | refused 0" in p.stdout, p.stdout[-400:])
 
         # ---------------------------------------------------------------- T5 locks
         print("T5 locks")
-        check("T5a mock locks differ from the registered ids -> MISMATCH, NOT AS REGISTERED",
+        check("T5a mock locks -> MISMATCH, NOT AS REGISTERED",
               any("bbg_lock" in l and "MISMATCH" in l for l in lines) and
               any("lseg_lock" in l and "MISMATCH" in l for l in lines) and
               any(l.startswith("VERDICT | NOT AS REGISTERED") for l in lines), "")
         ob, ol = J.REG_BBG_LOCK, J.REG_LSEG_LOCK
         J.REG_BBG_LOCK, J.REG_LSEG_LOCK = bbg_lock, lseg_lock
         try:
-            ll, _ = J.run(work, unt, "catalog")
+            ll, _ = J.run(work, unt)
         finally:
             J.REG_BBG_LOCK, J.REG_LSEG_LOCK = ob, ol
         check("T5b registered ids = mock ids -> AS REGISTERED both, VERDICT locks as registered",
               sum(1 for l in ll if "_lock |" in l and "AS REGISTERED" in l and "MISMATCH" not in l) == 2 and
-              any(l == "VERDICT | locks as registered" for l in ll), [l for l in ll if "lock" in l.lower()])
+              "VERDICT | locks as registered" in ll, [l for l in ll if "lock" in l.lower()])
         check("T5c untouched list matches the Bloomberg manifest", any("untouched_csv" in l and
                                                                       "matches the Bloomberg manifest" in l
                                                                       for l in lines), "")
-        work2 = os.path.join(tmp, "work_edit")
-        shutil.copytree(work, work2)
-        with open(os.path.join(work2, "bbg", "catalog.csv"), "a", encoding="utf-8") as f:
+        l5 = copy_local(local, tmp, "local_t5")
+        with open(os.path.join(l5, "work", "bbg", "catalog.csv"), "a", encoding="utf-8") as f:
             f.write("\n")
-        ll, _ = J.run(work2, unt, "catalog")
+        ll, _ = produce_in(l5)
         check("T5d catalog edited after the build -> DOES NOT MATCH and NOT AS REGISTERED",
               any("bbg_catalog" in l and "DOES NOT MATCH" in l for l in ll) and
               any(l.startswith("VERDICT | NOT AS REGISTERED") for l in ll), "")
 
-        # ---------------------------------------------------------------- T4 presence mode
-        print("T4 presence mode (design tables only)")
-        pickle_calls.clear()
-        pd.read_pickle = spy_rp
-        try:
-            pl, pg = J.run(work, unt, "presence-design")
-        finally:
-            pd.read_pickle = orig_rp
-        po = sorted(os.path.basename(os.path.dirname(p)) + "/" + os.path.basename(p) for p in set(pg.opened)
-                    if p.endswith(".pkl"))
-        check("T4k presence mode reads design pickles only, never sealed",
-              po == ["design/daily.pkl", "design/long.pkl", "design/monthly.pkl"] and not pg.refused, po)
-        PR = rows_of(pl)
-        r = [x for x in PR if x["code"] == "SPGSLHP Index" and x["where"] == "1/Returns"][0]
-        check("T4l presence: lean hogs index 247 design months, exact design gap 5", (r["pmonths"], r["pgap"]) ==
-              ("247", "5"), r)
-        r = [x for x in PR if x["code"] == "GSCCEXR"][0]
-        check("T4m presence: LSEG 312 design months, gap 0", (r["pmonths"], r["pgap"]) == ("312", "0"), r)
-        r = [x for x in PR if x["code"] == "CC1 Comdty" and x["where"] == "6/DailyFutures"][0]
-        check("T4n presence: daily row 36 design months (2008-2010), gap 0", (r["pmonths"], r["pgap"]) == ("36", "0"),
-              r)
-        check("T4o presence report passes the self-check; catalog mode shows '-'",
-              pl[-2].startswith("SELF-CHECK PASS") and
-              [x for x in R if x["code"] == "GSCCEXR"][0]["pmonths"] == "-", "")
-        check("T4p work/ unchanged after presence mode", tree_hash(work) == before, "")
-
-        # ---------------------------------------------------------------- T6 as the PC runner runs it
-        print("T6 runner form")
+        # ---------------------------------------------------------------- T6 / S7 runner form
+        print("T6 / S7 runner form")
         env = dict(os.environ, BBG_WORK=work, PYTHONPATH="")
         env.pop("B3_PRESENCE", None)
-        p = subprocess.run([sys.executable, os.path.join("jobs", "b3_datacheck_v1.py")], cwd=local, env=env,
+        for mod in ("pandas", "numpy"):                 # S7: the job must not need them
+            open(os.path.join(local, "lib", mod + ".py"), "w").write("raise ImportError('blocked in this test')\n")
+        p = subprocess.run([sys.executable, os.path.join("jobs", "b3_datacheck_v2.py")], cwd=local, env=env,
                            capture_output=True, text=True, timeout=600)
+        for mod in ("pandas", "numpy"):
+            os.remove(os.path.join(local, "lib", mod + ".py"))
         out = p.stdout
         sha = hashlib.sha256(open(JOB, "rb").read()).hexdigest()
-        check("T6a exit 0, header and END line", p.returncode == 0 and out.startswith("=== b3_datacheck_v1 ===") and
-              "=== END ===" in out, (p.returncode, p.stderr[-800:]))
-        check("T6b job sha256 and reader versions printed", ("META | job_sha256 | " + sha) in out and
-              ("META | bbgdata | " + bbgdata.VERSION) in out and ("META | lsegdata | " + lsegdata.VERSION) in out,
-              out[:600])
-        check("T6c same table as in process (ROW lines identical)",
-              rows_of(out.splitlines()) == R, "")
-        check("T6d self-check pass, mode catalog", "SELF-CHECK PASS" in out and "META | mode | catalog" in out, "")
-        check("T6e work/ unchanged after the runner run", tree_hash(work) == before, "")
+        check("T6a exit 0, header and END line with pandas and numpy blocked",
+              p.returncode == 0 and out.startswith("=== b3_datacheck_v2 ===") and "=== END ===" in out,
+              (p.returncode, p.stderr[-800:]))
+        check("S7a reader versions read as text from lib/", ("META | bbgdata | " + bbgdata.VERSION) in out and
+              ("META | lsegdata | " + lsegdata.VERSION) in out and ("META | job_sha256 | " + sha) in out, out[:500])
+        code_lines = [l for l in src.splitlines() if not l.lstrip().startswith("#")]
+        check("S7b no import of pandas, numpy, bbgdata or lsegdata in v2",
+              not any(re.match(r"\s*(import|from)\s+(pandas|numpy|bbgdata|lsegdata)\b", l) for l in code_lines) and
+              "__import__" not in src, "")
+        check("T6b same table as in process", rows_of(out.splitlines()) == R, "")
+        check("T6c work/ unchanged after every run", tree_hash(work) == before, "")
         if keep:
-            open(os.path.join(tmp, "b3_datacheck_v1.txt"), "w").write(out)
+            open(os.path.join(tmp, "b3_datacheck_v2.txt"), "w").write(out)
             print("kept:", tmp)
     finally:
         if not keep:
