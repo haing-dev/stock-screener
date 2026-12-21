@@ -4,6 +4,173 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
+Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and
+failed RETURN (1975-2010 Sharpe of the incumbent, the free-data form of the frozen book, 1.429 -> 1.284; lower bound
+-0.263 against -0.10): consequence 7b, the shadow line 'risk'. Its described lines, which that entry forbade choosing
+between, showed the fall mainly with F2, the cost ceiling (Sharpe 1975-1989 / 1990-2010: incumbent 1.219 / 1.578,
+F1 alone 1.211 / 1.510, F2 alone 1.113 / 1.421, F3 alone 1.256 / 1.567; 2011-2026: incumbent 0.373, F1 alone 0.381,
+F2 alone 0.313, F3 alone 0.346, package 0.315). F2's own reason was "a convention, not a finding". The two plumbing
+faults of the review remain in the frozen book: the 5x limit counts face value (it cut 65% of the months of 2011-2026;
+the book ran at 7.2% volatility against 10%) and pinned markets are sized as safe (fx_brl 1999-01, -9.89% of capital).
+F3 answers the first and F1 the second. The user's word of 2026-12-20 opened this registration; it approves no content.
+STATUS OF THIS VERSION, fixed now: it is chosen AFTER the first package's result and after the F1 / F2 / F3-alone lines
+of 1975-2010 and 2011-2026 were printed. This departs from the intent of item 5 of the first entry ("never chosen
+between"), which bound only that entry's consequence (its 7g); the departure is declared and counted here. Nothing of
+1975-2026 is evidence for it; the deciding run below fixes a label only; it is never called tested; its only test is its
+live months at a registered checkpoint, where 'risk' and 'risk2' count as two tries.
+No registered rule, verdict, pass mark or locked data changes: the frozen book (A2-final, gm-2.0.4-candidate-x1) stays
+the headline and the book of record; the holdout verdict, the planning Sharpe 0.37, the Core / Incubator classes, the
+7b verdict and the label of 'risk' stay as they are. So the user's yes is not required (7.14 item 6 (b)); she is told in
+plain words.
+1. Definition. RISK2 = gm.config.variant(gm.config.A1_INCUMBENT, name="gm-3.1.0-risk2", vol_floor = deep copy of
+   tools.gm_risk.risk.VOL_FLOOR, gross_weights = deep copy of tools.gm_risk.risk.GROSS_WEIGHTS), no cost_ceiling key.
+   F1 and F3 are exactly items 2 and 4 of the first entry (same numbers, same name lists, same groups, same weights);
+   every clause of item 2 that names F2 is void because F2 is absent (v* is still returned as 'vol', v as 'vol_raw').
+   Nothing is fitted and no number is new. The config hash is printed before any run.
+2. Code. gm/ is not edited. tools/gm_risk/risk.py (gm-3.0.0-risk, code 1.0.0) and tools/gm_risk/run.py stay
+   byte-identical (their sha256 printed by every job); risk2's wrappers are risk.py's own (installed(), keys read
+   from the config). RISK2 and the PC job are defined in new files (e.g. tools/gm_risk/risk2.py and a PC job under
+   tools/bbgq/jobs/). If risk2 cannot be defined or run without editing risk.py, run.py or a definition of F1 or F3,
+   the entry closes "not built" (item 8 (a)). The first entry's build gates apply to RISK2: (a) the 24 reproduction
+   cells unchanged with the wrappers installed and the keys off; (b) the truncation test at the eight registered cut
+   dates with RISK2's keys on; (c) tests/run_tests.py ALL TESTS PASSED; (d) an independent code check
+   (weakness_check/checks/CHECK_RISK2_CODE.md) by an agent that neither proposed, refereed nor built it.
+3. No number of RISK2 on real data is computed by anyone before the deciding job of item 6. Until the run check of
+   item 7 approves, every test of RISK2 or of its live line uses invented data only.
+4. Inputs. The deciding job runs ON THE PC, on the free-input store of the frozen record (local\work\free, the
+   239 files whose names equal tools/bbgq/engine_ref.json "inputs"), checked file by file against
+   tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt (239 "path sha256" lines; manifest sha256
+   ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76). Any file that differs, is missing or is not listed:
+   the job STOPS before any build (item 8 (b)). No other store is used. Inputs are built as gm_risk run.py build_inputs
+   builds them: the free-data form, NO A1 panel cells (added = {}), design inputs cut at the seal, live inputs uncut.
+   The job prints the platform (Python, numpy, pandas versions) beside the first run's, the gm file hashes against
+   FREEZE_2026-11-28.json and engine_ref.json (must be IDENTICAL), and the sha256 of every tools/gm_risk file it imports.
+5. Reproduction gate, BEFORE any RISK2 book is run. The job re-runs, at k = 1, costs x1: the incumbent (A1_INCUMBENT,
+   free-data form), gm-3.0.0-risk (RISK_CANDIDATE), F1 alone and F3 alone, sealed design run and seal=None run. It must
+   reproduce the 2026-12-10 report (RISK_RUN_REPORT.txt) to its printed digits: for each of the four books the
+   1975-1989 and 1990-2010 Sharpe (3 decimals; incumbent 1.219 / 1.578, i.e. 1.429 over 1975-2010); for the incumbent
+   and gm-3.0.0-risk (i) to 5 decimals with market and month, (ii) both eras to 4 decimals, (iii) to 5 decimals, and
+   RETURN n 432, dSR -0.1457, lb95 -0.2634, p 0.9574; and gm-3.0.0-risk's seal=None monthly net series 2011-01..2026-09
+   must equal docs/research/global_macro/review_2026-12-10/risk_run/candidate_net_2011-01_2026-09.csv (sha256
+   7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4) within 1e-8 in every month. Each reproduced figure
+   is printed beside the 2026-12-10 figure. Any failure: the job stops, no RISK2 book is run (item 8 (c)). These runs
+   are reproductions, not trials: they are not written to gm/trials.csv.
+6. The deciding run (after item 5 passes, in the same job). Candidate = RISK2; incumbent = the run of item 5. Every
+   definition, measure, tie rule and threshold is item 6 of the first entry, word for word, with "candidate" = RISK2
+   and "F3 weights" for RISK2:
+   RISK, all three must hold. (i) largest single-market loss over 1975-01..2010-12 (strictly above the incumbent's; a
+   tie does not hold; five largest of each book printed). (ii) share of earning months cut by the 5x limit (own
+   weighted gross after the per-market cap above 5.0), 1975-1989 and 1990-2010, strictly lower in both (an era where
+   the incumbent's share is 0 counts as held). (iii) cost per unit of risk, not higher (a tie holds). (i) and (ii) are
+   implementation checks expected to hold (F1 alone and F3 alone produced them in the first run) and are not evidence.
+   (iii) is OPEN: in the first run F1 alone gave 0.10193 and F3 alone 0.11142 against the incumbent's 0.10946, and F2,
+   which lowered (iii) in the package, is absent.
+   RETURN: r = gm.stats.paired_sr_test(rb = incumbent net, rc = RISK2 net, n = 10000, block = 6,
+   seed = gm.config.TEST_SEED) on the common earning months 1975-01..2010-12 of the sealed run (432 expected); holds if
+   r is 'identical' or r['lb95'] > gm.config.NI_MARGIN (-0.10), strictly. gm.stats.noninferiority H2 and H3 printed,
+   not gating; H3 also at 10% realised volatility.
+   Reported, no gate, old beside new: era statistics (return, volatility, Sharpe, worst month, worst fall, skew,
+   kurtosis) of the incumbent, gm-3.0.0-risk, F1 alone, F3 alone (reproduced) and RISK2; RISK2's F1 market-months per
+   era and market; unweighted and weighted gross notional per era. Then, described only (spent): the same for
+   2011-01..2026-09 from the seal=None runs. No comparison of RISK2 with gm-3.0.0-risk is printed as a test: RISK2
+   leaves out the rule that lowered the package's Sharpe most, so it is expected by construction to do better on these
+   data. GATE R reference: RISK2's monthly net series 2011-01..2026-09 from its seal=None run, written to
+   docs/research/global_macro/review_2026-12-10/risk2_run/risk2_net_2011-01_2026-09.csv, path and sha256 printed; the
+   file committed must have that sha256. Trial log: two rows (RISK2 design, RISK2 seal=None) appended by the lead to
+   gm/trials.csv with family 'risk' (never 'book' or 'pod'); the book / pod digest (103 rows) printed before and after,
+   unchanged.
+7. Independent check of the run (weakness_check/checks/CHECK_RISK2_RUN.md) by an agent that neither proposed, refereed,
+   built nor ran it, recomputing every deciding number with its own code, BEFORE any consequence is applied.
+8. Consequences, fixed now (old: the first package and the incumbent are printed beside RISK2 in every case):
+   a. RISK2 cannot be defined or built without a change of risk.py, run.py or a definition of F1 / F3, or a build gate
+      or the code check cannot be passed without such a change: closed "not built", no line.
+   b. The manifest or the PC store does not match (item 4): nothing is run; closed "not run: registered inputs not
+      available", no line. No substitute store. A later attempt is a new entry with a referee, counted, which must also
+      re-run the incumbent and gm-3.0.0-risk on its store and print them beside the 2026-12-10 figures; the 7b verdict
+      on 'risk' is never revisited.
+   c. The reproduction gate fails (item 5): no RISK2 number exists; the cause is found; a fix that changes no written
+      definition allows ONE repeat of the job; a second failure closes the entry "not run cleanly", no line.
+   d. RISK holds and RETURN holds (also when RISK2's Sharpe is above the incumbent's, whatever p): the twelfth line
+      'risk2' of the live strategy record, label A: "Shadow line. A second version of the risk rules, without the cost
+      limit. We picked it in December 2026 after seeing how the first version and each of its three rules did on old
+      data. Not tested." No claim of improvement is made.
+   e. RISK holds and RETURN does not (lb95 at or below -0.10, or RETURN not computable on a clean run): the same line,
+      label B: "Shadow line. A second version of the risk rules, without the cost limit. On 1975-2010 it earned less
+      per unit of risk than the main book, by more than the 0.10 we allow. We picked it in December 2026 after seeing
+      how the first version and each of its three rules did on old data. Not tested." The user is told the measured
+      cost.
+   f. Any of (i), (ii) in either era, (iii) fails, or cannot be computed on a clean run, whatever RETURN shows: no
+      line; closed "did not do what it is for".
+   g. The run check finds an error, or the job stops after printing part of RISK2's figures, or n is not 432, or
+      RISK2's net series is identical to the incumbent's: the consequence waits; the error is fixed without changing
+      any written definition and the job is repeated once, the first output printed beside the second and both kept; a
+      second error, or a fix that needs a definition change, closes the entry "not run cleanly", no line.
+   h. The 2011-2026 lines change no consequence, whichever way they fall.
+   i. In every case: never called tested; the frozen book stays the headline; a switch of the headline to either
+      shadow line needs what item 7a of the first entry needs (a registered live checkpoint of at least 120 live months
+      as 7.10 item 4, then the user's yes, or a new numbered sub-section of TESTING_PROTOCOL section 7 with a referee
+      and the user's yes, counted), and at any such checkpoint 'risk' and 'risk2' are two tries (Holm over both).
+9. The live line (only under 8d or 8e). Built AFTER item 7 approves: tools/gm_live/record.py (new version) adds the
+   twelfth line 'risk2' = RISK2 at k = 1, seal=None, on the same inputs and with the same data entries as 'risk' (E1,
+   the D2 fallback, D3, D4, D5); D5 item 6's list of engine lines reads "book, base, trend, carry, econ, value, risk,
+   risk2" (an existing rule carried to a new line; not counted). The gm_risk wrappers are installed only around this
+   run and removed after it. Tests: the eleven existing lines bit-identical with 'risk2' added (real data, after item
+   7); full suite ALL TESTS PASSED. Then an independent code check, a dry run of the live workflow
+   (gm_live_d4_dry.yml, with --store --d5), the switch-on (three copies of each changed workflow kept in step, "[skip
+   actions]"), and the first monthly run started by hand or by schedule.
+   GATE R: item 3 of the strategy-record entry, same thresholds, against the csv of item 6 (189 months). Until a run
+   passes it, the line's rows are "held, not verified"; a fail changes nothing else and the reference is never
+   re-made from other data. If it still fails after three monthly runs, the user is told; a fix is a data entry for
+   that line with a referee, never a change of RISK2's rules. A pass is not guaranteed: the reference is made on the
+   PC store (with the licensed MSCI file); the live line runs on refreshed free data (country-fund path for the 14
+   MSCI markets).
+   First live month: let T be the time this entry's commit is on origin/main. The first live month is the earning
+   month after the first month-end whose last NYSE close is after T (entry on origin/main before 2026-12-31 21:00 UTC:
+   2027-01, decided at the 2026-12 month-end, as for 'risk'; otherwise 2027-02). Code and runs after T do not move it.
+   Earlier rows are computed only after item 7 and shown as "before the rules were written", never as live.
+   Shown: always beside the frozen book and the line 'risk', never alone; months from 2011-01 (the saved series, then
+   the run's own months) under the sentence "Rules written in December 2026 after seeing 1975-2026; these months are
+   not a test. Leaving out the rule that cost the most on old data makes this history look better than it would have
+   been."; its worst month and worst fall beside the main book's over the same months; 1975-2010 not shown. No
+   planning Sharpe, no health bands, no weekly estimate.
+10. No further risk versions on history. Whatever RISK2's result, no further version that adds, drops, combines or
+    re-numbers F1, F2, F3, the volatility estimate or its floors, the per-market cap, the 5x limit or its weights, the
+    10% target or the book scaler is registered on data of 1975-2026. Exits, only: (a) the registered live checkpoint
+    of 'risk' and 'risk2' (item 8 (i)); (b) a code or data error in F1, F2 or F3, fixed under the error clauses without
+    changing a written definition; (c) a fault of a new kind: a loss, limit or cost event in LIVE months (from 2027-01)
+    that the review (REVIEW.md W1-W9, diagnostics Q1-Q15) and the first entry did not describe, named with its live
+    month in a new entry whose referee confirms it is new BEFORE any history number of a fix is computed; such a fix is
+    counted. Neither 'risk' nor 'risk2' is dropped, relabelled or hidden because of the other's results before that
+    checkpoint.
+11. Set-aside markets (B3), if the user allows that run: its own registration decides whether it reports the risk lines;
+    if it reports either, it reports both and the incumbent, described only (B3 cannot promote either), and the F1 group
+    and F3 weight of each new market are fixed by class (equity, currency, commodity; 2-year 0.2; 5-year 0.5; 10-year
+    1.0; 30-year 2.0) in B3's registration before any B3 number.
+12. Running count of rule changes made after a result (7.14 item 6 (d)): 13 from this entry (12 + this version, chosen
+    in sight of the first package's result and its F-alone lines). It counts once, whatever the outcome: 8d or 8e adds
+    nothing further; 8a, 8b, 8c, 8f or a "not run cleanly" close does not lower it. gm_site/web/record.html states
+    "13". Every report of this entry prints the count.
+13. Order of work, nothing skipped: (1) this entry committed (the clock of item 9 starts); (2) builder (Opus, neither
+    proposer nor referee): risk2 config, PC job, tests on invented data, gates of item 2; (3) independent code check
+    CHECK_RISK2_CODE.md approved; (4) the PC job queued, read back identical before queuing, run once (items 4-6);
+    (5) independent run check CHECK_RISK2_RUN.md (item 7); (6) consequence applied (item 8); (7) under 8d / 8e only:
+    the live line built, code-checked, dry-run, switched on (item 9).
+14. Each later RESULT paragraph appended below this entry prints:
+    (a) build: commit, new files and versions, sha256 of risk.py and run.py (unchanged), RISK2 config hash, gates (a)-(c)
+        of item 2 with counts, tests run;
+    (b) code check: file, commit, verdict, MUST / SHOULD items and their closure, planted defects caught;
+    (c) PC run: job name and run time, platform beside the first run's, manifest lines (PASS, 239 / 239 / 0 / 0), gm code
+        vs freeze IDENTICAL, the reproduction table (2026-12-10 figure beside the reproduced figure, PASS / FAIL each),
+        then (i), (ii) both eras, (iii) and RETURN (n, dSR, lb95, p) for incumbent and RISK2 with the decision and the
+        consequence letter, the reported lines old beside new, the 2011-2026 lines, the GATE R reference path and
+        sha256, the two trial rows and the book / pod digest before and after, the running count 13, and a short
+        summary in plain words;
+    (d) run check: file, commit, verdict, the recomputation table;
+    (e) consequence applied: the label as it appears on the site;
+    (f) live line: build commit, eleven lines bit-identical evidence, code check, dry-run id, switch-on commit, first
+        live run id with GATE R figures (months compared, correlation or largest difference) and the line's status.
+
 ## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
 Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily
 exchange-rate files (H.10, gm.panel.DEX, the first source of gm/panel.py fx_usd_value) ended on 2026-11-23. gm/panel.py

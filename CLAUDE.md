@@ -905,6 +905,25 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   changes made after a result ("12 so far"; it still said 5, the count of 2 December). Update that sentence whenever
   the running count in gm/CHANGES.md changes (5 at 7.14; +1 MSCI markets out of the gated cells, +1 D3, +1 A1, +1 risk
   package, +2 D4, +1 D5 = 12).
+  (11) USER 2026-12-20: "go ahead with any steps other than the LSEG one" (she has lost LSEG access for now) = (a) harden
+  the record's inputs + scored forecasts / monthly read, (b) third monthly run on the 13th (DONE 774b5b3), (c) B3
+  DATA CHECK only (the run itself needs her yes again), (d) risk version without the cost ceiling.
+  RISK2 REGISTERED 2026-12-21 (gm/CHANGES.md FIRST entry = the referee's text, checks/REFEREE_RISK2_NO_CEILING.md
+  APPROVED WITH CORRECTIONS M1-M12; lead's proposal checks/PROPOSAL_RISK2_NO_CEILING.md): gm-3.1.0-risk2 = F1 + F3,
+  no cost ceiling; a SECOND SHADOW LINE at best, never called tested; running count 13. One PC job decides the label
+  or no line (risk check (iii) is open); the job must first reproduce the 2026-12-10 report. NO FURTHER RISK VERSIONS
+  ON 1975-2026 DATA (entry item 10); 'risk' and 'risk2' are TWO TRIES at any live checkpoint (Holm over both). First
+  live month 2027-01 (entry on origin/main before 2026-12-31 21:00 UTC). The first risk run's cloud input store is
+  gone (container replaced): the restored cache = macro-data 264d0a2 differs in 67 Yahoo monthly files (those are
+  pinned on gm-price-store) and lacks RBI_CALLMONEY_M.csv and the licensed MSCI file; the 239-file store lives on the
+  PC (local\work\free). NOT BUILT YET: order in entry item 13 (builder, code check, PC run, run check, live line).
+  PROPOSALS WAITING FOR CHECK / BUILD: docs/research/monitor/PROPOSAL_PART4_FORECASTS_2026-12-21.md (scored
+  forecasts, scenarios, situation ledger 2.16, monthly read; writer agent drafting docs/research/monitor/part4/);
+  B3 stage 1 (docs/research/b3/, job tools/bbgq/jobs/b3_datacheck_v1.py: dates and counts only); gate diagnostic
+  (tools/gm_live_diag mode=econ: the 0.0016 gap is Economic trend's fetched inputs, 0.0000 on the saved inputs).
+  UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
+  live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
+  ASKED 2026-12-21, not answered).
   OPEN for the user: B3 (45 set-aside markets) still needs her yes; a risk version without the cost ceiling needs her
   word (new registration); UK markets leave in Feb 2027 unless a free 3-month sterling rate a runner can reach is found.
   USER RULE 2026-11-27: every result report ENDS with a short summary in simple, plain terms (what it means, no jargon).
