@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "full = fetch everything and compare cell by cell; raw = only the source's raw monthly answer for three futures (D4 item 14 (b)); fx = currency month-end values, the Fed's daily series beside Yahoo's bars"
+        description: "full = fetch everything and compare cell by cell; raw = only the source's raw monthly answer for three futures (D4 item 14 (b)); fx = currency month-end values, the Fed's daily series beside Yahoo's bars; econ = frozen vs fetched inputs with the price store applied, file by file, and the gate cells attributed to source groups (tools/gm_live_diag/econ.py)"
         default: "full"
 
 concurrency:
@@ -20,7 +20,7 @@ permissions:
 jobs:
   diag:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 200
     env:
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       PYTHONUNBUFFERED: "1"
@@ -41,6 +41,12 @@ jobs:
         run: |
           git clone -q --depth 1 --branch macro-data "$REPO_URL" md
           mkdir -p cache/macro/raw && cp -r md/. cache/macro/raw/ && rm -rf cache/macro/raw/.git md
+
+      - name: Keep the restored frozen inputs aside before the fetch overwrites them (econ mode)
+        if: inputs.mode == 'econ'
+        run: |
+          mkdir -p "$RUNNER_TEMP/cache_frozen" && cp -r cache/macro/raw/. "$RUNNER_TEMP/cache_frozen/"
+          echo "frozen copy: $(find "$RUNNER_TEMP/cache_frozen" -type f | wc -l) files"
 
       - name: Refresh the free downloads (as gm_live.yml)
         if: inputs.mode != 'raw' && inputs.mode != 'fx'
@@ -74,8 +80,25 @@ jobs:
           mkdir -p diag_out
           python -m tools.gm_live_diag.fx diag_out 2>&1 | tee diag_out/run.log
 
+      - name: Price store (branch gm-price-store, read only; econ mode)
+        if: inputs.mode == 'econ'
+        shell: bash
+        run: |
+          git clone -q --branch gm-price-store "$REPO_URL" "$RUNNER_TEMP/store"
+          echo "store commit read: $(git -C "$RUNNER_TEMP/store" rev-parse HEAD)"
+          python -m tools.gm_live.store verify "$RUNNER_TEMP/store"
+
+      - name: Frozen vs fetched inputs with the price store applied, gate cells attributed (read-only; econ mode)
+        if: inputs.mode == 'econ'
+        timeout-minutes: 170
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p diag_out
+          python -m tools.gm_live_diag.econ diag_out --frozen "$RUNNER_TEMP/cache_frozen" --fetched cache/macro/raw --store "$RUNNER_TEMP/store" --work "$RUNNER_TEMP/econ_work" --budget-min 60 2>&1 | tee diag_out/run.log
+
       - name: Diagnostic (read-only)
-        if: inputs.mode != 'raw' && inputs.mode != 'fx'
+        if: inputs.mode != 'raw' && inputs.mode != 'fx' && inputs.mode != 'econ'
         shell: bash
         run: |
           set -o pipefail
@@ -87,9 +110,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p st
-          cp diag_out/diag.md diag_out/raw.md diag_out/fx.md diag_out/run.log st/ 2>/dev/null || true
+          cp diag_out/diag.md diag_out/raw.md diag_out/fx.md diag_out/econ.md diag_out/run.log st/ 2>/dev/null || true
           cp fetch.log st/ 2>/dev/null || true
-          [ -f st/diag.md ] || [ -f st/raw.md ] || [ -f st/fx.md ] || printf '# gm_live diagnostic\n\nThe diagnostic did not finish (see run.log).\n' > st/diag.md
+          [ -f st/diag.md ] || [ -f st/raw.md ] || [ -f st/fx.md ] || [ -f st/econ.md ] || printf '# gm_live diagnostic\n\nThe diagnostic did not finish (see run.log).\n' > st/diag.md
           cd st && git init -q -b gm-live-diag
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com add -A
           git -c user.name=gm-live-bot -c user.email=gm-live-bot@users.noreply.github.com commit -q -m "gm live diagnostic ${{ github.run_id }}"
