@@ -116,11 +116,14 @@ independent across events ("A") and once clustered by cycle ("B"). Its rows with
 | 0 | one playbook "shown not to work" at 52 (0.05/5) | 0.30-0.45 | 0.21-0.28 (out/nw_final_look.txt) | |
 | 0.02 | any of five falsely "shown not to work" at 52 | 0.055 | 0.075 | |
 
-**Range to state (4.8 item 8):** false "shown" 0.02-0.05; at skill 0.05 and 26 cycles, comparison 1 0.63-1.00 and pooled
-0.70-0.97 (incl. the writer's sensitivity runs); at 0.02, comparison 1 0.20-0.70 and pooled 0.24-0.45; a single playbook
-0.20-0.40 at the first look in every model, i.e. **no single playbook reaches an even chance at the first look**. The
-check's single-playbook figures use its Holm-over-seven rule on the drafted event set; they are the closest it printed
-and are quoted as such.
+**Range to state (4.8 item 8; as corrected by the recheck, CHECK_PART4_REGISTRATION.md "RECHECK of the corrected draft", R2):**
+false "shown" 0.02-0.05; at skill 0.05 and 26 cycles, comparison 1 0.63-0.91 and pooled 0.70-0.98; at 0.02, comparison 1
+0.12-0.23 and pooled 0.28-0.44; a single playbook under the test a "shown" label would have needed (Holm over all
+seven) clears in 0.08-0.40 of worlds at 26 cycles at skill 0.05, below an even chance in every model; its raw p falls
+below 0.05 / 3 in 0.22-0.60 of worlds; at 52 cycles a playbook with no skill reads "shown not to work" with a chance of
+0.18-0.48, and at the bar (0.02) any of the five does so falsely with a chance of 0.055-0.075. Comparison 1's "shown
+not to work" uses Bonferroni over the two baselines (R1; the writer's simulation v2 used the smaller p: the recheck's
+own simulation gives a false rate of 0.009-0.013 with Bonferroni against 0.020-0.029 with the smaller p).
 
 The writer's model is the pessimistic end because its forecasters stay close to the base rate unless they see a large
 part of the outcome; the check's forecasters move further from the base rate at the same skill. No data can settle which

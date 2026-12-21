@@ -1,5 +1,26 @@
 # Macro Compass changes
 
+## monitor-3.0.0 (2026-12-21) - scored forecasts, scenario box, situation ledger, monthly read (monitor protocol part 4), registered before code and before any forecast
+Source: plan v1.1 step 5 (adopted by the user 2026-12-06) and the user's go of 2026-12-20. Protocol:
+docs/research/monitor/MONITOR_PROTOCOL.md part 4 (4.0-4.19). Parts 1-3 are unchanged: the board, the situations, the
+views, their labels, the live views ledger and the 60/40 monitor portfolio stand; rule changes after a result
+(monitor): 0.
+- Every 28 days, on the Saturday run: six AI analysts (one per playbook card + one control with no playbook; Opus,
+  no tools, three runs averaged) give the chance of 42 frozen yes/no events (macro/forecasts/events_v1.json, sha256
+  44348ca3...816c; 27 more logged only) at 4, 13 and 52 weeks from one dated data sheet; a script resolves and scores
+  them (Brier) against the usual rate and a trend-conditional rate.
+- Deciding: 4-week answers only, a t-test on cycle means with Newey-West lag 1, looks after 26 / 39 / 52 cycles (about
+  2028-12, 2029-12, 2030-12), Holm for "shown" over comparison 1 (control vs base rates) and comparison 3 (five
+  playbooks pooled vs control); single playbooks carry no label before 52 cycles and then only "shown not to work".
+  Three level-readable events do not count in comparison 1. Cycles are pooled across model ids; a model change is logged.
+- Also: scenario box (sets of scored 52-week events), the weekly situation ledger of 2.16 (record only), a monthly
+  read in plan 3.6's order whose every number is a token from data (script check + AI check, script fallback).
+- Declared departures from plan 3.6 (4.19 W21): review dates by cycles replace "every 200 answers"; scenarios cover
+  one year, not 12-18 months.
+- Order: proposal -> writer draft 8de64b9 -> independent check CHECK_PART4_REGISTRATION (95af266; 10 MUST, 16 SHOULD
+  applied in 5ae04bb) -> recheck 0cf5527 (R1-R4 pasted in) -> THIS registration -> build -> independent code check ->
+  dry cycle -> switch-on. Nothing is built at this entry.
+
 ## monitor-2.0.0 (2026-12-10) - the view system (monitor protocol part 3), registered before code and before any outcome
 Source: the user's request of 2026-12-09 (a dashboard with reads and 6-12 month views from asset classes to sectors;
 several investor views, all tested). Protocol: docs/research/monitor/MONITOR_PROTOCOL.md part 3 (3.0-3.13). Parts 1 and

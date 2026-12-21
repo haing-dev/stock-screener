@@ -1,12 +1,14 @@
-# Part 4. Scored forecasts, scenario box, situation ledger, monthly read (DRAFT, corrected after the independent check)
+# Part 4. Scored forecasts, scenario box, situation ledger, monthly read (working copy of the registered text)
 
-> **Checked:** docs/research/monitor/part4/CHECK_PART4_REGISTRATION.md (95af266), APPROVED WITH CORRECTIONS. All MUST items
-> M1-M10 and SHOULD items S1-S17 (the check has no S13) are applied in commit 5ae04bb, with the session lead's
-> rulings where the check left a choice (M1, M6, M7, S5, S9, M8, M9). **Awaiting recheck. NOT yet part of
-> MONITOR_PROTOCOL.md.** The table at the end maps every item to the section changed. Monitor rule-change count: 0
-> (parts 1-3 are not changed by any correction).
+> **REGISTERED 2026-12-21 as Part 4 of docs/research/monitor/MONITOR_PROTOCOL.md (monitor-3.0.0).** This file is the
+> working copy the checks refer to; the protocol holds the registered text (identical below the status blocks).
+> Checked: docs/research/monitor/part4/CHECK_PART4_REGISTRATION.md (95af266), APPROVED WITH CORRECTIONS: all MUST items
+> M1-M10 and SHOULD items S1-S17 (the check has no S13) applied in 5ae04bb with the session lead's rulings where the
+> check left a choice (M1, M6, M7, S5, S9, M8, M9). Recheck (0cf5527): four exact text fixes R1-R4 and the two SHOULD
+> items S-R1, S-R2, pasted in by the lead word for word; "approved to register with no further recheck" once pasted.
+> Monitor rule-change count: 0 (parts 1-3 are not changed by any correction).
 
-> **First written: 2026-12-21 (commit 8de64b9). Not registered.** Written by an Opus writer agent from the session lead's proposal
+> **First written: 2026-12-21 (commit 8de64b9).** Written by an Opus writer agent from the session lead's proposal
 > (docs/research/monitor/PROPOSAL_PART4_FORECASTS_2026-12-21.md), BEFORE any code of this layer and before any forecast
 > exists. A separate agent checks it; the lead then inserts the checked text into MONITOR_PROTOCOL.md as "Part 4"
 > (proposed version **monitor-3.0.0**, macro/CHANGES.md). Companion files: the frozen event list
@@ -95,7 +97,9 @@
      and 252 NYSE days before o (or the latest dated on or before those days) and the changes (percent for prices,
      points for rates and yields), 63-day realised volatility for daily price series, and the 252-day high and low.
      For monthly series the last value shown is month m_0 by the rule of 4.6 item 1; no month that does not yet count
-     at o is shown anywhere on the sheet (series, event or board block).
+     at o is shown anywhere on the sheet (series, event or board block). A board tile whose data month does not yet
+     count by 4.6 item 1 is shown on the sheet with its last counted reading (or left out if there is none); the board
+     itself is unchanged.
   4. **Event block**: for every event asked this cycle: the quantities named in its "sheet_shows" field; for each
      horizon: the due date as a calendar date (counted on weekdays, holidays ignored, marked "about"), the usual rate,
      the trend-conditional rate, today's trend sign, and the number of past origins behind each rate (4.7).
@@ -261,7 +265,8 @@
    t(0.95, N-1) x se) / b, centred on it. The test of "skill >= 0.02" used in item 6: t = (mean d - 0.02 x b) / se,
    one-sided, N - 1 degrees of freedom.
    Comparison 1 is run twice, B = usual rate and B = trend-conditional rate; its p for "shown" = the larger of the two;
-   its p for "skill >= 0.02" = the smaller of the two ("shown not to work" against either baseline, item 6).
+   its p for "skill >= 0.02" = the smaller of the two baselines' p-values times 2, at most 1 (Bonferroni over the two
+   baselines: "shown not to work" against either baseline, item 6, with its error bounded).
 5. **Multiple comparisons.** "Shown" can be read only for comparisons 1 and 3: Holm over these two at 0.05 / 3 at each
    look. The five single playbooks (2a-2e) are never "shown" under this registration and are not in that family.
 6. **Labels** (three-way reading of TESTING_PROTOCOL 7.14 item 3, adapted to Brier skill). For comparisons 1 and 3 at
@@ -281,14 +286,14 @@
    after 52 go on being logged and shown, with no further label under this registration.
 8. **What the power check says** (POWER_PART4.md; invented data; the range runs from the writer's model, the
    pessimistic end, with outcome correlation 0.1-0.5 inside a cycle, to the independent check's two models). With this
-   test the chance of any false "shown" over the three looks is 0.02-0.05 in every model. At a skill of 0.05, two years
-   (26 cycles) give the control and the pooled playbooks a verdict ("shown") with a chance between about two in three
-   and nearly certain (control 0.63-1.00, pooled 0.70-0.97), depending on how far and how together the forecasts move;
-   at a skill of 0.02 the chance is 0.20-0.70 (control) and 0.24-0.45 (pooled). A single playbook would clear the bar
-   with a chance of only 0.20-0.40 at 26 cycles at a skill of 0.05: **no single playbook reaches an even chance at the
-   first look** in any model, which is why single playbooks carry no "shown" label (item 6). At 52 cycles a playbook
-   with no skill reads "shown not to work" with a chance of 0.21-0.48; at the bar (0.02) any of the five does so falsely
-   with a chance of 0.055-0.075. The page says: "One playbook cannot be shown to work on its own in the time this record
+   test the chance of any false "shown" over the three looks is 0.02-0.05 in every model. At a skill of 0.05, two years (26 cycles) give a verdict ("shown") with a chance of 0.63-0.91 for
+   comparison 1 and 0.70-0.98 for the pooled playbooks, depending on how far and how together the forecasts move and on
+   how much skill the trend rate has of its own. At a skill of 0.02 the chances are 0.12-0.23 for comparison 1 and
+   0.28-0.44 pooled. A single playbook given a "shown" label would have needed Holm over all seven comparisons; that
+   test would clear in 0.08-0.40 of worlds at 26 cycles at a skill of 0.05, below an even chance in every model. This
+   is why single playbooks carry no "shown" label (item 6). Their raw p, printed only, falls below 0.05 / 3 in 0.22-0.60
+   of worlds at 26 cycles at that skill. At 52 cycles a playbook with no skill reads "shown not to work" with a chance
+   of 0.18-0.48. At the bar (0.02), any of the five does so falsely with a chance of 0.055-0.075. The page says: "One playbook cannot be shown to work on its own in the time this record
    runs; it can only be found to add nothing, and only at the last look."
 9. **Printed with every report** (never deciding): per event, Brier of every analyst and of both baselines; calibration
    table (answers in tenths of probability against the share that happened); the spread of the three runs; answers
@@ -328,8 +333,11 @@
    **live switch-on** is a switch-on month-end of 2.4 that is later than the last month of the replay of part 2
    (2026-11); it is **counted** by the 2.4 rule (more than h months after the previous counted switch-on of the same
    situation, history included). Its **switch-on week** = the first Saturday run whose board holds that month-end.
-   Situations: S01-S14 and S17 (S15 and S16 were dropped by 2.14's Galt rule). S17's weekly state is its last
-   quarterly state from its live source (2.15, 2.22 S4), flagged "live source not validated" while 2.17 G7 applies.
+   Situations: S01-S14 and S17 (S15 and S16 were dropped by 2.14's Galt rule). S17 is read per industry in its live
+   form of 2.15: legs 1-2 from SEC company facts (the live source registered there, ranked only against its own past),
+   legs 3-4 from the public series. Each Saturday there is one row per industry that is ON (or one row "none on"),
+   flagged "live source not validated" while 2.17 G7 applies. If that live source is not built, S17's rows read "not
+   computed" and no S17 odds are scored.
 4. **Odds** (2.16 defines the formula; undefined: which targets and horizons): every week, for every situation, its
    main claim (target and horizon of 2.2) is given odds (H + 5u) / (E + 5), with H, E, u from part 2's deciding version
    on all months whose windows had ended by that week plus live counted episodes; the other cells of 2.7 (each other
@@ -362,16 +370,16 @@
 2. **Pack** (built by script): the board (this run), the views' newest live month (views_ledger.csv; part 3), the
    situation states and odds (4.10), the newest forecast cycle (logged means of the six analysts, scenario box), the
    scoreboard so far (views' live scores and counts, situations' hits and Brier, forecasts by comparison with intervals
-   and labels when a look has been read), what changed since the last read, and for each block 1-4 plain sentences
-   written by script (the fallback). Every number, date and percent in the pack has a token name. The pack also holds,
+   and labels when a look has been read), what changed since the last read, and for each of blocks 1-8 plain sentences
+   written by script (the fallback; block 9 is script lines anyway). Every number, date and percent in the pack has a token name. The pack also holds,
    as tokens, each situation's mechanism quotes (from situations_draft.json) and its record line (from part 2's
    history.json); the model never writes a quote or a record line itself.
 3. **Fixed order** (headings set by script; plan 3.6's order, extended by the views block as the proposal asks): (1) where
-   the views lean and where they split; (2) situations that are on: for each, its mechanism in two sentences with its
+   the views lean and where they split; (2) situations of kind "risk" (the kind field of situations_draft.json) that are on: for each, its mechanism in two sentences with its
    quotes (quotes inserted by token from situations_draft.json, never written by the model), its record line ("on N
    times since 1975: the target fell in H; usual rate U; false alarms F", from history.json by token), and its behaving
-   state (4.10 item 7); (3) situations close to switching on (OFF, every leg scored and at least 55); (4) opportunities:
-   the "what could go right" situations that are on or close (a script sentence when none); (5) moves: the active
+   state (4.10 item 7); (3) situations of kind "risk" close to switching on (OFF, every leg scored and at least 55); (4) opportunities:
+   the situations of kind "opportunity" ("what could go right") that are on or close, written as in (2) (a script sentence when none); (5) moves: the active
    moves and the monitor portfolio's weights ("no move is active; the monitor portfolio is the 60/40 baseline" while
    2.17 T05b stands); (6) what would change the picture (the legs that would switch a situation on or off; the views
    nearest to changing E1's lean); then, kept apart: (7) the scenario box ("judgement, scored live, no history"); (8) the
@@ -402,7 +410,7 @@
 | forecast_outcomes.csv | event x cycle x horizon, once | cycle, event_id, horizon, end_day, resolved_utc, run_id, outcome (1 / 0 / blank), status (resolved / not scorable / void), reason, values_used (JSON: dates and values), store_commits |
 | scenarios_ledger.csv | cycle x scenario | cycle, origin, scenario, name, components (event:yes/no;...), p, usual_product, hist_joint, control_product, priced_ids, status |
 | scenarios_outcomes.csv | cycle x scenario, once | cycle, scenario, resolved_utc, outcome, status, reason |
-| situations_ledger.csv | Saturday x situation x version | week, board_month, board_sha256, situation, version, state, switch_on, counted, main_target, horizon_months, H, E, u, odds, scored (y/n), behaving, behaving_move_sd |
+| situations_ledger.csv | Saturday x situation x version | week, board_month, board_sha256, situation, version, industry (S17 only, else blank), state, switch_on, counted, main_target, horizon_months, H, E, u, odds, scored (y/n), behaving, behaving_move_sd |
 | situations_odds_other.csv | Saturday x situation x other cell | week, situation, target, horizon_months, H, E, u, odds |
 | board_ledger.csv | Saturday x tile (class A, B, C) | week, board_sha256, tile, class, value, score, fifth, data_month |
 | monitor_portfolio_ledger.csv | Saturday | week, moves_active, weight_us_stocks, weight_tsy_7_10, note |

@@ -930,9 +930,22 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   are NOT flagged held back, and tools/lseg/lseg_untouched.csv has no RUB or EM-yield patterns; only flag counts of
   design years were ever printed (bbg_visit_merge_v1.txt line 525), no value. Closing it changes both locks = registered
   change with a referee AND the user's yes (not asked yet); needed before stage 3 and before any LSEG replacement pull.
-  Part 4 draft written (docs/research/monitor/part4/PART4_DRAFT.md 4.0-4.19, macro/forecasts/events_v1.json 42 scored
-  events, POWER_PART4.md: first deciding look after 26 cycles = 2028-12; single playbooks record only); independent
-  check running (CHECK_PART4_REGISTRATION.md). Gate diagnostic
+  PART 4 REGISTERED 2026-12-21 (MONITOR_PROTOCOL.md part 4, 4.0-4.19, monitor-3.0.0, macro/CHANGES.md; NOTHING BUILT):
+  every 28 days on the Saturday run six AI analysts (five playbook cards + a control with no playbook; Opus, no tools,
+  three runs) give chances for 42 frozen yes/no events (macro/forecasts/events_v1.json sha256 44348ca3...816c; 27 logged
+  only) at 4 / 13 / 52 weeks from one dated sheet; script-scored (Brier) against the usual rate and a trend rate;
+  deciding = 4-week answers, t-test on cycle means (Newey-West lag 1), looks after 26 / 39 / 52 cycles (2028-12,
+  2029-12, 2030-12), Holm for "shown" over comparison 1 (control vs base rates) and 3 (five playbooks pooled vs
+  control); single playbooks no label before 52 cycles, then only "shown not to work"; three level-readable events
+  out of comparison 1; cycles pooled across model ids. Plus scenario box, weekly situation ledger (2.16, record only:
+  its 200-odds checkpoint would take ~139 years), monthly read (tokens from data, plan 3.6's order). Checks:
+  part4/CHECK_PART4_REGISTRATION.md (APPROVED WITH CORRECTIONS M1-M10, S1-S17; recheck R1-R4 pasted in by the lead).
+  Declared departures from plan 3.6 (told to the user): review dates by cycles replace "every 200 answers"; scenarios
+  one year, not 12-18 months. Power (invented data): false "shown" 2-5%; at skill 0.05 a verdict at the first look
+  with chance 0.63-0.91 (control) / 0.70-0.98 (pooled). Rule-change count (monitor) 0. NEXT: 4.16 order = builder
+  (separate forecasts job, needs: monitor, soft-fail, new branch forecast-data, ledgers on monitor-record), independent
+  code check, dry cycle, switch-on; first cycle target Sat 2027-01-09. The AI runs use CLAUDE_CODE_OAUTH_TOKEN (the
+  user's subscription limits: ~0.4-1.0M tokens a cycle; a cycle may be skipped). Gate diagnostic
   (tools/gm_live_diag mode=econ: the 0.0016 gap is Economic trend's fetched inputs, 0.0000 on the saved inputs).
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
