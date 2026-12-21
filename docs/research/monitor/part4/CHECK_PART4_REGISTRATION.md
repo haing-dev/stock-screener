@@ -427,3 +427,155 @@ user can learn, and when: in about two years (December 2028), with between an ev
 fair-sized, whether the AI forecaster beats plain base rates and whether the five playbooks together add anything to the
 same AI; by about four years (December 2030) the answers firm up. No single playbook can be shown to work in that time;
 at most one can be found to add nothing, at the last review. None of this moves money or changes any earlier rule.
+
+---
+
+## RECHECK of the corrected draft (2026-12-21; draft at 5ae04bb + 7e9928b)
+
+Read against my replacement texts: PART4_DRAFT.md (all sections, status block and item table), events_v1.json (git diff
+8de64b9 -> HEAD), POWER_PART4.md, power_part4.py v2 and its outputs. New simulation of the rules AS NOW WRITTEN:
+`tools/forecast_power/check/recheck_part4.py` (seed 920261221, 1,000 invented worlds per row, models A and B as before;
+the trend baseline has skill of its own; outputs `out/recheck_part4.txt`, `out/recheck_part4_clustered.txt`).
+
+### Verdict: NOT YET, four text replacements (R1-R4) remain. Once they are applied word for word, part 4 is APPROVED TO REGISTER without a further recheck.
+
+### 1. Closure of M1-M10 and S1-S17
+
+All closed as asked except where R1-R4 below say otherwise:
+M1 (4.6 item 5, 4.8 item 2, 4.17), M2 (4.4 item 3, 4.6 item 1, 4.15, 4.16 step 4a), M3 (4.6 item 3, frozen.json), M4
+(prompt, 4.5 item 7), M5 (command, validity, 4.15 row, dry-run test), M6 (4.8 items 5-6, 4.15 rows), M7 (pooled across
+model ids, model_changes.csv), M8 (W20, W21, 4.0), M9 (nine blocks; but see R4), M10 (4.8 items 3-4, 4.17); S1-S12, S14-S17
+as asked (S13 did not exist). S14 is closed as I wrote it, but my own text was wrong (R3).
+
+events_v1.json: sha256 `44348ca37914ddd1d15a8765914902f1db443f652eff97d57509a35c1582816c` (matches 4.2); 42 scored, 27
+logged-only (the logged-only list is byte-identical); same 42 ids. Changes, all intended:
+- new field comparison1 on every event; false only for C1_LEADERS_DOWN, C2_CORE_CPI_GE3 and C3_VIX_ABOVE25;
+- state readings for the four level events (S1);
+- the m_d wording of C1_CORE_CPI_UP and C5_JOBLESS_GAP (M2);
+- the notes of C1_POLICY_LOWER, C2_SPX_DOWN4, C2_CORE_CPI_GE3, C3_VIX_ABOVE25, C1_LEADERS_DOWN and C3_MOVE_EXTENDS (S6, M1, M3);
+- C4_ROTATION_REVERSES on the 20 Compass funds, top 5 vs bottom 5, at least 16 qualifying, groups frozen (S5);
+- notation entries value / frozen / comparison1, and the series list (13 Compass funds added; XLF, XLK, XLY dropped, as no
+  event reads them now).
+
+One harmless leftover: C5_JOBLESS_GAP is a level event with comparison1 = true. It is asked at 13 weeks only, so it can
+never enter comparison 1's deciding set. No change is needed.
+
+### 2. The writer's three flags
+
+**(a) Single-playbook figures.** Re-run on the new deciding set (32 events, 29 in comparison 1) and the rules as written.
+At skill 0.05 and 26 cycles, a single playbook's raw p falls below 0.05/3 (printed only, never a label) in:
+- 0.22-0.30 of worlds in the writer's model;
+- 0.45-0.60 in my model A;
+- 0.40-0.53 in my model B.
+
+So the sentence "no single playbook reaches an even chance at the first look in any model" is false as worded. It is
+true only for the test a "shown" label would need (Holm over all seven at 0.05/3): 0.08-0.40 across models (first check,
+section 1.1). The conclusion stands, but the reason must be stated correctly: R2.
+
+Other ranges:
+- Single playbook "shown not to work" at 52 cycles, true skill 0: per playbook 0.18-0.32 (mine) and 0.30-0.45 (writer), so
+  0.18-0.48 with the writer's sensitivity runs.
+- Any one of five at the bar (skill 0.02): 0.055-0.075.
+
+**(b) S2 clipping never binds in the writer's simulation.** Ruling: accepted, nothing to change. The rule exists for the
+real rare events, such as C3_SPX_DOWN10 at 4 weeks (usual rate about 0.017). There it only removes a floor that the
+analysts face and the baselines do not. The effect is about 1e-5 of Brier per answer, too small to matter.
+
+**(c) Comparison 1's "shown not to work" p = the smaller of the two baselines' p-values.** The writer calls this mildly
+liberal. My simulation agrees that it is mild. Control exactly at the bar against the trend rate (its skill against the
+usual rate is then 0.029); ever false "shown not to work" over the three looks:
+
+| Rule | Model A | Model B |
+|---|---|---|
+| min | 0.029 | 0.020 |
+| Bonferroni (2 x min) | 0.013 | 0.009 |
+
+At a control skill of 0.02 against the usual rate (only 0.011 against the trend rate, so the label is true there), the
+min rule reads "shown not to work" at some look 0.19-0.22 of the time, against 0.12-0.16 for Bonferroni.
+
+In the worst case the min rule is not bounded by 0.05: with both baselines' skill exactly at 0.02 and partly independent
+p-values, the per-look error can approach twice the level. A registered rule that its own writer calls liberal should be
+exact. The cost of Bonferroni at skill 0 is small: comparison 1 "shown not to work" at 26 cycles 0.89 -> 0.82 (A),
+0.90 -> 0.83 (B); at 39 and 52 cycles 0.97-1.00 either way. Wording I accept: R1.
+
+### 3. Error rates under the rules as written (my code, Newey-West lag 1)
+
+| Reading | Model A | Model B | Writer v2 |
+|---|---|---|---|
+| False "shown" (1 or 3, any of three looks), skill 0 | 0.027 | 0.028 | 0.038 |
+| False "shown not to work", comparison 1, ever (bar against the trend rate; min / 2 x min) | 0.029 / 0.013 | 0.020 / 0.009 | not simulated (trend = usual) |
+| False "shown not to work", pooled, ever (playbooks at 0.02) | 0.028 | 0.032 | not reported |
+| Any of five single playbooks falsely "shown not to work" at 52 (at 0.02) | 0.055 | 0.060 | 0.055 |
+
+Power under the rules as written, 26 cycles (my A / B; writer v2):
+
+| Skill | Comparison 1 "shown" | Pooled "shown" |
+|---|---|---|
+| 0.05 | 0.91 / 0.87; writer 0.70 | 0.98 / 0.93; writer 0.76 |
+| 0.02 | 0.13 / 0.12; writer 0.23 | 0.44 / 0.36; writer 0.28 |
+
+In my models the control's skill against the trend rate is about 0.009 lower than against the usual rate, and the test
+needs both. That is why comparison 1 at skill 0.02 is far below the 0.20-0.70 now quoted in 4.8 item 8, which came from
+my first check's "usual rate only" runs.
+
+### 4. Parts 1-3
+
+Nothing in the corrections changes a rule of parts 1-3, with one wording exception: 4.10 item 3 describes S17's live
+state as "its last quarterly state". That contradicts 2.15, which registers S17's live form per industry from SEC
+company facts; only the bridge re-runs are quarterly. The wording came from my own S14 text and is corrected by R3. The
+board-block clause of 4.4 item 3 filters part 4's sheet only, not the board, so part 1 is untouched (S-R2 below makes the
+mechanism explicit). The monitor rule-change count stays 0.
+
+### 5. Remaining MUST items (exact replacement text)
+
+**R1 (4.8 item 4, last sentence).** Replace
+"its p for "skill >= 0.02" = the smaller of the two ("shown not to work" against either baseline, item 6)."
+with
+"its p for "skill >= 0.02" = the smaller of the two baselines' p-values times 2, at most 1 (Bonferroni over the two
+baselines: "shown not to work" against either baseline, item 6, with its error bounded)."
+
+**R2 (4.8 item 8).** Replace the sentences from "At a skill of 0.05, two years (26 cycles) give ..." to "... with a chance
+of 0.055-0.075." with:
+"At a skill of 0.05, two years (26 cycles) give a verdict ("shown") with a chance of 0.63-0.91 for comparison 1 and
+0.70-0.98 for the pooled playbooks, depending on how far and how together the forecasts move and on how much skill the
+trend rate has of its own. At a skill of 0.02 the chances are 0.12-0.23 for comparison 1 and 0.28-0.44 pooled. A single
+playbook given a "shown" label would have needed Holm over all seven comparisons; that test would clear in 0.08-0.40 of
+worlds at 26 cycles at a skill of 0.05, below an even chance in every model. This is why single playbooks carry no
+"shown" label (item 6). Their raw p, printed only, falls below 0.05 / 3 in 0.22-0.60 of worlds at 26 cycles at that
+skill. At 52 cycles a playbook with no skill reads "shown not to work" with a chance of 0.18-0.48. At the bar (0.02),
+any of the five does so falsely with a chance of 0.055-0.075."
+Make the same numbers the "Range to state" in POWER_PART4.md (section 4); the plain summary needs no change.
+
+**R3 (4.10 item 3, last two sentences).** Replace
+"Situations: S01-S14 and S17 (S15 and S16 were dropped by 2.14's Galt rule). S17's weekly state is its last quarterly
+state from its live source (2.15, 2.22 S4), flagged "live source not validated" while 2.17 G7 applies."
+with
+"Situations: S01-S14 and S17 (S15 and S16 were dropped by 2.14's Galt rule). S17 is read per industry in its live form
+of 2.15: legs 1-2 from SEC company facts (the live source registered there, ranked only against its own past), legs 3-4
+from the public series. Each Saturday there is one row per industry that is ON (or one row "none on"), flagged "live
+source not validated" while 2.17 G7 applies. If that live source is not built, S17's rows read "not computed" and no S17
+odds are scored."
+In 4.12 situations_ledger.csv, add the column "industry (S17 only, else blank)" after "version".
+
+**R4 (4.11 item 2).** Replace "and for each block 1-4 plain sentences written by script (the fallback)" with "and for each
+of blocks 1-8 plain sentences written by script (the fallback; block 9 is script lines anyway)".
+
+### 6. SHOULD (not blocking)
+
+- **S-R1 (4.11 item 3).** Read blocks (2) and (3) as the situations of kind "risk" and block (4) as kind "opportunity"
+  (situations_draft.json field kind). As written, an opportunity that is on appears in both (2) and (4).
+- **S-R2 (4.4 item 3).** Add: "a board tile whose data month does not yet count by 4.6 item 1 is shown on the sheet with
+  its last counted reading (or left out if there is none); the board itself is unchanged."
+
+### Plain summary of the recheck
+
+The writer applied every correction. Re-running my own simulation on the rules as they now stand, the chance of
+wrongly declaring success stays at about 3 in 100 (the limit is 5). Four small wording fixes remain:
+- make one error rule exact (a Bonferroni step);
+- correct the power numbers quoted in 4.8 item 8; the conclusion that no single playbook can be judged as a winner still
+  holds, but for a more precise reason;
+- describe the S17 situation as part 2 registered it (per industry, from SEC filings); the earlier wording was my own
+  mistake;
+- give the monthly page a fallback sentence for every block, not only the first four.
+
+Once those are pasted in as written, part 4 can be registered with no further check.

@@ -1,0 +1,43 @@
+# recheck_part4 (seed 920261221, reps 1000, clustered views False); deciding events 32, in comparison 1: 29; per card {'card1': 9, 'card2': 7, 'card3': 6, 'card4': 6, 'card5': 6}
+
+## S=0 (no skill): control skill vs usual 0.000, vs trend -0.009
+ever 'shown' (comparison 1 or 3, any look): 0.027
+look 26: shown comp1 0.001 pooled 0.015 | not-work (min) comp1 0.893 pooled 0.605 | not-work (2 x min) comp1 0.820 pooled 0.600 | single p<0.05/3 0.020 0.024 0.031 0.021 0.030
+look 39: shown comp1 0.000 pooled 0.014 | not-work (min) comp1 0.983 pooled 0.781 | not-work (2 x min) comp1 0.967 pooled 0.777 | single p<0.05/3 0.018 0.015 0.027 0.018 0.021
+look 52: shown comp1 0.000 pooled 0.011 | not-work (min) comp1 0.997 pooled 0.897 | not-work (2 x min) comp1 0.994 pooled 0.897 | single p<0.05/3 0.015 0.016 0.023 0.027 0.025
+ever 'shown not to work', any look: comp1 min 0.997 / 2 x min 0.994; pooled 0.919
+single playbooks at 52, 'shown not to work' (0.05/5): 0.322 0.241 0.195 0.183 0.187; any of five 0.722
+
+## S=0.02 vs usual and vs control: control skill vs usual 0.020, vs trend 0.011
+ever 'shown' (comparison 1 or 3, any look): 0.896
+look 26: shown comp1 0.129 pooled 0.441 | not-work (min) comp1 0.077 pooled 0.015 | not-work (2 x min) comp1 0.045 pooled 0.015 | single p<0.05/3 0.179 0.137 0.156 0.143 0.144
+look 39: shown comp1 0.199 pooled 0.629 | not-work (min) comp1 0.101 pooled 0.011 | not-work (2 x min) comp1 0.064 pooled 0.011 | single p<0.05/3 0.254 0.199 0.197 0.158 0.186
+look 52: shown comp1 0.291 pooled 0.785 | not-work (min) comp1 0.139 pooled 0.014 | not-work (2 x min) comp1 0.084 pooled 0.014 | single p<0.05/3 0.319 0.237 0.249 0.221 0.224
+ever 'shown not to work', any look: comp1 min 0.193 / 2 x min 0.122; pooled 0.028
+single playbooks at 52, 'shown not to work' (0.05/5): 0.013 0.015 0.009 0.010 0.013; any of five 0.055
+
+## S=0.05: control skill vs usual 0.050, vs trend 0.041
+ever 'shown' (comparison 1 or 3, any look): 1.000
+look 26: shown comp1 0.909 pooled 0.975 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.598 0.516 0.442 0.452 0.451
+look 39: shown comp1 0.991 pooled 1.000 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.754 0.674 0.627 0.625 0.601
+look 52: shown comp1 0.997 pooled 1.000 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.875 0.792 0.740 0.757 0.720
+ever 'shown not to work', any look: comp1 min 0.000 / 2 x min 0.000; pooled 0.000
+single playbooks at 52, 'shown not to work' (0.05/5): 0.000 0.000 0.000 0.000 0.000; any of five 0.000
+
+## S=0.10: control skill vs usual 0.100, vs trend 0.091
+ever 'shown' (comparison 1 or 3, any look): 1.000
+look 26: shown comp1 0.998 pooled 0.996 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.719 0.626 0.554 0.561 0.544
+look 39: shown comp1 1.000 pooled 1.000 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.878 0.800 0.719 0.737 0.734
+look 52: shown comp1 1.000 pooled 1.000 | not-work (min) comp1 0.000 pooled 0.000 | not-work (2 x min) comp1 0.000 pooled 0.000 | single p<0.05/3 0.948 0.879 0.828 0.859 0.864
+ever 'shown not to work', any look: comp1 min 0.000 / 2 x min 0.000; pooled 0.000
+single playbooks at 52, 'shown not to work' (0.05/5): 0.000 0.000 0.000 0.000 0.000; any of five 0.000
+
+## control at the bar against the TREND rate (playbooks 0.02): control skill vs usual 0.029, vs trend 0.020
+ever 'shown' (comparison 1 or 3, any look): 0.995
+look 26: shown comp1 0.390 pooled 0.703 | not-work (min) comp1 0.020 pooled 0.003 | not-work (2 x min) comp1 0.010 pooled 0.003 | single p<0.05/3 0.261 0.237 0.195 0.217 0.191
+look 39: shown comp1 0.599 pooled 0.871 | not-work (min) comp1 0.012 pooled 0.001 | not-work (2 x min) comp1 0.006 pooled 0.001 | single p<0.05/3 0.351 0.316 0.280 0.294 0.261
+look 52: shown comp1 0.736 pooled 0.959 | not-work (min) comp1 0.013 pooled 0.001 | not-work (2 x min) comp1 0.007 pooled 0.001 | single p<0.05/3 0.499 0.406 0.358 0.379 0.350
+ever 'shown not to work', any look: comp1 min 0.029 / 2 x min 0.013; pooled 0.004
+single playbooks at 52, 'shown not to work' (0.05/5): 0.007 0.001 0.000 0.003 0.001; any of five 0.011
+
+runtime 111 s
