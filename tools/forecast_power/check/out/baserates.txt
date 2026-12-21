@@ -1,0 +1,27 @@
+--- horizon 20 NYSE days
+C3_SPX_DOWN10 (trend reading)      n= 9045 usual=0.017  cond-skill=+0.018  rates by state: dn:0.05(n1835), up:0.01(n7210)
+C2_SPX_DOWN4 (trend reading)       n= 9045 usual=0.113  cond-skill=+0.031  rates by state: dn:0.22(n1835), up:0.08(n7210)
+C3_VIX_ABOVE25 (state VIX(o)>25)   n= 9045 usual=0.325  cond-skill=+0.400  rates by state: vix0>25:False:0.19(n7461), vix0>25:True:0.97(n1584)
+C1_Y10_UP (unconditional)          n= 9045 usual=0.458  cond-skill=+0.000  rates by state: x:0.46(n9045)
+C2_Y10_UP25 (unconditional)        n= 9045 usual=0.154  cond-skill=+0.000  rates by state: x:0.15(n9045)
+C4_FALL3_IN_4W (state VIX(o)>20)   n= 9045 usual=0.490  cond-skill=+0.125  rates by state: vix0>20:False:0.35(n5659), vix0>20:True:0.72(n3386)
+--- horizon 63 NYSE days
+C3_SPX_DOWN10 (trend reading)      n= 9045 usual=0.061  cond-skill=+0.033  rates by state: dn:0.15(n1835), up:0.04(n7210)
+C2_SPX_DOWN4 (trend reading)       n= 9045 usual=0.154  cond-skill=+0.032  rates by state: dn:0.28(n1835), up:0.12(n7210)
+C3_VIX_ABOVE25 (state VIX(o)>25)   n= 9045 usual=0.476  cond-skill=+0.221  rates by state: vix0>25:False:0.37(n7461), vix0>25:True:0.99(n1584)
+C1_Y10_UP (unconditional)          n= 9045 usual=0.470  cond-skill=+0.000  rates by state: x:0.47(n9045)
+C2_Y10_UP25 (unconditional)        n= 9045 usual=0.266  cond-skill=+0.000  rates by state: x:0.27(n9045)
+--- horizon 252 NYSE days
+C3_SPX_DOWN10 (trend reading)      n= 9045 usual=0.110  cond-skill=+0.078  rates by state: dn:0.28(n1835), up:0.07(n7210)
+C2_SPX_DOWN4 (trend reading)       n= 9045 usual=0.151  cond-skill=+0.044  rates by state: dn:0.30(n1835), up:0.11(n7210)
+C3_VIX_ABOVE25 (state VIX(o)>25)   n= 9045 usual=0.681  cond-skill=+0.097  rates by state: vix0>25:False:0.61(n7461), vix0>25:True:1.00(n1584)
+C1_Y10_UP (unconditional)          n= 9045 usual=0.419  cond-skill=+0.000  rates by state: x:0.42(n9045)
+C2_Y10_UP25 (unconditional)        n= 9045 usual=0.339  cond-skill=+0.000  rates by state: x:0.34(n9045)
+--- monthly events, horizon 20
+C2_CORE_CPI_GE3 (state + same month) n= 9017 usual=0.246  cond-skill=+0.884  rates by state: q0>=3:False same_m:False:0.02(n6436), q0>=3:False same_m:True:0.00(n358), q0>=3:True same_m:False:0.95(n2096), q0>=3:True same_m:True:1.00(n127)
+C1_CORE_CPI_UP (trend reading)     n= 8532 usual=0.450  cond-skill=+0.003  rates by state: trend:-1.0:0.43(n4916), trend:1.0:0.48(n3616)
+--- monthly events, horizon 63
+C2_CORE_CPI_GE3 (state + same month) n= 9017 usual=0.242  cond-skill=+0.698  rates by state: q0>=3:False same_m:False:0.04(n6794), q0>=3:True same_m:False:0.87(n2223)
+C1_CORE_CPI_UP (trend reading)     n= 9017 usual=0.428  cond-skill=+0.006  rates by state: trend:-1.0:0.40(n5200), trend:1.0:0.47(n3817)
+C5_JOBLESS_GAP 13w (state g0>=0.5) n= 9010 usual=0.235  cond-skill=+0.560  rates by state: g0>=0.5:False:0.06(n6910), g0>=0.5:True:0.81(n2100)
+C3_STOCK_BOND_CORR_D 4w (prev 63d sign) n= 5619 usual=0.262  cond-skill=+0.122  rates by state: prev>0:False:0.18(n4317), prev>0:True:0.54(n1302)

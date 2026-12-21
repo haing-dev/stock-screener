@@ -1,0 +1,4 @@
+Saturday runs : 4-week windows overlapping the next cycle: 32 of 52; overlap NYSE days [0, 1, 2] | "to X" windows reaching past next origin: 4 | same X twice: 4 | "X to X+5" past next origin: 17 max days 10
+Tuesday runs (worst case: every cycle at the end of its window) : 4-week windows overlapping the next cycle: 36 of 52; overlap NYSE days [0, 1, 2] | "to X" windows reaching past next origin: 4 | same X twice: 4 | "X to X+5" past next origin: 15 max days 8
+cycle j run on Tuesday, j+1 on Saturday: 4-week overlap NYSE days min/max 2 4
+NYSE days between successive Saturday-run origins: {18: 7, 19: 25, 20: 20}

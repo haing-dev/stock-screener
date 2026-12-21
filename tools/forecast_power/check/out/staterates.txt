@@ -1,0 +1,8 @@
+C1_CORE_CPI_UP 4w, draft trend reading        n=8532 usual=0.450 Brier(usual)=0.2475 cond-skill=+0.003
+C1_CORE_CPI_UP 4w, base-effect reading        n=8532 usual=0.450 Brier(usual)=0.2475 cond-skill=+0.020
+C3_VIX_ABOVE25 h=20, draft trend reading      n=8793 usual=0.319 Brier(usual)=0.2174 cond-skill=+0.133
+C3_VIX_ABOVE25 h=20, state VIX(o)>25          n=8793 usual=0.319 Brier(usual)=0.2174 cond-skill=+0.400
+C3_VIX_ABOVE25 h=63, draft trend reading      n=8793 usual=0.469 Brier(usual)=0.2490 cond-skill=+0.086
+C3_VIX_ABOVE25 h=63, state VIX(o)>25          n=8793 usual=0.469 Brier(usual)=0.2490 cond-skill=+0.222
+C2_CORE_CPI_GE3 4w, draft trend reading       n=9017 usual=0.246 Brier(usual)=0.1857 cond-skill=+0.000
+C2_CORE_CPI_GE3 4w, state q(m_0)>=3           n=9017 usual=0.246 Brier(usual)=0.1857 cond-skill=+0.884

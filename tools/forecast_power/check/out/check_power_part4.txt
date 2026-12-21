@@ -1,0 +1,152 @@
+# check_power_part4 (seed 7772026, reps 1500, rho 0.30, tau 0.30, leak 0.075, clustered views False)
+
+## deciding set: 32 events at 4 weeks (as drafted); per card {'card1': 9, 'card2': 7, 'card3': 6, 'card4': 6, 'card5': 6}
+### S=0.00 (check: control -0.000, playbook 0.000) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.003 0.005 0.003 0.006 0.001 0.004 0.005 | 0.952 0.351 0.307 0.293 0.318 0.274 0.786
+26 | 1 and 3 | 0.010 0.000 0.000 0.000 0.000 0.000 0.013 | 0.951 0.351 0.307 0.293 0.318 0.274 0.786
+39 | seven | 0.006 0.003 0.001 0.003 0.003 0.003 0.005 | 0.990 0.455 0.394 0.379 0.377 0.341 0.898
+39 | 1 and 3 | 0.011 0.000 0.000 0.000 0.000 0.000 0.013 | 0.986 0.455 0.394 0.379 0.377 0.341 0.898
+52 | seven | 0.001 0.002 0.001 0.005 0.002 0.002 0.003 | 0.999 0.566 0.478 0.465 0.444 0.419 0.955
+52 | 1 and 3 | 0.009 0.000 0.000 0.000 0.000 0.000 0.012 | 0.991 0.566 0.478 0.465 0.444 0.419 0.953
+ever 'shown' at any look: Holm over seven 0.045; Holm over 1 and 3 0.049; any single playbook 'shown not to work' at any look 0.982 (draft rule) / 0.568 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.671 0.067 0.059 0.043 0.065 0.051 0.334
+  'shown not to work' as a Holm test, look 39: 0.903 0.128 0.083 0.069 0.086 0.069 0.546
+  'shown not to work' as a Holm test, look 52: 0.978 0.189 0.121 0.107 0.117 0.115 0.724
+comparison 1 alone, raw one-sided rejection at 0.05 (600 worlds): 13 cycles t 0.072 / bootstrap 0.123; 26 cycles t 0.057 / bootstrap 0.100
+### S=0.00 (check: control -0.000, playbook 0.000) comparison 1 vs usual AND trend (p = max)
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.000 0.006 0.005 0.005 0.005 0.003 0.002 | 0.983 0.356 0.324 0.285 0.292 0.293 0.768
+26 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.012 | 0.983 0.356 0.324 0.285 0.292 0.293 0.767
+39 | seven | 0.000 0.006 0.002 0.005 0.007 0.005 0.003 | 0.996 0.469 0.432 0.365 0.361 0.371 0.901
+39 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.009 | 0.996 0.469 0.432 0.365 0.361 0.371 0.901
+52 | seven | 0.000 0.005 0.004 0.003 0.007 0.003 0.003 | 1.000 0.558 0.519 0.435 0.441 0.455 0.961
+52 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.011 | 1.000 0.558 0.519 0.435 0.441 0.455 0.960
+ever 'shown' at any look: Holm over seven 0.052; Holm over 1 and 3 0.023; any single playbook 'shown not to work' at any look 0.988 (draft rule) / 0.602 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.769 0.092 0.058 0.049 0.051 0.055 0.346
+  'shown not to work' as a Holm test, look 39: 0.937 0.133 0.097 0.082 0.081 0.077 0.555
+  'shown not to work' as a Holm test, look 52: 0.985 0.182 0.141 0.121 0.124 0.123 0.729
+### S=0.02 (check: control 0.020, playbook 0.020) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.511 0.061 0.040 0.037 0.050 0.045 0.271 | 0.051 0.055 0.054 0.065 0.063 0.069 0.057
+26 | 1 and 3 | 0.728 0.000 0.000 0.000 0.000 0.000 0.510 | 0.046 0.055 0.054 0.065 0.063 0.069 0.056
+39 | seven | 0.767 0.113 0.077 0.061 0.079 0.068 0.473 | 0.057 0.049 0.057 0.056 0.054 0.055 0.049
+39 | 1 and 3 | 0.922 0.000 0.000 0.000 0.000 0.000 0.723 | 0.040 0.049 0.057 0.056 0.054 0.055 0.047
+52 | seven | 0.919 0.161 0.108 0.091 0.103 0.092 0.624 | 0.033 0.048 0.050 0.059 0.053 0.062 0.056
+52 | 1 and 3 | 0.982 0.000 0.000 0.000 0.000 0.000 0.841 | 0.014 0.048 0.050 0.059 0.053 0.062 0.052
+ever 'shown' at any look: Holm over seven 0.994; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.427 (draft rule) / 0.039 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.005 0.004 0.003 0.003 0.005 0.003 0.005
+  'shown not to work' as a Holm test, look 39: 0.004 0.003 0.001 0.003 0.002 0.005 0.005
+  'shown not to work' as a Holm test, look 52: 0.003 0.003 0.003 0.005 0.001 0.003 0.002
+### S=0.05 (check: control 0.050, playbook 0.050) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.987 0.395 0.285 0.264 0.267 0.271 0.928 | 0.000 0.001 0.001 0.005 0.001 0.004 0.000
+26 | 1 and 3 | 0.998 0.000 0.000 0.000 0.000 0.000 0.991 | 0.000 0.001 0.001 0.005 0.001 0.004 0.000
+39 | seven | 0.999 0.625 0.505 0.445 0.456 0.447 0.994 | 0.000 0.000 0.003 0.003 0.001 0.001 0.000
+39 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 0.999 | 0.000 0.000 0.003 0.003 0.001 0.001 0.000
+52 | seven | 1.000 0.810 0.694 0.625 0.635 0.619 1.000 | 0.000 0.000 0.000 0.000 0.001 0.001 0.000
+52 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.000 0.001 0.001 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.017 (draft rule) / 0.000 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+### S=0.05 (check: control 0.050, playbook 0.050) comparison 1 vs usual AND trend (p = max)
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.857 0.375 0.277 0.249 0.247 0.260 0.924 | 0.001 0.003 0.007 0.003 0.003 0.003 0.000
+26 | 1 and 3 | 0.948 0.000 0.000 0.000 0.000 0.000 0.983 | 0.001 0.003 0.007 0.003 0.003 0.003 0.000
+39 | seven | 0.984 0.629 0.485 0.434 0.431 0.455 0.989 | 0.000 0.001 0.002 0.001 0.001 0.000 0.000
+39 | 1 and 3 | 0.997 0.000 0.000 0.000 0.000 0.000 0.999 | 0.000 0.001 0.002 0.001 0.001 0.000 0.000
+52 | seven | 0.998 0.800 0.666 0.614 0.616 0.631 1.000 | 0.000 0.000 0.001 0.000 0.001 0.000 0.000
+52 | 1 and 3 | 0.999 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.001 0.000 0.001 0.000 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.023 (draft rule) / 0.001 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.001 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+### S=0.10 (check: control 0.100, playbook 0.099) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.993 0.538 0.451 0.401 0.395 0.378 0.977 | 0.000 0.000 0.001 0.001 0.000 0.001 0.000
+26 | 1 and 3 | 0.998 0.000 0.000 0.000 0.000 0.000 0.994 | 0.000 0.000 0.001 0.001 0.000 0.001 0.000
+39 | seven | 1.000 0.801 0.688 0.643 0.630 0.626 0.999 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+39 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+52 | seven | 1.000 0.922 0.854 0.807 0.797 0.787 1.000 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+52 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.003 (draft rule) / 0.000 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+
+## deciding set: 29 events at 4 weeks (three level events dropped, M2); per card {'card1': 8, 'card2': 6, 'card3': 5, 'card4': 6, 'card5': 6}
+### S=0.00 (check: control -0.000, playbook 0.000) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.005 0.006 0.005 0.008 0.002 0.005 0.007 | 0.939 0.363 0.297 0.266 0.312 0.268 0.751
+26 | 1 and 3 | 0.014 0.000 0.000 0.000 0.000 0.000 0.013 | 0.937 0.363 0.297 0.266 0.312 0.268 0.751
+39 | seven | 0.003 0.002 0.005 0.004 0.002 0.003 0.006 | 0.986 0.442 0.379 0.338 0.389 0.347 0.875
+39 | 1 and 3 | 0.012 0.000 0.000 0.000 0.000 0.000 0.011 | 0.981 0.442 0.379 0.338 0.389 0.347 0.875
+52 | seven | 0.005 0.003 0.005 0.002 0.003 0.002 0.004 | 0.993 0.533 0.451 0.414 0.470 0.414 0.949
+52 | 1 and 3 | 0.012 0.000 0.000 0.000 0.000 0.000 0.011 | 0.987 0.533 0.451 0.414 0.470 0.414 0.947
+ever 'shown' at any look: Holm over seven 0.057; Holm over 1 and 3 0.053; any single playbook 'shown not to work' at any look 0.982 (draft rule) / 0.543 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.622 0.067 0.055 0.045 0.054 0.036 0.307
+  'shown not to work' as a Holm test, look 39: 0.855 0.119 0.083 0.073 0.093 0.071 0.500
+  'shown not to work' as a Holm test, look 52: 0.948 0.167 0.119 0.108 0.118 0.109 0.677
+### S=0.00 (check: control -0.000, playbook 0.000) comparison 1 vs usual AND trend (p = max)
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.000 0.003 0.005 0.003 0.005 0.004 0.004 | 0.974 0.335 0.283 0.261 0.294 0.288 0.744
+26 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.009 | 0.974 0.335 0.283 0.261 0.294 0.288 0.744
+39 | seven | 0.000 0.004 0.004 0.005 0.005 0.003 0.003 | 0.995 0.441 0.381 0.335 0.361 0.381 0.881
+39 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.008 | 0.995 0.441 0.381 0.335 0.361 0.381 0.880
+52 | seven | 0.000 0.005 0.005 0.003 0.004 0.001 0.002 | 0.999 0.535 0.447 0.416 0.445 0.454 0.941
+52 | 1 and 3 | 0.000 0.000 0.000 0.000 0.000 0.000 0.008 | 0.999 0.535 0.447 0.416 0.445 0.454 0.941
+ever 'shown' at any look: Holm over seven 0.045; Holm over 1 and 3 0.020; any single playbook 'shown not to work' at any look 0.982 (draft rule) / 0.554 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.707 0.069 0.049 0.041 0.053 0.053 0.278
+  'shown not to work' as a Holm test, look 39: 0.911 0.115 0.075 0.055 0.083 0.079 0.487
+  'shown not to work' as a Holm test, look 52: 0.976 0.167 0.121 0.097 0.119 0.110 0.668
+### S=0.02 (check: control 0.020, playbook 0.020) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.469 0.057 0.041 0.031 0.054 0.037 0.238 | 0.058 0.055 0.065 0.057 0.066 0.053 0.065
+26 | 1 and 3 | 0.701 0.000 0.000 0.000 0.000 0.000 0.452 | 0.056 0.055 0.065 0.057 0.066 0.053 0.065
+39 | seven | 0.730 0.087 0.068 0.055 0.069 0.065 0.421 | 0.056 0.052 0.060 0.056 0.064 0.061 0.058
+39 | 1 and 3 | 0.895 0.000 0.000 0.000 0.000 0.000 0.680 | 0.041 0.052 0.060 0.056 0.064 0.061 0.058
+52 | seven | 0.875 0.139 0.089 0.087 0.107 0.099 0.583 | 0.047 0.052 0.059 0.055 0.057 0.048 0.059
+52 | 1 and 3 | 0.973 0.000 0.000 0.000 0.000 0.000 0.813 | 0.021 0.052 0.059 0.055 0.057 0.048 0.057
+ever 'shown' at any look: Holm over seven 0.990; Holm over 1 and 3 0.998; any single playbook 'shown not to work' at any look 0.423 (draft rule) / 0.033 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.003 0.001 0.004 0.003 0.005 0.002 0.005
+  'shown not to work' as a Holm test, look 39: 0.003 0.002 0.005 0.005 0.005 0.002 0.005
+  'shown not to work' as a Holm test, look 52: 0.005 0.001 0.007 0.002 0.003 0.001 0.005
+### S=0.05 (check: control 0.050, playbook 0.050) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.983 0.325 0.231 0.204 0.253 0.231 0.895 | 0.000 0.003 0.002 0.003 0.003 0.003 0.000
+26 | 1 and 3 | 0.999 0.000 0.000 0.000 0.000 0.000 0.968 | 0.000 0.003 0.002 0.003 0.003 0.003 0.000
+39 | seven | 1.000 0.560 0.407 0.356 0.445 0.403 0.981 | 0.000 0.000 0.001 0.003 0.002 0.001 0.000
+39 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 0.998 | 0.000 0.000 0.001 0.003 0.002 0.001 0.000
+52 | seven | 1.000 0.740 0.583 0.517 0.630 0.581 0.999 | 0.000 0.000 0.000 0.002 0.001 0.001 0.000
+52 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.002 0.001 0.001 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.021 (draft rule) / 0.000 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+### S=0.05 (check: control 0.050, playbook 0.050) comparison 1 vs usual AND trend (p = max)
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.779 0.335 0.251 0.195 0.259 0.250 0.895 | 0.001 0.002 0.004 0.005 0.003 0.002 0.000
+26 | 1 and 3 | 0.925 0.000 0.000 0.000 0.000 0.000 0.975 | 0.001 0.002 0.004 0.005 0.003 0.002 0.000
+39 | seven | 0.967 0.550 0.424 0.370 0.427 0.428 0.981 | 0.000 0.001 0.003 0.000 0.001 0.002 0.000
+39 | 1 and 3 | 0.990 0.000 0.000 0.000 0.000 0.000 0.999 | 0.000 0.001 0.003 0.000 0.001 0.002 0.000
+52 | seven | 0.997 0.725 0.604 0.526 0.608 0.608 0.999 | 0.000 0.000 0.000 0.000 0.001 0.001 0.000
+52 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.000 0.001 0.001 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.021 (draft rule) / 0.001 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.001 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+### S=0.10 (check: control 0.100, playbook 0.099) comparison 1 vs usual only
+look | Holm over | P(shown): comp1, card1..card5, pooled | P(shown not to work): comp1, card1..5, pooled
+26 | seven | 0.989 0.477 0.375 0.315 0.382 0.376 0.956 | 0.000 0.000 0.001 0.002 0.000 0.000 0.000
+26 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 0.992 | 0.000 0.000 0.001 0.002 0.000 0.000 0.000
+39 | seven | 1.000 0.723 0.634 0.531 0.621 0.613 0.997 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+39 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+52 | seven | 1.000 0.871 0.787 0.708 0.796 0.770 0.999 | 0.000 0.000 0.000 0.001 0.000 0.000 0.000
+52 | 1 and 3 | 1.000 0.000 0.000 0.000 0.000 0.000 1.000 | 0.000 0.000 0.000 0.001 0.000 0.000 0.000
+ever 'shown' at any look: Holm over seven 1.000; Holm over 1 and 3 1.000; any single playbook 'shown not to work' at any look 0.003 (draft rule) / 0.000 (as a Holm test at 0.05/3)
+  'shown not to work' as a Holm test, look 26: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 39: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  'shown not to work' as a Holm test, look 52: 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+
+runtime 292 s
