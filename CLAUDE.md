@@ -1024,9 +1024,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   tools/bbgq/jobs/rev_workbook_v1.py (local PC job: named workbook -> G:\My Drive\Screener project\Investor purchases;
   counts only come back; queue it in WRDS results\local\jobs AFTER the export has downloaded),
   tools/equity/purchases/summarize_rev.py REPORT.txt OUT.md (report -> write-up tables).
-  STATE 2026-12-15: lib 1.0.1 on the PC runner (read back identical); eq_rev_pull_v1 and eq_rev_v1 queued in
-  Screenerdata\runner\jobs; WRDS LOGIN FAILED since 2026-12-15 16:11 PC time (Duo): the user must log in once in
-  PowerShell (ssh ttdlisa@wrds-cloud.wharton.upenn.edu). NOTHING HAS RUN ON REAL DATA YET. NEXT: read
+  STATE 2026-12-20: the user logged in to WRDS again (the runner had made 157 failed logins from 15 to 20 Dec, one
+  every 10 minutes while the jobs waited: propose a back-off in wrds_watch.ps1, not changed). eq_rev_pull_v1 RAN
+  2026-12-20 20:20 PC time under the 1.0.1 lib: rev_s34 79,307 rows, rev_fac 302,863, rev_names 87,839, ALL PULLS
+  COMPLETE (52 s). eq_rev_v1 (the report) STARTED 20:21 PC time; its result was not yet read (the bridge to the PC
+  dropped). NEXT: read
   runner\results\eq_rev_v1.txt (statistics only; it names investors -> keep it OFF the public repo, write-up to a
   private project doc), queue the workbook job, run summarize_rev.py, write the findings with a plain summary, then the
   A19 run record + TRIAL_LOG T005 result + SEAL_LOG.
