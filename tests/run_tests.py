@@ -1244,6 +1244,14 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "sc
                     capture_output=True, text=True)
 check("screens smoke", _r.returncode == 0 and "SCREENS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Monitor part 4 (macro/forecasts, monitor-3.0.0): invented stores and a FAKE Claude CLI only (no network, no model):
+# events hash, clock, event comparisons by hand, frozen choices, truncation at 8 cut dates, validity of runs, parser,
+# replacement, discard, ledger append-only, deciding test and labels, scenario checks, the read's script check, soft fail
+print("\nMonitor part 4 forecasts (forecasts-1.0.0, invented data, stub CLI)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "forecasts_smoke.py")],
+                    capture_output=True, text=True)
+check("monitor forecasts smoke", _r.returncode == 0 and "FORECASTS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}")
 sys.exit(1 if failures else 0)

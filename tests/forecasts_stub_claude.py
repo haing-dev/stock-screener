@@ -41,7 +41,7 @@ def h(s):
     return int(hashlib.sha256(s.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
 
-if "Write 2 or 3 scenarios" in pack:
+if "scenarios for the next 52 weeks" in pack:
     ids = sorted(set(re.findall(r"^(C\d_[A-Z0-9_]+) \| 52 weeks", pack, re.M)))
     pr = re.findall(r"^- (\w+) \| [^\n]*group priced", pack, re.M)
     sc = []
@@ -53,7 +53,7 @@ if "Write 2 or 3 scenarios" in pack:
     reply = json.dumps({"scenarios": sc})
 elif "Write this month's read" in pack:
     pj = json.loads(pack.split("=== PACK ===", 1)[1])
-    heads = re.findall(r"(## \d\. [^;\n]+)", pack.split("=== PACK ===")[0])
+    heads = re.findall(r"^(## \d\. .+)$", pack.split("=== PACK ===")[0], re.M)
     out = []
     for i, hd in enumerate(heads[:9], 1):
         out.append(hd.strip())
@@ -62,7 +62,7 @@ elif "Write this month's read" in pack:
         else:
             b = pj["script_blocks"][str(i)]
             while len(b.split()) < 30:
-                b += " This block states the pack's facts in plain words."
+                b = "This block states the pack's facts in plain words. " + b
             out.append(b)
         out.append("")
     reply = "\n".join(out)

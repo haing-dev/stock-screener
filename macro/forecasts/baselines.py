@@ -59,7 +59,7 @@ def rates(ctx, ev, today_sign, pst=None):
     return res
 
 
-def joint_share(pst, comps):
+def joint_share(comps):
     """As-of share of past origins at which every component (event id, required 0/1) happened at 52 weeks, over the
     origins common to all components (scenario box, printed only). comps: [(pst_of_event, want)]."""
     common = None

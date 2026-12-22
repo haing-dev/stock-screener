@@ -72,7 +72,7 @@ def frozen_json(F):
 def frozen_from_json(j):
     F = {"asked": {h: np.array([a]) for h, a in j["asked"].items()}}
     for k, v in j.items():
-        if k == "asked":
+        if k in ("asked", "rates", "dark"):
             continue
         if k in ("top", "bottom"):
             F[k] = [v]

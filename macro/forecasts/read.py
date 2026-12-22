@@ -165,7 +165,7 @@ def run(pk, guard_cap=AI.CAP_READ, run_fn=None):
     guard = AI.Guard(guard_cap)
     rec = {"writer": [], "script_check": None, "ai_check": [], "model_id": None}
     pj = json.dumps(pack_json(pk), sort_keys=True, ensure_ascii=False)
-    wprompt = P.READ_WRITER.format(headings="; ".join(heading(i) for i in range(1, 10)), banned=", ".join(BANNED),
+    wprompt = P.READ_WRITER.format(headings="\n".join(heading(i) for i in range(1, 10)), banned=", ".join(BANNED),
                                    standing=STANDING) + "\n\n=== PACK ===\n" + pj + "\n"
     text = None
     for _ in range(2):

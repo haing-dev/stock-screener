@@ -104,7 +104,9 @@ def scenario_pack(sheet, sheet_md, table):
 # ------------------------------------------------------------------ monthly read (4.11)
 READ_WRITER = """=== TASK ===
 Write this month's read from the pack below. Nine blocks, in this order, each starting with its heading line exactly
-as given: {headings}. Write blocks 1 to 8 in plain words, 30 to 150 words each; write block 9 as the single line
+as given here:
+{headings}
+Write blocks 1 to 8 in plain words, 30 to 150 words each; write block 9 as the single line
 "{{{{block9}}}}" (the script fills it). Write EVERY number, date or percent as a token {{{{name}}}} taken from the pack's
 "tokens" (never write a digit yourself). Quotes and record lines only by their tokens; never write a quotation mark.
 No call: no advice to buy, sell, hold or change anything. No sentence without a pack item behind it. Do not use these
