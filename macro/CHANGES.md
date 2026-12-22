@@ -20,6 +20,10 @@ views, their labels, the live views ledger and the 60/40 monitor portfolio stand
 - Order: proposal -> writer draft 8de64b9 -> independent check CHECK_PART4_REGISTRATION (95af266; 10 MUST, 16 SHOULD
   applied in 5ae04bb) -> recheck 0cf5527 (R1-R4 pasted in) -> THIS registration -> build -> independent code check ->
   dry cycle -> switch-on. Nothing is built at this entry.
+- 2026-12-22, section 4.20 (clarifications with the code check 3ef9b80 and the dry cycle 51161347372, before any logged
+  forecast; count 0): trend reading missing at the origin = "no reading" and the usual rate; history uses the fixed
+  release lag alone; m_h frozen by the lag rule; the manifest file; the two cocoa events VOID from the start (cocoa is
+  one of the 45 set-aside markets: no rate of it may be computed); first dates by month. 40 scored events.
 
 ## monitor-2.0.0 (2026-12-10) - the view system (monitor protocol part 3), registered before code and before any outcome
 Source: the user's request of 2026-12-09 (a dashboard with reads and 6-12 month views from asset classes to sectors;

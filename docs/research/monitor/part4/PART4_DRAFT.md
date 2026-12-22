@@ -621,6 +621,49 @@ W1-W5, W10, W12, W15, W17 and W19 were agreed by the check as written; the other
   scenarios cover 52 weeks instead of 12-18 months (W13). No result exists, so none of these is a rule change after a
   result; the monitor rule-change count stays 0.
 
+## 4.20 Clarifications written with the code check and the dry cycle (2026-12-22; before any logged forecast, answer or outcome; no rule above changed)
+Source: docs/research/monitor/part4/CHECK_PART4_CODE.md (3ef9b80, APPROVED WITH CORRECTIONS; texts of items 1-4 are the
+check's own, pasted) and the dry cycle (run 51161347372, 2026-12-22: 40 events asked, 19 AI calls, all valid, init
+tools and servers empty, model claude-opus-5-5, 513,841 tokens in and 72,336 out; rows on branch forecast-dry only,
+status "dry", never deciding). Nothing of part 4 had been logged, scored or switched on when this was written, so
+these are corrections before a result: the monitor rule-change count stays 0.
+1. 4.7 (check M1, option A): "If today's trend reading cannot be computed at o because a value it reads is missing by
+   the value rule of 4.6 item 1, today's sign is 'none', t = u, and the row is logged 'trend rate fell back: no reading
+   at o'; the question line says 'today: no reading'." And 4.6 item 3: "C3_MOVE_EXTENDS: a market qualifies only if it
+   has a value by the value rule on each of the 127 NYSE days to o. At live origins a series published with a lag of
+   more than 5 days (the Fed's H.10 rates) cannot qualify; at past origins the store holds those values, so the usual
+   rate of C3_MOVE_EXTENDS includes choices a live cycle cannot make (a limit, stated in 4.17)." Seen in the dry cycle:
+   C1_USD_DOWN had no reading at o (the dollar index was a week old). The 5-day value rule is unchanged.
+2. 4.7 (check M2): "History: month m counts by rule (a) alone; ALFRED's first-vintage dates are not used. Past origins
+   at which a release came after its lag therefore count that month a few days early (a limit, stated in 4.17)." Live
+   origins are unaffected (rule (b) = the month is in the store).
+3. 4.6 item 3, after "m_0, m_h" (builder reading 3): "m_h is frozen at the cycle by rule (a) of 4.6 item 1 applied to
+   o+h as projected by the NYSE holiday rules (rule (b) cannot be known at o). The answer resolves when month m_h is in
+   the file; if it is still missing 8 weeks after the end day the answer is 'not scorable'. Past origins (4.7) use the
+   same rule."
+4. 4.12, after the table (builder reading 19): "forecasts_manifest.json on monitor-record holds the sha256 of every
+   part-4 file as last written by the code. It is the one part-4 file that is rewritten (at every write). A part-4
+   file that differs from it, is missing, or is not listed in it stops every step ('LEDGER CHANGED')."
+5. Cocoa (found by the session lead when reading the dry cycle; to be confirmed by the recheck). The two events
+   C5_COCOA_UP and C5_COCOA_TREND_GOES_ON are VOID from the start: never asked, never logged, never resolved; the series
+   CC_F is not fetched, not stored and not shown on the sheet; no usual rate or trend rate of it is computed. Reason:
+   cocoa is one of the 45 markets set aside for one later run of the strategy book (tools/bbgq/untouched_markets.csv);
+   a usual rate, and above all the rate at which cocoa "keeps the direction of its last 13 weeks", would be a statistic
+   of that market's history, which may not be computed before that run. In the dry cycle the cocoa file did not
+   download, so neither event was asked and no cocoa rate was computed. events_v1.json keeps its sha256
+   (44348ca3...816c); the two ids are listed in macro/forecasts/void.json with status "void from the start" and the
+   code refuses to read CC_F. Scored events: 40 (card 5: four). No other series of events_v1.json belongs to a
+   set-aside market (copper is in the book). The power check's ranges (4.8 item 8) were computed with 42; two fewer
+   events of one card do not change any rule, and the first descriptive report (13 cycles) restates them.
+6. First dates (4.6 item 2, dry-cycle report "LATER THAN REGISTERED" for ITB, IYT, XRT): a registered first date given
+   as the first day of a month means that month; a file whose first observation lies in the registered month is as
+   registered.
+7. Builder readings 1, 2, 4-18, 20-22 of docs/research/monitor/part4/BUILD_PART4.md stand as the check ruled them
+   (acceptable readings of the text above); 4.17's list of stand-ins names the CFTC line as "not held in any store".
+8. Before switch-on (4.16): the code corrections M1-M3 and S1-S11 of the check, a recheck by the same independent
+   checker, and the switch-on commit with switch_on_saturday = 2027-01-09 made before 2027-01-02 so that one weekly
+   run exercises the live push paths a week before cycle 1 (check S10).
+
 ## Plain summary
 Every four weeks, six AI forecasters (one for each investor playbook, one with no playbook) will give the chance of about
 40 market events (for example "the 10-year yield is higher in four weeks"); a script will score them when they come due
