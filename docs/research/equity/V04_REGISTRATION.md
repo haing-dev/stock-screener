@@ -1243,3 +1243,31 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
       not carry that gain.
     - **User's file.** Local PC job `rev_workbook_v1` (queued 2026-12-22) builds the named workbook in
       `G:\My Drive\Screener project\Investor purchases` from the exported file; counts only come back.
+
+## Addendum A20 (2026-12-22): verified criteria (said and done) and the screens built from them
+
+1. **User request (2026-12-22)**: compare what the investors say in their transcripts (philosophy, type of
+   business) with their purchase records, keep what is verified, and build a screen for future stocks from it.
+   Spec: `verified/VERIFIED_CRITERIA_SPEC_v1.md` (written and pushed before any reading of this step); reader brief
+   `verified/BRIEF_SAID_v1.md`; trial T006.
+2. **Departures, on the user's word**: the stop rule (A13 item 26, M7) is overridden again; for the screens of this
+   step the held-out gate (P5) is replaced by the check against the purchase record. P1, P2, P6, P8 stand; P3 is
+   kept as a date tag ("early" = said on or before 2016-12-31; the study's check years start 2018-03).
+3. **Said side**: every roster investor with a document and a measured profile (at least 20 profile-set purchases
+   with measures in `eq_rev_v1`). Sources: the pilot's cards and verified claims, and the folder "Investor Materials
+   2026-12 - Transcripts" (311 written documents and further transcripts collected by the user after 2026-12-10).
+   Readers get documents and the measure dictionary and nothing about purchases; exact quotes are script-checked; a
+   second reader checks every mapping.
+4. **Did side**: `eq_rev_v1` table T2 per investor, and one more descriptive WRDS step `eq_ind_v1` (industry shares
+   of the purchases, quartiles of raw values and places; no return; statistics only).
+5. **Verdict rule** (spec section 6): verified = his purchases sit at least 0.05 on the stated side against stocks of
+   the same sector and size, or at least 0.10 on the stated side of the sector middle, and do not reverse in the
+   check years; against = the mirror image; class A = said early and confirmed in the check years.
+6. **Screen rule** (spec section 7): at least three verified criteria with an explicit or direct mapping and a
+   public-data form; each criterion = on the stated side of the sector middle among the 3,000 largest companies of
+   the public panel; list ordered by the match score; paper portfolio = the first 20, equal weight, quarterly, first
+   formation 2026-12-31; frozen by hash at deployment.
+7. **No return is computed.** Paper screens, judged live only; the page states that in the purchase study stocks
+   that looked like these investors' purchases did not beat their peers. Every screen put live adds one try (P1).
+8. **Public and private**: method, code and criteria in plain words are in this repository; statements with quotes,
+   verdict tables with the study's figures and industry tables are private.

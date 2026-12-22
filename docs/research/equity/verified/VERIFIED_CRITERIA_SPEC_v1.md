@@ -1,0 +1,131 @@
+# Verified criteria: what the investors say, checked against what they bought, and the screens built from it (spec v1)
+
+2026-12-22. Registration: `V04_REGISTRATION.md` addendum A20; trial T006. Written and pushed BEFORE any document of
+this step was read by a reader, before any said-profile of this step existed and before any list of companies was
+computed. The author had seen the purchase study's tables (A19 item 12) when writing this, so every rule below is a
+fixed convention; none was tried on the tables first.
+
+User request (2026-12-22): "compare what they said on each of their transcripts about their philosophy and type of
+business they like, and use that, to go through their records, and reconcile that with what they said, then create
+a screener for futures stocks that matches those verified criteria".
+
+## 1. Status under the earlier rules
+
+- This overrides the registered stop rule once more (A13 item 26, M7 of `CORRECTIONS_2026-12-08.md`) on the user's
+  word. The held-out document gate (P5) is replaced, for the screens of this step only, by the check against the
+  purchase record (section 6): a criterion enters a screen only if the investor says it AND his purchases show it.
+- Unchanged: P1 (every try counts), P2 (history can only reject; nothing here promotes a screen), P6 (live figures
+  as filed), P8 (freeze and ledger). P3 is kept as a date tag (section 4).
+- No return is computed in this step. The nearest history is the purchase study (A19 item 12): stocks that looked
+  like these investors' purchases did not beat their peers (look-alike excess -1.3 to +3.1 points, largest t 1.0).
+  The screens of this step are paper screens, judged on the live record only, and say so on the page.
+
+## 2. Investors
+
+The 16 roster investors. A reconciliation is made for an investor with (a) at least one document in the library and
+(b) a measured profile in `eq_rev_v1`: at least 20 purchases of his profile set with measures. Investors below (b)
+are listed with "no record to check against" and are not read in this step.
+
+## 3. The said side
+
+**Sources** (the user's library on 2026-12-22): the cards and verified claims of the reading pilot for the ten
+investors read so far (as they stand), and the folder "Investor Materials 2026-12 - Transcripts" (collected by the
+user after 2026-12-10: 311 written documents with `INDEX.md`, plus interview transcripts).
+
+**What is read in full.** Every interview, talk, essay and article. Of periodic letters and commentaries: every one
+dated on or before 2012-12-31, and after that the year-end (fourth-quarter) one of each year; where a manager writes
+both a market commentary and fund commentaries, every market commentary and the fourth-quarter fund commentaries.
+A full publication that holds other people's content (a newsletter issue, a fund family's report) is read only in the
+investor's own part. What is left unread is listed by file in the outputs; nothing is described as read that was not.
+
+**Readers.** Agents that are given the brief `BRIEF_SAID_v1.md`, the measure dictionary and the documents, and nothing
+about purchases: not the study's report, not the earlier said-and-did table, not any note with results. One reader per
+part; an investor's material is divided by date where it is long. Every statement carries an exact quote of at most
+40 words, which a script checks against the document text (a quote that is not found is dropped with its statement).
+
+**Statements.** Kinds: philosophy, business type, criterion, price, avoid, sector, size, holding, sell, sizing,
+process. A statement may name one of the study's 37 measures and a direction (+ = he asks for a high value, - = a
+low one). The mapping kind is recorded: `explicit` (he names the figure), `direct` (he names a property with one
+standard figure: "little debt", "no loss years"), `proxy` (the figure is an interpretation: "pricing power" read as
+a high gross margin). Only explicit and direct mappings can become screen criteria; proxies are reported.
+
+**Second reader.** One agent of a stronger model, also without anything about purchases, checks every mapped
+statement (does the quote say it; is the measure and the direction right; is it a rule or preference, or only an
+example) and answers keep / change / drop. A mapping the two readers disagree on is dropped unless the quote names
+the figure itself.
+
+**Criteria.** Per investor, mapped statements with the same measure and direction form one criterion, with the
+number of statements and documents and the earliest and latest date. A criterion needs at least one statement that
+is a rule or a preference. Statements in both directions on one measure make it "says both ways" (not used), unless
+the later ones say the view changed, in which case the later direction is taken and the change is recorded.
+
+## 4. Dates (P3 as a tag)
+
+A statement dated on or before 2016-12-31 is **early**. The purchase study's check years start 2018-03. A criterion
+with an early statement and a confirming record in the check years is "said before, done after": the only reading
+here in which the words precede the purchases. The roster was still chosen on 2011-2025 returns (P2).
+
+## 5. The did side
+
+The registered purchase study `eq_rev_v1` (2026-12-21), table T2 of each investor's profile set: `buys` (median place
+of his purchases inside their sector, 0 to 1), `peers` (the same for stocks of the same sector and size), `gap`
+(place against those peers), and the gap in the fit years (purchases to 2016-12) and the check years (from 2018-03).
+Sector shares and size shares from T1.
+
+One more descriptive WRDS step, `eq_ind_v1` (module `eq_ind`, no return, statistics only; investors with at least 20
+purchases; cells of fewer than 3 purchases are not printed): the share of purchases by GICS industry group and
+industry beside the stock set's own shares, early and late; and for each measure the quartiles of the purchases'
+raw values and of their places. It is the evidence for "type of business" and for rules stated as a number.
+
+## 6. Verdict per criterion (fixed)
+
+With d = +1 for "high" and -1 for "low", level = d x (buys - 0.50), apart = d x gap, later = d x gap in the check
+years:
+
+| Verdict | Rule |
+|---|---|
+| not measured | no measure, or the measure has fewer than 20 of his purchases |
+| against | apart <= -0.05 or level <= -0.10, and neither verified bar below is met |
+| mixed | one against bar and one verified bar are both met (not used) |
+| verified | apart >= +0.05 (it sets him apart from stocks of his size) or level >= +0.10 (he does it, as stocks of his size do), and later > -0.05 where the check years exist |
+| not shown | everything else |
+
+A verified criterion is class **A** (said before, done after) when it has an early statement and later >= +0.05;
+otherwise class **B** (says and does). 0.05 is the bar the purchase study's write-up used; 0.10 is its weight floor.
+
+Sector and business-type statements are checked against the industry shares of `eq_ind_v1`: a stated focus is
+confirmed when at least 80% of his purchases lie inside it; a stated exclusion when at most 5% lie in it. Rules
+stated as a number are checked against the quartiles: confirmed when at least three quarters of his purchases meet
+the number, against when fewer than half do. These three checks are reported; of them only a confirmed focus or
+exclusion enters a screen (as a sector rule).
+
+## 7. The screen (fixed)
+
+An investor gets a screen when he has at least three verified criteria (class A or B) whose mapping is explicit or
+direct and whose measure can be computed from public data (SEC filings as filed and the price panel). Measures that
+need analysts' estimates, holder counts or more than two years of prices have no public form yet and are left out
+of a screen, and named on its page.
+
+- **Stock set**: the 3,000 largest US companies of the triage panel with a share price of $5 or more and $2m or more
+  traded a day. Places are taken inside eleven broad sectors read from SIC codes (the study used GICS sectors).
+- **Sector rule**: a confirmed stated focus or exclusion (section 6), translated to SIC ranges.
+- **Each criterion**: the company's place inside its sector must be on the stated side of the middle (above 0.50
+  for "high", below for "low"). A missing figure fails the criterion.
+- **List**: the companies that meet every criterion, ordered by the match score = mean over the criteria of
+  d x (place - 0.50). The paper portfolio is the first 20 (all of them if fewer), equal weight, formed again at each
+  quarter-end. First formation 2026-12-31, as for the two earlier screens.
+- **Freeze**: the criteria of each screen are frozen by hash when first deployed. Any change is a new version, logged
+  and counted. The existing Kantesaria screen (frozen recipe) is not changed by this step.
+- **Name and label**: "From what <investor> says and does". Status "paper screen, no edge shown"; the page states
+  the purchase study's look-alike result.
+
+## 8. Counting (P1)
+
+After `eq_rev_v1` the bar for any reading of the ten investors read so far is 0.025 / 22. Every screen put live by
+this step adds one try. Investors read here for the first time count as read whether or not a screen comes out.
+
+## 9. What is public and what is not
+
+This repository is public. It holds the method, the code, and per screen the criteria in plain words (measure,
+direction, class). The statements with their quotes, the per-investor verdict tables with the study's figures and
+the industry tables stay in the private project and on the user's drive.
