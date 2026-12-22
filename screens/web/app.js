@@ -1,6 +1,6 @@
 /* Investor screens: static front end. Reads data/data.bin (gzip'd JSON, AES-GCM, key from the password by
    PBKDF2-SHA256), built by screens/run.py + screens/site.py. Nothing leaves the browser.
-   Routes: #/<screen>/<view>   screen = kan | nyg   view = picks (default) | criteria | record */
+   Routes: #/<screen>/<view>   screen = a key of data.order   view = picks (default) | criteria | record */
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -89,7 +89,7 @@ function viewPicks(){
   }).join("");
   $("#app").innerHTML = `${header()}<h1>${pass.length} ${pass.length === 1 ? "company passes" : "companies pass"} all ${ids.length} rules today</h1>
     <p class="lede">${esc(s.one_line)}</p></div>${statusChip()}</div>
-    <p class="meta">Out of the ${L.n_eligible.toLocaleString("en-US")} largest US companies${L.universe_note ? " " + esc(L.universe_note) : ""}. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)}).</p>${chg}
+    <p class="meta">Out of the ${L.n_eligible.toLocaleString("en-US")} largest US companies${L.universe_note ? " " + esc(L.universe_note) : ""}. Prices to ${dt(L.price_day)}; accounts as filed up to about ${dt(L.scan)}${s.no_y10 ? "" : `; 10-year Treasury ${pc(L.y10, 2)} (${dt(L.y10_day)})`}.</p>${chg}
     <div class="tools">
       <div class="seg" role="group" aria-label="Which companies">
         <button data-mode="pass" aria-pressed="${!q && UI.mode === "pass"}">Pass all rules (${pass.length})</button>
@@ -103,7 +103,7 @@ function viewPicks(){
     </div>
     <div class="tablewrap">${rows.length ? `<table class="picks">${head}<tbody>${body}</tbody></table>` : `<p class="empty">${q ? `No company among the ${all.length.toLocaleString("en-US")} the screen holds matches "${esc(UI.q)}". Smaller companies, foreign filers and most banks, insurers and property companies are not in its data.` : "No company passes every rule today."}</p>`}</div>
     ${rows.length > UI.show ? `<div class="more"><button id="more">Show ${Math.min(60, rows.length - UI.show)} more</button><span>${UI.show} of ${rows.length}</span></div>` : ""}
-    <p class="small">Select a row to see each rule with its numbers. ${esc(s.ranking)} Industries come from SEC industry codes, which class a few companies differently from the back-test. The size cut-off is set by count, about where the 1,500th-largest US company falls. This is a paper screen, not advice.</p>`;
+    <p class="small">Select a row to see each rule with its numbers. ${esc(s.ranking)} ${esc(s.picks_note || "Industries come from SEC industry codes, which class a few companies differently from the back-test. The size cut-off is set by count, about where the 1,500th-largest US company falls. This is a paper screen, not advice.")}</p>`;
   $("#app").querySelectorAll(".seg button").forEach(b => b.onclick = () => { UI.mode = b.dataset.mode; UI.q = ""; UI.show = 60; UI.open = null; UI.order = "rank"; viewPicks(); });
   const qi = $("#q");
   qi.oninput = () => { UI.q = qi.value; UI.show = 60; UI.open = null; viewPicks(); const n = $("#q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
@@ -131,7 +131,7 @@ function viewCriteria(){
     const today = n == null ? "" : `<div class="today">Today ${n.toLocaleString("en-US")} of ${L.n_eligible.toLocaleString("en-US")} companies pass this rule<span class="bar"><i style="width:${Math.round(100 * n / L.n_eligible)}%"></i></span></div>`;
     return `<div class="rule"><div class="t"><small>${esc(r.group)}</small><h3>${esc(r.title)}</h3></div>
       <div><p>${esc(r.plain)}</p><p class="why2">${esc(r.why)}</p></div>
-      <div class="n"><b>${esc(r.number)}</b><span class="src">${r.source === "his words" ? "The number is his" : "The number is our reading"}</span>${today}</div></div>`; }).join("");
+      <div class="n"><b>${esc(r.number)}</b><span class="src">${r.src ? esc(r.src) : r.source === "his words" ? "The number is his" : "The number is our reading"}</span>${today}</div></div>`; }).join("");
   $("#app").innerHTML = `${header()}<h1>What this screen looks for</h1><p class="lede">${esc(s.one_line)}</p></div>${statusChip()}</div>
     <p class="meta">${esc(s.universe)} A company must pass every rule. A figure that cannot be measured counts as a fail.</p>
     <h2>The ${s.rules.length} rules</h2><div class="card rules">${rules}</div>
@@ -199,7 +199,7 @@ function viewRecord(){
     <p class="small">Lists formed before ${dt(first)} came before the rules were frozen: a check, not the live record. Lists marked "live record" were sealed on the day they were formed.</p>` : "";
   const rec = s.record, forms = rec && rec.formations ? rec.formations.length : 0;
   const liveRec = `<h2>Live record</h2><div class="prose"><p>${s.frozen || (h && h.frozen) ? `The rules were frozen on ${dt(s.frozen || h.frozen)}. ` : ""}${first ? `The record starts with the list of ${dt(first)} and adds one list each quarter. ${forms ? `${forms} list${forms === 1 ? "" : "s"} recorded so far.` : "Nothing is recorded yet; lists before that date are previews."} A first reading is due after twelve lists.` : "Its live record starts with the first list after live picks are switched on."}</p></div>`;
-  if (!h){ $("#app").innerHTML = `${header()}<h1>${esc(s.label)}: no back-test yet</h1><p class="lede">${esc(s.no_history || "The back-test of this screen has not been run. Until it has, there is nothing to say about its past.")}</p></div>${statusChip()}</div>${replay}${liveRec}`; return; }
+  if (!h){ $("#app").innerHTML = `${header()}<h1>${esc(s.no_history_title || `${s.label}: no back-test yet`)}</h1><p class="lede">${esc(s.no_history || "The back-test of this screen has not been run. Until it has, there is nothing to say about its past.")}</p></div>${statusChip()}</div>${replay}${liveRec}`; return; }
   const form = UI.form, me = h.series[form], mk = h.series.mkt, C = chartSVG(h, form, chartWidth());
   const ya = h.years_ahead[`${form}_mkt`], rm = h.roll[`${form}_mkt`], rs = h.roll[`${form}_secm`];
   const sp = k => h.split[`${form}_${k}`], iv = (label, a) => ({label, v: a[0], lo: a[0] - 2 * a[1], hi: a[0] + 2 * a[1]});

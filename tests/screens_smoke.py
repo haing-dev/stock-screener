@@ -19,7 +19,7 @@ os.environ["Y10"] = "0.02"
 from qs.extract import CompanyData          # noqa: E402
 from qs.pit import facts_as_of              # noqa: E402
 from qs.portal import Sealer                # noqa: E402
-from screens import kan, run, site          # noqa: E402
+from screens import kan, run, site, ver     # noqa: E402
 
 SAMPLES = os.path.join(ROOT, "tests", "real_samples")
 SIC = {"msft": 7372, "aapl": 3571, "ma": 7389, "mco": 7320, "spgi": 7320, "fico": 7372, "adp": 7374, "cost": 5399,
@@ -138,7 +138,7 @@ run._triage = lambda: (PN, P)
 run.load_facts = lambda cik: FACTS.get(int(cik))
 run.OUT = os.path.join(tmp, "out")
 outs = run.picks(today="2026-12-09")
-assert list(outs) == ["kan"] and os.path.exists(os.path.join(run.OUT, "kan.json.gz"))
+assert list(outs)[0] == "kan" and os.path.exists(os.path.join(run.OUT, "kan.json.gz"))
 out = outs["kan"]
 tk = {c["t"]: c for c in out["companies"]}
 assert "PENNY" not in tk and "THIN" not in tk and out["n_universe"] == len(CIK)       # price and volume floors
@@ -227,7 +227,7 @@ print("sealed record: snapshots, changes, first formation sealed as of the quart
       "layout, status text without names: OK")
 
 data = run.site_data({"kan": out}, {"kan": rec2})
-assert data["order"] == ["kan", "nyg"] and data["screens"]["nyg"].get("live") is None and data["screens"]["nyg"]["pending"]
+assert data["order"][:2] == ["kan", "nyg"] and data["screens"]["nyg"].get("live") is None and data["screens"]["nyg"]["pending"]
 cols = data["screens"]["kan"]["live"]["cols"]
 assert [c["id"] for c in cols] == kan.RULES and cols[5]["phone"] and cols[0]["grp"] == "Business" and cols[5]["h"] == "Cash yield"
 assert data["screens"]["kan"]["record"] == rec2
@@ -256,6 +256,159 @@ for fn in ("index.html", "app.js", "style.css", "wrangler.jsonc", "_headers", "r
     assert os.path.exists(os.path.join(sd, fn)), fn
 assert '"investor-screens"' in open(os.path.join(sd, "wrangler.jsonc")).read()
 print("site: refused without a password; encrypted build opens with it; no company name readable in the file: OK")
+
+
+# ---------------------------------------------------------------------------------- 4b. says-and-does screens (A20)
+import subprocess                                          # noqa: E402
+SPEC = json.load(open(os.path.join(ROOT, "screens", "data", "verified.json"), encoding="utf-8"))
+CRITJ = json.load(open(os.path.join(ROOT, "screens", "data", "criteria.json"), encoding="utf-8"))
+for tool in ("make_spec.py", "make_text.py"):                  # the two files are exactly what their tables give
+    assert subprocess.run([sys.executable, os.path.join(ROOT, "tools", "equity", "verified", tool)],
+                          capture_output=True).returncode == 0, tool
+assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_pil"]
+ALLV = [ver.Screen(x) for x in SPEC["screens"]]
+for x, sc in zip(SPEC["screens"], ALLV):
+    assert x["sha"] == ver.spec_hash(x) == sc.RECIPE_SHA and len(x["criteria"]) >= 3 and set(x["class"]) == {m for m, _ in x["criteria"]}
+    assert all(m in ver.MEAS and d in "+-" for m, d in x["criteria"]) and set(x["class"].values()) <= {"A", "B"}
+    e = CRITJ["screens"][x["key"]]                         # page texts: one rule text per rule id, in order
+    assert [r["id"] for r in e["rules"]] == sc.RULES and all(r["why"] and r["plain"] and r["src"] for r in e["rules"]), x["key"]
+    assert e["sub"] == "says and does" and (not x["live"] or x["key"] in CRITJ["order"])
+    assert not (x["live"] and e.get("pending")) and (x["live"] or not x.get("not_live") or e["pending"])
+live_keys = [x["key"] for x in SPEC["screens"] if x["live"]]
+assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys and not SPEC["screens"][4]["live"]     # Pilecki: no public data
+bad = dict(SPEC["screens"][0], criteria=SPEC["screens"][0]["criteria"][:-1])
+try:
+    ver.Screen(bad)
+    raise AssertionError("changed criteria must not load under the frozen hash")
+except ValueError:
+    pass
+txt = json.dumps(CRITJ) + json.dumps(SPEC)                 # nothing of the purchase study's per-investor figures
+assert "apart" not in txt and "level" not in txt and "eq_rev" not in txt
+for sic, want in ((3674, "Information technology"), (3559, "Information technology"), (7372, "Information technology"),
+                  (6022, "Financials"), (6331, "Financials"), (6324, "Health care"), (2834, "Health care"), (1311, "Energy"),
+                  (4911, "Utilities"), (5812, "Consumer discretionary"), (1531, "Consumer discretionary"),
+                  (2080, "Consumer staples"), (4213, "Industrials"), (3561, "Industrials"), (6798, "Real estate"),
+                  (4841, "Communication services"), (2821, "Materials"), (9995, None), (None, None), ("", None)):
+    assert ver.broad_sector(sic) == want, (sic, ver.broad_sector(sic), want)
+assert len({x[2] for x in ver.BROAD}) == 11
+# measures on real filings (two samples hold the full tag list)
+A = {}
+for nm in ("lrcx", "aapl26", "intc", "ma", "ko"):
+    A[nm] = ver.account_measures(CompanyData(facts_as_of(FACTS[CIK[nm]] if nm in CIK else json.load(gzip.open(
+        os.path.join(SAMPLES, "%s_companyfacts_subset.json.gz" % nm), "rt")), "2026-12-09")), "2026-12-09")
+lr = A["lrcx"]
+assert 0.3 < lr["roc"] < 5 and 0.1 < lr["fcfm"] < 0.4 and lr["c04q"] < 1 and lr["nd"] < 0 and lr["b01"] < 0, lr
+assert lr["s01"] == 0 and 0 < lr["s02"] < 0.1 and 0 < lr["gr3"] < 0.3 and lr["dopm"] is not None and lr["equity"] > 1e10, lr
+assert A["intc"]["s01"] >= 1 and A["intc"]["fcf_t"] < 0 and A["intc"]["c04q"] > 1, A["intc"]
+assert A["ma"]["fcfm"] > 0.4 and A["ma"]["c04q"] < 1 and A["ko"]["b01"] > 1, (A["ma"], A["ko"])
+cd1 = CompanyData(facts_as_of(FACTS[CIK["ma"]], "2026-12-09"))
+cd2 = CompanyData(facts_as_of(FACTS[CIK["ko"]], "2026-12-09"))
+m1, m2, m1b = ver.account_measures(cd1, "2026-12-09"), ver.account_measures(cd2, "2026-12-09"), ver.account_measures(cd1, "2026-12-09")
+assert m1 == m1b and m1 is not m1b and m1["fcfm"] != m2["fcfm"]                       # the kept result is per company
+old = ver.account_measures(CompanyData(facts_as_of(FACTS[CIK["ma"]], "2021-03-01")), "2021-03-01")
+assert old["fy"] == 2020 and old["gr3"] != m1["gr3"]                                  # point in time
+st_ = ver.account_measures(CompanyData(facts_as_of(FACTS[CIK["ma"]], "2021-03-01")), "2026-12-09")
+assert st_["stale"] and all(st_[k] is None for k in ver.ACCOUNT_KEYS)                 # old accounts: nothing measured
+nd_ = ver.account_measures(run.base.NoData(), "2026-12-09")
+assert all(nd_[k] is None for k in ver.ACCOUNT_KEYS) and nd_["fy"] is None
+print("says-and-does: frozen criteria match their hashes and their page texts, eleven sectors, measures on real "
+      "filings (Lam Research return on capital %.0f%%, cash margin %.0f%%), point in time: OK" % (100 * lr["roc"], 100 * lr["fcfm"]))
+
+
+def vrow(i, sic, fcf, sh, dd, mc, **kw):
+    m = {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": []}
+    m.update({k: None for k in ver.ACCOUNT_KEYS})
+    m.update(fcf_t=fcf, c04q=sh)
+    m.update(kw)
+    return {"cik": str(5000 + i), "tk": "V%d" % i, "nm": "Ver %d" % i, "sic": sic, "mc": mc, "px": 40.0, "dd": dd, "m": m}
+
+
+TS = ver.Screen({"key": "t_one", "criteria": [["fcfy", "+"], ["c04q", "-"], ["p03", "-"], ["size", "+"]],
+                 "sector": {"mode": "focus", "label": "technology and energy",
+                            "ranges": [[3600, 3699, "Hardware"], [7370, 7379, "Software"], [1300, 1399, "Oil and gas"]]}})
+assert TS.RULES == ["sector", "fcfy", "c04q", "p03", "size"] and TS.PORTFOLIO_N == 20 and TS.N_ELIGIBLE == 3000
+# 40 technology companies: i-th has cash yield i%, share count falling with i, price further from the high with i, size rising
+vr = [vrow(i, 7372, 1e8 * i * (1 + i), 1.2 - 0.01 * i, -0.01 * i, 1e10 * (1 + i)) for i in range(40)]
+# 20 energy companies with far higher cash yields: places are taken inside the sector, so they do not push technology down
+vr += [vrow(100 + i, 1311, 5e9 * (1 + i) * (1 + i / 20.0), 1.2 - 0.01 * i, -0.01 * i, 1e10 * (1 + i)) for i in range(20)]
+vr += [vrow(200 + i, 4911, 1e9, 0.9, -0.3, 2e10) for i in range(5)]          # utilities: too few to rank, and outside the focus
+vr.append(vrow(300, 6022, 9e9, 0.5, -0.9, 9e11))                             # a bank: outside the focus
+vr.append(vrow(301, None, 9e9, 0.5, -0.9, 9e11))                             # unknown industry: outside the stock set
+vr[39]["m"]["c04q"] = None                                                   # the best technology company loses a figure
+vr[38]["dd"] = None
+vctx = {}
+vmed = TS.screen(vr, vctx)
+vb = {r["tk"]: r for r in vr}
+assert vb["V301"]["house"] and not vb["V301"]["pass"] and vb["V300"]["fails"][0] == "sector" and vb["V300"]["ex"] == "Outside technology and energy"
+assert vb["V39"]["fails"] == ["c04q"] and vb["V39"]["q"] is None and vb["V38"]["fails"] == ["p03"]     # a missing figure fails
+assert vb["V37"]["pass"] and vb["V37"]["rank"] == 1 or vb["V37"]["pass"], vb["V37"]["fails"]
+assert abs(vb["V100"]["place"]["fcfy"] - 0.0) < 1e-9 and abs(vb["V119"]["place"]["fcfy"] - 1.0) < 1e-9   # ranked inside energy
+assert vb["V5"]["fails"] == ["fcfy", "c04q", "p03", "size"] and not vb["V5"]["pass"]                 # the wrong side on all
+assert vb["V200"]["place"] == {} and vb["V200"]["fails"] == ["sector", "fcfy", "c04q", "p03", "size"]   # five utilities: no place
+vps = sorted((r for r in vr if r["pass"]), key=lambda r: r["rank"])
+assert [r["rank"] for r in vps] == list(range(1, len(vps) + 1)) and all(a["q"] >= b["q"] for a, b in zip(vps, vps[1:]))
+assert all(0.5 < r["q"] <= 1.0 for r in vps) and {r["bsec"] for r in vps} == {"Information technology", "Energy"}
+want_q = 0.5 + sum(d * (vb["V30"]["place"][c] - 0.5) for c, d in TS.crit) / 4.0
+assert abs(vb["V30"]["q"] - want_q) < 1e-12 and vb["V30"]["pass"]
+assert vctx["diag"]["sectors"] == {"Energy": 20, "Financials": 1, "Information technology": 40, "Utilities": 5}
+assert vctx["diag"]["no_place"]["fcfy"] == 6 and vctx["diag"]["portfolio"] == min(20, len(vps)) and sum(vctx["diag"]["pass_by_sector"].values()) == len(vps)
+vrowp = run.company_row(vb["V30"], TS, dict(vctx, med=vmed))
+assert vrowp["f"] == "11111" and len(vrowp["v"]) == 5 == len(vrowp["d"]) and vrowp["v"][0] == "Software and IT services"
+assert "(" in vrowp["v"][1] and "higher than" in vrowp["d"][1] and "He looks for a high figure" in vrowp["d"][1], vrowp
+assert "He looks for a low figure" in vrowp["d"][2] and vrowp["v"][2].startswith("\u2212") and isinstance(vrowp["fcfy"], float)
+vbad = run.company_row(vb["V39"], TS, vctx)
+assert vbad["v"][2] == "n/a" and "cannot be measured" in vbad["d"][2] and vbad["q"] is None
+assert "too few" in run.company_row(vb["V200"], TS, vctx)["d"][1]
+EX = ver.Screen({"key": "t_two", "criteria": [["size", "+"], ["fcfy", "+"], ["p03", "-"]],
+                 "sector": {"mode": "exclude", "label": "energy", "ranges": [[1300, 1399, "Oil and gas"]]}})
+EX.screen(vr, {})
+assert vb["V119"]["fails"][0] == "sector" and vb["V119"]["ex"] == "Oil and gas" and vb["V30"]["f"]["sector"]
+NS = ver.Screen({"key": "t_three", "criteria": [["size", "+"], ["fcfy", "+"], ["p03", "-"]]})
+NS.screen(vr, {})
+assert "sector" not in NS.RULES and vb["V119"]["pass"] and vb["V300"]["place"] == {}        # one bank: no place, no pass
+print("says-and-does screen on planted rows: places inside the sector, the stated side of the middle, a missing "
+      "figure fails, focus and exclusion rules, match score and rank (%d pass): OK" % len(vps))
+
+# the engine with a says-and-does screen beside the frozen one: picks, the first 20 as the paper portfolio, the record
+_ms, _pn, _sc = ver.MIN_SECTOR, ver.Screen.PORTFOLIO_N, list(run.SCREENS)
+ver.MIN_SECTOR = 3
+ES = ver.Screen({"key": "v_test", "criteria": [["fcfm", "+"], ["size", "+"], ["c04q", "-"]]})
+ES.PORTFOLIO_N = ES.TOP_N = 2
+run.SCREENS = [kan, ES]
+_pf = panel_for
+
+
+def panel_dd(d):
+    pan = _pf(d)
+    for c in pan["companies"].values():
+        c["sic"], c["dd"] = "7372", -0.20                  # one sector, so that places exist
+    return pan
+
+
+PN.load = panel_dd
+o2 = run.picks(today="2027-01-05")
+assert list(o2) == ["kan", "v_test"] and o2["kan"]["n_pass"] == out2["n_pass"]            # the frozen screen is untouched
+ov = o2["v_test"]
+vt = {c["t"]: c for c in ov["companies"]}
+assert ov["rules"] == ["fcfm", "size", "c04q"] and ov["top_n"] == 2 and ov["n_eligible"] == len(CIK) and ov["diag"]["portfolio"] == 2
+assert ov["n_pass"] >= 3 and sum(1 for c in ov["companies"] if c["rank"]) == ov["n_pass"], ov["n_pass"]
+vq = ov["replay"]["quarters"]
+assert all(x["n"] == 2 for x in vq) and vq[-1]["from"] == "2026-12-31" and vq[-1]["live"]   # the first 2 are held
+lst = ov["replay"]["lists"]["2026-12-31"]["picks"]
+assert len(lst) > 2 and [x["rank"] for x in lst] == list(range(1, len(lst) + 1))            # the whole list is sealed
+rdv = os.path.join(tmp, "rec_v")
+recv = run.record(o2, "pw-one", rdv)
+assert recv["v_test"]["formations"] == [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(lst)}] and recv["kan"]["formations"]
+r0 = run.base_rows({"1": {"tk": "A", "nm": "A", "sic": "7372", "sym": "A", "px": 100.0, "mc": 1e10, "adv": 5e7, "dd": -0.20},
+                    "2": {"tk": "B", "nm": "B", "sic": "7372", "sym": "B", "px": 100.0, "mc": 1e10, "adv": 5e7, "dd": -0.05}},
+                   {"A": 110.0, "B": 120.0})
+assert abs(r0[0]["dd"] - 0.0) < 1e-12 and abs(r0[1]["dd"] - (0.8 * 1.1 - 1)) < 1e-12       # a later close moves the fall too
+stv = run.status()
+assert "## v_test" in stv and "sectors: " in stv and "portfolio: 2" in stv and not any(t in stv for t in ("MSFT", "Mastercard", "VEEV"))
+CR = json.load(open(os.path.join(run.DATA, "criteria.json"), encoding="utf-8"))
+ver.MIN_SECTOR, ver.Screen.PORTFOLIO_N, run.SCREENS, PN.load = _ms, _pn, _sc, _pf
+print("engine with a says-and-does screen: picks, the first two held in the replay, the whole list sealed, the frozen "
+      "screen unchanged, status without names: OK")
 
 # ---------------------------------------------------------------------------------- 5. preview site (optional)
 if "--demo" in sys.argv:

@@ -24,10 +24,10 @@ from qs.config import CACHE_DIR, ROOT
 from qs.extract import CompanyData
 from qs.pit import facts_as_of
 
-from . import base, kan
+from . import base, kan, ver
 
-VERSION = "screens-1.1.0"               # 1.1.0: any number of screens; the engine writes each rule's page texts
-SCREENS = [kan]                         # the frozen recipes that run, in page order
+VERSION = "screens-1.2.0"               # 1.2.0: the says-and-does screens (screens/ver.py); 1.1.0: any number of screens
+SCREENS = [kan] + ver.load()            # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 DATA = os.path.join(ROOT, "screens", "data")
 MIN_PRICE, MIN_ADV = 5.0, 2e6
@@ -139,9 +139,13 @@ def base_rows(companies, closes=None):
         if not mc or not px or px < MIN_PRICE or (rec.get("adv") or 0) < MIN_ADV:
             continue
         px2 = (closes or {}).get(rec.get("sym") or "")
+        dd = rec.get("dd")                  # price against the highest close of the last 12 months, minus 1
         if px2 and 0.5 <= px2 / px <= 2.0:
+            if dd is not None:
+                dd = min(0.0, (1 + dd) * px2 / px - 1)
             mc, px = mc * px2 / px, px2
-        rows.append({"cik": str(c), "tk": rec.get("tk"), "nm": rec.get("nm"), "sic": rec.get("sic"), "mc": mc, "px": px})
+        rows.append({"cik": str(c), "tk": rec.get("tk"), "nm": rec.get("nm"), "sic": rec.get("sic"), "mc": mc, "px": px,
+                     "dd": dd})
     rows.sort(key=lambda r: (-r["mc"], r["cik"]))
     return rows
 
@@ -242,7 +246,7 @@ def picks(today=None):
     ys = treasury_10y(today)
     yd, y10 = y10_at(ys, today)
     res = compute(panel["companies"], closes, today, y10)
-    rps = replay(ys)
+    rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys)     # rehearsal runs print counts only
     os.makedirs(OUT, exist_ok=True)
     outs = {}
     for mod in SCREENS:
@@ -259,7 +263,8 @@ def picks(today=None):
                "rule_pass": counts, "medians": {k: _r(v) for k, v in med.items()}, "rules": mod.RULES,
                "first_formation": mod.FIRST_FORMATION, "top_n": mod.TOP_N, "top_note": mod.TOP_NOTE,
                "score": mod.SCORE, "orders": mod.ORDERS, "universe_note": mod.UNIVERSE_NOTE,
-               "miss_keys": list(mod.MISS_KEYS), "companies": [company_row(r, mod, ctx) for r in rows]}
+               "miss_keys": list(mod.MISS_KEYS), "diag": ctx.get("diag"),
+               "companies": [company_row(r, mod, ctx) for r in rows]}
         out["replay"] = (rps or {}).get(mod.KEY)
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
@@ -325,7 +330,8 @@ def replay(ys, mods=None):
             rows = comp[m.KEY][0]
             out = res[m.KEY]["quarters"]
             elig = [r["cik"] for r in rows if not r["house"]]
-            ps = [r["cik"] for r in rows if r["pass"]]
+            top = getattr(m, "PORTFOLIO_N", None)       # None: the whole list is held; n: the first n of it
+            ps = [r["cik"] for r in rows if r["pass"] and (not top or r["rank"] <= top)]
             live = d >= m.LIVE_FROM
             if live:            # a list of the live record: sealed in the ledger the first time it is seen
                 res[m.KEY]["lists"][d] = {"y10": _r(y10, 5), "picks": [
@@ -477,6 +483,8 @@ def status():
               "medians: " + ", ".join("%s %s" % (k, v) for k, v in out["medians"].items())]
         el = [c for c in out["companies"] if not c["house"]]
         miss = {k: sum(1 for c in el if c.get(k) is None) for k in out.get("miss_keys") or []}
+        for k, v in (out.get("diag") or {}).items():
+            L.append("%s: %s" % (k.replace("_", " "), ", ".join("%s %s" % kv for kv in v.items()) if isinstance(v, dict) else v))
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
         for q in (out.get("replay") or {}).get("quarters") or []:
