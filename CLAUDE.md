@@ -959,6 +959,21 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   17:35 UTC (read back identical). risk2: referee's ADDENDUM 2026-12-21 pasted under the entry (27e7f5b: 17 converted
   .xls files count by the zip's conversion record; gate (a) by PC job gm_risk2_gate_a_v1 first; 22 reproduction
   figures); builder applying C1-C3, then CHECK_RISK2_CODE.md, then the PC jobs. Part 4 builder running.
+  B3 STAGE 1 RAN 2026-12-22 (docs/research/b3/STAGE1_RESULT_2026-12-22.md = public summary; full report on the PC,
+  sha256 a5f0e46b...; locks as registered, self-check PASS, no table opened): commodities 9 of 11 ready for Trend /
+  Carry / Economic trend (soybean meal and oil: Carry only, index is a copy); 14 currencies have spot + forwards only
+  (engine needs local 3-month rates: "new code" or free data), rouble guesses only; 18 of 19 EM bonds have NO usable
+  yield (Bloomberg series are copies, nothing on LSEG; Poland only). NEXT for B3: a counts-only check of free sources
+  (EM 10-year yields, local rates, CPI), the seal change (referee running), then one small LSEG file when she has access.
+  D6 REGISTERED 2026-12-22 (gm/CHANGES.md FIRST entry = referee's text, checks/REFEREE_D6_UK_OIS_RATE.md APPROVED WITH
+  CORRECTIONS M1-M11; count 14, record page says 14): UK 3-month rate = BoE 3-month OIS month-end level; ONE check run
+  (gm_d2_check.yml mode d6, by hand, after the code check): all 121 months 2016-01..2026-01 vs IR3TIB01GBM156N from
+  branch macro-data-pin-264d0a2, mean absolute difference <= 0.25 on the whole window AND on 2022-01..2026-01; on a PASS
+  THE USER IS ASKED AGAIN WITH THE NUMBERS (her "sure" of 22 Dec covers fetching and comparing, NOT adoption); on her
+  yes: dry run, switch-on with --d6 (count 15), splice month M = the month after the latest published decision (2026-12
+  if switched on before the run of 2027-01-04), append-only store rates/boe_ois3m_GB.csv, D5 scope item (g), fallback per
+  month. FAIL = fallback stays, nothing else tried. Also affected by the rate: eq_gb_ftse, GB carry, UK monetary theme.
+  Build commits under tools/gm_d2_check/** MUST carry "[skip actions]" (that workflow starts on push). NOT BUILT YET.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
