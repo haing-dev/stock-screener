@@ -1280,3 +1280,32 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    that looked like these investors' purchases did not beat their peers. Every screen put live adds one try (P1).
 8. **Public and private**: method, code and criteria in plain words are in this repository; statements with quotes,
    verdict tables with the study's figures and industry tables are private.
+
+9. **Run record, part 1 (2026-12-22; pooled counts only, this repository is public).**
+   - *Said side.* Eleven reader runs (one model, the brief `verified/BRIEF_SAID_v1.md`, no knowledge of purchases) on
+     121 documents of nine investors: 1,476 statements, every quote found in its document by script; 371 statements
+     mapped to a measure. Second reader (a stronger model, the brief `verified/BRIEF_SECOND_v1.md`, three runs split
+     by investor, no knowledge of purchases): keep 274, change 80, drop 17. Applied by the rule fixed before it ran:
+     67 changes touch only the mapping kind or the status (the weaker holds), 5 take the second reader's measure
+     (the quote names the figure), 8 mappings removed, 17 drops removed; 346 mapped statements remain. Reading of the
+     rule, stated here: a "change" whose measure and direction equal the first reader's leaves the mapping in place.
+     For the investors with a card the rows of `purchases/said_profile_v1.csv` were used as they stand.
+   - *Did side.* `eq_ind_v1` ran on WRDS on 2026-12-22 (eq_rev 1.1.0, 5 steps, 423 s; statistics only). Its report
+     names investors and stays private (sha256 98dcf0dc16c3167e...ed59c0f6).
+   - *Verdicts* (spec section 6, on the report's printed two-decimal figures): 104 criteria of 13 investors: 52
+     verified (13 class A, 39 class B), 17 against, 17 not shown, 14 not measured, 3 said both ways, 1 mixed. Of the
+     52 verified, 36 have an explicit or direct mapping and a public-data form.
+   - *Sector statements*: two stated fields confirmed (at least four fifths of the purchases inside); no stated
+     exclusion could be confirmed, in one case because the tables do not print small cells.
+   - *Screens* (spec section 7: at least three verified criteria with an explicit or direct mapping and a public
+     form): four investors, and a fifth whose field the public data does not cover (defined, not switched on).
+     Criteria frozen by hash in `screens/data/verified.json`: `v_nyg` c8bd7fa7c8475fbf...; `v_rob` b835983bbbfdfde3...; `v_zla` 98cb1cf58584e72d...; `v_kan` aa5cb42a375cdd58...; `v_pil` 3caed69d4a66fb9a.... Engine `screens/ver.py` (ver-live-1.0.0),
+     screens-1.2.0; public tables `tools/equity/verified/make_spec.py`, `sectors.py`, page texts `make_text.py`.
+     Closed here, before any run on real data: a sector needs 10 companies with the figure for a place to exist; the
+     stock set is the 3,000 largest companies with a known industry code; eleven broad sectors from SIC ranges
+     (`ver.BROAD`); public forms of the measures as listed at the top of `screens/ver.py`.
+   - *Rehearsal before switching on*: workflow `screens_dry.yml` runs every screen on the real data and prints counts
+     only (figures available, rule passes, list length); it computes no return and builds no site. Whether a screen
+     is switched on depends on that plumbing check alone; the replay of the last two years is first seen on the site
+     after switching on, as for the earlier screen, and decides nothing.
+   - *Counting (P1)*: each screen switched on adds one try to the 22 counted after `eq_rev_v1`.
