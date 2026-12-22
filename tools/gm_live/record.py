@@ -27,6 +27,11 @@ latest.json), unchanged, plus (entry items):
   appends and pushes the store BEFORE the ledgers). --dry-run (only with --store) computes and prints everything and
   writes no ledger, no returns file and no store file (the values it would store: OUT_DIR/d4_would_store.csv). Without
   --store every output is what gm_live-2.3.0 writes.
+  D6 (gm/CHANGES.md data entry D6, registered 2026-12-22, NOT IN FORCE until its item 11 is done): with --d6 (needs
+  --store and --d5) gm.panel.rate3m("GB") takes the Bank of England's 3-month OIS month-end value from month M on
+  (tools/gm_live/d6.py), the three UK markets fall back per month, D5 gains series (g), the months to append to
+  rates/boe_ois3m_GB.csv go to OUT_DIR/d6_append.csv (dry run: d6_would_store.csv) and health flag gb_rate comes from
+  D6. Without --d6 every output is what the run without it writes (tests/gm_d6_smoke.py).
 Exit 0 when the run finished (also when a gate failed: the returns are then recorded "held, not verified"), 2 on an
 error. changes.json says what changed (the workflow pushes only what changed).
 """
@@ -55,6 +60,7 @@ VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate ad
 D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
 #                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
 D5_VERSION = "gm_live-2.5.2-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.2: recheck R1; 2.5.1: check S1, M1
+D6_VERSION = "gm_live-2.6.0-d4"   # used ONLY with --d6 (data entry D6; needs --store and --d5; ends in -d4 as D5's)
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -220,9 +226,12 @@ def run_risk(R, D, S, days):
     return out
 
 
-def engine_lines(M, raw_dir, fills=None, risk=True):
+def engine_lines(M, raw_dir, fills=None, risk=True, d6=None):
     """The engine part of run_lines: live.compute (book) on the live data entries, BASE and the four pods alone, and,
-    with risk=True, the line 'risk' run LAST, with the gm_risk wrappers installed only around it. -> (run_, rf, runs)."""
+    with risk=True, the line 'risk' run LAST, with the gm_risk wrappers installed only around it. -> (run_, rf, runs).
+    d6 (data entry D6, only with --d6): the state of tools.gm_live.d6.prepare; None = the code path before D6."""
+    if d6 is not None:
+        return engine_lines_d6(M, raw_dir, fills, risk, d6)
     from gm import execution as EX
     P, CF = M["P"], M["CF"]
     from . import rates as RT
@@ -246,13 +255,43 @@ def engine_lines(M, raw_dir, fills=None, risk=True):
     return run_, rf, runs
 
 
-def run_lines(M, raw_dir, fills=None, risk=True):
+def engine_lines_d6(M, raw_dir, fills, risk, d6):
+    """Data entry D6 item 9: as engine_lines, with gm.panel.rate3m("GB") spliced from month M (item 9 (a)) and the
+    third attempt's fallback applied per month (item 9 (e): the three UK markets hold no position at each decision month
+    from 2026-10 at which the rate, as read here, has no value; a trailing gap = rates.uk_fallback from its first month)."""
+    from gm import execution as EX
+    from . import d6 as D6
+    P, CF = M["P"], M["CF"]
+    from . import rates as RT
+    with filled(M, fills), RT.spliced(M, raw_dir) as spl, D6.spliced_gb(M, d6) as used:
+        gaps = D6.uk_gaps(P)                                     # item 9 (e): as the live run reads the rate
+        with D6.uk_fallback_months(M, gaps):
+            run_ = L.compute(M)
+            _r, _s, _f, rf = _quiet(P.build)
+    run_["rates_spliced"] = spl
+    run_["uk_fallback_from"] = gaps[0][0] if gaps else None
+    run_["uk_gaps"] = list(gaps)
+    run_["d6_used"] = list(used)
+    R, D, S, days = run_["R"], run_["D"], run_["S"], run_["days"]
+    rf = pd.Series(rf, dtype=float)
+    rf.index = pd.PeriodIndex(rf.index, freq="M")
+    runs = {"book": run_["bk"]}
+    with D6.uk_fallback_months(M, gaps):
+        runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
+        for p in PODS:
+            runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
+        if risk:
+            runs[RISK] = run_risk(R, D, S, days)
+    return run_, rf, runs
+
+
+def run_lines(M, raw_dir, fills=None, risk=True, d6=None):
     """-> dict: run (live.compute output), rf, lines {name: monthly Series}, runs {name: engine output or rule run},
     card (view, nets, held, rules), files (card input sha256). risk=True adds the eleventh line 'risk' (addendum a),
-    computed after the ten lines so they are unchanged."""
+    computed after the ten lines so they are unchanged. d6: data entry D6 (engine_lines)."""
     import holdout as HO
     import b2_batch as B2
-    run_, rf, runs = engine_lines(M, raw_dir, fills, risk)
+    run_, rf, runs = engine_lines(M, raw_dir, fills, risk) if d6 is None else engine_lines(M, raw_dir, fills, risk, d6)
     R, D, days = run_["R"], run_["D"], run_["days"]
     files = card_files(raw_dir)
     from gm import daily as DLm
@@ -856,7 +895,7 @@ def d4_prepare(args, days, today):
     return {"store": st, "rb": rb, "commit": commit, "manifest": man, "fresh_dir": fresh_dir, "too_fresh": None}
 
 
-def d4_old_method(M, raw, fresh_dir, risk):
+def d4_old_method(M, raw, fresh_dir, risk, d6=None):
     """Item 7: the method before D4 (fresh downloads alone, D3 as registered) on the same run's other inputs."""
     from . import store as ST
     from gm import daily as DLm
@@ -865,7 +904,7 @@ def d4_old_method(M, raw, fresh_dir, risk):
         gs = _quiet(DLm.yahoo_daily, "^GSPC")
         days0 = EX.nyse_days(seal=None, gspc=gs)
         fr, fl = _quiet(fill_plan, M["P"], M["DL"], days0)
-        res = run_lines(M, raw, fl, risk=risk)
+        res = run_lines(M, raw, fl, risk=risk) if d6 is None else run_lines(M, raw, fl, risk=risk, d6=d6)
     return res, fr
 
 
@@ -916,14 +955,20 @@ def d4_line_table(res, res_old, months):
     return out
 
 
-def d5_evaluate(M, res, dm, today):
+def d5_evaluate(M, res, dm, today, d6=None):
     """Data entry D5 items 1-6: the series (scope checked against item 1's counts: a table that changed stops the run),
-    their states for every live month, and the reason per (month, line). -> dict."""
+    their states for every live month, and the reason per (month, line). -> dict. d6 (only with --d6): data entry D6
+    item 9 (f) adds series (g), the Bank's daily OIS workbook with the store, for earning months t with t - 1 >= M."""
     from . import sources as SRC
     sl = SRC.series_list(M["P"], M["DL"])
     bad = SRC.check_scope(sl)
     if bad:
         raise RuntimeError("D5: the daily series the engine reads differ from data entry D5 item 1: %s" % "; ".join(bad))
+    if d6 is not None:
+        from . import d6 as D6
+        if any(s.group == "boe" for s in sl):
+            raise RuntimeError("D5: a series of group 'boe' is already in the list before D6 item 9 (f) adds (g)")
+        sl = sl + [D6.d5_series(d6)]
     ev = SRC.evaluate(sl, res["run"]["days"], today, live_months(dm))
     lines5 = [ln for ln in ALL + ((RISK,) if RISK in res["lines"] else ()) if ln not in EXTRA]
     return {"ev": ev, "map": SRC.line_reasons(res, ev, lines5), "series": sl}
@@ -965,7 +1010,9 @@ def run(args):
         raise ValueError("--dry-run is for runs with --store (data entry D4)")
     if args.d5 and not args.store:
         raise ValueError("--d5 is for runs with --store (data entry D5 builds on D4)")
-    tool = D5_VERSION if args.d5 else D4_VERSION if args.store else VERSION
+    if args.d6 and not (args.store and args.d5):
+        raise ValueError("--d6 is for runs with --store and --d5 (data entry D6 item 9)")
+    tool = D6_VERSION if args.d6 else D5_VERSION if args.d5 else D4_VERSION if args.store else VERSION
     dry = bool(args.dry_run)
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
     today = pd.Timestamp(args.today) if args.today else pd.Timestamp(dt.datetime.now(dt.timezone.utc).date())
@@ -989,8 +1036,16 @@ def run(args):
     from gm import execution as EX
     days0 = EX.nyse_days(seal=None, gspc=gs)
     d4 = d4_prepare(args, days0, today) if args.store else None      # D4 item 4: before anything is computed
+    d6 = None
+    if args.d6:                                                  # D6 item 9: store, fetch, guard, M (before the engine)
+        from . import d6 as D6
+        d6 = D6.prepare(args.raw, args.store, days0, args.d6_latest)
+        print("D6 UK 3-month rate: M %s (%s) | months read %d | stored %d | %s" % (
+            d6["M"], d6["how"], len(d6["fetch"].months), len(d6["store"]),
+            "UNREADABLE fetch" if d6["guard"]["unreadable"] else "fetch readable" if d6["readable"] else "nothing read"))
     fills_rows, fills = ([], {}) if args.no_fill else _quiet(fill_plan, M["P"], M["DL"], days0)
-    res = run_lines(M, args.raw, fills, risk=not args.no_risk)
+    res = run_lines(M, args.raw, fills, risk=not args.no_risk) if d6 is None else \
+        run_lines(M, args.raw, fills, risk=not args.no_risk, d6=d6)
     res["P"] = M["P"]
     run_ = res["run"]
     R, bk = run_["R"], run_["bk"]
@@ -1066,7 +1121,7 @@ def run(args):
         gr[RISK] = gate_r_risk(res["lines"])
     for x in gate_r_text(gr):
         print(x)
-    d5 = d5_evaluate(M, res, dm, today) if args.d5 else None
+    d5 = (d5_evaluate(M, res, dm, today) if d6 is None else d5_evaluate(M, res, dm, today, d6=d6)) if args.d5 else None
     if d5 is None:
         comp = compute_returns(res, dm, gr, pos_ok, old_ret, fills_rows)
     else:                                                        # D5 item 6 and item 9 (status without D5 beside)
@@ -1078,7 +1133,8 @@ def run(args):
     d4_lines = []
     if d4 is not None:                                           # D4 items 7, 8, 5 (old beside new, reasons, append)
         from . import store as ST
-        res_old, _fr_old = d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk)
+        res_old, _fr_old = d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk) if d6 is None else \
+            d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk, d6=d6)
         rold = res_old["run"]
         dm_old = L.decision_month(rold["R"], rold["days"], rold["bk"]["pos"], today)
         g_old = L.gate(ref_rows, L.rows_from_frame(rold["mf"], L.FIRST, L.GATE_LAST), rold["bk"]["net"], ref_book)
@@ -1146,6 +1202,18 @@ def run(args):
                   % (len(radd), len(rres), len(d4["plan"]), "PASS" if pos_ok else "FAIL"))
         elif pos_ok:
             ST.write_list(os.path.join(args.out, "d4_append.csv"), d4["plan"])
+    if d6 is not None:                                           # D6 item 9 (c), (h): report, the months to store
+        from . import d6 as D6
+        d6_lines = D6.report_lines(d6, res["run"]["uk_gaps"], res["run"]["d6_used"], dm, dry)
+        for x in d6_lines:
+            print(x)
+        with open(os.path.join(args.out, "d6_report.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(d6_lines) + "\n")
+        if dry:
+            D6.write_list(os.path.join(args.out, "d6_would_store.csv"), d6["rows"])
+        elif pos_ok:                                             # as D4 item 11 (b): a positions-gate FAIL stores nothing
+            D6.write_list(os.path.join(args.out, "d6_append.csv"), d6["rows"])
+        d4_lines = d4_lines + ["", "```"] + d6_lines + ["```"]
     if not dry:
         write_returns(os.path.join(args.out, "returns.csv"), rr)
         if read_returns(os.path.join(args.out, "returns.csv"))[:len(old_ret)] != [list(r) for r in old_ret]:
@@ -1156,7 +1224,8 @@ def run(args):
     # D3: every line's latest month with and without the fill (7.14 item 6 (b); amendment A3 / check S4)
     cmp_line = ""
     if fills and dm is not None:
-        res0 = run_lines(M, args.raw, None, risk=False)
+        res0 = run_lines(M, args.raw, None, risk=False) if d6 is None else run_lines(M, args.raw, None, risk=False,
+                                                                                         d6=d6)
         parts = []
         for ln in LINES:
             a, b = res["lines"][ln].get(dm, np.nan), res0["lines"][ln].get(dm, np.nan)
@@ -1189,6 +1258,10 @@ def run(args):
             hl["flags"].append({"id": "price_store_open", "line": "all", "level": "on",
                                 "text": "Finished months still without a stored price: %s." % "; ".join(
                                     "%s %s" % (n, ",".join(v)) for n, v in sorted(d4["opened"].items()))})
+    if d6 is not None:                                           # D6 item 9 (h): gb_rate from D6
+        from . import d6 as D6
+        hl["flags"] = [x for x in hl["flags"] if x["id"] != "gb_rate"] + [
+            D6.gb_flag(d6, res["run"]["uk_gaps"], dm, str(dm) if dm is not None else None)]
     hl.update({"tool": tool, "run_utc": run_utc, "decision_month": str(dm) if dm is not None else None,
                "engine": LIVE_ENGINE})
     with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:
@@ -1231,6 +1304,10 @@ def parse_args(argv):
                                                      "every daily source it reads has passed it")
     ap.add_argument("--dry-run", action="store_true", help="D4: compute and print everything, write no ledger, no "
                                                           "returns file and no store file")
+    ap.add_argument("--d6", action="store_true", help="data entry D6 (needs --store and --d5): UK 3-month rate from the "
+                                                     "Bank of England's 3-month OIS rate from month M on")
+    ap.add_argument("--d6-latest", default=None, help="D6: the previous latest.json of gm-live-record (M by the rule "
+                                                      "while SPLICE_M is unset, i.e. before switch-on: the dry run)")
     return ap.parse_args(argv)
 
 
@@ -1241,7 +1318,8 @@ def main(argv=None):
     except Exception as e:                                       # noqa: BLE001
         traceback.print_exc()
         os.makedirs(args.out, exist_ok=True)
-        for f_ in ("d4_append.csv", "d4_would_store.csv"):
+        for f_ in ("d4_append.csv", "d4_would_store.csv") + (("d6_append.csv", "d6_would_store.csv") if
+                                                              getattr(args, "d6", False) else ()):
             if getattr(args, "store", None) and os.path.exists(os.path.join(args.out, f_)):
                 os.remove(os.path.join(args.out, f_))
         with open(os.path.join(args.out, "status.md"), "w", encoding="utf-8") as f:
@@ -1250,8 +1328,8 @@ def main(argv=None):
         with open(os.path.join(args.out, "changes.json"), "w", encoding="utf-8") as f:
             json.dump({"positions": False, "returns": False, "error": True}, f)
         with open(os.path.join(args.out, "health.json"), "w", encoding="utf-8") as f:   # amendment A6
-            json.dump({"tool": D5_VERSION if getattr(args, "d5", False) else D4_VERSION if getattr(args, "store", None)
-                       else VERSION,
+            json.dump({"tool": D6_VERSION if getattr(args, "d6", False) else D5_VERSION if getattr(args, "d5", False)
+                       else D4_VERSION if getattr(args, "store", None) else VERSION,
                        "run_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),
                        "decision_month": None, "bands": {},
                        "flags": [{"id": "error", "line": "all", "level": "on",

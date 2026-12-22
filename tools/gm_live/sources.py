@@ -30,8 +30,9 @@ CARD_POS = {"c2r1": "card 2 R1", "c3r2": "card 3 R2", "c4r1": "card 4 R1", "c4r5
 GROUP_TEXT = {"fed": "the Fed's daily exchange rates", "treasury": "the Fed's daily US Treasury yields",
               "real": "the Fed's daily US real yield and breakeven inflation", "cb": "central banks' daily bond yields",
               "eia": "the US energy agency's daily futures prices", "yahoo": "Yahoo's daily index and futures prices",
-              "stooq": "stooq's daily prices"}
-GROUP_ORDER = ("fed", "treasury", "real", "cb", "yahoo", "eia", "stooq")
+              "stooq": "stooq's daily prices",
+              "boe": "the Bank of England's daily OIS (SONIA swap) rates (data entry D6)"}   # D6 item 9 (f): only with --d6
+GROUP_ORDER = ("fed", "treasury", "real", "cb", "yahoo", "eia", "stooq", "boe")
 COUNTRY = {"DE": "Germany", "JP": "Japan", "GB": "UK", "CA": "Canada", "AU": "Australia", "US": "US"}
 # item 1 (c): the files gm.daily.cb_daily reads for each country (Japan's and Australia's two files together)
 CB_FILES = {"DE": lambda n: ("cb_de_%dy.csv" % n,), "JP": lambda n: ("cb_jp_jgb_all.csv", "cb_jp_jgb_recent.csv"),
@@ -214,6 +215,10 @@ def evaluate(sl, days, today, months):
         last = obs.max() if len(obs) else None
         st = {}
         for t in months:
+            first_t = getattr(s, "first_t", None)            # D6 item 9 (f): series (g) only for t - 1 >= M
+            if first_t is not None and pd.Period(t, "M") < first_t:
+                st[str(t)] = {"state": "out of scope", "f1": None, "has_f0": True, "stale": False}
+                continue
             state, f1, has_f0 = state_for(obs, t, days, s.dead)
             stale = state == "early" and (last is None or (today - last).days > STALE_DAYS)
             st[str(t)] = {"state": state, "f1": f1, "has_f0": has_f0, "stale": stale}

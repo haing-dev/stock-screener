@@ -2,11 +2,12 @@ name: D2 check (UK 3-month rate replacement, one-off)
 # gm/CHANGES.md "Strategy record ...", amendment A9 (registered 2026-12-06 in 648a70c, before any data is read).
 # + "data: UK and euro-area 3-month rates from the OECD's own data service" (21872fd). A CHECK, not a live switch-on: it
 # downloads the registered candidates, compares each with the series it replaces (branch macro-data) on months up to 2010-12, and force-pushes status.md + result.json to branch gm-d2-check. It
-# never touches a ledger, the site or any other branch. Runs on a push to tools/gm_d2_check/** or by hand.
+# never touches a ledger, the site or any other branch.
+# Data entry D6 (gm/CHANGES.md first entry, registered 2026-12-22 in 6cd2b93): mode.txt "d6" = the ONE check run of item
+# 5, started BY HAND ONLY after the independent code check (item 11 (b)); the reference is read from the pin branch
+# macro-data-pin-264d0a2, which no workflow writes (referee M3). The push trigger was removed by the D6 build so that no
+# commit can start the check; the one run is a workflow_dispatch.
 on:
-  push:
-    branches: [main]
-    paths: ["tools/gm_d2_check/**"]
   workflow_dispatch:
 
 concurrency:
@@ -29,14 +30,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Reference series (branch macro-data)
+      - name: Reference series (pin branch macro-data-pin-264d0a2; D6 item 2)
         run: |
-          git clone -q --depth 1 --branch macro-data "$REPO_URL" md
-          for s in IR3TIB01GBM156N IR3TIB01EZM156N; do f=md/$s.csv; [ -f "$f" ] || f=md/research/$s.csv; cp "$f" $s.csv; done
+          git clone -q --depth 1 --branch macro-data-pin-264d0a2 "$REPO_URL" md
+          git -C md rev-parse HEAD > ref_commit.txt
+          echo "reference commit: $(cat ref_commit.txt)"
+          for s in IR3TIB01GBM156N IR3TIB01EZM156N; do f=md/$s.csv; [ -f "$f" ] || f=md/research/$s.csv; [ -f "$f" ] && cp "$f" $s.csv; done
           rm -rf md
+          [ -f IR3TIB01GBM156N.csv ]
 
       - name: Check
-        run: python tools/gm_d2_check/d2_check.py d2_out --ref-gb IR3TIB01GBM156N.csv --ref-ez IR3TIB01EZM156N.csv
+        run: python tools/gm_d2_check/d2_check.py d2_out --ref-gb IR3TIB01GBM156N.csv --ref-ez IR3TIB01EZM156N.csv --ref-branch macro-data-pin-264d0a2 --ref-commit "$(cat ref_commit.txt)"
 
       - name: Result (branch gm-d2-check, force-pushed)
         if: always()

@@ -1,6 +1,7 @@
-One-off D2 check (gm/CHANGES.md 'Strategy record ...' amendment A9). Pushing a change to this folder runs
-.github/workflows/gm_d2_check.yml once; result on branch gm-d2-check.
+One-off D2 check (gm/CHANGES.md 'Strategy record ...' amendment A9); result on branch gm-d2-check. Since the D6 build
+(2026-12-22) .github/workflows/gm_d2_check.yml runs ONLY when started by hand (workflow_dispatch); a push no longer starts it.
 run 1: 2026-12-06
 run 2: 2026-12-06 (D2 second attempt + E1, 21872fd)
 run 3: 2026-12-10 (D2 third attempt: BoE OIS 3m, DMO 3-month bill; d35c35a; started by hand, workflow_dispatch)
 run 4: 2026-12-10 (D2 fourth attempt step 1: names-only DMO probe; d6d06a5; mode.txt probe; by hand)
+run 5: not yet run (D6 one check run, mode.txt d6; started by hand by the lead after the independent code check)

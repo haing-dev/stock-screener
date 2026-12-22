@@ -17,6 +17,10 @@ procedure; it never ends the search); (d) DMO Treasury bill tender results, 3-mo
 (meets the definition; must hold a tender month up to 2010-12, else "not read in full" = FAIL). The first candidate
 that meets the definition and passes is used. --ref-ez is accepted and ignored (E1 is closed).
 Writes OUT_DIR/status.md, result.json and the candidates' monthly files. Exit 0 whatever the verdicts.
+v5.0.0 (data entry D6, gm/CHANGES.md first entry, registered 2026-12-22 in 6cd2b93 BEFORE this data is read again):
+mode.txt "d6" (or --mode d6) runs tools/gm_d2_check/d6_check.py: candidate (c) read by the third attempt's code
+unchanged, reference IR3TIB01GBM156N from branch macro-data-pin-264d0a2, the new check of item 4. Modes "check" and
+"probe" are unchanged. --ref-branch / --ref-commit are printed (mode d6). Exit 1 in mode d6 = a code fault (item 5).
 """
 import argparse
 import datetime as dt
@@ -28,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 from tools.gm_live import rates as RT  # noqa: E402
 
-VERSION = "gm_d2_check-4.0.0"   # 4.0.0: mode.txt "probe" = D2 fourth attempt step 1 (d6d06a5)
+VERSION = "gm_d2_check-5.0.0"   # 5.0.0: mode "d6" (data entry D6); 4.0.0: mode.txt "probe" = D2 fourth attempt step 1
 
 
 def run_candidate(label, fetch, ref, today_m, out_dir, fname):
@@ -50,10 +54,19 @@ def main(argv=None):
     ap.add_argument("--ref-gb", required=True)
     ap.add_argument("--ref-ez", default=None)                    # E1 closed (attempt 2); accepted, not used
     ap.add_argument("--today", default=None)
+    ap.add_argument("--mode", default=None, help="check | probe | d6 (default: mode.txt when run as a script, else check)")
+    ap.add_argument("--ref-branch", default="macro-data-pin-264d0a2", help="mode d6: printed")
+    ap.add_argument("--ref-commit", default=None, help="mode d6: printed")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     mode_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mode.txt")
     mode = open(mode_file).read().strip() if os.path.exists(mode_file) and argv is None else "check"
+    if a.mode:
+        mode = a.mode
+    if mode == "d6":                                             # data entry D6 (6cd2b93): the one check run
+        from tools.gm_d2_check import d6_check
+        today6 = dt.date.fromisoformat(a.today) if a.today else None
+        return d6_check.run(a.out, a.ref_gb, today6, ref_branch=a.ref_branch, ref_commit=a.ref_commit)
     if mode == "probe":                                          # fourth attempt, step 1: names only
         from tools.gm_d2_check import d2_probe
         return d2_probe.probe(a.out)

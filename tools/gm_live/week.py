@@ -19,6 +19,11 @@ Data entry D4 (gm/CHANGES.md, item 9): with --store DIR (a checkout of branch gm
 rebuilt from the store as in the monthly run (tools/gm_live/store.py) before anything is computed, and the decision month
 is never an unsettled month (the monthly run's rule), so the decision month and positions equal the monthly run's on
 the same store and other inputs. The weekly run NEVER appends to the store. Without --store nothing changes.
+
+Data entry D6 (gm/CHANGES.md, registered 2026-12-22; NOT IN FORCE until its item 11 is done): with --d6 (needs --store;
+week.py has no --d5, the weekly estimate is outside D5) the engine reads the UK 3-month rate as the monthly run does
+(tools/gm_live/d6.py: stored months, then a readable fetch; splice from M; fallback per month). Read only: the weekly
+run never appends to rates/boe_ois3m_GB.csv. Without --d6 nothing changes.
 """
 import argparse
 import datetime as dt
@@ -35,6 +40,7 @@ import pandas as pd  # noqa: E402
 
 VERSION = "gm_live-week-1.1.0"   # 1.1.0: amendment A4 (decision month, last complete week, coverage per window)
 D4_VERSION = "gm_live-week-1.2.0-d4"   # used ONLY with --store (data entry D4 item 9)
+D6_VERSION = "gm_live-week-1.3.0-d4"   # used ONLY with --d6 (data entry D6 item 9; needs --store)
 LEFT_OUT = "carry income, interest on cash and trading costs (card 4 R1 includes its costs)"
 
 
@@ -149,10 +155,16 @@ def run(args):
     import b2_batch as B2
     gs = RC._quiet(DLm.yahoo_daily, "^GSPC")
     days0 = EX.nyse_days(seal=None, gspc=gs)
+    if args.d6 and not args.store:
+        raise ValueError("--d6 is for runs with --store (data entry D6 item 9)")
     d4 = RC.d4_prepare(args, days0, today) if args.store else None   # D4 item 9: read only, never appended
-    tool = D4_VERSION if d4 is not None else VERSION
+    tool = D6_VERSION if args.d6 else D4_VERSION if d4 is not None else VERSION
+    d6 = None
+    if args.d6:                                                  # D6 item 9: the monthly run's reading, never appended
+        from . import d6 as D6
+        d6 = D6.prepare(args.raw, args.store, days0, args.d6_latest)
     _rows, fills = RC._quiet(RC.fill_plan, M["P"], M["DL"], days0)
-    res = RC.run_lines(M, args.raw, fills)
+    res = RC.run_lines(M, args.raw, fills) if d6 is None else RC.run_lines(M, args.raw, fills, d6=d6)
     run_ = res["run"]
     W = windows(run_["days"], today)
     latest, cur = W["latest"], W["cur"]
@@ -169,6 +181,9 @@ def run(args):
         out["d4"] = {"store_commit": d4["commit"], "manifest_sha256": d4["manifest"],
                      "too_fresh": str(d4["too_fresh"]) if d4["too_fresh"] is not None else None,
                      "named": {n: c["info"]["named"] for n, c in d4["rb"]["files"].items() if c["info"]["named"]}}
+    if d6 is not None:                                           # D6: what the engine read (no value printed)
+        out["d6"] = {"M": d6["M"], "how": d6["how"], "used": run_["d6_used"], "fallback": run_["uk_gaps"],
+                     "readable": d6["readable"], "unreadable": d6["guard"]["unreadable"]}
     if dec is None or (dec + 1) != cur or cur not in fd.index:
         out["state"] = "no estimate yet: the decision for this month is not on file"
     else:
@@ -225,6 +240,12 @@ def run(args):
         if d4["too_fresh"] is not None:
             lines.append("Month too fresh to store: %s; positions are the decision of %s, as in the monthly run." % (
                 d4["too_fresh"], dec))
+    if d6 is not None:
+        gaps = run_["uk_gaps"]
+        lines.append("UK 3-month rate from the Bank of England's 3-month OIS rate from %s (data entry D6, %s); months "
+                     "spliced %s; months under the fallback %s; read only." % (
+                         d6["M"], d6["how"], ", ".join(run_["d6_used"]) or "none",
+                         ", ".join("%s..%s" % (a, b or "on") for a, b in gaps) or "none"))
     if out.get("state") == "ok":
         lines += ["", "Month %s, positions decided at the end of %s, traded %s; week %s..%s." % (
             out["month"], out["decision"], out["trade_day"], out["week_from"], out["week_to"]), "",
@@ -250,6 +271,10 @@ def parse_args(argv):
     ap.add_argument("--today", default=None)
     ap.add_argument("--store", default=None, help="data entry D4: a checkout of branch gm-price-store (read only)")
     ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
+    ap.add_argument("--d6", action="store_true", help="data entry D6 (needs --store): UK 3-month rate from the Bank of "
+                                                     "England's 3-month OIS rate from month M on (read only)")
+    ap.add_argument("--d6-latest", default=None, help="D6: the previous latest.json of gm-live-record (M by the rule "
+                                                      "while SPLICE_M is unset)")
     return ap.parse_args(argv)
 
 

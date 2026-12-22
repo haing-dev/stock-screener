@@ -1166,6 +1166,13 @@ print("\nDaily sources D5 (gm_sources 1.0.2: T1-T15 + C-M1, C-S1a-c, C-S2-S4, C-
 import gm_sources_smoke  # noqa: E402
 gm_sources_smoke.run(check)
 
+# Data entry D6 (tools/gm_live/d6.py, tools/gm_d2_check/d6_check.py, record.py / week.py --d6; gm/CHANGES.md first entry,
+# referee REFEREE_D6_UK_OIS_RATE.md): invented Bank of England workbooks only (no candidate value is read); K1-K10 cheap,
+# R1-R3 record runs on the frozen inputs + invented later months (R1: --d6 off = the code before the build, byte for byte)
+print("\nUK 3-month rate D6 (gm_d6 1.0.0: K1-K10 + R1-R3; R1-R3 about 25 minutes)")
+import gm_d6_smoke  # noqa: E402
+gm_d6_smoke.run(check)
+
 # LSEG source (tools/lseg): exchange-rule contract dates and registered listing models, no market data
 print("\nLSEG rules (lseg_rules 1.1.0)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "lseg_rules_smoke.py")],
