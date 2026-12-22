@@ -1207,3 +1207,39 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
     - **Run order.** `eq_rev_pull_v1` was queued on 2026-12-15 under 1.0.0 (`pull()` is identical in 1.0.1; it
       stores holdings and prints counts). `eq_rev_v1` (the report) runs 1.0.1. No `report()` ran under 1.0.0.
 
+12. **Run record (2026-12-22).** Pooled figures: `purchases/PURCHASE_STUDY_RESULT_2026-12-22.md`. This repository is
+    public, so the report that names investors stays on the user's PC (`runner\results\eq_rev_v1.txt`, 179,897
+    bytes, sha256 fe891ef264fd43c8...ce36e23e1) and the write-up per investor is a private project doc
+    (`claude/equity_purchase_study_2026-12-22.md`).
+    - **Runs.** `eq_rev_pull_v1` ran 2026-12-20 20:20 PC time after the user's WRDS login (the runner had made 157
+      failed logins from 15 to 20 December): rev_s34 79,307 rows, rev_fac 302,863, rev_names 87,839, all pulls
+      complete. `eq_rev_v1` (eq_rev 1.0.1, seal check PASS, lock d87f18b3b5fcc6cf...) finished 2026-12-21 19:07 PC
+      time at the fourth attempt; attempts 1-3 were broken off because the PC slept (no code error; the report on
+      record is the fourth attempt's, complete in one run). Seven steps, 520 s. `eq_rev_positions` (9,639
+      rows, 106 columns) was exported to the user's PC by the runner and is read by nobody else.
+    - **Plumbing.** 189,025 stock-quarters; outcome figures over the whole stock set: beat 49.6%, top and bottom
+      fifth 20.0%, mean excess +0.00. S1: 142 new-position flags dropped, 0 added. S2: one stop quarter (flags
+      counted 16 / 7), no start quarter. Additions identical to `eq_conv_v2` for the 15 investors in both jobs; new
+      positions 0 to 15 lower (S1).
+    - **Headline (spec 8.2).** Roster pool: mean 12-month excess of the profile sets +6.5 points (n 2,526, p 0.0005,
+      90% interval +4.5 to +8.5; beat 54.4%, median +0.6). Control pool: -0.3 (n 430, p 0.5612, -2.5 to +2.0). 13 of
+      16 roster investors have a measured headline (mean +6.1, 9 above zero); two of them and the pool clear the bar
+      of 0.0015; three have fewer than 20 purchases with an outcome. From the filing date (NEW1): roster +7.1, control
+      -1.0. By purchase years: roster +2.6 / +6.7 / +10.7, control +3.2 / -0.9 / -3.5.
+    - **Profile and style (T2, T5).** Pooled gaps against same-size sector peers are within -0.03 to +0.08 on every
+      measure and none reaches the weight floor; "worked minus did not" is within 0.03 on every measure (12 months).
+      Purchases +8.0 = same-profile stocks -0.0 + selection +8.1 (+5.3 to +11.0); in the check years +9.3 = +1.2 +
+      8.1 (+4.1 to +12.2).
+    - **Look-alike scores (T4).** 12 outcome lines of 7 investors = 12 tries under P1. Lift on the check purchases
+      0.91 to 3.10; look-alike 12-month excess -1.3 to +3.1 points, largest Newey-West t 1.0.
+    - **Paper candidates (spec 8.3): two**, both P scores (look-alike excess +0.5, t 0.18, and +2.5, t 0.59). Frozen
+      as run (weights = `weights_from` of eq_rev 1.0.1 on the investor's purchases to 2016-12; sha256 of the report's
+      weight lines 2a8b89b1a2ae1812...bce6bef379 and 32c86cc5d92557e0...dc6f71e8f; names in the private note). Judged
+      on a live record only; no live record is built, and none is started without the user's word.
+    - **Count (P1).** After this run the bar for any reading of the ten investors read so far is 0.025 / 22 =
+      0.00114 (printed by the job). No look-alike line is near it.
+    - **Reading (spec 8).** No screen is promoted, no class changes, T005 has no verdict. The roster's purchases were
+      ahead of matched stocks on history and the control group's were not; the measures at the time of purchase do
+      not carry that gain.
+    - **User's file.** Local PC job `rev_workbook_v1` (queued 2026-12-22) builds the named workbook in
+      `G:\My Drive\Screener project\Investor purchases` from the exported file; counts only come back.

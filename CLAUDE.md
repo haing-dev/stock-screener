@@ -1081,14 +1081,27 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   tools/bbgq/jobs/rev_workbook_v1.py (local PC job: named workbook -> G:\My Drive\Screener project\Investor purchases;
   counts only come back; queue it in WRDS results\local\jobs AFTER the export has downloaded),
   tools/equity/purchases/summarize_rev.py REPORT.txt OUT.md (report -> write-up tables).
-  STATE 2026-12-20: the user logged in to WRDS again (the runner had made 157 failed logins from 15 to 20 Dec, one
-  every 10 minutes while the jobs waited: propose a back-off in wrds_watch.ps1, not changed). eq_rev_pull_v1 RAN
-  2026-12-20 20:20 PC time under the 1.0.1 lib: rev_s34 79,307 rows, rev_fac 302,863, rev_names 87,839, ALL PULLS
-  COMPLETE (52 s). eq_rev_v1 (the report) STARTED 20:21 PC time; its result was not yet read (the bridge to the PC
-  dropped). NEXT: read
-  runner\results\eq_rev_v1.txt (statistics only; it names investors -> keep it OFF the public repo, write-up to a
-  private project doc), queue the workbook job, run summarize_rev.py, write the findings with a plain summary, then the
-  A19 run record + TRIAL_LOG T005 result + SEAL_LOG.
+  RESULT 2026-12-22 (eq_rev_pull_v1 ran 2026-12-20 20:20 PC time after the user's WRDS login; eq_rev_v1 finished
+  2026-12-21 19:07 PC time at the fourth attempt, the PC had slept; A19 item 12, TRIAL_LOG T005 result, SEAL_LOG).
+  THIS REPO IS PUBLIC: pooled figures only in purchases/PURCHASE_STUDY_RESULT_2026-12-22.md; the per-investor write-up
+  is the PRIVATE project doc claude/equity_purchase_study_2026-12-22.md; the report that names investors stays on the
+  PC (Screenerdata\runner\results\eq_rev_v1.txt, sha256 fe891ef2...). FINDINGS: (a) roster purchases beat matched
+  stocks: profile sets +6.5 pts over 12 months (n 2,526, p 0.0005, 90% +4.5 to +8.5; beat 54.4%, median +0.6), new 1%+
+  positions +7.5 and +7.1 from the filing date; the control group -0.3 / -1.0; by purchase years +2.6 / +6.7 / +10.7;
+  two investors and the pool clear the 0.0015 bar; NOT out of sample (rule v3 picked them on these years). (b) The
+  measures at the time of purchase do not carry it: pooled gaps against same-size sector peers within -0.03..+0.08 on
+  all 37 measures, "worked minus did not" within 0.03; purchases +8.0 = same-profile stocks -0.0 + selection +8.1.
+  (c) Look-alike scores find later purchases for three investors (lift 2.1-3.1) but look-alike stocks did not beat
+  peers (-1.3 to +2.5 pts, t < 1). (d) Two PAPER CANDIDATES by the letter of the rule (P scores; look-alike excess
+  +0.5 and +2.5, t 0.2 and 0.6), frozen by hash in the result note; no live record built, none without the user's
+  word. (e) Bar for any reading of the ten investors read so far is now 0.025 / 22 = 0.00114. No screen promoted, no
+  class changed. USER'S FILE built 2026-12-22 by local job rev_workbook_v1: G:\My Drive\Screener project\Investor
+  purchases\Investor purchases 2010-2025 (v1).xlsx (7.2 MB; one sheet per roster investor, 7,745 purchases +
+  comparison group 1,894 + Places; Claude sees counts only). PROPOSED NEXT (told to the user, NOT started): a live
+  'follow the purchases' paper record from PUBLIC 13F filings (new 1%+ positions from the filing date against similar
+  stocks, control group beside it; needs a registration first), which would also give a named list for case studies
+  with the transcripts. OPEN, asked and not answered: a back-off in the runner (wrds_watch.ps1) after a failed WRDS
+  login (157 failed logins 15-20 Dec, one every 10 minutes); not changed.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
