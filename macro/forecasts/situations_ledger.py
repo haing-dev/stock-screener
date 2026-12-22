@@ -140,3 +140,35 @@ def append_week(led, week, srows, orows, prows, brows):
     if not any(r["week"] == week.isoformat() for r in led.rows("board_ledger.csv")):
         led.append("board_ledger.csv", brows)
     return n
+
+
+def legs_now(scores, month, sits=None):
+    """Deciding-version leg scores at the month: {sid: (state, [leg scores])}."""
+    S = sits or SP.load()
+    last = pd.Period(month, "M")
+    sc = scores[scores.index <= last]
+    out = {}
+    for sid in SIT_IDS:
+        sit = S[sid]
+        legs = SP.version_legs(sit, sit["deciding"])
+        path, _f = EN.state_path(sc, legs)
+        st = path.get(last, np.nan)
+        ls = [EN.leg_score(sc, l).get(last, np.nan) for l in legs]
+        out[sid] = ("grey" if st != st else "on" if st == 1 else "off", [None if x != x else float(x) for x in ls])
+    return out
+
+
+def close_and_near(scores, month, sits=None):
+    """4.11 item 3 (3)/(6): 'close' = OFF with every leg scored and at least 55 (W15); near changes = for ON situations
+    the leg nearest to 55, for close ones the legs still below 65."""
+    close, near = set(), []
+    S = sits or SP.load()
+    for sid, (st, ls) in legs_now(scores, month, S).items():
+        if st == "off" and ls and all(x is not None and x >= SP.OFF for x in ls):
+            close.add(sid)
+            near.append({"what": "%s would switch on if every leg reached 65" % S[sid]["name"],
+                         "detail": "legs below 65: %d of %d" % (sum(x < SP.ON for x in ls), len(ls))})
+        elif st == "on":
+            near.append({"what": "%s would switch off if a leg fell below 55" % S[sid]["name"],
+                         "detail": "lowest leg %.0f" % min(ls)})
+    return close, near
