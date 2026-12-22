@@ -13,11 +13,13 @@ Order (nothing of RISK2 is run before step 7; a STOP prints its reason and ends 
   3. gm code (lib\\gm) vs FREEZE_2026-11-28.json AND engine_ref.json: IDENTICAL; gm\\data vs engine_ref.json;
      engine_ref.json sha256 = the freeze record's; freeze record sha256; engine version; A1_INCUMBENT hash; the imported
      lib\\gm_engine.py and lib\\diag_a2.py = the freeze record's lib pins -> else STOP (item 4).
-  4. the store (item 4): work\\free\\raw and work\\free\\research copied byte for byte into the layout of the first run
-     (raw/, raw/research/) and checked by tools/gm_risk/run.py check_manifest UNCHANGED against
-     INPUT_MANIFEST_2026-12-10.txt (manifest sha256 registered; 239 files; a file that differs, is missing or is not
-     listed -> STOP before any build: entry item 8 (b)). For a file that differs, a NOTE line says what the shipped zip
-     (work\\free\\gm_free_inputs.zip) records for it (informative only; the check is not changed).
+  4. the input check of the entry's ADDENDUM 2026-12-21 item 1 (a)-(g), in order (tools/gm_risk/inputs2.py): manifest
+     sha256; work\\free\\gm_free_inputs.zip and its inputs_manifest.json (zip sha256 printed); its original digest =
+     the freeze record's; its file set and original sha256 = the manifest's 239; every file on disk listed, none
+     missing; each file exact or converted by record; counts exact / converted (222 / 17 expected). Any STOP: entry
+     item 8 (b), before any input is built. run.py check_manifest is NOT called on the PC store. The checked files are
+     then copied byte for byte (each copy compared) into the first run's layout (raw/, raw/research/) because run.py
+     build_inputs reads that layout.
   5. configurations: incumbent (A1_INCUMBENT), gm-3.0.0-risk, F1 alone, F3 alone, RISK2; RISK2's config hash and its
      definition check (item 1) printed BEFORE any run.
   6. inputs built by run.py build_inputs UNCHANGED (free-data form, no A1 panel cells, design inputs cut at the seal,
@@ -52,7 +54,6 @@ import shutil  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
-import zipfile  # noqa: E402
 import zlib  # noqa: E402
 
 JOB = "gm_risk2_v1"
@@ -70,7 +71,7 @@ N_EXPECTED = 432
 CSV_TOL = 1e-8
 GATE_R_NEW = "gm_risk2_v1_risk2_net_2011-01_2026-09.csv"
 GATE_R_REPO = "docs/research/global_macro/review_2026-12-10/risk2_run/risk2_net_2011-01_2026-09.csv"
-FIRST_RUN_PLATFORM = "not recorded in RISK_RUN_REPORT.txt (run in the cloud 2026-12-10)"
+FIRST_RUN_PLATFORM = "not recorded"
 
 # the four reproduction books (entry item 5) and RISK2; labels as printed
 INC, PKG, F1A, F3A, R2L = "incumbent", "gm-3.0.0-risk", "F1 alone", "F3 alone", "RISK2"
@@ -88,10 +89,10 @@ REF = {
     ("ii", PKG, "1975-1989"): "0.0778", ("ii", PKG, "1990-2010"): "0.0079",
     ("iii", INC): "0.10946", ("iii", PKG): "0.09541",
     ("ret", "n"): "432", ("ret", "dsr"): "-0.1457", ("ret", "lb95"): "-0.2634", ("ret", "p"): "0.9574",
+    # ADDENDUM 2026-12-21 item 6: gated, source the RESULT paragraph of the entry "risk candidate gm-3.0.0-risk"
+    ("sharpe7510", INC): "1.429", ("sharpe7510", PKG): "1.284",
 }
-# printed beside, NOT gating (not lines of the report: the RESULT paragraph's 1975-2010 Sharpe; the report's
-# 2011-2026 Sharpe of the four books)
-INFO_1975_2010 = {INC: "1.429", PKG: "1.284"}
+# printed beside, NOT gating: the report's 2011-2026 Sharpe of the four books
 INFO_LATE = {INC: "0.373", PKG: "0.315", F1A: "0.381", F3A: "0.346"}
 
 LABEL_A = ("Shadow line. A second version of the risk rules, without the cost limit. We picked it in December 2026 "
@@ -147,6 +148,8 @@ def figures(RUN, ST, CF, runs_d, runs_l):
         fig[("iii", lab)] = "%.5f" % r_
     ni = runs_d[INC]["bk"]["net"].loc[a:b]
     nc = runs_d[PKG]["bk"]["net"].loc[a:b]
+    for lab, n_ in ((INC, ni), (PKG, nc)):
+        fig[("sharpe7510", lab)] = "%.3f" % ST.sharpe(n_.dropna())
     r = ST.paired_sr_test(ni, nc, n=10000, block=6, seed=CF.TEST_SEED)
     fig[("ret", "n")] = "%d" % r["n"]
     fig[("ret", "dsr")] = "%.4f" % r["dsr"]
@@ -235,6 +238,9 @@ class Job:
         self._inputs = inputs             # tests: synthetic inputs
         self.ref_csv = ref_csv
         self.keep_tmp = keep_tmp
+        self.manifest_path = None         # tests only: a fake manifest (None = the job's registered copy)
+        self.manifest_sha = None          # tests only: a fake manifest's sha256 (None = the registered one)
+        self.freeze_digest = None         # tests only: a fake original digest (None = the freeze record's)
         self.tmp = None
         self.ran = []                     # labels of the books run, in order (read by the tests)
         self.phase = "checks"
@@ -268,9 +274,11 @@ class Job:
         from tools.gm_risk import risk as RK
         from tools.gm_risk import run as RUN
         from tools.gm_risk import risk2 as R2
-        self.RK, self.RUN, self.R2 = RK, RUN, R2
+        from tools.gm_risk import inputs2 as I2
+        self.RK, self.RUN, self.R2, self.I2 = RK, RUN, R2, I2
         imp = {"tools/gm_risk/__init__.py": sys.modules["tools.gm_risk"].__file__, "tools/gm_risk/risk.py": RK.__file__,
                "tools/gm_risk/run.py": RUN.__file__, "tools/gm_risk/risk2.py": R2.__file__,
+               "tools/gm_risk/inputs2.py": I2.__file__,
                "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt": RUN.MANIFEST}
         for rel, p in imp.items():
             got = sha_file(p)
@@ -298,9 +306,10 @@ class Job:
         except Exception:  # noqa: BLE001
             sv = "missing"
         refp = self._engine_ref().get("libraries", {})
-        self.out("PLATFORM now: python %s, numpy %s, pandas %s, scipy %s | first run (2026-12-10): %s | cloud "
-                 "reference platform of engine_ref.json: %s" % (
+        self.out("PLATFORM now (this PC): python %s, numpy %s, pandas %s, scipy %s | first risk run (2026-12-10): %s | "
+                 "engine_ref.json's versions (made %s): %s" % (
                      PF.python_version(), numpy.__version__, pandas.__version__, sv, FIRST_RUN_PLATFORM,
+                     self._engine_ref().get("made", "?"),
                      ", ".join("%s %s" % (k, refp[k]) for k in ("python", "numpy", "pandas", "scipy") if k in refp)))
 
     def _engine_ref(self):
@@ -358,63 +367,35 @@ class Job:
         if bad:
             raise Stop("not the registered engine (%s): entry item 4, nothing run" % ", ".join(bad))
 
-    # ---- 4. the store
+    # ---- 4. the store (entry ADDENDUM 2026-12-21 item 1; run.py check_manifest is NOT called on the PC store)
     def check_store(self):
         o = self.out
-        raw_pc, res_pc = os.path.join(self.free, "raw"), os.path.join(self.free, "research")
-        o("STORE %s: raw\\ and research\\ copied byte for byte into the first run's layout (raw/, raw/research/) and "
-          "checked by tools/gm_risk/run.py check_manifest unchanged" % self.free)
-        if not (os.path.isdir(raw_pc) and os.path.isdir(res_pc)):
-            o("STORE raw\\ or research\\ not found under %s" % self.free)
-            raise Stop("the PC store is not available: entry item 8 (b) 'not run: registered inputs not available'")
-        if os.path.exists(os.path.join(raw_pc, "research")):
-            raise Stop("work\\free\\raw holds a 'research' entry: layout not as expected (item 8 (b))")
+        I2 = self.I2
+        try:
+            res = I2.check(self.free, self.manifest_path or self.RUN.MANIFEST, self.freeze_digest or
+                           self.freeze["data"]["free_inputs_original_digest"], o,
+                           manifest_sha=self.manifest_sha or I2.MANIFEST_SHA)
+        except I2.InputStop as e:
+            raise Stop("input check %s: entry item 8 (b), closed 'not run: registered inputs not available'; no "
+                       "substitute store; nothing was built" % e)
+        self.input_counts = (res["exact"], res["converted"])
+        # run.py build_inputs reads raw/ with research/ inside it (the first run's layout): the checked files are
+        # copied byte for byte into that layout in a temporary folder and every copy is compared with its source
         store = os.path.join(self.tmp, "store", "raw")
-        shutil.copytree(raw_pc, store)
-        shutil.copytree(res_pc, os.path.join(store, "research"))
+        bad = 0
+        for rel, src in sorted(res["files"].items()):
+            sub, rest = rel.split("/", 1)
+            dst = os.path.join(store, *rest.split("/")) if sub == "raw" else os.path.join(store, "research",
+                                                                                          *rest.split("/"))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+            bad += sha_file(dst) != sha_file(src)
+        o("STORE the %d checked files copied byte for byte into the first run's layout (raw/, raw/research/) for "
+          "run.py build_inputs: copies equal to their source %d of %d" % (len(res["files"]), len(res["files"]) - bad,
+                                                                         len(res["files"])))
+        if bad:
+            raise Stop("a copy of the store differs from its source (nothing was built)")
         self.store = store
-        try:
-            self.RUN.check_manifest(store, o)
-        except self.RUN.Stop:
-            self._notes(store)
-            raise Stop("the PC store differs from the manifest: entry item 8 (b), closed 'not run: registered inputs "
-                       "not available'; no substitute store; nothing was built")
-
-    def _notes(self, store):
-        """Informative only: for each file that differs from the manifest, what the shipped zip records for it."""
-        o = self.out
-        want = {}
-        for line in open(self.RUN.MANIFEST, encoding="utf-8"):
-            line = line.rstrip("\n")
-            if line.strip():
-                p, h = line.rsplit(" ", 1)
-                want[p] = h
-        zm = None
-        zp = os.path.join(self.free, "gm_free_inputs.zip")
-        try:
-            if os.path.exists(zp):
-                with zipfile.ZipFile(zp) as z:
-                    zm = json.loads(z.read("inputs_manifest.json").decode("utf-8"))
-            elif os.path.exists(os.path.join(self.free, "inputs_manifest.json")):
-                zm = json.load(open(os.path.join(self.free, "inputs_manifest.json"), encoding="utf-8"))
-        except Exception as e:  # noqa: BLE001
-            o("NOTE shipped zip manifest not read (%s)" % type(e).__name__)
-        conv = set((zm or {}).get("converted", []))
-        for p, h in sorted(want.items()):
-            f = os.path.join(store, *p.split("/"))
-            if not os.path.exists(f) or sha_file(f) == h:
-                continue
-            rel = p if p.startswith("research/") else "raw/" + p
-            z = (zm or {}).get("files", {}).get(rel)
-            if z is None:
-                o("NOTE %s differs; the shipped zip manifest has no entry for it" % p)
-            else:
-                o("NOTE %s differs; shipped zip: %s, sha256 of the shipped file %s, original_sha256 %s the manifest's"
-                  " (informative only; the registered check compares the file itself)" % (
-                      p, "converted (%s)" % z.get("converted", "binary xls -> xlsx") if (rel in conv or
-                                                                                         z.get("converted"))
-                      else "not converted", "=" if z.get("sha256") == sha_file(f) else "!=",
-                      "EQUALS" if z.get("original_sha256") == h else "DIFFERS FROM"))
 
     # ---- 5. configurations
     def configs(self):
@@ -509,9 +490,6 @@ class Job:
               la, lb, GATE_R_OLD_SHA[:16], nm, CSV_TOL, nb, mx, "PASS" if okc else "FAIL"))
         npass = sum(1 for r in rows if r[3]) + int(okc)
         ntot = len(rows) + 1
-        for lab, want in INFO_1975_2010.items():
-            sr = ST.sharpe(runs_d[lab]["bk"]["net"].loc[RUN.DESIGN[0]:RUN.DESIGN[1]].dropna())
-            o("   info, not a gate: %s 1975-2010 Sharpe (gm.stats.sharpe) now %.3f | entry text %s" % (lab, sr, want))
         ok = npass == ntot
         o("REPRODUCTION GATE %s | %d of %d figures reproduced" % ("PASS" if ok else "FAIL", npass, ntot))
         if not ok:
@@ -792,6 +770,7 @@ PAYLOAD_SHA = {
     'tools/__init__.py': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     'tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt': 'ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76',
     'tools/gm_risk/__init__.py': '925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c',
+    'tools/gm_risk/inputs2.py': '54f017dfc5114e74dec8b45b2517309cf230ec9406e58ca89e4ab67c3180414f',
     'tools/gm_risk/risk.py': '5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5',
     'tools/gm_risk/risk2.py': '3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2',
     'tools/gm_risk/run.py': '51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0',
@@ -977,6 +956,43 @@ PAYLOAD = {
     'tools/gm_risk/__init__.py': [
         'eNpTUlJKz40vyizOtlIoyUhVALEUkhPzUjJTEktSFdJzdY31DPQMdMHiGum5+s4ejn7ursF6uSk6Cql5JUWVCvlpCkYGRma6hka6',
         'hgaaOgpJpZk5JQr+oSHBni6uQBP0FTQyS1JzFQw19ZSUlLgA8GchPA==',
+    ],
+    'tools/gm_risk/inputs2.py': [
+        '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',
+        'AfeO',
     ],
     'tools/gm_risk/risk.py': [
         'eNq9W+ty20aW/s+n6GUqayCBYJGOvFV0MbW2THlU40gZUZ7RlEqFAUGQhIlbAJASk/I8+37ndDfQAEk5k90dV2IDjb6c+7XZ7/eX',

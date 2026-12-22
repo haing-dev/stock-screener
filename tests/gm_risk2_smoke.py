@@ -152,13 +152,26 @@ def report_figures():
     return out, late
 
 
+def result_figures():
+    """ADDENDUM item 6: the 1975-2010 Sharpe of the incumbent and gm-3.0.0-risk from the RESULT paragraph of the entry
+    "risk candidate gm-3.0.0-risk" in gm/CHANGES.md."""
+    import re
+    txt = open(os.path.join(REPO, "gm", "CHANGES.md"), encoding="utf-8").read()
+    blk = txt[txt.index("RESULT of the deciding run (2026-12-10"):]
+    m = re.search(r"RETURN did not hold: 1975-2010 Sharpe (\d\.\d{3}) -> (\d\.\d{3})", blk)
+    return {("sharpe7510", "incumbent"): m.group(1), ("sharpe7510", "gm-3.0.0-risk"): m.group(2)}
+
+
 def part_ref(check, J):
     got, late = report_figures()
-    check("the job's 2026-12-10 figures (%d) = the figures read from RISK_RUN_REPORT.txt (%d)" % (len(J.REF), len(got)),
+    got.update(result_figures())
+    check("the job's 2026-12-10 figures (%d) = the figures read from RISK_RUN_REPORT.txt + the RESULT paragraph (%d; 1975-2010 Sharpe %s / %s)" % (
+              len(J.REF), len(got), got[("sharpe7510", "incumbent")], got[("sharpe7510", "gm-3.0.0-risk")]),
           got == J.REF, sorted(set(got.items()) ^ set(J.REF.items()))[:4])
     check("the job's 2011-2026 Sharpe beside lines = the report's", late == J.INFO_LATE)
     check("the job's reproduction list covers the four books' era Sharpe, (i)-(iii) of incumbent and gm-3.0.0-risk, "
-          "RETURN n / dSR / lb95 / p (20 figures + the csv)", len(J.REF) == 20)
+          "RETURN n / dSR / lb95 / p, the 1975-2010 Sharpe of incumbent and gm-3.0.0-risk (22 figures + the csv)",
+          len(J.REF) == 22)
 
 
 def part_materialize(check):
@@ -191,45 +204,56 @@ def cut_cfg(cfg, cols):
     return c
 
 
-def make_local(J, root, store_files, manifest_extra=None, zip_meta=None):
-    """A PC-like folder: lib\\ (freeze record, engine_ref.json), work\\free\\raw + research (store_files: {manifest
-    path: bytes}), results\\; and a fake manifest file listing store_files (+ manifest_extra) -> its path."""
+def make_store(free, files, converted=()):
+    """A fake PC store work\\free: files = {manifest path: original bytes}; the paths in `converted` are stored as
+    'xlsx content' (b"PK" + bytes), recorded in the zip as the build does. -> (manifest text, zip manifest dict)."""
+    import inputs2 as I2
+    zm = {"files": {}, "converted": []}
+    for p, b in files.items():
+        rel = I2.zrel(p)
+        disk = b"PK" + b if p in converted else b
+        e = {"original_sha256": hashlib.sha256(b).hexdigest(), "original_bytes": len(b),
+             "sha256": hashlib.sha256(disk).hexdigest(), "bytes": len(disk)}
+        if p in converted:
+            e["converted"] = "binary xls -> xlsx content, same name (PC has no xlrd); read back identically"
+            zm["converted"].append(rel)
+        zm["files"][rel] = e
+        f = os.path.join(free, *rel.split("/"))
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, "wb") as fh:
+            fh.write(disk)
+    os.makedirs(os.path.join(free, "raw"), exist_ok=True)
+    os.makedirs(os.path.join(free, "research"), exist_ok=True)
+    man = "\n".join("%s %s" % (p, hashlib.sha256(b).hexdigest()) for p, b in sorted(files.items())) + "\n"
+    write_zip(free, zm)
+    return man, zm
+
+
+def write_zip(free, zm, raw_json=None):
+    with zipfile.ZipFile(os.path.join(free, "gm_free_inputs.zip"), "w") as z:
+        z.writestr("inputs_manifest.json", raw_json if raw_json is not None else json.dumps(zm))
+
+
+def make_local(J, root, files, converted=()):
+    """A PC-like folder: lib\\ (freeze record, engine_ref.json), work\\free (make_store), a fake manifest.
+    -> (manifest path, original digest of the zip's manifest)."""
+    import inputs2 as I2
     lib = os.path.join(root, "lib")
     os.makedirs(lib, exist_ok=True)
     shutil.copy(os.path.join(REPO, "docs", "research", "registration", J.FREEZE_NAME), lib)
     shutil.copy(os.path.join(REPO, "tools", "bbgq", "engine_ref.json"), lib)
-    free = os.path.join(root, "work", "free")
-    for p, b in store_files.items():
-        rel = p if p.startswith("research/") else "raw/" + p
-        f = os.path.join(free, *rel.split("/"))
-        os.makedirs(os.path.dirname(f), exist_ok=True)
-        with open(f, "wb") as fh:
-            fh.write(b)
-    os.makedirs(os.path.join(free, "raw"), exist_ok=True)
-    os.makedirs(os.path.join(free, "research"), exist_ok=True)
-    lines = ["%s %s" % (p, hashlib.sha256(b).hexdigest()) for p, b in sorted(store_files.items())]
-    lines += ["%s %s" % kv for kv in sorted((manifest_extra or {}).items())]
+    man, zm = make_store(os.path.join(root, "work", "free"), files, converted)
     mp = os.path.join(root, "manifest.txt")
     with open(mp, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(sorted(lines)) + "\n")
-    if zip_meta is not None:
-        with zipfile.ZipFile(os.path.join(free, "gm_free_inputs.zip"), "w") as z:
-            z.writestr("inputs_manifest.json", json.dumps(zip_meta))
-    return mp
+        f.write(man)
+    return mp, I2.original_digest(zm)
 
 
 def job_class(J, memo):
     class TJob(J.Job):
         """The job with three test hooks: the store manifest (a fake one), the runs (memoised by label and seal), and
         the inputs (synthetic, injected)."""
-        fake_manifest = None
         built = 0
-
-        def materialize(self):
-            super().materialize()
-            if self.fake_manifest:
-                self._saved = (self.RUN.MANIFEST, self.RUN.MANIFEST_SHA)
-                self.RUN.MANIFEST, self.RUN.MANIFEST_SHA = self.fake_manifest, sha(self.fake_manifest)
 
         def build_inputs(self):
             TJob.built += 1
@@ -246,21 +270,16 @@ def job_class(J, memo):
                 out[lab] = memo[key]
             return out
 
-        def run(self):
-            try:
-                return super().run()
-            finally:
-                if getattr(self, "_saved", None):
-                    self.RUN.MANIFEST, self.RUN.MANIFEST_SHA = self._saved
     return TJob
 
 
-def new_job(TJob, root, mp, lines, **kw):
+def new_job(TJob, root, md, lines, **kw):
+    mp, dig = md
     j = TJob(local=root, out=lines.append, **kw)
     j.work = os.path.join(root, "work")
     j.free = os.path.join(j.work, "free")
     j.results = os.path.join(root, "results")
-    j.fake_manifest = mp
+    j.manifest_path, j.manifest_sha, j.freeze_digest = mp, sha(mp), dig
     return j
 
 
@@ -275,55 +294,25 @@ def part_job(check, J):
     tmp = tempfile.mkdtemp(prefix="gm_risk2_smoke_")
     try:
         store = {"A.csv": b"a,1\n", "research/B.csv": b"b,2\n", "research/sub/C.xls": b"\x01\x02"}
-        # -- store: differ / missing / not listed -> STOP before any build
-        cases = {
-            "a file that differs": (dict(store, **{"A.csv": b"a,9\n"}), None),
-            "a missing file": ({k: v for k, v in store.items() if k != "research/B.csv"},
-                               {"research/B.csv": hashlib.sha256(b"b,2\n").hexdigest()}),
-            "a file not listed": (store, None),
-        }
-        for lab, (files, extra) in cases.items():
-            root = os.path.join(tmp, "store_" + lab.replace(" ", "_"))
-            if lab == "a file not listed":
-                mp = make_local(J, root, {k: v for k, v in files.items() if k != "A.csv"})
-                f = os.path.join(root, "work", "free", "raw", "A.csv")
-                with open(f, "wb") as fh:
-                    fh.write(files["A.csv"])
-            elif lab == "a file that differs":
-                mp = make_local(J, root, store)
-                with open(os.path.join(root, "work", "free", "raw", "A.csv"), "wb") as fh:
-                    fh.write(files["A.csv"])
-            else:
-                mp = make_local(J, root, files, extra)
-            lines = []
-            TJob.built = 0
-            j = new_job(TJob, root, mp, lines, cfgs=cfgs, inputs=inputs)
-            res = j.run()
-            txt = "\n".join(lines)
-            check("store with %s: STOP before any build (item 8 (b)); no input built, no book run" % lab,
-                  res is None and TJob.built == 0 and not j.ran and "entry item 8 (b)" in txt and
-                  "MANIFEST CHECK FAIL" in txt, [x for x in lines if x.startswith("STOP")])
-        # NOTE line for a converted file (informative only)
-        root = os.path.join(tmp, "store_note")
-        zm = {"files": {"research/sub/C.xls": {"sha256": hashlib.sha256(b"PK-converted").hexdigest(),
-                                               "original_sha256": hashlib.sha256(b"\x01\x02").hexdigest(),
-                                               "converted": "binary xls -> xlsx content"}},
-              "converted": ["research/sub/C.xls"]}
-        mp = make_local(J, root, store, zip_meta=zm)
-        with open(os.path.join(root, "work", "free", "research", "sub", "C.xls"), "wb") as fh:
-            fh.write(b"PK-converted")
+        conv = ("research/sub/C.xls",)
+        # -- a store that fails the input check: STOP before any build (one case through the whole job; the
+        #    single steps (a)-(f) are tested on inputs2.check in part_inputs)
+        root = os.path.join(tmp, "store_differs")
+        md = make_local(J, root, store, conv)
+        with open(os.path.join(root, "work", "free", "raw", "A.csv"), "wb") as fh:
+            fh.write(b"a,9\n")
         lines = []
         TJob.built = 0
-        j = new_job(TJob, root, mp, lines, cfgs=cfgs, inputs=inputs)
-        j.run()
-        note = [x for x in lines if x.startswith("NOTE research/sub/C.xls")]
-        check("a converted file in the store still STOPS the job (the check is not changed); its NOTE line says the "
-              "zip records it as converted with original_sha256 equal to the manifest's",
-              TJob.built == 0 and len(note) == 1 and "converted" in note[0] and "EQUALS" in note[0] and
-              any("8 (b)" in x for x in lines), note)
+        j = new_job(TJob, root, md, lines, cfgs=cfgs, inputs=inputs)
+        res = j.run()
+        txt = "\n".join(lines)
+        check("job with a store file that differs: STOP at the input check (item 8 (b)) before any build; no input "
+              "built, no book run; run.py check_manifest not called",
+              res is None and TJob.built == 0 and not j.ran and "entry item 8 (b)" in txt and
+              "INPUT CHECK (f)" in txt and "MANIFEST CHECK" not in txt, [x for x in lines if x.startswith("STOP")])
         # -- clean synthetic run: the reference = the synthetic figures themselves
         root = os.path.join(tmp, "clean")
-        mp = make_local(J, root, store)
+        mp = make_local(J, root, store, conv)
         lines = []
         j = new_job(TJob, root, mp, lines, cfgs=cfgs, inputs=inputs, ref={}, n_expected=0)
         j.materialize()
@@ -333,7 +322,6 @@ def part_job(check, J):
         rl = j.run_books(inputs["live"], None, J.REPRO_BOOKS)
         fig = J.figures(j.RUN, ST, CF_, rd, rl)
         shutil.rmtree(j.tmp, ignore_errors=True)
-        j.RUN.MANIFEST, j.RUN.MANIFEST_SHA = j._saved
         ref_csv = os.path.join(tmp, "ref.csv")
         s = rl[J.PKG]["bk"]["net"].loc[pd.Period("2011-01", "M"):pd.Period("2026-09", "M")]
         with open(ref_csv, "w", encoding="utf-8", newline="\n") as f:
@@ -342,17 +330,17 @@ def part_job(check, J):
                 f.write("%s,%s\n" % (k, "" if pd.isna(v) else "%.10f" % v))
         n_syn = int(fig[("ret", "n")])
         check("synthetic figures: %d figures formed like the report's (n %d)" % (len(fig), n_syn),
-              len(fig) == 20 and set(fig) == set(J.REF))
+              len(fig) == 22 and set(fig) == set(J.REF))
         lines = []
         j = new_job(TJob, root, mp, lines, cfgs=cfgs, inputs=inputs, ref=fig, n_expected=n_syn, ref_csv=ref_csv)
         dec = j.run()
         txt = "\n".join(lines)
         gp = os.path.join(root, "results", J.GATE_R_NEW)
         rows = [x for x in lines if x.startswith("TRIAL ROW")]
-        check("clean synthetic run: REPRODUCTION GATE PASS (21 of 21), then RISK2 run sealed and seal=None, decision "
+        check("clean synthetic run: REPRODUCTION GATE PASS (23 of 23), then RISK2 run sealed and seal=None, decision "
               "letter %s, GATE R csv written (%d lines), 2 trial rows family 'risk', digest UNCHANGED, running count 13, "
               "plain summary" % (dec and dec["letter"], len(open(gp).read().splitlines()) if os.path.exists(gp) else 0),
-              dec is not None and "REPRODUCTION GATE PASS | 21 of 21" in txt and (J.R2L, "design") in j.ran and
+              dec is not None and "REPRODUCTION GATE PASS | 23 of 23" in txt and (J.R2L, "design") in j.ran and
               (J.R2L, None) in j.ran and os.path.exists(gp) and len(open(gp).read().splitlines()) == 190 and
               len(rows) == 2 and all(",risk," in r for r in rows) and "UNCHANGED" in txt and
               "RUNNING COUNT of rule changes made after a result: 13" in txt and "IN PLAIN WORDS" in txt and
@@ -444,49 +432,140 @@ def part_job(check, J):
 
 
 def part_gate_a_job(check):
-    """The PC job of gate (a): its information line on the store (no gate) and its STOP when the free inputs are absent
-    (run in a clean interpreter on a fake PC folder: no engine run happens)."""
-    GA = load_job(GATE_A_PATH, "gm_risk2_gate_a_job")
+    """The PC job of gate (a) in a clean interpreter on fake PC folders: (1) no zip -> input check (b) STOP before any
+    engine run; (2) a store that passes (a) with a fake manifest is impossible here (the manifest is registered), so the
+    job's carried inputs2.py and manifest are checked byte for byte instead (part_payload)."""
     tmp = tempfile.mkdtemp(prefix="gm_risk2_ga_")
     try:
-        root = os.path.join(tmp, "pkg")
-        for rel in GA.PAYLOAD:
-            import base64
-            import zlib
-            p = os.path.join(root, *rel.split("/"))
-            os.makedirs(os.path.dirname(p), exist_ok=True)
-            open(p, "wb").write(zlib.decompress(base64.b64decode("".join(GA.PAYLOAD[rel]))))
-        free = os.path.join(tmp, "free")
-        man = {}
-        for line in open(os.path.join(root, "tools", "gm_risk", "INPUT_MANIFEST_2026-12-10.txt"), encoding="utf-8"):
-            p, h = line.rstrip("\n").rsplit(" ", 1)
-            man[p] = h
-        some = sorted(man)[:3]
-        for p in some:
-            f = os.path.join(free, *(p if p.startswith("research/") else "raw/" + p).split("/"))
-            os.makedirs(os.path.dirname(f), exist_ok=True)
-            open(f, "wb").write(b"x")
-        os.makedirs(os.path.join(free, "research"), exist_ok=True)
-        open(os.path.join(free, "research", "extra.csv"), "wb").write(b"y")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            GA.info_manifest(root, free, {"converted": ["raw/" + some[0]], "files": {
-                "raw/" + some[0]: {"original_sha256": man[some[0]]}}})
-        out = buf.getvalue()
-        check("gate (a) PC job: information line on the store against the manifest (names and counts; no gate)",
-              "239 listed | 0 equal | 3 differ (1 of them shipped as converted" in out and "236 missing | 1 not listed"
-              in out, out[:200])
         local = os.path.join(tmp, "local")
         os.makedirs(os.path.join(local, "lib"))
         shutil.copy(os.path.join(REPO, "tools", "bbgq", "engine_ref.json"), os.path.join(local, "lib"))
+        shutil.copy(os.path.join(REPO, "docs", "research", "registration", "FREEZE_2026-11-28.json"),
+                    os.path.join(local, "lib"))
+        os.makedirs(os.path.join(local, "work", "free", "raw"))
         env = dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(REPO, "tools", "bbgq", "lib"), REPO]),
                    BBG_WORK=os.path.join(local, "work"))
         r = subprocess.run([sys.executable, GATE_A_PATH], cwd=local, env=env, capture_output=True, text=True)
         o = r.stdout
-        check("gate (a) PC job on a folder without the free inputs: payload and imported risk.py PASS, gm code PASS, "
-              "then STOP before any engine run",
-              "IMPORTED tools/gm_risk/risk.py" in o and "| PASS" in o and "PASS gm code vs engine_ref.json" in o and
-              "STOP: free inputs differ" in o and "engine run" not in o and "=== END ===" in o, (o + r.stderr)[-300:])
+        check("gate (a) PC job on a folder without the zip: payload, risk.py, inputs2.py, gm code and freeze record "
+              "PASS, input check (a) PASS, then STOP at (b) before any engine run (item 8 (b))",
+              "IMPORTED tools/gm_risk/risk.py" in o and "PASS gm code vs engine_ref.json" in o and
+              "INPUT CHECK (a)" in o and "| PASS" in o and "INPUT CHECK (b)" in o and "STOP: input check (b)" in o and
+              "8 (b)" in o and "unwrapped engine run" not in o and "=== END ===" in o, (o + r.stderr)[-400:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def part_inputs(check):
+    """ADDENDUM 2026-12-21 item 1 (a)-(g) on invented stores (tools/gm_risk/inputs2.py)."""
+    import inputs2 as I2
+    tmp = tempfile.mkdtemp(prefix="gm_risk2_in_")
+    try:
+        files = {"F%03d.csv" % i: b"f,%d\n" % i for i in range(200)}
+        files.update({"research/R%02d.csv" % i: b"r,%d\n" % i for i in range(22)})
+        xls = ["research/eia_%02d.xls" % i for i in range(16)] + ["research/cb_au_f2_hist.xls"]
+        files.update({p: b"\xd0\xcf%d" % i for i, p in enumerate(xls)})
+        assert len(files) == 239
+
+        def case(name, mutate=None, converted=tuple(xls)):
+            root = os.path.join(tmp, name)
+            free = os.path.join(root, "free")
+            man, zm = make_store(free, files, converted)
+            mp = os.path.join(root, "manifest.txt")
+            open(mp, "w", encoding="utf-8", newline="\n").write(man)
+            dig = I2.original_digest(zm)
+            ms = sha(mp)
+            if mutate:
+                r = mutate(root, free, zm, mp)
+                if r:
+                    ms, dig = r.get("ms", ms), r.get("dig", dig)
+            lines = []
+            try:
+                res = I2.check(free, mp, dig, lines.append, manifest_sha=ms)
+                return res, None, lines
+            except I2.InputStop as e:
+                return None, str(e), lines
+
+        res, err, lines = case("pass")
+        check("input check PASS with 17 recorded conversions: exact 222, converted by record 17, zip sha256 printed, "
+              "(a)-(g) in order", err is None and res["exact"] == 222 and res["converted"] == 17 and
+              [l.split()[2] for l in lines if l.startswith("INPUT CHECK")] == ["(a)", "(b)", "(c)", "(d)", "(e)",
+                                                                                "(f)", "(g)"] and
+              any("sha256" in l and "gm_free_inputs.zip" in l for l in lines), err or lines[-1])
+
+        def wz(zm2, raw=None):
+            return lambda root, free, zm, mp: (write_zip(free, zm2(zm) if zm2 else zm, raw), None)[1]
+
+        def m_a(root, free, zm, mp):
+            return {"ms": "0" * 64}
+
+        def m_b_missing(root, free, zm, mp):
+            os.remove(os.path.join(free, "gm_free_inputs.zip"))
+
+        def m_b_bad(root, free, zm, mp):
+            write_zip(free, zm, raw_json="{not json")
+
+        def m_c(root, free, zm, mp):
+            return {"dig": "1" * 64}
+
+        def m_d_set(root, free, zm, mp):
+            z = json.loads(json.dumps(zm))
+            z["files"]["raw/EXTRA.csv"] = dict(z["files"]["raw/F000.csv"])
+            write_zip(free, z)
+            return {"dig": I2.original_digest(z)}
+
+        def m_d_orig(root, free, zm, mp):
+            z = json.loads(json.dumps(zm))
+            z["files"]["raw/F001.csv"]["original_sha256"] = "2" * 64
+            write_zip(free, z)
+            return {"dig": I2.original_digest(z)}
+
+        def m_e_extra(root, free, zm, mp):
+            open(os.path.join(free, "research", "stray.csv"), "wb").write(b"x")
+
+        def m_e_missing(root, free, zm, mp):
+            os.remove(os.path.join(free, "raw", "F005.csv"))
+
+        def m_f_csv(root, free, zm, mp):
+            open(os.path.join(free, "raw", "F007.csv"), "wb").write(b"changed\n")
+
+        def m_f_convbytes(root, free, zm, mp):
+            open(os.path.join(free, "research", "eia_03.xls"), "wb").write(b"PKother")
+
+        def m_f_notlisted(root, free, zm, mp):
+            z = json.loads(json.dumps(zm))
+            z["converted"] = [r for r in z["converted"] if r != "research/eia_04.xls"]
+            write_zip(free, z)
+
+        def m_f_noflag(root, free, zm, mp):
+            z = json.loads(json.dumps(zm))
+            del z["files"]["research/eia_05.xls"]["converted"]
+            write_zip(free, z)
+
+        def m_f_notxls(root, free, zm, mp):
+            # a .csv shipped 'converted by record' in the zip is still refused (name must end in .xls)
+            z = json.loads(json.dumps(zm))
+            b = b"PKf,9\n"
+            open(os.path.join(free, "raw", "F009.csv"), "wb").write(b)
+            z["files"]["raw/F009.csv"].update(sha256=hashlib.sha256(b).hexdigest(), converted="x")
+            z["converted"].append("raw/F009.csv")
+            write_zip(free, z)
+
+        stops = [("(a) the manifest's sha256 not the registered one", m_a, "(a)"),
+                 ("(b) zip missing", m_b_missing, "(b)"), ("(b) zip manifest unreadable", m_b_bad, "(b)"),
+                 ("(c) original digest not the freeze record's", m_c, "(c)"),
+                 ("(d) zip file set differs", m_d_set, "(d)"), ("(d) an original_sha256 differs", m_d_orig, "(d)"),
+                 ("(e) a file on disk not listed", m_e_extra, "(e)"), ("(e) a listed file missing", m_e_missing, "(e)"),
+                 ("(f) a non-.xls file that differs", m_f_csv, "(f)"),
+                 ("(f) a converted file whose bytes differ from the zip's recorded sha256", m_f_convbytes, "(f)"),
+                 ("(f) an .xls that differs and is not in the converted list", m_f_notlisted, "(f)"),
+                 ("(f) an .xls whose zip entry carries no 'converted'", m_f_noflag, "(f)"),
+                 ("(f) a non-.xls file the zip records as converted", m_f_notxls, "(f)")]
+        for lab, mut, step in stops:
+            res, err, lines = case("stop_" + str(abs(hash(lab))), mut)
+            check("input check STOP %s: stops at %s, no later step printed" % (lab, step),
+                  res is None and err is not None and err.startswith(step) and
+                  not any(l.startswith("INPUT CHECK (g)") for l in lines), err)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -631,9 +710,9 @@ def gate_b(check, M):
 # ------------------------------------------------------------------------------------------------ main
 def run(check, full=False):
     J = load_job()
-    for fn in (part_files_ok, part_config, part_payload, part_ref, part_materialize, part_gate_a_job, part_letters,
-               part_job):
-        fn(check, J) if fn not in (part_config, part_materialize, part_gate_a_job) else fn(check)
+    for fn in (part_files_ok, part_config, part_payload, part_ref, part_materialize, part_inputs, part_gate_a_job,
+               part_letters, part_job):
+        fn(check, J) if fn not in (part_config, part_materialize, part_inputs, part_gate_a_job) else fn(check)
     if full:
         import gm_engine as GE
         M = GE.setup()

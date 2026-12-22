@@ -7,9 +7,11 @@ tools/gm_risk/risk.py's wrappers installed (no config holds vol_floor or cost_ce
 (1) each of the 24 reference items for the wrapped run against lib\\engine_ref.json, (2) whether the wrapped fingerprint
 equals the unwrapped fingerprint item by item. It prints PASS / FAIL, counts and differences only (no Sharpe, return or
 position value). Design period only (gm_engine.fingerprint slices to 2010-12).
+Inputs: the check of the entry's ADDENDUM 2026-12-21 item 1 (a)-(g) (tools/gm_risk/inputs2.py, carried here) on
+work\\free as it stands, BEFORE any engine run; a STOP there is item 8 (b). gm_engine.ensure_free_inputs is NOT called.
 The job carries risk.py (byte-identical to the repository, sha256 checked) in its PAYLOAD; regenerate the block with
 tools/gm_risk/build_risk2_job.py. Needs: lib\\gm\\, lib\\gm_engine.py, lib\\engine_ref.json,
-work\\free\\gm_free_inputs.zip (gm_engine.ensure_free_inputs, as every gm_repro job). Writes only a temporary folder.
+lib\\FREEZE_2026-11-28.json, work\\free\\raw + research and work\\free\\gm_free_inputs.zip. Writes only a temporary folder.
 """
 import os
 import sys
@@ -26,6 +28,8 @@ import traceback  # noqa: E402
 import zlib  # noqa: E402
 
 RISK_PY_SHA = "5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5"
+FREEZE_NAME = "FREEZE_2026-11-28.json"
+FREEZE_SHA = "e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e"
 
 
 def main():
@@ -74,14 +78,29 @@ def main():
         cfg = GE.config_hashes()
         print("config hashes %s | keys off: %s" % (", ".join("%s %s" % kv for kv in cfg.items()), not any(
             RK.keys_on(getattr(GE.gm_modules()["CF"], n)) for n in GE.CONFIGS)))
-        st = GE.ensure_free_inputs(free)
-        same, how = GE.inputs_match(st["manifest"], ref) if st["manifest"] else (False, "no manifest")
-        print("%s free inputs | not matching the shipped manifest %d | %s %s the reference" % (
-            "PASS" if (same and not st["bad"]) else "FAIL", len(st["bad"]), how, "match" if same else "DO NOT MATCH"))
-        if st["bad"] or not same:
-            print("STOP: free inputs differ from the reference")
+        fp = os.path.join(local, "lib", FREEZE_NAME)
+        fs = hashlib.sha256(open(fp, "rb").read()).hexdigest() if os.path.exists(fp) else "missing"
+        print("FREEZE lib\\%s sha256 %s | registered %s | %s" % (FREEZE_NAME, fs, FREEZE_SHA,
+                                                              "PASS" if fs == FREEZE_SHA else "FAIL"))
+        if fs != FREEZE_SHA:
+            print("STOP: the freeze record is not the registered one (nothing built)")
             return 0
-        info_manifest(root, free, st["manifest"])
+        fdig = json.load(open(fp, encoding="utf-8"))["data"]["free_inputs_original_digest"]
+        from tools.gm_risk import inputs2 as I2
+        h2 = hashlib.sha256(open(I2.__file__, "rb").read()).hexdigest()
+        print("IMPORTED tools/gm_risk/inputs2.py %s | sha256 %s | %s" % (I2.VERSION, h2,
+                                                                       "PASS" if h2 == PAYLOAD_SHA[
+                                                                           "tools/gm_risk/inputs2.py"] else "FAIL"))
+        if h2 != PAYLOAD_SHA["tools/gm_risk/inputs2.py"]:
+            print("STOP: imported inputs2.py is not the job's copy")
+            return 0
+        try:
+            res = I2.check(free, os.path.join(root, "tools", "gm_risk", "INPUT_MANIFEST_2026-12-10.txt"), fdig)
+        except I2.InputStop as e:
+            print("STOP: input check %s: entry item 8 (b) (ADDENDUM 2026-12-21 item 1); no engine run" % e)
+            return 0
+        print("INPUTS exact %d, converted by record %d | gm_free_inputs.zip sha256 %s" % (
+            res["exact"], res["converted"], res["zip_sha"]))
         t = time.time()
         fp0 = GE.fingerprint(GE.run(free_dir=free))
         print("unwrapped engine run %.0fs" % (time.time() - t))
@@ -112,46 +131,12 @@ def main():
     return 0
 
 
-def info_manifest(root, free, zman):
-    """INFORMATION ONLY (no gate, no consequence): the PC store (work\\free\\raw, research) against
-    INPUT_MANIFEST_2026-12-10.txt, the file the deciding job gm_risk2_v1 checks (entry item 4), so the lead knows
-    before queuing that job whether its store check can pass. Names and counts only."""
-    want = {}
-    for line in open(os.path.join(root, "tools", "gm_risk", "INPUT_MANIFEST_2026-12-10.txt"), encoding="utf-8"):
-        line = line.rstrip("\n")
-        if line.strip():
-            p, h = line.rsplit(" ", 1)
-            want[p] = h
-    have = {}
-    for sub in ("raw", "research"):
-        d = os.path.join(free, sub)
-        for dp, _dn, fl in os.walk(d):
-            for f in fl:
-                rel = os.path.relpath(os.path.join(dp, f), d).replace(os.sep, "/")
-                have[rel if sub == "raw" else "research/" + rel] = os.path.join(dp, f)
-    same, differ, missing = 0, [], sorted(set(want) - set(have))
-    extra = sorted(set(have) - set(want))
-    for p in sorted(set(want) & set(have)):
-        if hashlib.sha256(open(have[p], "rb").read()).hexdigest() == want[p]:
-            same += 1
-        else:
-            differ.append(p)
-    conv = set((zman or {}).get("converted", []))
-    zf = (zman or {}).get("files", {})
-    dconv = [p for p in differ if (p if p.startswith("research/") else "raw/" + p) in conv and
-             zf.get(p if p.startswith("research/") else "raw/" + p, {}).get("original_sha256") == want[p]]
-    print("INFO (no gate) store vs INPUT_MANIFEST_2026-12-10.txt: %d listed | %d equal | %d differ (%d of them "
-          "shipped as converted xlsx content whose original_sha256 equals the manifest's) | %d missing | %d not listed"
-          % (len(want), same, len(differ), len(dconv), len(missing), len(extra)))
-    for p in differ + missing + extra:
-        print("INFO   %s %s" % ("differs" if p in differ else ("missing" if p in missing else "not listed"), p))
-
-
 # ==== PAYLOAD (generated by tools/gm_risk/build_risk2_job.py from the repository files; do not edit by hand) ====
 PAYLOAD_SHA = {
     'tools/__init__.py': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     'tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt': 'ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76',
     'tools/gm_risk/__init__.py': '925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c',
+    'tools/gm_risk/inputs2.py': '54f017dfc5114e74dec8b45b2517309cf230ec9406e58ca89e4ab67c3180414f',
     'tools/gm_risk/risk.py': '5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5',
 }
 PAYLOAD = {
@@ -312,6 +297,43 @@ PAYLOAD = {
     'tools/gm_risk/__init__.py': [
         'eNpTUlJKz40vyizOtlIoyUhVALEUkhPzUjJTEktSFdJzdY31DPQMdMHiGum5+s4ejn7ursF6uSk6Cql5JUWVCvlpCkYGRma6hka6',
         'hgaaOgpJpZk5JQr+oSHBni6uQBP0FTQyS1JzFQw19ZSUlLgA8GchPA==',
+    ],
+    'tools/gm_risk/inputs2.py': [
+        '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',
+        'AfeO',
     ],
     'tools/gm_risk/risk.py': [
         'eNq9W+ty20aW/s+n6GUqayCBYJGOvFV0MbW2THlU40gZUZ7RlEqFAUGQhIlbAJASk/I8+37ndDfQAEk5k90dV2IDjb6c+7XZ7/eX',

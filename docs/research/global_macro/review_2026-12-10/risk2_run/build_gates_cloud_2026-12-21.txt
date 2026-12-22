@@ -1,4 +1,4 @@
-# Build gates of gm-3.1.0-risk2 (entry item 2 (a), (b)), cloud, 2026-12-21: python3 tests/gm_risk2_smoke.py --full on the store restored from macro-data 264d0a2 (cache/macro/raw; NOT the registered 239-file store). PASS / FAIL and counts only.
+# Build gates of gm-3.1.0-risk2 (entry item 2 (a), (b); ADDENDUM 2026-12-21 items 2-3), cloud, rerun 2026-12-22 after the addendum code changes: python3 tests/gm_risk2_smoke.py --full on the store restored from macro-data 264d0a2 (cache/macro/raw; NOT the registered 239-file store). PASS / FAIL and counts only.
 PASS | risk.py sha256 unchanged (5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5)
 PASS | run.py sha256 unchanged (51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0)
 PASS | manifest, GATE R csv of 2026-12-10 and freeze record: registered sha256
@@ -24,16 +24,34 @@ PASS | gm_risk2_v1.py carries tools/gm_risk/__init__.py byte for byte (sha256 92
 PASS | gm_risk2_v1.py carries tools/gm_risk/risk.py byte for byte (sha256 5b99b67fdb3713c6)
 PASS | gm_risk2_v1.py carries tools/gm_risk/run.py byte for byte (sha256 51ca76ce75d38e22)
 PASS | gm_risk2_v1.py carries tools/gm_risk/risk2.py byte for byte (sha256 3e10c8738c7fabfb)
+PASS | gm_risk2_v1.py carries tools/gm_risk/inputs2.py byte for byte (sha256 54f017dfc5114e74)
 PASS | gm_risk2_v1.py carries tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt byte for byte (sha256 ce51b1769668a448)
 PASS | gm_risk2_v1.py carries ref/candidate_net_2011-01_2026-09.csv byte for byte (sha256 7582128610d15218)
 PASS | gm_risk2_gate_a_v1.py carries tools/__init__.py byte for byte (sha256 e3b0c44298fc1c14)
 PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/__init__.py byte for byte (sha256 925bdf9bdb8d417f)
 PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/risk.py byte for byte (sha256 5b99b67fdb3713c6)
+PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt byte for byte (sha256 ce51b1769668a448)
+PASS | gm_risk2_gate_a_v1.py carries tools/gm_risk/inputs2.py byte for byte (sha256 54f017dfc5114e74)
 PASS | the job carries risk.py / run.py / manifest / old GATE R csv with the registered sha256
-PASS | the job's 2026-12-10 figures (20) = the figures read from RISK_RUN_REPORT.txt (20)
+PASS | the job's 2026-12-10 figures (22) = the figures read from RISK_RUN_REPORT.txt + the RESULT paragraph (22; 1975-2010 Sharpe 1.429 / 1.284)
 PASS | the job's 2011-2026 Sharpe beside lines = the report's
-PASS | the job's reproduction list covers the four books' era Sharpe, (i)-(iii) of incumbent and gm-3.0.0-risk, RETURN n / dSR / lb95 / p (20 figures + the csv)
-PASS | clean interpreter: the job writes its PAYLOAD, checks every sha256 and imports risk.py, run.py, risk2.py from its own copy (FROM_COPY True; PASSLINES 12 13)
+PASS | the job's reproduction list covers the four books' era Sharpe, (i)-(iii) of incumbent and gm-3.0.0-risk, RETURN n / dSR / lb95 / p, the 1975-2010 Sharpe of incumbent and gm-3.0.0-risk (22 figures + the csv)
+PASS | clean interpreter: the job writes its PAYLOAD, checks every sha256 and imports risk.py, run.py, risk2.py from its own copy (FROM_COPY True; PASSLINES 14 15)
+PASS | input check PASS with 17 recorded conversions: exact 222, converted by record 17, zip sha256 printed, (a)-(g) in order
+PASS | input check STOP (a) the manifest's sha256 not the registered one: stops at (a), no later step printed
+PASS | input check STOP (b) zip missing: stops at (b), no later step printed
+PASS | input check STOP (b) zip manifest unreadable: stops at (b), no later step printed
+PASS | input check STOP (c) original digest not the freeze record's: stops at (c), no later step printed
+PASS | input check STOP (d) zip file set differs: stops at (d), no later step printed
+PASS | input check STOP (d) an original_sha256 differs: stops at (d), no later step printed
+PASS | input check STOP (e) a file on disk not listed: stops at (e), no later step printed
+PASS | input check STOP (e) a listed file missing: stops at (e), no later step printed
+PASS | input check STOP (f) a non-.xls file that differs: stops at (f), no later step printed
+PASS | input check STOP (f) a converted file whose bytes differ from the zip's recorded sha256: stops at (f), no later step printed
+PASS | input check STOP (f) an .xls that differs and is not in the converted list: stops at (f), no later step printed
+PASS | input check STOP (f) an .xls whose zip entry carries no 'converted': stops at (f), no later step printed
+PASS | input check STOP (f) a non-.xls file the zip records as converted: stops at (f), no later step printed
+PASS | gate (a) PC job on a folder without the zip: payload, risk.py, inputs2.py, gm code and freeze record PASS, input check (a) PASS, then STOP at (b) before any engine run (item 8 (b))
 PASS | decision letter: all hold, lb95 above -0.10 -> 8d
 PASS | decision letter: RETURN better than the incumbent (dSR > 0) -> 8d
 PASS | decision letter: lb95 exactly -0.10 (equal does not hold) -> 8e
@@ -53,16 +71,13 @@ PASS | decision letter: RISK fails while RETURN holds -> 8f
 PASS | decision letter: identical series -> 8g
 PASS | decision letter: n 431 -> 8g
 PASS | decision letter: n 432 but identical series flag from the job -> 8g
-PASS | store with a file that differs: STOP before any build (item 8 (b)); no input built, no book run
-PASS | store with a missing file: STOP before any build (item 8 (b)); no input built, no book run
-PASS | store with a file not listed: STOP before any build (item 8 (b)); no input built, no book run
-PASS | a converted file in the store still STOPS the job (the check is not changed); its NOTE line says the zip records it as converted with original_sha256 equal to the manifest's
-PASS | synthetic figures: 20 figures formed like the report's (n 371)
-PASS | clean synthetic run: REPRODUCTION GATE PASS (21 of 21), then RISK2 run sealed and seal=None, decision letter f, GATE R csv written (190 lines), 2 trial rows family 'risk', digest UNCHANGED, running count 13, plain summary
+PASS | job with a store file that differs: STOP at the input check (item 8 (b)) before any build; no input built, no book run; run.py check_manifest not called
+PASS | synthetic figures: 22 figures formed like the report's (n 371)
+PASS | clean synthetic run: REPRODUCTION GATE PASS (23 of 23), then RISK2 run sealed and seal=None, decision letter f, GATE R csv written (190 lines), 2 trial rows family 'risk', digest UNCHANGED, running count 13, plain summary
 PASS | the RISK2 books ran only after the gate line (order of runs: 8 reproduction runs, then RISK2)
 PASS | GATE R csv in the form of run.py save_gate_r: header month,net and 189 months 2011-01..2026-09
 PASS | trial rows: risk:risk2:design and risk:risk2:2011-2026 with RISK2's hash and the risk2 version note
-PASS | a planted mismatch in each of the 20 reproduction figures (and the market and month of (i)) stops the job at the gate: no RISK2 book run, no design block, item 8 (c)
+PASS | a planted mismatch in each of the 22 reproduction figures (and the market and month of (i)) stops the job at the gate: no RISK2 book run, no design block, item 8 (c)
 PASS | GATE R csv of 2026-12-10 with 2e-8 off in one month: STOP before RISK2
 PASS | GATE R csv of 2026-12-10 with 5e-9 off in one month: gate passes
 PASS | GATE R csv of 2026-12-10 with one month missing: STOP before RISK2
@@ -70,19 +85,19 @@ PASS | RISK2 net identical to the incumbent's -> letter g
 PASS | n of the paired test not the expected count -> letter g
 PASS | a crash after RISK2's run started -> STOP naming entry item 8 (g), numbers in the error scrubbed
 PASS | temporary folders removed after every run
-PASS | (4) synthetic job checks time 30s
+PASS | (4) synthetic job checks time 14s
 PASS | gate (a): wrappers removed after the run
 PASS | gate (a), cached store: the 24 reference cells with the wrappers installed and the keys off are UNCHANGED (wrapped = unwrapped fingerprint, 24 of 24 items identical)
-INFO | gate (a), cached store vs engine_ref.json: wrapped 1 of 24 PASS, unwrapped 1 of 24 PASS (the cached store is macro-data 264d0a2, not the registered 239-file store: 67 Yahoo files differ, two files missing; the 24-of-24 form runs on the PC: tools/bbgq/jobs/gm_risk2_gate_a_v1.py) | 206s
+INFO | gate (a), cached store vs engine_ref.json: wrapped 1 of 24 PASS, unwrapped 1 of 24 PASS (the cached store is macro-data 264d0a2, not the registered 239-file store: 67 Yahoo files differ, two files missing; the 24-of-24 form runs on the PC: tools/bbgq/jobs/gm_risk2_gate_a_v1.py) | 87s
 PASS | gate (a): wrapped and unwrapped pass the same reference items
 PASS | gate (b) structure, cached store, RISK2 sealed: v* missing exactly where v is; v* >= v; floored = (v* > v); F2 mask all False; 'f2_h' None (no F2); F1 market-months floored to 2010-12: 729
-PASS | gate (b) truncation 1980-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (97271 cells compared) | 41s
-PASS | gate (b) truncation 1984-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (124699 cells compared) | 33s
-PASS | gate (b) truncation 1989-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (152433 cells compared) | 32s
-PASS | gate (b) truncation 1993-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (180505 cells compared) | 33s
-PASS | gate (b) truncation 1998-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (209631 cells compared) | 33s
-PASS | gate (b) truncation 2002-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (240087 cells compared) | 33s
-PASS | gate (b) truncation 2007-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (271539 cells compared) | 33s
-PASS | gate (b) truncation 2010-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (296105 cells compared) | 33s
-PASS | GATE (b) TRUNCATION TEST (RISK2 keys on, 8 cut dates) PASS (358s)
-GM RISK2 SMOKE OK | 85 passed, 0 failed | full | 595s
+PASS | gate (b) truncation 1980-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (97271 cells compared) | 44s
+PASS | gate (b) truncation 1984-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (124699 cells compared) | 47s
+PASS | gate (b) truncation 1989-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (152433 cells compared) | 47s
+PASS | gate (b) truncation 1993-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (180505 cells compared) | 47s
+PASS | gate (b) truncation 1998-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (209631 cells compared) | 49s
+PASS | gate (b) truncation 2002-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (240087 cells compared) | 48s
+PASS | gate (b) truncation 2007-06-30, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (271539 cells compared) | 50s
+PASS | gate (b) truncation 2010-12-31, RISK2 keys on: 9 stages (v*, v, F1 mask, F2 mask, family positions, positions) months <= T: end-to-end differing stages 0, stage alone 0 (296105 cells compared) | 50s
+PASS | GATE (b) TRUNCATION TEST (RISK2 keys on, 8 cut dates) PASS (425s)
+GM RISK2 SMOKE OK | 100 passed, 0 failed | full | 528s

@@ -27,6 +27,7 @@ JOBS = {
         "tools/gm_risk/risk.py": "tools/gm_risk/risk.py",
         "tools/gm_risk/run.py": "tools/gm_risk/run.py",
         "tools/gm_risk/risk2.py": "tools/gm_risk/risk2.py",
+        "tools/gm_risk/inputs2.py": "tools/gm_risk/inputs2.py",
         "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt": "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt",
         "ref/candidate_net_2011-01_2026-09.csv":
             "docs/research/global_macro/review_2026-12-10/risk_run/candidate_net_2011-01_2026-09.csv",
@@ -36,6 +37,7 @@ JOBS = {
         "tools/gm_risk/__init__.py": "tools/gm_risk/__init__.py",
         "tools/gm_risk/risk.py": "tools/gm_risk/risk.py",
         "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt": "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt",
+        "tools/gm_risk/inputs2.py": "tools/gm_risk/inputs2.py",
     },
 }
 
