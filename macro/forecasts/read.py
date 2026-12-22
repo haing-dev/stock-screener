@@ -1,0 +1,217 @@
+"""Monthly read (4.11): a pack of tokens built by script, a writer run (Opus, no tools), a script check, an AI check,
+and the script's own sentences as the fallback. The model never writes a number, a quote or a record line: every one
+is a token {{name}} from the pack. Stored as reads/YYYY-MM.md and reads/YYYY-MM.json on monitor-record."""
+import json
+import re
+
+from . import ai as AI, prompts as P
+from .score import STANDING
+
+HEADINGS = ["Where the views lean and where they split", "Risk situations that are on",
+            "Risk situations close to switching on", "Opportunities", "Moves", "What would change the picture",
+            "Scenario box (judgement, scored live, no history)", "Scoreboard so far", "What changed since last month"]
+BANNED = ["buy", "sell", "should", "must", "will", "guarantee", "certain", "bullish", "bearish", "hawkish", "dovish",
+          "regime", "alpha", "sharpe", "brier", "drawdown", "risk-on", "risk-off", "basis point", "skew", "convexity",
+          "tailwind", "headwind"]
+TOKEN = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
+SCRIPT_NOTE = "written by script this month"
+
+
+def heading(i):
+    return "## %d. %s" % (i, HEADINGS[i - 1])
+
+
+class Pack:
+    def __init__(self):
+        self.tokens, self.blocks, self.behind, self.block9 = {}, {}, [], []
+
+    def tok(self, name, value):
+        name = re.sub(r"[^A-Za-z0-9_]", "_", name)
+        self.tokens[name] = str(value)
+        return "{{%s}}" % name
+
+
+def _pct(x):
+    return "n/a" if x is None else "%.0f%%" % (100 * float(x))
+
+
+def build_pack(f):
+    """f = facts (dict, see collect()). -> Pack. Every number in a block is a token."""
+    pk = Pack()
+    t = pk.tok
+    # 1 views
+    v = f.get("views") or {}
+    lean = v.get("lean") or []
+    split = v.get("split") or []
+    s1 = ["The views were last read for %s." % t("views_month", v.get("month", "n/a"))]
+    s1 += ["Taken together they lean %s on %s." % (x["dir"], t("lean_%d" % k, x["item"])) for k, x in enumerate(lean[:4], 1)]
+    s1 += ["They split on %s." % ", ".join(t("split_%d" % k, x) for k, x in enumerate(split[:4], 1))] if split else \
+        ["They do not split on any item."]
+    pk.blocks[1] = " ".join(s1)
+    # 2-4 situations
+    sits = f.get("situations") or []
+    for b, kind, which in ((2, "risk", "on"), (3, "risk", "close"), (4, "opportunity", "on_or_close")):
+        rows = [s for s in sits if s["kind"] == kind and (s["state"] == which or
+                                                          (which == "on_or_close" and s["state"] in ("on", "close")))]
+        if not rows:
+            pk.blocks[b] = {2: "No risk situation is on this month.", 3: "No risk situation is close to switching on.",
+                            4: "No opportunity situation is on or close to switching on."}[b]
+            continue
+        parts = []
+        for s in rows:
+            sid = s["id"]
+            q = [t("quote_%s_%d" % (sid, k), '"%s"' % x) for k, x in enumerate(s.get("quotes", [])[:2], 1)]
+            rec = t("record_%s" % sid, s.get("record", "no record line"))
+            beh = t("behaving_%s" % sid, s.get("behaving") or "not read")
+            parts.append("%s (%s) is %s. %s Its record: %s. Behaving: %s." % (
+                t("name_%s" % sid, s["name"]), t("id_%s" % sid, sid), "on" if s["state"] == "on" else "close to switching on", " ".join(q), rec, beh))
+        pk.blocks[b] = " ".join(parts)
+    # 5 moves
+    pk.tokens["baseline_mix"] = "60/40"
+    pk.blocks[5] = "No move is active; the monitor portfolio is the %s baseline." % "{{baseline_mix}}"
+    # 6 what would change
+    ch = f.get("changes_pending") or []
+    pk.blocks[6] = (" ".join("%s: %s." % (x["what"], t("near_%d" % k, x["detail"])) for k, x in enumerate(ch, 1))
+                    or "No situation leg and no view is close to a change this month.")
+    # 7 scenarios
+    sc = f.get("scenarios") or []
+    pk.blocks[7] = ("Judgement, scored live, no history. " + " ".join(
+        "Scenario %s: %s, with a stated chance of %s." % (t("sc_n_%d" % k, k), t("sc_name_%d" % k, s["name"]),
+                                                          t("sc_p_%d" % k, _pct(s["p"])))
+        for k, s in enumerate(sc, 1))) if sc else "Judgement, scored live, no history. No scenario was logged this cycle."
+    # 8 scoreboard
+    rows = f.get("scoreboard") or []
+    parts = []
+    for k, r in enumerate(rows, 1):
+        nm = t("score_%d" % k, "%s: %s" % (r["what"], r["line"]))
+        if r.get("behind"):
+            pk.behind.append("score_%d" % k)
+        parts.append("%s." % nm)
+    pk.blocks[8] = " ".join(parts + [STANDING])
+    # 9 changes
+    pk.block9 = f.get("changed") or ["Nothing changed since last month that the script tracks."]
+    pk.tokens["block9"] = "\n".join("- " + x for x in pk.block9)
+    return pk
+
+
+def script_text(pk):
+    out = []
+    for i in range(1, 10):
+        out.append(heading(i))
+        out.append(pk.blocks[i] if i <= 8 else "{{block9}}")
+        out.append("")
+    return "\n".join(out)
+
+
+def _blocks(text):
+    """-> list of (heading line, body) in order, or None if the headings are not the nine in order."""
+    parts = re.split(r"^(## \d\. .*)$", text.strip(), flags=re.M)
+    if parts and not parts[0].strip():
+        parts = parts[1:]
+    if len(parts) != 18:
+        return None
+    out = [(parts[k].strip(), parts[k + 1].strip()) for k in range(0, 18, 2)]
+    if [h for h, _b in out] != [heading(i) for i in range(1, 10)]:
+        return None
+    return out
+
+
+def check_text(text, pk, writer=True):
+    """4.11 item 5. -> list of failures (empty = pass). writer=False skips the word limits (script fallback)."""
+    fails = []
+    bl = _blocks(text)
+    if bl is None:
+        return ["the nine blocks with the fixed headings, in order, are not there"]
+    for i, (_h, body) in enumerate(bl, 1):
+        names = TOKEN.findall(body)
+        for n in names:
+            if n not in pk.tokens:
+                fails.append("block %d: token %s is not in the pack" % (i, n))
+        bare = TOKEN.sub(" ", body)
+        if re.search(r"\d", bare):
+            fails.append("block %d: a digit outside a token" % i)
+        if re.search(r"[\"\u201c\u201d]", bare):
+            fails.append("block %d: a quotation mark outside a quote token" % i)
+        low = bare.lower()
+        for w in BANNED:
+            if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(w), low):
+                fails.append("block %d: banned word '%s'" % (i, w))
+        if i <= 8 and writer:
+            n = len(re.findall(r"\S+", body))
+            if not 30 <= n <= 150:
+                fails.append("block %d: %d words (30-150)" % (i, n))
+        if i == 9 and body.strip() != "{{block9}}":
+            fails.append("block 9 must be the script's lines")
+    b8 = bl[7][1]
+    for n in pk.behind:
+        if "{{%s}}" % n not in b8:
+            fails.append("block 8: row marked behind (%s) missing" % n)
+    if not b8.strip().endswith(STANDING):
+        fails.append("block 8 does not end with the standing sentence")
+    return fails
+
+
+def fill(text, pk):
+    return TOKEN.sub(lambda m: pk.tokens.get(m.group(1), m.group(0)), text)
+
+
+def pack_json(pk):
+    return {"tokens": pk.tokens, "script_blocks": pk.blocks, "behind": pk.behind, "block9": pk.block9}
+
+
+def run(pk, guard_cap=AI.CAP_READ, run_fn=None):
+    """Writer (+ one re-run), script check, AI check (+ one re-run), fallback. -> dict(text_shown, source, record)."""
+    run_fn = run_fn or AI.run_once
+    guard = AI.Guard(guard_cap)
+    rec = {"writer": [], "script_check": None, "ai_check": [], "model_id": None}
+    pj = json.dumps(pack_json(pk), sort_keys=True, ensure_ascii=False)
+    wprompt = P.READ_WRITER.format(headings="; ".join(heading(i) for i in range(1, 10)), banned=", ".join(BANNED),
+                                   standing=STANDING) + "\n\n=== PACK ===\n" + pj + "\n"
+    text = None
+    for _ in range(2):
+        try:
+            raw = run_fn(wprompt, guard)
+        except AI.CapReached:
+            break
+        rec["writer"].append(AI.subset(raw))
+        try:
+            ok, why, res = AI.check_run(raw)
+        except (AI.ToolsPresent, AI.ModelChanged) as e:
+            rec["stopped"] = str(e)
+            break
+        if ok:
+            text = (res.get("result") or "").strip()
+            rec["model_id"] = AI.main_model(res)
+            break
+    fallback = script_text(pk)
+    if text is None:
+        return {"text_shown": fill(fallback, pk) + "\n" + SCRIPT_NOTE + "\n", "source": "script (writer failed)",
+                "record": rec}
+    fails = check_text(text, pk)
+    rec["script_check"] = fails
+    if fails:
+        return {"text_shown": fill(fallback, pk) + "\n" + SCRIPT_NOTE + "\n", "source": "script (script check failed)",
+                "record": rec}
+    cprompt = P.READ_CHECK + "\n\n=== PACK ===\n" + pj + "\n\n=== TEXT ===\n" + fill(text, pk) + "\n"
+    verdict = None
+    for _ in range(2):
+        try:
+            raw = run_fn(cprompt, guard)
+        except AI.CapReached:
+            break
+        rec["ai_check"].append(AI.subset(raw))
+        try:
+            ok, why, res = AI.check_run(raw)
+        except (AI.ToolsPresent, AI.ModelChanged) as e:
+            rec["stopped"] = str(e)
+            break
+        if ok:
+            verdict = AI.parse_json_reply(res.get("result"))
+            if isinstance(verdict, dict) and isinstance(verdict.get("pass"), bool):
+                break
+            verdict = None
+    rec["ai_verdict"] = verdict
+    if not verdict or verdict.get("pass") is not True:
+        return {"text_shown": fill(fallback, pk) + "\n" + SCRIPT_NOTE + "\n", "source": "script (AI check failed or "
+                "could not run)", "record": rec}
+    return {"text_shown": fill(text, pk) + "\n", "source": "writer", "record": rec, "writer_text": text}
