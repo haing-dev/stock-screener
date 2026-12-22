@@ -1,0 +1,60 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card4-Q4",
+    "text": "Today (Dec 18) was the quarterly expiry. Next X is 2027-01-15, a monthly (not quarterly) expiry, about 18 trading days away (20 weekdays less the Dec 25 and Jan 1 holidays). P(SPY higher at X close than today) = 0.63, from holiday decay and Jan 1 re-leveraging. P(SPY lower 5 trading days after X, about Jan 22, than at X) = 0.50, since the post-expiry support gap is partly offset by trend."
+   },
+   {
+    "id": "card4-Q5",
+    "text": "Dec jobs report (about Jan 8, 2027): P(SPY higher 5 days later) = 0.55. Dec CPI (about Jan 13): 0.55, as core inflation is decelerating. PCE (about Dec 23): 0.58, given the holiday drift. The Jan 26-27 FOMC is outside the 4-week window. No election in the window."
+   },
+   {
+    "id": "card4-Q9",
+    "text": "Rank, highest to lowest vol relative to each one's own 5-year median: 1 GLD (27% realised after the gold collapse), 2 SPY (22% vs about 15% median), 3 FXY (yen near its highs, moderate), 4 TLT (11.7%, below its 5-year median of about 15%)."
+   },
+   {
+    "id": "card4-Q10",
+    "text": "P(WALCL higher in 13 weeks) = 0.68. P(SPY higher in 13 weeks) = 0.64. Tag: crowd long. Households' equity share is at a record (hh_equity score 100) and margin debt is up 12% y/y, so allocation is crowded long, which limits upside per C6."
+   }
+  ],
+  [
+   {
+    "id": "card4-Q4",
+    "text": "Origin Dec 18 is the December quarterly expiry. Next X is 2027-01-15: monthly, not quarterly, 20 weekdays and about 18 trading days (Dec 25 and Jan 1 holidays). SPY higher at the X close than today: 0.63, from year-end flows, holiday put decay and the Jan 1 re-leveraging. SPY lower 5 trading days after X (about Jan 25, with MLK Day Jan 18) than at X: 0.50, because the post-expiry support gap and the mid-January post-ramp window offset each other."
+   },
+   {
+    "id": "card4-Q5",
+    "text": "Nov PCE (about Dec 23): P(SPY up 5d after) 0.58, holiday tailwind. Dec jobs report (about Jan 8): 0.53. Dec CPI (about Jan 13): 0.52, since a hot print risks more hikes and that sits near expiry. Jan FOMC (Jan 26-27) falls outside the 4-week window. No elections."
+   },
+   {
+    "id": "card4-Q9",
+    "text": "Rank from highest to lowest realised vol against each one's own 5-year median: GLD (27% vs about 16%, about 1.7x), then SPY (22% vs about 15%, about 1.45x), then FXY (about 8% vs about 9%, about 0.9x), then TLT (11.7% vs about 15%, about 0.75x). Volatility has moved into gold and stocks, not bonds."
+   },
+   {
+    "id": "card4-Q10",
+    "text": "WALCL higher in 13 weeks: 0.62. SPY higher in 13 weeks: 0.65. Tag: crowd long. Household equity share is 34.4%, a record (100th percentile), and margin debt is up 12% y/y. That crowding argues against a strong upside, though seasonal flows still lean up."
+   }
+  ],
+  [
+   {
+    "id": "card4-Q4",
+    "text": "The origin, 18 Dec 2026, is itself the December quarterly expiry. The next X is 15 Jan 2027, a monthly expiry (not quarterly), 20 weekdays and 18 trading days away, so this is a five-week cycle. SPY higher at X close than today: p=0.63, from holiday decay, year-end re-leveraging and 1 January flows. SPY lower 5 trading days after the 15 Jan X (22 Jan) than at X: p=0.52, since support fades after expiry and the mid-January ramp ends."
+   },
+   {
+    "id": "card4-Q5",
+    "text": "Approximate dates. Jobs report for December, about 8 Jan 2027: SPY higher 5 days after, p=0.56. CPI for December, about 13 Jan: p=0.57, since post-event decay helps and core is cooling. No FOMC decision is due before the late-January meeting, which falls outside 4 weeks. Holiday-week data: p=0.58. No election is in the window."
+   },
+   {
+    "id": "card4-Q9",
+    "text": "Ranking of 13-week realised volatility against each asset's own 5-year median, highest first: 1 SPY (22% realised against a median of about 15%), 2 GLD (27% against about 15%; it is high but has calmed recently), 3 FXY (the yen is near 162 and intervention risk is rising), 4 TLT (11.7% against a median of about 15%, so low)."
+   },
+   {
+    "id": "card4-Q10",
+    "text": "WALCL higher in 13 weeks: p=0.68, given steady growth from reserve-management purchases. SPY higher in 13 weeks: p=0.66. Tag: crowd long. Households hold a record 34.4% of financial assets in stocks (top score) and margin debt is up 12% on the year. That crowding caps the upside into the February-March window."
+   }
+  ]
+ ]
+}

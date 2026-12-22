@@ -1,0 +1,60 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card2-Q3",
+    "text": "Probability about 3% that all four countries see bond, currency and stocks fall together over 13 weeks. The US dollar is breaking out (+8% y/y), so the US leg is unlikely. A UK or Japan triple fall alone is maybe 8-10%, but all four at once is rare."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "Probability about 0.50 that the US 10y returns less than equal-weight non-US 10y bonds (local terms). The Fed just hiked and US yields rose more (+0.83 vs +0.67 abroad), so the US has carry and higher starting yields. Others can ease if oil keeps falling (oil -20% over 13w), which supports chain 6. Net coin flip."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "Next scheduled FOMC is about 26-27 Jan 2027. After a contested December hike, with core CPI at 2.9 and payrolls weak, split views are likely. Probability of at least two dissents: about 0.35."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Missed development: debt-funded AI capex. Big-tech long-term debt is +115% y/y and capex +90%, while chips are 28% off their high. No rule reads hyperscaler credit, which could tighten IG spreads from the top. Forecast: SPY underperforms equal-weight RSP over 13 weeks, p=0.55. R1 is off (real yield about 2.1 > 0); R2 is off (GS10 12m rise 0.88 < 1.0). Override R1: no. Override R2: no."
+   }
+  ],
+  [
+   {
+    "id": "card2-Q3",
+    "text": "Very unlikely, about 2%. All four countries' bonds, currencies and stocks falling together over 13 weeks needs a global stagflation shock. Also, the dollar index cannot fall alongside USD weakness in the other three's currencies in the usual way. Breakout readings show the dollar strong, so the US leg in particular is unlikely."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "About 0.50. US yields carry more upside from a Fed hiking and AI and fiscal capital competition. Abroad, yields rose too (+0.67) and oil shocks hit Europe and Japan. Chain 6 tilts to non-US outperforming, but its 2026 basis (others easing) is weaker now. Slight lean, p=0.52 that the US lags."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "Next scheduled FOMC is 26-27 Jan 2027. The Fed just hiked to 4.25-4.50 top 4.25 amid an oil shock, a strong dollar and weak cyclicals, which invites split views on both sides. P(at least two dissents) about 0.30."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Missed development: the hyperscaler debt surge (big-tech long-term debt +115% y/y, capex +90%) pulls credit supply and raises term premium, while chips sit 28% below their high. Forecast: HYG underperforms IEF over the next 13 weeks, p=0.55. R1: off (real yield ~2.1 vs core), no override. R2: off (GS10 up 0.88 < 1.0), no override."
+   }
+  ],
+  [
+   {
+    "id": "card2-Q3",
+    "text": "Very unlikely, about 2%. It needs a simultaneous bond, currency and stock fall in four countries. The dollar is breaking out upward, so the US leg (dollar index down) is the weakest. Japan's yen and JGB weakness make that leg plausible on its own, but the full conjunction is rare."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "About 0.45. The 10y is near 5% with the Fed hiking, so its carry is high. Germany and UK yields rose 0.67 over the year. If returns are in dollars, a strong dollar helps the US. In local terms it is close to a coin flip, with a slight edge to the US given its higher starting yield."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "Next FOMC is about 26-27 Jan 2027. The Fed just hiked to 4.25 while CPI is slowing and oil is falling, so the committee is likely split; 2025 already saw multiple dissents. P(at least 2 dissents) about 0.35."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Missed development: the AI capex and debt boom. Big-tech capex is up 90% and their debt up 115% y/y, while chips sit 28% below their high. This is GJ's competition for capital, and no rule reads corporate borrowing. Forecast: IEF beats SMH over 13 weeks (p 0.55). R1 (real yield about 2.1 on core, off): no override. R2 (GS10 up 0.88 < 1.0, off): no override."
+   }
+  ]
+ ]
+}

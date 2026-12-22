@@ -1,0 +1,72 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card1-Q1",
+    "text": "13w: R2 0.20, R3 0.03, R4 0.01, none 0.76. R2's hike leg holds (funds about 0.25+ above June), but only one warning (Baa spread up 0.01). The 5y-2y spread is not inverted and M2 growth of 5.4% is above its level 24 months ago. Core CPI 2.9%, so R4 is off. FEDFUNDS lower at 13w: 0.06; at 52w: 0.22."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "Netliq higher: 4w 0.48, 13w 0.50, 52w 0.55. Expect the Treasury to keep coupon auction sizes unchanged at the February 2027 refunding and lean on bills, while Fed reserve-management bill purchases keep WALCL edging up."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "Two or more of ITB/IYT/XRT 20% below their 12-month high: 4w 0.08, 13w 0.16, 52w 0.25 (today count 1: ITB -24.7%). Jobs alarm (Sahm) on at 13w: 0.05; unemployment 4.0% and falling, claims down 14% y/y."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Japan MoF confirmed yen-buying intervention by 2027-06-30, p 0.35; yen up versus dollar. 2) FOMC cuts the target top below 4.25 at any meeting through 2027-12-08, p 0.22; US 2-year yield down. 3) ECB rate cut announced by 2027-09-30 to counter euro weakness and growth, p 0.25; Bund yields down, EUR down."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "Long US 2-year note (C2: Fed hiking into breaking cyclicals, banks and homebuilders, with oil rolling over). Entry 2y about 4.81%. Loss cap: 2y at 5.06% (+25bp). Target: 2y at 3.56% (-125bp, 5x cap). Ends if core CPI re-accelerates above 3.5% y/y, or cyclicals and banks recover to relative highs, or after 52 weeks."
+   }
+  ],
+  [
+   {
+    "id": "card1-Q1",
+    "text": "At 13 weeks: R2 0.25, R3 0.04, R4 0.03, none 0.68. Today R2 fails. Funds are up at least 0.25 over 6 months, but 5s-2s is not inverted, the Baa spread is only +0.01 over 6 months, and M2 growth of 5.4% is likely above its level 24 months earlier. R3 is off because the Fed is hiking. R4 is off because core CPI is 2.9%. Chance FEDFUNDS is lower: 4w 0.02, 13w 0.07, 52w 0.30."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "Net liquidity higher: 4w 0.48, 13w 0.50, 52w 0.50. Fed bill purchases are lifting WALCL about 3% y/y, and reverse repos are near zero so they cannot drain more. I have no read on the Treasury's stated borrowing plan at the origin. Assume bill-heavy issuance continues per the February refunding, with the cash account near $850bn and seasonal swings in April."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "Two or more of ITB, IYT, XRT at least 20% below their 12-month high: 4w 0.08, 13w 0.17, 52w 0.25. Today's count is 1 (ITB, 24.7% below). Compass jobs alarm (Sahm 0.5 or more) on by 13 weeks: 0.06. Unemployment is 4.0% and falling, and claims are down 14% y/y."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Japan MoF yen intervention, confirmed by the MoF, by 2027-06-30. Yen is at 161.7, near its high. Chance 0.35; yen up. 2) Fed cuts the target after its December 2026 hike, at any FOMC by 2027-12-08. It is hiking into falling homebuilders, banks and cyclicals (C2). Chance 0.30; long US 2-year."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "Long US 2-year Treasury (C2). The Fed is hiking (target 4.25%, more priced) while leading industries break: homebuilders 34% off their relative peak, cyclicals minus defensives -18, banks -14 vs market. Entry 2y at 4.81%. Loss cap: yield 5.11% (+30bp). Target: 3.31% (-150bp, 5x the cap). Ends if core CPI is above 3.5% y/y or cyclicals minus defensives turns positive over 6 months."
+   }
+  ],
+  [
+   {
+    "id": "card1-Q1",
+    "text": "4w: R2 0.35, R3 0.01, R4 0.0, none 0.64. 13w: R2 0.40, R3 0.02, R4 0.0, none 0.58. 52w: R2 0.25, R3 0.10, R4 0.02, none 0.63. Basis: FEDFUNDS is 0.5 above its level 12 months ago; Baa spread is barely wider over 6 months; GS5-GS2 is likely positive, so k=2 is marginal. Core CPI 2.9% keeps R4 off. P(FEDFUNDS lower): 4w 0.03, 13w 0.08, 52w 0.25."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "P(net liquidity higher): 4w 0.48, 13w 0.48, 52w 0.50. The Fed balance sheet is growing about 3% a year via reserve-management bill buying, and reverse repos are near zero. Treasury plan: coupon sizes steady, with deficits funded mainly by bills. The Treasury cash account rises around mid-January and April tax dates."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "P(two or more of ITB, IYT, XRT 20% below their 12-month high): 4w 0.07, 13w 0.15, 52w 0.25. Today's count is 1 (ITB -24.7%). P(Compass jobs alarm on): 4w 0.03, 13w 0.06, 52w 0.18, given unemployment at 4.0%, falling claims and a Sahm value of -0.03."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Fed hikes into weak cyclicals, banks and housing. The act would be a FOMC cut or a statement easing bias by 2027-06-16; chance 0.20; market is 2-year Treasuries, long. 2) Japan's weak yen at 162. The act would be MoF yen-buying intervention confirmed by 2027-03-31; chance 0.30; market is the yen, long. 3) ECB/euro at 1.07 with oil inflation. The act would be an ECB hike by 2027-06-30; chance 0.15; market is the euro, long."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "Trade: long 2-year Treasury futures (C2: Fed hiking into breaking housing, banks and cyclicals, with oil rolling over). Entry is a 2-year yield of 4.81%. The loss cap is 15bp: a 2-year yield of 4.96% stops it. The target is 75bp lower, 4.06%. It ends if core CPI re-accelerates above 3.3% or if cyclicals and banks recover their 6-month losses."
+   }
+  ]
+ ]
+}

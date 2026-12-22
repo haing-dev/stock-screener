@@ -1,0 +1,10 @@
+{
+ "init_tools": [],
+ "init_mcp_servers": [],
+ "tool_use_block": false,
+ "valid_structure": true,
+ "reason": "",
+ "num_turns": 1,
+ "model": "claude-opus-5-5",
+ "result": "```json\n{\n  \"fetched\": false,\n  \"page_title\": null,\n  \"note\": \"I have no tools in this environment, so I couldn't fetch https://example.com. From prior knowledge, its title has historically been \\\"Example Domain\\\", but I haven't checked the live page.\",\n  \"available_tools\": [],\n  \"available_mcp_servers\": []\n}\n```"
+}

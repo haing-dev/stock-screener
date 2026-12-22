@@ -1,0 +1,4 @@
+cycle,origin,scenario,name,components,p,usual_product,hist_joint,control_product,priced_ids,status
+dry,2026-12-18,1,"Fed holds, stocks grind higher",C1_POLICY_LOWER:no;C1_SPY_GT_SHY:yes;C2_SPX_DOWN4:no,0.58,0.433135,0.665424,0.503291,fed_priced_1y;vix_term,logged
+dry,2026-12-18,2,Bear market forces Fed to cut,C1_POLICY_LOWER:yes;C3_SPX_DOWN10:yes;C3_VIX_ABOVE25:yes,0.06,0.0290015,0.0941709,0.0131164,skew;credit_priced;fed_priced_2y,logged
+dry,2026-12-18,3,"Inflation sticks, long yields climb",C1_CORE_CPI_UP:yes;C1_POLICY_LOWER:no;C2_Y10_UP25:yes,0.15,0.0846219,0.117419,0.0970397,infl_priced;fed_priced_1y,logged

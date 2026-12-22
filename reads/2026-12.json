@@ -1,0 +1,194 @@
+{
+ "code": "forecasts-1.0.0",
+ "pack": {
+  "behind": [],
+  "block9": [
+   "Nothing changed since last month that the script tracks."
+  ],
+  "script_blocks": {
+   "1": "The views were last read for {{views_month}}. Taken together they lean up on {{lean_1}}. Taken together they lean down on {{lean_2}}. Taken together they lean down on {{lean_3}}. They split on {{split_1}}, {{split_2}}, {{split_3}}, {{split_4}}.",
+   "2": "{{name_S09}} ({{id_S09}}) is on. {{quote_S09_1}} {{quote_S09_2}} Its record: {{record_S09}}. Behaving: {{behaving_S09}}.",
+   "3": "{{name_S05}} ({{id_S05}}) is close to switching on. {{quote_S05_1}} {{quote_S05_2}} Its record: {{record_S05}}. Behaving: {{behaving_S05}}.",
+   "4": "No opportunity situation is on or close to switching on.",
+   "5": "No move is active; the monitor portfolio is the {{baseline_mix}} baseline.",
+   "6": "Inflation flare-up: bonds stop hedging would switch on if every leg reached 65: {{near_1}}. Dollar squeeze would switch off if a leg fell below 55: {{near_2}}.",
+   "7": "Judgement, scored live, no history. No scenario was logged this cycle.",
+   "8": "{{score_1}}. {{score_2}}. {{score_3}}. No view, no situation and no forecaster on this page has been shown to work. The record so far is too short to tell."
+  },
+  "tokens": {
+   "baseline_mix": "60/40",
+   "behaving_S05": "not read",
+   "behaving_S09": "responding",
+   "block9": "- Nothing changed since last month that the script tracks.",
+   "id_S05": "S05",
+   "id_S09": "S09",
+   "lean_1": "US",
+   "lean_2": "T10",
+   "lean_3": "T20",
+   "name_S05": "Inflation flare-up: bonds stop hedging",
+   "name_S09": "Dollar squeeze",
+   "near_1": "legs below 65: 2 of 2",
+   "near_2": "lowest leg 64",
+   "quote_S05_1": "\"stock Bond correlation goes positive when bonds experience inflation\"",
+   "quote_S05_2": "\"High inflation usually drives correlation up\"",
+   "quote_S09_1": "\"the dollar is up interest rates are up and oil is up three death nails for markets if you look at history\"",
+   "quote_S09_2": "\"it's 50% I think currency 25% oil and 25% interest rates and it looks one year forward and it predicts earnings\"",
+   "record_S05": "on 2 times since 1975: the target fell in 0; usual rate 34%; false alarms 2",
+   "record_S09": "on 3 times since 1975: the target fell in 1; usual rate 25%; false alarms 2",
+   "score_1": "forecasts: no look read yet (first look after 26 cycles)",
+   "score_2": "situations: 0 live odds scored so far",
+   "score_3": "views: no live call has come due yet",
+   "split_1": "CASH",
+   "split_2": "DISC",
+   "split_3": "DM",
+   "split_4": "EM",
+   "views_month": "2026-11"
+  }
+ },
+ "record": {
+  "ai_check": [
+   {
+    "claude_code_version": "2.1.353",
+    "duration_ms": 10463,
+    "init_mcp_servers": [],
+    "init_model": "claude-opus-5-5",
+    "init_tools": [],
+    "is_error": false,
+    "modelUsage": {
+     "claude-opus-5-5": {
+      "cacheCreationEphemeral1hInputTokens": 2717,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationInputTokens": 2717,
+      "cacheReadInputTokens": 0,
+      "canonicalModel": "claude-opus-5-5",
+      "contextWindow": 1000000,
+      "costBasis": "list",
+      "costUSD": 0.043864,
+      "inputTokens": 2,
+      "maxOutputTokens": 128000,
+      "outputTokens": 1106,
+      "provider": "firstParty",
+      "thinkingTokens": 1091,
+      "webSearchRequests": 0
+     }
+    },
+    "num_turns": 1,
+    "permission_denials": [],
+    "rc": 0,
+    "result": "{\"pass\": true, \"failures\": []}",
+    "seconds": 11.2,
+    "subtype": "success",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2717,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 2717,
+     "cache_read_input_tokens": 0,
+     "fallback_credit": null,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "iterations": [
+      {
+       "cache_creation": {
+        "ephemeral_1h_input_tokens": 2717,
+        "ephemeral_5m_input_tokens": 0
+       },
+       "cache_creation_input_tokens": 2717,
+       "cache_read_input_tokens": 0,
+       "input_tokens": 2,
+       "output_tokens": 1106,
+       "type": "message"
+      }
+     ],
+     "output_tokens": 1106,
+     "output_tokens_details": {
+      "thinking_tokens": 1091
+     },
+     "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  ],
+  "ai_verdict": {
+   "failures": [],
+   "pass": true
+  },
+  "model_id": "claude-opus-5-5",
+  "script_check": [],
+  "writer": [
+   {
+    "claude_code_version": "2.1.353",
+    "duration_ms": 22352,
+    "init_mcp_servers": [],
+    "init_model": "claude-opus-5-5",
+    "init_tools": [],
+    "is_error": false,
+    "modelUsage": {
+     "claude-opus-5-5": {
+      "cacheCreationEphemeral1hInputTokens": 2048,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationInputTokens": 2048,
+      "cacheReadInputTokens": 0,
+      "canonicalModel": "claude-opus-5-5",
+      "contextWindow": 1000000,
+      "costBasis": "list",
+      "costUSD": 0.064412,
+      "inputTokens": 2,
+      "maxOutputTokens": 128000,
+      "outputTokens": 2401,
+      "provider": "firstParty",
+      "thinkingTokens": 1483,
+      "webSearchRequests": 0
+     }
+    },
+    "num_turns": 1,
+    "permission_denials": [],
+    "rc": 0,
+    "result": "## 1. Where the views lean and where they split\nThe views were last read for {{views_month}}. Taken together they lean up on {{lean_1}}. Taken together they lean down on {{lean_2}}. Taken together they lean down on {{lean_3}}. They split on {{split_1}}, {{split_2}}, {{split_3}}, {{split_4}}. Where they split, the views do not agree on a direction, so no lean is reported for those.\n\n## 2. Risk situations that are on\n{{name_S09}} ({{id_S09}}) is on. {{quote_S09_1}} {{quote_S09_2}} Its record: {{record_S09}}. Behaving: {{behaving_S09}}. The record line gives how often the situation has been on, how often the target fell after it switched on, the usual rate, and the false alarms. Being on describes the present reading and is not a forecast.\n\n## 3. Risk situations close to switching on\n{{name_S05}} ({{id_S05}}) is close to switching on. {{quote_S05_1}} {{quote_S05_2}} Its record: {{record_S05}}. Behaving: {{behaving_S05}}. It would switch on only if every leg reached its trigger level, and the current reading is {{near_1}}. Its record line counts the times on, the times the target fell, the usual rate and the false alarms.\n\n## 4. Opportunities\nNo opportunity situation is on or close to switching on. This month the pack lists only risk situations as on or near, so there is nothing to report in this block. The block stays empty rather than being filled with guesses.\n\n## 5. Moves\nNo move is active; the monitor portfolio is the {{baseline_mix}} baseline. That means the monitor shows no departure from its starting mix this month. The situations above, whether on or near, have not produced a move. Nothing here is a suggestion to change any holding.\n\n## 6. What would change the picture\n{{name_S05}} would switch on if every leg reached its trigger level; the reading now is {{near_1}}. {{name_S09}} would switch off if a leg fell below its floor; the reading now is {{near_2}}. These are the readings the pack marks as closest to changing what this page shows.\n\n## 7. Scenario box (judgement, scored live, no history)\nJudgement, scored live, no history. No scenario was logged this cycle. Any scenario placed here is a judgement call, scored only from the time it is logged, with no back record to lean on. With none logged, there is nothing to score in this box this month.\n\n## 8. Scoreboard so far\n{{score_1}}. {{score_2}}. {{score_3}}. No scoreboard row is marked behind this month. No view, no situation and no forecaster on this page has been shown to work. The record so far is too short to tell.\n\n## 9. What changed since last month\n{{block9}}",
+    "seconds": 22.9,
+    "subtype": "success",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2048,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 2048,
+     "cache_read_input_tokens": 0,
+     "fallback_credit": null,
+     "inference_geo": "global",
+     "input_tokens": 2,
+     "iterations": [
+      {
+       "cache_creation": {
+        "ephemeral_1h_input_tokens": 2048,
+        "ephemeral_5m_input_tokens": 0
+       },
+       "cache_creation_input_tokens": 2048,
+       "cache_read_input_tokens": 0,
+       "input_tokens": 2,
+       "output_tokens": 2401,
+       "type": "message"
+      }
+     ],
+     "output_tokens": 2401,
+     "output_tokens_details": {
+      "thinking_tokens": 1483
+     },
+     "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   }
+  ]
+ },
+ "source": "writer",
+ "writer_text": "## 1. Where the views lean and where they split\nThe views were last read for {{views_month}}. Taken together they lean up on {{lean_1}}. Taken together they lean down on {{lean_2}}. Taken together they lean down on {{lean_3}}. They split on {{split_1}}, {{split_2}}, {{split_3}}, {{split_4}}. Where they split, the views do not agree on a direction, so no lean is reported for those.\n\n## 2. Risk situations that are on\n{{name_S09}} ({{id_S09}}) is on. {{quote_S09_1}} {{quote_S09_2}} Its record: {{record_S09}}. Behaving: {{behaving_S09}}. The record line gives how often the situation has been on, how often the target fell after it switched on, the usual rate, and the false alarms. Being on describes the present reading and is not a forecast.\n\n## 3. Risk situations close to switching on\n{{name_S05}} ({{id_S05}}) is close to switching on. {{quote_S05_1}} {{quote_S05_2}} Its record: {{record_S05}}. Behaving: {{behaving_S05}}. It would switch on only if every leg reached its trigger level, and the current reading is {{near_1}}. Its record line counts the times on, the times the target fell, the usual rate and the false alarms.\n\n## 4. Opportunities\nNo opportunity situation is on or close to switching on. This month the pack lists only risk situations as on or near, so there is nothing to report in this block. The block stays empty rather than being filled with guesses.\n\n## 5. Moves\nNo move is active; the monitor portfolio is the {{baseline_mix}} baseline. That means the monitor shows no departure from its starting mix this month. The situations above, whether on or near, have not produced a move. Nothing here is a suggestion to change any holding.\n\n## 6. What would change the picture\n{{name_S05}} would switch on if every leg reached its trigger level; the reading now is {{near_1}}. {{name_S09}} would switch off if a leg fell below its floor; the reading now is {{near_2}}. These are the readings the pack marks as closest to changing what this page shows.\n\n## 7. Scenario box (judgement, scored live, no history)\nJudgement, scored live, no history. No scenario was logged this cycle. Any scenario placed here is a judgement call, scored only from the time it is logged, with no back record to lean on. With none logged, there is nothing to score in this box this month.\n\n## 8. Scoreboard so far\n{{score_1}}. {{score_2}}. {{score_3}}. No scoreboard row is marked behind this month. No view, no situation and no forecaster on this page has been shown to work. The record so far is too short to tell.\n\n## 9. What changed since last month\n{{block9}}"
+}

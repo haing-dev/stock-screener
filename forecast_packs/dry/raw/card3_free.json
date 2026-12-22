@@ -1,0 +1,60 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card3-Q2",
+    "text": "By delivered change in the 3-month rate, the Fed is most likely the most hawkish of the seven: two hikes in 2026, the 3-month bill up 0.34 and more hikes priced. The dollar's 8% rise fits C2. Since the dollar is the measuring base, the next candidate is the BoJ (Tropin: 'most hawkish'). But the yen is weak at 161.7, and after a big move he is neutral. P(yen beats the median of the seven vs USD over the next month) about 0.45. If the Fed counts as most hawkish, P(USD beats the median) about 0.55."
+   },
+   {
+    "id": "card3-Q7",
+    "text": "The December CPI release (about 2027-01-13) is the event most likely to move all three. The FOMC on about 2027-01-27 comes after the window. With inflation above target and the Fed hiking, a hot print would send UUP up and IEF and SPY down; a soft print would do the reverse. But the stock-bond correlation is negative at short windows. P(UUP, IEF and SPY move as one trade that day) about 0.35."
+   },
+   {
+    "id": "card3-Q8",
+    "text": "R2 steepener (S=0.18 < 1.0, on): convergence/directional curve risk. Worst path: bear flattening from further Fed hikes with the 10-year capped near 5% by buyers. P(loss >1 unit) about 0.20. R4 short S&P (bar 1.0 version likely on: forward earnings yield ~4.5 vs bills at 4.12): directional. Worst path: Jan rally/seasonal with tech rebound. P about 0.17. R1 long USD vs low-change currencies: directional. Worst path: a BoJ hike or Fed pause driving a sharp dollar reversal. P about 0.18. R3 off: easing is not priced and the inflation bar is unmet."
+   },
+   {
+    "id": "card3-Q9",
+    "text": "Core CPI is running about 2.3% annualised over 3 months against 2.9% over 12, with a soft November and falling oil. The next core PCE print (November data, around late Dec or Jan) is more likely to show the 3-month annualised rate below the 12-month rate. P(3m above 12m) about 0.30."
+   }
+  ],
+  [
+   {
+    "id": "card3-Q2",
+    "text": "The Fed is the most hawkish: three hikes, funds from 3.75 to 4.25, US 3-month bill up 0.34 in 12 months, the largest rise of the seven on the data shown. The BoJ is a close rival. Under R1 the dollar is the long leg, so the call is the dollar beats the median of the other six. P(yes) about 0.55. The move is already large: dollar index +8% in a year and breaking out, so Tropin would be near neutral (MT066-C05-X1)."
+   },
+   {
+    "id": "card3-Q7",
+    "text": "The likely event is the December CPI release (about 2027-01-13); the FOMC on 2027-01-27 is the alternative. With the stock-bond correlation negative recently, a one-trade day needs an inflation surprise: hot CPI gives UUP up with IEF and SPY down. P(all three move as one on that day) about 0.30."
+   },
+   {
+    "id": "card3-Q8",
+    "text": "R2 steepener (S=0.29<1.0, on): directional on curve slope, but in practice a convergence bet on the slope reverting to its average. Worst path: Fed hikes further, front end reprices up, curve inverts. P(loss >1 risk unit) about 0.20. R4 short S&P (forward earnings yield minus bill about 0.4<1.0, bar 1.0 version on): directional. Worst path: a melt-up or an AI capex rebound. P about 0.20. R1 long USD vs low-rate-change currencies: directional/carry. Worst path: Fed pause or BoJ surprise reverses the dollar. P about 0.20. R3 is off: GS2 is above funds and GS1<GS2, and core inflation is below 3."
+   },
+   {
+    "id": "card3-Q9",
+    "text": "Core CPI over 3 months is about 2.3% annualised against 2.9% over 12 months, which points to core PCE 3-month below its 12-month rate. Oil pass-through is fading (oil -12% over 6 months). P(3-month annualised above 12-month) about 0.33."
+   }
+  ],
+  [
+   {
+    "id": "card3-Q2",
+    "text": "Most hawkish by delivered 3m-rate change: likely the Fed (TB3MS +0.34 over 12m, target +0.50, latest hike in December; the 2y prices more). The BoJ is a close candidate, but the yen is weak at 161.7. Under R1 the dollar leg means short the other six. P(the hawkish currency beats the seven-currency median against the dollar over the next month) is about 0.55; the dollar has already broken out (+2% over its 12m high), so per Tropin it is a crowded, big move."
+   },
+   {
+    "id": "card3-Q7",
+    "text": "December CPI release (mid-January 2027) is the likeliest to move all three together; the Jan 26-27 FOMC is second. With the Fed hiking and inflation driving rates, a hot print gives UUP up, IEF down, SPY down. P(the three move as one trade that day) is about 0.35."
+   },
+   {
+    "id": "card3-Q8",
+    "text": "R2 steepener (on; S=0.18 is below both bars): convergence/directional curve risk. Worst path: bear flattening as the Fed hikes more than priced. P(loss >1 unit) about 0.2. R1 hawkish currency (likely long USD vs low-change currencies; the gate is on at the 0.50 range): directional. Worst path: dollar reversal on a Fed pause or a BoJ hike. P about 0.17. R4 no alternative (E-TB3MS is probably below 1.0, so on at bar 1.0): short S&P, directional. Worst path: year-end rally or AI capex melt-up. P about 0.17. R3 is off: both easing measures are negative because hikes are priced."
+   },
+   {
+    "id": "card3-Q9",
+    "text": "Unlikely. Core CPI rose 0.57% over 3 months (about 2.3% annualised) and only 0.01% last month, against 2.9% over 12 months. Falling oil feeds through and PCE tracks the same direction. P(3m annualised core PCE above the 12m rate in the next print) is about 0.25."
+   }
+  ]
+ ]
+}

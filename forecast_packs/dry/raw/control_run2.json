@@ -1,0 +1,68 @@
+{
+ "result": "{\"answers\":[\n{\"id\":\"C1_POLICY_LOWER\",\"h\":\"4 weeks\",\"p\":0.01,\"why\":\"No FOMC meeting before mid-January; the Fed just hiked to 4.25.\"},\n{\"id\":\"C1_POLICY_LOWER\",\"h\":\"13 weeks\",\"p\":0.04,\"why\":\"Hiking cycle under way and the 2-year sits above fed funds, so a cut by mid-March is unlikely.\"},\n{\"id\":\"C1_POLICY_LOWER\",\"h\":\"52 weeks\",\"p\":0.2,\"why\":\"A reversal within a year is possible if oil keeps falling and growth slows, but markets price hikes.\"},\n{\"id\":\"C1_Y10_UP\",\"h\":\"4 weeks\",\"p\":0.47,\"why\":\"Close to a coin flip.\"},\n{\"id\":\"C1_Y10_UP\",\"h\":\"13 weeks\",\"p\":0.48,\"why\":\"\"},\n{\"id\":\"C1_Y10_UP\",\"h\":\"52 weeks\",\"p\":0.42,\"why\":\"Yield is already near 5%; mean reversion.\"},\n{\"id\":\"C1_SPY_GT_SHY\",\"h\":\"4 weeks\",\"p\":0.6,\"why\":\"Volatility is high and valuations stretched.\"},\n{\"id\":\"C1_SPY_GT_SHY\",\"h\":\"13 weeks\",\"p\":0.65,\"why\":\"\"},\n{\"id\":\"C1_SPY_GT_SHY\",\"h\":\"52 weeks\",\"p\":0.74,\"why\":\"Expensive market and a 4.8% 2-year yield raise the bar.\"},\n{\"id\":\"C1_NETLIQ_UP\",\"h\":\"4 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C1_NETLIQ_UP\",\"h\":\"13 weeks\",\"p\":0.47,\"why\":\"\"},\n{\"id\":\"C1_NETLIQ_UP\",\"h\":\"52 weeks\",\"p\":0.4,\"why\":\"\"},\n{\"id\":\"C1_LEADERS_DOWN\",\"h\":\"4 weeks\",\"p\":0.08,\"why\":\"ITB already counts; IYT would need roughly an 8.5% further fall.\"},\n{\"id\":\"C1_LEADERS_DOWN\",\"h\":\"13 weeks\",\"p\":0.15,\"why\":\"\"},\n{\"id\":\"C1_LEADERS_DOWN\",\"h\":\"52 weeks\",\"p\":0.22,\"why\":\"\"},\n{\"id\":\"C1_CORE_CPI_UP\",\"h\":\"4 weeks\",\"p\":0.45,\"why\":\"Base effects from the 2025 shutdown-era data are uncertain.\"},\n{\"id\":\"C1_CORE_CPI_UP\",\"h\":\"13 weeks\",\"p\":0.46,\"why\":\"\"},\n{\"id\":\"C1_CORE_CPI_UP\",\"h\":\"52 weeks\",\"p\":0.42,\"why\":\"\"},\n{\"id\":\"C1_USD_DOWN\",\"h\":\"4 weeks\",\"p\":0.47,\"why\":\"Dollar is breaking out and the Fed is hiking.\"},\n{\"id\":\"C1_USD_DOWN\",\"h\":\"13 weeks\",\"p\":0.45,\"why\":\"\"},\n{\"id\":\"C1_USD_DOWN\",\"h\":\"52 weeks\",\"p\":0.42,\"why\":\"\"},\n{\"id\":\"C1_GOLD_UP\",\"h\":\"4 weeks\",\"p\":0.52,\"why\":\"\"},\n{\"id\":\"C1_GOLD_UP\",\"h\":\"13 weeks\",\"p\":0.55,\"why\":\"\"},\n{\"id\":\"C1_GOLD_UP\",\"h\":\"52 weeks\",\"p\":0.57,\"why\":\"Rising real yields and a strong dollar are headwinds.\"},\n{\"id\":\"C1_COPPER_UP\",\"h\":\"4 weeks\",\"p\":0.52,\"why\":\"\"},\n{\"id\":\"C1_COPPER_UP\",\"h\":\"13 weeks\",\"p\":0.55,\"why\":\"\"},\n{\"id\":\"C1_COPPER_UP\",\"h\":\"52 weeks\",\"p\":0.57,\"why\":\"\"},\n{\"id\":\"C2_Y10_UP25\",\"h\":\"4 weeks\",\"p\":0.16,\"why\":\"\"},\n{\"id\":\"C2_Y10_UP25\",\"h\":\"13 weeks\",\"p\":0.26,\"why\":\"\"},\n{\"id\":\"C2_Y10_UP25\",\"h\":\"52 weeks\",\"p\":0.31,\"why\":\"\"},\n{\"id\":\"C2_STOCK_BOND_CORR_W\",\"h\":\"13 weeks\",\"p\":0.27,\"why\":\"Recent correlation is negative, though inflation risk keeps some chance of a positive link.\"},\n{\"id\":\"C2_US_ALL_FALL\",\"h\":\"13 weeks\",\"p\":0.04,\"why\":\"\"},\n{\"id\":\"C2_SPX_DOWN4\",\"h\":\"4 weeks\",\"p\":0.11,\"why\":\"Realised volatility is high at 22%.\"},\n{\"id\":\"C2_SPX_DOWN4\",\"h\":\"13 weeks\",\"p\":0.17,\"why\":\"\"},\n{\"id\":\"C2_SPX_DOWN4\",\"h\":\"52 weeks\",\"p\":0.16,\"why\":\"\"},\n{\"id\":\"C2_US_LAGS_EAFE\",\"h\":\"4 weeks\",\"p\":0.46,\"why\":\"\"},\n{\"id\":\"C2_US_LAGS_EAFE\",\"h\":\"13 weeks\",\"p\":0.43,\"why\":\"\"},\n{\"id\":\"C2_US_LAGS_EAFE\",\"h\":\"52 weeks\",\"p\":0.42,\"why\":\"\"},\n{\"id\":\"C2_EUR_UP\",\"h\":\"4 weeks\",\"p\":0.48,\"why\":\"\"},\n{\"id\":\"C2_EUR_UP\",\"h\":\"13 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C2_EUR_UP\",\"h\":\"52 weeks\",\"p\":0.55,\"why\":\"Euro is at its 12-month low; some mean reversion.\"},\n{\"id\":\"C2_YEN_UP\",\"h\":\"4 weeks\",\"p\":0.45,\"why\":\"Yen near intervention levels limits further weakness.\"},\n{\"id\":\"C2_YEN_UP\",\"h\":\"13 weeks\",\"p\":0.46,\"why\":\"\"},\n{\"id\":\"C2_YEN_UP\",\"h\":\"52 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C2_CORE_CPI_GE3\",\"h\":\"4 weeks\",\"p\":0.12,\"why\":\"At 2.89, a one-month jump of 0.11 point is needed.\"},\n{\"id\":\"C2_CORE_CPI_GE3\",\"h\":\"13 weeks\",\"p\":0.22,\"why\":\"\"},\n{\"id\":\"C2_CORE_CPI_GE3\",\"h\":\"52 weeks\",\"p\":0.28,\"why\":\"Oil shock pass-through and headline CPI at 3.7.\"},\n{\"id\":\"C2_FWD_INFL_UP\",\"h\":\"4 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C2_FWD_INFL_UP\",\"h\":\"13 weeks\",\"p\":0.53,\"why\":\"\"},\n{\"id\":\"C2_FWD_INFL_UP\",\"h\":\"52 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C3_CURVE_STEEPER\",\"h\":\"4 weeks\",\"p\":0.45,\"why\":\"Fed hikes tend to flatten the curve.\"},\n{\"id\":\"C3_CURVE_STEEPER\",\"h\":\"13 weeks\",\"p\":0.44,\"why\":\"\"},\n{\"id\":\"C3_CURVE_STEEPER\",\"h\":\"52 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C3_STOCK_BOND_CORR_D\",\"h\":\"4 weeks\",\"p\":0.22,\"why\":\"\"},\n{\"id\":\"C3_STOCK_BOND_CORR_D\",\"h\":\"13 weeks\",\"p\":0.21,\"why\":\"\"},\n{\"id\":\"C3_STOCK_BOND_CORR_D\",\"h\":\"52 weeks\",\"p\":0.24,\"why\":\"The 252-day correlation is slightly positive.\"},\n{\"id\":\"C3_VIX_ABOVE25\",\"h\":\"4 weeks\",\"p\":0.28,\"why\":\"VIX is 20 after 28 a month ago, but the holidays are calmer.\"},\n{\"id\":\"C3_VIX_ABOVE25\",\"h\":\"13 weeks\",\"p\":0.47,\"why\":\"\"},\n{\"id\":\"C3_VIX_ABOVE25\",\"h\":\"52 weeks\",\"p\":0.7,\"why\":\"\"},\n{\"id\":\"C3_MOVE_EXTENDS\",\"h\":\"4 weeks\",\"p\":0.16,\"why\":\"\"},\n{\"id\":\"C3_MOVE_EXTENDS\",\"h\":\"13 weeks\",\"p\":0.34,\"why\":\"\"},\n{\"id\":\"C3_MOVE_EXTENDS\",\"h\":\"52 weeks\",\"p\":0.55,\"why\":\"\"},\n{\"id\":\"C3_SPX_DOWN10\",\"h\":\"4 weeks\",\"p\":0.02,\"why\":\"\"},\n{\"id\":\"C3_SPX_DOWN10\",\"h\":\"13 weeks\",\"p\":0.06,\"why\":\"\"},\n{\"id\":\"C3_SPX_DOWN10\",\"h\":\"52 weeks\",\"p\":0.1,\"why\":\"\"},\n{\"id\":\"C4_FALL3_IN_4W\",\"h\":\"4 weeks\",\"p\":0.47,\"why\":\"High realised volatility offsets holiday calm.\"},\n{\"id\":\"C4_FALL10_IN_13W\",\"h\":\"13 weeks\",\"p\":0.17,\"why\":\"\"},\n{\"id\":\"C4_WIDER_4W\",\"h\":\"4 weeks\",\"p\":0.3,\"why\":\"Last 4 weeks were very volatile; holidays usually quieter.\"},\n{\"id\":\"C4_VIX_UP\",\"h\":\"4 weeks\",\"p\":0.42,\"why\":\"\"},\n{\"id\":\"C4_VIX_UP\",\"h\":\"13 weeks\",\"p\":0.42,\"why\":\"\"},\n{\"id\":\"C4_UP_TO_EXPIRY\",\"h\":\"to X\",\"p\":0.6,\"why\":\"\"},\n{\"id\":\"C4_DOWN_AFTER_EXPIRY\",\"h\":\"X to X+5\",\"p\":0.47,\"why\":\"\"},\n{\"id\":\"C4_SEASON_TO_JAN15\",\"h\":\"to J\",\"p\":0.65,\"why\":\"Seasonality is favourable, tempered by high volatility.\"},\n{\"id\":\"C4_SEASON_FALL5\",\"h\":\"J to XM+1\",\"p\":0.37,\"why\":\"\"},\n{\"id\":\"C4_ROTATION_REVERSES\",\"h\":\"4 weeks\",\"p\":0.48,\"why\":\"\"},\n{\"id\":\"C4_STOCKS_BONDS_FALL\",\"h\":\"13 weeks\",\"p\":0.13,\"why\":\"Inflation and hiking regime.\"},\n{\"id\":\"C4_CURVE_M3_STEEPER\",\"h\":\"month M+3\",\"p\":0.45,\"why\":\"\"},\n{\"id\":\"C4_FED_ASSETS_UP\",\"h\":\"13 weeks\",\"p\":0.72,\"why\":\"Reserve-management purchases keep the balance sheet growing.\"},\n{\"id\":\"C4_SPX_UP_13W\",\"h\":\"13 weeks\",\"p\":0.64,\"why\":\"\"},\n{\"id\":\"C5_WTI_UP\",\"h\":\"4 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C5_WTI_UP\",\"h\":\"13 weeks\",\"p\":0.52,\"why\":\"\"},\n{\"id\":\"C5_WTI_UP\",\"h\":\"52 weeks\",\"p\":0.47,\"why\":\"\"},\n{\"id\":\"C5_JOBLESS_GAP\",\"h\":\"13 weeks\",\"p\":0.05,\"why\":\"Unemployment is at 4.0 and falling.\"},\n{\"id\":\"C5_WTI_TREND_GOES_ON\",\"h\":\"4 weeks\",\"p\":0.49,\"why\":\"\"},\n{\"id\":\"C5_WTI_TREND_GOES_ON\",\"h\":\"13 weeks\",\"p\":0.46,\"why\":\"\"},\n{\"id\":\"C5_WTI_TREND_GOES_ON\",\"h\":\"52 weeks\",\"p\":0.5,\"why\":\"\"},\n{\"id\":\"C5_COPPER_TREND_GOES_ON\",\"h\":\"4 weeks\",\"p\":0.47,\"why\":\"\"},\n{\"id\":\"C5_COPPER_TREND_GOES_ON\",\"h\":\"13 weeks\",\"p\":0.45,\"why\":\"\"},\n{\"id\":\"C5_COPPER_TREND_GOES_ON\",\"h\":\"52 weeks\",\"p\":0.43,\"why\":\"\"}\n],\"free\":[]}",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 29297,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 5901,
+  "output_tokens_details": {
+   "thinking_tokens": 1842
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 29297,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5901,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 29297,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 29297
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5901,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 29297,
+   "webSearchRequests": 0,
+   "costUSD": 0.352404,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1842,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 29297,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "num_turns": 1,
+ "duration_ms": 45236,
+ "is_error": false,
+ "subtype": "success",
+ "permission_denials": [],
+ "init_tools": [],
+ "init_mcp_servers": [],
+ "init_model": "claude-opus-5-5",
+ "claude_code_version": "2.1.353",
+ "seconds": 45.8,
+ "rc": 0,
+ "valid": true,
+ "reason": ""
+}

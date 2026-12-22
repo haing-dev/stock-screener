@@ -1,0 +1,132 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card5-Q1",
+    "text": "There is no inventory series on the sheet, so I cannot say whether oil stocks are above or below the seasonal norm. WTI fell from 97 to 78 in 13 weeks, which suggests stocks are not drawing hard. P(WTI higher at 13 weeks) = 0.49."
+   },
+   {
+    "id": "card5-Q2",
+    "text": "There is no LSEG curve on the sheet. After a spike-and-fade, the front spread likely narrowed as the fear premium left. P(the gap between the first and second WTI contract is wider than today, at 13 weeks) = 0.42."
+   },
+   {
+    "id": "card5-Q3",
+    "text": "Export data for each disruption: unknown, as there is no series on the sheet. The 2026 path (WTI to 114, now 78) fits his chain 4: feared barrels that do not arrive fade. P(WTI above its pre-event level, about 56 a year ago, at 13 weeks) = 0.85. P(above today's 78) = 0.49."
+   },
+   {
+    "id": "card5-Q4",
+    "text": "Spare capacity and reserve releases are unknown: no live series. With the price off its highs but still about 39% above a year ago, the main producer group has room to add barrels. P(the group announces higher output within 13 weeks) = 0.40."
+   },
+   {
+    "id": "card5-Q5",
+    "text": "UNRATE is 4.0, at its 12-month low; payrolls and claims are firm, and the Sahm reading is -0.03. Nothing points to a large recession. P(gap of 0.5 or more at 13 weeks) = 0.04. P(that and WTI lower together) = 0.03."
+   },
+   {
+    "id": "card5-Q6",
+    "text": "Realised volatility is 61% annualised over 63 days, and WTI fell 10% in 20 days. Daily 9% moves are not visible on the sheet; it is likely that 20-day volatility is near twice the one-year average. If the condition holds, P(half the move is reversed) = 0.35."
+   },
+   {
+    "id": "card5-Q7",
+    "text": "Positioning is not held in any store, so speculative length in oil, copper and cocoa against a year ago is unknown. On the 13-week price direction (oil and copper both down), P(the direction continues at 13 weeks) is about 0.50 for oil and 0.46 for copper."
+   },
+   {
+    "id": "card5-Q8",
+    "text": "Exchange stocks are not on the sheet. Copper is at 5.38 a pound, flat over a year and down 19% from 6.69 in 13 weeks; it is well behind the path of a fourfold call. P(copper higher at 13 weeks) = 0.54, and at 52 weeks = 0.58."
+   },
+   {
+    "id": "card5-Q9",
+    "text": "There is no cocoa observation on the sheet (CC_F empty), and the inventory-to-grinding ratio and West African arrivals are unknown. Against his markers of 19% and 13%, no reading is possible. P(cocoa higher at 13 weeks) = 0.48, near the base rate."
+   },
+   {
+    "id": "card5-Q10",
+    "text": "Oil at 78 over core CPI is well below its 2008 real peak, roughly 50%. Copper at 5.38 is below its 2026 high of 6.80 and near its real peak area, but is not at a nominal high. I cannot verify any panel commodity at a nominal high but below its real peak, so none is named. P(higher at 13 weeks) is about 0.5 for each."
+   }
+  ],
+  [
+   {
+    "id": "card5-Q1",
+    "text": "No inventory series is on the sheet, so I can't judge stocks against the seasonal norm. The price fell 20% in 13 weeks from a 114.58 high, which suggests stocks are not drawing hard. P(WTI higher at 13w) = 0.48."
+   },
+   {
+    "id": "card5-Q2",
+    "text": "No LSEG curve data are available. After a fall from 114 to 78, backwardation has probably narrowed already. P(the front-second gap is wider than today at 13w) = 0.42."
+   },
+   {
+    "id": "card5-Q3",
+    "text": "Export data are unknown for every disruption. The price round trip, from 56 to 114 and back to 78, fits feared losses that did not arrive. P(WTI above its pre-event level at 13w) = 0.80, since the pre-event level was about 56-60."
+   },
+   {
+    "id": "card5-Q4",
+    "text": "Spare capacity and reserve releases are unknown; no data. With the price still well above last year's level, OPEC+ is somewhat likely to keep adding barrels. P(the group announces higher output within 13w) = 0.45."
+   },
+   {
+    "id": "card5-Q5",
+    "text": "UNRATE is 4.0, at its 12-month low, so the gap is 0. Claims are down 14% from a year ago, and the Sahm reading is -0.03. Any rise looks small, not large. P(gap at least 0.5 and WTI lower at 13w) = 0.03."
+   },
+   {
+    "id": "card5-Q6",
+    "text": "63-day realised volatility is 60.7%. That is high, but I can't verify a 9% daily move or 20-day volatility at twice the 1-year average. If such a move did occur, P(half of it is reversed) = 0.40."
+   },
+   {
+    "id": "card5-Q7",
+    "text": "CFTC positions are not held in any store. The price is down over 13 weeks for both oil and copper. P(the direction continues at 13w) = about 0.52 for oil and 0.46 for copper. Cocoa has no data."
+   },
+   {
+    "id": "card5-Q8",
+    "text": "Exchange stocks are unknown. HG is 5.38, flat on the year and 21% below its 6.80 high, so it is well below the path of a fourfold call. P(copper higher at 13w) = 0.54."
+   },
+   {
+    "id": "card5-Q9",
+    "text": "No cocoa data: CC_F has no observation, and no ratio or arrivals figures are available. P(cocoa higher at 13w) = 0.48, an uninformed prior."
+   },
+   {
+    "id": "card5-Q10",
+    "text": "WTI at 78 is far below its 2008 real peak, and copper is below its recent nominal high. Neither is at a nominal high now; no panel commodity qualifies. Default P(higher at 13w) = 0.50."
+   }
+  ],
+  [
+   {
+    "id": "card5-Q1",
+    "text": "No inventory series is on the sheet, so I cannot say whether stocks are rising or falling against the seasonal norm. WTI's fall from 97 to 78 in 13 weeks suggests the market is less tight than it was. Probability WTI is higher at 13 weeks: 0.51."
+   },
+   {
+    "id": "card5-Q2",
+    "text": "No LSEG curve data is on the sheet. A 20% price fall usually comes with a narrower front-to-second gap, and some of that narrowing may continue. Probability the first-to-second WTI gap is wider than today at 13 weeks: 0.42."
+   },
+   {
+    "id": "card5-Q3",
+    "text": "No export data, so the disruption is marked unknown. The pattern fits a feared loss that did not fully arrive: a spike to 114.6, then back to 78. Probability WTI is above its pre-event level at 13 weeks: 0.55, since WTI is still 39% above a year ago."
+   },
+   {
+    "id": "card5-Q4",
+    "text": "Spare capacity sits with Saudi Arabia, Kuwait and the UAE. Stated figures and any reserve release under way are not on the sheet. After a price spike, a producer-group output increase is plausible. Probability of an announcement of higher output within 13 weeks: 0.35."
+   },
+   {
+    "id": "card5-Q5",
+    "text": "UNRATE is 4.0, at or below its 12-month low, and claims are down 14% on a year. No rise is under way, let alone a large one. Probability the gap reaches 0.5 or more and WTI is lower at 13 weeks: 0.02."
+   },
+   {
+    "id": "card5-Q6",
+    "text": "Realised 63-day volatility is 61% annualised, which is high. The 252-day range of 56 to 115 points to a thin market, but no daily 9% move is confirmed from the sheet. If yes, probability half the move is reversed: 0.40."
+   },
+   {
+    "id": "card5-Q7",
+    "text": "Positioning data is not held. The last 13 weeks' direction is down for both oil and copper, and cocoa has no data. Probability that direction continues at 13 weeks: oil 0.49, copper 0.44."
+   },
+   {
+    "id": "card5-Q8",
+    "text": "Exchange stocks are not on the sheet. HG at 5.38 is flat on the year and 21% below its 6.80 high. That is far below the path of a fourfold call, which would need about 15. Probability copper is higher at 13 weeks: 0.56."
+   },
+   {
+    "id": "card5-Q9",
+    "text": "CC_F has no observation, and the ratio and arrivals data are not available. Cocoa has likely mean-reverted since the 2024 peak. Probability cocoa is higher at 13 weeks: 0.50."
+   },
+   {
+    "id": "card5-Q10",
+    "text": "Oil's real index is 26.6, about the 64th percentile and well below the 2008 real peak. Copper's nominal 2026 high near 6.8 may also be a real high, but it is now 21% off it. No panel commodity is at a nominal high today. Probability of a new high at 13 weeks: 0.15."
+   }
+  ]
+ ]
+}

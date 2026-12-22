@@ -1,0 +1,111 @@
+[
+ {
+  "name": "Fed holds, stocks grind higher",
+  "story": "Jobs stay solid, unemployment near 4%, and the Fed keeps rates at or above 4.25% after its December hike. Profits and big-tech spending carry the S&P 500 past its recent dip. Stocks beat short Treasuries without a 4% net loss from here.",
+  "components": [
+   [
+    "C1_POLICY_LOWER",
+    "no"
+   ],
+   [
+    "C1_SPY_GT_SHY",
+    "yes"
+   ],
+   [
+    "C2_SPX_DOWN4",
+    "no"
+   ]
+  ],
+  "p": 0.58,
+  "priced": [
+   {
+    "id": "fed_priced_1y",
+    "sentence": "The 1-year yield sits 0.64 point above fed funds, so markets already price more hikes, not cuts, which fits this scenario."
+   },
+   {
+    "id": "vix_term",
+    "sentence": "Near-term VIX below 3-month VIX prices calm now, consistent with a steady grind higher."
+   }
+  ],
+  "wrong_if": "The Fed cuts by early December 2027, or the S&P 500 ends the window at least 4% below 7301.",
+  "assets": [
+   "SPY",
+   "SHY",
+   "XLK"
+  ]
+ },
+ {
+  "name": "Bear market forces Fed to cut",
+  "story": "Weak chips, banks and home builders spread into a broad sell-off. Tight credit and a strong dollar hit profits. The VIX jumps above 25, the S&P 500 ends over 10% lower, and the Fed reverses its hikes.",
+  "components": [
+   [
+    "C1_POLICY_LOWER",
+    "yes"
+   ],
+   [
+    "C3_SPX_DOWN10",
+    "yes"
+   ],
+   [
+    "C3_VIX_ABOVE25",
+    "yes"
+   ]
+  ],
+  "p": 0.06,
+  "priced": [
+   {
+    "id": "skew",
+    "sentence": "SKEW near 147 is in the lowest fifth, so crash protection is cheap and a deep fall is barely priced."
+   },
+   {
+    "id": "credit_priced",
+    "sentence": "Credit spreads pay little per unit of stock risk, which assumes no recession-style widening."
+   },
+   {
+    "id": "fed_priced_2y",
+    "sentence": "Two-year yields above fed funds price no easing cycle, the opposite of this scenario."
+   }
+  ],
+  "wrong_if": "The S&P 500 is above about 6570 in December 2027, or the Fed's target top is still at least 4.25%.",
+  "assets": [
+   "SPY",
+   "KBE",
+   "TLT"
+  ]
+ },
+ {
+  "name": "Inflation sticks, long yields climb",
+  "story": "Oil stays high, core inflation re-accelerates from 2.9%, and households expect more inflation. The Fed cannot cut, and the 10-year yield rises at least a quarter point above 4.99%, squeezing housing and long bonds.",
+  "components": [
+   [
+    "C1_CORE_CPI_UP",
+    "yes"
+   ],
+   [
+    "C1_POLICY_LOWER",
+    "no"
+   ],
+   [
+    "C2_Y10_UP25",
+    "yes"
+   ]
+  ],
+  "p": 0.15,
+  "priced": [
+   {
+    "id": "infl_priced",
+    "sentence": "A 2.15% 10-year breakeven assumes inflation settles near target, well below today's 3.7% headline CPI."
+   },
+   {
+    "id": "fed_priced_1y",
+    "sentence": "Hikes are priced, but only modestly relative to a renewed core-inflation rise."
+   }
+  ],
+  "wrong_if": "The 10-year yield is below 5.24% in early December 2027, or November 2027 core CPI runs below 2.89% year on year.",
+  "assets": [
+   "TLT",
+   "ITB",
+   "IEF"
+  ]
+ }
+]
