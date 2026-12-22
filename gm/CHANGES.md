@@ -171,6 +171,69 @@ plain words.
     (f) live line: build commit, eleven lines bit-identical evidence, code check, dry-run id, switch-on commit, first
         live run id with GATE R figures (months compared, correlation or largest difference) and the line's status.
 
+ADDENDUM 2026-12-21 to the entry "risk version gm-3.1.0-risk2" (referee's ruling on the build's findings,
+docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md section "ADDENDUM RULING 2026-12-21"; written BEFORE
+the independent code check and before any number of RISK2 exists; it changes no definition of RISK2, F1, F3, a
+measure, a pass mark, a verdict or locked data, so it is not a rule change made after a result: running count 13,
+unchanged).
+Found by the build (a8703bd) and checked by the referee:
+- the PC store local\work\free holds 17 of the 239 files (the 16 EIA files eia_{cl,ho,ng,rb}{1-4}.xls and
+  cb_au_f2_hist.xls) as xlsx content under the same name, because the PC has no xlrd (tools/bbgq/build_engine.py);
+- the zip work\free\gm_free_inputs.zip records, for every file, original_sha256 and the sha256 of the bytes shipped,
+  and lists the converted files;
+- the 239 lines of INPUT_MANIFEST_2026-12-10.txt give gm_engine.original_digest = 378d65b09c23d2342b4020071da030dc
+  633dc936ffd520525a5b41283a204414 = FREEZE_2026-11-28.json free_inputs_original_digest.
+So item 4's file-by-file check, as written, would stop on the frozen record's own store. Items 2, 3, 4, 5 and 8 (b)
+are read as follows.
+1. Item 4, input check (both PC jobs, gm_risk2_v1 and gm_risk2_gate_a_v1), in this order, every STOP before any input
+   is built:
+   (a) the manifest file's sha256 = ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76;
+   (b) work\free\gm_free_inputs.zip exists and its inputs_manifest.json can be read (zm); its sha256 is printed;
+   (c) gm_engine.original_digest(zm) = the freeze record's free_inputs_original_digest (378d65b0...);
+   (d) zm's file set = the manifest's 239 paths (raw/ prefix mapped as engine_ref.json maps it), and for each,
+       zm original_sha256 = the manifest's sha256;
+   (e) every file on disk under work\free\raw and work\free\research is listed; none of the 239 is missing;
+   (f) each file is "exact" if its sha256 = the manifest's, or "converted by record" if ALL of these hold: its name
+       ends in .xls; it is in zm["converted"]; zm's entry for it carries "converted"; and its sha256 on disk = zm's
+       "sha256" for it. Any other file that differs: STOP;
+   (g) printed: exact N, converted by record M (222 / 17 expected).
+   A STOP in (a)-(f) is item 8 (b) ("not run: registered inputs not available"). No other store, no original files
+   placed beside the store, no other conversion. Item 5's reproduction gate remains the check that the engine
+   computes the 2026-12-10 figures from these bytes.
+2. Item 2 gate (a) is met by both:
+   - the cloud form logged in docs/research/global_macro/review_2026-12-10/risk2_run/build_gates_cloud_2026-12-21.txt
+     (wrappers installed with the keys off = unwrapped, 24 of 24); and
+   - the PC job tools/bbgq/jobs/gm_risk2_gate_a_v1.py: 24 of 24 reference cells against engine_ref.json, difference
+     0, with the wrappers installed and the keys off, under the input check of item 1. It runs no risk config.
+   That job passes, and its report is committed, BEFORE the deciding job is queued. A failure follows item 8 (a).
+3. Item 2 gate (b): the truncation test with RISK2's keys on, run on the store restored from macro-data 264d0a2
+   (8 of 8 cut dates PASS, positions only, PASS/FAIL and cell counts printed), is accepted. Truncation is a property
+   of the code. Item 3 is read as: no return, cost, risk or other performance figure of RISK2, and no figure from which
+   one follows, before the deciding job. Positions compared and printed only as PASS/FAIL and cell counts, and counts of
+   F1's floored market-months, are not such figures.
+4. Item 2 gate (c), for the deciding run only: the full suite shows no failure except named tests that fail with the
+   same lines at a8703bd~1 on the same inputs, in code and test files the build did not change; and
+   tests/gm_risk2_smoke.py --full passes all its checks. Known at this addendum: without a cache gm_sources_smoke T6;
+   with the restored cache gm_store_smoke T2 and gm_sources_smoke T9. The code check runs both commits on both input
+   forms and lists the test ids. Item 9 (the live line) needs ALL TESTS PASSED with no exception: those tests belong to
+   D4 / D5, the live record's own code, and their cause is found in a separate piece of work.
+5. Item 4, platform: the job prints the PC's versions beside "first risk run (2026-12-10): not recorded" and beside
+   engine_ref.json's versions, labelled as engine_ref.json's (made 2026-11-27).
+6. Item 5: the 1975-2010 Sharpe of the incumbent and of gm-3.0.0-risk is GATED to 3 decimals: 1.429 and 1.284 (source:
+   the RESULT paragraph of the entry "risk candidate gm-3.0.0-risk"; CHECK_RISK_RUN.md recomputed 1.4292 and 1.2835).
+   The reproduction gate is then 22 figures plus the 2011-2026 csv within 1e-8.
+7. Item 6, trial log:
+   - the job appends the two RISK2 rows to a temporary copy of lib\gm\trials.csv (digest before and after printed,
+     book / pod rows 103, unchanged) and prints them as CSV lines;
+   - the lead appends those lines verbatim to gm/trials.csv in one commit, after which tests/holdout_smoke.py passes;
+   - the run check confirms the appended lines equal the printed ones byte for byte.
+8. Code changes needed (the builder makes them; the independent code check CHECK_RISK2_CODE.md covers this addendum):
+   - items 1 and 6 in the PC jobs;
+   - tests on invented data for each STOP of item 1 (a)-(f) and one PASS case with 17 recorded conversions;
+   - a planted mismatch of each of the two figures of item 6.
+   risk.py and run.py stay byte-identical; the jobs do not call run.check_manifest on the PC store.
+Running count of rule changes made after a result: 13.
+
 ## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
 Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily
 exchange-rate files (H.10, gm.panel.DEX, the first source of gm/panel.py fx_usd_value) ended on 2026-11-23. gm/panel.py
