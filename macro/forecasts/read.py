@@ -13,6 +13,19 @@ HEADINGS = ["Where the views lean and where they split", "Risk situations that a
 BANNED = ["buy", "sell", "should", "must", "will", "guarantee", "certain", "bullish", "bearish", "hawkish", "dovish",
           "regime", "alpha", "sharpe", "brier", "drawdown", "risk-on", "risk-off", "basis point", "skew", "convexity",
           "tailwind", "headwind"]
+# check S7: the forms of each banned word are refused too (whole words, any case)
+BANNED_FORMS = {
+    "buy": ["buy", "buys", "buying", "bought", "buyer", "buyers"],
+    "sell": ["sell", "sells", "selling", "sold", "seller", "sellers", "sell-off", "selloff"],
+    "should": ["should", "shouldn't"], "must": ["must", "mustn't"], "will": ["will", "won't", "it'll", "they'll"],
+    "guarantee": ["guarantee", "guarantees", "guaranteed", "guaranteeing"],
+    "certain": ["certain", "certainly", "certainty", "uncertain"],
+    "bullish": ["bullish", "bull"], "bearish": ["bearish", "bear"], "hawkish": ["hawkish", "hawk", "hawks"],
+    "dovish": ["dovish", "dove", "doves"], "regime": ["regime", "regimes"], "alpha": ["alpha", "alphas"],
+    "sharpe": ["sharpe"], "brier": ["brier"], "drawdown": ["drawdown", "drawdowns"],
+    "risk-on": ["risk-on", "risk on"], "risk-off": ["risk-off", "risk off"], "basis point": ["basis point", "basis points"],
+    "skew": ["skew", "skews", "skewed", "skewness"], "convexity": ["convexity", "convex"],
+    "tailwind": ["tailwind", "tailwinds"], "headwind": ["headwind", "headwinds"]}
 TOKEN = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
 SCRIPT_NOTE = "written by script this month"
 
@@ -71,14 +84,37 @@ def build_pack(f):
     pk.blocks[5] = "No move is active; the monitor portfolio is the %s baseline." % "{{baseline_mix}}"
     # 6 what would change
     ch = f.get("changes_pending") or []
-    pk.blocks[6] = (" ".join("%s: %s." % (x["what"], t("near_%d" % k, x["detail"])) for k, x in enumerate(ch, 1))
-                    or "No situation leg and no view is close to a change this month.")
+    s6 = []
+    for k, x in enumerate(ch, 1):                    # every number by token (check S6: no bare digits)
+        if x.get("change") == "on":
+            s6.append("%s would switch on if every leg reached %s (%s)." % (
+                t("near_name_%d" % k, x["name"]), t("near_thr_%d" % k, x["threshold"]), t("near_%d" % k, x["detail"])))
+        elif x.get("change") == "off":
+            s6.append("%s would switch off if a leg fell below %s (%s)." % (
+                t("near_name_%d" % k, x["name"]), t("near_thr_%d" % k, x["threshold"]), t("near_%d" % k, x["detail"])))
+        else:
+            s6.append("%s: %s." % (t("near_what_%d" % k, x.get("what", "")), t("near_%d" % k, x.get("detail", ""))))
+    for k, x in enumerate(f.get("views_near") or [], 1):  # 4.11 item 3 (6): views nearest to changing E1's lean
+        s6.append("The views' joint lean on %s (now %s) would change if %s of %s views with a stance moved one step." % (
+            t("vnear_item_%d" % k, x["item"]), t("vnear_now_%d" % k, x["now"]), t("vnear_k_%d" % k, x["k"]),
+            t("vnear_n_%d" % k, x["n"])))
+    pk.blocks[6] = " ".join(s6) or "No situation leg and no view is close to a change this month."
     # 7 scenarios
     sc = f.get("scenarios") or []
-    pk.blocks[7] = ("Judgement, scored live, no history. " + " ".join(
+    fcm = f.get("forecast_means") or {}               # check S6: the newest cycle's logged means of the six analysts
+    fc_line = ""
+    if fcm.get("cycle"):
+        for a, rows in sorted((fcm.get("means") or {}).items()):
+            for eid, hl, p in rows:
+                t("fc_%s_%s_%s" % (a, eid, hl.replace(" ", "_")), _pct(p))
+        fc_line = " The newest forecast cycle, %s with origin %s, logged %s answers from %s analysts." % (
+            t("fc_cycle", fcm["cycle"]), t("fc_origin", fcm.get("origin", "n/a")), t("fc_n", fcm.get("n", 0)),
+            t("fc_analysts", len(fcm.get("means") or {})))
+    pk.blocks[7] = ("Judgement, scored live, no history." + fc_line + " " + " ".join(
         "Scenario %s: %s, with a stated chance of %s." % (t("sc_n_%d" % k, k), t("sc_name_%d" % k, s["name"]),
                                                           t("sc_p_%d" % k, _pct(s["p"])))
-        for k, s in enumerate(sc, 1))) if sc else "Judgement, scored live, no history. No scenario was logged this cycle."
+        for k, s in enumerate(sc, 1))) if sc else ("Judgement, scored live, no history." + fc_line +
+                                                   " No scenario was logged this cycle.")
     # 8 scoreboard
     rows = f.get("scoreboard") or []
     parts = []
@@ -89,7 +125,7 @@ def build_pack(f):
         parts.append("%s." % nm)
     pk.blocks[8] = " ".join(parts + [STANDING])
     # 9 changes
-    pk.block9 = f.get("changed") or ["Nothing changed since last month that the script tracks."]
+    pk.block9 = f.get("changed") or ["Nothing changed since the last read that the script tracks."]
     pk.tokens["block9"] = "\n".join("- " + x for x in pk.block9)
     return pk
 
@@ -132,10 +168,12 @@ def check_text(text, pk, writer=True):
             fails.append("block %d: a digit outside a token" % i)
         if re.search(r"[\"\u201c\u201d]", bare):
             fails.append("block %d: a quotation mark outside a quote token" % i)
-        low = bare.lower()
+        low = bare.lower().replace("\u2019", "'")
         for w in BANNED:
-            if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(w), low):
-                fails.append("block %d: banned word '%s'" % (i, w))
+            for form in BANNED_FORMS.get(w, [w]):
+                if re.search(r"(?<![a-z'-])%s(?![a-z'-])" % re.escape(form), low):
+                    fails.append("block %d: banned word '%s' (as '%s')" % (i, w, form))
+                    break
         if i <= 8 and writer:
             n = len(re.findall(r"\S+", body))
             if not 30 <= n <= 150:

@@ -166,9 +166,9 @@ def close_and_near(scores, month, sits=None):
     for sid, (st, ls) in legs_now(scores, month, S).items():
         if st == "off" and ls and all(x is not None and x >= SP.OFF for x in ls):
             close.add(sid)
-            near.append({"what": "%s would switch on if every leg reached 65" % S[sid]["name"],
-                         "detail": "legs below 65: %d of %d" % (sum(x < SP.ON for x in ls), len(ls))})
+            near.append({"name": S[sid]["name"], "change": "on", "threshold": "%g" % SP.ON,
+                         "detail": "legs below %g: %d of %d" % (SP.ON, sum(x < SP.ON for x in ls), len(ls))})
         elif st == "on":
-            near.append({"what": "%s would switch off if a leg fell below 55" % S[sid]["name"],
-                         "detail": "lowest leg %.0f" % min(ls)})
+            near.append({"name": S[sid]["name"], "change": "off", "threshold": "%g" % SP.OFF,
+                         "detail": "lowest leg %.0f" % min(x for x in ls if x is not None)})
     return close, near

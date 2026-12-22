@@ -2,9 +2,16 @@
 (cache/forecast). Every loader drops observations dated after `cut` (the origin o) BEFORE anything is computed.
 
 Value of a series on day d = its last observation dated on or before d, if no older than 5 calendar days (daily) or 8
-(weekly: WALCL, WTREGEN); otherwise missing. Monthly series: month m counts on d when (a) its lag has passed
-(CPILFENS: last day of m + 15 calendar days; UNRATE_FR: + 7; GS10, GS2: 0 = the file holds it) and (b) it is in the
-store (live: the store at the run; history: (a) alone, as 4.6 item 1 allows where no ALFRED vintage date is held)."""
+(weekly: WALCL, WTREGEN); otherwise missing (the 5-day rule is unchanged by 4.20: the Fed's H.10 rates, published a
+week late, therefore have no value at a live origin; 4.20 item 1). Monthly series: month m counts on d when (a) its lag
+has passed (CPILFENS: last day of m + 15 calendar days; UNRATE_FR: + 7; GS10, GS2: 0 = the file holds it) and (b) it
+is in the store. Live origins: (a) and (b), (b) = the month is in the store at the run. History (4.7 as clarified by
+4.20 item 2): "month m counts by rule (a) alone; ALFRED's first-vintage dates are not used. Past origins at which a
+release came after its lag therefore count that month a few days early (a limit, stated in 4.17)." m_h (4.20 item 3)
+is frozen at the cycle by rule (a) applied to o+h as projected by the NYSE holiday rules.
+
+Refused series (4.20 item 5, macro/forecasts/void.json "refused_series": CC_F, cocoa, a set-aside market): never read.
+Data.rows() raises RefusedSeries for the name, and no file named after it (D_CC_F.csv, CC_F.csv) is ever opened."""
 import csv
 import datetime as dt
 import os
@@ -12,6 +19,14 @@ import os
 import numpy as np
 
 from . import cal as C
+from .events import void_spec
+
+REFUSED = void_spec()[1]                                 # 4.20 item 5: series the code never reads
+REFUSED_FILES = {f % n for n in REFUSED for f in ("D_%s.csv", "%s.csv")}
+
+
+class RefusedSeries(RuntimeError):
+    """A set-aside market's series was asked for (4.20 item 5)."""
 
 MAXAGE = {"daily": 5, "weekly": 8}
 MONTHLY_LAG = {"CPILFENS": 15, "UNRATE_FR": 7, "GS10": 0, "GS2": 0, "FEDFUNDS": 0, "TB3MS": 0}
@@ -61,6 +76,8 @@ def series_map(events):
     """name -> (file, store, frequency) from events_v1.json (+ EXTRA). FEDTARGET is two files."""
     out = {}
     for k, s in events["series"].items():
+        if k in REFUSED:
+            continue
         sf = s["store_file"]
         if k == "FEDTARGET":
             out[k] = (("DFEDTARU.csv", "DFEDTAR.csv"), "forecast", "daily")
@@ -81,6 +98,8 @@ class Data:
         self._c = {}
 
     def _file(self, store, fn):
+        if fn in REFUSED_FILES:
+            raise RefusedSeries("refused: %s is a set-aside market's file (4.20 item 5)" % fn)
         p = os.path.join(self.dirs[store], fn)
         if not os.path.exists(p) or os.path.getsize(p) == 0:
             return []
@@ -91,6 +110,8 @@ class Data:
 
     def rows(self, name):
         """[(date, value)] of a series, cut applied."""
+        if name in REFUSED:
+            raise RefusedSeries("refused: %s is a set-aside market (4.20 item 5)" % name)
         if name in self._c:
             return self._c[name]
         fn, store, _f = self.smap[name]

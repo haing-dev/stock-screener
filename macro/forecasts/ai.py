@@ -164,6 +164,8 @@ def check_run(raw, pinned=P.PINNED_MODEL):
         return False, "no init record", res or {}
     if init.get("tools") or init.get("mcp_servers"):
         raise ToolsPresent("tools present: tools %s, MCP servers %s" % (init.get("tools"), init.get("mcp_servers")))
+    if init.get("tools") != [] or init.get("mcp_servers") != []:      # check S3: both keys present and equal to []
+        return False, "init record without an empty tools / mcp_servers list", res or {}
     if res is None:
         return False, "no result record", {}
     asst = [x for x in raw["lines"] if x.get("type") == "assistant"]

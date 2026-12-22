@@ -50,6 +50,31 @@ def load(path=EVENTS_PATH, want=EVENTS_SHA256):
     return d, h
 
 
+VOID_PATH = os.path.join(HERE, "void.json")
+
+
+def void_spec(path=VOID_PATH):
+    """macro/forecasts/void.json -> (set of void event ids, set of refused series names)."""
+    if not os.path.exists(path):
+        return set(), set()
+    d = json.load(open(path))
+    return set(d.get("void", [])), set(d.get("refused_series", []))
+
+
+def effective(events, path=VOID_PATH):
+    """The events a cycle works with (4.20 item 5): voided events removed, refused series removed from the series
+    list. The file itself and its sha256 are unchanged; this is a view of it."""
+    void, refused = void_spec(path)
+    out = dict(events)
+    out["events"] = [e for e in events["events"] if e["id"] not in void]
+    out["series"] = {k: v for k, v in events["series"].items() if k not in refused}
+    for e in out["events"]:
+        bad = [s for s in e["series"] if s in refused]
+        if bad:
+            raise ValueError("event %s reads refused series %s but is not void" % (e["id"], bad))
+    return out
+
+
 def hlabel(h):
     """Horizon as stored in the ledger: '4', '13', '52' or the window's own label ('to X', ...)."""
     return str(h)

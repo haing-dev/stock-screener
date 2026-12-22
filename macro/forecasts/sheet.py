@@ -13,7 +13,8 @@ from . import cal as C
 from . import resolve as RS
 from .data import MONTHLY_LAG, counting_months, month_end, mstr
 
-SHEET_VERSION = "sheet-1.0.0"
+SHEET_VERSION = "sheet-1.1.0"                 # 1.1.0: 'today: no reading' (4.20 item 1); void events and refused series left out
+CFTC_LINE = "not held in any store (shown as not held; the positioning part is logged text)"   # 4.20 item 7
 TILE_LAG = {"CPI": 15, "UNRATE": 7}          # tiles reading these monthly series follow 4.6 item 1 on the sheet
 
 
@@ -264,7 +265,7 @@ def event_extras(ctx, ev, F):
         a = ctx.at(RS.TREND_GOES_ON[eid], np.array([n, n - 63]))
         x["change_63_pct"] = r6(100 * (a[0] / a[1] - 1))
         if eid == "C5_WTI_TREND_GOES_ON":
-            x["CFTC_net_speculative_length"] = "not held in any store (shown as not held; the positioning part is logged text)"
+            x["CFTC_net_speculative_length"] = CFTC_LINE
     return x
 
 
@@ -283,8 +284,9 @@ def build(ctx, events, events_sha, rates_by_event, frozen, board, header):
             r = rates_by_event[ev["id"]][hl]
             hs.append({"h": hl, "due_about": _due(o, hl, F), "usual_rate": r6(r["usual_rate"]), "usual_n": r["usual_n"],
                        "trend_rate": r6(r["trend_rate"]), "trend_n": r["trend_n"],
-                       "today": "up" if r["trend_sign"] == 1 else "down" if r["trend_sign"] == -1 else None,
-                       "trend_rate_fell_back": r["fell_back"], "no_baseline": r["no_baseline"]})
+                       "today": "up" if r["trend_sign"] == 1 else "down" if r["trend_sign"] == -1 else "no reading",
+                       "trend_rate_fell_back": r["fell_back"], "trend_note": r.get("trend_note", ""),
+                       "no_baseline": r["no_baseline"]})
         evb.append({"id": ev["id"], "sentence": ev["sentence"], "shows": ev["sheet_shows"],
                     "quantities": event_extras(ctx, ev, F), "horizons": hs})
         if ev["id"] == "C4_UP_TO_EXPIRY":
@@ -331,7 +333,8 @@ def to_md(sheet):
         for hz in e["horizons"]:
             L.append("  h=%s due about %s | usual rate %s (n %s) | trend rate %s (n %s, today %s)%s%s" % (
                 hz["h"], hz["due_about"], hz["usual_rate"], hz["usual_n"], hz["trend_rate"], hz["trend_n"],
-                hz["today"], " | trend rate fell back to usual" if hz["trend_rate_fell_back"] else "",
+                hz["today"], (" | " + (hz.get("trend_note") or "trend rate fell back to usual"))
+                if hz["trend_rate_fell_back"] else "",
                 " | no baseline" if hz["no_baseline"] else ""))
     L.append("")
     L.append("4. CALENDAR: " + canonical(sheet["calendar"]))

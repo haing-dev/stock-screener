@@ -1,1 +1,11 @@
-{"void": [], "note": "event ids voided by a referee after the first logged cycle (4.6 item 6, 4.15); none at monitor-3.0.0"}
+{
+ "void": ["C5_COCOA_UP", "C5_COCOA_TREND_GOES_ON"],
+ "entries": [
+  {"id": "C5_COCOA_UP", "status": "void from the start", "since": "monitor-3.0.0, 4.20 item 5 (before any logged cycle)",
+   "reason": "cocoa is one of the 45 markets set aside for one later run of the strategy book (tools/bbgq/untouched_markets.csv); no statistic of its history may be computed before that run"},
+  {"id": "C5_COCOA_TREND_GOES_ON", "status": "void from the start", "since": "monitor-3.0.0, 4.20 item 5 (before any logged cycle)",
+   "reason": "as C5_COCOA_UP"}
+ ],
+ "refused_series": ["CC_F"],
+ "note": "Events listed here are never asked, logged, resolved or given a usual or trend rate; refused series are never fetched, stored, shown or read (the code refuses them by name). Ids a referee voids after a logged cycle (4.6 item 6, 4.15) are added with their own status. events_v1.json and its sha256 are unchanged."
+}

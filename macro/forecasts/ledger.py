@@ -3,11 +3,13 @@ sha256 of every part-4 file as last written by this code; before any step the fi
 stops ("LEDGER CHANGED", 4.15) if a row was changed or removed or a file was added by anything else. views_ledger.csv
 (part 3) is not part 4's and is not checked here. Files under forecast_packs/, reads/ and checkpoints/ are written once
 and never rewritten."""
+import contextlib
 import csv
 import hashlib
 import io
 import json
 import os
+import subprocess
 
 MANIFEST = "forecasts_manifest.json"
 COLS = {
@@ -16,7 +18,7 @@ COLS = {
                              "ai_calls", "discards", "tokens_in", "tokens_out"],
     "forecasts_ledger.csv": ["cycle", "origin", "analyst", "event_id", "horizon", "end_rule", "p_run1", "p_run2",
                              "p_run3", "n_valid_runs", "n_replaced", "p", "usual_rate", "usual_n", "trend_sign",
-                             "trend_rate", "trend_n", "status", "late", "sheet_sha256", "events_sha256",
+                             "trend_rate", "trend_n", "trend_note", "status", "late", "sheet_sha256", "events_sha256",
                              "prompt_sha256", "card_sha256", "model_id"],
     "forecast_outcomes.csv": ["cycle", "event_id", "horizon", "end_day", "resolved_utc", "run_id", "outcome", "status",
                               "reason", "values_used", "store_commits"],
@@ -32,6 +34,10 @@ COLS = {
     "model_changes.csv": ["date", "first_cycle", "old_id", "new_id", "reason", "code_version"],
 }
 WRITE_ONCE_DIRS = ("forecast_packs", "reads", "checkpoints")
+
+
+MANIFEST_NOTE = ("4.20 item 4: forecasts_manifest.json holds the sha256 of every part-4 file as last written by the code; "
+                 "it is the one part-4 file that is rewritten (at every write).")
 
 
 class LedgerChanged(RuntimeError):
@@ -75,6 +81,68 @@ class Ledger:
         if bad:
             raise LedgerChanged("LEDGER CHANGED: " + "; ".join(bad[:10]))
         return True
+
+    def check_history(self, refs=("HEAD", "HEAD~1")):
+        """Check S8: the manifest alone cannot catch a CSV edited together with it. For each ref that exists in the
+        checkout's git history (the previous commits of monitor-record), the bytes of each part-4 CSV there must be a
+        prefix of the current file, and every file under forecast_packs/, reads/ and checkpoints/ there must be
+        unchanged and still present. -> number of refs checked. Raises LedgerChanged."""
+        if not os.path.isdir(os.path.join(self.root, ".git")):
+            return 0
+        done, bad = 0, []
+        for ref in refs:
+            ls = subprocess.run(["git", "-C", self.root, "ls-tree", "-r", "--name-only", ref], capture_output=True,
+                                text=True)
+            if ls.returncode != 0:
+                continue
+            done += 1
+            for rel in ls.stdout.split("\n"):
+                rel = rel.strip()
+                if not rel or rel == MANIFEST:
+                    continue
+                csv_file = rel in COLS
+                once = rel.split("/")[0] in WRITE_ONCE_DIRS
+                if not (csv_file or once):
+                    continue
+                old = subprocess.run(["git", "-C", self.root, "show", "%s:%s" % (ref, rel)], capture_output=True).stdout
+                p = os.path.join(self.root, rel)
+                if not os.path.exists(p):
+                    bad.append("%s removed since %s" % (rel, ref))
+                    continue
+                cur = open(p, "rb").read()
+                if csv_file and not cur.startswith(old):
+                    bad.append("%s: rows changed or removed since %s" % (rel, ref))
+                if once and cur != old:
+                    bad.append("%s: changed since %s (written once)" % (rel, ref))
+        if bad:
+            raise LedgerChanged("LEDGER CHANGED: " + "; ".join(bad[:10]))
+        return done
+
+    @contextlib.contextmanager
+    def transaction(self):
+        """Check S2: a cycle is written whole or not at all. Inside the block, appends and write-once files are kept
+        only if the block ends without an exception; otherwise every part-4 file and the manifest are put back."""
+        snap = {}
+        for name in list(COLS) + [MANIFEST]:
+            p = os.path.join(self.root, name)
+            snap[name] = open(p, "rb").read() if os.path.exists(p) else None
+        before = set(self._part4_files())
+        man = json.loads(json.dumps(self.man))
+        try:
+            yield self
+        except BaseException:
+            for rel in set(self._part4_files()) - before:
+                os.remove(os.path.join(self.root, rel))
+            for name, b in snap.items():
+                p = os.path.join(self.root, name)
+                if b is None:
+                    if os.path.exists(p):
+                        os.remove(p)
+                else:
+                    with open(p, "wb") as f:
+                        f.write(b)
+            self.man = man
+            raise
 
     def _record(self, rel):
         self.man["files"][rel] = _sha(open(os.path.join(self.root, rel), "rb").read())
@@ -120,6 +188,19 @@ class Ledger:
         with open(p, "wb") as f:
             f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
         self._record(rel)
+
+
+def record_model_change(led, date, first_cycle, old_id, new_id, reason, code_version):
+    """Check S11: the writer of model_changes.csv (4.5 item 9, 4.12). Called once, by the logged code version that
+    changes the pinned model id (prompts.PINNED_MODEL), before that version's first cycle. -> rows written (0 if the
+    same change is already recorded)."""
+    for r in led.rows("model_changes.csv"):
+        if r["old_id"] == old_id and r["new_id"] == new_id and r["first_cycle"] == str(first_cycle):
+            return 0
+    if not (old_id and new_id and old_id != new_id and reason and code_version):
+        raise ValueError("a model change needs an old id, a different new id, a reason and the code version")
+    return led.append("model_changes.csv", [{"date": date, "first_cycle": first_cycle, "old_id": old_id,
+                                             "new_id": new_id, "reason": reason, "code_version": code_version}])
 
 
 def _cell(v):

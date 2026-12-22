@@ -11,7 +11,8 @@ import time
 import pandas as pd
 
 NEW_FRED = ["DEXUSEU", "DEXJPUS", "T5YIFR", "DFEDTARU", "DFEDTAR"]
-NEW_YAHOO = ["HG=F", "CC=F", "ITB", "IYT", "XRT", "SMH", "IGV", "VOX", "KRE", "KIE", "ITA", "XBI", "XME", "GDX", "IYR"]
+# CC=F (cocoa) is NOT fetched: a set-aside market (4.20 item 5; void.json refused_series); fetch refuses it by name.
+NEW_YAHOO = ["HG=F", "ITB", "IYT", "XRT", "SMH", "IGV", "VOX", "KRE", "KIE", "ITA", "XBI", "XME", "GDX", "IYR"]
 SAME_YAHOO = ["SPY", "SHY", "IEF", "TLT", "GLD", "EFA", "IWM", "HYG", "KBE", "EEM",
               "XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLB", "XLU"]
 SAME_FRED = ["DGS2", "DCOILWTICO"]
@@ -19,6 +20,11 @@ SAME_FRED = ["DGS2", "DCOILWTICO"]
 
 def fname_yahoo(sym):
     return "D_%s.csv" % re.sub(r"[^A-Za-z0-9]", "_", sym)
+
+
+def _refused(name):
+    from .data import REFUSED_FILES
+    return name in REFUSED_FILES
 
 
 def _read(path):
@@ -61,6 +67,9 @@ def run(out, log=print, fred=None, yahoo=None, sleep=0.6):
         yahoo = yahoo or FR.yahoo_daily
     man = {"fetched": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "files": {}}
     for sid in NEW_FRED + SAME_FRED:
+        if _refused(sid + ".csv"):
+            man["files"][sid + ".csv"] = {"ok": False, "error": "refused (set-aside market, 4.20 item 5)"}
+            continue
         try:
             man["files"][sid + ".csv"] = save_guarded(out, sid + ".csv", fred(sid), values=True)
         except Exception as e:  # noqa: BLE001
@@ -68,6 +77,9 @@ def run(out, log=print, fred=None, yahoo=None, sleep=0.6):
         time.sleep(sleep)
     for sym in NEW_YAHOO + SAME_YAHOO:
         nm = fname_yahoo(sym)
+        if _refused(nm):
+            man["files"][nm] = {"ok": False, "error": "refused (set-aside market, 4.20 item 5)"}
+            continue
         try:
             man["files"][nm] = save_guarded(out, nm, yahoo(sym), values=False)
         except Exception as e:  # noqa: BLE001
@@ -83,12 +95,25 @@ def run(out, log=print, fred=None, yahoo=None, sleep=0.6):
     return man
 
 
+def as_registered(first, registered):
+    """4.20 item 6: a registered first date given as the first day of a month means that month; a file whose first
+    observation lies in the registered month (or earlier) is as registered. Other registered dates: on or before."""
+    if len(registered) >= 10 and registered[8:10] == "01":
+        return first[:7] <= registered[:7]
+    return first[:len(registered)] <= registered
+
+
 def first_dates_report(out, events, log=print):
-    """Dry cycle (4.6 item 2): every file's first and last date against EVENT_SOURCES / events_v1.json first_date."""
+    """Dry cycle (4.6 item 2): every file's first and last date against EVENT_SOURCES / events_v1.json first_date.
+    Refused series (4.20 item 5) are listed as such and never opened."""
+    from .data import REFUSED
     lines = []
     for k, s in sorted(events["series"].items()):
         fn = s["store_file"].split("->")[-1].split(":")[-1].strip()
         if "forecast-data" not in s["store_file"]:
+            continue
+        if k in REFUSED:
+            lines.append("%s: void from the start, not fetched (set-aside market, 4.20 item 5)" % k)
             continue
         files = ["DFEDTARU.csv", "DFEDTAR.csv"] if k == "FEDTARGET" else [fn]
         for f in files:
@@ -97,7 +122,7 @@ def first_dates_report(out, events, log=print):
                 lines.append("%s %s: MISSING" % (k, f))
                 continue
             first = str(x.index[0].date())
-            late = first[:len(s["first_date"])] > s["first_date"] and k != "FEDTARGET"
+            late = (not as_registered(first, s["first_date"])) and k != "FEDTARGET"
             lines.append("%s %s: %s..%s (registered first %s)%s" % (k, f, first, str(x.index[-1].date()),
                                                                     s["first_date"], "  LATER THAN REGISTERED" if late else ""))
     for l in lines:

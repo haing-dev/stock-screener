@@ -39,23 +39,33 @@ def past(ctx, ev):
     return out
 
 
+NO_READING = "none"
+NOTE_NO_READING = "trend rate fell back: no reading at o"
+NOTE_FEW = "trend rate fell back: fewer than %d past origins in today's group" % MIN_T
+
+
 def rates(ctx, ev, today_sign, pst=None):
-    """-> {hl: {usual_rate, usual_n, trend_rate, trend_n, trend_sign, fell_back, no_baseline}}."""
+    """-> {hl: {usual_rate, usual_n, trend_rate, trend_n, trend_sign, fell_back, trend_note, no_baseline}}.
+    4.7 as clarified by 4.20 item 1 (check M1, option A): if today's trend reading cannot be computed at o (a value it
+    reads is missing by the value rule), today's sign is 'none', t = u, and the row is logged 'trend rate fell back: no
+    reading at o'. With a reading, fewer than MIN_T past origins in today's group also give t = u."""
     pst = pst if pst is not None else past(ctx, ev)
     res = {}
+    no_reading = today_sign is None or np.isnan(today_sign)
     for hl, x in pst.items():
         n = len(x["y"])
         u = float(np.mean(x["y"])) if n else None
-        sg = None if today_sign is None or np.isnan(today_sign) else int(today_sign)
-        if sg is not None and n:
+        sg = NO_READING if no_reading else int(today_sign)
+        if not no_reading and n:
             m = x["sign"] == sg
             tn = int(m.sum())
             t = float(np.mean(x["y"][m])) if tn else None
         else:
             tn, t = 0, None
-        fell = tn < MIN_T
+        fell = no_reading or tn < MIN_T
+        note = NOTE_NO_READING if no_reading else (NOTE_FEW if fell else "")
         res[hl] = {"usual_rate": u, "usual_n": n, "trend_sign": sg, "trend_rate": u if fell else t,
-                   "trend_n": tn, "fell_back": fell, "no_baseline": n < MIN_U}
+                   "trend_n": tn, "fell_back": fell, "trend_note": note, "no_baseline": n < MIN_U}
     return res
 
 

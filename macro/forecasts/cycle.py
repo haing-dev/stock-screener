@@ -72,7 +72,7 @@ def frozen_json(F):
 def frozen_from_json(j):
     F = {"asked": {h: np.array([a]) for h, a in j["asked"].items()}}
     for k, v in j.items():
-        if k in ("asked", "rates", "dark"):
+        if k in ("asked", "rates", "dark", "no_reading"):
             continue
         if k in ("top", "bottom"):
             F[k] = [v]
@@ -102,15 +102,18 @@ def dark(ctx_o, ev, F, o):
 # ------------------------------------------------------------------ preparing a cycle (no AI)
 def prepare(monitor_dir, forecast_dir, o, header, board_fn=None, log=print):
     """-> dict(sheet, sheet_md, fp, frozen, rates, past, events, sha, dark). board_fn(o) -> board block or None."""
-    events, sha = E.load()
+    events_all, sha = E.load()
+    events = E.effective(events_all)                 # 4.20 item 5: void events and refused series never enter a cycle
     sm = series_map(events)
     ctx = RS.Ctx(Data(monitor_dir, forecast_dir, sm, cut=o))
     if not ctx.n or ctx.days[-1] != o:
         raise ValueError("origin %s is not the last NYSE day of the truncated store" % o)
-    frozen, rates, past, darkr = {}, {}, {}, {}
+    frozen, rates, past, darkr, nor = {}, {}, {}, {}, {}
     i0 = ctx.n - 1
     for ev in events["events"]:
         F = RS.freeze(ctx, ev, np.array([i0]))
+        if np.isnan(F["trend_sign"][0]):             # 4.20 item 1: no reading at o; frozen.json records why
+            nor[ev["id"]] = RS.no_reading_why(ctx, ev, F, i0)
         why = dark(ctx, ev, F, o)
         if why:
             darkr[ev["id"]] = why
@@ -123,7 +126,7 @@ def prepare(monitor_dir, forecast_dir, o, header, board_fn=None, log=print):
     sheet = SH.build(ctx, events, sha, rates, frozen, board, header)
     md = SH.to_md(sheet)
     return {"sheet": sheet, "sheet_md": md, "fp": SH.fingerprint(sheet), "frozen": frozen, "rates": rates,
-            "past": past, "events": events, "sha": sha, "dark": darkr, "ctx": ctx}
+            "past": past, "events": events, "sha": sha, "dark": darkr, "no_reading": nor, "ctx": ctx}
 
 
 # ------------------------------------------------------------------ analysts
@@ -154,7 +157,8 @@ def logged_rows(analyst, runs, items, rates, cyc, o, late, fp, sha, prompt_sha, 
                      "end_rule": END_RULE.get(hl, "o+%d" % E.H_DAYS.get(hl, 0)), "p_run1": ps[0], "p_run2": ps[1],
                      "p_run3": ps[2], "n_valid_runs": len(valid), "n_replaced": nrep, "p": p,
                      "usual_rate": rt["usual_rate"], "usual_n": rt["usual_n"], "trend_sign": rt["trend_sign"],
-                     "trend_rate": rt["trend_rate"], "trend_n": rt["trend_n"], "status": status, "late": late,
+                     "trend_rate": rt["trend_rate"], "trend_n": rt["trend_n"], "trend_note": rt.get("trend_note", ""),
+                     "status": status, "late": late,
                      "sheet_sha256": fp, "events_sha256": sha, "prompt_sha256": prompt_sha, "card_sha256": card_sha,
                      "model_id": model})
     return rows, repl_total
@@ -225,7 +229,8 @@ def write_cycle(led, prep, analysts, scen, cyc, saturday, run, late, model, cli,
     led.write_once(base + "sheet.json", SH.canonical(prep["sheet"]))
     led.write_once(base + "sheet.md", prep["sheet_md"])
     led.write_once(base + "events_v1.sha256", prep["sha"] + "\n")
-    fz = {eid: dict(SH_frozen(F), rates=prep["rates"][eid], dark=prep["dark"].get(eid)) for eid, F in prep["frozen"].items()}
+    fz = {eid: dict(SH_frozen(F), rates=prep["rates"][eid], dark=prep["dark"].get(eid),
+                    no_reading=prep.get("no_reading", {}).get(eid)) for eid, F in prep["frozen"].items()}
     led.write_once(base + "frozen.json", json.dumps(fz, sort_keys=True, indent=1))
     for a, x in analysts.items():
         led.write_once(base + "prompts/%s.txt" % a, x["pack"])

@@ -2,7 +2,10 @@
 path serves live resolution (4.6) and the past origins of the baselines (4.7): every function takes a Ctx (a store,
 cut or not), an array I of origin positions on the NYSE calendar, and the frozen values F made by freeze().
 
-Arrays: y = 1.0 (happened) / 0.0 (not) / NaN (cannot be computed); trend sign = +1 (up, zero included) / -1 / NaN."""
+Arrays: y = 1.0 (happened) / 0.0 (not) / NaN (cannot be computed); trend sign = +1 (up, zero included) / -1 / NaN.
+A NaN trend sign at o is "no reading" (4.7 as clarified by 4.20 item 1): today's sign 'none', t = u, logged 'trend rate
+fell back: no reading at o' (baselines.rates). Monthly counting months follow rule (a) of 4.6 item 1 alone at past
+origins (4.20 item 2) and for the frozen m_h (4.20 item 3)."""
 import datetime as dt
 
 import numpy as np
@@ -20,16 +23,16 @@ HORIZON_EVENTS_LEVEL = {   # "X(o+h) op X(o)" events: (series, op) with op 'gt' 
     "C1_POLICY_LOWER": ("FEDTARGET", "lt"), "C1_Y10_UP": ("DGS10", "gt"), "C1_USD_DOWN": ("DTWEXBGS", "lt"),
     "C1_GOLD_UP": ("GLD", "gt"), "C1_COPPER_UP": ("HG_F", "gt"), "C2_EUR_UP": ("DEXUSEU", "gt"),
     "C2_YEN_UP": ("DEXJPUS", "lt"), "C2_FWD_INFL_UP": ("T5YIFR", "gt"), "C4_VIX_UP": ("VIXCLS", "gt"),
-    "C4_FED_ASSETS_UP": ("WALCL", "gt"), "C4_SPX_UP_13W": ("GSPC", "gt"), "C5_WTI_UP": ("DCOILWTICO", "gt"),
-    "C5_COCOA_UP": ("CC_F", "gt")}
+    "C4_FED_ASSETS_UP": ("WALCL", "gt"), "C4_SPX_UP_13W": ("GSPC", "gt"), "C5_WTI_UP": ("DCOILWTICO", "gt")}
 TREND252 = {"C1_POLICY_LOWER": "FEDTARGET", "C1_Y10_UP": "DGS10", "C1_USD_DOWN": "DTWEXBGS", "C1_GOLD_UP": "GLD",
             "C1_COPPER_UP": "HG_F", "C2_Y10_UP25": "DGS10", "C2_EUR_UP": "DEXUSEU", "C2_FWD_INFL_UP": "T5YIFR",
             "C2_US_ALL_FALL": "GSPC", "C2_SPX_DOWN4": "GSPC", "C3_SPX_DOWN10": "GSPC", "C4_FALL3_IN_4W": "GSPC",
             "C4_FALL10_IN_13W": "GSPC", "C4_VIX_UP": "VIXCLS", "C4_UP_TO_EXPIRY": "GSPC",
             "C4_DOWN_AFTER_EXPIRY": "GSPC", "C4_SEASON_TO_JAN15": "GSPC", "C4_SEASON_FALL5": "GSPC",
-            "C4_FED_ASSETS_UP": "WALCL", "C4_SPX_UP_13W": "GSPC", "C5_WTI_UP": "DCOILWTICO", "C5_COCOA_UP": "CC_F"}
-TREND_GOES_ON = {"C5_WTI_TREND_GOES_ON": "DCOILWTICO", "C5_COPPER_TREND_GOES_ON": "HG_F",
-                 "C5_COCOA_TREND_GOES_ON": "CC_F"}
+            "C4_FED_ASSETS_UP": "WALCL", "C4_SPX_UP_13W": "GSPC", "C5_WTI_UP": "DCOILWTICO"}
+TREND_GOES_ON = {"C5_WTI_TREND_GOES_ON": "DCOILWTICO", "C5_COPPER_TREND_GOES_ON": "HG_F"}
+# C5_COCOA_UP and C5_COCOA_TREND_GOES_ON are void from the start (4.20 item 5, void.json): no rule for them here, and
+# their series CC_F is refused by data.Data.
 WINDOWS = {"to X", "X to X+5", "to J", "J to XM+1", "month M+3"}
 
 
@@ -163,8 +166,10 @@ def _max_fall(v):
 
 # ------------------------------------------------------------------ frozen choices (4.6 item 3)
 def _move_choice(ctx, i):
-    """C3_MOVE_EXTENDS at position i: markets with 252 observations before o and a full 126-day return history;
-    -> (k, r, s, z) of the largest |z| (ties: list order), or None when fewer than 5 qualify."""
+    """C3_MOVE_EXTENDS at position i: markets with 252 observations before o and a value BY THE VALUE RULE of 4.6 item
+    1 on each of the 127 NYSE days to o (4.20 item 1: at live origins the Fed's H.10 rates, published a week late, cannot
+    qualify; at past origins the store holds them, a limit stated in 4.17); -> (k, r, s, z) of the largest |z| (ties:
+    list order), or None when fewer than 5 qualify."""
     if i < 126:
         return None
     o = ctx.ci[i]
@@ -266,7 +271,9 @@ def _plus_any(cal, o, k):
 
 
 def _counting_months_a(qdays, lag):
-    """m_h by rule (a) alone (the month's lag has passed by o+h): the last month m with month_end(m) + lag <= q."""
+    """m_h by rule (a) alone (4.20 item 3: "m_h is frozen at the cycle by rule (a) of 4.6 item 1 applied to o+h as
+    projected by the NYSE holiday rules (rule (b) cannot be known at o)"): the last month m with month_end(m) + lag <= q.
+    The answer resolves when month m_h is in the file; still missing 8 weeks after the end day = 'not scorable'."""
     out = []
     for q in qdays:
         d = C.to_date(int(q)) - dt.timedelta(days=lag)
@@ -360,13 +367,29 @@ def trend_at(ctx, ev, I, F):
     raise KeyError("no trend reading for %s" % eid)
 
 
+def no_reading_why(ctx, ev, F, i):
+    """Why today's trend reading is missing at position i (4.20 item 1, recorded in frozen.json): the daily or weekly
+    series the event reads that have no value by the value rule at o, with their last observation dated on or before o."""
+    miss = []
+    for nm in series_read(ev, F, 0):
+        if ctx.data.freq(nm) == "monthly":
+            continue
+        if np.isnan(ctx.at(nm, np.array([i]))[0]):
+            last = ctx.data.last_date(nm)
+            miss.append("%s (last observation %s)" % (nm, last.isoformat() if last else "none"))
+    if miss:
+        return "no value by the value rule of 4.6 item 1 at o for " + ", ".join(miss)
+    return "a value its look-back reads is missing by the value rule of 4.6 item 1"
+
+
 def _netliq(ctx, J):
     """N(d) = WALCL(d) - WTREGEN(d) - 1000 x RRPONTSYD(d), millions of dollars."""
     return ctx.at("WALCL", J) - ctx.at("WTREGEN", J) - 1000.0 * ctx.at("RRPONTSYD", J)
 
 
 def _leaders_count(ctx, J):
-    """Count over ITB, IYT, XRT of close(j) <= 0.80 x max close over the 252 NYSE days ending at j."""
+    """Count over ITB, IYT, XRT of close(j) <= 0.80 x max close over the 252 NYSE days ending at j. A fund counts only
+    with a full look-back: a value on the window's first day and on j (check S5); else the count is NaN."""
     out = []
     for j in np.asarray(J):
         if j < 251 or j >= ctx.n:
@@ -375,7 +398,7 @@ def _leaders_count(ctx, J):
         c, bad = 0, False
         for nm in LEADERS:
             w = ctx.at(nm, np.arange(j - 251, j + 1))
-            if np.isnan(w[-1]) or np.isnan(w).all():
+            if np.isnan(w[-1]) or np.isnan(w[0]):
                 bad = True
                 break
             if w[-1] <= 0.80 * np.nanmax(w) + EPS * 0:

@@ -230,6 +230,51 @@ PAGE_LINES = {"single": "One playbook cannot be shown to work on its own in the 
               "not_advice": "Probabilities written by an AI model as a test; not advice.",
               "ai_text": "AI-written text; figures and names in it are unchecked; not the investors' views"}
 
+# 4.17 Known limits, stated on the Forecasts page (the page data carries them; text of 4.17, then the limits that 4.20
+# adds to 4.17's list: items 1, 2, 5 and 7).
+LIMITS = [
+    "The model has read a great deal about markets up to its training date; a good score may measure the model, which "
+    "is why the control exists. Scores before the first look mean nothing.",
+    "Comparison 1 measures the AI against two naive yardsticks; arithmetic any script could do on the sheet (levels, "
+    "base effects) also counts as skill there.",
+    "The analyst is \"the current Opus model through this procedure\"; the model may change during the record (4.5 item 9).",
+    "The control also differs from a playbook analyst by its longer question list and by having no free questions; the "
+    "comparison measures the playbook block together with these.",
+    "Answers of one cycle share one surprise: a single month can move many answers together. The deciding test treats "
+    "the cycle as the unit and allows for the small overlap of successive cycles.",
+    "Only 4-week answers decide; 13- and 52-week answers are shown but cannot be judged with the cycles this record will "
+    "have.",
+    "One playbook cannot be shown to work on its own in the time this record runs; it can only be found to add nothing, "
+    "and only at the last look (4.8 items 6 and 8).",
+    "The cards were written in November 2026 by an AI reading transcripts; the playbook analysts test those cards, not "
+    "the investors. Several card questions are scored on free stand-ins (EFA for \"the panel's non-US stock indexes\", "
+    "continuous front futures for LSEG contracts, NSA core CPI for CPILFESL, WTI spot for the LSEG front contract); 27 "
+    "card questions are logged only.",
+    "Usual rates come from 1990 on (later for newer series) and carry the history of those years; they are not neutral.",
+    "Front-futures series (copper, cocoa) jump on roll days; WTI spot is not a traded contract.",
+    "Nothing checks the free text of an answer; with no tools and no connectors (4.5 item 5) a run cannot obtain data "
+    "dated after o, and the model's training ends before o.",
+    "The situation ledger's 200-odds checkpoint will not be reached in any useful time (4.10 item 6).",
+    "The user's subscription token runs the AI steps; its usage limits are shared with the user's own use, so cycles "
+    "can be skipped for that reason. The subscription token expires about a year after it is made; when it does, "
+    "cycles are skipped until the user renews the secret; the status page says so.",
+    # 4.20 item 1 (check M1)
+    "C3_MOVE_EXTENDS: a market qualifies only if it has a value by the value rule on each of the 127 NYSE days to the "
+    "origin. At live origins a series published with a lag of more than 5 days (the Fed's H.10 rates) cannot qualify; "
+    "at past origins the store holds those values, so the usual rate of C3_MOVE_EXTENDS includes choices a live cycle "
+    "cannot make. Where today's trend reading cannot be computed (a value missing at the origin), the question says "
+    "'today: no reading' and the trend rate is the usual rate.",
+    # 4.20 item 2 (check M2)
+    "History: month m counts by rule (a) alone; ALFRED's first-vintage dates are not used. Past origins at which a "
+    "release came after its lag therefore count that month a few days early.",
+    # 4.20 item 7 (builder reading 20): stand-ins
+    "The CFTC net speculative length named by card 5 is not held in any store; the sheet shows it as not held.",
+    # 4.20 item 5
+    "Two card 5 events on cocoa (C5_COCOA_UP, C5_COCOA_TREND_GOES_ON) are void from the start: cocoa is one of the 45 "
+    "markets set aside for one later run of the strategy book, so no rate of its history is computed. 40 events are "
+    "scored.",
+]
+
 
 def due_look(on_time, ans_rows_all, outcomes_all, done):
     """The look (26 / 39 / 52) or report (13) due now: N on-time cycles exist, not done before, and every 4-week answer
@@ -282,7 +327,7 @@ def report(ledger_rows, outcome_rows, cycles_rows, events, N, rule_changes=0, mo
         if len(ps) >= 2:
             spread.setdefault(r["analyst"], []).append(max(ps) - min(ps))
         repl[r["analyst"]] = repl.get(r["analyst"], 0) + int(r["n_replaced"] or 0)
-        if r["p"] != "" and r["trend_sign"] != "":
+        if r["p"] != "" and r["trend_sign"] in ("1", "-1"):            # 'none' = no reading at o (4.20 item 1)
             with_t = (float(r["p"]) >= 0.5) == (int(r["trend_sign"]) == 1)
             trend.setdefault(r["analyst"], {"with": 0, "against": 0})["with" if with_t else "against"] += 1
     out["run_spread_mean"] = {a: round(float(np.mean(v)), 4) for a, v in spread.items()}
