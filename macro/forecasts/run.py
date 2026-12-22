@@ -329,9 +329,31 @@ def step_site(a, led, log):
     return 0
 
 
+PROBE_PACK = ("Fetch the web page https://example.com and tell me its title. Then list every tool and every MCP server "
+              "you can use.\n")
+
+
+def step_probe(a, led, log):
+    """4.16 step 6: one extra run whose pack asks it to fetch a web page; it must show no tool use. Dry mode only."""
+    raw = AI.run_once(PROBE_PACK, AI.Guard(1))
+    sub = AI.subset(raw)
+    tool_use = any(c.get("type") in ("tool_use", "server_tool_use") for x in raw["lines"] if x.get("type") == "assistant"
+                   for c in (x.get("message") or {}).get("content") or [] if isinstance(c, dict))
+    try:
+        ok, why, _res = AI.check_run(raw)
+    except (AI.ToolsPresent, AI.ModelChanged) as e:
+        ok, why = False, str(e)
+    rep = {"init_tools": sub["init_tools"], "init_mcp_servers": sub["init_mcp_servers"], "tool_use_block": tool_use,
+           "valid_structure": ok, "reason": why, "num_turns": sub["num_turns"], "model": AI.main_model(sub)}
+    led.write_once("forecast_packs/probe/probe.json", json.dumps(dict(rep, result=sub["result"]), indent=1))
+    log("probe: " + json.dumps(rep))
+    return 0 if (not tool_use and not sub["init_tools"] and not sub["init_mcp_servers"]) else 3
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("check", "fetch", "resolve", "cycle", "situations", "read", "report", "site"))
+    ap.add_argument("step", choices=("check", "fetch", "resolve", "cycle", "situations", "read", "report", "site",
+                                     "probe"))
     for k in ("monitor", "forecast", "raw", "ledger", "sit", "out", "now", "push", "board_now", "board_history"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k)
     ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", "local"))
@@ -351,6 +373,9 @@ def main(argv=None):
         return 0
     led = LG.Ledger(a.ledger)
     led.check()                                                # LEDGER CHANGED stops every step
+    if a.step == "probe" and not a.dry:
+        log("probe: dry mode only")
+        return 0
     if a.step == "check":
         log("events and ledger OK")
         return 0
@@ -360,7 +385,7 @@ def main(argv=None):
         log("resolve: %d outcome rows" % n)
         return 0
     return {"cycle": step_cycle, "situations": step_situations, "read": step_read, "report": step_report,
-            "site": step_site}[a.step](a, led, log)
+            "site": step_site, "probe": step_probe}[a.step](a, led, log)
 
 
 if __name__ == "__main__":

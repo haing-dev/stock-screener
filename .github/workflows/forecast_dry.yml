@@ -1,0 +1,138 @@
+# Part 4 DRY CYCLE (MONITOR_PROTOCOL 4.13 dry mode, 4.16 step 6). Started by hand only:
+#   gh workflow run forecast_dry.yml --ref main
+# then read:  git fetch origin forecast-dry-status && git show origin/forecast-dry-status:status.md
+#             git fetch origin forecast-dry && git ls-tree -r --name-only origin/forecast-dry
+# DRY is hard-wired to true below: every write goes to branch forecast-dry (force-pushed; ledger rows, packs, raw CLI
+# subsets, a copy of the fetched store under store/) and the log to forecast-dry-status. Nothing is pushed to
+# monitor-record, monitor-data, forecast-data, main or the site (the resolve, site and forecast-data pushes are skipped
+# in dry mode; macro.forecasts.run never pushes with --dry). It reads monitor-record (views_ledger.csv only) and the
+# stores. The AI runs DO happen (time and tokens are measured). No push trigger: committing this file starts nothing.
+name: Forecasts dry cycle (part 4)
+on:
+  workflow_dispatch:
+concurrency:
+  group: forecast-dry
+  cancel-in-progress: false
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  forecasts_dry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PYTHONUNBUFFERED: "1"
+      CLAUDE_CODE_VERSION: "2.1.353"
+      DRY: "true"                       # hard-wired: this file can only run the dry mode
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: main                     # the board commit of this run's monitor job
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: (1) Python packages, Claude Code at the pinned version
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          echo "FORECAST_RUN_COUNTER=$RUNNER_TEMP/forecast_run_counter" >> "$GITHUB_ENV"
+          pip install -q pandas numpy requests openpyxl xlrd cryptography 2>&1 | tail -2
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" >/dev/null 2>&1
+          claude --version | tee p4_setup.log
+      - name: (2) Restore stores, fetch forecast-data (not pushed in dry mode)
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast
+          git fetch -q origin macro-data && git archive origin/macro-data | tar -x -C cache/macro/raw
+          git fetch -q origin monitor-data && git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+          if git fetch -q origin forecast-data; then git archive origin/forecast-data | tar -x -C cache/forecast; fi
+          echo "MON_COMMIT=$(git rev-parse --short origin/monitor-data)" >> $GITHUB_ENV
+          python -m macro.forecasts.run fetch --forecast cache/forecast --dry 2>&1 | tail -n 60 | tee p4_fetch.log
+      - name: "Ledger folder, an empty folder for branch forecast-dry (views_ledger.csv copied in, read only)"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          echo "REC_URL=$URL" >> $GITHUB_ENV
+          git init -q -b forecast-dry led
+          git clone -q --depth 1 --single-branch --branch monitor-record "$URL" rec_ro && cp rec_ro/views_ledger.csv led/ 2>/dev/null || true
+          rm -rf rec_ro
+      - name: (3) Resolve due answers
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m macro.forecasts.run resolve --monitor cache/macro/raw/monitor --forecast cache/forecast --ledger led \
+            --monitor-commit "$MON_COMMIT" --forecast-commit "$FC_COMMIT" 2>&1 | tail -n 30 | tee p4_resolve.log
+      - name: (4) + (5) Cycle in dry mode (sheet, six analysts, scenario box)
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -o pipefail
+          python -m macro.forecasts.run cycle --monitor cache/macro/raw/monitor --forecast cache/forecast --raw cache/macro/raw \
+            --ledger led --dry --monitor-commit "$MON_COMMIT" --forecast-commit "$FC_COMMIT" \
+            2>&1 | tail -n 60 | tee p4_cycle.log
+      - name: Dry only, 4.16 step 6, a pack asking for a web page must show no tool use
+        if: ${{ env.DRY == 'true' }}
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python -m macro.forecasts.run probe --ledger led --dry 2>&1 | tail -n 5 | tee p4_probe.log
+      - name: (6) Situation ledger (weekly)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out "$RUNNER_TEMP/sit_p4" 2>&1 | tail -n 3
+          python -m macro.forecasts.run situations --raw cache/macro/raw --sit "$RUNNER_TEMP/sit_p4" --forecast cache/forecast \
+            --ledger led 2>&1 | tail -n 10 | tee p4_sit.log
+      - name: (7) Monthly read (when due)
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -o pipefail
+          python -m macro.forecasts.run read --ledger led --raw cache/macro/raw --dry 2>&1 | tail -n 10 | tee p4_read.log
+      - name: (8) Report or look (when due)
+        continue-on-error: true
+        run: python -m macro.forecasts.run report --ledger led 2>&1 | tail -n 10 | tee p4_report.log
+      - name: Force-push everything to branch forecast-dry
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd led
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to push"; exit 0; fi
+          git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "forecast weekly rows $(date -u +%F)"
+          mkdir -p store && cp -r ../cache/forecast/. store/ && git add -A && git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "store copy" || true
+          git push -q -f "$REC_URL" HEAD:forecast-dry
+      - name: Keep the ledger folder for 90 days (the record if a push failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-ledger-${{ github.run_id }}-${{ github.run_attempt }}
+          path: led
+          retention-days: 90
+      - name: (10) Status to branch forecast-status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/fst && cd /tmp/fst
+          { echo "# Forecasts (part 4) run ${{ github.run_id }} attempt ${{ github.run_attempt }}$([ "$DRY" = true ] && echo ' (DRY)')"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
+            tail -n 40 $GITHUB_WORKSPACE/p4_*.log 2>/dev/null || true; echo '```'; } > status.md
+          B=forecast-dry-status
+          git init -q -b "$B" && git add status.md && git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$B:$B"

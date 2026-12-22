@@ -71,7 +71,7 @@ def command(binary=None):
 def cli_version(binary=None):
     try:
         r = subprocess.run([binary or os.environ.get("FORECAST_CLAUDE_BIN", "claude"), "--version"], capture_output=True,
-                           text=True, timeout=60)
+                           text=True, timeout=60, stdin=subprocess.DEVNULL)
         return r.stdout.strip()[:60]
     except Exception as e:  # noqa: BLE001
         return "unknown (%s)" % type(e).__name__

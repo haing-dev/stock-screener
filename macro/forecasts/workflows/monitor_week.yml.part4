@@ -1,0 +1,306 @@
+# DRAFT (MONITOR_PROTOCOL part 4, 4.13; built 2026-12-22, NOT switched on). The complete FUTURE monitor_week.yml:
+# the live file plus (a) a job output raw_pushed set at the end of 'Save raw store to branch monitor-data', (b) the
+# workflow_dispatch input forecast_dry, (c) the soft-fail job 'forecasts'. The monitor job's steps are otherwise
+# unchanged. Switch-on (4.16 step 7, the lead): copy this file over .github/workflows/monitor_week.yml and set
+# switch_on_saturday in macro/forecasts/config.json, in one commit whose first line carries [skip actions].
+#
+# LIVE since 2026-12-07 (f258af6; plan v1.1 step 2; MONITOR_PROTOCOL.md 1.5). This file is the source: the older copy
+# macro/monitor_week.yml.draft has neither the push trigger nor the views step and is kept only as the checked draft.
+#
+# Market monitor weekly refresh: every Saturday fetch the free data the board reads (FRED / ALFRED, Yahoo, Kenneth French,
+# Shiller, World Bank, EIA, AAII, CFTC, the Fed's EBP file, OECD, Cboe VIX / VIX3M / SKEW / VVIX / put-call, SqueezeMetrics,
+# FINRA, Ritter, Treasury, Philadelphia Fed RTDSM, multpl, SEC company facts), rebuild the board JSON, commit it, and
+# dispatch the site build.
+#
+# Where things go (chosen in step 2):
+# - raw downloads: branch 'monitor-data' (one commit, force-pushed; restored at the start of each run so a source that is
+#   down keeps last week's file). The branch 'macro-data' (Macro Compass, paused) is only READ as a fallback layer.
+# - board JSON: macro/site_data/monitor/board_now.json + board_history.json on main, committed with "[skip actions]" in
+#   the message: a push under macro/ would otherwise start the paused Macro Compass workflow (macro.yml listens to
+#   pushes on macro/**). The site build is then started explicitly (gm_site.yml has workflow_dispatch).
+# - run log: branch 'monitor-status' (status.md, force-pushed):
+#   git fetch origin monitor-status && git show origin/monitor-status:status.md
+#
+# Needs: secrets FRED_API_KEY (first-published values; already used by macro.yml) and SEC_USER_AGENT (already a secret;
+# SEC asks for a contact in the user agent); 'actions: write' to dispatch gm_site.yml. LSEG fifths are NOT made here:
+# they come from the PC job mon_lseg_v1 (tools/bbgq) as a SEALED file, macro/site_data/monitor/lseg_buckets.enc
+# (monitor-1.0.1, check M5); only the site build opens it, into its encrypted payload. Nothing here reads or writes it.
+#
+# monitor-1.0.1 (check M4): every step runs in bash with -eo pipefail (defaults below), so a failed fetch, build or test
+# stops the job before anything is committed; the raw-store commit carries its own author identity.
+name: Monitor weekly
+on:
+  schedule:
+    - cron: "23 13 * * 6"        # Saturdays 13:23 UTC (after Friday's data is published)
+  push:                          # one-off starts from the sandbox (it cannot dispatch): commit to tools/monitor_trigger/
+    branches: [main]
+    paths: ["tools/monitor_trigger/**"]
+  workflow_dispatch:
+    inputs:
+      forecast_dry:
+        description: "part 4 dry mode: write only to branch forecast-dry"
+        type: boolean
+        default: false
+
+concurrency:
+  group: monitor-week
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+defaults:
+  run:
+    shell: bash                  # GitHub runs this as: bash --noprofile --norc -eo pipefail {0}
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      raw_pushed: ${{ steps.rawstore.outputs.raw_pushed }}
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q pandas numpy requests openpyxl xlrd cryptography
+      - name: Restore raw data (macro-data read only, monitor-data as last week's store)
+        run: |
+          mkdir -p cache/macro/raw/monitor
+          if git fetch -q origin macro-data; then git archive origin/macro-data | tar -x -C cache/macro/raw; fi
+          if git fetch -q origin monitor-data; then git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor; fi
+      - name: Fetch free data
+        run: |
+          set -o pipefail
+          python -m macro.run monitor_fetch 2>&1 | tee fetch.log
+      - name: Build the board
+        env:
+          MONITOR_REFRESH: weekly          # the page says "refreshed every Saturday" only for a board built here
+        run: |
+          set -o pipefail
+          python -m macro.run monitor_build 2>&1 | tee build.log
+      - name: Check (offline tests of the monitor)
+        run: |
+          set -o pipefail
+          python tests/monitor_smoke.py 2>&1 | tail -5 | tee test.log
+      - name: Save raw store to branch monitor-data
+        id: rawstore
+        run: |
+          cd cache/macro/raw/monitor
+          git init -q -b monitor-data && git add -A
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "monitor raw data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-data:monitor-data
+          echo "raw_pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Commit board JSON to main ([skip actions]) and start the site build
+        run: |
+          git config user.name monitor-bot; git config user.email monitor-bot@users.noreply.github.com   # outer checkout (commit + rebase)
+          git add macro/site_data/monitor/board_now.json macro/site_data/monitor/board_history.json
+          if git diff --cached --quiet; then echo "board unchanged"; exit 0; fi
+          git commit -q -m "Monitor board $(date -u +%F) [skip actions]"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          gh workflow run gm_site.yml --ref main
+      - name: Views live record (MONITOR_PROTOCOL 3.9; once the board holds a new month-end)
+        # macro/views/live.py: stances of every view, E1, E2, B1, B2 for the board's last month-end, appended to the
+        # append-only ledger views_ledger.csv on branch monitor-record (never force-pushed, never rewritten) and
+        # macro/site_data/views/views_live.json on main ([skip actions]: macro.yml listens to macro/**); then the site
+        # build is started. Nothing is done while the ledger already holds the board's last month.
+        run: |
+          set -o pipefail
+          REC_URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull -q --rebase origin main || true
+          LAST=$(python -c "import json; print(json.load(open('macro/site_data/monitor/board_history.json'))['months'][-1])")
+          if git clone -q --single-branch --branch monitor-record "$REC_URL" rec 2>/dev/null; then echo "ledger branch found"; else
+            git init -q -b monitor-record rec; fi
+          HAVE=$(tail -n 1 rec/views_ledger.csv 2>/dev/null | cut -d, -f1)
+          if [ -n "$HAVE" ] && [ ! "$LAST" \> "$HAVE" ]; then echo "views: the ledger already holds $HAVE (board ends $LAST): nothing to append" | tee views.log; exit 0; fi
+          mkdir -p cache/macro/raw/situations
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+          python -c "from macro.monitor.situations import inputs; inputs.fetch('cache/macro/raw')" 2>&1 | tail -n 30 | tee views_fetch.log
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out "$RUNNER_TEMP/sit_live" 2>&1 | tail -n 8 | tee views_sit.log
+          python -m macro.views.runner --step live --raw cache/macro/raw --sit "$RUNNER_TEMP/sit_live" \
+            --ledger rec/views_ledger.csv --appended "$(date -u +%F)" 2>&1 | tee views.log
+          cd rec
+          git add views_ledger.csv
+          if git diff --cached --quiet; then echo "no ledger change"; exit 0; fi
+          git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m "views ledger: month $LAST appended $(date -u +%F)"
+          git push -q "$REC_URL" monitor-record:monitor-record
+          cd ..
+          git config user.name monitor-bot; git config user.email monitor-bot@users.noreply.github.com
+          git add macro/site_data/views/views_live.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Views live month $LAST $(date -u +%F) [skip actions]"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi
+          gh workflow run gm_site.yml --ref main
+      - name: Status to branch monitor-status
+        if: always()
+        run: |
+          # "|| true" (2026-12-13, run 49049365903): tail returns 1 when one of its files is missing, and this step runs
+          # with bash -e. views_sit.log exists only in a week that appends a month; build.log / test.log are missing
+          # when an earlier step failed. Without it the step failed, the run was marked failed and no status was pushed.
+          mkdir -p /tmp/st && cd /tmp/st
+          { echo "# Monitor weekly run ${{ github.run_id }}"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
+            tail -n 5 $GITHUB_WORKSPACE/fetch.log $GITHUB_WORKSPACE/build.log $GITHUB_WORKSPACE/test.log 2>/dev/null || true;
+            tail -n 5 $GITHUB_WORKSPACE/views_sit.log $GITHUB_WORKSPACE/views.log 2>/dev/null || true; echo '```'; } > status.md
+          git init -q -b monitor-status && git add status.md && git -c user.name=monitor-bot -c user.email=monitor-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" monitor-status:monitor-status
+
+  # ---------------------------------------------------------------- MONITOR_PROTOCOL part 4 (4.13), soft-fail job
+  forecasts:
+    needs: monitor
+    if: ${{ always() && needs.monitor.outputs.raw_pushed == 'true' }}
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PYTHONUNBUFFERED: "1"
+      CLAUDE_CODE_VERSION: "2.1.353"
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.forecast_dry == true }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: main                     # the board commit of this run's monitor job
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: (1) Python packages, Claude Code at the pinned version
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          echo "FORECAST_RUN_COUNTER=$RUNNER_TEMP/forecast_run_counter" >> "$GITHUB_ENV"
+          pip install -q pandas numpy requests openpyxl xlrd cryptography 2>&1 | tail -2
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" >/dev/null 2>&1
+          claude --version | tee p4_setup.log
+      - name: (2) Restore stores, fetch forecast-data, push it
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast
+          git fetch -q origin macro-data && git archive origin/macro-data | tar -x -C cache/macro/raw
+          git fetch -q origin monitor-data && git archive origin/monitor-data | tar -x -C cache/macro/raw/monitor
+          if git fetch -q origin situations-data; then git archive origin/situations-data | tar -x -C cache/macro/raw/situations; fi
+          if git fetch -q origin forecast-data; then git archive origin/forecast-data | tar -x -C cache/forecast; fi
+          echo "MON_COMMIT=$(git rev-parse --short origin/monitor-data)" >> $GITHUB_ENV
+          python -m macro.forecasts.run fetch --forecast cache/forecast $([ "$DRY" = true ] && echo --dry) 2>&1 | tail -n 60 | tee p4_fetch.log
+          if [ "$DRY" != true ]; then
+            cd cache/forecast && git init -q -b forecast-data && git add -A
+            git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "forecast raw data $(date -u +%F)"
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" forecast-data:forecast-data
+            echo "FC_COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          fi
+      - name: Ledger checkout (monitor-record; dry = an empty folder for branch forecast-dry)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          echo "REC_URL=$URL" >> $GITHUB_ENV
+          if [ "$DRY" = true ]; then
+            git init -q -b forecast-dry led
+            git clone -q --single-branch --branch monitor-record "$URL" rec_ro && cp rec_ro/views_ledger.csv led/ 2>/dev/null || true
+          else
+            git clone -q --single-branch --branch monitor-record "$URL" led
+          fi
+      - name: (3) Resolve due answers
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m macro.forecasts.run resolve --monitor cache/macro/raw/monitor --forecast cache/forecast --ledger led \
+            --monitor-commit "$MON_COMMIT" --forecast-commit "$FC_COMMIT" 2>&1 | tail -n 30 | tee p4_resolve.log
+          if [ "$DRY" != true ]; then cd led && git add -A && (git diff --cached --quiet || (git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "forecast outcomes $(date -u +%F)" && git pull -q --rebase "$REC_URL" monitor-record && git push -q "$REC_URL" HEAD:monitor-record)); fi
+      - name: (4) + (5) Cycle (sheet, six analysts, scenario box; pushed before the open)
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -o pipefail
+          PUSH=""; [ "$DRY" != true ] && PUSH="--push $REC_URL"
+          python -m macro.forecasts.run cycle --monitor cache/macro/raw/monitor --forecast cache/forecast --raw cache/macro/raw \
+            --ledger led $PUSH $([ "$DRY" = true ] && echo --dry) --monitor-commit "$MON_COMMIT" --forecast-commit "$FC_COMMIT" \
+            2>&1 | tail -n 60 | tee p4_cycle.log
+      - name: Dry only, 4.16 step 6, a pack asking for a web page must show no tool use
+        if: ${{ env.DRY == 'true' }}
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python -m macro.forecasts.run probe --ledger led --dry 2>&1 | tail -n 5 | tee p4_probe.log
+      - name: (6) Situation ledger (weekly)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m macro.monitor.situations.runner --raw cache/macro/raw --out "$RUNNER_TEMP/sit_p4" 2>&1 | tail -n 3
+          python -m macro.forecasts.run situations --raw cache/macro/raw --sit "$RUNNER_TEMP/sit_p4" --forecast cache/forecast \
+            --ledger led 2>&1 | tail -n 10 | tee p4_sit.log
+      - name: (7) Monthly read (when due)
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -o pipefail
+          python -m macro.forecasts.run read --ledger led --raw cache/macro/raw $([ "$DRY" = true ] && echo --dry) 2>&1 | tail -n 10 | tee p4_read.log
+      - name: (8) Report or look (when due)
+        continue-on-error: true
+        run: python -m macro.forecasts.run report --ledger led 2>&1 | tail -n 10 | tee p4_report.log
+      - name: Push the weekly rows (monitor-record, never forced; dry = force-push branch forecast-dry)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd led
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to push"; exit 0; fi
+          git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "forecast weekly rows $(date -u +%F)"
+          if [ "$DRY" = true ]; then
+            mkdir -p store && cp -r ../cache/forecast/. store/ && git add -A && git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m "store copy" || true
+            git push -q -f "$REC_URL" HEAD:forecast-dry
+          else
+            for i in 1 2; do git pull -q --rebase "$REC_URL" monitor-record && git push -q "$REC_URL" HEAD:monitor-record && break; [ $i = 2 ] && echo "ERROR: push failed twice"; done
+          fi
+      - name: Keep the ledger folder for 90 days (the record if a push failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-ledger-${{ github.run_id }}-${{ github.run_attempt }}
+          path: led
+          retention-days: 90
+      - name: (9) Site data to main ([skip actions]) and start gm_site.yml
+        if: ${{ env.DRY != 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m macro.forecasts.run site --ledger led --out macro/site_data/forecasts/forecasts.json
+          git config user.name forecast-bot; git config user.email forecast-bot@users.noreply.github.com
+          git add macro/site_data/forecasts/forecasts.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Forecast site data $(date -u +%F) [skip actions]"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          gh workflow run gm_site.yml --ref main
+      - name: (10) Status to branch forecast-status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/fst && cd /tmp/fst
+          { echo "# Forecasts (part 4) run ${{ github.run_id }} attempt ${{ github.run_attempt }}$([ "$DRY" = true ] && echo ' (DRY)')"; echo "finished $(date -u '+%F %H:%M UTC')"; echo '```';
+            tail -n 40 $GITHUB_WORKSPACE/p4_*.log 2>/dev/null || true; echo '```'; } > status.md
+          B=forecast-status; [ "$DRY" = true ] && B=forecast-dry-status
+          git init -q -b "$B" && git add status.md && git -c user.name=forecast-bot -c user.email=forecast-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$B:$B"
