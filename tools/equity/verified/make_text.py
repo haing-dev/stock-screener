@@ -181,6 +181,7 @@ def entry(spec):
         e["form"] = FORM.replace("his own", "their own")
         e["ranking"] = RANKING.replace("his side", "their side")
     if not spec.get("live", True):
+        del e["first_formation"]                 # no record until it is switched on
         e["pending"] = {"title": "Live picks are not switched on",
                         "text": "%s invests in %s. The rules are on the Criteria page." % (
                             t["short"], spec.get("not_live") or "a field the public data does not cover")}

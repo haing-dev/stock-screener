@@ -18,7 +18,7 @@ from screens import ver  # noqa: E402
 
 PATH = os.path.join(ROOT, "screens", "data", "verified.json")
 FROZEN = "2026-12-22"
-LIVE = False     # False until the rehearsal run on the real data has been read (screens_dry.yml), then True
+LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
 # key, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
     ("v_nyg", "Bill Nygren and Alex Fitch", "Oakmark", LIVE,

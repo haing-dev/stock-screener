@@ -1129,6 +1129,40 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   stocks, control group beside it; needs a registration first), which would also give a named list for case studies
   with the transcripts. OPEN, asked and not answered: a back-off in the runner (wrds_watch.ps1) after a failed WRDS
   login (157 failed logins 15-20 Dec, one every 10 minutes); not changed.
+- STATUS 2026-12-22 (VERIFIED CRITERIA + SAYS-AND-DOES SCREENS, A20, T006; read after the 2026-12-15 status): USER
+  2026-12-22: compare what each investor says in his transcripts (philosophy, type of business) with his record,
+  reconcile, then build a screener from the verified criteria. DONE, registered before any reading (V04_REGISTRATION A20;
+  docs/research/equity/verified/: VERIFIED_CRITERIA_SPEC_v1.md, BRIEF_SAID_v1.md, BRIEF_SECOND_v1.md, public result
+  VERIFIED_CRITERIA_RESULT_2026-12-22.md, CHECK_VER_CODE_2026-12-22.md). SAID: 11 Sonnet reader runs blind to purchases
+  on 121 documents of 9 roster investors (the user's folder G:\My Drive\Transcripts\Investor Materials 2026-12 -
+  Transcripts) -> 1,476 statements, quotes script-checked, 371 mapped to one of the study's 37 measures; Opus second
+  reader (blind, 3 runs) -> 346 remain; investors with a card use purchases/said_profile_v1.csv. DID: eq_rev_v1 table T2 +
+  new WRDS step eq_ind_v1 (eq_rev 1.1.0 `industries`, code dcee55a9..., seal lock b39d6505...; industry shares and
+  quartiles; report private). VERDICT RULE (fixed): verified = at least 0.05 on his side against same-size sector peers
+  or 0.10 on his side of the sector middle, no reversal from 2018; class A = said by 2016 and shown from 2018. RESULT
+  (pooled, public): 104 criteria: 52 verified (13 class A), 17 against, 17 not shown, 14 not measured, 4 both ways or
+  mixed; 36 verified with a clear mapping and a public form. What they say about the type of business (dominance,
+  pricing power, management, cycle) is not measurable. THIS REPO IS PUBLIC: per-investor tables, quotes and industry
+  tables are PRIVATE (project doc claude/equity_verified_criteria_2026-12-22.md; G:\My Drive\Screener
+  project\Investor verified criteria; PC runner results eq_ind_v1.txt).
+  SCREENS LIVE (screens-1.2.0; screens/ver.py ver-live-1.0.0 = one generic engine; criteria frozen by hash in
+  screens/data/verified.json, built by tools/equity/verified/make_spec.py + sectors.py; page texts by make_text.py ->
+  screens/data/criteria.json; never edit those two JSON files by hand): v_nyg Nygren and Fitch (7 criteria), v_rob
+  Robotti (5), v_zla Zlatev (5 + field semiconductors and technology hardware), v_kan Kantesaria (8; beside the frozen
+  recipe screen kan, which is unchanged), v_pil Pilecki defined but OFF (financials only; the panel holds 42 financial
+  companies). RULE: every company of the panel above the floors with a known industry (about 1,750, not 3,000); place
+  = rank inside one of eleven SIC-based sectors; each criterion on his side of the sector middle; missing fails; list by
+  match score; paper portfolio = first 20 (all if fewer), equal weight, quarterly; first formation 2026-12-31; no edge
+  shown; tries under P1 now 26. No back-test was run (on purpose; P2). tests/screens_smoke.py section 4b PINS the hashes
+  of the criteria and of screens/ver.py, kan.py, base.py: any change = new version, logged and counted, then update
+  the pin. REHEARSAL without site, record or returns: `gh workflow run screens_dry.yml --ref main`, read
+  `git fetch origin screens-dry && git show origin/screens-dry:status.md` (env SCREENS_VER_ALL, SCREENS_COUNTS_ONLY).
+  Not screens (fewer than three verified computable criteria): Greenberg 2, Hohn 2, Stahl 2, Sacerdote 1,
+  Druckenmiller 1; Singer, August, Harnisch state almost no measurable rule; Li Lu, Vinall too few purchases.
+  OPEN: the v1 reading left files unread (Pilecki letters 2013-2025, other Oakmark commentaries, seven Robotti
+  transcripts: a fuller reading = a new version); Kantesaria's stated exclusions could not be confirmed (small cells);
+  estimate-based criteria (forecast earnings yield) need LSEG. The earlier open questions (runner back-off after failed
+  WRDS logins; a live 'follow the purchases' record) are still unanswered.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently

@@ -62,10 +62,12 @@ portfolio is the first 20 at equal weight, formed again each quarter-end; first 
 Frozen by hash in `screens/data/verified.json`. Engine `screens/ver.py`; tests `tests/screens_smoke.py` section 4b.
 The earlier Kantesaria screen (his stated rules, frozen 2026-12-08) is unchanged and stays beside the new one.
 
-Rehearsal on the real data before switching on (`screens_dry.yml`, counts only, no return computed): 1,756 companies
-in the stock set; companies meeting every rule: Nygren and Fitch 39, Robotti 89, Kantesaria 17, Zlatev 7 (of 164 in
-his field). Figures that cannot be measured fail the rule: growth of earnings per share is missing for about 45% of
-companies (a loss five years ago), ten-year figures for about 30%, return on capital for about 23%.
+Rehearsal on the real data before switching on (`screens_dry.yml`, counts only, no return printed or read): 1,756
+companies in the stock set; companies meeting every rule: Nygren and Fitch 38, Robotti 83, Kantesaria 17, Zlatev 7
+(of 164 in his field); at the eight past quarter-ends the paper portfolios would have held 20, 20, 14 to 20 and 7 to
+9 names. Figures that cannot be measured fail the rule: growth of earnings per share is missing for about 45% of
+companies (a loss five years ago), ten-year figures for about 30%, return on capital for about 25%. An independent
+code check came before switching on (`CHECK_VER_CODE_2026-12-22.md`: approved with corrections, applied).
 
 ## 4. What this is and is not
 

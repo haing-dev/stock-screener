@@ -166,3 +166,13 @@ a check on a different data source, not the live record. It agrees with the read
 **Nygren/Fitch screen**: rules and back-test are on the site; live picks are not, because the recipe needs analysts'
 consensus estimates (not public data). To switch it on: a small LSEG file (about 350 companies, four fields, each
 quarter), sealed on the PC before it reaches the repository. Its record starts at its first live formation.
+
+## 7. Says-and-does screens (2026-12-22, V04_REGISTRATION A20)
+
+On the user's word of 2026-12-22 (compare what each investor says with his record, keep what both support, build
+screens from it): four more paper screens run on the private site beside the frozen Kantesaria screen, one per
+investor whose stated criteria are also visible in his 2010-2025 purchases (`verified/VERIFIED_CRITERIA_RESULT_2026-12-22.md`).
+They follow P1 (each is one more try: 26 now), P2 (no return was computed; history could only have rejected), P6 (accounts
+as filed) and P8 (criteria frozen by hash before the first list; live record from 2026-12-31, first reading after
+twelve lists). P5 (the held-out document) is replaced for these screens by the check against the purchase record;
+P3 survives as a date tag (class A = said by 2016, shown from 2018). No edge is shown or claimed.

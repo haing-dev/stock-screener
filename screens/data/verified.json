@@ -7,7 +7,7 @@
    "v": 1,
    "investor": "Bill Nygren and Alex Fitch",
    "firm": "Oakmark",
-   "live": false,
+   "live": true,
    "criteria": [
     [
      "ey",
@@ -55,7 +55,7 @@
    "v": 1,
    "investor": "Bob Robotti",
    "firm": "Robotti & Company",
-   "live": false,
+   "live": true,
    "criteria": [
     [
      "fcfy",
@@ -93,7 +93,7 @@
    "v": 1,
    "investor": "Val Zlatev",
    "firm": "Analog Century",
-   "live": false,
+   "live": true,
    "criteria": [
     [
      "fcfm",
@@ -172,7 +172,7 @@
    "v": 1,
    "investor": "Dev Kantesaria",
    "firm": "Valley Forge Capital",
-   "live": false,
+   "live": true,
    "criteria": [
     [
      "s01",

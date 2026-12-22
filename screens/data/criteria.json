@@ -1,7 +1,12 @@
 {
  "order": [
   "kan",
-  "nyg"
+  "nyg",
+  "v_nyg",
+  "v_rob",
+  "v_zla",
+  "v_kan",
+  "v_pil"
  ],
  "about": {
   "status": "Paper screens. Unproven.",
@@ -352,11 +357,7 @@
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
    "frozen": "2026-12-22",
-   "first_formation": "2026-12-31",
-   "pending": {
-    "title": "Live picks are not switched on",
-    "text": "They invests in a field the public data does not cover. The rules are on the Criteria page."
-   }
+   "first_formation": "2026-12-31"
   },
   "v_rob": {
    "label": "Robotti",
@@ -447,11 +448,7 @@
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
    "frozen": "2026-12-22",
-   "first_formation": "2026-12-31",
-   "pending": {
-    "title": "Live picks are not switched on",
-    "text": "He invests in a field the public data does not cover. The rules are on the Criteria page."
-   }
+   "first_formation": "2026-12-31"
   },
   "v_zla": {
    "label": "Zlatev",
@@ -553,11 +550,7 @@
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
    "frozen": "2026-12-22",
-   "first_formation": "2026-12-31",
-   "pending": {
-    "title": "Live picks are not switched on",
-    "text": "He invests in a field the public data does not cover. The rules are on the Criteria page."
-   }
+   "first_formation": "2026-12-31"
   },
   "v_kan": {
    "label": "Kantesaria",
@@ -684,11 +677,7 @@
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
    "frozen": "2026-12-22",
-   "first_formation": "2026-12-31",
-   "pending": {
-    "title": "Live picks are not switched on",
-    "text": "He invests in a field the public data does not cover. The rules are on the Criteria page."
-   }
+   "first_formation": "2026-12-31"
   },
   "v_pil": {
    "label": "Pilecki",
@@ -765,7 +754,6 @@
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
    "frozen": "2026-12-22",
-   "first_formation": "2026-12-31",
    "pending": {
     "title": "Live picks are not switched on",
     "text": "He invests in financial companies only, and the public data set holds few banks and insurers. The rules are on the Criteria page."

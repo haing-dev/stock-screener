@@ -1309,3 +1309,23 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
      is switched on depends on that plumbing check alone; the replay of the last two years is first seen on the site
      after switching on, as for the earlier screen, and decides nothing.
    - *Counting (P1)*: each screen switched on adds one try to the 22 counted after `eq_rev_v1`.
+
+10. **Run record, part 2 (2026-12-22): rehearsal, code check, switch-on.**
+   - *Rehearsal 1* (`screens_dry.yml`, run 51148018575, counts only): the site's data holds 1,756 companies above the
+     floors with a known industry (42 financial, 21 property), so "the 3,000 largest" is in practice the whole panel
+     above the floors; the page texts say so. Companies meeting every rule: 39, 89, 7 and 17 for the four screens.
+   - *Independent code check* (`verified/CHECK_VER_CODE_2026-12-22.md`): APPROVED WITH CORRECTIONS, no must-fix but
+     the universe wording. Applied before switch-on: the frozen hash is required for every spec of the file and now
+     also covers the engine version and the sector map; the test pins the criteria hashes and the hashes of
+     `screens/ver.py`, `kan.py`, `base.py`; return on capital needs a net plant figure (as in the study); a company
+     without a debt tag is counted as having none and says so; a sealed formation records that the first 20 are held;
+     list changes are reported over the held 20; one bad spec is skipped and reported and cannot stop the other
+     screens; texts for loss years, ten-year figures, the universe.
+   - Criteria hashes after these corrections (the criteria themselves unchanged): `v_nyg` 63e72fdf825c8995...; `v_rob` 313e149e6aad1e50...; `v_zla` 64cb0f5c1200cd09...; `v_kan` 2c986cd373b522f2...; `v_pil` f91df4ad7b482c5e....
+   - *Rehearsal 2* (run 51150000707, corrected code, with the replay of the eight past quarter-ends in counts only,
+     4.6 minutes): companies meeting every rule 38, 83, 7 and 17; the paper portfolio holds 20, 20, 7 to 9 and 14 to
+     20 names at the past quarter-ends; the frozen Kantesaria screen's counts are identical to its last live run.
+     No return was printed or read.
+   - *Switched on* 2026-12-22: `v_nyg`, `v_rob`, `v_zla`, `v_kan` (screens-1.2.0, ver-live-1.0.0), first formation
+     2026-12-31. `v_pil` stays defined and off. Tries counted under P1: 22 + 4 = 26. Public result note
+     `verified/VERIFIED_CRITERIA_RESULT_2026-12-22.md`; the per-investor tables are private.
