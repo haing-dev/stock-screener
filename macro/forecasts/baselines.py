@@ -51,7 +51,7 @@ def rates(ctx, ev, today_sign, pst=None):
     reading at o'. With a reading, fewer than MIN_T past origins in today's group also give t = u."""
     pst = pst if pst is not None else past(ctx, ev)
     res = {}
-    no_reading = today_sign is None or np.isnan(today_sign)
+    no_reading = bool(today_sign is None or np.isnan(today_sign))
     for hl, x in pst.items():
         n = len(x["y"])
         u = float(np.mean(x["y"])) if n else None
@@ -62,7 +62,7 @@ def rates(ctx, ev, today_sign, pst=None):
             t = float(np.mean(x["y"][m])) if tn else None
         else:
             tn, t = 0, None
-        fell = no_reading or tn < MIN_T
+        fell = bool(no_reading or tn < MIN_T)
         note = NOTE_NO_READING if no_reading else (NOTE_FEW if fell else "")
         res[hl] = {"usual_rate": u, "usual_n": n, "trend_sign": sg, "trend_rate": u if fell else t,
                    "trend_n": tn, "fell_back": fell, "trend_note": note, "no_baseline": n < MIN_U}

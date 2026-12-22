@@ -1,4 +1,4 @@
-# Build note: MONITOR_PROTOCOL part 4 (monitor-3.0.0), code forecasts-1.0.0
+# Build note: MONITOR_PROTOCOL part 4 (monitor-3.0.0), code forecasts-1.0.0 -> forecasts-1.1.0
 
 Builder: Opus, 2026-12-21/22, from the registration at a70f92a (MONITOR_PROTOCOL.md "# Part 4", 4.0-4.19), the check
 and recheck (CHECK_PART4_REGISTRATION.md), EVENT_SOURCES.md, POWER_PART4.md and the frozen event list
@@ -175,6 +175,67 @@ From the stub run's pack sizes: about 11-15 thousand input tokens per analyst ru
 19-26 runs: roughly 0.35-0.6 million tokens a cycle, plus 0.05-0.1 million for a monthly read. Inside the registered
 expectation (0.4-1.0 million); the dry cycle measures it.
 
+## After the code check (forecasts-1.1.0, 2026-12-22)
+
+Source: docs/research/monitor/part4/CHECK_PART4_CODE.md (3ef9b80, APPROVED WITH CORRECTIONS), the dry cycle (run
+51161347372) and MONITOR_PROTOCOL 4.20 (0287de9). Code 0990289 + tests (see the commits of 2026-12-22). Still on
+INVENTED data and the FAKE model command only; nothing switched on; no workflow started.
+
+| Item | Change | Test (tests/forecasts_smoke.py) |
+|---|---|---|
+| 4.20 item 1 / M1 | baselines.rates: no trend reading at o -> trend_sign 'none', t = u, trend_note "trend rate fell back: no reading at o" (new ledger column trend_note); sheet and question line "today: no reading"; frozen.json no_reading = which series has no value at o and its last date (resolve.no_reading_why); score.py counts 'none' as neither with nor against. C3: qualification by the value rule on all 127 days was already the code; documented in resolve._move_choice. The limit is in score.LIMITS (page data) | t_m1_no_reading (H.10 files a week late: 3 events, sheet, prompt, frozen why, ledger row; C3 cannot pick a currency live, can at past origins) |
+| 4.20 item 2 / M2 | data.py and resolve.py docstrings state the registered wording (history by rule (a) alone, ALFRED not used); limit in score.LIMITS | t_void_cocoa (limits list) |
+| 4.20 item 3 | resolve._counting_months_a docstring = the registered text; the code already froze m_h by rule (a) and turns an answer 'not scorable' 8 weeks after its end day | existing CPI / jobs checks |
+| 4.20 item 4 / S8 | ledger.MANIFEST_NOTE; Ledger.check_history(): at every step (run.main) the bytes of each part-4 CSV at HEAD and HEAD~1 of monitor-record are a prefix of the current file and no forecast_packs / reads / checkpoints file changed or vanished | t_push_and_history (a CSV and a write-once file edited together with the manifest stop the step) |
+| 4.20 item 5 (cocoa) | void.json: C5_COCOA_UP, C5_COCOA_TREND_GOES_ON "void from the start", refused_series CC_F; events.effective() (40 events, card 5: four); data.Data refuses CC_F by name and never opens D_CC_F.csv / CC_F.csv (RefusedSeries); fetch.py no longer asks for CC=F and refuses it by name; first-dates report lists CC_F as void; no rule for the two ids in resolve.py; events_v1.json and its sha256 unchanged | t_void_cocoa (void file, 40 / four, refusal by name, planted garbage D_CC_F.csv changes nothing and is never opened, ids in no sheet, rate, frozen value or prompt, fetch never asks); t_cycle_end_to_end (ids and CC_F in no file of the ledger folder, frozen.json has 40 events) |
+| 4.20 item 6 | fetch.as_registered: a first date in the registered month (first day of month given) is as registered | t_void_cocoa (ITB, IYT, XRT as registered; SMH a month later flagged) |
+| 4.20 item 7 | sheet.CFTC_LINE constant; the CFTC line in score.LIMITS | t_void_cocoa |
+| M3 | Both workflow files: checkout persist-credentials false; no token in $GITHUB_ENV (reads of the public repository need none; ledger cloned without a token); each push step builds its URL from its own GH_TOKEN; the AI steps hold CLAUDE_CODE_OAUTH_TOKEN only. Draft: cycle step `--commit --marker` (commits locally); new step (5b) `run push` (gitops.push_url from its own token, pull --rebase, push; 'late' from the time the push completed, then the 'late' row pushed; two failures -> the cycle commit is dropped from the checkout); (2b) forecast-data push and (3b) outcome push split from the fetch / resolve steps; the weekly push runs only when `run marker-ok` passes. forecast_dry.yml still pushes only forecast-dry and forecast-dry-status | t_workflow_security (both files: credentials, GITHUB_ENV, GH_TOKEN only in push steps, no AI step can push, step order, marker gate; P19 push targets incl. refs/heads and $B:$B forms, with a planted refs/heads/monitor-record caught); t_push_and_history (local bare remote: commit only, push on time, late after the deadline, failed push dropped, marker-ok); t_soft_fail (secrets per step) |
+| S1 | --start (run start from the monitor job's output run_start; the dry workflow's first step) for window, origin and started_utc | t_push_and_history (S1); t_soft_fail (run-start step) |
+| S2 | Ledger.transaction(): the cycle (and the read) are written whole or not at all; a failed AI attempt writes forecast_packs/<cycle>/attempts/<run>_<attempt>.json (committed and pushed); the window-close 'skipped' row reads "AI step failed: <last attempt's reason>" | t_push_and_history (crash inside the write leaves nothing; skipped row with the last reason) |
+| S3 | ai.check_run: an init record without `tools` / `mcp_servers`, or not equal to [], is not valid | t_ai_more (stub mode nokeys) |
+| S4 | ToolsPresent / ModelChanged in the scenario run skip the cycle ("... (scenario run)"), nothing else is logged | t_scenario_skip (stub mode scentools, through run.main) |
+| S5 | resolve._leaders_count: each fund needs a value on the window's first day and on j (full 252-day look-back) | t_m1_no_reading (NaN 100 days after a fund starts, a count at 251) |
+| S6 | read pack: the newest cycle's logged means of the six analysts (tokens fc_<analyst>_<event>_<h>, sentence in block 7); the views' scoreboard line from data (run.views_score_line: live months logged, windows ended); "what changed" against the states stored with the last read (reads/<month>.json "states"); the views nearest to changing E1's lean (run.views_near, block 6); record line "rose" / "fell" by the situation's main claim (kind as fallback); close / near facts carry their thresholds as tokens (no bare digit in the fallback) | t_read_pack (views_near by hand, views line, changed since the last read, rose, means as tokens, fallback passes the script check) |
+| S7 | read.BANNED_FORMS: inflected forms refused (buying, sold, won't, certainly, headwinds, skewed ...), whole words only | t_read_pack |
+| S9 | tests for every planted defect the build's tests missed: P05 rotation, P06 yen trend sign, P07 the 500 minimum, P11 Holm, P12 both baselines, P17 the CLI's environment, P19 dry push targets, P23 frozen choice at resolution | t_rates_and_labels_planted, t_ai_more, t_workflow_security, t_cycle_end_to_end (P23: a restated history moves a re-made choice; resolution reads the frozen market) |
+| S10 | (switch-on note below) | - |
+| S11 | ledger.record_model_change + `run model-change` (the lead runs it in the logged code version that changes the pinned model; never a workflow) | t_push_and_history |
+
+Tests: tests/forecasts_smoke.py 199 checks pass, 0 fail (127 at forecasts-1.0.0). Parts 1-3: monitor_smoke, views_smoke and gm_site_smoke pass
+unchanged.
+
+**Switch-on (S10, 4.20 item 8).** After the recheck and a second dry cycle: copy
+macro/forecasts/workflows/monitor_week.yml.part4 over .github/workflows/monitor_week.yml and set
+`"switch_on_saturday": "2027-01-09"` in macro/forecasts/config.json in ONE commit whose first line carries
+"[skip actions]", made BEFORE Saturday 2027-01-02. That Saturday's run has no cycle (not in a window) but exercises the
+live push paths (clone of monitor-record, outcome push, weekly push, forecast-data push, site data commit) one week
+before cycle 1. The dry workflow cannot exercise them.
+
+**What the first cycle shows on the site.** Nothing visible: the Forecasts page is not built (reading 22). The run of
+2027-01-09 writes macro/site_data/forecasts/forecasts.json on main (cycles, each answer's p with its usual and trend
+rates and status, outcomes, scenario names and numbers, the page lines, the 4.17 limits, the void list; no "why", no
+free text, no scenario story) and starts gm_site.yml, which does not read it. The read of 2027-01 is stored on
+monitor-record (reads/2027-01.md); the home page does not show it yet. The page lines of 4.12 and the 4.17 limits are
+in the data file for the page when it is built; no forecast is rendered before then.
+
+**Set-aside markets in part 4 (grep of macro/forecasts and both workflow files against
+tools/bbgq/untouched_markets.csv and the patterns of tools/lseg/lseg_untouched.csv).** Only cocoa was found as a
+series: CC_F / CC=F (now void and refused). Not changed (words, not series): card 5's playbook text, which every card-5
+prompt carries verbatim, names cocoa (its R1 "base metals or cocoa"); one of card 5's logged-only free questions
+(events_v1.json logged_only, "the ratio and arrivals ... the price part is C5_COCOA_UP") asks about cocoa as free text,
+with no rate or statistic computed. No other commodity of the list (hogs, feeder cattle, KC wheat, soybean meal / oil,
+aluminium, zinc, nickel, lead, gasoil), no EM bond yield and no EM currency (CNY ... RUB) is read or fetched. EEM (an
+EM stock ETF, read for the situation ledger and on the sheet) is not on either list.
+
+**Not applied as written / left open.** (1) Late rows: the 'late' flag on the answer rows is still set at write time
+(within 15 minutes of the deadline, reading 12); the push step adds the second 'late' cycles row when the push
+completes after the deadline; pushed_utc in forecasts_cycles.csv is the write time (the push time is in the marker and
+the step's log). (2) The marker file lives in $RUNNER_TEMP for the run only. (3) The board block of the read pack
+(4.11 item 2 "the board (this run)") is still not in the read pack (not raised by the check). (4) The live monitor job's
+own steps are unchanged except the added run-start step; its views step keeps its local REC_URL and job-level GH_TOKEN
+(part 3, not part 4).
+
 ## Plain summary
 
 The scoring machine for the AI forecasters is built and tested on made-up data only. It fixes each question's terms on
@@ -183,3 +244,9 @@ model had no tools, keeps every record append-only, and scores answers by the re
 also writes the weekly record of the warning situations and a monthly read whose every number comes from data. Nothing
 is switched on: the next steps are an independent check of the code, then one dry run on GitHub that uses the real AI
 and real data but writes only to a separate test branch.
+
+After the code check (forecasts-1.1.0): the fixes the checker asked for are in. When a data series is a week late (the
+Fed's currency rates), the forecaster is now told "no reading" instead of being shown a misleading blank. The two cocoa
+questions are switched off for good, and the code refuses to touch cocoa data, because cocoa is held back for a later
+test of the strategy book. GitHub's access key now reaches only the steps that upload, and a cycle that could not be
+uploaded in time is either marked late or dropped, never uploaded quietly later. Every fix has a test on made-up data.

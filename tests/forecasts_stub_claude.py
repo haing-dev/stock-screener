@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """FAKE Claude CLI for tests/forecasts_smoke.py: reads the pack on stdin and prints canned stream-json lines in the
 format of Claude Code 2.1.353 (init / assistant / result records). No model is called. FORECAST_STUB_MODE selects the
-behaviour: ok (default), tools, mcp, badjson, partial, othermodel, error, tooluse, twoturns. In mode ok the
+behaviour: ok (default), tools, mcp, badjson, partial, othermodel, error, tooluse, twoturns, nokeys (init record
+without the tools / mcp_servers keys), scentools (tools present in the scenario run only), envdump (writes the names
+of its environment variables to FORECAST_STUB_DIR/env.json). In mode ok the
 probabilities are a hash of (question id, horizon) so runs agree; FORECAST_STUB_DIR may hold a file mode_<analyst>
 to give one analyst another mode (the analyst is read from the pack)."""
 import hashlib
@@ -35,6 +37,14 @@ if mode == "tools":
     init["tools"] = ["WebFetch"]
 if mode == "mcp":
     init["mcp_servers"] = [{"name": "drive", "status": "connected"}]
+if mode == "nokeys":
+    init.pop("tools")
+    init.pop("mcp_servers")
+if mode == "scentools" and "scenarios for the next 52 weeks" in pack:
+    init["tools"] = ["WebFetch"]
+if mode == "envdump":
+    with open(os.path.join(os.environ["FORECAST_STUB_DIR"], "env.json"), "w") as f:
+        json.dump(sorted(os.environ), f)
 
 
 def h(s):
@@ -48,7 +58,7 @@ if "scenarios for the next 52 weeks" in pack:
     for k in range(2):
         sc.append({"name": "Scenario %s" % "AB"[k], "story": "A plain story.", "p": 0.2 + 0.1 * k,
                    "components": [{"id": ids[k], "outcome": "yes"}, {"id": ids[k + 2], "outcome": "no"}],
-                   "priced": [{"id": pr[0], "sentence": "Prices assume calm."}], "wrong_if": "If it does not happen.",
+                   "priced": [{"id": pr[0] if pr else "vix", "sentence": "Prices assume calm."}], "wrong_if": "If it does not happen.",
                    "assets": ["US stocks"]})
     reply = json.dumps({"scenarios": sc})
 elif "Write this month's read" in pack:

@@ -344,7 +344,7 @@ def views_near(vrows, month, top=3):
     for pos, (item, st) in enumerate(by.items()):
         n = len(st)
         m = sum(x / 2.0 for x in st) / n
-        now = {"1": 1, "-1": -1}.get(e1.get(item), 0)
+        now = {"1": 1, "-1": -1}.get(str(e1.get(item)), 0)
         step = 1.0 / (2 * n)
         if now == 1:
             k = int(math.floor((m - 0.2) / step + 1e-9)) + 1

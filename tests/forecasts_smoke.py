@@ -1,4 +1,4 @@
-"""MONITOR_PROTOCOL part 4 (monitor-3.0.0) smoke test on INVENTED data and a FAKE model command only.
+"""MONITOR_PROTOCOL part 4 (monitor-3.0.0; code forecasts-1.1.0) smoke test on INVENTED data and a FAKE model command only.
 Prints FORECASTS SMOKE OK when every check passes.
 
     python3 tests/forecasts_smoke.py
@@ -467,11 +467,32 @@ def t_cycle_end_to_end():
     check("raw subset = the fixed keys only", set(raw) == set(AI.RAW_KEYS) | {"init_tools", "init_mcp_servers",
                                                                              "init_model", "claude_code_version",
                                                                              "seconds", "rc", "valid", "reason"})
+    fz = json.load(open(os.path.join(pk, "frozen.json")))
+    blob = "".join(open(os.path.join(dp, f), errors="ignore").read() for dp, _d, fs in os.walk(led_dir) for f in fs)
+    check("4.20 item 5: the void ids and CC_F appear in no ledger, prompt, sheet or frozen.json",
+          "C5_COCOA" not in blob and "CC_F" not in blob and len(fz) == 40)
+    check("frozen.json records the trend reading's 'no_reading' field for every event", all("no_reading" in v
+                                                                                           for v in fz.values()))
+    # P23: restate a market's history before o so that a re-made C3 choice would differ; resolution keeps the frozen one
+    kf = int(fz["C3_MOVE_EXTENDS"]["mk"])
+    frozen_m = RS.MOVE_MARKETS[kf]
+    other = next(m for m in ("SPY", "TLT", "IEF", "GLD", "EFA") if m != frozen_m)
+    pth = os.path.join(fc, "D_%s.csv" % other)
+    rows_ = D.read_csv(pth)
+    o_i = [d_ for d_, _v in rows_].index(o)
+    FX._w(pth, [(d_, v * (np.exp(3.0 * (k - (o_i - 126)) / 126) if o_i - 126 <= k <= o_i else
+                         (np.exp(3.0) if k > o_i else 1.0))) for k, (d_, v) in enumerate(rows_)])
+    remade = RS.freeze(RS.Ctx(D.Data(mon, fc, SMAP, cut=o)), EV["C3_MOVE_EXTENDS"],
+                       np.array([RS.Ctx(D.Data(mon, fc, SMAP, cut=o)).n - 1]))
     # resolve twice later: second time appends nothing (idempotent), outcomes never recomputed
     now = dt.datetime(2027, 1, 30, tzinfo=dt.timezone.utc)
     n1 = CY.resolve_due(led, mon, fc, "r1", now)
     n2 = CY.resolve_due(led, mon, fc, "r2", now)
     check("resolve: outcomes appended once; a second run appends nothing (%d then %d)" % (n1, n2), n1 > 0 and n2 == 0)
+    c3 = [r for r in led.rows("forecast_outcomes.csv") if r["event_id"] == "C3_MOVE_EXTENDS" and r["horizon"] == "4"]
+    check("P23: a restated history moves a re-made choice (%s -> %s) but resolution reads the frozen market" % (
+        frozen_m, RS.MOVE_MARKETS[int(remade["mk"][0])]), RS.MOVE_MARKETS[int(remade["mk"][0])] == other and c3 and
+        list(json.loads(c3[0]["values_used"])) == [frozen_m])
     # hand check of one resolved outcome against the full store
     oc = [r for r in led.rows("forecast_outcomes.csv") if r["event_id"] == "C1_Y10_UP" and r["horizon"] == "4"][0]
     vals = json.loads(oc["values_used"])["DGS10"]
@@ -695,12 +716,15 @@ def t_soft_fail():
     draft = yaml.safe_load(open(os.path.join(ROOT, "macro", "forecasts", "workflows", "monitor_week.yml.part4")))
     lm, dm = live["jobs"]["monitor"], copy.deepcopy(draft["jobs"]["monitor"])
     dm.pop("outputs")
+    first = dm["steps"].pop(0)                           # forecasts-1.1.0 (check S1): the 'Run start' step
+    check("the draft's monitor job starts with the run-start step (check S1)", first.get("id") == "runstart" and
+          "run_start=" in first["run"] and draft["jobs"]["monitor"]["outputs"].get("run_start"))
     for s in dm["steps"]:
         if s.get("id") == "rawstore":
             s.pop("id")
             s["run"] = s["run"].replace('          echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "").replace(
                 'echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "")
-    check("the draft's monitor job = the live job plus the raw_pushed output only", dm == lm)
+    check("the draft's monitor job = the live job plus the raw_pushed and run_start outputs only", dm == lm)
     fj = draft["jobs"]["forecasts"]
     check("forecasts job: needs monitor, always() and raw_pushed, continue-on-error, 240 min",
           fj["needs"] == "monitor" and "raw_pushed == 'true'" in fj["if"] and "always()" in fj["if"] and
@@ -708,12 +732,13 @@ def t_soft_fail():
     steps = [s for s in fj["steps"] if "run" in s and s.get("name", "").startswith("(")]
     check("every numbered forecasts step is continue-on-error or always()", all(
         s.get("continue-on-error") is True or s.get("if") == "always()" or "env.DRY" in str(s.get("if")) for s in steps))
-    sec = [(s.get("name") or "", sorted(k for k in (s.get("env") or {}) if "secrets." in str(s["env"][k])))
-           for s in fj["steps"]]
-    check("secrets per step: the token only in AI steps, the FRED key only in the fetch step", all(
-        set(k) <= ({"CLAUDE_CODE_OAUTH_TOKEN"} if ("Cycle" in n or "read" in n or "web page" in n) else
-                   {"FRED_API_KEY"} if "fetch" in n else set()) for n, k in sec) and
-        "SEC_USER_AGENT" not in json.dumps(fj))
+    sec = [(s.get("name") or "", sorted((s.get("env") or {}))) for s in fj["steps"]]
+    ai_step = lambda n: ("Cycle" in n or "Monthly read" in n or "web page" in n)   # noqa: E731
+    check("secrets per step: the OAuth token only in AI steps, the FRED key only in the fetch step, GH_TOKEN only in "
+          "push steps (check M3)", all(
+              set(k) <= ({"CLAUDE_CODE_OAUTH_TOKEN"} if ai_step(n) else {"FRED_API_KEY"} if n.startswith("(2) ") else
+                         {"GH_TOKEN"}) for n, k in sec) and
+          all("GH_TOKEN" not in k for n, k in sec if ai_step(n)) and "SEC_USER_AGENT" not in json.dumps(fj))
     dry = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "forecast_dry.yml")))
     txt = open(os.path.join(ROOT, ".github", "workflows", "forecast_dry.yml")).read()
     trig = dry.get("on", dry.get(True))
@@ -721,6 +746,472 @@ def t_soft_fail():
           list(trig) == ["workflow_dispatch"] and "HEAD:monitor-record" not in txt and "monitor-data:" not in txt
           and "forecast-data:forecast-data" not in txt and "gm_site" not in txt and "HEAD:main" not in txt)
     check("commit messages to main from the job carry [skip actions]", "[skip actions]" in json.dumps(draft["jobs"]["forecasts"]))
+
+
+# ================================================================== forecasts-1.1.0: corrections of the code check
+NS = lambda **k: __import__("argparse").Namespace(**k)   # noqa: E731
+
+
+def t_void_cocoa():
+    print("4.20 item 5: cocoa void from the start, CC_F refused")
+    from macro.forecasts import fetch as FE, run as RUN
+    v = json.load(open(os.path.join(ROOT, "macro", "forecasts", "void.json")))
+    check("void.json: both cocoa ids with status 'void from the start'; CC_F refused",
+          set(v["void"]) == {"C5_COCOA_UP", "C5_COCOA_TREND_GOES_ON"} and
+          all(e["status"] == "void from the start" for e in v["entries"]) and v["refused_series"] == ["CC_F"])
+    eff = E.effective(EVENTS)
+    check("events_v1.json unchanged (sha256), 40 scored events after the void, card 5 four",
+          SHA == E.EVENTS_SHA256 and len(EVENTS["events"]) == 42 and len(eff["events"]) == 40 and
+          sum(e["id"].startswith("C5_") for e in eff["events"]) == 4 and "CC_F" not in eff["series"])
+    check("no comparison rule for the void ids, CC_F not in the series map",
+          not any("COCOA" in k for k in list(RS.HORIZON_EVENTS_LEVEL) + list(RS.TREND252) + list(RS.TREND_GOES_ON))
+          and "CC_F" not in SMAP)
+    tmp = tempfile.mkdtemp()
+    mon, fc = FX.make(tmp, start=dt.date(2003, 1, 2), end=dt.date(2011, 6, 30))
+    for nm, call in (("rows('CC_F')", lambda dd: dd.rows("CC_F")),
+                     ("the file D_CC_F.csv", lambda dd: dd._file("forecast", "D_CC_F.csv"))):
+        try:
+            call(D.Data(mon, fc, SMAP))
+            check("the code refuses %s by name" % nm, False)
+        except D.RefusedSeries:
+            check("the code refuses %s by name" % nm, True)
+    o = max(d for d in D.Data(mon, fc, SMAP).gspc_days() if d <= dt.date(2011, 6, 24))
+    os.remove(os.path.join(fc, "D_CC_F.csv"))
+    a = CY.prepare(mon, fc, o, {"cycle": "t"})
+    with open(os.path.join(fc, "D_CC_F.csv"), "w") as f:           # planted: garbage a reader would choke on
+        f.write("date,value\n2011-06-01,not a number\n2099-01-01,1e300\n")
+    import builtins
+    opened, real_open = [], builtins.open
+
+    def spy(path, *x, **k):
+        opened.append(str(path))
+        return real_open(path, *x, **k)
+    builtins.open = spy
+    try:
+        b = CY.prepare(mon, fc, o, {"cycle": "t"})
+    finally:
+        builtins.open = real_open
+    check("a planted D_CC_F.csv changes nothing (sheet, rates, frozen values)", a["fp"] == b["fp"] and json.dumps(
+        a["rates"], sort_keys=True) == json.dumps(b["rates"], sort_keys=True))
+    check("the planted D_CC_F.csv is never opened (%d files opened)" % len(opened),
+          opened and not any("CC_F" in x for x in opened))
+    blob = SH.canonical(b["sheet"]) + b["sheet_md"] + json.dumps(sorted(b["rates"])) + json.dumps(sorted(b["frozen"]))
+    check("the void ids and CC_F are in no sheet, rate or frozen value (at past origins neither)",
+          "COCOA" not in blob and "CC_F" not in blob and len(b["rates"]) == 40)
+    packs = "".join(__import__("macro.forecasts.prompts", fromlist=["x"]).build(an, b["events"], b["sheet"],
+                                                                               b["sheet_md"])[0] for an in E.ANALYSTS)
+    check("no prompt holds the void ids or CC_F", "C5_COCOA" not in packs and "CC_F" not in packs)
+    asked = []
+    FE.run(os.path.join(tmp, "fetched"), log=lambda *x: None, sleep=0,
+           fred=lambda sid: asked.append(sid) or [("2020-01-%02d" % k, "1.0") for k in range(1, 21)],
+           yahoo=lambda sym: asked.append(sym) or [("2020-01-%02d" % k, 1.0) for k in range(1, 21)])
+    check("fetch never asks for CC=F and stores no cocoa file", "CC=F" not in asked and not any(
+        "CC" in x for x in os.listdir(os.path.join(tmp, "fetched"))) and len(asked) > 30)
+    out = os.path.join(tmp, "fd")
+    os.makedirs(out)
+    for fn, first in (("D_ITB.csv", dt.date(2006, 5, 15)), ("D_IYT.csv", dt.date(2004, 1, 2)),
+                      ("D_XRT.csv", dt.date(2006, 6, 19)), ("D_SMH.csv", dt.date(2000, 7, 3))):
+        FX._w(os.path.join(out, fn), [(first + dt.timedelta(days=k), 1.0) for k in range(20)])
+    lines = FE.first_dates_report(out, EVENTS, log=lambda *x: None)
+    row = lambda k: next(l for l in lines if l.startswith(k + " "))   # noqa: E731
+    check("4.20 item 6: a first date inside the registered month is as registered (ITB, IYT, XRT); a later month "
+          "is not (SMH)", all("LATER" not in row(k) for k in ("ITB", "IYT", "XRT")) and "LATER" in row("SMH"))
+    check("first-dates report lists CC_F as void, never opened", any(l.startswith("CC_F:") and "void" in l for l in lines))
+    check("the site data names the void events and carries the 4.17 limits incl. the 4.20 additions",
+          "limits" in open(RUN.__file__).read() and any("cocoa" in x.lower() for x in SC.LIMITS) and
+          any("127 NYSE days" in x for x in SC.LIMITS) and any("first-vintage" in x for x in SC.LIMITS) and
+          any("CFTC" in x for x in SC.LIMITS) and SH.CFTC_LINE.startswith("not held in any store"))
+    shutil.rmtree(tmp)
+
+
+def t_m1_no_reading():
+    print("4.20 item 1 (check M1): no reading at o; C3 qualification; S5 leaders look-back")
+    from macro.forecasts import prompts as PR
+    tmp = tempfile.mkdtemp()
+    mon, fc = FX.make(tmp, start=dt.date(2003, 1, 2), end=dt.date(2011, 6, 30))
+    days_ = D.Data(mon, fc, SMAP).gspc_days()
+    o = max(d for d in days_ if d <= dt.date(2011, 6, 24))
+    for st, fn in (("forecast", "DEXUSEU.csv"), ("forecast", "DEXJPUS.csv"), ("monitor", "DTWEXBGS.csv")):
+        p = os.path.join(mon if st == "monitor" else fc, fn)
+        FX._w(p, [r for r in D.read_csv(p) if r[0] <= o - dt.timedelta(days=7)])   # H.10: a week late
+    prep = CY.prepare(mon, fc, o, {"cycle": "t"})
+    ids = ("C1_USD_DOWN", "C2_EUR_UP", "C2_YEN_UP")
+    rt = [prep["rates"][e][h] for e in ids for h in prep["rates"][e]]
+    check("no reading at o: sign 'none', t = u, note 'trend rate fell back: no reading at o' (3 H.10 events)",
+          rt and all(r["trend_sign"] == "none" and r["trend_rate"] == r["usual_rate"] and r["fell_back"] and
+                     r["trend_note"] == BL.NOTE_NO_READING for r in rt))
+    ev = {e["id"]: e for e in prep["sheet"]["events"]}
+    check("the sheet says 'today: no reading' for them", all(h["today"] == "no reading" for e in ids if e in ev
+                                                            for h in ev[e]["horizons"]) and "today no reading" in
+          prep["sheet_md"])
+    packs = {a: PR.build(a, prep["events"], prep["sheet"], prep["sheet_md"])[0] for a in E.ANALYSTS}
+    check("the question line says '(today: no reading)'", any("C1_USD_DOWN |" in x and "(today: no reading)" in x
+                                                             for x in packs.values()))
+    check("frozen.json records why (the series and its last date)", "DTWEXBGS (last observation" in
+          prep["no_reading"].get("C1_USD_DOWN", "") and "DEXJPUS" in prep["no_reading"].get("C2_YEN_UP", ""))
+    rows, _ = CY.logged_rows("control", [], [("C1_USD_DOWN", "4")], prep["rates"], "t", o, False, "f", SHA, "p", "", "m")
+    check("the ledger row is logged with trend_sign 'none' and the note", rows[0]["trend_sign"] == "none" and
+          rows[0]["trend_note"] == BL.NOTE_NO_READING)
+    ctx = prep["ctx"]
+    i0 = ctx.n - 1
+    cur = ("DEXUSEU", "DEXJPUS", "DTWEXBGS")
+    check("C3: an H.10 rate has no value by the value rule on all 127 days to o, so it cannot qualify live",
+          all(np.isnan(ctx.at(nm, np.arange(i0 - 126, i0 + 1))).any() for nm in cur) and
+          RS.MOVE_MARKETS[int(prep["frozen"]["C3_MOVE_EXTENDS"]["mk"][0])] not in cur)
+    check("C3: at a past origin the store holds them (the 4.17 limit)", any(
+        not np.isnan(ctx.at(nm, np.arange(i0 - 426, i0 - 299))).any() for nm in cur))
+    # S5: leaders need a full 252-day look-back (ITB starts at day 1500 of the invented store)
+    full = RS.Ctx(D.Data(mon, fc, SMAP))
+    first = full.pos_of(D.read_csv(os.path.join(fc, "D_ITB.csv"))[0][0])
+    c = RS._leaders_count(full, np.array([first + 100, first + 251]))
+    check("S5: C1_LEADERS_DOWN counts only with a full 252-day look-back (NaN 100 days after the fund starts)",
+          np.isnan(c[0]) and not np.isnan(c[1]))
+    shutil.rmtree(tmp)
+
+
+def t_rates_and_labels_planted():
+    print("check S9: planted defects P05, P06, P07, P11, P12 (tests the build lacked)")
+    # P07: the 500 minimum of today's trend group
+    y = np.ones(1300)
+    for n_same, fell in ((499, True), (500, False)):
+        sg = np.array([1.0] * n_same + [-1.0] * (1300 - n_same))
+        r = BL.rates(None, {"horizons": [4]}, 1.0, {"4": {"y": y * np.where(sg > 0, 1, 0), "sign": sg}})["4"]
+        check("trend group of %d: fell back %s (minimum %d)" % (n_same, fell, BL.MIN_T),
+              r["fell_back"] is fell and (r["trend_rate"] == r["usual_rate"]) is fell and r["trend_n"] == n_same and
+              (r["trend_note"] == BL.NOTE_FEW) is fell)
+    r = BL.rates(None, {"horizons": [4]}, float("nan"), {"4": {"y": y, "sign": np.ones(1300)}})["4"]
+    check("no reading: sign 'none' even with a large group", r["trend_sign"] == "none" and r["trend_n"] == 0 and
+          r["trend_note"] == BL.NOTE_NO_READING)
+    # P06: C2_YEN_UP's trend reading is sign(DEXJPUS(o-252) - DEXJPUS(o)): fewer yen per dollar = yen up
+    ds = bdays(dt.date(2010, 1, 4), 600)
+    i = 560
+    for slope, want in ((-0.05, 1.0), (0.05, -1.0)):
+        s = {"GSPC": [(d, 100.0) for d in ds], "DEXJPUS": [(d, 110 + slope * k) for k, d in enumerate(ds)]}
+        tr = RS.trend_at(ctx_of(s), EV["C2_YEN_UP"], np.array([i]), {})[0]
+        check("C2_YEN_UP: dollar-yen %s over 12 months -> trend %+d" % ("falling" if slope < 0 else "rising", want),
+              tr == want)
+    # P05: C4_ROTATION_REVERSES: the 5 best of the last 126 days must do worse than the 5 worst over the window
+    s = {"GSPC": [(d, 100.0) for d in ds]}
+    for k, nm in enumerate(RS.ROTATION):
+        before = 1 + 0.002 * (10 - k)                              # funds early in the list rose most
+        after = 1 - 0.003 * (10 - k)                               # ... and fall after o (a reversal)
+        s[nm] = [(d, 100 * (before ** min(j, i)) * (after ** max(0, j - i))) for j, d in enumerate(ds)]
+    c = ctx_of(s)
+    y1, F = one(c, "C4_ROTATION_REVERSES", "4", i)
+    check("rotation: top 5 = the first five funds, bottom 5 = the last five", F["top"][0] == [0, 1, 2, 3, 4] and
+          F["bottom"][0] == [19, 18, 17, 16, 15])
+    check("rotation reverses -> 1", y1 == 1.0)
+    for k, nm in enumerate(RS.ROTATION):
+        before = 1 + 0.002 * (10 - k)
+        s[nm] = [(d, 100 * before ** j) for j, d in enumerate(ds)]
+    check("rotation goes on -> 0", one(ctx_of(s), "C4_ROTATION_REVERSES", "4", i)[0] == 0.0)
+    # P11, P12: Holm over comparisons 1 and 3; comparison 1 'shown' needs BOTH baselines
+    base = {"N": 30, "p": 0.012, "p_small": 0.9, "lo": 0.001}
+    fake = {"1": {"usual": dict(base), "trend": dict(base)}, "3": dict(base)}
+    fake.update({k: {"N": 30, "p": 0.5, "p_small": 0.5, "lo": -0.1} for k in SC.SINGLE})
+    lab = SC.labels(fake, 39)
+    check("Holm: p 0.012 on both families is below 0.05/3 alone but not after Holm -> undecided",
+          lab["1"] == "undecided" and lab["3"] == "undecided" and abs(lab["_holm"]["shown"]["1"] - 0.024) < 1e-12)
+    fake["1"]["usual"]["p"], fake["1"]["trend"]["p"], fake["3"]["p"] = 0.0001, 0.5, 0.5
+    check("comparison 1 'shown' needs both baselines' p (usual 0.0001, trend 0.5 -> not shown)",
+          SC.labels(fake, 39)["1"] == "undecided")
+    fake["1"]["trend"]["p"] = 0.0001
+    check("... and is shown when both are small", SC.labels(fake, 39)["1"] == "shown")
+
+
+def t_ai_more():
+    print("check S3 (absent init keys), S9 / P17 (the CLI's environment)")
+    d = tempfile.mkdtemp()
+    stub_env("nokeys", d)
+    runs = AI.run_analyst("=== QUESTIONS ===\nC1_Y10_UP | s | 4 weeks | x | u | r\n", [("C1_Y10_UP", "4")],
+                          AI.Guard(26), rerun_budget=[6])
+    check("S3: an init record without the tools / mcp_servers keys is NOT valid", runs and not any(r["valid"] for r in runs)
+          and "empty tools" in runs[0]["reason"])
+    stub_env("envdump", d)
+    planted = {"GH_TOKEN": "x", "FRED_API_KEY": "y", "SEC_USER_AGENT": "z", "GITHUB_TOKEN": "w", "SOME_SECRET": "v"}
+    old = {k: os.environ.get(k) for k in planted}
+    os.environ.update(planted)
+    os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "test-token-not-real"
+    try:
+        AI.run_once("hello", AI.Guard(1))
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+    env = json.load(open(os.path.join(d, "env.json")))
+    check("P17: the CLI gets PATH, HOME and the OAuth token only (plus the test stub's two names)",
+          set(env) <= {"PATH", "HOME", "CLAUDE_CODE_OAUTH_TOKEN", "FORECAST_STUB_MODE", "FORECAST_STUB_DIR", "PWD",
+                       "SHLVL", "_", "LC_CTYPE"} and "CLAUDE_CODE_OAUTH_TOKEN" in env and
+          not set(planted) & set(env), env)
+    shutil.rmtree(d)
+
+
+def _git(d, *a):
+    return subprocess.run(["git", "-C", d] + list(a), capture_output=True, text=True)
+
+
+def t_push_and_history():
+    print("check M3 (push step, late at push completion, failed push dropped), S2 (atomic), S8 (history)")
+    from macro.forecasts import gitops as G, run as RUN
+    d = tempfile.mkdtemp()
+    bare = os.path.join(d, "remote.git")
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "monitor-record", bare], check=True)
+    seed = os.path.join(d, "seed")
+    subprocess.run(["git", "init", "-q", "-b", "monitor-record", seed], check=True)
+    open(os.path.join(seed, "views_ledger.csv"), "w").write("month,member\n")
+    G.commit_local(seed, "seed")
+    _git(seed, "push", "-q", bare, "HEAD:monitor-record")
+    led_dir = os.path.join(d, "led")
+    subprocess.run(["git", "clone", "-q", "-b", "monitor-record", bare, led_dir], check=True)
+    led = LG.Ledger(led_dir)
+    marker = os.path.join(d, "marker.json")
+    real_url = G.push_url
+    G.push_url = lambda env=None: bare
+    log = lambda *x: None   # noqa: E731
+    try:
+        def cycle_commit(c, deadline):
+            led.append("forecasts_cycles.csv", [{"cycle": c, "saturday": "2027-01-09", "status": "logged",
+                                                 "origin": "2027-01-08", "late": False}])
+            a = NS(commit=True, dry=False, marker=marker)
+            return RUN._commit(a, led, {"kind": "cycle", "cycle": c, "saturday": "2027-01-09", "late_at_write": False,
+                                        "deadline_utc": deadline}, "forecast cycle %s (origin 2027-01-08)" % c, log)
+        if os.path.exists(marker):
+            os.remove(marker)
+        cycle_commit("1", "2999-01-01T14:30:00Z")
+        check("M3: the cycle step only commits (marker 'committed'); marker-ok refuses the weekly push",
+              json.load(open(marker))["status"] == "committed" and RUN.step_marker_ok(NS(marker=marker), log) == 1)
+        rc = RUN.step_push(NS(marker=marker, branch="monitor-record"), led, log)
+        rem = _git(bare, "show", "monitor-record:forecasts_cycles.csv").stdout
+        check("M3: the push step pushes the cycle commit; on time -> no 'late' row", rc == 0 and
+              json.load(open(marker))["status"] == "pushed" and "2027-01-09,late," not in rem and "\n1,2027-01-09,logged" in rem)
+        os.remove(marker)
+        cycle_commit("2", "2000-01-01T14:30:00Z")
+        RUN.step_push(NS(marker=marker, branch="monitor-record"), led, log)
+        rem = _git(bare, "show", "monitor-record:forecasts_cycles.csv").stdout
+        check("M3: a push that completes after the deadline adds and pushes the 'late' row",
+              "\n2,2027-01-09,late,push completed after the deadline" in rem and
+              json.load(open(marker))["late_row"] == "pushed")
+        os.remove(marker)
+        cycle_commit("3", "2999-01-01T14:30:00Z")
+        G.push_url = lambda env=None: os.path.join(d, "no_such_remote.git")
+        rc = RUN.step_push(NS(marker=marker, branch="monitor-record"), led, log)
+        mk = json.load(open(marker))
+        check("M3: a cycle commit whose push failed twice is dropped (not pushed later by the weekly step)",
+              rc == 2 and mk["status"] == "push failed, commit dropped" and
+              G.head_subject(led_dir) != "forecast cycle 3 (origin 2027-01-08)" and
+              not any(r["cycle"] == "3" for r in LG.Ledger(led_dir).rows("forecasts_cycles.csv")) and
+              RUN.step_marker_ok(NS(marker=marker), log) == 0)
+        led = LG.Ledger(led_dir)
+        check("the ledger is consistent after the drop", led.check() and led.check_history() == 2)
+        # S8: a CSV edited together with the manifest passes the manifest check but not the history check
+        p = os.path.join(led_dir, "forecasts_cycles.csv")
+        txt = open(p).read()
+        open(p, "w").write(txt.replace("2027-01-08", "2027-01-07", 1))
+        led._record("forecasts_cycles.csv")
+        try:
+            led.check()
+            led.check_history()
+            check("S8: a CSV changed together with the manifest stops every step", False)
+        except LG.LedgerChanged as e:
+            check("S8: a CSV changed together with the manifest stops every step", "since HEAD" in str(e))
+        open(p, "w").write(txt)
+        led._record("forecasts_cycles.csv")
+        G.commit_local(led_dir, "pack")
+        led.write_once("forecast_packs/9/sheet.json", "{}")
+        G.commit_local(led_dir, "pack 9")
+        open(os.path.join(led_dir, "forecast_packs/9/sheet.json"), "w").write("{ }")
+        led._record("forecast_packs/9/sheet.json")
+        try:
+            led.check_history()
+            check("S8: a write-once file changed together with the manifest stops every step", False)
+        except LG.LedgerChanged:
+            check("S8: a write-once file changed together with the manifest stops every step", True)
+    finally:
+        G.push_url = real_url
+    # S2: a cycle is written whole or not at all
+    l2 = os.path.join(d, "l2")
+    os.makedirs(l2)
+    led2 = LG.Ledger(l2)
+    led2.append("forecasts_cycles.csv", [{"cycle": "1", "status": "skipped"}])
+    before = {f: open(os.path.join(l2, f), "rb").read() for f in os.listdir(l2) if os.path.isfile(os.path.join(l2, f))}
+    try:
+        with led2.transaction():
+            led2.write_once("forecast_packs/2/sheet.json", "{}")
+            led2.append("forecasts_ledger.csv", [{"cycle": "2"}])
+            led2.append("forecasts_cycles.csv", [{"cycle": "2", "status": "logged"}])
+            raise RuntimeError("crash inside write_cycle")
+    except RuntimeError:
+        pass
+    after = {f: open(os.path.join(l2, f), "rb").read() for f in os.listdir(l2) if os.path.isfile(os.path.join(l2, f))}
+    check("S2: a crash inside the cycle write leaves no part of the cycle", before == after and
+          not os.path.exists(os.path.join(l2, "forecast_packs", "2", "sheet.json")) and LG.Ledger(l2).check())
+    # S2: the reason of the last failed attempt is kept in the 'skipped' row
+    l3 = os.path.join(d, "l3")
+    os.makedirs(l3)
+    led3 = LG.Ledger(l3)
+    led3.write_once("forecast_packs/1/attempts/r1_1.json", json.dumps({"reason": "no analyst has 2 valid runs",
+                                                                        "utc": "2027-01-09T14:00:00Z"}))
+    led3.write_once("forecast_packs/1/attempts/r2_1.json", json.dumps({"reason": "cost guard",
+                                                                        "utc": "2027-01-12T14:00:00Z"}))
+    RUN.decide(led3, [dt.date(2027, 1, 8)], dt.datetime(2027, 1, 16, 13, 23, tzinfo=dt.timezone.utc),
+               {"switch_on_saturday": "2027-01-09"}, False)
+    sk = led3.rows("forecasts_cycles.csv")
+    check("S2: a window with only failed attempts is written 'skipped' with the last attempt's reason",
+          sk and sk[0]["reason"] == "AI step failed: cost guard", sk)
+    # S1: the clock reads the run's start, not the step's time
+    a = NS(start="2027-01-12T23:40:00Z", now="2027-01-13T01:30:00Z")
+    check("S1: the clock reads the workflow run's start (--start)", RUN.start_utc(a) ==
+          dt.datetime(2027, 1, 12, 23, 40, tzinfo=dt.timezone.utc) and
+          C.grid_saturday_for(RUN.start_utc(a)) == dt.date(2027, 1, 9) and C.grid_saturday_for(RUN.now_utc(a)) is None)
+    # S11: model_changes.csv writer
+    n1 = LG.record_model_change(led3, "2027-03-01", 4, "claude-opus-5-5", "claude-opus-6", "retired", "forecasts-1.2.0")
+    n2 = LG.record_model_change(led3, "2027-03-01", 4, "claude-opus-5-5", "claude-opus-6", "retired", "forecasts-1.2.0")
+    try:
+        LG.record_model_change(led3, "2027-03-01", 4, "a", "a", "", "v")
+        refused = False
+    except ValueError:
+        refused = True
+    check("S11: model_changes.csv has a writer (once per change; an empty change refused)", n1 == 1 and n2 == 0 and
+          refused and led3.rows("model_changes.csv")[0]["new_id"] == "claude-opus-6")
+    shutil.rmtree(d)
+
+
+def t_workflow_security():
+    print("check M3 in both workflow files; S9 / P19 dry push targets")
+    import re
+    import yaml
+    files = {"draft": os.path.join(ROOT, "macro", "forecasts", "workflows", "monitor_week.yml.part4"),
+             "dry": os.path.join(ROOT, ".github", "workflows", "forecast_dry.yml")}
+    for nm, p in files.items():
+        y = yaml.safe_load(open(p))
+        job = y["jobs"]["forecasts" if nm == "draft" else "forecasts_dry"]
+        steps = job["steps"]
+        co = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout")]
+        check("%s: the checkout keeps no credentials (persist-credentials: false)" % nm,
+              co and all((s.get("with") or {}).get("persist-credentials") is False for s in co))
+        envw = [l for s in steps for l in str(s.get("run", "")).split("\n") if "GITHUB_ENV" in l]
+        check("%s: no token is ever written to $GITHUB_ENV" % nm, envw and not any(
+            re.search(r"TOKEN|x-access-token|URL", l) for l in envw), envw)
+        bad = []
+        for s in steps:
+            run_, env = str(s.get("run", "")), s.get("env") or {}
+            pushes = "git push" in run_ or "run push" in run_ or "gh workflow" in run_
+            if pushes and set(env) != {"GH_TOKEN"}:
+                bad.append(("push step without its own GH_TOKEN only", s.get("name")))
+            if "x-access-token" in run_ and "GH_TOKEN" not in env:
+                bad.append(("URL without GH_TOKEN", s.get("name")))
+            if "CLAUDE_CODE_OAUTH_TOKEN" in env and ("GH_TOKEN" in env or pushes):
+                bad.append(("AI step with push rights", s.get("name")))
+            if "GH_TOKEN" in env and not pushes:
+                bad.append(("GH_TOKEN in a step that does not push", s.get("name")))
+        check("%s: every push step holds GH_TOKEN only and builds its own URL; no AI step can push" % nm, not bad, bad)
+        if nm == "draft":
+            names = [s.get("name", "") for s in steps]
+            ci = next(k for k, n in enumerate(names) if n.startswith("(4) + (5)"))
+            check("draft: the cycle step commits locally (--commit --marker) and the next step pushes it",
+                  "--commit --marker" in steps[ci]["run"] and "--push" not in steps[ci]["run"] and
+                  names[ci + 1].startswith("(5b)") and "run push" in steps[ci + 1]["run"])
+            wk = next(s for s in steps if s.get("name", "").startswith("Push the weekly rows"))
+            check("draft: the weekly push is gated by marker-ok", "marker-ok" in wk["run"])
+            check("draft: the run start comes from the monitor job (S1)", job["env"].get("RUN_START") ==
+                  "${{ needs.monitor.outputs.run_start }}" and '--start "$RUN_START"' in steps[ci]["run"])
+    # P19: every push target of the dry workflow, in any form (refs/heads/..., a:b, $B:$B)
+    txt = open(files["dry"]).read()
+    targets = []
+    for blk in re.split(r"\n\s+- (?:name|uses):", txt):
+        bvars = dict(re.findall(r"\b([A-Z])=([A-Za-z0-9_-]+)", blk))
+        for m in re.finditer(r"git push[^\n]*", blk):
+            ref = m.group(0).split()[-1].strip('"')
+            ref = re.sub(r"\$\{?([A-Z])\}?", lambda x: bvars.get(x.group(1), x.group(0)), ref)
+            dst = ref.split(":")[-1].replace("refs/heads/", "")
+            targets.append(dst)
+    check("P19: the dry workflow pushes only to forecast-dry and forecast-dry-status (%s)" % sorted(set(targets)),
+          len(targets) == 2 and set(targets) <= {"forecast-dry", "forecast-dry-status"})
+    planted = txt.replace("HEAD:forecast-dry", "HEAD:refs/heads/monitor-record")
+    pt = [m.group(0).split()[-1].split(":")[-1].replace("refs/heads/", "") for m in re.finditer(r"git push[^\n]*", planted)]
+    check("P19: the target check catches a planted refs/heads/monitor-record push", "monitor-record" in pt)
+    check("dry: Python steps run with --dry and never with --commit or the push step",
+          "--commit" not in txt and "run push" not in txt and "--dry" in txt)
+
+
+def t_read_pack():
+    print("check S6 (read pack) and S7 (banned word forms)")
+    from macro.forecasts import run as RUN
+    from macro.views import registry as VR
+    d = tempfile.mkdtemp()
+    led = LG.Ledger(d)
+    vids = VR.VIEW_IDS[:4]
+    rows = [{"month": "2026-11", "member": v, "level": "A", "item": "US", "stance": st} for v, st in
+            zip(vids, (1, 1, 0, 0))]
+    rows += [{"month": "2026-11", "member": v, "level": "A", "item": "GOLD", "stance": 0} for v in vids]
+    rows += [{"month": "2026-11", "member": "E1", "level": "A", "item": "US", "stance": 1},
+             {"month": "2026-11", "member": "E1", "level": "A", "item": "GOLD", "stance": 0}]
+    with open(os.path.join(d, "views_ledger.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["month", "member", "level", "item", "stance"])
+        w.writeheader()
+        w.writerows(rows)
+    near = RUN.views_near(rows, "2026-11")
+    check("S6: views nearest to changing E1's lean, by hand (US: 1 view; GOLD: 2 views)",
+          near[0] == {"item": "US", "now": "up", "k": 1, "n": 4} and near[1]["item"] == "GOLD" and near[1]["k"] == 2,
+          near)
+    line = RUN.views_score_line(rows, dt.datetime(2027, 6, 10, tzinfo=dt.timezone.utc))
+    check("S6: the views' scoreboard line comes from data", line.startswith("1 live months logged") and
+          "1 with a 6-month window ended, 0 with a 12-month" in line, line)
+    led.append("situations_ledger.csv", [{"week": "2027-01-02", "situation": "S01", "version": v, "state": "on"}
+                                         for v in ("with", "without")] +
+               [{"week": "2027-01-02", "situation": "S12", "version": v, "state": "on"} for v in ("with", "without")])
+    led.write_once("reads/2026-12.json", json.dumps({"states": {"S01|with": "off", "S01|without": "off",
+                                                                "S12|with": "on", "S12|without": "on"},
+                                                     "states_week": "2026-12-05"}))
+    led.append("forecasts_cycles.csv", [{"cycle": "1", "status": "logged", "origin": "2027-01-08"}])
+    led.append("forecasts_ledger.csv", [{"cycle": "1", "analyst": a, "event_id": "C1_Y10_UP", "horizon": "4",
+                                         "p": 0.4, "status": "logged"} for a in E.ANALYSTS])
+    hist = {"situations": {"S12": {"main": {"with|design": {"episodes": 4, "hits": 3, "eligible_months": 100,
+                                                            "usual": 0.6}}}}}
+    check("S6: the record line says 'rose' for a situation whose claim is a rise", "the target rose in 3" in
+          RUN.record_line(hist, "S12", "rise") and "fell" in RUN.record_line(hist, "S12", "fall"))
+    f = RUN.collect(led, close=(), near=[{"name": "Credit squeeze", "change": "off", "threshold": "55",
+                                          "detail": "lowest leg 58"}], now=dt.datetime(2027, 2, 6, tzinfo=dt.timezone.utc))
+    check("S6: what changed is read against the last read, not the last week",
+          any("S01 (with version) went from off to on since the read of 2026-12-05" == x for x in f["changed"]) and
+          not any("S12" in x for x in f["changed"]), f["changed"])
+    check("S6: the newest cycle's logged means of the six analysts are in the pack",
+          f["forecast_means"]["n"] == 6 and set(f["forecast_means"]["means"]) == set(E.ANALYSTS))
+    check("S6: views near a change and the views' line are in the facts", f["views_near"] and
+          f["scoreboard"][-1]["line"].startswith("1 live months logged"))
+    pk = RD.build_pack(f)
+    txt = RD.script_text(pk)
+    check("S6: the script's fallback has no bare digit (thresholds and counts are tokens)",
+          RD.check_text(txt, pk, writer=False) == [], RD.check_text(txt, pk, writer=False))
+    check("S6: the analysts' means are tokens", "fc_control_C1_Y10_UP_4" in pk.tokens and "{{fc_n}}" in txt)
+    bad = lambda w: any("banned" in x for x in RD.check_text(txt.replace("Taken together", w + " together"), pk,   # noqa
+                                                              writer=False))
+    check("S7: inflected banned words are refused (buying, sold, won't, certainly, headwinds)",
+          all(bad(w) for w in ("Buying", "sold", "won't", "certainly", "headwinds", "skewed")))
+    check("S7: words that only contain a banned word pass (willow, solder, Mustang)",
+          not any(bad(w) for w in ("willow", "solder", "Mustang")))
+    shutil.rmtree(d)
+
+
+def t_scenario_skip():
+    print("check S4: tools or another model in the scenario run skip the cycle")
+    from macro.forecasts import run as RUN
+    d = tempfile.mkdtemp()
+    mon, fc = FX.make(d, start=dt.date(2004, 1, 2), end=dt.date(2026, 12, 18))
+    led_dir = os.path.join(d, "led")
+    os.makedirs(led_dir)
+    stub_env("scentools", d)
+    rc = RUN.main(["cycle", "--monitor", mon, "--forecast", fc, "--raw", d, "--ledger", led_dir, "--dry", "--no-board",
+                   "--start", "2026-12-19T13:30:00Z", "--now", "2026-12-19T15:00:00Z"])
+    led = LG.Ledger(led_dir)
+    cy = led.rows("forecasts_cycles.csv")
+    check("S4: tools present in the scenario run -> the cycle is 'skipped', no answer row is logged",
+          rc == 0 and len(cy) == 1 and cy[0]["status"] == "skipped" and cy[0]["reason"] == "tools present (scenario run)"
+          and not led.rows("forecasts_ledger.csv"), cy)
+    shutil.rmtree(d)
 
 
 def main():
@@ -734,6 +1225,14 @@ def main():
     t_scenario_read()
     t_situations()
     t_soft_fail()
+    t_void_cocoa()
+    t_m1_no_reading()
+    t_rates_and_labels_planted()
+    t_ai_more()
+    t_push_and_history()
+    t_workflow_security()
+    t_read_pack()
+    t_scenario_skip()
     t_cycle_end_to_end()
     t_truncation()
     print("\n%d checks passed, %d failed" % (N_OK[0], len(FAIL)))
