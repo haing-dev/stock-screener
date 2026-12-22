@@ -1159,6 +1159,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   `git fetch origin screens-dry && git show origin/screens-dry:status.md` (env SCREENS_VER_ALL, SCREENS_COUNTS_ONLY).
   Not screens (fewer than three verified computable criteria): Greenberg 2, Hohn 2, Stahl 2, Sacerdote 1,
   Druckenmiller 1; Singer, August, Harnisch state almost no measurable rule; Li Lu, Vinall too few purchases.
+  FIRST LIVE RUN 2026-12-22 19:52 UTC (screens.yml 51153544770, 4 min): OK, snapshots sealed, site deployed; rehearsal
+  counts: 1,756 companies, pass all rules v_nyg 38, v_rob 83, v_zla 7 (164 in his field), v_kan 17. Re-run of the 8
+  quarter-end lists 31 Dec 2024 - 30 Nov 2026 (before the freeze, descriptive, NOT a test; first seen after switch-on):
+  v_nyg +42.3%, v_rob +23.4%, v_zla +61.8% (7-9 names), v_kan +42.2% vs all companies +27.8%, SPY +27.3%; kan +14.8%.
+  Page check without the password: render every view against a stub DOM with invented companies (node; build the
+  payload with run.site_data, clean NaN as Sealer does). Full suite: only the known gm_sources_smoke T6 failure.
+  The drive copy of the private note is two sentences older than the project doc (PC went off the bridge).
   OPEN: the v1 reading left files unread (Pilecki letters 2013-2025, other Oakmark commentaries, seven Robotti
   transcripts: a fuller reading = a new version); Kantesaria's stated exclusions could not be confirmed (small cells);
   estimate-based criteria (forecast earnings yield) need LSEG. The earlier open questions (runner back-off after failed

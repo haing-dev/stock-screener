@@ -1329,3 +1329,12 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    - *Switched on* 2026-12-22: `v_nyg`, `v_rob`, `v_zla`, `v_kan` (screens-1.2.0, ver-live-1.0.0), first formation
      2026-12-31. `v_pil` stays defined and off. Tries counted under P1: 22 + 4 = 26. Public result note
      `verified/VERIFIED_CRITERIA_RESULT_2026-12-22.md`; the per-investor tables are private.
+   - *First live run* (screens.yml 51153544770, 2026-12-22 19:52 UTC, 4 minutes): all four screens and the frozen one
+     ran; one snapshot sealed per screen (scan 2026-11-30), no formation yet (the first is the list of 2026-12-31);
+     site deployed. The page code was rendered for every screen and view against a stub page with invented companies
+     (no error, no empty field). Full test suite: everything passes but one known unrelated check of this container
+     (`gm_sources_smoke` T6, local holidays).
+   - *Descriptive, first seen after switching on, decides nothing*: the re-run of the eight quarter-end lists
+     2024-12-31 to 2026-11-30 (accounts as filed, equal weight, before costs; the criteria were fixed with these
+     years in view): `v_nyg` +42.3%, `v_rob` +23.4%, `v_zla` +61.8% (7 to 9 names), `v_kan` +42.2%, against all
+     companies of the set +27.8% and SPY +27.3%; the frozen `kan` +14.8% against +24.6%.
