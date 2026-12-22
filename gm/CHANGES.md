@@ -4,6 +4,95 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: seal gap closed: Korea bond futures, London cocoa, rouble and EM-yield codes added to the set-aside lists; Bloomberg lock v3 and LSEG lock v6 built beside v2 / v5 (proposed 2026-12-22 by the session lead, docs/research/b3/PROPOSAL_SEAL_KOREA_RUB_EM.md; reviewed and corrected by the referee, docs/research/b3/REFEREE_SEAL_KOREA_RUB_EM.md; registered BEFORE any list, lock or job changes; NOT IN FORCE until the gates of item 6 pass)
+Why. The independent check of the B3 stage-1 job (docs/research/b3/CHECK_B3_DATACHECK_V1.md, S5 and its recheck) found
+Korea's government bond futures in both locks without the held-back flag (Bloomberg KE1 Comdty, KAA1 Comdty in lock v2;
+LSEG HP:KTBc1, HP:10TBc1 in lock v5; HP:LKTBc1 an empty row), and no LSEG pattern for rouble or emerging-market yield
+codes. The referee's completeness search found one more instrument of the 45 markets unflagged: London cocoa on
+Bloomberg (QC1-QC12 Comdty, file 5; the LSEG list already holds London cocoa back, and the pre-B entry refused C5-D2's
+London cocoa line as held back). Korea government bonds and cocoa are among the 45 set-aside markets
+(tools/bbgq/untouched_markets.csv). No engine path, registered spec, LSEG config list or weekly / monitor store reads any
+of these series. Printed so far: dates, counts and, from the data checks of unflagged rows, value-derived counts over
+design years only (KE1 JUMP(1); KAA1 STALE(2), NONPOS(12); QC8-QC11 STALE(1-3); QC1 open interest and volume STALE(1)),
+no price, return or result. This entry changes which series are hidden; no rule, measure, pass mark, verdict, recorded
+number or registered result changes.
+1. The user's word: on 2026-12-22, asked "Want me to put the Korean bond futures and the rouble and emerging-market yield
+   codes to a referee for adding to the set-aside lists, which changes the locked data lists?", she answered "sure,
+   please pull what's needed,". Ruled sufficient (7.14 item 6 (b)) for part A and the four LSEG lines of item 2 and for
+   both rebuilds; NOT for London cocoa (part B), not for any pull or probe of a held-back code before item 6 passes, not
+   for B3 stages 2-3. Part B is built only after her own yes to one question (referee's ruling section 5); her exact
+   words go into the first RESULT paragraph; if she says no, part B is dropped.
+2. Lists (exact lines: referee's ruling section 4). tools/bbgq/untouched_markets.csv: part A = KE1 Comdty and KAA1 Comdty
+   (reason "... (Korea): bond futures (related instrument)"); part B = QC1-QC12 Comdty (reason "... (gm ALT_COMMOD
+   cocoa): London cocoa futures contract (related instrument)"). 360 rows / 269 tickers -> 374 / 283 (362 / 271 without
+   part B). tools/lseg/lseg_untouched.csv, four lines: ^(KTB|10TB|LKTB)C\d+$ (Korea, related instrument); ^RUB[0-9A-Z]*=$;
+   ^(KR|CN|IN|ID|TH|MY|TW|PH|BR|MX|CO|CL|PE|ZA|PL|HU|CZ|TR|RU)\d+Y[A-Z]*=RR$;
+   ^BM(KO|CH|IN|ID|TH|MY|TA|PH|BR|MX|CB|CL|PE|SA|PO|HN|CZ|TK|RS)\d+Y$. The 45 markets are unchanged; a "(related
+   instrument)" row is never a B3 candidate. Outside the line, not flagged: country statistics and policy rates (STAGE1
+   support inputs), equities, hard-currency sovereign credit, multi-market composites (listed in B3's registration,
+   ruling S2).
+3. Where: Bloomberg lock v3 and LSEG lock v6 are built into a new folder local\work2 (work2\bbg, work2\lseg) from the
+   same workbook folders as v2 / v5, reader code unchanged (bbgdata-1.2.0 sha256 0b26bb21...e6351; lsegdata-1.0.0
+   0d1b500d...16198de), lists in work2\config (the four other LSEG lists copied byte-identical), passed explicitly.
+   local\work\bbg (v2), local\work\lseg (v5) and the list copies in local\lib stay unchanged and become reproduction-only:
+   read only by registered jobs with pinned code (the freeze record, the A1 panel id e7f98d44..., B1, pre-B, B2,
+   post-B2, repairs2, site export and B3 stage-1 v2 stay valid as recorded). Every job written after item 6 passes that
+   reads Bloomberg or LSEG history pins v3 / v6 and reads work2; LSEG live, when registered, is built on work2.
+4. Tests, in the same commit as item 2: frozen copies of the old lists in tests/data/untouched_markets_lockv2.csv
+   (sha256 95bce64e...92395454) and tests/data/lseg_untouched_lockv5.csv (17ec5fb3...ef705185); b1_curve_smoke,
+   b2_batch_smoke, postb2_smoke and the v2 cases of b3_datacheck_smoke read them; new cases test the new lists;
+   tests/run_tests.py ALL TESTS PASSED on that tree.
+5. Rebuild job (one PC job, stdlib + the two unchanged readers; independent code check before queuing; read back and
+   sha256-compared before queuing): refuses to start unless both readers and both new lists have the registered
+   sha256; reads the old manifests, catalogs and lock.json from local\work read-only; opens no table, runs no check
+   code, creates no Panel, prints no catalog text beyond keys and status words of changed rows.
+6. Gates, each printed PASS / FAIL, per store (Bloomberg v3 vs v2; LSEG v6 vs v5): G1 reader sha256 = old
+   code_sha256; G2 every workbook key, sha256 and size equal (12 / 35; mtime printed as information); G3 seal date; G4
+   other config hashes equal, the list hash = the registered new list (old and new printed); G5 every table
+   content_sha256 equal (5 / 4); G6 catalog rows and keys equal (4,210 / 5,104); G7 every column except untouched and
+   untouched_reason byte-equal, rows going 0 -> 1 exactly the rows of the added tickers / codes (Bloomberg 18 with part B:
+   KE1, KAA1, QC1 x5, QC2-QC12; 2 without; LSEG 3: HP:KTBc1, HP:10TBc1, HP:LKTBc1), none going 1 -> 0, changed rows
+   printed file|sheet|ticker|field|status / file|fn|code|field|per|status; G8 counts equal except untouched_series
+   (Bloomberg 152 -> 169 / 154; LSEG 269 -> 271), untouched_tickers and untouched_listed (Bloomberg 283 / 271); G9
+   warnings equal; G10 lock_id_of(new manifest with the list hash and catalog sha256 set back to the old values) = the
+   old lock id (d85a46cb...ea41fc9 / 90322681...b4c074c); G11 (LSEG) lock.json series (4,608) and tables identical to
+   LOCK_LSEG_v5.json; sealed_access.log unchanged. In force for a store when all its gates pass.
+7. B3 stage 1: b3_datacheck_v2 runs as checked (v2 / v5) and is the old report; b3_datacheck_v3 pins v3 / v6, reads
+   work2, classifies "(related instrument)" rows as kind related (information only), maps KTB / 10TB / LKTB to Korea and
+   LCC to cocoa, prints its candidate rows per market and kind beside v2's; smoke test and short independent recheck;
+   runs after v2. B3's stage-3 registration carries, for Korea and cocoa, the note of the ruling's section 3 and the
+   composites list (S2); B3 trades only the registered instruments.
+8. Coverage rule: before any LSEG or Bloomberg request file is given to the user, a script applies both registered
+   lists to every code in it and prints each code of the 45 markets or their related instruments as covered / NOT
+   covered (names only); a file with a NOT covered code is not given out until a registered list change covers it; no
+   such pull or probe before item 6 passes.
+9. Order: (1) this entry; (2) the part B question to the user; (3) builder (neither proposer nor referee): lists and
+   tests (items 2, 4), rebuild job (5), coverage script (8); (4) independent code check; (5) PC run, once; (6) gates
+   read; LOCK_v3.json and LOCK_LSEG_v6.json (metadata) to docs/research/bbg and docs/research/lseg, CLAUDE.md updated;
+   (7) b3_datacheck_v3 built, checked, queued after v2.
+10. Outcomes: part B declined or unanswered -> not built, "without" counts; a pattern or row found before the run to
+   flag a series the engine, a spec, a config or the weekly store reads -> stop, referee addendum; G7 outside the
+   expected set -> that lock not registered, addendum; any other gate FAIL -> that lock not registered, differing items
+   named (keys, names, hashes), the old lock stays the lock of record, B3 stage 3 cannot start on that source, every B3
+   job refuses the codes of item 2 by its own list until a new entry decides; one store passes -> registered alone; PC
+   offline -> nothing runs, nothing else waits (no deadline); v3's candidate table differs from v2's beyond lock and
+   related lines -> not accepted, recheck. Nothing that ran on v2 / v5 is re-run: no registered job read a newly hidden
+   series, so every registered result is unchanged.
+11. Running count of rule changes made after a result (7.14 item 6 (d)): not counted (no rule, measure, pass mark,
+   verdict or recorded number changes; no result on these markets exists); 13 at this entry, unchanged.
+12. Each later RESULT paragraph appended below this entry prints:
+   (a) the user's answer to the part B question, word for word, with its date;
+   (b) build: commit, list sha256 old -> new, rows / tickers, test files and the run_tests line;
+   (c) code check: file, commit, verdict, MUST / SHOULD and their closure, planted faults caught;
+   (d) PC run: job name, sha256, run time; per store G1-G11 PASS / FAIL with the printed counts and the changed rows (keys
+       and status words only); old and new lock ids; the running count 13; a short summary in plain words;
+   (e) the lock files written and the CLAUDE.md lines changed;
+   (f) b3_datacheck_v3: sha256, check verdict, run time, report sha256, its seal_warning lines (flag yes / covered) and
+       the candidate-row comparison with v2.
+REGISTERED 2026-12-22 (this commit), after the entry "data: D6" below, which was registered earlier the same day and
+brought the running count to 14. This entry is not counted (item 11): the running count is 14, unchanged; the "13" in
+item 11 was written by the referee before D6 was registered.
+
 ## data: D6, UK 3-month rate from the Bank of England's 3-month OIS (SONIA swap) rate, fifth attempt for D2 (proposed 2026-12-22 by the session lead, docs/research/weakness_check/checks/PROPOSAL_D6_UK_OIS_RATE.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D6_UK_OIS_RATE.md; registered BEFORE this data is read again; NOT IN FORCE until item 11 is done)
 Why. IR3TIB01GBM156N, the registered UK 3-month rate, ends 2026-01 and gm/panel.py carries it to 2027-01. Four attempts
 found no replacement that meets TESTING_PROTOCOL 7.10 item 2's definition (a 3-month interbank or bill rate of sterling);
