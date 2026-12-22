@@ -38,6 +38,25 @@ both a market commentary and fund commentaries, every market commentary and the 
 A full publication that holds other people's content (a newsletter issue, a fund family's report) is read only in the
 investor's own part. What is left unread is listed by file in the outputs; nothing is described as read that was not.
 
+**Limits of this first version (v1), fixed before any reading (2026-12-22, same day).** The full rule above would
+take about twenty reader runs; v1 reads less for three investors and says so:
+- *Investors with a card* (Kantesaria, Druckenmiller, Stahl, Hohn, Zlatev, Pilecki, Nygren and Fitch, Sosin): their
+  said side from the earlier documents is `purchases/SAID_PROFILE_v1.md` as it stands (written 2026-12-10 from the
+  cards and recipes, before the purchase study ran), with its "Sectors they name" list. Rows marked stand-in count
+  as proxy mappings, the others as direct. All of those documents are dated after 2016.
+- *Pilecki* (financials only; the public panel holds few banks, so no screen can run for him yet): the ten letters
+  for 2010-2012 and nine interviews (2014 x2, 2021 x2, 2022, 2023, 2024 TIP669, 2026 x2). Unread in v1: the letters
+  for 2013-2025 and seven other interviews.
+- *Nygren and Fitch*: every market commentary 2011-2016, the 2015 AAII interview, his own letters in the 2002, 2003
+  and 2008 reports; six long interviews (2017, 2020, 2022, 2024, 2025 x2); the fourth-quarter market commentaries
+  2017-2025 and the fourth-quarter Oakmark Fund commentaries 2011-2025. Unread in v1: the other market commentaries
+  after 2016, the other fund commentaries, eight shorter interviews.
+- *Robotti*: ten documents 2011-2025 (the 2011 and 2013 ones, letters, talks) and four long interviews (2024-2026).
+  Unread in v1: seven transcripts (two annual meetings, one single-stock talk, four 2025-2026 interviews).
+- Greenberg, Sacerdote, Singer, August, Harnisch and Zlatev's two new documents: everything.
+The unread files are listed in the private outputs. A later version that reads them is a new version of the said
+side and of any screen it changes.
+
 **Readers.** Agents that are given the brief `BRIEF_SAID_v1.md`, the measure dictionary and the documents, and nothing
 about purchases: not the study's report, not the earlier said-and-did table, not any note with results. One reader per
 part; an investor's material is divided by date where it is long. Every statement carries an exact quote of at most
