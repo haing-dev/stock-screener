@@ -945,8 +945,20 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   with chance 0.63-0.91 (control) / 0.70-0.98 (pooled). Rule-change count (monitor) 0. NEXT: 4.16 order = builder
   (separate forecasts job, needs: monitor, soft-fail, new branch forecast-data, ledgers on monitor-record), independent
   code check, dry cycle, switch-on; first cycle target Sat 2027-01-09. The AI runs use CLAUDE_CODE_OAUTH_TOKEN (the
-  user's subscription limits: ~0.4-1.0M tokens a cycle; a cycle may be skipped). Gate diagnostic
-  (tools/gm_live_diag mode=econ: the 0.0016 gap is Economic trend's fetched inputs, 0.0000 on the saved inputs).
+  user's subscription limits: ~0.4-1.0M tokens a cycle; a cycle may be skipped). GATE MARGIN DIAGNOSED (run 50724744869,
+  tools/gm_live_diag mode=econ, live_gate_2026-12-11/econ_run_50724744869.md + DIAGNOSIS.md last section): the whole
+  0.0016 gap = the 15 BIS NEER files (NB..BIS), whose 2026-08/09 months were published after the export; only 2026-09
+  positions move (trade theme, one-month lag); revisions move nothing; the gate window ends 2026-09, so new months
+  cannot widen it. In the cloud the saved inputs give 0.0006, not 0.0000 (no licensed MSCI file: floor). DECISION: no
+  input store now (it would freeze 0.0016, not remove it, and add a count); register a BIS store (referee first) only
+  if a run's largest gate difference exceeds 0.0018 or a FAIL is traced to these files.
+  2026-12-22 USER: "sure, please pull what's needed," = her yes to both open questions, read as: put to a referee
+  (a) the BoE 3-month SONIA swap rate as the UK rate (proposal checks/PROPOSAL_D6_UK_OIS_RATE.md), (b) Korea bond
+  futures + rouble + EM yield codes added to the set-aside lists (docs/research/b3/PROPOSAL_SEAL_KOREA_RUB_EM.md);
+  each referee rules whether her words suffice as the 7.14 yes. B3 job b3_datacheck_v2 QUEUED on the PC 2026-12-22
+  17:35 UTC (read back identical). risk2: referee's ADDENDUM 2026-12-21 pasted under the entry (27e7f5b: 17 converted
+  .xls files count by the zip's conversion record; gate (a) by PC job gm_risk2_gate_a_v1 first; 22 reproduction
+  figures); builder applying C1-C3, then CHECK_RISK2_CODE.md, then the PC jobs. Part 4 builder running.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).

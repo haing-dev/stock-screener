@@ -146,3 +146,33 @@ use and the record is running again. Its first run also showed a second, separat
 arrive a few days late, and the system had been closing the month on the last rate it happened to have. That is
 fixed as well: a month's result now stays marked "held, not verified" until every daily source has passed the
 first trading day of the next month, and only then becomes official. The rule changes labels, never numbers.
+
+## The gate's thin margin (0.0016 against 0.002): cause found 2026-12-21, no change made
+
+Read-only run 50724744869 (workflow gm_live_diag.yml, mode `econ`; tools/gm_live_diag/econ.py; output
+econ_run_50724744869.md and its fetch log in this folder). Facts:
+- The whole gap between today's downloads and the saved inputs comes from ONE source: the 15 BIS effective exchange
+  rate files (NB..BIS). Their 2026-08 and 2026-09 months were not published when the record was exported and are now.
+  The trade reading of Economic trend uses them with a one-month lag, so only the positions of 2026-09, the last month
+  of the gate window, move: book largest 0.0016 (yen, Norwegian krone), ten cells over 0.0005, nine of them in 2026-09;
+  three sign changes (Australian 10-year and 2-year, krone). Putting the 15 files back removes the gap; no other file
+  moves a cell, including the ones whose history was revised (OECD leading indicators: not read by any switched-on
+  theme; French factors; World Bank prices; EIA; daily files).
+- Revisions of old months contribute nothing today. BIS revised three countries' 2026-06/07 values by about 1 part in
+  10,000.
+- The gate window ends at 2026-09, so months that arrive from now on cannot widen the gap. Only a revision of months
+  up to about 2026-08 in a series a theme reads could.
+- Correction of an earlier line of this file and of CLAUDE.md: in the cloud the saved inputs do not give 0.0000 but
+  0.0006 for the book (trend 0.0004, carry 0.0002, value 0.0003, econ 0.0002 with 18 sign differences in its risk
+  reading). The cloud has no licensed MSCI file, so 14 stock markets come from country funds; the 0.0000 was measured
+  where that file was present. This floor stays whatever is pinned.
+
+Decision (lead, 2026-12-22): NO new data entry now. An append-only copy of the BIS files that keeps the months
+already published would freeze the gap where it is (0.0016), not remove it, and it would add one more rule change
+after a result; the gap cannot grow from new months, and revisions have moved nothing. Trigger for registering a store
+for these 15 files (0.1 MB; referee first): a monthly run or dry run whose gate shows a largest difference above
+0.0018, or a FAIL traced to these files. The monthly status prints the largest difference each run.
+
+In plain terms: the small mismatch in the monthly check comes from one free source whose August and September figures
+came out after the record was made. It touches one month only and cannot get bigger as new months arrive. Nothing was
+changed; if that source ever rewrites its old figures enough to matter, we keep our own copy of it, as we do for prices.
