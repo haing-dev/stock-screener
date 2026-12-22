@@ -73,6 +73,15 @@ statement (does the quote say it; is the measure and the direction right; is it 
 example) and answers keep / change / drop. A mapping the two readers disagree on is dropped unless the quote names
 the figure itself.
 
+*How the second reader's answers are applied (fixed 2026-12-22, after the first readers finished and before the
+second reader ran; brief `BRIEF_SECOND_v1.md`).* keep = the mapping stands. drop = the mapping is removed, unless the
+second reader marks that the quote itself names the figure of the first reader's measure, in which case the mapping
+stands as an example only. change: if the quote itself names the figure of the second reader's measure, his measure
+and direction are taken; otherwise the mapping is removed. Mapping kind: where the two differ, the weaker kind holds
+(proxy below direct below explicit). Status: where the two differ, the weaker holds (past, example, preference,
+rule in rising order), so a statement one reader calls an example cannot carry a criterion by itself. The second
+reader runs as three agents of one model and one brief, split by investor; every mapped statement is checked once.
+
 **Criteria.** Per investor, mapped statements with the same measure and direction form one criterion, with the
 number of statements and documents and the earliest and latest date. A criterion needs at least one statement that
 is a rule or a preference. Statements in both directions on one measure make it "says both ways" (not used), unless
