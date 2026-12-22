@@ -1,0 +1,249 @@
+{
+ "fetched": "2026-12-22 20:26 UTC",
+ "files": {
+  "DCOILWTICO.csv": {
+   "first": "1986-01-02",
+   "last": "2026-12-15",
+   "ok": true,
+   "rows": 9566
+  },
+  "DEXJPUS.csv": {
+   "first": "1971-01-04",
+   "last": "2026-12-18",
+   "ok": true,
+   "rows": 14027
+  },
+  "DEXUSEU.csv": {
+   "first": "1999-01-04",
+   "last": "2026-12-18",
+   "ok": true,
+   "rows": 7012
+  },
+  "DFEDTAR.csv": {
+   "first": "1982-09-27",
+   "last": "2008-12-15",
+   "ok": true,
+   "rows": 9577
+  },
+  "DFEDTARU.csv": {
+   "first": "2008-12-16",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6581
+  },
+  "DGS2.csv": {
+   "first": "1976-06-01",
+   "last": "2026-12-18",
+   "ok": true,
+   "rows": 12634
+  },
+  "D_CC_F.csv": {
+   "error": "RuntimeError",
+   "ok": false
+  },
+  "D_EEM.csv": {
+   "first": "2003-04-14",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5962
+  },
+  "D_EFA.csv": {
+   "first": "2001-08-27",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6368
+  },
+  "D_GDX.csv": {
+   "first": "2006-05-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5180
+  },
+  "D_GLD.csv": {
+   "first": "2004-11-18",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5558
+  },
+  "D_HG_F.csv": {
+   "first": "2000-08-30",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6608
+  },
+  "D_HYG.csv": {
+   "first": "2007-04-11",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 4958
+  },
+  "D_IEF.csv": {
+   "first": "2002-07-30",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6140
+  },
+  "D_IGV.csv": {
+   "first": "2001-07-17",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6397
+  },
+  "D_ITA.csv": {
+   "first": "2006-05-05",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5191
+  },
+  "D_ITB.csv": {
+   "first": "2006-05-05",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5191
+  },
+  "D_IWM.csv": {
+   "first": "2000-05-26",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6683
+  },
+  "D_IYR.csv": {
+   "first": "2000-06-19",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6668
+  },
+  "D_IYT.csv": {
+   "first": "2004-01-02",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5780
+  },
+  "D_KBE.csv": {
+   "first": "2005-11-15",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5308
+  },
+  "D_KIE.csv": {
+   "first": "2005-11-15",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5308
+  },
+  "D_KRE.csv": {
+   "first": "2006-06-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5158
+  },
+  "D_SHY.csv": {
+   "first": "2002-07-30",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6140
+  },
+  "D_SMH.csv": {
+   "first": "2000-06-05",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6678
+  },
+  "D_SPY.csv": {
+   "first": "1993-01-29",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 8533
+  },
+  "D_TLT.csv": {
+   "first": "2002-07-30",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 6140
+  },
+  "D_VOX.csv": {
+   "first": "2004-09-29",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5594
+  },
+  "D_XBI.csv": {
+   "first": "2006-02-06",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5253
+  },
+  "D_XLB.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLE.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLF.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLI.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLK.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLP.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLU.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLV.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XLY.csv": {
+   "first": "1998-12-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 7043
+  },
+  "D_XME.csv": {
+   "first": "2006-06-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5158
+  },
+  "D_XRT.csv": {
+   "first": "2006-06-22",
+   "last": "2026-12-22",
+   "ok": true,
+   "rows": 5158
+  },
+  "T5YIFR.csv": {
+   "first": "2003-01-02",
+   "last": "2026-12-21",
+   "ok": true,
+   "rows": 5996
+  }
+ }
+}
