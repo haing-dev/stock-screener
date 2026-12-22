@@ -973,7 +973,19 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   yes: dry run, switch-on with --d6 (count 15), splice month M = the month after the latest published decision (2026-12
   if switched on before the run of 2027-01-04), append-only store rates/boe_ois3m_GB.csv, D5 scope item (g), fallback per
   month. FAIL = fallback stays, nothing else tried. Also affected by the rate: eq_gb_ftse, GB carry, UK monetary theme.
-  Build commits under tools/gm_d2_check/** MUST carry "[skip actions]" (that workflow starts on push). NOT BUILT YET.
+  Build commits under tools/gm_d2_check/** MUST carry "[skip actions]" (that workflow starts on push). Builder running (2026-12-22).
+  SEAL ENTRY REGISTERED 2026-12-22 (gm/CHANGES.md FIRST entry = referee's text, docs/research/b3/
+  REFEREE_SEAL_KOREA_RUB_EM.md APPROVED WITH CORRECTIONS M1-M7; NOT counted, count stays 14): add KE1 / KAA1 to
+  tools/bbgq/untouched_markets.csv and four LSEG patterns (Korea futures, RUB, EM Workspace yields, EM Datastream
+  benchmark yields) to tools/lseg/lseg_untouched.csv; build Bloomberg lock v3 + LSEG lock v6 in a NEW folder
+  local\work2 (local\work with v2 / v5 and local\lib lists stay untouched = reproduction only; every later job pins
+  v3 / v6); frozen copies of the old lists in tests/data for the b1 / b2 / post-b2 / b3-v2 smokes (they pin the old
+  list hash); rebuild job with gates G1-G11 (opens no table); coverage script before ANY request file goes to the
+  user; b3_datacheck_v3 afterwards. Her "sure" of 22 Dec is ruled sufficient for this. NEW FINDING: London cocoa
+  QC1-QC12 Comdty (Bloomberg file 5) also unflagged (LSEG already holds LCC back) = PART B, ONLY on the user's own yes
+  (ASKED 2026-12-22, not answered; no = dropped). NOT BUILT: the builder starts after her answer on part B.
+  risk2: C1-C3 applied (bb28ee7; jobs gm_risk2_gate_a_v1 a9a0d9c9..., gm_risk2_v1 f32b4495...); CHECK_RISK2_CODE.md
+  running; then PC: gate (a) job first, its report committed, then the deciding job.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
