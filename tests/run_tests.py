@@ -1169,7 +1169,7 @@ gm_sources_smoke.run(check)
 # Data entry D6 (tools/gm_live/d6.py, tools/gm_d2_check/d6_check.py, record.py / week.py --d6; gm/CHANGES.md first entry,
 # referee REFEREE_D6_UK_OIS_RATE.md): invented Bank of England workbooks only (no candidate value is read); K1-K10 cheap,
 # R1-R3 record runs on the frozen inputs + invented later months (R1: --d6 off = the code before the build, byte for byte)
-print("\nUK 3-month rate D6 (gm_d6 1.0.0: K1-K10 + R1-R3; R1-R3 about 25 minutes)")
+print("\nUK 3-month rate D6 (gm_d6 1.0.0: K1-K11 + R1-R3; R1-R3 about 30 minutes)")
 import gm_d6_smoke  # noqa: E402
 gm_d6_smoke.run(check)
 
