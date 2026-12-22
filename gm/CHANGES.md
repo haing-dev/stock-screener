@@ -4,6 +4,126 @@ Every rule change gets a new VERSION in gm/run.py and a line here. Every variant
 (1990-2010; extra check 1975-89) is logged so the deflated Sharpe can count the trials. The holdout (2011-2026) is run
 once, after the rules are frozen, by gm/holdout.py.
 
+## data: D6, UK 3-month rate from the Bank of England's 3-month OIS (SONIA swap) rate, fifth attempt for D2 (proposed 2026-12-22 by the session lead, docs/research/weakness_check/checks/PROPOSAL_D6_UK_OIS_RATE.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D6_UK_OIS_RATE.md; registered BEFORE this data is read again; NOT IN FORCE until item 11 is done)
+Why. IR3TIB01GBM156N, the registered UK 3-month rate, ends 2026-01 and gm/panel.py carries it to 2027-01. Four attempts
+found no replacement that meets TESTING_PROTOCOL 7.10 item 2's definition (a 3-month interbank or bill rate of sterling);
+the third attempt's fallback (item 4 of that entry) is in force: from the 2027-02 decision fx_gbp, bd_gb_10y and st_gb_5y
+hold no position. The third attempt read candidate (c), the Bank of England's OIS (SONIA) spot curve at 3 months, for
+132 months 2016-01..2026-12 (run 48496324476) and LISTED it: it departs from the definition and its overlap window (months
+up to 2010-12) held no month. This entry changes two clauses of 7.10 item 2 for (c) alone, after that result: (i) the
+overlap window moves to 2016-01..2026-01 (the holdout years are spent since 2026-11-29; the comparison is of two interest
+rate series only, no return, position or statistic of any strategy), and (ii) on a PASS and the user's yes, a rate that is
+a swap on the overnight rate, not an interbank or bill rate, becomes the UK 3-month rate from month M on. "Again": run
+48496324476 wrote (c)'s monthly values to branch gm-d2-check (file cand_gb_ois3m.csv), force-pushed over about three
+minutes later by run 48496799536; no comparison with the reference was computed or printed then, and the repo records no
+reading of that file. No rule, weight, threshold, verdict or number of the frozen record changes; gm/ is not edited.
+1. Candidate: exactly the third attempt's (c) (its item 1 (c): same two URLs, workbook names, sheet rule, maturity rule
+   0.25 year or 3 months, value = the last observation dated in the month, newest workbook wins). No new source, no new
+   parsing rule.
+2. Reference: IR3TIB01GBM156N.csv from branch macro-data-pin-264d0a2 (a pin branch no workflow writes; 121 values in
+   2016-01..2026-01, counted by the referee, no value read).
+3. Available: as registered (an observation after 2026-01 and the last observation within 3 months of the run month).
+4. Check (a new function; rates.check() and the third attempt's code are left as they are). Overlap = the months
+   2016-01..2026-01 in which both have a value. PASS needs all of: available; all 121 months in the overlap; mean absolute
+   difference (candidate minus reference, % a year, unrounded) at most 0.25 over 2016-01..2026-01; and at most 0.25 over
+   2022-01..2026-01 (49 months). Reported, not gating: the same for 2016-01..2019-12 (48) and 2020-01..2021-12 (24).
+   Fixed now, whatever the result: (c) is the month-end level and the reference a monthly average; in fast months the two
+   differ mechanically; no month is left out, nothing is averaged or adjusted, and no other form of the check is run.
+   What IR3TIB01GBM156N measures after 2021 is not recorded in the repo; the two gates cover both eras without needing it.
+5. Run: once, in GitHub Actions, .github/workflows/gm_d2_check.yml started by hand (workflow_dispatch), after the code
+   check of item 11 (b); tools/gm_d2_check/d2_check.py in mode "d6"; result to branch gm-d2-check (status.md, result.json,
+   the candidate's monthly file, source named). A second run only after a CODE FAULT: the run ends with an exception in
+   the repo's code, or status.md is not written, or the printed counts contradict the parse report (a workbook read with
+   days > 0 that yields no month). A source that cannot be reached or read (HTTP error, missing file, missing sheet or
+   column) is not a code fault. Between the two runs nothing changes but the faulty code (fixed, code-checked again).
+6. Printed (status.md and the RESULT paragraph): run id, commit, tool version; reference branch and commit, its last month;
+   each workbook read (name, sheet, maturity row, column, first and last observation date), whether the latest file was
+   read or its error; candidate rows, first and last month, last observation date; available yes or no; for the whole
+   window and each of the three periods: months (n of expected), first and last, mean absolute difference, largest
+   absolute difference and its month, mean signed difference; the verdict; OLD BESIDE NEW: under the third attempt's rule
+   "no overlap up to 2010-12: LISTED, not offered; fallback in force" beside this entry's verdict; and the candidate's
+   values for every month after 2026-01 beside the carried value the engine uses now (the level at the splice). Nothing
+   of any strategy line.
+7. Outcomes and consequences, fixed now:
+   (a) PASS -> the user is asked once more, in plain words, with the printed numbers (item 8); switch-on (item 11 (d)-(f))
+       only after her explicit yes. Until then nothing changes and the fallback stays in force.
+   (b) FAIL (any gate, or fewer than 121 overlap months) -> nothing changes; the fallback stays; no other candidate, window,
+       bar or form is tried under this entry; the user is told; a later candidate needs a new entry (and is counted).
+   (c) Not available -> as (b).
+   (d) Code fault -> item 5's second run; a second code fault -> "not judged", consequence as (b).
+   (e) PASS and the user says no, or gives no yes -> as (b) for as long as there is no yes; a later yes switches on by
+       item 9 (M follows the published decisions, nothing restated).
+   (f) After switch-on, a month missing (download failed, file late, the Bank stops publishing): the stored months stay;
+       a decision month whose rate has no value gets the fallback at that month only (item 9 (e)); D5 holds the lines that
+       earn with the series while it is EARLY (item 9 (f)); health flag gb_rate names the months.
+   (g) After switch-on, the Bank changes its file layout: the parser finds no sheet or column -> as (f); the parser reads
+       a different column (layout guard, item 9 (c)) -> no fetched month is used or stored that run, flag on. Reading a
+       new layout needs a new data entry with a referee before its data is read.
+8. The user's yes. Her answer of 2026-12-22 ("sure, please pull what's needed,") covers registering, building and running
+   the check. Adoption needs her yes after the printed numbers exist (TESTING_PROTOCOL 7.14 item 6 (b): old result beside
+   the new, then the yes; the third attempt: (c) is printed "so that the user can decide"). Her answer is recorded below
+   this entry word for word, with the date.
+9. Use after switch-on (tools/gm_live only; gm/ untouched; switch `--d6` in record.py and week.py, needs --store and --d5):
+   (a) Splice: gm.panel.rate3m("GB") takes the D6 value for every rate month m >= M that has one; months before M keep the
+       engine's own values (the carried 2026-01 value up to 2027-01); a month >= M without a D6 value keeps the carried
+       value while one exists, else has none. No level adjustment. GB's start M and file name are D6's own constants
+       (not LIVE_FROM, not FILES["GB"] = oecd_ir3tib_GBR.csv); E1 (euro) unchanged.
+   (b) M = the month after the latest decision month on branch gm-live-record (latest.json, decision_month) at the commit
+       that switches D6 on, never earlier than 2026-12. A rate month m enters earning month m + 1's excess returns, the
+       signals of decision m + 1 and, at decision m, only whether the fallback applies; so with this M no published
+       decision, return or held row is restated. Today M = 2026-12 (first changed: decision 2027-01 and earning month
+       2027-01, published in February 2027).
+   (c) Store: the monthly values (month, observation date, value, workbook) of SETTLED months from 2026-02 on are appended
+       to rates/boe_ois3m_GB.csv on branch gm-price-store, outside D4's 78-file manifest (if D4's store code refuses a
+       file outside its manifest, on branch gm-live-record under the same path; the builder states which and the code
+       check confirms), append-only, never force-pushed, pushed BEFORE the ledgers (a failed push = ERROR, nothing
+       recorded, as D4). SETTLED = the month is in the month-end archive, or the daily workbook holds an observation dated
+       in the month and one dated on or after f(m + 1) (D5 item 2's NYSE calendar). A stored month is never replaced; a
+       fetched value that differs from it by more than 0.005 point is printed; if more than half of the stored months
+       present in a fetch differ by more than 0.005 point, the fetch is treated as unreadable that run (no fetched month
+       used or stored; flag on). An unsettled month is used in the run, not stored.
+   (d) Fetch: every run of gm_live.yml, gm_week.yml and gm_live_d4_dry.yml downloads the two zips into the raw store
+       (continue-on-error).
+   (e) Fallback, per month: for every decision month m from 2026-10 at which rate3m("GB"), as the live run reads it, has
+       no value, fx_gbp, bd_gb_10y and st_gb_5y hold no position at m (volatility masked at m only); other months as
+       usual. This is the third attempt's item 4 as written; for a trailing gap it is identical to today's code (tested).
+       eq_gb_ftse keeps the engine's own rule (US rate when the local rate is missing).
+   (f) D5: item 1 gains (g), the Bank's daily OIS workbook with the store, in scope for earning months t with t - 1 >= M;
+       items 3-7 apply unchanged (COMPLETE for t when an observation dated on or after f(t + 1) is held, in the store or
+       the fetch); markets fx_gbp, bd_gb_10y, st_gb_5y, eq_gb_ftse; not on the dead list.
+   (g) Affected inside the engine, stated: the excess returns of fx_gbp, bd_gb_10y, st_gb_5y and eq_gb_ftse; GB bond carry,
+       GBP currency carry, eq_gb_ftse dividend-yield carry; the UK monetary theme of Economic trend (its 12-month change
+       straddles the two series for 12 months after M). Every line that holds these markets (book, BASE, the four pods
+       alone, risk).
+   (h) Health flag gb_rate: source and M, latest settled month, months under the fallback, unreadable fetch.
+10. Not changed: every file under gm/; the frozen record; every month before M; E1; D4's 78 files and rules; D5 except item
+    9 (f); the pass mark 0.25; the fallback rule (item 9 (e) implements it as written); every verdict.
+11. Order (each step's result appended below, this text unchanged): (a) build by an Opus agent that neither proposed nor
+    refereed D6: d2_check mode "d6", the check function, the store, `--d6`, per-month fallback, D5 item (g), flags, tests
+    (new tests in tests/run_tests.py; tests/gm_d2_smoke.py unchanged and passing; ALL TESTS PASSED), commits with
+    "[skip actions]" first in the message; (b) independent code check by an agent that neither proposed, refereed nor
+    built it; (c) the one check run (item 5) and its RESULT; (d) on a PASS, the user's answer (item 8); (e) on her yes, a
+    dry run that writes nothing (`gh workflow run gm_live_d4_dry.yml --ref main`, carrying --d6; read
+    origin/gm-live-dry:status.md): M, the settled months, the D5 table with (g), and no published row changed; (f)
+    switch-on: --d6 and the fetch step in the three identical copies of gm_live.yml (.github/workflows/,
+    tools/gm_live/gm_live.yml.draft, tools/gm_live/workflows/gm_live.yml.d4) and of gm_week.yml, commit with "[skip
+    actions]", full suite ALL TESTS PASSED on that tree; first live run under D6 appended.
+12. Deadlines: none binding for safety (the fallback is in force and M follows the published decisions). To avoid any
+    fallback decision, switch-on before the monthly run of 2027-03-04 (it publishes decision 2027-02, the first under
+    the fallback); switch-on before the run of 2027-01-04 gives M = 2026-12.
+13. Running count of rule changes made after a result (7.14 item 6 (d)): this entry adds one at registration (the window
+    clause of 7.10 item 2 changed for (c) after its "no overlap" result): 13 -> 14 if no other counted entry is
+    registered before it, otherwise the count stated by the counted entry registered just before it plus one; and one
+    more at switch-on (the definition clause). The registration commit and the switch-on commit each state the number and
+    update the sentence in gm_site/web/record.html.
+RESULT paragraphs, each appended below in this order, each printing: R1 build (commits, tool versions, sha256 of the
+changed files, test counts) and code check (file, verdict, corrections applied); R2 the check run (everything of item 6,
+the verdict, the count); R3 the user's answer word for word with the date (only after a PASS); R4 the dry run (M,
+settled months, D5 table, published rows changed: must be none) and the switch-on (commit, M, the count, the first live
+run's id and statuses).
+REGISTERED 2026-12-22 (this commit): running count of rule changes made after a result 13 -> 14 (no other counted entry was
+registered before it); gm_site/web/record.html states 14.
+
 ## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
 Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and
 failed RETURN (1975-2010 Sharpe of the incumbent, the free-data form of the frozen book, 1.429 -> 1.284; lower bound
