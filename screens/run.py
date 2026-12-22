@@ -33,6 +33,11 @@ DATA = os.path.join(ROOT, "screens", "data")
 MIN_PRICE, MIN_ADV = 5.0, 2e6
 
 
+def COUNTS_ONLY():
+    """rehearsal runs (screens_dry.yml): the log and the status text hold counts, never a return"""
+    return bool(os.environ.get("SCREENS_COUNTS_ONLY"))
+
+
 def is_quarter_end(scan):
     return scan[5:7] in ("03", "06", "09", "12") and int(scan[8:10]) >= 24
 
@@ -246,7 +251,7 @@ def picks(today=None):
     ys = treasury_10y(today)
     yd, y10 = y10_at(ys, today)
     res = compute(panel["companies"], closes, today, y10)
-    rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys)     # rehearsal runs print counts only
+    rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys)
     os.makedirs(OUT, exist_ok=True)
     outs = {}
     for mod in SCREENS:
@@ -263,7 +268,7 @@ def picks(today=None):
                "rule_pass": counts, "medians": {k: _r(v) for k, v in med.items()}, "rules": mod.RULES,
                "first_formation": mod.FIRST_FORMATION, "top_n": mod.TOP_N, "top_note": mod.TOP_NOTE,
                "score": mod.SCORE, "orders": mod.ORDERS, "universe_note": mod.UNIVERSE_NOTE,
-               "miss_keys": list(mod.MISS_KEYS), "diag": ctx.get("diag"),
+               "miss_keys": list(mod.MISS_KEYS), "diag": ctx.get("diag"), "held": getattr(mod, "PORTFOLIO_N", None),
                "companies": [company_row(r, mod, ctx) for r in rows]}
         out["replay"] = (rps or {}).get(mod.KEY)
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
@@ -345,8 +350,11 @@ def replay(ys, mods=None):
             out.append({"from": d, "to": nxt, "through": end, "complete": bool(nxt and end and end >= nxt),
                         "live": live, "n": len(ps), "n_elig": len(elig), "picks": _r(held(ps)),
                         "univ": _r(held(elig)), "spy": _r(spy - 1) if ok else None})
-            log("  replay [%s] %s -> %s: %d picks %s, eligible universe %s, SPY %s" % (
-                m.KEY, d, nxt or "now", len(ps), out[-1]["picks"], out[-1]["univ"], out[-1]["spy"]))
+            if COUNTS_ONLY():
+                log("  replay [%s] %s -> %s: %d picks of %d eligible" % (m.KEY, d, nxt or "now", len(ps), len(elig)))
+            else:
+                log("  replay [%s] %s -> %s: %d picks %s, eligible universe %s, SPY %s" % (
+                    m.KEY, d, nxt or "now", len(ps), out[-1]["picks"], out[-1]["univ"], out[-1]["spy"]))
     return res
 
 
@@ -404,8 +412,11 @@ def record(outs, password, rec_dir, old=()):
                 "picks": [{"c": r["c"], "t": r["t"], "px": r["px"], "rank": r["rank"]}
                           for r in sorted((r for r in out["companies"] if r["rank"]), key=lambda r: r["rank"])]}
 
-        def diff(old_snap, snap=snap):
-            a, b = {p["c"]: p["t"] for p in old_snap["picks"]}, {p["c"]: p["t"] for p in snap["picks"]}
+        held = out.get("held")              # None: the whole list is the portfolio; n: its first n
+
+        def diff(old_snap, snap=snap, held=held):
+            top = lambda x: [p for p in x["picks"] if not held or p["rank"] <= held]      # noqa: E731
+            a, b = {p["c"]: p["t"] for p in top(old_snap)}, {p["c"]: p["t"] for p in top(snap)}
             return {"since": old_snap["scan"], "new": sorted(b[c] for c in b if c not in a),
                     "dropped": sorted(a[c] for c in a if c not in b)}
         changed = None
@@ -421,8 +432,11 @@ def record(outs, password, rec_dir, old=()):
         live_from = live_from[:8] + "24"
         for d, lst in sorted(((out.get("replay") or {}).get("lists") or {}).items()):
             if d >= live_from and d not in have:
-                L["formations"].append({"scan": d, "sealed": out["asof"], "engine": out["engine"], "y10": lst["y10"],
-                                        "recipe_sha": out["recipe_sha"], "picks": lst["picks"]})
+                form = {"scan": d, "sealed": out["asof"], "engine": out["engine"], "y10": lst["y10"],
+                        "recipe_sha": out["recipe_sha"], "picks": lst["picks"]}
+                if held:                    # the paper portfolio is the first `held` of the sealed list
+                    form["held"] = held
+                L["formations"].append(form)
                 dirty = True
                 log("  record [%s]: FORMATION %s sealed, %d picks; the live record holds %d" % (
                     key, d, len(lst["picks"]), len(L["formations"])))
@@ -469,7 +483,7 @@ def status():
     """Counts only (no company): the text of branch screens-status."""
     pc = lambda v: "n/a" if v is None else "%+.1f%%" % (100 * v)   # noqa: E731
     rec = read_json(os.path.join(OUT, "record.json")) or {}
-    L = []
+    L = ["SCREEN SKIPPED - %s" % x for x in ver.SKIPPED]
     for mod in SCREENS:
         out = read_json(os.path.join(OUT, "%s.json.gz" % mod.KEY))
         if not out:
@@ -488,9 +502,10 @@ def status():
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
         for q in (out.get("replay") or {}).get("quarters") or []:
-            L.append("- %s -> %s%s: %d picks of %d eligible; list %s, eligible universe %s, SPY %s" % (
+            L.append("- %s -> %s%s: %d picks of %d eligible%s" % (
                 q["from"], q["to"] or q["through"] or "no return yet", " (live record)" if q.get("live") else "", q["n"],
-                q["n_elig"], pc(q["picks"]), pc(q["univ"]), pc(q["spy"])))
+                q["n_elig"], "" if COUNTS_ONLY() else "; list %s, eligible universe %s, SPY %s" % (
+                    pc(q["picks"]), pc(q["univ"]), pc(q["spy"]))))
         r = rec.get(mod.KEY)
         if r:
             L += ["", "### Sealed record", "snapshots %d (latest %s), formations %d%s" % (

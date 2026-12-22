@@ -48,7 +48,7 @@
     "size": "A"
    },
    "sector": null,
-   "sha": "c8bd7fa7c8475fbfe3536949317fc94cfc7fc811ce2fb17611d1dde797e32700"
+   "sha": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8"
   },
   {
    "key": "v_rob",
@@ -86,7 +86,7 @@
     "p03": "B"
    },
    "sector": null,
-   "sha": "b835983bbbfdfde3a4b8f5a991adb025700db5d05e4bebc77c4c2775cb384ac7"
+   "sha": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf"
   },
   {
    "key": "v_zla",
@@ -165,7 +165,7 @@
      ]
     ]
    },
-   "sha": "98cb1cf58584e72d300ec15dc3dd5d876a0fa51fc3af81926a3fe346cab5fe9a"
+   "sha": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a"
   },
   {
    "key": "v_kan",
@@ -218,7 +218,7 @@
     "size": "B"
    },
    "sector": null,
-   "sha": "aa5cb42a375cdd5838706f220f687c8a167e1986dd07b4a7892cffff198d340a"
+   "sha": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3"
   },
   {
    "key": "v_pil",
@@ -263,7 +263,7 @@
     ]
    },
    "not_live": "financial companies only, and the public data set holds few banks and insurers",
-   "sha": "3caed69d4a66fb9a751a374eaa4f5175572f3626257d46277ff1e6c6b5cced0b"
+   "sha": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
   }
  ]
 }

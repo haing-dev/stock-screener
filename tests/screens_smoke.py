@@ -259,6 +259,7 @@ print("site: refused without a password; encrypted build opens with it; no compa
 
 
 # ---------------------------------------------------------------------------------- 4b. says-and-does screens (A20)
+import hashlib                                             # noqa: E402
 import subprocess                                          # noqa: E402
 SPEC = json.load(open(os.path.join(ROOT, "screens", "data", "verified.json"), encoding="utf-8"))
 CRITJ = json.load(open(os.path.join(ROOT, "screens", "data", "criteria.json"), encoding="utf-8"))
@@ -274,6 +275,39 @@ for x, sc in zip(SPEC["screens"], ALLV):
     assert [r["id"] for r in e["rules"]] == sc.RULES and all(r["why"] and r["plain"] and r["src"] for r in e["rules"]), x["key"]
     assert e["sub"] == "says and does" and (not x["live"] or x["key"] in CRITJ["order"])
     assert not (x["live"] and e.get("pending")) and (x["live"] or not x.get("not_live") or e["pending"])
+# the frozen state, pinned: the criteria hashes and the code that decides a list (the measure formulas, the sector map,
+# the rank rule and the frozen modules they use). A change here is a new version: log it, count it, then update the pin.
+PIN_SPEC = {
+             "v_nyg": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
+             "v_rob": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf",
+             "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
+             "v_kan": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3",
+             "v_pil": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
+            }
+PIN_CODE = {
+             "screens/ver.py": "f5a4547cc5ad7f75b36f6baeb51fe8278dc41c73a2a5000f091e7829ba71f809",
+             "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
+             "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
+            }
+assert {x["key"]: x["sha"] for x in SPEC["screens"]} == PIN_SPEC
+for fn, want in PIN_CODE.items():
+    with open(os.path.join(ROOT, fn), "rb") as f:
+        assert hashlib.sha256(f.read()).hexdigest() == want, "%s changed: a frozen screen's code (see the pin's comment)" % fn
+nosha = {k: v for k, v in SPEC["screens"][0].items() if k != "sha"}
+assert ver.Screen(nosha).RECIPE_SHA == SPEC["screens"][0]["sha"]             # built by hand: no hash to compare
+try:
+    ver.Screen(nosha, need_sha=True)
+    raise AssertionError("a spec of the file without its hash must not load")
+except ValueError:
+    pass
+badfile = os.path.join(tempfile.mkdtemp(), "verified.json")
+with open(badfile, "w") as f:                                                  # one bad spec: skipped and reported, the rest load
+    json.dump({"screens": [dict(SPEC["screens"][0], live=True, criteria=SPEC["screens"][0]["criteria"][:-1]),
+                           dict(SPEC["screens"][1], live=True)]}, f)
+got = ver.load(badfile)
+assert [g.KEY for g in got] == ["v_rob"] and len(ver.SKIPPED) == 1 and ver.SKIPPED[0].startswith("v_nyg")
+ver.load()
+assert ver.SKIPPED == []
 live_keys = [x["key"] for x in SPEC["screens"] if x["live"]]
 assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys and not SPEC["screens"][4]["live"]     # Pilecki: no public data
 bad = dict(SPEC["screens"][0], criteria=SPEC["screens"][0]["criteria"][:-1])
@@ -399,6 +433,23 @@ assert len(lst) > 2 and [x["rank"] for x in lst] == list(range(1, len(lst) + 1))
 rdv = os.path.join(tmp, "rec_v")
 recv = run.record(o2, "pw-one", rdv)
 assert recv["v_test"]["formations"] == [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(lst)}] and recv["kan"]["formations"]
+with open(os.path.join(rdv, "ledger.bin"), "rb") as f:
+    ledv = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(f.read())
+assert ledv["screens"]["v_test"]["formations"][0]["held"] == 2 and "held" not in ledv["screens"]["kan"]["formations"][0]
+o3 = json.loads(json.dumps(o2))                            # a later scan: the changes are those of the held part only
+o3["v_test"]["scan"] = "2027-01-15"
+for c in o3["v_test"]["companies"]:
+    if c["rank"] == 1:
+        c["rank"] = None                                   # the first drops out, so the third moves into the two held
+    elif c["rank"]:
+        c["rank"] -= 1
+ch = run.record(o3, "pw-one", rdv)["v_test"]["changes"]
+assert len(ch["new"]) == 1 and len(ch["dropped"]) == 1, ch
+os.environ["SCREENS_COUNTS_ONLY"] = "1"
+assert "SPY" not in run.status() and "picks of" in run.status()
+del os.environ["SCREENS_COUNTS_ONLY"]
+assert "SPY" in run.status()
+assert A["ma"]["roc"] is None and A["lrcx"]["roc"] is not None      # no net plant figure in the old sample: not measured
 r0 = run.base_rows({"1": {"tk": "A", "nm": "A", "sic": "7372", "sym": "A", "px": 100.0, "mc": 1e10, "adv": 5e7, "dd": -0.20},
                     "2": {"tk": "B", "nm": "B", "sic": "7372", "sym": "B", "px": 100.0, "mc": 1e10, "adv": 5e7, "dd": -0.05}},
                    {"A": 110.0, "B": 120.0})

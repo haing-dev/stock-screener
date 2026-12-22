@@ -1,7 +1,8 @@
 name: Investor screens (rehearsal)
 # Rehearsal of the investor screens on the real data, by hand only: every screen of screens/data/verified.json,
-# switched on or not, is run on the Triage work cache. It builds no site, seals no record, deploys nothing and prints
-# no return: only counts (how many companies have each figure, pass each rule, pass all) go to branch 'screens-dry'.
+# switched on or not, is run on the Triage work cache, with the replay of the past quarter-ends (for its plumbing and
+# run time). It builds no site, seals no record, deploys nothing and prints no return: only counts (how many companies
+# have each figure, pass each rule, pass all, are on each past list) go to the log and to branch 'screens-dry'.
 # Use it before a new screen is switched on:  gh workflow run screens_dry.yml --ref main
 # then read:  git fetch origin screens-dry && git show origin/screens-dry:status.md
 on:
@@ -20,7 +21,7 @@ jobs:
     timeout-minutes: 45
     env:
       SCREENS_VER_ALL: "1"
-      SCREENS_NO_REPLAY: "1"
+      SCREENS_COUNTS_ONLY: "1"
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
@@ -48,7 +49,7 @@ jobs:
           restore-keys: |
             tri-v1-
 
-      - name: Run (picks only, counts only)
+      - name: Run (picks and replay, counts only)
         shell: bash
         run: |
           set -o pipefail

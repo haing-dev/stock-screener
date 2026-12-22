@@ -34,18 +34,19 @@ RULE = {
                    "the middle of its sector.", UP, "EPS growth", "5 years"),
     ("dopm", "+"): ("Business", "Rising margin", "The operating margin has gained more over three years than at the "
                     "middle company of its sector.", UP, "Margin", "3-year change"),
-    ("s01", "-"): ("Business", "Few loss years", "Fewer loss-making years in the last ten than the middle company of "
-                   "its sector (for most sectors: none).", LOW, "Loss years", "last 10"),
+    ("s01", "-"): ("Business", "Few loss years", "A lower place on loss-making years in the last ten than the middle "
+                   "of its sector (in most sectors that means none). Needs ten full fiscal years.", LOW, "Loss years",
+                   "last 10"),
     ("s02", "-"): ("Business", "Steady margins", "The operating margin has swung less over ten years than at the "
-                   "middle company of its sector.", LOW, "Margin swings", "10 years"),
+                   "middle company of its sector. Needs ten full fiscal years.", LOW, "Margin swings", "10 years"),
     ("c01", "-"): ("Business", "Needs little capital spending", "Capital spending against sales is below the middle "
                    "of its sector.", LOW, "Capital spending", "of sales"),
     ("c04q", "-"): ("Capital", "Share count held down", "The share count against three years ago is below the middle "
                     "of its sector: buybacks, little dilution.", LOW, "Share count", "3-year change"),
     ("b01", "-"): ("Capital", "Little debt", "Net debt against a year's cash earnings is below the middle of its "
                    "sector.", LOW, "Debt", "vs cash earnings"),
-    ("size", "+"): ("Size", "A larger company", "Market value above the middle of its sector, among the 3,000 largest "
-                    "US companies.", UP, "Size", "market value"),
+    ("size", "+"): ("Size", "A larger company", "Market value above the middle of its sector, among the companies "
+                    "the screen holds.", UP, "Size", "market value"),
 }
 SRC = {"A": "He said it by 2016; his purchases from 2018 on show it",
        "B": "He says it; his purchases of 2010-2025 show it"}
@@ -126,8 +127,10 @@ TEXT = {
                   "Credit quality of the loan book", "Whether the stock can double in three years as its valuation recovers"],
         "blind_note": "He invests in financial companies only and knows them one by one."},
 }
-UNIVERSE = ("The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure "
-            "is ranked inside the company's own sector (eleven broad sectors).")
+UNIVERSE = ("Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a "
+            "known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, "
+            "insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad "
+            "sectors).")
 FORM = ("The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each "
         "quarter-end. That is the rule of this record, not his own sizing.")
 RANKING = ("The list is ordered by the match score: how far the company sits on his side of the sector middle, "

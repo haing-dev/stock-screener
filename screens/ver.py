@@ -9,6 +9,8 @@ fall from the 12-month high. Nothing here reads WRDS or LSEG, and no figure of t
 
 The fixed screen rule:
   * stock set: the N_ELIGIBLE largest US companies of the panel with a known industry code (price $5+, $2m+ a day);
+    the panel holds fewer than that (about 1,750 in December 2026, few banks, insurers and property companies), so in
+    practice the set is every company of the panel above the two floors;
   * a company's place on a measure is its rank inside its broad sector (eleven sectors read from SIC codes), 0 to 1;
     a sector needs MIN_SECTOR companies with the figure, else the place is missing;
   * each criterion: the place must be on the stated side of the sector middle (above 0.50 for "high", below for
@@ -46,6 +48,7 @@ FIRST_FORMATION = "2026-12-31"
 LIVE_FROM = "2026-12-24"
 STALE_DAYS = kan.STALE_DAYS
 SPEC_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "verified.json")
+SKIPPED = []                          # specs of the file that could not be loaded in this run (shown in the status text)
 
 # ---- eleven broad sectors from SEC SIC codes (first match wins; the study used GICS sectors)
 BROAD = [
@@ -197,12 +200,14 @@ def account_measures(cd, asof):
         cash, debt = _cash(g), total_debt(cd, at=at)
         if cash is not None or debt is not None:
             m["nd"] = (debt or 0) - (cash or 0)
+            if debt is None:
+                m["notes"].append("no debt found in the filings: counted as none")
         ac, lc, ppe = g("assets_current"), g("liabilities_current"), g("ppe_net")
-        if op_t is not None and ac is not None and lc is not None:
+        if op_t is not None and ac is not None and lc is not None and ppe is not None:
             std = g("debt_current")
             if std is None:
                 std = (g("lt_debt_current") or 0) + (g("st_borrowings") or 0)
-            den = ac - (cash or 0) - lc + (std or 0) + (ppe or 0)
+            den = ac - (cash or 0) - lc + (std or 0) + ppe
             if den > 0:
                 m["roc"] = op_t / den
         if m["nd"] is not None and op_t is not None and da_t is not None and (op_t + abs(da_t)) > 0:
@@ -239,13 +244,13 @@ class Screen:
     ORDERS = []
     UNIVERSE_NOTE = "with a known industry"
 
-    def __init__(self, spec):
+    def __init__(self, spec, need_sha=False):
         self.spec = spec
         self.KEY = spec["key"]
         self.VERSION = ENGINE
         self.RECIPE = "says_and_does_%s_v%d" % (spec["key"], spec.get("v", 1))
         self.RECIPE_SHA = spec_hash(spec)
-        if spec.get("sha") and spec["sha"] != self.RECIPE_SHA:
+        if (need_sha or spec.get("sha")) and spec.get("sha") != self.RECIPE_SHA:
             raise ValueError("screens/data/verified.json: the criteria of %s do not match their frozen hash" % self.KEY)
         self.crit = [(c, 1 if d == "+" else -1) for c, d in spec["criteria"]]
         for c, _d in self.crit:
@@ -318,6 +323,7 @@ class Screen:
             "pass_by_sector": {s_: sum(1 for r in ps if r["bsec"] == s_) for s_ in secs if any(r["bsec"] == s_ for r in ps)},
             "no_place": {c: sum(1 for r in elig if c not in r["place"]) for c, _d in self.crit},
             "sector_rule_pass": sum(1 for r in elig if r["f"].get("sector", True)),
+            "no_debt_tag": sum(1 for r in elig if any(n.startswith("no debt found") for n in r["m"].get("notes") or [])),
             "portfolio": min(len(ps), self.PORTFOLIO_N)}
         return {c: base.median([r["val"][c] for r in elig]) for c, _d in self.crit}
 
@@ -352,11 +358,14 @@ class Screen:
 
 
 def spec_hash(spec):
-    """sha256 of the part of a spec that decides the list (key, criteria, sector rule, engine rule set)"""
+    """sha256 of the part of a spec that decides the list: key, criteria, sector rule, the engine's rule constants,
+    its version and its sector map. The measure formulas are code: tests/screens_smoke.py pins the hash of this file
+    and of the frozen modules it uses, so a change there cannot pass unnoticed."""
     sec = spec.get("sector") or None
     core = {"key": spec["key"], "v": spec.get("v", 1), "criteria": [list(x) for x in spec["criteria"]],
             "sector": sec and {"mode": sec["mode"], "ranges": [[int(r[0]), int(r[1])] for r in sec["ranges"]]},
-            "rule": "sector-middle-1", "n": N_ELIGIBLE, "top": PORTFOLIO_N, "min_sector": MIN_SECTOR}
+            "rule": "sector-middle-1", "n": N_ELIGIBLE, "top": PORTFOLIO_N, "min_sector": MIN_SECTOR,
+            "engine": ENGINE, "sectors": hashlib.sha256(json.dumps(BROAD).encode()).hexdigest()[:16]}
     return hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -365,5 +374,15 @@ def load(path=None):
     with open(path or SPEC_FILE, encoding="utf-8") as f:
         d = json.load(f)
     every = bool(os.environ.get("SCREENS_VER_ALL"))             # rehearsal runs (screens_dry.yml): no site, no record
-    return [Screen(s) for s in d.get("screens", []) if every or s.get("live", True)]
+    out = []
+    del SKIPPED[:]
+    for s in d.get("screens", []):
+        if not (every or s.get("live", True)):
+            continue
+        try:
+            out.append(Screen(s, need_sha=True))
+        except (ValueError, KeyError) as e:                    # one bad spec must not stop the other screens
+            SKIPPED.append("%s: %s" % (s.get("key"), e))
+            print("SCREEN SKIPPED - %s" % SKIPPED[-1], flush=True)
+    return out
 

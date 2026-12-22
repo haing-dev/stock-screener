@@ -244,7 +244,7 @@
    "sub": "says and does",
    "from": "From what Bill Nygren and Alex Fitch say and what their purchases show (Oakmark)",
    "one_line": "Larger companies that are out of favour, cheap on operating earnings and free cash flow, earn well on their capital and are holding their share count down.",
-   "universe": "The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure is ranked inside the company's own sector (eleven broad sectors).",
+   "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not their own sizing.",
    "rules": [
     {
@@ -325,7 +325,7 @@
      "id": "size",
      "group": "Size",
      "title": "A larger company",
-     "plain": "Market value above the middle of its sector, among the 3,000 largest US companies.",
+     "plain": "Market value above the middle of its sector, among the companies the screen holds.",
      "number": "Upper half of its sector",
      "source": "our reading",
      "src": "They said it by 2016; their purchases from 2018 on show it",
@@ -363,7 +363,7 @@
    "sub": "says and does",
    "from": "From what Bob Robotti says and what his purchases show (Robotti & Company)",
    "one_line": "Companies far below their 12-month high that are cheap on profit, free cash flow and book value and still earn a good return on capital.",
-   "universe": "The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure is ranked inside the company's own sector (eleven broad sectors).",
+   "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
     {
@@ -458,7 +458,7 @@
    "sub": "says and does",
    "from": "From what Val Zlatev says and what his purchases show (Analog Century)",
    "one_line": "Larger companies with rising margins, strong cash generation, little debt and a share count held down.",
-   "universe": "The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure is ranked inside the company's own sector (eleven broad sectors).",
+   "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
     {
@@ -527,7 +527,7 @@
      "id": "size",
      "group": "Size",
      "title": "A larger company",
-     "plain": "Market value above the middle of its sector, among the 3,000 largest US companies.",
+     "plain": "Market value above the middle of its sector, among the companies the screen holds.",
      "number": "Upper half of its sector",
      "source": "our reading",
      "src": "He says it; his purchases of 2010-2025 show it",
@@ -564,14 +564,14 @@
    "sub": "says and does",
    "from": "From what Dev Kantesaria says and what his purchases show (Valley Forge Capital)",
    "one_line": "Larger companies with no loss years, steady and rising margins, faster growth in sales and earnings per share, little capital spending and no rise in the share count.",
-   "universe": "The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure is ranked inside the company's own sector (eleven broad sectors).",
+   "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
     {
      "id": "s01",
      "group": "Business",
      "title": "Few loss years",
-     "plain": "Fewer loss-making years in the last ten than the middle company of its sector (for most sectors: none).",
+     "plain": "A lower place on loss-making years in the last ten than the middle of its sector (in most sectors that means none). Needs ten full fiscal years.",
      "number": "Lower half of its sector",
      "source": "our reading",
      "src": "He says it; his purchases of 2010-2025 show it",
@@ -584,7 +584,7 @@
      "id": "s02",
      "group": "Business",
      "title": "Steady margins",
-     "plain": "The operating margin has swung less over ten years than at the middle company of its sector.",
+     "plain": "The operating margin has swung less over ten years than at the middle company of its sector. Needs ten full fiscal years.",
      "number": "Lower half of its sector",
      "source": "our reading",
      "src": "He says it; his purchases of 2010-2025 show it",
@@ -657,7 +657,7 @@
      "id": "size",
      "group": "Size",
      "title": "A larger company",
-     "plain": "Market value above the middle of its sector, among the 3,000 largest US companies.",
+     "plain": "Market value above the middle of its sector, among the companies the screen holds.",
      "number": "Upper half of its sector",
      "source": "our reading",
      "src": "He says it; his purchases of 2010-2025 show it",
@@ -695,7 +695,7 @@
    "sub": "says and does",
    "from": "From what Derek Pilecki says and what his purchases show (Gator Capital)",
    "one_line": "Financial companies that are cheap on profit, out of favour and buying back their shares.",
-   "universe": "The 3,000 largest US companies with a share price of $5 or more and $2m or more traded a day. Every figure is ranked inside the company's own sector (eleven broad sectors).",
+   "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
     {
