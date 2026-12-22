@@ -400,9 +400,9 @@
   {
    "registered_job": "purchase_study",
    "module": "eq_rev",
-   "code_sha256": "436bb13779256284f5623a87cdfdde6c45293e9756ba1b2c94c5382b53be52e9",
-   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A19 (2026-12-10; item 11 of 2026-12-15 = eq_rev 1.0.1 after the independent check, before any report run; 1.0.0 was b49d9d3b...); spec docs/research/equity/purchases/PURCHASE_STUDY_SPEC_v1.md",
-   "output": "counts, shares, medians, means, intervals and p-values per investor and pooled (no company, no identifier, no row); positions() stores one named row per purchase on WRDS (eq_rev_positions) for the user's own file, exported to the user's PC and never read by Claude",
+   "code_sha256": "dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6",
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A19 (2026-12-10; item 11 of 2026-12-15 = eq_rev 1.0.1 after the independent check, before any report run; 1.0.0 was b49d9d3b...); spec docs/research/equity/purchases/PURCHASE_STUDY_SPEC_v1.md; A20 item 4 (2026-12-22) = eq_rev 1.1.0: industries() added for the verified-criteria step, registered before it ran; pull(), report() and positions() unchanged (1.0.1 was 436bb137...)",
+   "output": "counts, shares, medians, means, intervals and p-values per investor and pooled (no company, no identifier, no row); positions() stores one named row per purchase on WRDS (eq_rev_positions) for the user's own file, exported to the user's PC and never read by Claude; industries(): shares of purchases by GICS sector, industry group and industry and quartiles of the purchases' measures, per investor and pooled (no return, no company, no row; cells of fewer than 3 purchases not printed)",
    "names": [
     {
      "pattern": "eq_rev_pull_v\\d+[a-z]?",
@@ -418,6 +418,12 @@
      "functions": {
       "report": "load, save, out, part=[1-9]",
       "positions": "load, save, out"
+     }
+    },
+    {
+     "pattern": "eq_ind_v\\d+[a-z]?",
+     "functions": {
+      "industries": "load, save, out, part=[1-9]"
      }
     }
    ]

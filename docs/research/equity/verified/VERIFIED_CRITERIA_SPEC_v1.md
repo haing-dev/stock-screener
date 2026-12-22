@@ -91,7 +91,9 @@ of his purchases inside their sector, 0 to 1), `peers` (the same for stocks of t
 (place against those peers), and the gap in the fit years (purchases to 2016-12) and the check years (from 2018-03).
 Sector shares and size shares from T1.
 
-One more descriptive WRDS step, `eq_ind_v1` (module `eq_ind`, no return, statistics only; investors with at least 20
+One more descriptive WRDS step, job `eq_ind_v1` (function `industries` of module `eq_rev` 1.1.0; amended 2026-12-22
+before the job ran: the seal rule lets a registered module import no other project module, so the step sits inside
+`eq_rev`, whose `pull`, `report` and `positions` are unchanged; no return, statistics only; investors with at least 20
 purchases; cells of fewer than 3 purchases are not printed): the share of purchases by GICS industry group and
 industry beside the stock set's own shares, early and late; and for each measure the quartiles of the purchases'
 raw values and of their places. It is the evidence for "type of business" and for rules stated as a number.

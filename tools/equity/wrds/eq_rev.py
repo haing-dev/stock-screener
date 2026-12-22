@@ -46,6 +46,12 @@ matched group like every other window (beat, winner, loser). N5: the lift interv
 file separates 'still held at the last filing' from a spell that breaks off. N9: the share factor's direction is
 read from the data like the price factor's. Also: a 13F row without a CUSIP matches no share line. pull() is
 unchanged.
+
+1.1.0 (2026-12-22, V04_REGISTRATION A20 item 4; registered before it ran): one function added, industries(), for
+the verified-criteria step: per investor the share of his profile-set purchases by GICS sector, industry group and
+industry beside the stock set's own shares (early and late purchases apart), and the quartiles of the purchases'
+raw measure values and of their places. Counts and shares only: no return, no company, no row; a cell of fewer
+than 3 purchases is not printed. pull(), report() and positions() are unchanged (the header line prints 1.1.0).
 """
 import json
 import math
@@ -60,7 +66,7 @@ INVESTORS = json.loads("[{\"name\": \"William Harnisch\", \"group\": \"roster\",
 CONV_V2 = json.loads("{\"Dev Kantesaria\": [12, 31], \"Chris Hohn\": [72, 82], \"Glenn Greenberg\": [135, 97], \"Val Zlatev\": [46, 115], \"Derek Pilecki\": [189, 128], \"Bill Nygren and Alex Fitch\": [492, 955], \"Alex Sacerdote\": [589, 329], \"Bob Robotti\": [347, 238], \"Li Lu\": [10, 7], \"Warren Buffett\": [134, 118], \"Henry Ellenbogen\": [189, 219], \"Jim Chanos\": [121, 64], \"John Lennon\": [276, 128], \"Peter Keefe\": [190, 178], \"Arnold Van Den Berg\": [681, 481]}")
 # <<< FROZEN INPUT
 
-VERSION = "eq_rev-1.0.1"
+VERSION = "eq_rev-1.1.0"
 COM = ("securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q')")
 
 # registered constants (A19; spec v1)
@@ -1895,3 +1901,180 @@ def positions(load, save, out):
             len(P), P.shape[1], ", ".join("%s %d" % (a, b) for a, b in P.group.value_counts().items()),
             100 * P.company.notna().mean(), 100 * ev.has_m.mean(), 100 * ev.x12.notna().mean()))
     out("ALL DONE")
+
+
+# ------------------------------------------------------------------ industries and quartiles (1.1.0, A20 item 4)
+MIN_CELL = 3
+GROUP_NAMES = {"1010": "Energy", "1510": "Materials", "2010": "Capital goods", "2020": "Commercial and professional services",
+               "2030": "Transportation", "2510": "Automobiles and components", "2520": "Consumer durables and apparel",
+               "2530": "Consumer services", "2540": "Media (to 2018)", "2550": "Retailing (discretionary)",
+               "3010": "Food and staples retailing", "3020": "Food, beverage and tobacco",
+               "3030": "Household and personal products", "3510": "Health care equipment and services",
+               "3520": "Pharma, biotech and life sciences", "4010": "Banks", "4020": "Diversified financials",
+               "4030": "Insurance", "4040": "Real estate (to 2016)", "4510": "Software and services",
+               "4520": "Technology hardware and equipment", "4530": "Semiconductors and equipment",
+               "5010": "Telecommunication services", "5020": "Media and entertainment", "5510": "Utilities",
+               "6010": "Equity REITs", "6020": "Real estate management and development"}
+IND_NAMES = {"101010": "Energy equipment and services", "101020": "Oil, gas and consumable fuels", "151010": "Chemicals",
+             "151020": "Construction materials", "151030": "Containers and packaging", "151040": "Metals and mining",
+             "151050": "Paper and forest products", "201010": "Aerospace and defense", "201020": "Building products",
+             "201030": "Construction and engineering", "201040": "Electrical equipment",
+             "201050": "Industrial conglomerates", "201060": "Machinery", "201070": "Trading companies and distributors",
+             "202010": "Commercial services and supplies", "202020": "Professional services",
+             "203010": "Air freight and logistics", "203020": "Airlines", "203030": "Marine", "203040": "Road and rail",
+             "203050": "Transportation infrastructure", "251010": "Auto components", "251020": "Automobiles",
+             "252010": "Household durables", "252020": "Leisure products", "252030": "Textiles, apparel and luxury",
+             "253010": "Hotels, restaurants and leisure", "253020": "Diversified consumer services", "254010": "Media (to 2018)",
+             "255010": "Distributors", "255020": "Internet and direct marketing retail", "255030": "Multiline or broadline retail",
+             "255040": "Specialty retail", "301010": "Food and staples retailing", "302010": "Beverages",
+             "302020": "Food products", "302030": "Tobacco", "303010": "Household products", "303020": "Personal products",
+             "351010": "Health care equipment and supplies", "351020": "Health care providers and services",
+             "351030": "Health care technology", "352010": "Biotechnology", "352020": "Pharmaceuticals",
+             "352030": "Life sciences tools and services", "401010": "Banks", "401020": "Thrifts and mortgage finance",
+             "402010": "Diversified financial services", "402020": "Consumer finance", "402030": "Capital markets",
+             "402040": "Mortgage REITs", "403010": "Insurance", "404010": "REITs (to 2016)",
+             "404020": "REITs (to 2016)", "404030": "Real estate management (to 2016)",
+             "451010": "Internet software and services (to 2018)", "451020": "IT services", "451030": "Software",
+             "452010": "Communications equipment", "452020": "Technology hardware, storage and peripherals",
+             "452030": "Electronic equipment and components", "452040": "Office electronics",
+             "453010": "Semiconductors and equipment", "501010": "Diversified telecommunication",
+             "501020": "Wireless telecommunication", "502010": "Media", "502020": "Entertainment",
+             "502030": "Interactive media and services", "551010": "Electric utilities", "551020": "Gas utilities",
+             "551030": "Multi-utilities", "551040": "Water utilities", "551050": "Independent power producers",
+             "601010": "Equity REITs", "601020": "Real estate management and development",
+             "602010": "Real estate management and development"}
+
+
+def industry_codes(B):
+    """GICS industry group and industry of every stock-quarter of E, dated as base_panel dates the sector"""
+    E, gi = B["E"], B["D"]["gics"].copy()
+    gi["gvkey"] = keynorm(gi.gvkey)
+    x = E[["permno", "t", "t_end", "gvkey"]].dropna(subset=["gvkey"]).copy()
+    x["gvkey"] = keynorm(x.gvkey)
+    src = str(gi.src.iloc[0]) if len(gi) else "none"
+    if src == "co_hgic":
+        gi["indfrom"] = pd.to_datetime(gi.indfrom)
+        gi["indthru"] = pd.to_datetime(gi.indthru).fillna(pd.Timestamp("2099-12-31"))
+        y = x.merge(gi, on="gvkey", how="inner")
+        y = y[(y.indfrom <= y.t_end) & (y.t_end <= y.indthru)].drop_duplicates(["permno", "t"], keep="last")
+    else:
+        y = x.merge(gi.drop_duplicates("gvkey"), on="gvkey", how="inner")
+    y = y[["permno", "t", "ggroup", "gind"]].copy()
+    for c in ("ggroup", "gind"):
+        y[c] = y[c].astype(str).str.replace(r"\.0$", "", regex=True).replace({"nan": np.nan, "None": np.nan, "": np.nan})
+    return y
+
+
+def _share(v, base):
+    return "%5.1f" % (100.0 * v / base) if base else "    -"
+
+
+def industry_block(d, G, base, label, out):
+    """d: profile-set purchases with measures (one investor or a pool); G: codes per (permno, t); base: the stock
+    set's own counts {'sec': Series, 'grp': Series, 'ind': Series, 'n': int}"""
+    out("profile-set purchases with measures: %d" % len(d))
+    if len(d) < MIN_N:
+        out("too few purchases (%d, %d needed): nothing printed" % (len(d), MIN_N))
+        return
+    x = d[["permno", "tm", "q", "sec_m"]].merge(G.rename(columns={"t": "tm"}), on=["permno", "tm"], how="left")
+    early, late = x.q <= FIT_END, x.q >= CHECK_START
+    ne, nl, n = int(early.sum()), int(late.sum()), len(x)
+    era = lambda m, k: ("%5.1f" % (100.0 * k / m)) if m >= MIN_N else "    -"      # noqa: E731
+    out("I1 sectors (share of purchases %%; early = purchases to %d, n %d; late = from %d, n %d; set = the stock set)" % (
+        FIT_END, ne, CHECK_START, nl))
+    out("  sector                          n    all  early   late    set")
+    sec = x.sec_m.astype(str)
+    for code, name in SECTOR_NAMES.items():
+        m = sec == code
+        k = int(m.sum())
+        if k < MIN_CELL:
+            continue
+        out("  %-28s %4d  %s  %s  %s  %s" % (name[:28], k, _share(k, n), era(ne, int((m & early).sum())),
+                                           era(nl, int((m & late).sum())), _share(base["sec"].get(code, 0), base["n"])))
+    out("I2 industry groups with %d or more purchases (ratio = his share / the stock set's share)" % MIN_CELL)
+    out("  group                                        n    all  early   late    set  ratio")
+    shown = 0
+    for code, k in x.ggroup.value_counts().items():
+        if k < MIN_CELL:
+            continue
+        m = x.ggroup == code
+        b = base["grp"].get(code, 0)
+        ratio = (k / float(n)) / (b / float(base["n"])) if b else float("nan")
+        out("  %s %-36s %4d  %s  %s  %s  %s  %5.1f" % (code, GROUP_NAMES.get(code, "")[:36], k, _share(k, n),
+                                                    era(ne, int((m & early).sum())), era(nl, int((m & late).sum())),
+                                                    _share(b, base["n"]), ratio))
+        shown += k
+    out("  in groups not printed or without a code: %s%%" % _share(n - shown, n).strip())
+    out("I3 industries with %d or more purchases" % MIN_CELL)
+    out("  industry                                       n    all    set  ratio")
+    shown = 0
+    for code, k in x.gind.value_counts().items():
+        if k < MIN_CELL:
+            continue
+        b = base["ind"].get(code, 0)
+        ratio = (k / float(n)) / (b / float(base["n"])) if b else float("nan")
+        out("  %s %-36s %4d  %s  %s  %5.1f" % (code, IND_NAMES.get(code, "")[:36], k, _share(k, n), _share(b, base["n"]),
+                                              ratio))
+        shown += k
+    out("  in industries not printed or without a code: %s%%" % _share(n - shown, n).strip())
+    out("Q quartiles of the purchases (raw value as the measure is defined; place = inside the sector, 0-100)")
+    out("  measure   n |      raw p25       p50       p75 | place p25  p50  p75")
+    for k_ in KEYS:
+        v = pd.to_numeric(d[k_], errors="coerce").dropna()
+        pl = pd.to_numeric(d["p_" + k_], errors="coerce").dropna()
+        if len(v) < MIN_N:
+            out("  %-5s %5d |  (fewer than %d purchases with this measure)" % (k_, len(v), MIN_N))
+            continue
+        q = v.quantile([0.25, 0.5, 0.75]).to_numpy()
+        qp = (100 * pl.quantile([0.25, 0.5, 0.75]).to_numpy()) if len(pl) >= MIN_N else [float("nan")] * 3
+        out("  %-5s %5d | %12.4g %9.4g %9.4g |      %4.0f %4.0f %4.0f" % (k_, len(v), q[0], q[1], q[2], qp[0], qp[1], qp[2]))
+
+
+def industries(load, save, out, part=1):
+    """descriptive step of the verified-criteria work (A20 item 4): no return is read or printed"""
+    t0 = time.time()
+    out("%s  industries and quartiles of the purchases, part %d  (counts and shares only; cells of fewer than %d "
+        "purchases are not printed; no return)" % (VERSION, part, MIN_CELL))
+    quiet = lambda *a: None  # noqa: E731
+    B = build(load, quiet)
+    if B is None:
+        out("PULLS INCOMPLETE: nothing computed")
+        return
+    E, ev = B["E"], B["ev"]
+    G = industry_codes(B)
+    Eg = E[["permno", "t", "gsector"]].merge(G, on=["permno", "t"], how="left")
+    base = {"n": len(Eg), "sec": Eg.gsector.astype(str).value_counts().to_dict(),
+            "grp": Eg.ggroup.value_counts().to_dict(), "ind": Eg.gind.value_counts().to_dict()}
+    roster = [r["name"] for r in INVESTORS if r["group"] == "roster"]
+    control = [r["name"] for r in INVESTORS if r["group"] == "control"]
+    out("stock-quarters %d; with an industry group %.1f%%; with an industry %.1f%%; purchases %d" % (
+        len(Eg), 100 * Eg.ggroup.notna().mean(), 100 * Eg.gind.notna().mean(), len(ev)))
+
+    def prof(names):
+        parts = []
+        for nm_ in names:
+            d_, ps_, _ = investor_events(ev, nm_)
+            parts.append(d_[d_[SETCOL[ps_]] & d_.has_m])
+        return pd.concat(parts, ignore_index=True) if parts else ev.iloc[0:0]
+    if part == 1:
+        out("\n## 0. The stock set (all stock-quarters): quartiles of the raw values")
+        out("  measure        n |      raw p25       p50       p75")
+        for k_ in KEYS:
+            v = pd.to_numeric(E[k_], errors="coerce").dropna()
+            q = v.quantile([0.25, 0.5, 0.75]).to_numpy() if len(v) else [float("nan")] * 3
+            out("  %-5s %9d | %12.4g %9.4g %9.4g" % (k_, len(v), q[0], q[1], q[2]))
+        out("\n## 1. Roster pooled (each investor's own profile set)")
+        industry_block(prof(roster), G, base, "roster", out)
+        out("\n## 2. Control pooled")
+        industry_block(prof(control), G, base, "control", out)
+    else:
+        names = roster[(part - 2) * BLOCK:(part - 1) * BLOCK]
+        if not names:
+            out("no investor in part %d" % part)
+        for nm_ in names:
+            d_, ps_, _ = investor_events(ev, nm_)
+            out("\n" + "=" * 110)
+            out("## %s  (profile set %s)" % (nm_, ps_))
+            industry_block(d_[d_[SETCOL[ps_]] & d_.has_m], G, base, nm_, out)
+    out("\ndone %.0f s" % (time.time() - t0))
+

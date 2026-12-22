@@ -1260,6 +1260,15 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
    second reader checks every mapping.
 4. **Did side**: `eq_rev_v1` table T2 per investor, and one more descriptive WRDS step `eq_ind_v1` (industry shares
    of the purchases, quartiles of raw values and places; no return; statistics only).
+   *Code record (2026-12-22, before the job ran)*: the step is the function `industries` of `eq_rev` 1.1.0 (code
+   sha256 dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6; input block unchanged e1fa79cedd12...;
+   1.0.1 was 436bb137...), job `eq_ind_v1` (five steps, `industries(load, save, out, part=1..5)`; seal entry
+   `purchase_study`, new name pattern `eq_ind_v<n>`, no export). `pull()`, `report()` and `positions()` are unchanged:
+   on the smoke-test data the 971 printed lines of the report are identical before and after apart from the version in
+   the five part headers. It reads the stored sets only, prints shares of purchases by GICS sector, industry group
+   and industry (cells of 3 or more purchases; early = purchases to 2016-12, late = from 2018-03) and the quartiles
+   of the purchases' raw values and places per measure, pooled and per roster investor with 20 or more purchases;
+   no return, no company, no row. Test: `tests/eq_rev_smoke.py` section 6b.
 5. **Verdict rule** (spec section 6): verified = his purchases sit at least 0.05 on the stated side against stocks of
    the same sector and size, or at least 0.10 on the stated side of the sector middle, and do not reverse in the
    check years; against = the mirror image; class A = said early and confirmed in the check years.

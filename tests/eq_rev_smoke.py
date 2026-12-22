@@ -678,13 +678,50 @@ V.report(lambda n: (_ for _ in ()).throw(KeyError(n)) if n == "rc_fqx2" else loa
 assert "PULLS INCOMPLETE (rc_fqx2)" in "\n".join(lines)
 print("report(): planted effects found, counts only, no identifier; positions() stored unprinted: OK")
 
+# ----------------------------------------------------------------------- 6b. industries() (1.1.0, A20 item 4)
+lines.clear()
+V.industries(load, save, out, part=1)
+ti = "\n".join(lines)
+assert "## 0. The stock set" in ti and "## 1. Roster pooled" in ti and "## 2. Control pooled" in ti and "done" in ti, ti[:400]
+assert "I1 sectors" in ti and "I2 industry groups" in ti and "I3 industries" in ti and "Q quartiles" in ti
+assert not re.search(r"excess|beat|return of|outcome", ti), "industries() prints no return"
+# every printed cell has at least MIN_CELL purchases; shares of the sectors add up to at most 100
+blk = ti.split("## 1. Roster pooled")[1].split("## 2. Control pooled")[0]
+rows = re.findall(r"^  (?:[A-Z][a-z ]+?)\s+(\d+)\s+([\d.]+)\s", blk.split("I2 industry groups")[0].split("I1 sectors")[1], re.M)
+assert rows and all(int(n_) >= V.MIN_CELL for n_, _ in rows) and sum(float(s_) for _, s_ in rows) <= 100.5, rows
+gr = re.findall(r"^  (\d{4}) .{36}\s+(\d+)\s+([\d.]+)", blk, re.M)
+assert gr and all(int(n_) >= V.MIN_CELL for _, n_, _ in gr), gr[:5]
+# the group shares are recomputed here from the events and the codes
+Bi = V.build(load, quiet)
+Gi = V.industry_codes(Bi)
+ros = [r_["name"] for r_ in V.INVESTORS if r_["group"] == "roster"]
+pp = []
+for nm_ in ros:
+    d_, ps_, _ = V.investor_events(Bi["ev"], nm_)
+    pp.append(d_[d_[V.SETCOL[ps_]] & d_.has_m])
+pp = pd.concat(pp, ignore_index=True).merge(Gi.rename(columns={"t": "tm"}), on=["permno", "tm"], how="left")
+vc = pp.ggroup.value_counts()
+for code, n_, sh in gr:
+    assert int(n_) == int(vc[code]) and abs(float(sh) - 100.0 * vc[code] / len(pp)) < 0.06, (code, n_, sh)
+qm = re.search(r"^  ep\s+(\d+) \|\s+([-\d.e+]+)\s+([-\d.e+]+)\s+([-\d.e+]+) \|", blk, re.M)
+vv = pd.to_numeric(pp["ep"], errors="coerce").dropna()
+assert qm and int(qm.group(1)) == len(vv) and abs(float(qm.group(3)) - vv.median()) <= 2e-4 * max(1.0, abs(vv.median())), qm and qm.groups()
+lines.clear()
+V.industries(load, save, out, part=2)
+t2i = "\n".join(lines)
+assert t2i.count("## ") == min(V.BLOCK, len(ros)) and "profile set" in t2i
+lines.clear()
+V.industries(lambda n: (_ for _ in ()).throw(KeyError(n)) if n == "rc_fqx2" else load(n), save, out, part=1)
+assert "PULLS INCOMPLETE" in "\n".join(lines)
+print("industries(): sections present, no return printed, cells of %d or more, group shares and a quartile recomputed: OK" % V.MIN_CELL)
+
 # ------------------------------------------------------------------------------------- 7. the jobs pass the seal check
 import json  # noqa: E402
 import tempfile  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "..", "tools", "equity"))
 import seal_check  # noqa: E402
 JOBS = os.path.join(HERE, "..", "tools", "wrdsq", "jobs")
-for jn in ("eq_rev_pull_v1.json", "eq_rev_v1.json"):
+for jn in ("eq_rev_pull_v1.json", "eq_rev_v1.json", "eq_ind_v1.json"):
     ok, msgs, extra = seal_check.check_job(os.path.join(JOBS, jn), [LIB])
     assert ok, (jn, msgs)
     assert extra.get("code_sha256") == seal_check.code_hash(open(os.path.join(LIB, "eq_rev.py")).read())
@@ -706,5 +743,7 @@ assert refused(dict(job, steps=[{"do": "python", "code": "import eq_rev\neq_rev.
 assert refused(dict(job, steps=[{"do": "pull", "name": "x", "sql": "select 1"}]))
 assert refused({"name": "eq_other_v1", "steps": [{"do": "python", "code": "import eq_rev\neq_rev.positions(load, save, out)"}]})
 assert refused({"name": "eq_rev_pull_v1", "steps": [{"do": "export", "names": ["eq_rev_positions"]}]})   # pull job: no export
-print("seal check: the two jobs pass; other exports, functions, arguments and job names are refused: OK")
+assert refused({"name": "eq_ind_v1", "steps": [{"do": "python", "code": "import eq_rev\neq_rev.positions(load, save, out)"}]})   # not for this name
+assert refused({"name": "eq_ind_v1", "steps": [{"do": "export", "names": ["eq_rev_positions"]}]})          # no export
+print("seal check: the three jobs pass; other exports, functions, arguments and job names are refused: OK")
 print("REV SMOKE OK")
