@@ -159,3 +159,34 @@ this step adds one try. Investors read here for the first time count as read whe
 This repository is public. It holds the method, the code, and per screen the criteria in plain words (measure,
 direction, class). The statements with their quotes, the per-investor verdict tables with the study's figures and
 the industry tables stay in the private project and on the user's drive.
+
+## 10. Version 2 of the reading (registered 2026-12-23, before any of its documents was read)
+
+On the user's word of 2026-12-23 ("continue") the reading is completed. Nothing else changes: the same reader brief
+(`BRIEF_SAID_v1.md`), the same quote check by script, the same second-reader brief and application rule, the same
+verdict rule (section 6) on the same purchase tables (`eq_rev_v1`, `eq_ind_v1`; no new WRDS run), the same screen
+rule (section 7).
+
+**What is read now.**
+- (A) The documents the earlier rule tables were built from, read afresh by readers that know nothing of the
+  purchases: Hohn (2 documents), Stahl (3), Druckenmiller (6), Sosin (3), Kantesaria (5) and the two older Zlatev
+  interviews; 21 library documents, all dated 2018 or later.
+- (B) Every file of the user's materials folder for Pilecki, Nygren and Fitch, and Robotti that version 1 left unread
+  (section 3, limits of version 1).
+- Not read: Li Lu and Vinall (fewer than 20 purchases with measures, nothing can be verified).
+
+**Said side of version 2** = every statement of version 1, plus the new statements after the second reader. The rows
+of `purchases/said_profile_v1.csv` stay in as in version 1.
+
+**Consequences, fixed now.**
+- The verdict of every criterion is recomputed by the rule; nothing is chosen.
+- A screen whose set of criteria (or sector rule) changes becomes version 2 under its key, with a new hash, and
+  replaces version 1 before the first formation of 2026-12-31. Version 1's hash and the fact that it formed no list
+  stay on record. An investor who now reaches three verified criteria with a clear mapping and a public form gets a
+  screen; a screen that falls below three is switched off.
+- Counting (P1): every new or changed screen adds one try.
+- No return decides anything. The re-run of the last two years shown on the site for version 1 has been seen (the
+  figures are in A20 item 10); the version 2 criteria follow from the rule alone, and the rehearsal before switching on
+  prints counts only.
+- Limit, as before: the project's handoff file is loaded into every agent. It now holds the pooled result of version
+  1 and how many criteria each screen has, not which criteria and no purchase figure of any investor.

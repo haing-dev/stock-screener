@@ -1338,3 +1338,10 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
      2024-12-31 to 2026-11-30 (accounts as filed, equal weight, before costs; the criteria were fixed with these
      years in view): `v_nyg` +42.3%, `v_rob` +23.4%, `v_zla` +61.8% (7 to 9 names), `v_kan` +42.2%, against all
      companies of the set +27.8% and SPY +27.3%; the frozen `kan` +14.8% against +24.6%.
+11. **Version 2 of the reading (registered 2026-12-23 before its documents were read; user's word "continue").**
+    Scope, method and consequences: `verified/VERIFIED_CRITERIA_SPEC_v1.md` section 10. In short: the 21 library
+    documents behind the earlier rule tables (Hohn, Stahl, Druckenmiller, Sosin, Kantesaria, two Zlatev interviews)
+    are read afresh under the same brief, and every file version 1 left unread for Pilecki, Nygren and Fitch, and
+    Robotti; same second reader, same verdict rule on the same purchase tables, same screen rule; a screen whose
+    criteria change becomes version 2 and replaces version 1 before the first formation; every new or changed screen
+    adds one try; no return decides anything.
