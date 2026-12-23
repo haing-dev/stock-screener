@@ -983,9 +983,24 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   list hash); rebuild job with gates G1-G11 (opens no table); coverage script before ANY request file goes to the
   user; b3_datacheck_v3 afterwards. Her "sure" of 22 Dec is ruled sufficient for this. NEW FINDING: London cocoa
   QC1-QC12 Comdty (Bloomberg file 5) also unflagged (LSEG already holds LCC back) = PART B, ONLY on the user's own yes
-  (ASKED 2026-12-22, not answered; no = dropped). NOT BUILT: the builder starts after her answer on part B.
+  (asked 2026-12-22; USER'S ANSWER, word for word: "ok" -> part B IS built, "with part B" counts; goes into the first
+  RESULT paragraph). Seal builder started 2026-12-23 (lists + frozen test copies, rebuild job, coverage script, note
+  docs/research/b3/BUILD_SEAL.md); then independent code check, ONE PC run, locks v3 / v6, b3_datacheck_v3.
   risk2: C1-C3 applied (bb28ee7; jobs gm_risk2_gate_a_v1 a9a0d9c9..., gm_risk2_v1 f32b4495...); CHECK_RISK2_CODE.md
   running; then PC: gate (a) job first, its report committed, then the deciding job.
+  STATUS 2026-12-23 (server restarted 22 Dec; the three checkers were resumed): PART 4 BUILT = macro/forecasts/
+  forecasts-1.1.0 (0990289, f7571db; tests/forecasts_smoke.py 199 checks; config.json switch_on_saturday = null; draft
+  macro/forecasts/workflows/monitor_week.yml.part4; hand-started .github/workflows/forecast_dry.yml -> branches
+  forecast-dry / forecast-dry-status); code check part4/CHECK_PART4_CODE.md APPROVED WITH CORRECTIONS (M1-M3 applied in
+  1.1.0); DRY CYCLE run 51161347372 OK (origin 2026-12-18, 40 events, 19 AI calls, no tools, 513,841 in / 72,336 out
+  tokens); MONITOR_PROTOCOL 4.20 (0287de9): the two cocoa events are VOID (set-aside market; CC_F never fetched or
+  shown; events_v1.json sha unchanged; 40 scored events); RECHECK of 1.1.0 + 4.20 running. SWITCH-ON (after the
+  recheck, before 2027-01-02): copy the .part4 draft over .github/workflows/monitor_week.yml and set
+  switch_on_saturday = 2027-01-09, one "[skip actions]" commit. No Forecasts page on the site yet.
+  D6 BUILT (adaa1a8, 574054d; tools/gm_live/d6.py gm_d6-1.0.0, tools/gm_d2_check mode d6, drafts
+  tools/gm_live/workflows/*.d6, tests/gm_d6_smoke.py 53 checks, note docs/research/global_macro/d6_build/BUILD_D6.md;
+  gm_d2_check.yml no longer starts on push; SPLICE_M None = not switched on); checks/CHECK_D6_CODE.md running; then the
+  ONE check run by hand, then ask the user with the numbers.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
