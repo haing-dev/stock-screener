@@ -688,6 +688,50 @@ def cmd_score(fdir, out):
             sd.append("%.2f" % ((sum((t - mu) ** 2 for t in x) / len(x)) ** 0.5 if x else 0))
         sc = [float(r["scores"][s]) for r in v for s in SCORES if (r.get("scores") or {}).get(s) is not None]
         L.append("%-18s n %2d  %s | %s" % (a, len(v), " ".join(sd), ("%.0f%%" % (100.0 * sum(1 for t in sc if t == 3) / len(sc))) if sc else "n/a"))
+    # ---- added after the first scoring run (descriptive, not registered): is the link of the scores with the
+    # return more than size, past price change or plain figures?
+    import numpy as np
+
+    def resid(y, xs):
+        A = np.column_stack([np.ones(len(y))] + xs)
+        b, *_ = np.linalg.lstsq(A, np.array(y), rcond=None)
+        return list(np.array(y) - A @ b)
+
+    def partial(f, y, controls):
+        ks = [k for k in f if k in y and all(k in c and c[k] is not None for c in controls) and f[k] is not None]
+        if len(ks) < 12:
+            return "n/a"
+        rk = lambda d: ranks_of([float(d[k]) for k in ks])  # noqa: E731
+        cs = [np.array(rk(c)) for c in controls]
+        return fmt(corr(resid(rk(f), cs), resid(rk(y), cs)))
+    fig = {"size": {r["tk"]: r.get("mc") for r in rows}, "12m price change": {r["tk"]: r.get("r12") for r in rows},
+           "return on capital": {r["tk"]: r.get("roic") for r in rows}, "gross margin": {r["tk"]: r.get("gm") for r in rows},
+           "price to sales": {r["tk"]: (r["mc"] / r["rev"]) if r.get("rev") and r["rev"] > 0 else None for r in rows},
+           "earnings yield": {r["tk"]: (r["ni"] / r["mc"]) if r.get("ni") is not None and r.get("mc") else None for r in rows},
+           "fall from high": {r["tk"]: r.get("dd") for r in rows}}
+    L += ["", "## C. Added after the first scoring run (descriptive): scores, figures and the excess return",
+          "rank corr of plain figures with the excess return:"]
+    for n_, f in fig.items():
+        ks = [k for k in f if f[k] is not None and k in xr]
+        L.append("  %-18s n %2d  %s" % (n_, len(ks), fmt(spear([f[k] for k in ks], [xr[k] for k in ks])) if len(ks) >= 8 else "n/a"))
+    L.append("per arm: rank corr of (all four scores | p_beat) with size, with 12m price change; then with the excess return "
+             "after taking out 12m price change, and after taking out 12m price change, size and return on capital:")
+    for a in arms:
+        if not any("scores" in r for r in F[a].values()):
+            continue
+        for nm, f in (("all four", {t: sum(float(r["scores"][s2]) for s2 in SCORES) / 4 for t, r in F[a].items() if r.get("scores")}),
+                      ("p_beat", {t: r.get("p_beat") for t, r in F[a].items()})):
+            def rc2(y):
+                ks = [k for k in f if k in y and y[k] is not None and f[k] is not None]
+                return fmt(spear([f[k] for k in ks], [y[k] for k in ks])) if len(ks) >= 8 else "n/a"
+            L.append("  %-18s %-8s  size %s  12m %s | excess %s -> %s -> %s" % (
+                a, nm, rc2(fig["size"]), rc2(fig["12m price change"]), rc2(xr), partial(f, xr, [fig["12m price change"]]),
+                partial(f, xr, [fig["12m price change"], fig["size"], fig["return on capital"]])))
+    L.append("return on capital with the excess return after taking out 12m price change: %s" % partial(
+        fig["return on capital"], xr, [fig["12m price change"]]))
+    L.append("gross margin with the excess return after taking out 12m price change: %s" % partial(
+        fig["gross margin"], xr, [fig["12m price change"]]))
+    L.append("new conviction holders (count) with size: %s" % (fmt(spear(*zip(*[(newc[k], fig["size"][k]) for k in newc if fig["size"].get(k)]))) if newc else "n/a"))
     open(os.path.join(out, "status.md"), "w").write("\n".join(L) + "\n")
     log("\n".join(L))
 
