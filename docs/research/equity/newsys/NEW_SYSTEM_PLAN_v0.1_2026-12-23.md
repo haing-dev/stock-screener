@@ -53,7 +53,7 @@ not a stock picker. One sector, one falling half-year, 40 companies: no verdict.
   test with only the rules known to work reached Sharpe 1.02, against 0.91 with the opposites in.
 - "AI for systematic traders" (16 Nov 2026): AI for ideas, summaries, finding data, small code and tests. The test
   framework must not be written by AI or run by agents.
-- Pooling (3 Jul 2026): estimates shared within a group beat per-item estimates in 4 of 6 tests; shrink by fixed
+- Pooling (3 Jul 2026): estimates shared within a group were the best of his options in 4 of 6 tests; shrink by fixed
   amounts (about half for performance, three quarters for correlations).
 - Crossword (5 Jun 2026): signals on one asset overlap (0.29); one signal across assets hardly does (0.05). So
   combine the signals for each stock first, then spread across stocks.
