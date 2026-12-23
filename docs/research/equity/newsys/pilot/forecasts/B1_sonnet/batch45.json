@@ -1,0 +1,242 @@
+[
+  {
+    "ticker": "AMD",
+    "scores": {"dominance": 3, "pricing": 3, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "We are the market share leader in semi-custom game console products, where graphics performance is critical.",
+      "pricing": "Gross margin of 50% increased by 1% compared to 49% in 2024, primarily due to product mix",
+      "management": "In 2025, we returned a total of $1.3 billion to shareholders through the repurchase of 12.4 million shares of common stock under our stock repurchase program.",
+      "cycle": "The semiconductor industry is highly cyclical and has experienced severe downturns."
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.6,
+    "p_margin": 0.8,
+    "why": "Sales growth has run at 35%+ for five quarters and the data center AI ramp continues, but the stock already ranks in the top fifth on 12-month change and price to sales, so the good news is largely priced in.",
+    "outside": "none"
+  },
+  {
+    "ticker": "SNDK",
+    "scores": {"dominance": 3, "pricing": 2, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "We hold a strong position in the Consumer end market and have significant consumer brands and franchises globally",
+      "pricing": "Competitive conditions, including declining average selling prices, volatile demand, technological change, industry consolidation and lengthy supply qualifications, in our industry can negatively impact our business.",
+      "management": "All expenses for these offerings were paid for by us.",
+      "cycle": "The strong growth in the amount, value and use of data continues, creating a global need for larger, faster, and more capable storage solutions."
+    },
+    "p_beat": 0.45,
+    "p_accel": 0.5,
+    "p_margin": 0.97,
+    "why": "A 69% operating margin and sales up 251% look like peak memory pricing, and the stock is in the top fifth on 12-month change; NAND is a commodity, so any softening in prices would hit hard.",
+    "outside": "none"
+  },
+  {
+    "ticker": "MRVL",
+    "scores": {"dominance": 3, "pricing": 2, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "We are a leading supplier of data infrastructure semiconductor solutions, spanning the data center core to network edge.",
+      "pricing": "We expect that the average unit selling prices of our products will continue to be subject to significant pricing pressures.",
+      "management": "On August 14, 2025, we completed the sale of our automotive ethernet business to Infineon Technologies AG for $2.5 billion in cash.",
+      "cycle": "Strong revenue growth from our data center market was driven by AI-related demand for our custom products and electro-optics portfolio."
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.72,
+    "p_margin": 0.45,
+    "why": "Custom AI silicon and optics are ramping and the two new acquisitions add sales, but the newest-quarter operating margin fell year on year as deal costs came in, and customer concentration is high.",
+    "outside": "none"
+  },
+  {
+    "ticker": "TMO",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "is the world leader in serving science.",
+      "pricing": "The benefits of PPI include optimized price realization, reduced costs resulting from implementing continuous improvement methodologies",
+      "management": "GAAP operating income margin and adjusted operating income margin increased in 2025 due primarily to very strong productivity improvements",
+      "cycle": "During the first three months of 2026, revenue growth was strong in the pharma and biotech market, with performance driven by strengthening underlying market conditions."
+    },
+    "p_beat": 0.45,
+    "p_accel": 0.35,
+    "p_margin": 0.5,
+    "why": "A quality compounder with a cheap-looking earnings yield, but organic growth is only about 1% and the field is dominated by AI hardware names that are likelier to lead in a risk-on half year.",
+    "outside": "none"
+  },
+  {
+    "ticker": "COHR",
+    "scores": {"dominance": 3, "pricing": 2, "management": 2, "cycle": 3},
+    "quotes": {
+      "dominance": "Coherent is a global leader in many of its product families.",
+      "pricing": "The introduction by our competitors of products or processes using new developments that are better or lower cost than ours could render our products or processes obsolete or unmarketable.",
+      "management": "In fiscal 2025, these activities resulted in $107 million of charges primarily for the write-off of property and equipment and ROU assets, employee and contract termination costs.",
+      "cycle": "We continue to experience strong demand in our Datacenter and Communications markets."
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.62,
+    "p_margin": 0.7,
+    "why": "AI optical transceiver demand is strong and growth has held near 20%, but gross margin of 37% shows limited pricing power, the share count has risen about 10% a year, and the stock is already in the top fifth on 12-month change.",
+    "outside": "none"
+  },
+  {
+    "ticker": "KEYS",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 4},
+    "quotes": {
+      "dominance": "none of our competitors offer the equivalent range of product and services at the scale we do or serve all the same markets in the aggregate or by segment.",
+      "pricing": "This multipronged mitigation approach spans our global manufacturing footprint and sourcing strategies, as well as pricing and cost actions.",
+      "management": "enabled the company to continue to allocate capital and invest in growth through different market environments.",
+      "cycle": "Orders grew across all regions."
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.4,
+    "p_margin": 0.85,
+    "why": "Orders and sales are accelerating (up 31.5%) and the newest quarter margin jumped to 23.7%, with decent valuation; the Spirent deal inflated the latest growth figure so further acceleration is harder.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ROK",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 4},
+    "quotes": {
+      "dominance": "the only automation provider that can support many production disciplines, including discrete, process, batch, safety, security, motion, robotics, and power control, in a single hardware and software environment",
+      "pricing": "Major competitors include Siemens AG, ABB Ltd, Schneider Electric SA, Emerson Electric Co., Mitsubishi Electric Corp., Honeywell International Inc., and Dassault Systemes.",
+      "management": "deliver profitable growth within a disciplined financial framework.",
+      "cycle": "levels of global industrial production and capacity utilization;"
+    },
+    "p_beat": 0.45,
+    "p_accel": 0.3,
+    "p_margin": 0.65,
+    "why": "Industrial automation is recovering with margins rising, but the stock is already near fair value after a good run, weak on 12-month price change, and the fourth-quarter comparison (up 13.8% a year ago) is demanding.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ON",
+    "scores": {"dominance": 3, "pricing": 2, "management": 2, "cycle": 4},
+    "quotes": {
+      "dominance": "Our competitive strengths include core competencies such as leading-edge fabrication technologies, micro and module packaging expertise, breadth of product line and IP portfolio",
+      "pricing": "Our gross margin decreased by approximately 1,230 basis points to 33.1% in 2025 from 45.4% in 2024.",
+      "management": "we recorded non-cash impairment charges of $496.0 million during the year ended December 31, 2025 related to previous investments in manufacturing equipment",
+      "cycle": "We also continued to experience decreased demand in our automotive and industrial end-markets resulting in lower sales volumes and the corresponding underutilization of our manufacturing facilities."
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.72,
+    "p_margin": 0.5,
+    "why": "Sales turned positive for the first time in two years (+4.7%) and gross margin is recovering, which gives upside from a depressed base, but the manufacturing restructuring is still generating large charges.",
+    "outside": "none"
+  },
+  {
+    "ticker": "AMAT",
+    "scores": {"dominance": 5, "pricing": 4, "management": 4, "cycle": 4},
+    "quotes": {
+      "dominance": "Applied Materials, Inc. is the leader in the materials engineering solutions used to produce virtually every semiconductor in the world.",
+      "pricing": "We believe that many of our products have strong competitive positions.",
+      "management": "Our significant investments in research, development and engineering (RD&E) are intended to enable us to deliver new products and technologies before the emergence of strong demand",
+      "cycle": "Artificial intelligence (AI) and technologies related to AI are a significant demand driver for the industries we serve."
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.62,
+    "p_margin": 0.88,
+    "why": "Equipment spending is turning up (+11.4% after two down quarters) against an easy year-ago comparison, with operating margin back near 32%; a leader with a very high return on capital in an early-to-mid upturn.",
+    "outside": "none"
+  },
+  {
+    "ticker": "DELL",
+    "scores": {"dominance": 3, "pricing": 2, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "We believe our direct sales channel is a significant competitive advantage and emphasizes direct communication with customers",
+      "pricing": "We face ongoing product and price competition in all areas of our business from both branded and generic competitors",
+      "management": "the sale of Secureworks to Sophos Inc., an affiliate of Thoma Bravo, L.P., was completed in an all-cash transaction",
+      "cycle": "During the first quarter of Fiscal 2027, we executed our strategy and delivered exceptional operating results, generating significant net revenue and operating income growth."
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.45,
+    "p_margin": 0.65,
+    "why": "AI server sales are surging (+87.5%) but at a 19% gross margin, and a tough comparison, component shortages and a stock already in the top fifth on 12-month change leave it about even against the median.",
+    "outside": "none"
+  },
+  {
+    "ticker": "APH",
+    "scores": {"dominance": 4, "pricing": 3, "management": 5, "cycle": 2},
+    "quotes": {
+      "dominance": "The Company believes that its global presence is an important competitive advantage",
+      "pricing": "The Company competes primarily on the basis of technology innovation, product quality and performance, price, customer service and delivery time.",
+      "management": "It is having the discipline to invest in programs that have a good return, maintaining a cost structure as flexible as possible to respond to changes in the marketplace",
+      "cycle": "The Company estimates that its backlog of unfilled firm orders as of December 31, 2025 was approximately $8.9 billion compared with backlog of approximately $6.1 billion as of December 31, 2024."
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.3,
+    "p_margin": 0.3,
+    "why": "Excellent operator riding AI interconnect demand with a record backlog, but sales growth of 58% faces ever tougher comparisons and the latest quarter margin fell to 24.0% as acquisitions diluted it.",
+    "outside": "none"
+  },
+  {
+    "ticker": "DHR",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Management believes that the Company has a leadership position in many of the markets it serves.",
+      "pricing": "Even if we compete effectively, we may be required to reduce the prices we charge.",
+      "management": "enhancing our portfolio in attractive science and technology markets through strategic capital allocation",
+      "cycle": "The increase in core sales is primarily due to higher core sales in the Biotechnology segment and, to a lesser extent, the Diagnostics segment"
+    },
+    "p_beat": 0.42,
+    "p_accel": 0.5,
+    "p_margin": 0.7,
+    "why": "Growth is low single digits and the stock is in the weakest fifth on 12-month change, with a pending Masimo deal as the main swing factor; defensive in a market that may favour AI hardware.",
+    "outside": "none"
+  },
+  {
+    "ticker": "NXPI",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 4},
+    "quotes": {
+      "dominance": "which results in significant barriers to entry.",
+      "pricing": "Our gross profit percentage for 2025 of 54.7% decreased when compared to 2024 (56.4%), mainly driven by price and unfavorable product mix.",
+      "management": "NXP returned capital to shareholders with the payment of $1,025 million in cash dividends and the repurchase of $899 million of its common shares",
+      "cycle": "NXP experienced growth across all end markets"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.5,
+    "p_margin": 0.5,
+    "why": "Auto and industrial chips are emerging from a two-year downturn with growth across all end markets, and the earnings yield ranks in the top fifth; the stock is still down from its high and has less AI exposure than the leaders.",
+    "outside": "none"
+  },
+  {
+    "ticker": "HPE",
+    "scores": {"dominance": 2, "pricing": 2, "management": 2, "cycle": 3},
+    "quotes": {
+      "dominance": "Our primary competitors in data center infrastructure are technology vendors, such as Dell Technologies Inc., Super Micro Computer, Inc., Cisco Systems, Inc., and Lenovo Group Ltd.",
+      "pricing": "we anticipate that we will have to continue to adjust prices on many of our products and services to stay competitive.",
+      "management": "While we believe our recent acquisition of Juniper Networks positions us to capitalize on the growing market opportunities across AI-accelerated computing, data, cloud and networking",
+      "cycle": "We are affected by the worldwide shortage in memory components"
+    },
+    "p_beat": 0.42,
+    "p_accel": 0.15,
+    "p_margin": 0.85,
+    "why": "The 40% growth in the latest quarter includes Juniper and will not repeat once that deal is in the comparison base, and net debt and memory-cost pressure weigh; the thin margin base makes year-on-year margin gains likely though.",
+    "outside": "none"
+  },
+  {
+    "ticker": "CRDO",
+    "scores": {"dominance": 3, "pricing": 3, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "We believe we are the only company in our industry offering a complete suite of high-performance connectivity solutions.",
+      "pricing": "In fiscal 2026, we had two customers that accounted for 10% or more of our total revenue.",
+      "management": "We expect that as our products are more widely adopted and as our number of customers increase, customer concentration will decrease.",
+      "cycle": "The demands for increased bandwidth, better reliability and improved power efficiency have grown as AI model sizes have increased from billions to trillions of parameters"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.2,
+    "p_margin": 0.65,
+    "why": "Hypergrowth with a 68% gross margin, but sales are about 90% from ten customers, share count rises 8.7% a year, and growth of 157% is very hard to beat against a base that already tripled.",
+    "outside": "none"
+  },
+  {
+    "ticker": "Q",
+    "scores": {"dominance": 4, "pricing": 3, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "Qnity is one of the largest global leaders in materials and solutions for the semiconductor and electronics industries.",
+      "pricing": "We manage these dynamics through customer-based forecasting, disciplined allocation processes, and a measured pricing approach.",
+      "management": "During the three months ended March 31, 2026, we repurchased 219,581 shares under the $500M Authorization for $25 million at an average share price of $113.78 per share.",
+      "cycle": "advanced nodes for logic and memory require three to five times more processing material per wafer compared to legacy nodes"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.45,
+    "p_margin": 0.55,
+    "why": "A newly spun-off materials supplier with growth quickening to 17.6% and a reasonable earnings yield, but a short record, debt from the spin-off and a new transformation plan leave the call near even.",
+    "outside": "none"
+  }
+]

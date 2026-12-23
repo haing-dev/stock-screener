@@ -1,0 +1,122 @@
+[
+  {
+    "ticker": "NVDA",
+    "scores": {"dominance": 5, "pricing": 5, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "All major cloud service providers, or CSPs, AI model makers, and enterprises use our data center-scale infrastructure and computing platforms",
+      "pricing": "it delivers a significant increase in token throughput and reduction in cost per token compared to the Hopper generation",
+      "management": "We have invested over $76.7 billion in research and development since our inception, yielding inventions that are essential to modern computing.",
+      "cycle": "The availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our customers and partners is crucial"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.35,
+    "p_margin": 0.6,
+    "why": "Growth is still accelerating at 65% operating margins and the stock has lagged over 12 months, but it is the largest name, already priced for heavy AI spending, with signs of vendor financing and a late-stage buildout.",
+    "outside": "none"
+  },
+  {
+    "ticker": "LRCX",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "We believe we are in a strong position with our leadership and expertise in deposition , etch, and clean markets",
+      "pricing": "Gross margin as a percent of total revenue 48.7 % 47.3 % 44.6 % + 140 bps + 270 bps",
+      "management": "our intention to pay quarterly dividends and the amounts thereof, if any; our ability and intention to repurchase our shares",
+      "cycle": "Wafer fabrication equipment spending levels were strong in the 2025 fiscal year driven by an increase in both the memory and non-memory market segments."
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.55,
+    "p_margin": 0.7,
+    "why": "Memory and advanced-packaging spending gives steady 20%+ growth with rising margins and strong price momentum; the risk is a richly valued, already-strong stock.",
+    "outside": "none"
+  },
+  {
+    "ticker": "PANW",
+    "scores": {"dominance": 4, "pricing": 3, "management": 2, "cycle": 3},
+    "quotes": {
+      "dominance": "A key element of our strategy is to help our customers simplify their security architectures through consolidating disparate point products.",
+      "pricing": "the relatively low total cost of ownership of our products",
+      "management": "expectations regarding the benefits and synergies from our acquisition and integration of companies, assets and technology, including with respect to our acquisition of CyberArk Software Ltd.",
+      "cycle": "Our operating results may be adversely affected by unfavorable economic and market conditions and the uncertain geopolitical environment."
+    },
+    "p_beat": 0.4,
+    "p_accel": 0.55,
+    "p_margin": 0.3,
+    "why": "Organic growth is about 15% and the large CyberArk deal brings dilution, amortization and a GAAP loss in the latest quarter; a software-like name in a hardware field driven by AI capex is unlikely to lead.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ANET",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "Market research confirms that we continue to be a leader in high-speed Ethernet switching.",
+      "pricing": "Additionally, the pricing discounts typically required for these large-scale orders often reduce gross margins in the periods when the sales occur.",
+      "management": "Our growth strategy relies on maintaining our agility and increasing our investment in research and development",
+      "cycle": "although the focus on deployment of AI-enabled solutions has driven increased demand for networking, the long-term trajectory is unknown."
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.45,
+    "p_margin": 0.5,
+    "why": "Growth accelerated to 35% with stable 42% margins and very high returns on capital, a favourable setup as AI back-end networks move to Ethernet, offset by heavy dependence on two hyperscale customers.",
+    "outside": "none"
+  },
+  {
+    "ticker": "VRT",
+    "scores": {"dominance": 4, "pricing": 4, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "Vertiv has the most complete portfolio of critical digital infrastructure offerings.",
+      "pricing": "Generate profitable growth and focus on continuous variable margin optimization and develop superior pricing capabilities.",
+      "management": "Drive cash and balance sheet strength through rigorous resource allocation and management.",
+      "cycle": "Since late 2021, Vertiv has more than doubled its manufacturing capacity for switchgear, busbar and integrated power solutions"
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.5,
+    "p_margin": 0.65,
+    "why": "A backlog that doubled to $15.0 billion gives good visibility for growth and margin expansion through 2026, though capacity additions show a late-stage buildout.",
+    "outside": "none"
+  },
+  {
+    "ticker": "CIEN",
+    "scores": {"dominance": 4, "pricing": 3, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "Our strategy is to build on and expand our global leadership in optical networking",
+      "pricing": "primarily due to higher product gross margin associated with cost reduction, pricing optimization, and product mix.",
+      "management": "$231.1 million for the acquisition of Nubis and $334.5 million on our share buyback program.",
+      "cycle": "This dynamic, together with an industry-wide constrained supply environment, has resulted in historically high backlog."
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.45,
+    "p_margin": 0.88,
+    "why": "Growth of 40% and sharply rising margins are strong, but the stock has already run hard and orders partly reflect supply-constrained double ordering late in the cycle.",
+    "outside": "none"
+  },
+  {
+    "ticker": "FLEX",
+    "scores": {"dominance": 2, "pricing": 2, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "The contract manufacturing services market is competitive.",
+      "pricing": "Flex competes against numerous domestic and foreign manufacturing service providers, as well as current and prospective customers.",
+      "management": "earn a return on our invested capital above the weighted average cost of that capital.",
+      "cycle": "As customers seek resiliency, speed, and compliance, they are increasingly relying on scaled outsourcing partners with integrated manufacturing, supply chain, and technology capabilities."
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.45,
+    "p_margin": 0.7,
+    "why": "Low valuation, steady buybacks and a planned spin-off of the data-center power and cooling business can re-rate the shares while growth picks up to 17%.",
+    "outside": "none"
+  },
+  {
+    "ticker": "MCHP",
+    "scores": {"dominance": 3, "pricing": 3, "management": 2, "cycle": 5},
+    "quotes": {
+      "dominance": "We believe that our mixed-signal microcontroller product families provide leading function and performance characteristics in the worldwide market.",
+      "pricing": "Our ability to moderate future average selling price declines;",
+      "management": "Our intent, including length, timing, planned closure days, to reduce production levels at global fabrication facilities, or closure of facilities completely",
+      "cycle": "Our expectations regarding our inventory levels and revenue growth;"
+    },
+    "p_beat": 0.55,
+    "p_accel": 0.3,
+    "p_margin": 0.9,
+    "why": "An early analog and microcontroller recovery with margins rebuilding from a deep trough and a stock that has lagged gives room to catch up, tempered by high debt and easy comparisons that are about to end.",
+    "outside": "none"
+  }
+]

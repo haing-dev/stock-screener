@@ -1,0 +1,242 @@
+[
+  {
+    "ticker": "AAPL",
+    "scores": {"dominance": 5, "pricing": 5, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "The Company designs and develops nearly the entire solution for its products, including the hardware, operating system, numerous software applications and related services.",
+      "pricing": "iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.",
+      "management": "share count change over three years -2.8% a year; net debt to EBITDA -0.4; free cash flow margin 28.6%",
+      "cycle": "The Company is experiencing a period of supply constraints and increasing costs for components"
+    },
+    "p_beat": 0.46,
+    "p_accel": 0.07,
+    "p_margin": 0.47,
+    "why": "A strong iPhone cycle and autumn launches help, but rising memory costs and hard comparisons weigh; as a steady mega-cap it beats a chip-heavy median mainly if AI hardware shares stall.",
+    "outside": "none"
+  },
+  {
+    "ticker": "CSCO",
+    "scores": {"dominance": 4, "pricing": 3, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "These customers often look to us as a strategic partner to help them use information technology (IT) to differentiate themselves and drive positive business outcomes.",
+      "pricing": "Product gross margin decreased by 2.5 percentage points, primarily driven by negative impacts from product mix and higher memory costs",
+      "management": "Diluted earnings per share was flat compared with fiscal 2024.",
+      "cycle": "In the third quarter of fiscal 2026, we delivered strong revenue growth and profitability as we saw a continued positive demand environment."
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.47,
+    "p_margin": 0.75,
+    "why": "Networking orders and AI infrastructure sales are lifting growth and margins at a moderate valuation, but lower volatility than the chip-heavy field keeps the odds close to even.",
+    "outside": "none"
+  },
+  {
+    "ticker": "TXN",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 4},
+    "quotes": {
+      "dominance": "In combination, these four competitive advantages provide tangible benefits, are difficult to replicate and ultimately separate us from our best peers.",
+      "pricing": "When factory loadings decrease, our fixed costs are spread over reduced output and, absent other circumstances, our profit margins decrease.",
+      "management": "The second element of our strategy to maximize free cash flow per share growth is disciplined allocation of capital.",
+      "cycle": "In 2025, the overall analog and embedded semiconductor market recovery continued, though at a slower pace than prior upturns"
+    },
+    "p_beat": 0.56,
+    "p_accel": 0.50,
+    "p_margin": 0.90,
+    "why": "The analog upturn is accelerating just as TI's heavy capital spending ends, which should lift margins and free cash flow, and the shares have lagged the field over 12 months.",
+    "outside": "none"
+  },
+  {
+    "ticker": "QCOM",
+    "scores": {"dominance": 4, "pricing": 3, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "We own significant intellectual property, including patents, patent applications and trade secrets, applicable to products that implement cellular technologies",
+      "pricing": "We derive a significant portion of our revenues from a small number of customers and licensees",
+      "management": "Our costs related to the development of wireless and integrated circuit technologies (including investments in key growth and diversification initiatives) remained approximately flat",
+      "cycle": "QCT revenues decreased by 4% in the second quarter of fiscal 2026 compared to the year ago quarter due to lower handset revenues"
+    },
+    "p_beat": 0.38,
+    "p_accel": 0.17,
+    "p_margin": 0.13,
+    "why": "Handset sales are falling as Apple moves to its own modem and memory shortages cut Android builds, so estimates are likely to keep dropping; the low valuation only partly offsets this.",
+    "outside": "none"
+  },
+  {
+    "ticker": "FTNT",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Fortinet is a leader in cybersecurity, driving the convergence of networking and security.",
+      "pricing": "operating leverage, such as pricing of our products and services, sales productivity, pipeline and capacity, functionality, value and technology improvements in our product and service offerings",
+      "management": "Our organically built global cloud infrastructure provides customers with global reach, flexible connectivity and cost savings.",
+      "cycle": "supply chain constraints (including constraints on the availability of memory chips), component availability and other factors affecting our manufacturing capacity, delivery, cost and inventory management"
+    },
+    "p_beat": 0.47,
+    "p_accel": 0.20,
+    "p_margin": 0.45,
+    "why": "The 20% growth was helped by a firewall refresh and buying ahead of price rises, so comparisons get harder, and the shares already sit at their 12-month high.",
+    "outside": "none"
+  },
+  {
+    "ticker": "MSI",
+    "scores": {"dominance": 5, "pricing": 4, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Grounded in nearly 100 years of close customer and community collaboration, we design and advance technology for more than 100,000 customers in over 100 countries",
+      "pricing": "designed for reliability, availability, security and resiliency to help keep people connected even during the most challenging conditions",
+      "management": "We repurchased $118 million of common stock and paid $201 million in dividends in the first quarter of 2026.",
+      "cycle": "Approximately $4.8 billion of backlog is expected to be recognized as revenue during 2026."
+    },
+    "p_beat": 0.43,
+    "p_accel": 0.55,
+    "p_margin": 0.47,
+    "why": "Operating earnings fell in the first quarter after the Silvus purchase and memory cost pressure, and the shares have weak momentum; the large backlog helps only if AI hardware shares sell off.",
+    "outside": "none"
+  },
+  {
+    "ticker": "TEL",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "We are one of the leading providers of advanced automobile connectivity solutions.",
+      "pricing": "We have experienced, and expect to continue to experience, downward pressure on prices.",
+      "management": "In March 2026, our Board of Directors declared a regular quarterly cash dividend of $0.78 per ordinary share",
+      "cycle": "we expect our sales in both the Industrial Solutions and Transportation Solutions segments to increase in the third quarter of fiscal 2026"
+    },
+    "p_beat": 0.46,
+    "p_accel": 0.08,
+    "p_margin": 0.72,
+    "why": "Reported growth is slowing as the Richards purchase passes its anniversary and vehicle demand is flat, though data center sales and a low valuation give support.",
+    "outside": "none"
+  },
+  {
+    "ticker": "CLS",
+    "scores": {"dominance": 3, "pricing": 2, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "We believe our competitive advantage is our track record in advanced manufacturing capabilities, design and engineering, quality, delivery, managing complexity and responsiveness",
+      "pricing": "We operate in an industry comprised of numerous competitors and aggressive pricing dynamics",
+      "management": "Within our CCS segment, our HPS business, which is broadly characterized as ODM in nature (see below), typically has a higher margin profile than our traditional EMS businesses",
+      "cycle": "our expanded capital investment plans and capacity additions and the funding therefor"
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.42,
+    "p_margin": 0.08,
+    "why": "Hyperscaler programs keep sales growing about 50% and the valuation is not stretched against the field, but extreme customer concentration and high volatility leave the odds only slightly above even.",
+    "outside": "none"
+  },
+  {
+    "ticker": "AVGO",
+    "scores": {"dominance": 5, "pricing": 4, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "We combine global scale, engineering depth, broad product portfolio, superior execution and operational focus",
+      "pricing": "focus on developing semiconductor products for markets that require our high quality, leading technology and integrated performance",
+      "management": "We seek to achieve this through extensive internal research and development, as well as strategic acquisitions of businesses and technologies",
+      "cycle": "We operate in a highly cyclical semiconductor industry that is undergoing profound change due to AI."
+    },
+    "p_beat": 0.58,
+    "p_accel": 0.78,
+    "p_margin": 0.86,
+    "why": "AI chip sales are ramping steeply through the second half of fiscal 2026 with operating margin near 49%, while the shares have lagged the field and trade well below their high.",
+    "outside": "none"
+  },
+  {
+    "ticker": "KLAC",
+    "scores": {"dominance": 5, "pricing": 5, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "We are a leading supplier of process control and yield management solutions and services for the semiconductor and related electronics industries.",
+      "pricing": "helping them to manage manufacturing process challenges and to obtain higher finish product yields at lower cost",
+      "management": "we use significant financial resources to offer a broad range of products, to maintain customer service and support centers worldwide, and to invest significantly in product R&D",
+      "cycle": "The semiconductor capital equipment industry has been experiencing multiple growth drivers bolstered by demand for semiconductors"
+    },
+    "p_beat": 0.56,
+    "p_accel": 0.86,
+    "p_margin": 0.62,
+    "why": "Spending on leading-edge logic and memory capacity is rising into 2027 and KLA leads process control, so sales should accelerate; strong momentum is partly priced in.",
+    "outside": "none"
+  },
+  {
+    "ticker": "IBM",
+    "scores": {"dominance": 4, "pricing": 4, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "Overall, the company is the leader or among the leaders in each of our business segments.",
+      "pricing": "We differentiate from other providers by bringing together incumbency with enterprises, deep expertise in technology, industries and business processes",
+      "management": "In order to maintain leadership, we optimize our portfolio with organic and inorganic innovations and effective resource allocation.",
+      "cycle": "IBM is well positioned in the growing hybrid cloud infrastructure market"
+    },
+    "p_beat": 0.41,
+    "p_accel": 0.10,
+    "p_margin": 0.55,
+    "why": "The mainframe cycle is past its peak, growth should slow as currency help fades, and worries about AI displacing services and software weigh on the shares; the low valuation limits the gap.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ADI",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Our product portfolio includes several thousand analog ICs, many of which can have several hundred end customers.",
+      "pricing": "Our analog ICs typically have long product life cycles.",
+      "management": "we generate significant cash flow and are committed to delivering strong shareholder returns",
+      "cycle": "In periods of increased demand, there is a tendency towards longer lead times that has the effect of increasing backlog"
+    },
+    "p_beat": 0.56,
+    "p_accel": 0.45,
+    "p_margin": 0.94,
+    "why": "Industrial and communications demand is surging and gross margin has reached 67%, which points to further estimate increases, though the valuation is already rich.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ALAB",
+    "scores": {"dominance": 4, "pricing": 3, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "We have become a trusted partner and a proven supplier to our hyperscaler and system OEM customers.",
+      "pricing": "as well as higher overall average selling prices resulting from an increased mix of hardware modules and Scorpio products",
+      "management": "We have a limited history of generating net income",
+      "cycle": "driven by a sizable increase in demand for our products"
+    },
+    "p_beat": 0.48,
+    "p_accel": 0.10,
+    "p_margin": 0.58,
+    "why": "Sales are growing about 90% but the growth rate is set to slow against harder comparisons, and with the shares at their high and a rich valuation the outcome is a coin flip with wide swings.",
+    "outside": "none"
+  },
+  {
+    "ticker": "MPWR",
+    "scores": {"dominance": 3, "pricing": 3, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "our ICs and solutions are typically smaller in size, are highly integrated with lower energy consumption, and achieve higher performance specifications than most of our competitors",
+      "pricing": "Our industry is characterized by decreasing average selling prices over the life of a product.",
+      "management": "This has enabled us to limit our capital expenditures and fixed costs, while focusing our engineering and design resources on our core strengths.",
+      "cycle": "We remain cautious in light of continued challenging global macroeconomic conditions and will continue to monitor the potential impact on our operations."
+    },
+    "p_beat": 0.50,
+    "p_accel": 0.42,
+    "p_margin": 0.72,
+    "why": "Steady growth of about 25% from data center power and memory demand is balanced by a rich valuation and tougher comparisons, so no clear edge.",
+    "outside": "none"
+  },
+  {
+    "ticker": "AME",
+    "scores": {"dominance": 4, "pricing": 4, "management": 5, "cycle": 4},
+    "quotes": {
+      "dominance": "AMETEK maintains strong market share in a number of targeted niche markets",
+      "pricing": "Our businesses have been proactive in addressing the impacts of tariffs, including targeted pricing initiatives, strategic adjustments to our global supply chains",
+      "management": "Since the beginning of 2021 through December 31, 2025, AMETEK has completed 15 acquisitions with annualized sales totaling approximately $1.8 billion.",
+      "cycle": "The increase in orders for the first quarter of 2026 was due to a 22% increase in organic orders"
+    },
+    "p_beat": 0.47,
+    "p_accel": 0.30,
+    "p_margin": 0.84,
+    "why": "Organic orders up 22% signal an industrial upturn and margins are steady, but a low-volatility instrument maker beats a chip-heavy median mainly if AI hardware shares fall.",
+    "outside": "none"
+  },
+  {
+    "ticker": "JBL",
+    "scores": {"dominance": 2, "pricing": 2, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "We compete against numerous domestic and foreign electronic manufacturing solutions providers, diversified manufacturing service providers, and design providers.",
+      "pricing": "While we periodically negotiate cost of materials adjustments with our customers, rising component and material prices may negatively affect our margins.",
+      "management": "closely manage our costs and capital resources so that we can respond appropriately as circumstances change",
+      "cycle": "Operating income margins have generally improved during periods of high production volume and high capacity utilization."
+    },
+    "p_beat": 0.50,
+    "p_accel": 0.04,
+    "p_margin": 0.78,
+    "why": "Sales growth slowed to about 12% in the May quarter, but a rising share of AI infrastructure work, steady buybacks and a low valuation keep the odds even.",
+    "outside": "none"
+  }
+]

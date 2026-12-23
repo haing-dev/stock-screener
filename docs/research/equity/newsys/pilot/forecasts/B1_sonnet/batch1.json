@@ -1,0 +1,122 @@
+[
+  {
+    "ticker": "NVDA",
+    "scores": {"dominance": 5, "pricing": 5, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "NVIDIA powers over 78% of the supercomputers on the global TOP500 list, including 9 of the top 10 systems on the Green500 list.",
+      "pricing": "gross margin 74.1%; return on invested capital (median of the years on file) 90.3%",
+      "management": "These investments include AI model makers that purchase our products directly or through CSPs.",
+      "cycle": "The availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our customers and partners is crucial"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.4,
+    "p_margin": 0.65,
+    "why": "Unmatched franchise and margins, but the size is enormous, the 12-month price change is below average, and growth already runs at +85% so it is hard to surprise further.",
+    "outside": "none"
+  },
+  {
+    "ticker": "LRCX",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Our primary competitor in the dielectric and metals deposition market is Applied Materials, Inc.",
+      "pricing": "gross margin 50.0%; return on invested capital (median of the years on file) 39.4%",
+      "management": "share count change over three years -2.8% a year; net debt to EBITDA -0.1; free cash flow margin 27.7%",
+      "cycle": "Wafer fabrication equipment spending levels were strong in the 2025 fiscal year driven by an increase in both the memory and non-memory market segments."
+    },
+    "p_beat": 0.48,
+    "p_accel": 0.5,
+    "p_margin": 0.6,
+    "why": "Strong earnings momentum and rising margins with steady buybacks, but the price is already at the top fifth of 12-month change and equipment stocks lead and fall with the memory cycle.",
+    "outside": "none"
+  },
+  {
+    "ticker": "PANW",
+    "scores": {"dominance": 4, "pricing": 4, "management": 3, "cycle": 3},
+    "quotes": {
+      "dominance": "Our platformization strategy combines various products and services into a tightly integrated architecture for more secure, faster, and cost-effective outcomes.",
+      "pricing": "gross margin 71.9%; return on invested capital (median of the years on file) -7.7%",
+      "management": "share count change over three years +6.3% a year; net debt to EBITDA -3.6; free cash flow margin 35.8%",
+      "cycle": "A key element of our strategy is to help our customers simplify their security architectures through consolidating disparate point products."
+    },
+    "p_beat": 0.45,
+    "p_accel": 0.65,
+    "p_margin": 0.2,
+    "why": "Good franchise and cash flow, but dilution of 6% a year, a large acquisition being digested and an operating margin that fell to -6% make a relative win less likely than average.",
+    "outside": "none"
+  },
+  {
+    "ticker": "ANET",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "Market research confirms that we continue to be a leader in high-speed Ethernet switching.",
+      "pricing": "Additionally, the pricing discounts typically required for these large-scale orders often reduce gross margins in the periods when the sales occur.",
+      "management": "share count change over three years +0.3% a year; net debt to EBITDA -2.9; free cash flow margin 54.4%",
+      "cycle": "although the focus on deployment of AI-enabled solutions has driven increased demand for networking, the long-term trajectory is unknown."
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.35,
+    "p_margin": 0.45,
+    "why": "High quality with excellent returns, but it depends on a few giant AI-spending customers and growth of +35% is a tough bar to beat; no clear edge against the median.",
+    "outside": "none"
+  },
+  {
+    "ticker": "VRT",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "Vertiv has the most complete portfolio of critical digital infrastructure offerings.",
+      "pricing": "Generate profitable growth and focus on continuous variable margin optimization and develop superior pricing capabilities.",
+      "management": "Drive cash and balance sheet strength through rigorous resource allocation and management.",
+      "cycle": "Since late 2021, Vertiv has more than doubled its manufacturing capacity for switchgear, busbar and integrated power solutions"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.4,
+    "p_margin": 0.45,
+    "why": "Backlog of $15 billion gives visibility, but capacity has doubled and the shares are tied to data-center spending that may be near its stretched point; no clear edge.",
+    "outside": "none"
+  },
+  {
+    "ticker": "CIEN",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Our strategy is to build on and expand our global leadership in optical networking to drive sustainable, profitable growth",
+      "pricing": "primarily due to higher product gross margin associated with cost reduction, pricing optimization, and product mix.",
+      "management": "$231.1 million for the acquisition of Nubis and $334.5 million on our share buyback program",
+      "cycle": "This dynamic, together with an industry-wide constrained supply environment, has resulted in historically high backlog."
+    },
+    "p_beat": 0.47,
+    "p_accel": 0.3,
+    "p_margin": 0.93,
+    "why": "Orders far above sales and rising margins support results, but the stock is already up strongly and growth of +40% is hard to exceed.",
+    "outside": "none"
+  },
+  {
+    "ticker": "FLEX",
+    "scores": {"dominance": 3, "pricing": 2, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Global Scale and Regional Strength. We believe our global scale and regional capabilities are a significant competitive advantage.",
+      "pricing": "gross margin 9.2%; return on invested capital (median of the years on file) 11.6%",
+      "management": "share count change over three years -6.5% a year; net debt to EBITDA 0.7; free cash flow margin 3.8%",
+      "cycle": "Technology transitions, geopolitical uncertainty, tariffs, labor constraints, and sustainability expectations are increasing supply chain and manufacturing complexity."
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.4,
+    "p_margin": 0.8,
+    "why": "Contract manufacturer with thin margins but growing data-center power and cooling business, heavy buybacks and a planned spin-off that may unlock value; roughly neutral.",
+    "outside": "none"
+  },
+  {
+    "ticker": "MCHP",
+    "scores": {"dominance": 3, "pricing": 2, "management": 3, "cycle": 4},
+    "quotes": {
+      "dominance": "Microchip is an industry leader in product families including storage controllers, memory controllers and switches",
+      "pricing": "The semiconductor industry is intensely competitive and has historically been characterized by price erosion and rapid technological change.",
+      "management": "share count change over three years -0.7% a year; net debt to EBITDA 4.5; free cash flow margin 18.5%",
+      "cycle": "2026-03-31: sales 1,311, growth +35.1%, operating margin 16.6%"
+    },
+    "p_beat": 0.5,
+    "p_accel": 0.3,
+    "p_margin": 0.95,
+    "why": "Early recovery from a deep downturn with margins rebuilding from a low base, but high leverage and a lagging 12-month price offset the upturn; balanced.",
+    "outside": "none"
+  }
+]

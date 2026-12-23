@@ -1,0 +1,4 @@
+B1_fable               quotes  160, found word for word  160 (100%), over 30 words 0
+B1_opus                quotes  160, found word for word  160 (100%), over 30 words 0
+B1_sonnet              quotes  160, found word for word  160 (100%), over 30 words 1
+B2_opus_repeat         quotes   64, found word for word   64 (100%), over 30 words 0

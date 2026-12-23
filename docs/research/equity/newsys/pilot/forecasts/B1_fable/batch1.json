@@ -1,0 +1,122 @@
+[
+  {
+    "ticker": "NVDA",
+    "scores": {"dominance": 5, "pricing": 5, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "The large and growing number of developers and installed base across our platforms strengthens our ecosystem and increases the value of our platform for our customers.",
+      "pricing": "gross margin 74.1%; return on invested capital (median of the years on file) 90.3%",
+      "management": "share count change over three years -0.7% a year; net debt to EBITDA -0.0; free cash flow margin 47.0%",
+      "cycle": "The availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our customers and partners is crucial"
+    },
+    "p_beat": 0.53,
+    "p_accel": 0.60,
+    "p_margin": 0.85,
+    "why": "Sales growth is still speeding up (+85%) at a 65% operating margin, and the stock is cheaper on earnings than most of the field after trailing it for a year. Its size and the late stage of the AI build-out keep the edge small.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "LRCX",
+    "scores": {"dominance": 4, "pricing": 4, "management": 5, "cycle": 2},
+    "quotes": {
+      "dominance": "the manufacturer generally maintains that selection for that specific production application and technology node",
+      "pricing": "FY2024: sales 14,905, growth -14.5%, operating margin 28.6%",
+      "management": "share count change over three years -2.8% a year; net debt to EBITDA -0.1; free cash flow margin 27.7%",
+      "cycle": "Wafer fabrication equipment spending levels were strong in the 2025 fiscal year driven by an increase in both the memory and non-memory market segments."
+    },
+    "p_beat": 0.49,
+    "p_accel": 0.73,
+    "p_margin": 0.80,
+    "why": "Chip-equipment spending should carry sales and margins higher in the second half, but the stock has already outrun most of the field and sits near its high late in the spending cycle, so I see no edge over the median.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "PANW",
+    "scores": {"dominance": 4, "pricing": 4, "management": 2, "cycle": 3},
+    "quotes": {
+      "dominance": "A key element of our strategy is to help our customers simplify their security architectures through consolidating disparate point products.",
+      "pricing": "No single end-customer accounted for more than 10% of our total revenue in fiscal 2025, 2024, or 2023.",
+      "management": "sales growth over three years +18.8% a year; share count change over three years +6.3% a year",
+      "cycle": "2026-01-31: sales 2,594, growth +14.9%, operating margin 15.3%"
+    },
+    "p_beat": 0.45,
+    "p_accel": 0.50,
+    "p_margin": 0.05,
+    "why": "Demand for security is steady, but the CyberArk deal brought heavy share issuance and a GAAP operating loss while the stock is already near its high. It beats the median mainly if hardware stocks fall.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "ANET",
+    "scores": {"dominance": 4, "pricing": 4, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "Market research confirms that we continue to be a leader in high-speed Ethernet switching.",
+      "pricing": "gross margin 63.5%; return on invested capital (median of the years on file) 75.2%",
+      "management": "share count change over three years +0.3% a year; net debt to EBITDA -2.9; free cash flow margin 54.4%",
+      "cycle": "the potential impacts of tightening supply conditions and our ability to manage such supply chain constraints, particularly in the memory and silicon markets"
+    },
+    "p_beat": 0.54,
+    "p_accel": 0.43,
+    "p_margin": 0.42,
+    "why": "Sales growth has stepped up to 35% at a 43% operating margin with net cash, and the stock is cheaper on earnings than most of the field without having led it. Dependence on two large customers limits the edge.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "VRT",
+    "scores": {"dominance": 4, "pricing": 3, "management": 4, "cycle": 2},
+    "quotes": {
+      "dominance": "The majority of our competitors target a specific offering or a specific geographic location.",
+      "pricing": "less leverage with large customer contract terms; failure to mitigate risks associated with long-term fixed price contracts",
+      "management": "In addition to organic capacity growth, we expanded our solution capabilities through strategic acquisitions aligned with demand trends.",
+      "cycle": "continued strong demand has contributed to an increase in customer orders being placed in advance of our ability to fulfill them"
+    },
+    "p_beat": 0.48,
+    "p_accel": 0.62,
+    "p_margin": 0.70,
+    "why": "A doubled order backlog points to faster sales and wider margins in the second half, but that is widely expected, and the stock swings hard with sentiment on a data-centre build-out that looks late in its cycle.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "CIEN",
+    "scores": {"dominance": 4, "pricing": 2, "management": 3, "cycle": 2},
+    "quotes": {
+      "dominance": "Our strategy is to build on and expand our global leadership in optical networking to drive sustainable, profitable growth",
+      "pricing": "aggressive selling efforts, including using significant pricing pressure to displace incumbent vendors and capture market share",
+      "management": "a decision to cease forward investment in certain broadband development initiatives, primarily 25G PON",
+      "cycle": "This dynamic, together with an industry-wide constrained supply environment, has resulted in historically high backlog."
+    },
+    "p_beat": 0.46,
+    "p_accel": 0.40,
+    "p_margin": 0.96,
+    "why": "Sales growth near 40% and the jump in margins are known, and the stock has outrun most of the field yet already fallen well off its high. With shipments capped by supply, growth is more likely to slow than to speed up.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "FLEX",
+    "scores": {"dominance": 2, "pricing": 2, "management": 4, "cycle": 3},
+    "quotes": {
+      "dominance": "Flex competes against numerous domestic and foreign manufacturing service providers, as well as current and prospective customers.",
+      "pricing": "our ten largest customers accounted for 45% of net sales",
+      "management": "share count change over three years -6.5% a year; net debt to EBITDA 0.7; free cash flow margin 3.8%",
+      "cycle": "We partner with customers across a diverse set of industries including data center, healthcare, industrial, automotive, communications, and lifestyle."
+    },
+    "p_beat": 0.57,
+    "p_accel": 0.53,
+    "p_margin": 0.65,
+    "why": "The planned spin-off of the data-centre power and cloud business, buybacks of about 6.5% of the shares a year and faster sales growth give a low-multiple stock room to re-rate. Thin contract-manufacturing margins are the limit.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  },
+  {
+    "ticker": "MCHP",
+    "scores": {"dominance": 3, "pricing": 3, "management": 2, "cycle": 5},
+    "quotes": {
+      "dominance": "adoption of development tools from us and from our third-party development tool partners will be an important factor in the future selection of our embedded control products",
+      "pricing": "The effects and amount of competitive pricing pressure on our product lines and modest pricing declines in certain of our more mature proprietary product lines",
+      "management": "to reduce production levels at global fabrication facilities, or closure of facilities completely and its impact on inventory levels and estimated cash savings",
+      "cycle": "2026-03-31: sales 1,311, growth +35.1%, operating margin 16.6%"
+    },
+    "p_beat": 0.52,
+    "p_accel": 0.50,
+    "p_margin": 0.95,
+    "why": "Early in a recovery, with sales up 35% and margins rebuilding from a low base, in a stock that has trailed the field. High debt and a low earnings yield keep it close to even.",
+    "outside": "Nothing on this company. Session notes outside the task files show one later market figure (SPY total return from 31 Dec 2024 to 30 Nov 2026, about +27%); not used."
+  }
+]
