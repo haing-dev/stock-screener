@@ -24,6 +24,11 @@ views, their labels, the live views ledger and the 60/40 monitor portfolio stand
   forecast; count 0): trend reading missing at the origin = "no reading" and the usual rate; history uses the fixed
   release lag alone; m_h frozen by the lag rule; the manifest file; the two cocoa events VOID from the start (cocoa is
   one of the 45 set-aside markets: no rate of it may be computed); first dates by month. 40 scored events.
+- 2026-12-23, section 4.20 item 9 and item 5's last sentences (recheck 08c0347 of forecasts-1.1.0 and 4.20, APPROVED FOR
+  THE SECOND DRY CYCLE AND SWITCH-ON, WITH CORRECTIONS; before any logged forecast; count 0): limit line names copper
+  only; the monitor job's 'Run start' step; ledger column trend_note; the read pack carries the board as the sheet shows
+  it (code R5, before 2027-01-09); the board tile em_fx holds the rupee (set-aside list): a note for part 1 / the B3
+  registration, nothing computed by part 4. Second dry cycle required before switch-on.
 
 ## monitor-2.0.0 (2026-12-10) - the view system (monitor protocol part 3), registered before code and before any outcome
 Source: the user's request of 2026-12-09 (a dashboard with reads and 6-12 month views from asset classes to sectors;

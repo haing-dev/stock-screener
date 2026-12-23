@@ -2110,7 +2110,7 @@ these are corrections before a result: the monitor rule-change count stays 0.
 4. 4.12, after the table (builder reading 19): "forecasts_manifest.json on monitor-record holds the sha256 of every
    part-4 file as last written by the code. It is the one part-4 file that is rewritten (at every write). A part-4
    file that differs from it, is missing, or is not listed in it stops every step ('LEDGER CHANGED')."
-5. Cocoa (found by the session lead when reading the dry cycle; to be confirmed by the recheck). The two events
+5. Cocoa (found by the session lead when reading the dry cycle; confirmed by the recheck, 08c0347). The two events
    C5_COCOA_UP and C5_COCOA_TREND_GOES_ON are VOID from the start: never asked, never logged, never resolved; the series
    CC_F is not fetched, not stored and not shown on the sheet; no usual rate or trend rate of it is computed. Reason:
    cocoa is one of the 45 markets set aside for one later run of the strategy book (tools/bbgq/untouched_markets.csv);
@@ -2118,9 +2118,14 @@ these are corrections before a result: the monitor rule-change count stays 0.
    of that market's history, which may not be computed before that run. In the dry cycle the cocoa file did not
    download, so neither event was asked and no cocoa rate was computed. events_v1.json keeps its sha256
    (44348ca3...816c); the two ids are listed in macro/forecasts/void.json with status "void from the start" and the
-   code refuses to read CC_F. Scored events: 40 (card 5: four). No other series of events_v1.json belongs to a
-   set-aside market (copper is in the book). The power check's ranges (4.8 item 8) were computed with 42; two fewer
-   events of one card do not change any rule, and the first descriptive report (13 cycles) restates them.
+   code refuses to read CC_F. Scored events: 40 (card 5: four). No other series of events_v1.json, and no series the
+   forecast code fetches, belongs to a set-aside market (copper and WTI are in the book). The sheet's board block repeats
+   part 1's tiles as published; one of them, em_fx, averages five emerging currencies including the Indian rupee, which
+   is on the set-aside list. Part 4 computes nothing from it beyond what part 1 publishes, and no event reads it; whether
+   part 1 may keep the rupee in that tile is a question for part 1 and the B3 seal, not for part 4. The power check's
+   ranges (4.8 item 8) were computed with 42; two fewer events of one card do not change any rule, and the first
+   descriptive report (13 cycles) restates them. (Last sentences from "Scored events" on: the recheck's text, R3,
+   pasted; the recheck confirmed the voiding as correct and required.)
 6. First dates (4.6 item 2, dry-cycle report "LATER THAN REGISTERED" for ITB, IYT, XRT): a registered first date given
    as the first day of a month means that month; a file whose first observation lies in the registered month is as
    registered.
@@ -2129,6 +2134,18 @@ these are corrections before a result: the monitor rule-change count stays 0.
 8. Before switch-on (4.16): the code corrections M1-M3 and S1-S11 of the check, a recheck by the same independent
    checker, and the switch-on commit with switch_on_saturday = 2027-01-09 made before 2027-01-02 so that one weekly
    run exercises the live push paths a week before cycle 1 (check S10).
+9. Added 2026-12-23 with the recheck of forecasts-1.1.0 and of this section (CHECK_PART4_CODE.md, RECHECK, 08c0347:
+   APPROVED FOR THE SECOND DRY CYCLE AND SWITCH-ON, WITH CORRECTIONS; the texts in quotes are the recheck's, pasted;
+   still before any logged forecast, answer or outcome, count 0):
+   (R1) "4.17: the limit line reads 'Front-futures series (copper) jump on roll days; WTI spot is not a traded
+   contract.' (cocoa is void, item 5)."
+   (R2) "4.13: the monitor job also gets a first step 'Run start' that records the run's start time as the job output
+   run_start (check S1); nothing else in the monitor job changes."
+   (R4) "4.12: forecasts_ledger.csv carries one more column, trend_note, which states why the trend rate equals the
+   usual rate when it does (item 1); it is written once, like every other column."
+   (R5, needs code before the first read on 2027-01-09) "4.11 item 2: the read pack carries the board as the sheet
+   shows it (12 group scores and tiles of classes A-B, as tokens); no other board figure."
+   Before switch-on: a second dry cycle on the corrected code, read against the recheck's section 6.
 
 ## Plain summary
 Every four weeks, six AI forecasters (one for each investor playbook, one with no playbook) will give the chance of about
