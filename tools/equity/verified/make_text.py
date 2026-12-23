@@ -47,14 +47,20 @@ RULE = {
                    "sector.", LOW, "Debt", "vs cash earnings"),
     ("size", "+"): ("Size", "A larger company", "Market value above the middle of its sector, among the companies "
                     "the screen holds.", UP, "Size", "market value"),
+    ("size", "-"): ("Size", "A smaller company", "Market value below the middle of its sector, among the companies "
+                    "the screen holds.", LOW, "Size", "market value"),
+    ("sg", "+"): ("Business", "Sales grew last year", "Sales growth over the last fiscal year is above the middle of "
+                  "its sector.", UP, "Sales growth", "last year"),
+    ("opm", "+"): ("Business", "High operating margin", "Operating earnings of the last 12 months against sales are "
+                   "above the middle of its sector.", UP, "Op. margin", "of sales"),
 }
 SRC = {"A": "He said it by 2016; his purchases from 2018 on show it",
        "B": "He says it; his purchases of 2010-2025 show it"}
 TEXT = {
     "v_nyg": {
         "label": "Nygren and Fitch", "short": "They",
-        "one_line": "Larger companies that are out of favour, cheap on operating earnings and free cash flow, earn "
-                    "well on their capital and are holding their share count down.",
+        "one_line": "Companies that are out of favour, cheap on operating earnings and free cash flow, earn well "
+                    "on their capital and are holding their share count down.",
         "why": {"ey": "They value a business on its operating earnings against the price of the whole company, debt "
                       "included, and compare that with similar companies.",
                 "fcfy": "Fitch: the aim is to buy as much future free cash flow as possible for each dollar invested.",
@@ -62,18 +68,19 @@ TEXT = {
                 "fcfm": "He looks for companies that generate a lot of free cash, and asks whether growth needs "
                         "capital or throws off cash.",
                 "c04q": "Since 2002 he has praised managers who raise value per share by buying back stock.",
-                "p03": "He says he generally owns out-of-favour companies and hunts for misunderstood ones.",
-                "size": "His rule since 2008: only big businesses, among the 250 largest by sales, profit or equity."},
+                "p03": "He says he generally owns out-of-favour companies and hunts for misunderstood ones."},
         "blind": ["Their own estimate of what the whole business is worth, and the 60% of it they will pay",
                   "Whether managers act like owners", "Earnings the accounts understate (spending on growth booked as cost)",
                   "Whether value per share plus the dividend will grow at least as fast as the market",
                   "Whether a business is impaired for good or only out of favour"],
         "blind_note": "Their decisive test is price against their own estimate of value seven years out. No filing "
-                      "holds that number."},
+                      "holds that number.",
+        "changed": "Size is no longer a rule. They say they invest only in big businesses, and also that the fund "
+                   "rarely owns the very largest companies. A point said both ways is not used."},
     "v_rob": {
         "label": "Robotti", "short": "He",
-        "one_line": "Companies far below their 12-month high that are cheap on profit, free cash flow and book value "
-                    "and still earn a good return on capital.",
+        "one_line": "Smaller companies far below their 12-month high that are cheap on profit, free cash flow and "
+                    "book value and still earn a good return on capital.",
         "why": {"fcfy": "He judges a price against the cash the business can produce.",
                 "ep": "A low price against earnings is one of his idea screens, and he buys at a deep discount to "
                       "normal earnings.",
@@ -81,11 +88,14 @@ TEXT = {
                       "replacement cost.",
                 "roc": "He likes industries with few players, barriers to entry and high returns on capital.",
                 "p03": "He screens stocks at 52-week lows and says the opportunities are in what is beaten down "
-                       "and forgotten."},
+                       "and forgotten.",
+                "size": "He says the companies he looks at tend to be small and very small ones."},
         "blind": ["Where an industry stands in its cycle of capital coming and going", "What the assets would cost to replace",
                   "Earning power hidden by a down-cycle", "Whether owner-managers use the cash well",
                   "Whether the industry is consolidating behind barriers to entry"],
-        "blind_note": "He buys cyclical businesses at the low point. Whether a low is a low is his judgement, not a figure."},
+        "blind_note": "He buys cyclical businesses at the low point. Whether a low is a low is his judgement, not a "
+                      "figure. The screen holds no company below $5 a share or $2m traded a day, where he often buys.",
+        "changed": "A smaller company is now a rule: he states it in a talk that the first reading had not covered."},
     "v_zla": {
         "label": "Zlatev", "short": "He",
         "one_line": "Larger companies with rising margins, strong cash generation, little debt and a share count "
@@ -102,9 +112,11 @@ TEXT = {
                       "companies, not the theme."},
     "v_kan": {
         "label": "Kantesaria", "short": "He",
-        "one_line": "Larger companies with no loss years, steady and rising margins, faster growth in sales and "
-                    "earnings per share, little capital spending and no rise in the share count.",
-        "why": {"s01": "He will not trade away reliability: value should compound year after year.",
+        "one_line": "Larger companies with high, steady and rising margins, no loss years, faster growth in sales "
+                    "and earnings per share, little capital spending and no rise in the share count.",
+        "why": {"opm": "He says a screen for high operating margins narrows the field to the businesses he wants.",
+                "sg": "He asks for strong growth from the business itself, year after year.",
+                "s01": "He will not trade away reliability: value should compound year after year.",
                 "s02": "He wants businesses he can predict, with steady margins.",
                 "gr3": "He wants sales to grow faster than at most companies.",
                 "g02": "He wants earnings per share to grow faster than at most companies.",
@@ -116,16 +128,38 @@ TEXT = {
                   "His own estimate of what the business is worth"],
         "blind_note": "This screen keeps only rules that both his words and his purchases support. His price rule "
                       "(a cash yield above the 10-year Treasury) and his industry exclusions are part of the other "
-                      "Kantesaria screen."},
+                      "Kantesaria screen.",
+        "changed": "A high operating margin and sales growth of the last year are now rules: he states both in "
+                   "interviews that were read afresh for this version."},
+    "v_hoh": {
+        "label": "Hohn", "short": "He",
+        "one_line": "Large companies that earn a high return on their capital and have had almost no loss years, "
+                    "outside the industries he calls bad businesses.",
+        "why": {"roc": "He owns a few businesses of very high quality; the earlier reading of his rules put that as a "
+                       "high return on capital.",
+                "s01": "He has no confidence in businesses whose earning power he cannot predict; the earlier reading "
+                       "of his rules put that as no loss year.",
+                "size": "He thinks large companies are more likely to beat small ones in an industry."},
+        "blind": ["Barriers to entry that last: assets nobody can rebuild, network effects, customers who cannot switch",
+                  "Whether the product is essential", "Pricing power",
+                  "Whether competition or a new technology can break the business",
+                  "The price against the cash the business will earn over many years"],
+        "blind_note": "He holds ten to fifteen dominant businesses for many years: airports, toll roads, aircraft "
+                      "engines, payments, rating agencies. Dominance is his judgement; the screen sees only its trace "
+                      "in the accounts. Two of the three rules come from the earlier reading of his interviews, not "
+                      "from the reading done for this screen."},
     "v_pil": {
         "label": "Pilecki", "short": "He",
-        "one_line": "Financial companies that are cheap on profit, out of favour and buying back their shares.",
+        "one_line": "Financial companies that are cheap on profit and on book value, out of favour and buying back "
+                    "their shares.",
         "why": {"ep": "For banks and insurers he pays attention at eight times earnings or less.",
+                "bp": "He looks for profitable banks priced below their tangible book value.",
                 "c04q": "He screens every quarter for companies that are cutting their share count.",
                 "p03": "He looks for beaten-down stocks where the possible gain is far larger than the loss."},
         "blind": ["Whether a bank grows its book value per share by lending, not by buying other banks",
                   "Credit quality of the loan book", "Whether the stock can double in three years as its valuation recovers"],
-        "blind_note": "He invests in financial companies only and knows them one by one."},
+        "blind_note": "He invests in financial companies only and knows them one by one.",
+        "changed": "Cheap on book value is now a rule: he names the figure in his letters."},
 }
 UNIVERSE = ("Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a "
             "known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, "
@@ -140,6 +174,7 @@ NO_HISTORY = ("No back-test was run for this screen, on purpose. The investors w
               "merely resembled an investor's purchases on such figures did not beat similar stocks (between 1.3 "
               "points behind and 2.5 ahead over 12 months, none clear of chance), while the purchases themselves "
               "did, by 6.5 points. The screen is judged only on the lists it forms from 31 December 2026 on.")
+DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026"}
 PICKS_NOTE = ("The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come "
               "from SEC industry codes, which class a few companies differently from the purchase study. This is a "
               "paper screen, not advice.")
@@ -172,10 +207,14 @@ def entry(spec):
              "their" if " and " in spec["investor"] else "his", spec["firm"]),
          "one_line": t["one_line"], "universe": UNIVERSE, "form": FORM, "rules": rules, "ranking": RANKING,
          "blind": t["blind"], "blind_note": t["blind_note"],
-         "labels": ["Paper screen, no edge shown", "Rules fixed on 22 December 2026 from his words and his purchases "
-                    "of 2010-2025; each rule keeps only the side of the sector middle, not his own number"],
+         "labels": ["Paper screen, no edge shown", "Rules fixed on %s from his words and his purchases "
+                    "of 2010-2025; each rule keeps only the side of the sector middle, not his own number" % DAY[spec["frozen"]]],
          "no_history": NO_HISTORY, "no_history_title": "%s: no back-test, on purpose" % t["label"],
-         "picks_note": PICKS_NOTE, "no_y10": True, "frozen": "2026-12-22", "first_formation": "2026-12-31"}
+         "picks_note": PICKS_NOTE, "no_y10": True, "frozen": spec["frozen"], "first_formation": "2026-12-31"}
+    if spec.get("earlier"):                      # a second version: say so, and what changed
+        e["labels"].append("Second version of these rules. The first, of %s, was replaced after the rest of %s "
+                           "documents was read, before it formed a list. %s" % (
+                               DAY[spec["earlier"][-1]["frozen"]], "their" if two else "his", t["changed"].rstrip(".")))
     if " and " in spec["investor"]:
         e["labels"][1] = e["labels"][1].replace("his words and his", "their words and their").replace("his own", "their own")
         e["form"] = FORM.replace("his own", "their own")

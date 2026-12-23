@@ -1,10 +1,11 @@
 {
  "note": "Frozen criteria of the says-and-does screens (A20). Do not edit: see tools/equity/verified/make_spec.py.",
- "frozen": "2026-12-22",
+ "frozen": "2026-12-23",
  "screens": [
   {
    "key": "v_nyg",
-   "v": 1,
+   "v": 2,
+   "frozen": "2026-12-23",
    "investor": "Bill Nygren and Alex Fitch",
    "firm": "Oakmark",
    "live": true,
@@ -32,10 +33,6 @@
     [
      "p03",
      "-"
-    ],
-    [
-     "size",
-     "+"
     ]
    ],
    "class": {
@@ -44,15 +41,53 @@
     "roc": "A",
     "fcfm": "B",
     "c04q": "A",
-    "p03": "A",
-    "size": "A"
+    "p03": "A"
    },
    "sector": null,
-   "sha": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8"
+   "earlier": [
+    {
+     "v": 1,
+     "frozen": "2026-12-22",
+     "sha": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
+     "criteria": [
+      [
+       "ey",
+       "+"
+      ],
+      [
+       "fcfy",
+       "+"
+      ],
+      [
+       "roc",
+       "+"
+      ],
+      [
+       "fcfm",
+       "+"
+      ],
+      [
+       "c04q",
+       "-"
+      ],
+      [
+       "p03",
+       "-"
+      ],
+      [
+       "size",
+       "+"
+      ]
+     ],
+     "change": "size left out: said both ways in the fuller reading"
+    }
+   ],
+   "sha": "4951ba171b7bbfae488ab1aa0c0fb59d4bc20eaf13ef399bb19b47b587d4ffaa"
   },
   {
    "key": "v_rob",
-   "v": 1,
+   "v": 2,
+   "frozen": "2026-12-23",
    "investor": "Bob Robotti",
    "firm": "Robotti & Company",
    "live": true,
@@ -76,6 +111,10 @@
     [
      "p03",
      "-"
+    ],
+    [
+     "size",
+     "-"
     ]
    ],
    "class": {
@@ -83,14 +122,46 @@
     "ep": "A",
     "bp": "A",
     "roc": "B",
-    "p03": "B"
+    "p03": "B",
+    "size": "B"
    },
    "sector": null,
-   "sha": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf"
+   "earlier": [
+    {
+     "v": 1,
+     "frozen": "2026-12-22",
+     "sha": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf",
+     "criteria": [
+      [
+       "fcfy",
+       "+"
+      ],
+      [
+       "ep",
+       "+"
+      ],
+      [
+       "bp",
+       "+"
+      ],
+      [
+       "roc",
+       "+"
+      ],
+      [
+       "p03",
+       "-"
+      ]
+     ],
+     "change": "a smaller company added: stated in a document read in version 2, shown in his purchases"
+    }
+   ],
+   "sha": "d0cba572701eda93e3261390f6756aeacefa0e56bc7e9c1bfaac0f8808eb75f5"
   },
   {
    "key": "v_zla",
    "v": 1,
+   "frozen": "2026-12-22",
    "investor": "Val Zlatev",
    "firm": "Analog Century",
    "live": true,
@@ -169,11 +240,16 @@
   },
   {
    "key": "v_kan",
-   "v": 1,
+   "v": 2,
+   "frozen": "2026-12-23",
    "investor": "Dev Kantesaria",
    "firm": "Valley Forge Capital",
    "live": true,
    "criteria": [
+    [
+     "opm",
+     "+"
+    ],
     [
      "s01",
      "-"
@@ -181,6 +257,10 @@
     [
      "s02",
      "-"
+    ],
+    [
+     "sg",
+     "+"
     ],
     [
      "gr3",
@@ -208,8 +288,10 @@
     ]
    ],
    "class": {
+    "opm": "B",
     "s01": "B",
     "s02": "B",
+    "sg": "B",
     "gr3": "B",
     "g02": "B",
     "dopm": "B",
@@ -218,17 +300,149 @@
     "size": "B"
    },
    "sector": null,
-   "sha": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3"
+   "earlier": [
+    {
+     "v": 1,
+     "frozen": "2026-12-22",
+     "sha": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3",
+     "criteria": [
+      [
+       "s01",
+       "-"
+      ],
+      [
+       "s02",
+       "-"
+      ],
+      [
+       "gr3",
+       "+"
+      ],
+      [
+       "g02",
+       "+"
+      ],
+      [
+       "dopm",
+       "+"
+      ],
+      [
+       "c04q",
+       "-"
+      ],
+      [
+       "c01",
+       "-"
+      ],
+      [
+       "size",
+       "+"
+      ]
+     ],
+     "change": "a high operating margin and sales growth of the last year added: stated in the documents read afresh, shown in his purchases"
+    }
+   ],
+   "sha": "ffceda220b5c0863053f04555216730a60514cdebe9d5796147ee37195bc4f5a"
+  },
+  {
+   "key": "v_hoh",
+   "v": 1,
+   "frozen": "2026-12-23",
+   "investor": "Chris Hohn",
+   "firm": "TCI",
+   "live": true,
+   "criteria": [
+    [
+     "roc",
+     "+"
+    ],
+    [
+     "s01",
+     "-"
+    ],
+    [
+     "size",
+     "+"
+    ]
+   ],
+   "class": {
+    "roc": "B",
+    "s01": "B",
+    "size": "B"
+   },
+   "sector": {
+    "mode": "exclude",
+    "label": "banking, insurance, car making, retail, airlines, wireless telecom and electric and gas utilities",
+    "why": "He keeps a list of industries he does not buy and calls them bad businesses: banks (too much debt), insurers, the car industry, retail, airlines, wireless telecom and utilities that burn fossil fuel. The industry code cannot tell which utilities burn fossil fuel, so all electric and gas utilities are left out.",
+    "ranges": [
+     [
+      6020,
+      6036,
+      "Banks"
+     ],
+     [
+      6311,
+      6323,
+      "Insurance"
+     ],
+     [
+      6325,
+      6411,
+      "Insurance"
+     ],
+     [
+      3711,
+      3716,
+      "Car makers and parts"
+     ],
+     [
+      5200,
+      5799,
+      "Retail"
+     ],
+     [
+      5900,
+      5999,
+      "Retail"
+     ],
+     [
+      4512,
+      4512,
+      "Airlines"
+     ],
+     [
+      4812,
+      4812,
+      "Wireless telecom"
+     ],
+     [
+      4911,
+      4911,
+      "Electric and gas utilities"
+     ],
+     [
+      4924,
+      4939,
+      "Electric and gas utilities"
+     ]
+    ]
+   },
+   "sha": "4b92e43ab17f6104923713454c1a8d11f7c7c9cdc0fe994cb665ca6036401b92"
   },
   {
    "key": "v_pil",
-   "v": 1,
+   "v": 2,
+   "frozen": "2026-12-23",
    "investor": "Derek Pilecki",
    "firm": "Gator Capital",
    "live": false,
    "criteria": [
     [
      "ep",
+     "+"
+    ],
+    [
+     "bp",
      "+"
     ],
     [
@@ -242,6 +456,7 @@
    ],
    "class": {
     "ep": "B",
+    "bp": "A",
     "c04q": "A",
     "p03": "A"
    },
@@ -263,7 +478,29 @@
     ]
    },
    "not_live": "financial companies only, and the public data set holds few banks and insurers",
-   "sha": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
+   "earlier": [
+    {
+     "v": 1,
+     "frozen": "2026-12-22",
+     "sha": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba",
+     "criteria": [
+      [
+       "ep",
+       "+"
+      ],
+      [
+       "c04q",
+       "-"
+      ],
+      [
+       "p03",
+       "-"
+      ]
+     ],
+     "change": "cheap on book value added: he names the figure in his letters, shown in his purchases"
+    }
+   ],
+   "sha": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
   }
  ]
 }

@@ -26,7 +26,7 @@ from qs.pit import facts_as_of
 
 from . import base, kan, ver
 
-VERSION = "screens-1.2.0"               # 1.2.0: the says-and-does screens (screens/ver.py); 1.1.0: any number of screens
+VERSION = "screens-1.2.1"               # 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
 SCREENS = [kan] + ver.load()            # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 DATA = os.path.join(ROOT, "screens", "data")
@@ -406,9 +406,22 @@ def record(outs, password, rec_dir, old=()):
             continue
         L = led["screens"].setdefault(key, {"recipe": out["recipe"], "recipe_sha": out["recipe_sha"],
                                             "snapshots": [], "formations": []})
+        # snapshots written before screens-1.2.1 carry no recipe hash: they belong to the first recipe on record
+        first_sha = ((L.get("earlier") or [{}])[0].get("recipe_sha")) or L.get("recipe_sha")
+        sha_of = lambda x: x.get("recipe_sha") or first_sha                     # noqa: E731
+        if L.get("recipe_sha") != out["recipe_sha"]:    # the rules changed: a new version under the same key
+            L.setdefault("earlier", []).append({"recipe": L.get("recipe"), "recipe_sha": L.get("recipe_sha"),
+                                                "until": out["asof"], "snapshots": len(L["snapshots"]),
+                                                "formations": len(L["formations"])})
+            log("  record [%s]: the rules changed (%s -> %s); the %d snapshots and %d formations of the earlier rules "
+                "stay in the ledger under their own name" % (key, L.get("recipe"), out["recipe"], len(L["snapshots"]),
+                                                              len(L["formations"])))
+            L["recipe"], L["recipe_sha"] = out["recipe"], out["recipe_sha"]
+            dirty = True
         scan = out["scan"]
         prev = L["snapshots"][-1] if L["snapshots"] else None
         snap = {"scan": scan, "written": out["asof"], "engine": out["engine"], "y10": out["y10"],
+                "recipe_sha": out["recipe_sha"],
                 "picks": [{"c": r["c"], "t": r["t"], "px": r["px"], "rank": r["rank"]}
                           for r in sorted((r for r in out["companies"] if r["rank"]), key=lambda r: r["rank"])]}
 
@@ -420,12 +433,13 @@ def record(outs, password, rec_dir, old=()):
             return {"since": old_snap["scan"], "new": sorted(b[c] for c in b if c not in a),
                     "dropped": sorted(a[c] for c in a if c not in b)}
         changed = None
-        if not prev or prev["scan"] != scan:
-            changed = diff(prev) if prev else None
+        same = lambda x: sha_of(x) == out["recipe_sha"]                           # noqa: E731
+        if not prev or prev["scan"] != scan or not same(prev):
+            changed = diff(prev) if (prev and same(prev)) else None     # no comparison across a change of the rules
             L["snapshots"].append(snap)
             dirty = True
             log("  record [%s]: snapshot %s, %d picks; ledger holds %d" % (key, scan, len(snap["picks"]), len(L["snapshots"])))
-        elif len(L["snapshots"]) > 1:
+        elif len(L["snapshots"]) > 1 and same(L["snapshots"][-2]):
             changed = diff(L["snapshots"][-2])
         have = {f["scan"] for f in L["formations"]}
         live_from = out.get("first_formation") or "9999"
@@ -440,9 +454,12 @@ def record(outs, password, rec_dir, old=()):
                 dirty = True
                 log("  record [%s]: FORMATION %s sealed, %d picks; the live record holds %d" % (
                     key, d, len(lst["picks"]), len(L["formations"])))
-        summary[key] = {"changes": changed, "snapshots": [{"scan": x["scan"], "n": len(x["picks"])} for x in L["snapshots"]],
+        summary[key] = {"changes": changed,
+                        "snapshots": [{"scan": x["scan"], "n": len(x["picks"])} for x in L["snapshots"] if same(x)],
+                        "earlier": [{"recipe": e["recipe"], "until": e["until"], "snapshots": e["snapshots"],
+                                     "formations": e["formations"]} for e in L.get("earlier") or []],
                         "formations": [{"scan": x["scan"], "sealed": x["sealed"], "n": len(x["picks"])}
-                                       for x in L["formations"]]}
+                                       for x in L["formations"] if same(x)]}
     if dirty:
         os.makedirs(rec_dir, exist_ok=True)
         with open(path, "wb") as f:

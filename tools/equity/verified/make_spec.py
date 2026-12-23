@@ -6,7 +6,8 @@
 The table below is the public part of the reconciliation (V04_REGISTRATION A20, VERIFIED_CRITERIA_SPEC_v1.md section 9):
 per screen the measures an investor both states and shows in his purchases, the side he asks for, and the class
 (A = said by 2016 and shown in purchases from 2018 on; B = says and does). The statements, the purchase figures and
-the industry tables behind it are private.
+the industry tables behind it are private. Version 2 (2026-12-23) follows from the same rule after the rest of the
+documents was read (A20 items 11-12); the hashes of version 1 stay on record in EARLIER.
 """
 import json
 import os
@@ -17,24 +18,46 @@ sys.path.insert(0, ROOT)
 from screens import ver  # noqa: E402
 
 PATH = os.path.join(ROOT, "screens", "data", "verified.json")
-FROZEN = "2026-12-22"
+FROZEN = "2026-12-23"      # the latest freeze; each screen carries its own date
 LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
-# key, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
+V1, V2 = "2026-12-22", "2026-12-23"
+# key, version, frozen, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
-    ("v_nyg", "Bill Nygren and Alex Fitch", "Oakmark", LIVE,
+    ("v_nyg", 2, V2, "Bill Nygren and Alex Fitch", "Oakmark", LIVE,
      [("ey", "+", "B"), ("fcfy", "+", "B"), ("roc", "+", "A"), ("fcfm", "+", "B"), ("c04q", "-", "A"),
-      ("p03", "-", "A"), ("size", "+", "A")], None, None),
-    ("v_rob", "Bob Robotti", "Robotti & Company", LIVE,
-     [("fcfy", "+", "B"), ("ep", "+", "A"), ("bp", "+", "A"), ("roc", "+", "B"), ("p03", "-", "B")], None, None),
-    ("v_zla", "Val Zlatev", "Analog Century", LIVE,
+      ("p03", "-", "A")], None, None),
+    ("v_rob", 2, V2, "Bob Robotti", "Robotti & Company", LIVE,
+     [("fcfy", "+", "B"), ("ep", "+", "A"), ("bp", "+", "A"), ("roc", "+", "B"), ("p03", "-", "B"),
+      ("size", "-", "B")], None, None),
+    ("v_zla", 1, V1, "Val Zlatev", "Analog Century", LIVE,
      [("fcfm", "+", "B"), ("dopm", "+", "B"), ("b01", "-", "B"), ("c04q", "-", "B"), ("size", "+", "B")], "ZLA", None),
-    ("v_kan", "Dev Kantesaria", "Valley Forge Capital", LIVE,
-     [("s01", "-", "B"), ("s02", "-", "B"), ("gr3", "+", "B"), ("g02", "+", "B"), ("dopm", "+", "B"),
-      ("c04q", "-", "B"), ("c01", "-", "B"), ("size", "+", "B")], None, None),
-    ("v_pil", "Derek Pilecki", "Gator Capital", False,
-     [("ep", "+", "B"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL",
+    ("v_kan", 2, V2, "Dev Kantesaria", "Valley Forge Capital", LIVE,
+     [("opm", "+", "B"), ("s01", "-", "B"), ("s02", "-", "B"), ("sg", "+", "B"), ("gr3", "+", "B"), ("g02", "+", "B"),
+      ("dopm", "+", "B"), ("c04q", "-", "B"), ("c01", "-", "B"), ("size", "+", "B")], None, None),
+    ("v_hoh", 1, V2, "Chris Hohn", "TCI", LIVE,
+     [("roc", "+", "B"), ("s01", "-", "B"), ("size", "+", "B")], "HOH", None),
+    ("v_pil", 2, V2, "Derek Pilecki", "Gator Capital", False,
+     [("ep", "+", "B"), ("bp", "+", "A"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL",
      "financial companies only, and the public data set holds few banks and insurers"),
 ]
+# Version 1 of 2026-12-22, replaced on 2026-12-23 after the rest of the documents was read (A20 items 11-12). It was
+# on the site for one day and formed no list: the first formation is 2026-12-31.
+EARLIER = {
+    "v_nyg": {"v": 1, "frozen": V1, "sha": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
+              "criteria": [["ey", "+"], ["fcfy", "+"], ["roc", "+"], ["fcfm", "+"], ["c04q", "-"], ["p03", "-"], ["size", "+"]],
+              "change": "size left out: said both ways in the fuller reading"},
+    "v_rob": {"v": 1, "frozen": V1, "sha": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf",
+              "criteria": [["fcfy", "+"], ["ep", "+"], ["bp", "+"], ["roc", "+"], ["p03", "-"]],
+              "change": "a smaller company added: stated in a document read in version 2, shown in his purchases"},
+    "v_kan": {"v": 1, "frozen": V1, "sha": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3",
+              "criteria": [["s01", "-"], ["s02", "-"], ["gr3", "+"], ["g02", "+"], ["dopm", "+"], ["c04q", "-"], ["c01", "-"],
+                           ["size", "+"]],
+              "change": "a high operating margin and sales growth of the last year added: stated in the documents read "
+                        "afresh, shown in his purchases"},
+    "v_pil": {"v": 1, "frozen": V1, "sha": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba",
+              "criteria": [["ep", "+"], ["c04q", "-"], ["p03", "-"]],
+              "change": "cheap on book value added: he names the figure in his letters, shown in his purchases"},
+}
 
 
 def build():
@@ -42,12 +65,14 @@ def build():
     sec = sectors.RULES
     out = {"note": "Frozen criteria of the says-and-does screens (A20). Do not edit: see tools/equity/verified/make_spec.py.",
            "frozen": FROZEN, "screens": []}
-    for key, inv, firm, live, crit, sk, why in SCREENS:
-        s = {"key": key, "v": 1, "investor": inv, "firm": firm, "live": live,
+    for key, v, frozen, inv, firm, live, crit, sk, why in SCREENS:
+        s = {"key": key, "v": v, "frozen": frozen, "investor": inv, "firm": firm, "live": live,
              "criteria": [[m, d] for m, d, _c in crit], "class": {m: c for m, _d, c in crit},
              "sector": sec.get(sk) if sk else None}
         if why:
             s["not_live"] = why
+        if key in EARLIER:
+            s["earlier"] = [EARLIER[key]]
         s["sha"] = ver.spec_hash(s)
         out["screens"].append(s)
     return out

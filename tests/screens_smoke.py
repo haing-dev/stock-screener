@@ -266,7 +266,7 @@ CRITJ = json.load(open(os.path.join(ROOT, "screens", "data", "criteria.json"), e
 for tool in ("make_spec.py", "make_text.py"):                  # the two files are exactly what their tables give
     assert subprocess.run([sys.executable, os.path.join(ROOT, "tools", "equity", "verified", tool)],
                           capture_output=True).returncode == 0, tool
-assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_pil"]
+assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil"]
 ALLV = [ver.Screen(x) for x in SPEC["screens"]]
 for x, sc in zip(SPEC["screens"], ALLV):
     assert x["sha"] == ver.spec_hash(x) == sc.RECIPE_SHA and len(x["criteria"]) >= 3 and set(x["class"]) == {m for m, _ in x["criteria"]}
@@ -277,19 +277,44 @@ for x, sc in zip(SPEC["screens"], ALLV):
     assert not (x["live"] and e.get("pending")) and (x["live"] or not x.get("not_live") or e["pending"])
 # the frozen state, pinned: the criteria hashes and the code that decides a list (the measure formulas, the sector map,
 # the rank rule and the frozen modules they use). A change here is a new version: log it, count it, then update the pin.
+# 2026-12-23, version 2 of the reading (A20 items 11-12): v_nyg, v_rob, v_kan and v_pil are version 2, v_hoh is new,
+# v_zla is unchanged and keeps its hash of 2026-12-22. PIN_V1 holds the replaced hashes, which stay on record.
 PIN_SPEC = {
+             "v_nyg": "4951ba171b7bbfae488ab1aa0c0fb59d4bc20eaf13ef399bb19b47b587d4ffaa",
+             "v_rob": "d0cba572701eda93e3261390f6756aeacefa0e56bc7e9c1bfaac0f8808eb75f5",
+             "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
+             "v_kan": "ffceda220b5c0863053f04555216730a60514cdebe9d5796147ee37195bc4f5a",
+             "v_hoh": "4b92e43ab17f6104923713454c1a8d11f7c7c9cdc0fe994cb665ca6036401b92",
+             "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
+            }
+PIN_V1 = {
              "v_nyg": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
              "v_rob": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf",
-             "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
              "v_kan": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3",
              "v_pil": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
             }
 PIN_CODE = {
-             "screens/ver.py": "f5a4547cc5ad7f75b36f6baeb51fe8278dc41c73a2a5000f091e7829ba71f809",
+             "screens/ver.py": "1a90f1db5a55fd23e98def6ec0c4b3e115a500ff10babcc029e67c0160b999f5",
              "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
              "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
             }
 assert {x["key"]: x["sha"] for x in SPEC["screens"]} == PIN_SPEC
+for x in SPEC["screens"]:                                  # a second version names the first: its hash, date and criteria
+    if x["key"] in PIN_V1:
+        e1 = x["earlier"][0]
+        assert x["v"] == 2 and e1["v"] == 1 and e1["sha"] == PIN_V1[x["key"]] and e1["frozen"] == "2026-12-22"
+        assert ver.spec_hash(dict(x, v=1, criteria=e1["criteria"])) == e1["sha"]       # the first version's hash still follows
+        assert e1["criteria"] != x["criteria"] and x["frozen"] == "2026-12-23" and e1["change"]
+        assert "Second version" in CRITJ["screens"][x["key"]]["labels"][2] and CRITJ["screens"][x["key"]]["frozen"] == x["frozen"]
+    else:
+        assert x["v"] == 1 and "earlier" not in x and len(CRITJ["screens"][x["key"]]["labels"]) == 2
+assert ver.RULE == "ver-live-1.0.0" and ver.ENGINE == "ver-live-1.1.0" and ALLV[0].VERSION == ver.ENGINE
+hoh = [x for x in SPEC["screens"] if x["key"] == "v_hoh"][0]                     # a stated exclusion as the sector rule
+assert hoh["sector"]["mode"] == "exclude" and ALLV[4].RULES[0] == "sector"
+for sic, why in ((6022, "Banks"), (6331, "Insurance"), (3711, "Car makers and parts"), (5311, "Retail"), (5961, "Retail"),
+                 (4512, "Airlines"), (4812, "Wireless telecom"), (4911, "Electric and gas utilities"), (4931, "Electric and gas utilities"),
+                 (6324, None), (5812, None), (4813, None), (4941, None), (7372, None), (6211, None), (4513, None)):
+    assert ALLV[4].sector_fail(sic) == why, (sic, ALLV[4].sector_fail(sic), why)
 for fn, want in PIN_CODE.items():
     with open(os.path.join(ROOT, fn), "rb") as f:
         assert hashlib.sha256(f.read()).hexdigest() == want, "%s changed: a frozen screen's code (see the pin's comment)" % fn
@@ -309,7 +334,7 @@ assert [g.KEY for g in got] == ["v_rob"] and len(ver.SKIPPED) == 1 and ver.SKIPP
 ver.load()
 assert ver.SKIPPED == []
 live_keys = [x["key"] for x in SPEC["screens"] if x["live"]]
-assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys and not SPEC["screens"][4]["live"]     # Pilecki: no public data
+assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys and not SPEC["screens"][5]["live"]     # Pilecki: no public data
 bad = dict(SPEC["screens"][0], criteria=SPEC["screens"][0]["criteria"][:-1])
 try:
     ver.Screen(bad)
@@ -335,6 +360,9 @@ assert 0.3 < lr["roc"] < 5 and 0.1 < lr["fcfm"] < 0.4 and lr["c04q"] < 1 and lr[
 assert lr["s01"] == 0 and 0 < lr["s02"] < 0.1 and 0 < lr["gr3"] < 0.3 and lr["dopm"] is not None and lr["equity"] > 1e10, lr
 assert A["intc"]["s01"] >= 1 and A["intc"]["fcf_t"] < 0 and A["intc"]["c04q"] > 1, A["intc"]
 assert A["ma"]["fcfm"] > 0.4 and A["ma"]["c04q"] < 1 and A["ko"]["b01"] > 1, (A["ma"], A["ko"])
+# ver-live-1.1.0: sales growth of the last fiscal year and the operating margin of the last 12 months
+assert abs(lr["opm"] - lr["op_t"] / lr["rev_t"]) < 1e-12 and 0.2 < lr["opm"] < 0.5 and 0.5 < A["ma"]["opm"] < 0.7, (lr["opm"], A["ma"]["opm"])
+assert A["intc"]["opm"] < 0 and -0.2 < A["intc"]["sg"] < 0.2 and 0 < lr["sg"] < 0.6 and lr["sg"] != lr["gr3"], (A["intc"], lr["sg"])
 cd1 = CompanyData(facts_as_of(FACTS[CIK["ma"]], "2026-12-09"))
 cd2 = CompanyData(facts_as_of(FACTS[CIK["ko"]], "2026-12-09"))
 m1, m2, m1b = ver.account_measures(cd1, "2026-12-09"), ver.account_measures(cd2, "2026-12-09"), ver.account_measures(cd1, "2026-12-09")
@@ -400,6 +428,12 @@ assert vb["V119"]["fails"][0] == "sector" and vb["V119"]["ex"] == "Oil and gas" 
 NS = ver.Screen({"key": "t_three", "criteria": [["size", "+"], ["fcfy", "+"], ["p03", "-"]]})
 NS.screen(vr, {})
 assert "sector" not in NS.RULES and vb["V119"]["pass"] and vb["V300"]["place"] == {}        # one bank: no place, no pass
+SM = ver.Screen({"key": "t_four", "criteria": [["size", "-"], ["opm", "+"], ["sg", "+"]]})   # the low side of size; the two new figures
+for i, r in enumerate(vr[:40]):
+    r["m"]["opm"], r["m"]["sg"] = 0.01 * i, 0.4 - 0.01 * i
+SM.screen(vr, {})
+assert vb["V5"]["f"] == {"size": True, "opm": False, "sg": True} and vb["V30"]["f"] == {"size": False, "opm": True, "sg": False}
+assert not any(r["pass"] for r in vr[:40]) and vb["V119"]["fails"] == ["size", "opm", "sg"]   # energy: no figure, no place
 print("says-and-does screen on planted rows: places inside the sector, the stated side of the middle, a missing "
       "figure fails, focus and exclusion rules, match score and rank (%d pass): OK" % len(vps))
 
@@ -445,6 +479,27 @@ for c in o3["v_test"]["companies"]:
         c["rank"] -= 1
 ch = run.record(o3, "pw-one", rdv)["v_test"]["changes"]
 assert len(ch["new"]) == 1 and len(ch["dropped"]) == 1, ch
+# the rules of a screen change (a second version under the same key): the earlier record stays apart in the ledger
+o4 = json.loads(json.dumps(o3))
+o4["v_test"]["recipe"], o4["v_test"]["recipe_sha"] = "says_and_does_v_test_v2", "f" * 64
+r4 = run.record(o4, "pw-one", rdv)["v_test"]                  # the same scan day: still a new snapshot, no comparison
+assert r4["changes"] is None and r4["formations"] == [] and [x["scan"] for x in r4["snapshots"]] == ["2027-01-15"], r4
+assert r4["earlier"] == [{"recipe": "says_and_does_v_test_v1", "until": o4["v_test"]["asof"], "snapshots": 2, "formations": 1}], r4["earlier"]
+with open(os.path.join(rdv, "ledger.bin"), "rb") as f:
+    led5 = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(f.read())
+L5 = led5["screens"]["v_test"]
+assert L5["recipe"] == "says_and_does_v_test_v2" and len(L5["snapshots"]) == 3 and L5["snapshots"][-1]["recipe_sha"] == "f" * 64
+assert len(L5["formations"]) == 1 and L5["formations"][0]["recipe_sha"] == o2["v_test"]["recipe_sha"]      # kept, under its own rules
+assert "earlier" not in led5["screens"]["kan"] and run.record(o4, "pw-one", rdv)["v_test"]["earlier"] == r4["earlier"]   # once only
+o5 = json.loads(json.dumps(o4))
+o5["v_test"]["scan"] = "2027-01-20"
+for c in o5["v_test"]["companies"]:
+    if c["rank"] == 1:
+        c["rank"] = None
+    elif c["rank"]:
+        c["rank"] -= 1
+r5 = run.record(o5, "pw-one", rdv)["v_test"]
+assert r5["changes"]["since"] == "2027-01-15" and len(r5["snapshots"]) == 2 and len(r5["earlier"]) == 1, r5
 os.environ["SCREENS_COUNTS_ONLY"] = "1"
 assert "SPY" not in run.status() and "picks of" in run.status()
 del os.environ["SCREENS_COUNTS_ONLY"]

@@ -29,6 +29,13 @@ Public forms of the measures (the WRDS study used Compustat and CRSP; difference
   s02   spread of the operating margin over ten fiscal years                 c01   capital spending / sales (12 months)
   c04q  diluted share count now / three years ago (split-proof)              b01   net debt / EBITDA (12 months)
   p03   price / highest month-end close of the last 12 months - 1 (panel)    size  market value
+  sg    sales of the last fiscal year / the fiscal year before - 1            opm   operating income / sales (12 months)
+
+Rule name and code version. RULE names the fixed screen rule and is part of every screen's hash, so the hash of a
+screen says exactly which criteria, sector rule and constants decide its list. ENGINE names this code and is written
+into every snapshot. Adding the form of a measure that a screen does not use changes ENGINE and leaves RULE and the
+hashes of the other screens as they are (version 2 of the reading, 2026-12-23: sg and opm added, forms registered in
+VERIFIED_CRITERIA_SPEC_v1.md section 10a before any verdict of that version was known).
 """
 import hashlib
 import json
@@ -40,7 +47,8 @@ from qs.metrics import _cash, total_debt
 from . import base, kan
 from .base import MINUS, pc, sector_of, spc
 
-ENGINE = "ver-live-1.0.0"
+RULE = "ver-live-1.0.0"               # the fixed screen rule: part of every screen's hash
+ENGINE = "ver-live-1.1.0"             # this code: 1.1.0 adds the forms of sg and opm (2026-12-23)
 N_ELIGIBLE = 3000
 MIN_SECTOR = 10
 PORTFOLIO_N = 20
@@ -96,6 +104,8 @@ MEAS = {
     "roc": ("Return on capital", "pc", "operating earnings against the capital at work"),
     "fcfm": ("Cash margin", "pc", "free cash flow against sales"),
     "gr3": ("Sales growth", "pc", "sales growth a year over three years"),
+    "sg": ("Sales growth, 1y", "pc", "sales growth over the last fiscal year"),
+    "opm": ("Operating margin", "pc", "operating earnings against sales"),
     "g02": ("EPS growth", "pc", "growth of earnings per share a year over five years"),
     "dopm": ("Margin change", "pts", "operating margin against three years ago"),
     "s01": ("Loss years", "n", "loss-making years in the last ten"),
@@ -107,7 +117,7 @@ MEAS = {
     "size": ("Size", "money", "market value"),
 }
 ACCOUNT_KEYS = ("op_t", "ni_t", "fcf_t", "rev_t", "equity", "nd", "roc", "fcfm", "gr3", "g02", "dopm", "s01", "s02",
-                "c01", "c04q", "b01")
+                "c01", "c04q", "b01", "sg", "opm")
 
 
 def broad_sector(sic):
@@ -177,6 +187,9 @@ def account_measures(cd, asof):
         m["fcfm"] = fcf / rev_t
     m["s01"], m["g02"], m["c01"] = k["loss"], k["g_eps"], k["capex"]
     m["gr3"] = base.cagr(cd.get("revenue", L), cd.get("revenue", L - 3), 3)
+    m["sg"] = base.cagr(cd.get("revenue", L), cd.get("revenue", L - 1), 1)
+    if op_t is not None and rev_t and rev_t > 0:
+        m["opm"] = op_t / rev_t
     o1, k1 = kan._opm(cd, L)
     o0, k0 = kan._opm(cd, L - 3)
     if o1 is not None and o0 is not None and k1 == k0:
@@ -358,14 +371,14 @@ class Screen:
 
 
 def spec_hash(spec):
-    """sha256 of the part of a spec that decides the list: key, criteria, sector rule, the engine's rule constants,
-    its version and its sector map. The measure formulas are code: tests/screens_smoke.py pins the hash of this file
-    and of the frozen modules it uses, so a change there cannot pass unnoticed."""
+    """sha256 of the part of a spec that decides the list: key, version, criteria, sector rule, the rule constants,
+    the rule name (RULE) and the sector map. The measure formulas are code: tests/screens_smoke.py pins the hash of
+    this file and of the frozen modules it uses, so a change there cannot pass unnoticed."""
     sec = spec.get("sector") or None
     core = {"key": spec["key"], "v": spec.get("v", 1), "criteria": [list(x) for x in spec["criteria"]],
             "sector": sec and {"mode": sec["mode"], "ranges": [[int(r[0]), int(r[1])] for r in sec["ranges"]]},
             "rule": "sector-middle-1", "n": N_ELIGIBLE, "top": PORTFOLIO_N, "min_sector": MIN_SECTOR,
-            "engine": ENGINE, "sectors": hashlib.sha256(json.dumps(BROAD).encode()).hexdigest()[:16]}
+            "engine": RULE, "sectors": hashlib.sha256(json.dumps(BROAD).encode()).hexdigest()[:16]}
     return hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
