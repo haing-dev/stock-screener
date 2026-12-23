@@ -1353,3 +1353,52 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
     study's definitions. A form is built only when a screen needs it; the sixteen existing forms and the hashes of
     screens whose criteria do not change stay as they are. One clarification was given to the second readers in the
     task text, not in the brief: a statement about why he shorts a stock is not a statement about what he buys.
+12. **Run record of version 2 (2026-12-23).**
+   - *Reading.* 17 blind reader runs (Sonnet) on 227 documents: the 206 files version 1 had left unread for Pilecki
+     (48), Nygren and Fitch (151) and Robotti (7), and the 21 library interviews of Hohn (2), Stahl (3), Druckenmiller
+     (6), Sosin (3), Kantesaria (5) and Zlatev (2), cleaned of line anchors. 1,960 statements, every quote found by
+     the script (0 not found, 0 over 40 words); 594 mapped to a measure. One reader reported that it might have
+     skimmed parts of two long transcripts and read them again without a gap (9 more statements, none mapped).
+     Six blind second-reader runs (Opus) on all 594: keep 456, change 94, drop 44; by the application rule 539 mapped
+     statements remain. Both versions together: 348 documents, 3,436 statements, 965 mapped, 885 after the second
+     reader. No WRDS run, no return.
+   - *Verdicts by the unchanged rule* (pooled; the per-investor tables are private): 128 criteria (104 in version
+     1): verified 59 (52), of which class A 14 (13); against 25 (17); not shown 24 (17); not measured 14 (14); said
+     both ways 5 (3); mixed 1 (1). Verified with a clear mapping and a public form: 40 (36). Stated sector
+     exclusions confirmed: 7, all of one investor (0); stated fields confirmed 2 (2).
+   - *Consequences, as fixed in item 11.* `v_nyg` version 2: size left out (said both ways: one statement of 2024 on
+     the very largest companies stands against the rule "only big businesses"), 6 criteria. `v_rob` version 2: a
+     smaller company added (one statement in a talk version 1 had not read; verified), 6 criteria. `v_kan` version 2:
+     a high operating margin and sales growth of the last year added (interviews read afresh; verified), 10
+     criteria. `v_hoh` NEW: return on capital, loss years (both from the earlier rule table), size (fresh reading),
+     and his stated industry exclusions, each confirmed. `v_zla` unchanged, same hash. `v_pil` version 2 (cheap on
+     book value added, 4 criteria), still off. No screen: Greenberg 2, Stahl 2, Sacerdote 1, Druckenmiller 1, Sosin 0.
+     Nothing was chosen: the lists follow from the reconciliation script, whose version-1 tables it reproduces
+     exactly when run on the version-1 inputs.
+   - *Code.* `screens/ver.py` ver-live-1.1.0: the forms of `sg` and `opm` as registered in item 11a; rule name in
+     the hash unchanged (ver-live-1.0.0). On 114 sample cases the existing figures are identical before and after.
+     `screens/run.py` screens-1.2.1: a screen whose rules change keeps the snapshots and formations of the earlier
+     rules in the ledger under their own name; no comparison across the change; a replay quarter is live record
+     only when the ledger holds its list under the current rules. `tests/screens_smoke.py` pins the new hashes
+     (PIN_SPEC), the replaced ones (PIN_V1) and the code.
+   - *Hashes.* `v_nyg` v2 4951ba171b7bbfae... (v1 63e72fdf825c8995...); `v_rob` v2 d0cba572701eda93... (v1 313e149e6aad1e50...);
+     `v_zla` v1 64cb0f5c1200cd09... (unchanged); `v_kan` v2 ffceda220b5c0863... (v1 2c986cd373b522f2...); `v_hoh` v1
+     4955c0af980760b4...; `v_pil` v2 d6ebbf9f756eb6a8... (v1 f91df4ad7b482c5e...). Version 1 ran on the site on 2026-12-22 and
+     2026-12-23 (one snapshot each, scan 2026-11-30) and formed no list.
+   - *Rehearsal 1* (`screens_dry.yml` run 51250973391, commit 6ba1677, counts only): 1,756 companies; meeting every
+     rule: `v_nyg` 63, `v_rob` 49, `v_zla` 7, `v_kan` 11, `v_hoh` 235, `v_pil` 3; frozen `kan` 14. Every rule that
+     did not change passes the same number of companies as in the version-1 rehearsal, up to one day's data.
+   - *Independent code check* (`verified/CHECK_VER_CODE_V2_2026-12-23.md`, Opus, on a separate copy): APPROVED WITH
+     CORRECTIONS. Must-fix: the industry codes and the page text of the Hohn exclusion disagreed (telephone
+     carriers, health plans, brokers, truck bodies, power producers); a rule title claimed more than the rule.
+     Applied, with seven smaller items, before any run on the site; the hash of `v_hoh` in the line above is the
+     corrected one (the rehearsed first one was 4b92e43ab17f6104...). Each corrected exclusion was checked again
+     against the private industry table by the rule of spec section 6.
+   - *Rehearsal 2* (run 51252642884, commit 6542538, counts only): the same counts, `v_hoh` 238 (1,568 companies
+     outside his excluded industries). No return was printed or read in either rehearsal.
+   - *Counting (P1).* Three changed screens on the site and one new one: 26 + 4 = 30 tries.
+   - *Known and left as it is.* The field of `v_pil` (not on the site) includes health plans (SIC 6324), which the
+     sector map classes as health care: to be corrected before that screen is ever switched on. A file named as the
+     Q1 2025 letter of one investor holds the Q3 2025 letter; two files hold only a page blurb; two commentaries have
+     broken text and gave no quote.
+

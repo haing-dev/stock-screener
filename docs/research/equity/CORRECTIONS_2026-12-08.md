@@ -176,3 +176,12 @@ They follow P1 (each is one more try: 26 now), P2 (no return was computed; histo
 as filed) and P8 (criteria frozen by hash before the first list; live record from 2026-12-31, first reading after
 twelve lists). P5 (the held-out document) is replaced for these screens by the check against the purchase record;
 P3 survives as a date tag (class A = said by 2016, shown from 2018). No edge is shown or claimed.
+
+**Version 2 (2026-12-23, A20 items 11-12).** On the user's word "continue" the reading was completed: the files version
+1 had left unread and the interviews behind the earlier rule tables, by readers blind to the purchases, registered
+before reading (`verified/VERIFIED_CRITERIA_RESULT_V2_2026-12-23.md`). By the rule fixed beforehand three of the four
+screens changed (Nygren and Fitch, Robotti, Kantesaria), one stayed (Zlatev) and one investor (Hohn) reached three
+verified criteria and got a screen. Version 1 was replaced before it formed a list; its hashes stay on record. P1:
+each changed or new screen is one more try (30 now). The share of stated criteria that the purchases support did
+not rise with the fuller reading (59 of 128 against 52 of 104), and more contradictions were found (25 against 17).
+
