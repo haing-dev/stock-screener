@@ -1401,4 +1401,10 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
      sector map classes as health care: to be corrected before that screen is ever switched on. A file named as the
      Q1 2025 letter of one investor holds the Q3 2025 letter; two files hold only a page blurb; two commentaries have
      broken text and gave no quote.
-
+   - *On the site* 2026-12-23 05:14 UTC (`screens.yml` run 51253629649, started by hand, 4 minutes): `v_nyg` v2 63
+     companies meet every rule, `v_rob` v2 49, `v_zla` 7, `v_kan` v2 11, `v_hoh` 238, the frozen `kan` 14. The ledger
+     keeps the one version-1 snapshot of each changed screen under "earlier rules" and holds one snapshot of the new
+     rules (scan 2026-11-30); no formation yet (the first is the list of 2026-12-31); site deployed. The page code
+     was rendered for every says-and-does screen and view against a stub page with invented companies (no error, no
+     empty field). Full test suite: everything passes but the known unrelated check of this container
+     (`gm_sources_smoke` T6, local holidays).

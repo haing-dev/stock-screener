@@ -62,11 +62,13 @@ stays `ver-live-1.0.0`, so an unchanged screen keeps its hash. On the 114 test c
 identical before and after. `screens/run.py` is `screens-1.2.1`: when a screen's rules change, the snapshots of the
 earlier rules stay in the ledger under their own name and are never compared with, or shown as, the new rules.
 
-**Rehearsal** on the real data before the new versions ran on the site (`screens_dry.yml` run 51250973391, counts
+**Rehearsal** on the real data before the new versions ran on the site (`screens_dry.yml` runs 51250973391 and 51252642884, counts
 only, no return printed or read): 1,756 companies in the stock set; companies meeting every rule: Nygren and Fitch
-63, Robotti 49, Kantesaria 11, Hohn 235 (1,559 companies lie outside his excluded industries), Zlatev 7 of the 164 in
+63, Robotti 49, Kantesaria 11, Hohn 238 (1,568 companies lie outside his excluded industries), Zlatev 7 of the 164 in
 his field. Every rule that did not change passes the same number of companies as in the rehearsal of version 1, up
-to one day's data. CHECK_LINE
+to one day's data. An independent code check came
+before the new versions ran on the site (`CHECK_VER_CODE_V2_2026-12-23.md`: approved with corrections, all applied:
+the industry codes and the text of the Hohn exclusion, a rule title, the handling of a later change of rules).
 
 ## 4. What this is and is not
 

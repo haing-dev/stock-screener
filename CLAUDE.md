@@ -1180,11 +1180,49 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   v_nyg +42.3%, v_rob +23.4%, v_zla +61.8% (7-9 names), v_kan +42.2% vs all companies +27.8%, SPY +27.3%; kan +14.8%.
   Page check without the password: render every view against a stub DOM with invented companies (node; build the
   payload with run.site_data, clean NaN as Sealer does). Full suite: only the known gm_sources_smoke T6 failure.
-  The drive copy of the private note is two sentences older than the project doc (PC went off the bridge).
-  OPEN: the v1 reading left files unread (Pilecki letters 2013-2025, other Oakmark commentaries, seven Robotti
-  transcripts: a fuller reading = a new version); Kantesaria's stated exclusions could not be confirmed (small cells);
-  estimate-based criteria (forecast earnings yield) need LSEG. The earlier open questions (runner back-off after failed
-  WRDS logins; a live 'follow the purchases' record) are still unanswered.
+  SUPERSEDED IN PART BY VERSION 2 (next entry): the files version 1 left unread are read; v_nyg, v_rob and v_kan
+  changed and v_hoh was added on 2026-12-23, before any list was formed. Kantesaria's stated exclusions could not be
+  confirmed (small cells); estimate-based criteria (forecast earnings yield) need LSEG. The earlier open questions
+  (runner back-off after failed WRDS logins; a live 'follow the purchases' record) are still unanswered.
+- STATUS 2026-12-23 (VERIFIED CRITERIA VERSION 2 = THE FULL READING, A20 items 11-12, T006b; read after the 2026-12-22
+  status): USER 2026-12-23: "continue, and give me a tldr so what at the end" -> read as: finish the reading version 1
+  left open (no question asked: her rule is no decisions for the user). REGISTERED BEFORE READING (spec sections 10 and
+  10a): same briefs and rules; consequences fixed (verdicts recomputed, a changed screen = version 2 under its key
+  before the first formation, three verified computable criteria = a screen, each changed or new screen = one try);
+  the public forms of the measures the engine lacked were fixed before any verdict. READ: 227 more documents (206
+  files of the materials folder: Pilecki 48, Nygren and Fitch 151, Robotti 7; 21 library interviews of Hohn, Stahl,
+  Druckenmiller, Sosin, Kantesaria, Zlatev read afresh), 17 blind Sonnet readers, 1,960 statements, every quote found
+  by the script; 6 blind Opus second readers on the 594 mapped statements (keep 456, change 94, drop 44). With version
+  1: 348 documents, 3,436 statements, 885 mapped. RESULT (pooled, public: verified/VERIFIED_CRITERIA_RESULT_V2_
+  2026-12-23.md): 128 criteria: 59 verified (14 class A), 25 against, 24 not shown, 14 not measured, 6 said both ways
+  or mixed; 40 ready for a screen. The share that holds did not rise (59 of 128 vs 52 of 104); contradictions rose
+  17 -> 25. SCREENS BY THE RULE (screens-1.2.1; screens/ver.py ver-live-1.1.0 = forms of sg and opm added; the RULE
+  name hashed into a screen stays ver-live-1.0.0, so an unchanged screen keeps its hash): v_nyg v2 (6 criteria: size
+  OUT, said both ways), v_rob v2 (6: + size low), v_kan v2 (10: + operating margin high, last year's sales growth
+  high), v_hoh NEW (return on capital, loss years, size + an EXCLUSION rule: banks, insurers that underwrite, the car
+  industry, retail, airlines, telephone carriers, electric and gas utilities; ranges and where the codes draw the
+  line: tools/equity/verified/sectors.py), v_zla unchanged (same hash), v_pil v2 (4: + book value) still OFF (its
+  field includes health plans, SIC 6324: correct that before it is ever switched on). No screen: Greenberg 2, Stahl
+  2, Sacerdote 1, Druckenmiller 1, Sosin 0. verified.json carries `earlier` (hash, date, criteria of version 1) for
+  each changed screen; tests pin PIN_SPEC, PIN_V1 and the code. LEDGER (run.py record): a changed recipe under the
+  same key gets an `earlier` entry, its snapshots stay apart, nothing is compared across the change, and a replay
+  quarter is 'live record' only when its list was sealed under the current rules (_quarters). Independent code check
+  verified/CHECK_VER_CODE_V2_2026-12-23.md: APPROVED WITH CORRECTIONS, all applied (the Hohn ranges were corrected
+  before any run on the site). Rehearsals screens_dry 51250973391 and 51252642884 (counts only). ON THE SITE
+  2026-12-23 05:14 UTC (screens.yml 51253629649, by hand): pass all rules v_nyg 63, v_rob 49, v_zla 7, v_kan 11,
+  v_hoh 238, kan 14; version 1 formed no list; first formation 2026-12-31. Tries under P1: 30. Full suite: only the
+  known gm_sources_smoke T6 failure. PRIVATE: project doc claude/equity_verified_criteria_v2_2026-12-23.md
+  (supersedes the 2026-12-22 note) and the drive folder Investor verified criteria (note, statements, tables of
+  version 2). Work files: /home/claude/rev_private (reconcile.py reads both versions, `--v1` reproduces the tables of
+  2026-12-22; make_doc_v2.py), /home/claude/said_work/v2 (parts, outputs, second readers). Page check: /tmp/pagecheck
+  (make_payload.py builds an unencrypted preview with invented companies for every says-and-does screen, run.js
+  renders all views in node; the chart width NaN on the kan / nyg record view is the stub page, not the site).
+  LESSONS: the verdict rule counts ONE clear statement (one sentence removed the size rule of v_nyg, one statement
+  each added the size rules of v_rob and v_hoh); investors whose documents are all from 2021 on can only be class B;
+  two of Hohn's three criteria rest on the earlier rule table only; never print a whole status file or a `sed` range
+  that cannot end (it cost context twice). OPEN, the user's call, unchanged: runner back-off after failed WRDS
+  logins; a live 'follow the purchases' record; estimate-based criteria need LSEG (forecast earnings yield is
+  verified for three investors and cannot be screened).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
