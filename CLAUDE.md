@@ -1266,7 +1266,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   PURCHASE STUDY, NEW CUTS (private report): sector specialists (4 investors) +13.4 points against generalists (9) +4.3;
   an investor's edge does not carry between 5-year periods (rank corr 0.10 / -0.07 / 0.18); from the filing date +7.1
   against +7.5; mean +7.5 against median +1.5 (a few big winners). CARVER (30 posts read by an Opus reader, six re-read
-  by the lead; the reader's '5 of 6' for pooling is wrong, it is 4 of 6): True Backtesting = never kill or pick after
+  by the lead; the reader's '5 of 6' for pooling is wrong, asset-class pooling was the best option in 4 of 6 tests): True Backtesting = never kill or pick after
   seeing results, keep every rule with its opposite, weights by backward-looking robust fit; AI only for ideas,
   summaries, small code; the test framework not AI-written and not agent-run; pool by group, shrink by fixed amounts;
   diversify. LESSONS: every agent of this chat carries about 185,000 tokens of standing context (the pilot's 15
