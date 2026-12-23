@@ -1,0 +1,634 @@
+[
+ {
+  "ticker": "NVDA",
+  "name": "NVIDIA CORP",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 1,
+  "q_last": "2026-04-26",
+  "q_n": 64,
+  "batch": 1,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "AAPL",
+  "name": "Apple Inc.",
+  "group": "Computers, storage and networking",
+  "rank": 2,
+  "q_last": "2026-03-28",
+  "q_n": 30,
+  "batch": 2,
+  "words": 3757,
+  "parts": [
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "AVGO",
+  "name": "Broadcom Inc.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 3,
+  "q_last": "2026-05-03",
+  "q_n": 30,
+  "batch": 3,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "AMD",
+  "name": "ADVANCED MICRO DEVICES INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 4,
+  "q_last": "2026-03-28",
+  "q_n": 33,
+  "batch": 4,
+  "words": 4264,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "AMAT",
+  "name": "APPLIED MATERIALS INC /DE",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 5,
+  "q_last": "2026-04-26",
+  "q_n": 26,
+  "batch": 5,
+  "words": 4264,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "LRCX",
+  "name": "LAM RESEARCH CORP",
+  "group": "Semiconductor equipment",
+  "rank": 6,
+  "q_last": "2026-03-29",
+  "q_n": 31,
+  "batch": 1,
+  "words": 4260,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "CSCO",
+  "name": "CISCO SYSTEMS, INC.",
+  "group": "Computers, storage and networking",
+  "rank": 7,
+  "q_last": "2026-04-25",
+  "q_n": 31,
+  "batch": 2,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "KLAC",
+  "name": "KLA CORP",
+  "group": "Electronic instruments",
+  "rank": 8,
+  "q_last": "2026-03-31",
+  "q_n": 31,
+  "batch": 3,
+  "words": 4259,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "SNDK",
+  "name": "Sandisk Corp",
+  "group": "Computers, storage and networking",
+  "rank": 9,
+  "q_last": "2026-04-03",
+  "q_n": 6,
+  "batch": 4,
+  "words": 3748,
+  "parts": [
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "DELL",
+  "name": "Dell Technologies Inc.",
+  "group": "Computers, storage and networking",
+  "rank": 10,
+  "q_last": "2026-05-01",
+  "q_n": 33,
+  "batch": 5,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "PANW",
+  "name": "Palo Alto Networks Inc",
+  "group": "Computers, storage and networking",
+  "rank": 11,
+  "q_last": "2026-04-30",
+  "q_n": 31,
+  "batch": 1,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "TXN",
+  "name": "TEXAS INSTRUMENTS INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 12,
+  "q_last": "2026-03-31",
+  "q_n": 33,
+  "batch": 2,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "IBM",
+  "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+  "group": "Computers, storage and networking",
+  "rank": 13,
+  "q_last": "2026-03-31",
+  "q_n": 65,
+  "batch": 3,
+  "words": 2788,
+  "parts": [
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "MRVL",
+  "name": "Marvell Technology, Inc.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 14,
+  "q_last": "2026-05-02",
+  "q_n": 21,
+  "batch": 4,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "APH",
+  "name": "AMPHENOL CORP /DE/",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 15,
+  "q_last": "2026-03-31",
+  "q_n": 33,
+  "batch": 5,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "ANET",
+  "name": "Arista Networks, Inc.",
+  "group": "Computers, storage and networking",
+  "rank": 16,
+  "q_last": "2026-03-31",
+  "q_n": 33,
+  "batch": 1,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "QCOM",
+  "name": "QUALCOMM INC/DE",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 17,
+  "q_last": "2026-03-29",
+  "q_n": 66,
+  "batch": 2,
+  "words": 3758,
+  "parts": [
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "ADI",
+  "name": "ANALOG DEVICES INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 18,
+  "q_last": "2026-05-02",
+  "q_n": 30,
+  "batch": 3,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "TMO",
+  "name": "THERMO FISHER SCIENTIFIC INC.",
+  "group": "Electronic instruments",
+  "rank": 19,
+  "q_last": "2026-03-28",
+  "q_n": 33,
+  "batch": 4,
+  "words": 4261,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "DHR",
+  "name": "DANAHER CORP /DE/",
+  "group": "Electronic instruments",
+  "rank": 20,
+  "q_last": "2026-03-27",
+  "q_n": 29,
+  "batch": 5,
+  "words": 4260,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "VRT",
+  "name": "Vertiv Holdings Co",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 21,
+  "q_last": "2026-03-31",
+  "q_n": 25,
+  "batch": 1,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "FTNT",
+  "name": "Fortinet, Inc.",
+  "group": "Computers, storage and networking",
+  "rank": 22,
+  "q_last": "2026-03-31",
+  "q_n": 29,
+  "batch": 2,
+  "words": 4261,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "ALAB",
+  "name": "Astera Labs, Inc.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 23,
+  "q_last": "2026-03-31",
+  "q_n": 9,
+  "batch": 3,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "COHR",
+  "name": "COHERENT CORP.",
+  "group": "Electronic instruments",
+  "rank": 24,
+  "q_last": "2026-03-31",
+  "q_n": 31,
+  "batch": 4,
+  "words": 4259,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "NXPI",
+  "name": "NXP Semiconductors N.V.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 25,
+  "q_last": "2026-03-29",
+  "q_n": 27,
+  "batch": 5,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "CIEN",
+  "name": "CIENA CORP",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 26,
+  "q_last": "2026-05-02",
+  "q_n": 37,
+  "batch": 1,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "MSI",
+  "name": "Motorola Solutions, Inc.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 27,
+  "q_last": "2026-04-04",
+  "q_n": 33,
+  "batch": 2,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "MPWR",
+  "name": "MONOLITHIC POWER SYSTEMS, INC.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 28,
+  "q_last": "2026-03-31",
+  "q_n": 33,
+  "batch": 3,
+  "words": 4264,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "KEYS",
+  "name": "Keysight Technologies, Inc.",
+  "group": "Electronic instruments",
+  "rank": 29,
+  "q_last": "2026-04-30",
+  "q_n": 35,
+  "batch": 4,
+  "words": 4260,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "HPE",
+  "name": "Hewlett Packard Enterprise Co",
+  "group": "Computers, storage and networking",
+  "rank": 30,
+  "q_last": "2026-04-30",
+  "q_n": 41,
+  "batch": 5,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "FLEX",
+  "name": "FLEX LTD.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 31,
+  "q_last": "2026-03-31",
+  "q_n": 32,
+  "batch": 1,
+  "words": 3346,
+  "parts": [
+   "comp",
+   "risk",
+   "mda"
+  ]
+ },
+ {
+  "ticker": "TEL",
+  "name": "TE Connectivity plc",
+  "group": "Electronics distributors",
+  "rank": 32,
+  "q_last": "2026-03-27",
+  "q_n": 30,
+  "batch": 2,
+  "words": 4260,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "AME",
+  "name": "AMETEK INC/",
+  "group": "Electronic instruments",
+  "rank": 33,
+  "q_last": "2026-03-31",
+  "q_n": 19,
+  "batch": 3,
+  "words": 4259,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "ROK",
+  "name": "ROCKWELL AUTOMATION, INC",
+  "group": "Electronic instruments",
+  "rank": 34,
+  "q_last": "2026-03-31",
+  "q_n": 30,
+  "batch": 4,
+  "words": 3658,
+  "parts": [
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "CRDO",
+  "name": "Credo Technology Group Holding Ltd",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 35,
+  "q_last": "2026-05-02",
+  "q_n": 18,
+  "batch": 5,
+  "words": 3349,
+  "parts": [
+   "comp",
+   "risk",
+   "mda"
+  ]
+ },
+ {
+  "ticker": "MCHP",
+  "name": "MICROCHIP TECHNOLOGY INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 36,
+  "q_last": "2026-03-31",
+  "q_n": 28,
+  "batch": 1,
+  "words": 3347,
+  "parts": [
+   "comp",
+   "risk",
+   "mda"
+  ]
+ },
+ {
+  "ticker": "CLS",
+  "name": "CELESTICA INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 37,
+  "q_last": "2026-03-31",
+  "q_n": 5,
+  "batch": 2,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "JBL",
+  "name": "JABIL INC",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 38,
+  "q_last": "2026-02-28",
+  "q_n": 30,
+  "batch": 3,
+  "words": 4262,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "ON",
+  "name": "ON SEMICONDUCTOR CORP",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 39,
+  "q_last": "2026-04-03",
+  "q_n": 32,
+  "batch": 4,
+  "words": 4263,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ },
+ {
+  "ticker": "Q",
+  "name": "Qnity Electronics, Inc.",
+  "group": "Communications equipment, components and semiconductors",
+  "rank": 40,
+  "q_last": "2026-03-31",
+  "q_n": 3,
+  "batch": 5,
+  "words": 4254,
+  "parts": [
+   "comp",
+   "risk",
+   "mda",
+   "mda_q"
+  ]
+ }
+]

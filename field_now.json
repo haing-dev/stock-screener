@@ -1,0 +1,702 @@
+[
+{
+"ticker": "NVDA",
+"name": "NVIDIA CORP"
+},
+{
+"ticker": "AAPL",
+"name": "Apple Inc."
+},
+{
+"ticker": "AVGO",
+"name": "Broadcom Inc."
+},
+{
+"ticker": "AMD",
+"name": "ADVANCED MICRO DEVICES INC"
+},
+{
+"ticker": "INTC",
+"name": "INTEL CORP"
+},
+{
+"ticker": "AMAT",
+"name": "APPLIED MATERIALS INC /DE"
+},
+{
+"ticker": "LRCX",
+"name": "LAM RESEARCH CORP"
+},
+{
+"ticker": "CSCO",
+"name": "CISCO SYSTEMS, INC."
+},
+{
+"ticker": "KLAC",
+"name": "KLA CORP"
+},
+{
+"ticker": "SNDK",
+"name": "Sandisk Corp"
+},
+{
+"ticker": "DELL",
+"name": "Dell Technologies Inc."
+},
+{
+"ticker": "PANW",
+"name": "Palo Alto Networks Inc"
+},
+{
+"ticker": "TXN",
+"name": "TEXAS INSTRUMENTS INC"
+},
+{
+"ticker": "IBM",
+"name": "INTERNATIONAL BUSINESS MACHINES CORP"
+},
+{
+"ticker": "MRVL",
+"name": "Marvell Technology, Inc."
+},
+{
+"ticker": "APH",
+"name": "AMPHENOL CORP /DE/"
+},
+{
+"ticker": "ANET",
+"name": "Arista Networks, Inc."
+},
+{
+"ticker": "QCOM",
+"name": "QUALCOMM INC/DE"
+},
+{
+"ticker": "ADI",
+"name": "ANALOG DEVICES INC"
+},
+{
+"ticker": "TMO",
+"name": "THERMO FISHER SCIENTIFIC INC."
+},
+{
+"ticker": "DHR",
+"name": "DANAHER CORP /DE/"
+},
+{
+"ticker": "VRT",
+"name": "Vertiv Holdings Co"
+},
+{
+"ticker": "FTNT",
+"name": "Fortinet, Inc."
+},
+{
+"ticker": "ALAB",
+"name": "Astera Labs, Inc."
+},
+{
+"ticker": "COHR",
+"name": "COHERENT CORP."
+},
+{
+"ticker": "TER",
+"name": "TERADYNE, INC"
+},
+{
+"ticker": "NXPI",
+"name": "NXP Semiconductors N.V."
+},
+{
+"ticker": "CIEN",
+"name": "CIENA CORP"
+},
+{
+"ticker": "MSI",
+"name": "Motorola Solutions, Inc."
+},
+{
+"ticker": "MPWR",
+"name": "MONOLITHIC POWER SYSTEMS, INC."
+},
+{
+"ticker": "KEYS",
+"name": "Keysight Technologies, Inc."
+},
+{
+"ticker": "HPE",
+"name": "Hewlett Packard Enterprise Co"
+},
+{
+"ticker": "FLEX",
+"name": "FLEX LTD."
+},
+{
+"ticker": "TEL",
+"name": "TE Connectivity plc"
+},
+{
+"ticker": "AME",
+"name": "AMETEK INC/"
+},
+{
+"ticker": "ROK",
+"name": "ROCKWELL AUTOMATION, INC"
+},
+{
+"ticker": "CRDO",
+"name": "Credo Technology Group Holding Ltd"
+},
+{
+"ticker": "MCHP",
+"name": "MICROCHIP TECHNOLOGY INC"
+},
+{
+"ticker": "CLS",
+"name": "CELESTICA INC"
+},
+{
+"ticker": "JBL",
+"name": "JABIL INC"
+},
+{
+"ticker": "ON",
+"name": "ON SEMICONDUCTOR CORP"
+},
+{
+"ticker": "Q",
+"name": "Qnity Electronics, Inc."
+},
+{
+"ticker": "ROP",
+"name": "ROPER TECHNOLOGIES INC"
+},
+{
+"ticker": "NTAP",
+"name": "NetApp, Inc."
+},
+{
+"ticker": "MKSI",
+"name": "MKS INC"
+},
+{
+"ticker": "MTSI",
+"name": "MACOM Technology Solutions Holdings, Inc."
+},
+{
+"ticker": "HUBB",
+"name": "HUBBELL INC"
+},
+{
+"ticker": "P",
+"name": "Everpure, Inc."
+},
+{
+"ticker": "FSLR",
+"name": "FIRST SOLAR, INC."
+},
+{
+"ticker": "FFIV",
+"name": "F5, INC."
+},
+{
+"ticker": "VLTO",
+"name": "Veralto Corp"
+},
+{
+"ticker": "SNX",
+"name": "TD SYNNEX CORP"
+},
+{
+"ticker": "LSCC",
+"name": "LATTICE SEMICONDUCTOR CORP"
+},
+{
+"ticker": "FN",
+"name": "Fabrinet"
+},
+{
+"ticker": "HPQ",
+"name": "HP INC"
+},
+{
+"ticker": "SITM",
+"name": "SITIME Corp"
+},
+{
+"ticker": "FTV",
+"name": "Fortive Corp"
+},
+{
+"ticker": "NXT",
+"name": "Nextpower Inc."
+},
+{
+"ticker": "SMCI",
+"name": "Super Micro Computer, Inc."
+},
+{
+"ticker": "SMTC",
+"name": "SEMTECH CORP"
+},
+{
+"ticker": "RMBS",
+"name": "RAMBUS INC"
+},
+{
+"ticker": "AEIS",
+"name": "ADVANCED ENERGY INDUSTRIES INC"
+},
+{
+"ticker": "SANM",
+"name": "SANMINA CORP"
+},
+{
+"ticker": "LOGI",
+"name": "LOGITECH INTERNATIONAL S.A."
+},
+{
+"ticker": "ALGM",
+"name": "ALLEGRO MICROSYSTEMS, INC."
+},
+{
+"ticker": "FORM",
+"name": "FORMFACTOR INC"
+},
+{
+"ticker": "CGNX",
+"name": "COGNEX CORP"
+},
+{
+"ticker": "TRMB",
+"name": "TRIMBLE INC."
+},
+{
+"ticker": "AAOI",
+"name": "APPLIED OPTOELECTRONICS, INC."
+},
+{
+"ticker": "PL",
+"name": "Planet Labs PBC"
+},
+{
+"ticker": "VIAV",
+"name": "VIAVI SOLUTIONS INC."
+},
+{
+"ticker": "ARW",
+"name": "ARROW ELECTRONICS, INC."
+},
+{
+"ticker": "SWKS",
+"name": "SKYWORKS SOLUTIONS, INC."
+},
+{
+"ticker": "ESE",
+"name": "ESCO TECHNOLOGIES INC"
+},
+{
+"ticker": "ACMR",
+"name": "ACM Research, Inc."
+},
+{
+"ticker": "RAL",
+"name": "Ralliant Corp"
+},
+{
+"ticker": "QRVO",
+"name": "Qorvo, Inc."
+},
+{
+"ticker": "PLXS",
+"name": "PLEXUS CORP"
+},
+{
+"ticker": "CRUS",
+"name": "CIRRUS LOGIC, INC."
+},
+{
+"ticker": "VSH",
+"name": "VISHAY INTERTECHNOLOGY INC"
+},
+{
+"ticker": "MRCY",
+"name": "MERCURY SYSTEMS INC"
+},
+{
+"ticker": "AVT",
+"name": "AVNET INC"
+},
+{
+"ticker": "SLAB",
+"name": "SILICON LABORATORIES INC."
+},
+{
+"ticker": "KLIC",
+"name": "KULICKE & SOFFA INDUSTRIES INC"
+},
+{
+"ticker": "ST",
+"name": "Sensata Technologies Holding plc"
+},
+{
+"ticker": "ENPH",
+"name": "Enphase Energy, Inc."
+},
+{
+"ticker": "UCTT",
+"name": "Ultra Clean Holdings, Inc."
+},
+{
+"ticker": "ACLS",
+"name": "AXCELIS TECHNOLOGIES INC"
+},
+{
+"ticker": "DIOD",
+"name": "DIODES INC /DEL/"
+},
+{
+"ticker": "IPGP",
+"name": "IPG PHOTONICS CORP"
+},
+{
+"ticker": "SYNA",
+"name": "SYNAPTICS Inc"
+},
+{
+"ticker": "POWI",
+"name": "POWER INTEGRATIONS INC"
+},
+{
+"ticker": "VECO",
+"name": "VEECO INSTRUMENTS INC"
+},
+{
+"ticker": "MIR",
+"name": "Mirion Technologies, Inc."
+},
+{
+"ticker": "PI",
+"name": "IMPINJ INC"
+},
+{
+"ticker": "BMI",
+"name": "BADGER METER INC"
+},
+{
+"ticker": "EXTR",
+"name": "EXTREME NETWORKS INC"
+},
+{
+"ticker": "NVTS",
+"name": "Navitas Semiconductor Corp"
+},
+{
+"ticker": "VNT",
+"name": "Vontier Corp"
+},
+{
+"ticker": "LASR",
+"name": "NLIGHT, INC."
+},
+{
+"ticker": "ICHR",
+"name": "ICHOR HOLDINGS, LTD."
+},
+{
+"ticker": "PENG",
+"name": "Penguin Solutions, Inc."
+},
+{
+"ticker": "ITRI",
+"name": "ITRON, INC."
+},
+{
+"ticker": "AMBA",
+"name": "AMBARELLA INC"
+},
+{
+"ticker": "OSIS",
+"name": "OSI SYSTEMS INC"
+},
+{
+"ticker": "SEDG",
+"name": "SOLAREDGE TECHNOLOGIES, INC."
+},
+{
+"ticker": "BHE",
+"name": "BENCHMARK ELECTRONICS INC"
+},
+{
+"ticker": "COHU",
+"name": "COHU INC"
+},
+{
+"ticker": "NATL",
+"name": "NCR Atleos Corp"
+},
+{
+"ticker": "DBD",
+"name": "DIEBOLD NIXDORF, Inc"
+},
+{
+"ticker": "VISN",
+"name": "Vistance Networks, Inc."
+},
+{
+"ticker": "DGII",
+"name": "DIGI INTERNATIONAL INC"
+},
+{
+"ticker": "ATEN",
+"name": "A10 Networks, Inc."
+},
+{
+"ticker": "PBI",
+"name": "PITNEY BOWES INC /DE/"
+},
+{
+"ticker": "WOLF",
+"name": "WOLFSPEED, INC."
+},
+{
+"ticker": "AIP",
+"name": "Arteris, Inc."
+},
+{
+"ticker": "PLUS",
+"name": "EPLUS INC"
+},
+{
+"ticker": "PLAB",
+"name": "PHOTRONICS INC"
+},
+{
+"ticker": "OMCL",
+"name": "OMNICELL, INC."
+},
+{
+"ticker": "AMBQ",
+"name": "Ambiq Micro, Inc."
+},
+{
+"ticker": "CTS",
+"name": "CTS CORP"
+},
+{
+"ticker": "CNXN",
+"name": "PC CONNECTION INC"
+},
+{
+"ticker": "VPG",
+"name": "Vishay Precision Group, Inc."
+},
+{
+"ticker": "HLIT",
+"name": "HARMONIC INC."
+},
+{
+"ticker": "ALNT",
+"name": "ALLIENT INC"
+},
+{
+"ticker": "SKYT",
+"name": "SkyWater Technology, LLC"
+},
+{
+"ticker": "SHLS",
+"name": "Shoals Technologies Group, Inc."
+},
+{
+"ticker": "AOSL",
+"name": "ALPHA & OMEGA SEMICONDUCTOR Ltd"
+},
+{
+"ticker": "NSSC",
+"name": "NAPCO SECURITY TECHNOLOGIES, INC"
+},
+{
+"ticker": "AZTA",
+"name": "Azenta, Inc."
+},
+{
+"ticker": "ARRY",
+"name": "Array Technologies, Inc."
+},
+{
+"ticker": "VYX",
+"name": "NCR Voyix Corp"
+},
+{
+"ticker": "ADTN",
+"name": "ADTRAN Holdings, Inc."
+},
+{
+"ticker": "UMAC",
+"name": "Unusual Machines, Inc."
+},
+{
+"ticker": "SCSC",
+"name": "SCANSOURCE, INC."
+},
+{
+"ticker": "EVLV",
+"name": "Evolv Technologies Holdings, Inc."
+},
+{
+"ticker": "BKSY",
+"name": "BlackSky Technology Inc."
+},
+{
+"ticker": "CRSR",
+"name": "Corsair Gaming, Inc."
+},
+{
+"ticker": "LPTH",
+"name": "LIGHTPATH TECHNOLOGIES INC"
+},
+{
+"ticker": "MITK",
+"name": "MITEK SYSTEMS INC"
+},
+{
+"ticker": "TRNS",
+"name": "TRANSCAT INC"
+},
+{
+"ticker": "SATL",
+"name": "Satellogic Inc."
+},
+{
+"ticker": "MEI",
+"name": "METHODE ELECTRONICS INC"
+},
+{
+"ticker": "NTGR",
+"name": "NETGEAR, INC."
+},
+{
+"ticker": "KE",
+"name": "Kimball Electronics, Inc."
+},
+{
+"ticker": "MRAM",
+"name": "EVERSPIN TECHNOLOGIES INC."
+},
+{
+"ticker": "MLAB",
+"name": "MESA LABORATORIES INC /CO/"
+},
+{
+"ticker": "CLFD",
+"name": "Clearfield, Inc."
+},
+{
+"ticker": "VELO",
+"name": "Velo3D, Inc."
+},
+{
+"ticker": "NVEC",
+"name": "NVE CORP /NEW/"
+},
+{
+"ticker": "ERII",
+"name": "Energy Recovery, Inc."
+},
+{
+"ticker": "OSS",
+"name": "ONE STOP SYSTEMS, INC."
+},
+{
+"ticker": "VREX",
+"name": "Varex Imaging Corp"
+},
+{
+"ticker": "QMCO",
+"name": "QUANTUM CORP /DE/"
+},
+{
+"ticker": "CLMB",
+"name": "Climb Global Solutions, Inc."
+},
+{
+"ticker": "MPTI",
+"name": "M-tron Industries, Inc."
+},
+{
+"ticker": "ALMU",
+"name": "Aeluma, Inc."
+},
+{
+"ticker": "QUIK",
+"name": "QUICKLOGIC Corp"
+},
+{
+"ticker": "ATOM",
+"name": "Atomera Inc"
+},
+{
+"ticker": "ASYS",
+"name": "AMTECH SYSTEMS INC"
+},
+{
+"ticker": "BKTI",
+"name": "BK Technologies Corp"
+},
+{
+"ticker": "GSIT",
+"name": "GSI TECHNOLOGY INC"
+},
+{
+"ticker": "AVNW",
+"name": "AVIAT NETWORKS, INC."
+},
+{
+"ticker": "TBCH",
+"name": "Turtle Beach Corp"
+},
+{
+"ticker": "RELL",
+"name": "RICHARDSON ELECTRONICS, LTD."
+},
+{
+"ticker": "SENS",
+"name": "Senseonics Holdings, Inc."
+},
+{
+"ticker": "LTRX",
+"name": "LANTRONIX INC"
+},
+{
+"ticker": "RFIL",
+"name": "R F INDUSTRIES LTD"
+},
+{
+"ticker": "INTT",
+"name": "INTEST CORP"
+},
+{
+"ticker": "IMMR",
+"name": "IMMERSION CORP"
+},
+{
+"ticker": "ALOT",
+"name": "AstroNova, Inc."
+},
+{
+"ticker": "AMPG",
+"name": "AmpliTech Group, Inc."
+},
+{
+"ticker": "INSG",
+"name": "INSEEGO CORP."
+},
+{
+"ticker": "IPWR",
+"name": "Ideal Power Inc."
+},
+{
+"ticker": "ASTI",
+"name": "Ascent Solar Technologies, Inc."
+}
+]
