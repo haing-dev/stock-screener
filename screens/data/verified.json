@@ -372,8 +372,8 @@
    },
    "sector": {
     "mode": "exclude",
-    "label": "banking, insurance, car making, retail, airlines, wireless telecom and electric and gas utilities",
-    "why": "He keeps a list of industries he does not buy and calls them bad businesses: banks (too much debt), insurers, the car industry, retail, airlines, wireless telecom and utilities that burn fossil fuel. The industry code cannot tell which utilities burn fossil fuel, so all electric and gas utilities are left out.",
+    "label": "banking, insurance, the car industry, retail, airlines, telephone carriers or electric and gas utilities",
+    "why": "He keeps a list of industries he does not buy and calls them bad businesses: banks (too much debt), insurance, the car industry, retail, airlines, wireless telecom and utilities that burn fossil fuel. Where the industry codes draw the line: insurers are the companies that underwrite risk (health plans and insurance brokers stay in); the car industry is car and truck makers, parts, tyres and motorcycles; retail includes online retail. The codes do not separate wireless from other telephone carriers, or utilities that burn fossil fuel from the rest, so all telephone carriers and all electric and gas utilities, power producers included, are left out.",
     "ranges": [
      [
       6020,
@@ -386,14 +386,29 @@
       "Insurance"
      ],
      [
-      6325,
-      6411,
+      6331,
+      6399,
       "Insurance"
      ],
      [
+      3011,
+      3011,
+      "Car industry"
+     ],
+     [
       3711,
-      3716,
-      "Car makers and parts"
+      3711,
+      "Car industry"
+     ],
+     [
+      3714,
+      3714,
+      "Car industry"
+     ],
+     [
+      3751,
+      3751,
+      "Car industry"
      ],
      [
       5200,
@@ -411,9 +426,14 @@
       "Airlines"
      ],
      [
+      4522,
+      4522,
+      "Airlines"
+     ],
+     [
       4812,
-      4812,
-      "Wireless telecom"
+      4813,
+      "Telephone carriers"
      ],
      [
       4911,
@@ -424,10 +444,15 @@
       4924,
       4939,
       "Electric and gas utilities"
+     ],
+     [
+      4991,
+      4991,
+      "Electric and gas utilities"
      ]
     ]
    },
-   "sha": "4b92e43ab17f6104923713454c1a8d11f7c7c9cdc0fe994cb665ca6036401b92"
+   "sha": "4955c0af980760b493523ff59a7c322c786944dce7066394900fa73ea323c490"
   },
   {
    "key": "v_pil",

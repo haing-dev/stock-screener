@@ -216,6 +216,11 @@ the engine only when a screen needs it. The sixteen existing forms do not change
 
 No public form, as in section 7: fep, e04, ltg, rev (analysts' estimates), n1, nown (counts), r36, vol (price history).
 
+As built (2026-12-23, `ver-live-1.1.0`; noted by the independent check): `sg` goes through the same helper as the
+three-year growth figure, so it is missing when the earlier year's sales are zero or below, and -100% when the
+last year's sales are. `opm` is missing when the sales of the last 12 months are zero or below, or when no
+operating income can be read.
+
 **Engine version and hashes.** The hash of a screen covers what decides its list: its criteria, its sector rule and
 the rule constants, under the rule name `ver-live-1.0.0`. Adding forms for measures that a screen does not use
 changes none of these, so the rule name stays, the hash of a screen with unchanged criteria stays, and the code

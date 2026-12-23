@@ -410,12 +410,14 @@ def record(outs, password, rec_dir, old=()):
         first_sha = ((L.get("earlier") or [{}])[0].get("recipe_sha")) or L.get("recipe_sha")
         sha_of = lambda x: x.get("recipe_sha") or first_sha                     # noqa: E731
         if L.get("recipe_sha") != out["recipe_sha"]:    # the rules changed: a new version under the same key
-            L.setdefault("earlier", []).append({"recipe": L.get("recipe"), "recipe_sha": L.get("recipe_sha"),
-                                                "until": out["asof"], "snapshots": len(L["snapshots"]),
-                                                "formations": len(L["formations"])})
+            # (a version number is part of the hash, so the rules cannot come back to an earlier hash)
+            was = L.get("recipe_sha")
+            n_s = sum(1 for x in L["snapshots"] if sha_of(x) == was)
+            n_f = sum(1 for x in L["formations"] if sha_of(x) == was)
+            L.setdefault("earlier", []).append({"recipe": L.get("recipe"), "recipe_sha": was, "until": out["asof"],
+                                                "snapshots": n_s, "formations": n_f})
             log("  record [%s]: the rules changed (%s -> %s); the %d snapshots and %d formations of the earlier rules "
-                "stay in the ledger under their own name" % (key, L.get("recipe"), out["recipe"], len(L["snapshots"]),
-                                                              len(L["formations"])))
+                "stay in the ledger under their own name" % (key, L.get("recipe"), out["recipe"], n_s, n_f))
             L["recipe"], L["recipe_sha"] = out["recipe"], out["recipe_sha"]
             dirty = True
         scan = out["scan"]
@@ -472,6 +474,17 @@ LIVE_KEYS = ("engine", "scan", "price_day", "asof", "y10", "y10_day", "n_univers
              "medians", "rules", "first_formation", "top_n", "top_note", "score", "orders", "universe_note", "companies")
 
 
+def _quarters(out, rec):
+    """The replay quarters of one screen. With a ledger summary, a quarter counts as live record only when the ledger
+    holds a list of that day sealed under the screen's current rules: after a change of the rules, the lists sealed
+    under the earlier rules are not the record of the new ones."""
+    qs = (out.get("replay") or {}).get("quarters") or []
+    if not rec:
+        return qs
+    have = {f["scan"] for f in rec.get("formations") or []}
+    return [dict(q, live=bool(q.get("live") and q["from"] in have)) for q in qs]
+
+
 def site_data(outs, recs=None):
     """the site's payload: the wording of screens/data/criteria.json, the back-test statistics of history.json, and
     for every screen that ran its picks, replay and record summary"""
@@ -489,7 +502,7 @@ def site_data(outs, recs=None):
             live["cols"] = [{"id": i, "h": by[i].get("col") or by[i]["title"], "s": by[i].get("col_sub") or "",
                              "grp": by[i].get("group") or "", "phone": bool(by[i].get("phone"))} for i in out["rules"]]
             rp = out.get("replay")
-            live["replay"] = {"quarters": rp["quarters"], "note": rp.get("note")} if rp else None
+            live["replay"] = {"quarters": _quarters(out, (recs or {}).get(key)), "note": rp.get("note")} if rp else None
             s["live"] = live
             s["record"] = (recs or {}).get(key)
         d["screens"][key] = s
@@ -518,7 +531,7 @@ def status():
             L.append("%s: %s" % (k.replace("_", " "), ", ".join("%s %s" % kv for kv in v.items()) if isinstance(v, dict) else v))
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
-        for q in (out.get("replay") or {}).get("quarters") or []:
+        for q in _quarters(out, rec.get(mod.KEY)):
             L.append("- %s -> %s%s: %d picks of %d eligible%s" % (
                 q["from"], q["to"] or q["through"] or "no return yet", " (live record)" if q.get("live") else "", q["n"],
                 q["n_elig"], "" if COUNTS_ONLY() else "; list %s, eligible universe %s, SPY %s" % (
@@ -528,6 +541,9 @@ def status():
             L += ["", "### Sealed record", "snapshots %d (latest %s), formations %d%s" % (
                 len(r["snapshots"]), r["snapshots"][-1]["scan"] if r["snapshots"] else "none", len(r["formations"]),
                 (": " + ", ".join(f["scan"] for f in r["formations"])) if r["formations"] else "")]
+            for e in r.get("earlier") or []:          # the record of rules that were replaced stays visible
+                L.append("earlier rules %s, replaced %s: %d snapshots, %d formations (kept in the ledger)" % (
+                    e["recipe"], e["until"], e["snapshots"], e["formations"]))
         L.append("")
     return "\n".join(L) if L else "No picks output in this run."
 

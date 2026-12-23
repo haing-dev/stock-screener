@@ -49,8 +49,8 @@ RULE = {
                     "the screen holds.", UP, "Size", "market value"),
     ("size", "-"): ("Size", "A smaller company", "Market value below the middle of its sector, among the companies "
                     "the screen holds.", LOW, "Size", "market value"),
-    ("sg", "+"): ("Business", "Sales grew last year", "Sales growth over the last fiscal year is above the middle of "
-                  "its sector.", UP, "Sales growth", "last year"),
+    ("sg", "+"): ("Business", "Faster sales growth last year", "Sales growth over the last fiscal year is above the "
+                  "middle of its sector.", UP, "Sales growth", "last year"),
     ("opm", "+"): ("Business", "High operating margin", "Operating earnings of the last 12 months against sales are "
                    "above the middle of its sector.", UP, "Op. margin", "of sales"),
 }
@@ -59,8 +59,8 @@ SRC = {"A": "He said it by 2016; his purchases from 2018 on show it",
 TEXT = {
     "v_nyg": {
         "label": "Nygren and Fitch", "short": "They",
-        "one_line": "Companies that are out of favour, cheap on operating earnings and free cash flow, earn well "
-                    "on their capital and are holding their share count down.",
+        "one_line": "Companies that are out of favour, cheap on operating earnings and free cash flow, turn sales "
+                    "into cash, earn well on their capital and are holding their share count down.",
         "why": {"ey": "They value a business on its operating earnings against the price of the whole company, debt "
                       "included, and compare that with similar companies.",
                 "fcfy": "Fitch: the aim is to buy as much future free cash flow as possible for each dollar invested.",
@@ -112,10 +112,10 @@ TEXT = {
                       "companies, not the theme."},
     "v_kan": {
         "label": "Kantesaria", "short": "He",
-        "one_line": "Larger companies with high, steady and rising margins, no loss years, faster growth in sales "
-                    "and earnings per share, little capital spending and no rise in the share count.",
+        "one_line": "Larger companies with high, steady and rising margins, few loss years, faster growth in sales "
+                    "and earnings per share, little capital spending and a share count held down.",
         "why": {"opm": "He says a screen for high operating margins narrows the field to the businesses he wants.",
-                "sg": "He asks for strong growth from the business itself, year after year.",
+                "sg": "He asks for strong growth from the business itself.",
                 "s01": "He will not trade away reliability: value should compound year after year.",
                 "s02": "He wants businesses he can predict, with steady margins.",
                 "gr3": "He wants sales to grow faster than at most companies.",
@@ -133,8 +133,8 @@ TEXT = {
                    "interviews that were read afresh for this version."},
     "v_hoh": {
         "label": "Hohn", "short": "He",
-        "one_line": "Large companies that earn a high return on their capital and have had almost no loss years, "
-                    "outside the industries he calls bad businesses.",
+        "one_line": "Larger companies that earn more on their capital and have had fewer loss years than most of "
+                    "their sector, outside the industries he calls bad businesses.",
         "why": {"roc": "He owns a few businesses of very high quality; the earlier reading of his rules put that as a "
                        "high return on capital.",
                 "s01": "He has no confidence in businesses whose earning power he cannot predict; the earlier reading "

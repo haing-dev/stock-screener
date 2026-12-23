@@ -30,6 +30,7 @@ Public forms of the measures (the WRDS study used Compustat and CRSP; difference
   c04q  diluted share count now / three years ago (split-proof)              b01   net debt / EBITDA (12 months)
   p03   price / highest month-end close of the last 12 months - 1 (panel)    size  market value
   sg    sales of the last fiscal year / the fiscal year before - 1            opm   operating income / sales (12 months)
+        (through base.cagr, as gr3: missing when the year before is zero or below; -100% when the last year is)
 
 Rule name and code version. RULE names the fixed screen rule and is part of every screen's hash, so the hash of a
 screen says exactly which criteria, sector rule and constants decide its list. ENGINE names this code and is written

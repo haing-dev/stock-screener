@@ -249,7 +249,7 @@
    "label": "Nygren and Fitch",
    "sub": "says and does",
    "from": "From what Bill Nygren and Alex Fitch say and what their purchases show (Oakmark)",
-   "one_line": "Companies that are out of favour, cheap on operating earnings and free cash flow, earn well on their capital and are holding their share count down.",
+   "one_line": "Companies that are out of favour, cheap on operating earnings and free cash flow, turn sales into cash, earn well on their capital and are holding their share count down.",
    "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not their own sizing.",
    "rules": [
@@ -559,7 +559,7 @@
    "label": "Kantesaria",
    "sub": "says and does",
    "from": "From what Dev Kantesaria says and what his purchases show (Valley Forge Capital)",
-   "one_line": "Larger companies with high, steady and rising margins, no loss years, faster growth in sales and earnings per share, little capital spending and no rise in the share count.",
+   "one_line": "Larger companies with high, steady and rising margins, few loss years, faster growth in sales and earnings per share, little capital spending and a share count held down.",
    "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
@@ -604,12 +604,12 @@
     {
      "id": "sg",
      "group": "Business",
-     "title": "Sales grew last year",
+     "title": "Faster sales growth last year",
      "plain": "Sales growth over the last fiscal year is above the middle of its sector.",
      "number": "Upper half of its sector",
      "source": "our reading",
      "src": "He says it; his purchases of 2010-2025 show it",
-     "why": "He asks for strong growth from the business itself, year after year.",
+     "why": "He asks for strong growth from the business itself.",
      "col": "Sales growth",
      "col_sub": "last year"
     },
@@ -711,7 +711,7 @@
    "label": "Hohn",
    "sub": "says and does",
    "from": "From what Chris Hohn says and what his purchases show (TCI)",
-   "one_line": "Large companies that earn a high return on their capital and have had almost no loss years, outside the industries he calls bad businesses.",
+   "one_line": "Larger companies that earn more on their capital and have had fewer loss years than most of their sector, outside the industries he calls bad businesses.",
    "universe": "Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, insurers and property companies). Every figure is ranked inside the company's own sector (eleven broad sectors).",
    "form": "The paper portfolio holds the first 20 companies of the list at equal weight and is formed again at each quarter-end. That is the rule of this record, not his own sizing.",
    "rules": [
@@ -719,11 +719,11 @@
      "id": "sector",
      "group": "Sector",
      "title": "Not a sector he avoids",
-     "plain": "The company is not in banking, insurance, car making, retail, airlines, wireless telecom and electric and gas utilities.",
+     "plain": "The company is not in banking, insurance, the car industry, retail, airlines, telephone carriers or electric and gas utilities.",
      "number": "His stated exclusions",
      "source": "his words",
      "src": "He states it; his purchases keep to it",
-     "why": "He keeps a list of industries he does not buy and calls them bad businesses: banks (too much debt), insurers, the car industry, retail, airlines, wireless telecom and utilities that burn fossil fuel. The industry code cannot tell which utilities burn fossil fuel, so all electric and gas utilities are left out.",
+     "why": "He keeps a list of industries he does not buy and calls them bad businesses: banks (too much debt), insurance, the car industry, retail, airlines, wireless telecom and utilities that burn fossil fuel. Where the industry codes draw the line: insurers are the companies that underwrite risk (health plans and insurance brokers stay in); the car industry is car and truck makers, parts, tyres and motorcycles; retail includes online retail. The codes do not separate wireless from other telephone carriers, or utilities that burn fossil fuel from the rest, so all telephone carriers and all electric and gas utilities, power producers included, are left out.",
      "col": "Sector",
      "col_sub": ""
     },

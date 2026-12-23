@@ -284,7 +284,7 @@ PIN_SPEC = {
              "v_rob": "d0cba572701eda93e3261390f6756aeacefa0e56bc7e9c1bfaac0f8808eb75f5",
              "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
              "v_kan": "ffceda220b5c0863053f04555216730a60514cdebe9d5796147ee37195bc4f5a",
-             "v_hoh": "4b92e43ab17f6104923713454c1a8d11f7c7c9cdc0fe994cb665ca6036401b92",
+             "v_hoh": "4955c0af980760b493523ff59a7c322c786944dce7066394900fa73ea323c490",
              "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
             }
 PIN_V1 = {
@@ -294,7 +294,7 @@ PIN_V1 = {
              "v_pil": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
             }
 PIN_CODE = {
-             "screens/ver.py": "1a90f1db5a55fd23e98def6ec0c4b3e115a500ff10babcc029e67c0160b999f5",
+             "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
              "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
              "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
             }
@@ -311,10 +311,17 @@ for x in SPEC["screens"]:                                  # a second version na
 assert ver.RULE == "ver-live-1.0.0" and ver.ENGINE == "ver-live-1.1.0" and ALLV[0].VERSION == ver.ENGINE
 hoh = [x for x in SPEC["screens"] if x["key"] == "v_hoh"][0]                     # a stated exclusion as the sector rule
 assert hoh["sector"]["mode"] == "exclude" and ALLV[4].RULES[0] == "sector"
-for sic, why in ((6022, "Banks"), (6331, "Insurance"), (3711, "Car makers and parts"), (5311, "Retail"), (5961, "Retail"),
-                 (4512, "Airlines"), (4812, "Wireless telecom"), (4911, "Electric and gas utilities"), (4931, "Electric and gas utilities"),
-                 (6324, None), (5812, None), (4813, None), (4941, None), (7372, None), (6211, None), (4513, None)):
+for sic, why in ((6022, "Banks"), (6311, "Insurance"), (6321, "Insurance"), (6331, "Insurance"), (6399, "Insurance"),
+                 (3711, "Car industry"), (3714, "Car industry"), (3011, "Car industry"), (3751, "Car industry"),
+                 (5311, "Retail"), (5500, "Retail"), (5961, "Retail"), (4512, "Airlines"), (4522, "Airlines"),
+                 (4812, "Telephone carriers"), (4813, "Telephone carriers"), (4911, "Electric and gas utilities"),
+                 (4931, "Electric and gas utilities"), (4991, "Electric and gas utilities"),
+                 # what stays in: health plans, insurance brokers, truck bodies and motor homes, restaurants, air
+                 # couriers and airports, gas pipelines, water, cable, software, brokers and asset managers
+                 (6324, None), (6411, None), (3713, None), (3716, None), (5812, None), (4513, None), (4581, None),
+                 (4922, None), (4941, None), (4841, None), (7372, None), (6211, None), (6282, None)):
     assert ALLV[4].sector_fail(sic) == why, (sic, ALLV[4].sector_fail(sic), why)
+assert " or electric and gas utilities" in CRITJ["screens"]["v_hoh"]["rules"][0]["plain"]
 for fn, want in PIN_CODE.items():
     with open(os.path.join(ROOT, fn), "rb") as f:
         assert hashlib.sha256(f.read()).hexdigest() == want, "%s changed: a frozen screen's code (see the pin's comment)" % fn
@@ -500,6 +507,40 @@ for c in o5["v_test"]["companies"]:
         c["rank"] -= 1
 r5 = run.record(o5, "pw-one", rdv)["v_test"]
 assert r5["changes"]["since"] == "2027-01-15" and len(r5["snapshots"]) == 2 and len(r5["earlier"]) == 1, r5
+# the list of 2026-12-31 was sealed under the first rules: it is live record for them, not for the second rules
+assert run._quarters(o2["v_test"], recv["v_test"])[-1]["live"] and not run._quarters(o4["v_test"], r4)[-1]["live"]
+assert run._quarters(o4["v_test"], None) == o4["v_test"]["replay"]["quarters"]            # no ledger: as the replay says
+o6 = json.loads(json.dumps(o5))                            # a second change: each earlier entry counts its own rules only
+o6["v_test"]["recipe"], o6["v_test"]["recipe_sha"], o6["v_test"]["scan"] = "says_and_does_v_test_v3", "e" * 64, "2027-01-25"
+r6 = run.record(o6, "pw-one", rdv)["v_test"]
+assert [(e["recipe"][-2:], e["snapshots"], e["formations"]) for e in r6["earlier"]] == [("v1", 2, 1), ("v2", 2, 0)], r6["earlier"]
+assert len(r6["snapshots"]) == 1 and r6["changes"] is None
+run.write_json(os.path.join(run.OUT, "record.json"), {"v_test": r6})          # the status text names the replaced rules
+st6 = run.status().split("## v_test")[1]
+assert "earlier rules says_and_does_v_test_v1, replaced" in st6 and "earlier rules says_and_does_v_test_v2, replaced" in st6, st6[-400:]
+assert "(live record)" not in st6 and "snapshots 1" in st6          # the list sealed under the first rules is not theirs
+os.remove(os.path.join(run.OUT, "record.json"))
+# the path of 2026-12-23: a ledger written before screens-1.2.1 (snapshots without a recipe hash), then a change of
+# the rules on the same scan day
+rd3 = os.path.join(tmp, "rec_legacy")
+os.makedirs(rd3)
+leg = {"v": 3, "screens": {"v_test": {"recipe": "says_and_does_v_test_v1", "recipe_sha": "a" * 64, "formations": [], "snapshots": [
+    {"scan": "2027-01-14", "written": "2027-01-14", "engine": "ver-live-1.0.0", "y10": 0.04, "picks": [{"c": "1", "t": "AAA", "px": 9.0, "rank": 1}]},
+    {"scan": "2027-01-15", "written": "2027-01-15", "engine": "ver-live-1.0.0", "y10": 0.04, "picks": [{"c": "2", "t": "BBB", "px": 9.0, "rank": 1}]}]}}}
+with open(os.path.join(rd3, "ledger.bin"), "wb") as f:
+    f.write(Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).seal(leg))
+o7 = {"v_test": json.loads(json.dumps(o4["v_test"]))}       # the second rules, scan 2027-01-15
+r7 = run.record(o7, "pw-one", rd3)["v_test"]
+assert r7["changes"] is None and [x["scan"] for x in r7["snapshots"]] == ["2027-01-15"], r7
+assert [x["scan"] for x in r7["formations"]] == ["2026-12-31"]     # no list of that day was sealed before: the new rules form it
+assert r7["earlier"] == [{"recipe": "says_and_does_v_test_v1", "until": o7["v_test"]["asof"], "snapshots": 2, "formations": 0}], r7["earlier"]
+with open(os.path.join(rd3, "ledger.bin"), "rb") as f:
+    led7 = Sealer("pw-one", os.path.join(run.DATA, "site_salt.json")).open(f.read())["screens"]["v_test"]
+assert led7["snapshots"][:2] == leg["screens"]["v_test"]["snapshots"] and len(led7["snapshots"]) == 3      # the old ones untouched
+assert led7["earlier"][0]["recipe_sha"] == "a" * 64 and led7["snapshots"][2]["recipe_sha"] == "f" * 64
+assert led7["formations"][0]["recipe_sha"] == "f" * 64 and run._quarters(o7["v_test"], r7)[-1]["live"]
+r8 = run.record(o7, "pw-one", rd3)["v_test"]                 # a second run the same day changes nothing
+assert r8 == r7
 os.environ["SCREENS_COUNTS_ONLY"] = "1"
 assert "SPY" not in run.status() and "picks of" in run.status()
 del os.environ["SCREENS_COUNTS_ONLY"]
