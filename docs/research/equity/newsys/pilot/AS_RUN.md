@@ -31,3 +31,10 @@ when the first scoring run was started (its agent sees no outcome and its files 
 arrives it is added in a later commit and the scoring run is repeated unchanged.
 Fable forecasters noted in 'outside' (8 companies) that the project notes loaded into every agent state the S&P 500
 index fund's return to November 2026; they report not using it. No company-level fact after 30 June 2026 was reported.
+
+Later the same day: the Fable probe finished (it had been running 32 minutes) and its two files were added unchanged;
+the scoring run was repeated. Scoring runs: 51391070576 (first), 51391637124 (section C added: descriptive, written
+after the first run, forecast files untouched), and the run after this commit (Fable probe included).
+Leaks in the pack builder reported by the Fable probe agent: the field lists are in order of market value at the
+formation date (as-of information, but more than "name only"), and company names are the current ones, not the names
+on the as-of day (one name shows a takeover that closed later). To be fixed in the builder before any further use.

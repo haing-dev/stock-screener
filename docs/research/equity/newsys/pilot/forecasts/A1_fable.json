@@ -1,0 +1,17 @@
+{
+"AAPL": 0.54, "NVDA": 0.59, "AVGO": 0.58, "CSCO": 0.53, "IBM": 0.54, "TMO": 0.49, "AMD": 0.51, "TXN": 0.49, "QCOM": 0.49, "DHR": 0.49,
+"ANET": 0.57, "AMAT": 0.51, "PANW": 0.54, "ADI": 0.51, "MRVL": 0.57, "MU": 0.53, "LRCX": 0.51, "INTC": 0.46, "KLAC": 0.53, "APH": 0.57,
+"DELL": 0.55, "MSI": 0.54, "FTNT": 0.54, "ROP": 0.50, "NXPI": 0.48, "TEL": 0.51, "VRT": 0.57, "AME": 0.52, "ROK": 0.49, "MCHP": 0.45,
+"HPQ": 0.48, "MPWR": 0.51, "HPE": 0.51, "KEYS": 0.52, "ON": 0.46, "FTV": 0.50, "VLTO": 0.52, "NTAP": 0.52, "HUBB": 0.54, "WDC": 0.54,
+"TER": 0.53, "PSTG": 0.55, "FSLR": 0.49, "STX": 0.54, "SMCI": 0.46, "TRMB": 0.53, "JBL": 0.53, "FLEX": 0.55, "FFIV": 0.53, "COHR": 0.56,
+"SWKS": 0.45, "LOGI": 0.50, "JNPR": 0.48, "CIEN": 0.56, "CRDO": 0.55, "SNX": 0.52, "MTSI": 0.55, "FN": 0.53, "LSCC": 0.49, "MKSI": 0.51,
+"QRVO": 0.45, "AMKR": 0.49, "BMI": 0.53, "CGNX": 0.48, "ARW": 0.48, "LITE": 0.56, "RMBS": 0.53, "VNT": 0.50, "NXT": 0.51, "CRUS": 0.51,
+"SITM": 0.54, "ITRI": 0.53, "SMTC": 0.54, "AVT": 0.48, "AEIS": 0.52, "PLXS": 0.53, "PI": 0.53, "ST": 0.47, "SANM": 0.53, "SLAB": 0.50,
+"ALGM": 0.47, "MIR": 0.53, "POWI": 0.48, "ESE": 0.53, "FORM": 0.50, "IPGP": 0.46, "AMBA": 0.51, "DIOD": 0.47, "PAR": 0.52, "KLIC": 0.49,
+"MRCY": 0.51, "NATL": 0.52, "VSH": 0.45, "AZTA": 0.48, "VIAV": 0.51, "EXTR": 0.51, "VICR": 0.48, "OMCL": 0.49, "VYX": 0.47, "PLUS": 0.51,
+"CNXN": 0.50, "MXL": 0.47, "BHE": 0.52, "UCTT": 0.49, "CTS": 0.51, "INFN": 0.41, "HLIT": 0.48, "VECO": 0.49, "PLAB": 0.49, "ATEN": 0.51,
+"PBI": 0.51, "NSSC": 0.48, "COHU": 0.47, "SCSC": 0.51, "COMM": 0.49, "DGII": 0.51, "ICHR": 0.49, "AOSL": 0.47, "PENG": 0.50, "ACMR": 0.47,
+"TRNS": 0.49, "AIOT": 0.48, "ERII": 0.47, "NTGR": 0.50, "MLAB": 0.48, "CTLP": 0.51, "CRSR": 0.47, "ADTN": 0.49, "SKYT": 0.46, "VREX": 0.47,
+"CLMB": 0.52, "LASR": 0.48, "MITK": 0.48, "AEHR": 0.45, "FARO": 0.49, "KE": 0.47, "CLFD": 0.47, "MEI": 0.44, "AIP": 0.48, "ATOM": 0.43,
+"BKSY": 0.45, "IMMR": 0.47, "QMCO": 0.31, "AVNW": 0.48, "KEQU": 0.50, "QUIK": 0.46, "MPTI": 0.50, "AMPG": 0.37, "KSCP": 0.37
+}
