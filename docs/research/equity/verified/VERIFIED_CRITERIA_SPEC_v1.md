@@ -190,3 +190,35 @@ of `purchases/said_profile_v1.csv` stay in as in version 1.
   prints counts only.
 - Limit, as before: the project's handoff file is loaded into every agent. It now holds the pooled result of version
   1 and how many criteria each screen has, not which criteria and no purchase figure of any investor.
+
+### 10a. Public forms of the measures the live engine does not compute yet (registered 2026-12-23)
+
+Registered after the first readers of version 2 had finished and before any second-reader answer was applied to a
+verdict: no verdict of version 2 was known. Version 1 built a public form only for the sixteen measures its screens
+use. Version 2 can verify criteria on other measures, so the form of each remaining measure is fixed here, following
+the purchase study's definition as closely as SEC filings as filed and the price panel allow. A form is built into
+the engine only when a screen needs it. The sixteen existing forms do not change.
+
+| measure | in the purchase study | public form |
+|---|---|---|
+| sg | sales of the last four quarters against the four before | sales of the last fiscal year / the fiscal year before - 1 |
+| opm | operating margin | operating income of the last 12 months / sales of the last 12 months (operating income as in `ey`, with its fall-back) |
+| gm | gross margin | gross profit of the last 12 months / sales of the last 12 months; gross profit as reported, else sales - cost of revenue, else missing |
+| roe | net income / average common equity | net income of the last 12 months / shareholders' equity at the latest balance sheet; missing when equity is not positive |
+| lev | net debt / assets | net debt (as in `ey`) / total assets at the latest balance sheet |
+| ag | asset growth over four quarters | total assets at the last fiscal year-end / the year before - 1 |
+| acc | (net income - cash from operations) / average assets | the same over the last 12 months, against total assets at the latest balance sheet |
+| sp | sales / enterprise value | sales of the last 12 months / (market value + net debt); missing when that sum is not positive |
+| dgm | change in gross margin over four quarters | gross margin of the last fiscal year - the fiscal year before |
+| dy | dividends per share of four quarters / price | dividends paid in the last fiscal year / market value; a company with a cash-flow statement and no dividend line counts as paying none |
+| mom, p02 | return of months t-11..t-1, t-5..t-1 | from the panel's month-end closes if the panel carries the months needed; else no public form in this version |
+| pio | Piotroski score (nine signals) | no public form in this version (not built) |
+
+No public form, as in section 7: fep, e04, ltg, rev (analysts' estimates), n1, nown (counts), r36, vol (price history).
+
+**Engine version and hashes.** The hash of a screen covers what decides its list: its criteria, its sector rule and
+the rule constants, under the rule name `ver-live-1.0.0`. Adding forms for measures that a screen does not use
+changes none of these, so the rule name stays, the hash of a screen with unchanged criteria stays, and the code
+version shown in every snapshot becomes `ver-live-1.1.0` (the test pin of the engine file is updated and the change
+logged). Before the new code is used, the sixteen existing figures are compared, old code against new, on the test
+companies: they must be identical.

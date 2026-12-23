@@ -1345,3 +1345,11 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
     Robotti; same second reader, same verdict rule on the same purchase tables, same screen rule; a screen whose
     criteria change becomes version 2 and replaces version 1 before the first formation; every new or changed screen
     adds one try; no return decides anything.
+    **11a. Public forms fixed before the verdicts (2026-12-23).** The first readers of version 2 finished (227
+    documents, 1,960 statements, every quote found by the script, 594 statements mapped to a measure). Before any
+    second-reader answer was applied and before the reconciliation of version 2 was run, the public form of every
+    measure the live engine does not compute yet was fixed in the specification (section 10a: sg, opm, gm, roe, lev,
+    ag, acc, sp, dgm, dy; mom and p02 only if the panel carries the months; pio not built), following the purchase
+    study's definitions. A form is built only when a screen needs it; the sixteen existing forms and the hashes of
+    screens whose criteria do not change stay as they are. One clarification was given to the second readers in the
+    task text, not in the brief: a statement about why he shorts a stock is not a statement about what he buys.
