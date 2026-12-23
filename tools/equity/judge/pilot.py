@@ -731,6 +731,19 @@ def cmd_score(fdir, out):
         fig["return on capital"], xr, [fig["12m price change"]]))
     L.append("gross margin with the excess return after taking out 12m price change: %s" % partial(
         fig["gross margin"], xr, [fig["12m price change"]]))
+    L.append("memory probes against size (the lists were in order of market value): rank corr of the forecast with "
+             "size, of size with the return above the median, and of the forecast with that outcome after taking out size:")
+    for tag, prow_, pret_ in (("A1", O["prow"], O["pret"]), ("A2", O["rows"], O["ret"])):
+        m_ = med(list(pret_.values()))
+        y_ = {r["tk"]: (1.0 if pret_[r["cik"]] > m_ else 0.0) for r in prow_}
+        sz = {r["tk"]: r.get("mc") for r in prow_}
+        ks0 = [k for k in sz if sz[k] is not None]
+        L.append("  %s size with the outcome: %s" % (tag, fmt(spear([sz[k] for k in ks0], [y_[k] for k in ks0]))))
+        for pth in sorted(glob.glob(os.path.join(fdir, "%s_*.json" % tag))):
+            f_ = {k: v for k, v in json.load(open(pth)).items() if isinstance(v, (int, float))}
+            ks1 = [k for k in f_ if k in sz and sz[k] is not None]
+            L.append("  %-12s with size %s | with the outcome after taking out size %s" % (
+                os.path.basename(pth)[:-5], fmt(spear([f_[k] for k in ks1], [sz[k] for k in ks1])), partial(f_, y_, [sz])))
     L.append("new conviction holders (count) with size: %s" % (fmt(spear(*zip(*[(newc[k], fig["size"][k]) for k in newc if fig["size"].get(k)]))) if newc else "n/a"))
     open(os.path.join(out, "status.md"), "w").write("\n".join(L) + "\n")
     log("\n".join(L))
