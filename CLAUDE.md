@@ -1001,6 +1001,22 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   tools/gm_live/workflows/*.d6, tests/gm_d6_smoke.py 53 checks, note docs/research/global_macro/d6_build/BUILD_D6.md;
   gm_d2_check.yml no longer starts on push; SPLICE_M None = not switched on); checks/CHECK_D6_CODE.md running; then the
   ONE check run by hand, then ask the user with the numbers.
+  2026-12-23 (later): PART 4 RECHECK 08c0347 = APPROVED FOR THE SECOND DRY CYCLE AND SWITCH-ON, WITH CORRECTIONS
+  (cocoa voiding confirmed correct and required); 4.20 item 9 (eda715a) = recheck texts R1, R2, R4 + R5; item 5 now
+  says the board tile em_fx (average of ZAR, INR, KRW, MXN, BRL; part 1, public since 7 Dec) holds the rupee, a
+  set-aside currency: by the seal ruling a multi-market composite gets a NOTE in B3's registration (ruling S2), not a
+  flag; add em_fx to that composites list at B3 stage 3. Builder running for R5-R8 (forecasts-1.1.1: board block in
+  the read pack, banned forms, LIMITS text, draft header). SECOND DRY CYCLE REQUIRED before switch-on: reminder
+  scheduled for 2026-12-27 18:00 UTC (send_later trig_01XK8ayxr2wCyR4aUUM7HEnF, own follow-up; reading list = recheck
+  section 6). After the 2027-01-02 run: read forecast-status:status.md and monitor-record (29 situation rows, manifest,
+  no forecasts_cycles rows); if that weekly push fails, cycle 1 will not run.
+  D6 CODE CHECK e650652 = APPROVED WITH CORRECTIONS: NOT to run before M1 (a broken Bank workbook is a source failure,
+  not a code fault), M2 (the check run's verdict kept per run id, no force-push, re-runs refused), M3 (--d6 without
+  --dry-run refused while SPLICE_M is None); corrections builder running (clone agents/d6_fix), then a recheck of those
+  diffs, then the one run. RISK2 CODE CHECK 537b1d3 = APPROVED WITH CORRECTIONS: M1 (gate (a) job must demand
+  difference 0, not the engine tolerances), M2 (trials.csv checked before any input is built); corrections builder
+  running (clone agents/risk2_fix; corrected PC jobs get NEW names gm_risk2_gate_a_v2 / gm_risk2_v2; v1 never queued),
+  then a recheck of the diffs, then the PC jobs.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
