@@ -316,7 +316,7 @@ def leaders(S, k):
     c = 0
     for nm in ("ITB", "IYT", "XRT"):
         w_ = [S.vk(nm, j) for j in range(k - 251, k + 1)]
-        if w_[-1] is None or all(x is None for x in w_):
+        if w_[-1] is None or w_[0] is None:   # S5 (1.1.0): full look-back required
             return None
         if w_[-1] <= 0.8 * max(x for x in w_ if x is not None):
             c += 1
@@ -586,7 +586,7 @@ def main(quick=False):
     origins += [k for k, d in enumerate(S.cal) if d.year in (1996, 2003, 2009) and (d.month >= 10 or d.month == 1)]
     origins = sorted(set(origins))
     mism, tot, per = 0, 0, {}
-    for ev in ev_all["events"]:
+    for ev in E.effective(ev_all)["events"] if hasattr(E, "effective") else ev_all["events"]:
         n_ev = bad_ev = 0
         for hl in [str(h) for h in ev["horizons"]]:
             for i in origins:

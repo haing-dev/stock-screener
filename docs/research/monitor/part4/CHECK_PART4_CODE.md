@@ -329,3 +329,242 @@ dates the code assumes inflation and jobs figures were known on a fixed day afte
 their actual first publication date; (3) the GitHub access key reaches more workflow steps than allowed, and a cycle
 whose upload fails could later be uploaded late without being marked late. The trial run (dry cycle) is safe to start
 now, as long as it starts within four days of the last market close in the data store.
+
+## RECHECK of forecasts-1.1.0 and section 4.20 (2026-12-23)
+
+Scope: commits 0990289 (code and both workflow files), f7571db (tests, stub, BUILD_PART4 "After the code check") and
+MONITOR_PROTOCOL part 4 section 4.20 (0287de9). Same limits as the first check: invented data and the stub CLI only,
+no workflow started, no forecast and no outcome on real data. The only real data read was the dry-cycle branch
+forecast-dry, to look for cocoa, and the raw monitor store, to trace which files the board computation opens.
+Scripts in tools/forecast_power/check/: the five scripts from the first check, re-run (indep_resolver.py now uses
+`effective()` and the S5 look-back), planted_defects.py (P18 and P20 plants re-aimed at 1.1.0; the builder's suite is
+now run with all of its `t_` functions), and two new ones, cocoa_check.py and workflow_check.py.
+
+### Verdict: APPROVED FOR THE SECOND DRY CYCLE AND SWITCH-ON, WITH CORRECTIONS
+
+No code defect blocks the second dry cycle. Switch-on needs four short 4.20 lines first (R1-R4 below; text only, no
+code, rule-change count stays 0). One code or text item (R5) must be closed before the first monthly read
+(2027-01-09), not before switch-on.
+
+### 1. Section 4.20
+
+- Items 1-4: pasted faithfully. I compared them word for word with my texts for M1, M2, M3 and S1 in section 2 of this
+  file. Items 6-8 (first dates by month, the dry-cycle reading of first dates, switch-on as one commit) are
+  clarifications of rules already written. None of items 1-8 changes a registered rule after a result: no cycle, answer
+  or outcome exists yet, so the monitor rule-change count of 0 is right.
+- Item 5 (cocoa): **ruling: correct, but the text is incomplete.**
+  - Voiding the two events is required, not optional. Cocoa (London and New York) is one of the 45 set-aside markets.
+    A usual rate or a trend rate of CC_F is a statistic of its history, and STAGE1_DATA_CHECK.md says none may be
+    computed before the B3 run.
+  - Doing it through void.json (sha of events_v1.json unchanged) instead of an events_v2 is acceptable before any
+    logged cycle. 4.2's rule for later event changes is untouched.
+  - (a) No cocoa value is fetched, stored, opened or turned into a rate (cocoa_check.py, synthetic cocoa files planted in
+    both stores):
+    - A1 PASS: prepare opens no cocoa file, the sheet has no CC_F, 40 events, no cocoa rate.
+    - A2 PASS: `Data.rows('CC_F')` is refused.
+    - A3 PASS: fetch asks for 40 downloads, none of them cocoa, and writes no cocoa file.
+    - A4 PASS: taking one void id out of void.json while CC_F stays refused stops the cycle.
+    - A5: editing BOTH lists brings the event back. Only review and the test that pins void.json guard against that,
+      which is acceptable for a file under review.
+    - A6 PASS: the board computation, run on the real raw store with research/Y_CC_F.csv present, opens no cocoa file.
+  - (b) Card 5's playbook text ("base metals or cocoa") and the cocoa free question are words, not values. Acceptable:
+    no script resolves or scores a logged-only question (score.py reads only the scored events; resolve.py has no entry
+    for logged-only ids). On forecast-dry, card5_free.json holds model-written cocoa answers to card5-Q7, Q9 and Q10.
+    Their figures come from the model's memory, not from our data, so they are not a statistic computed by the project.
+    They must stay unscored, which is the rule already.
+  - (c) Other set-aside series. Checked:
+    - the 46 series of events_v1;
+    - data.EXTRA (FEDFUNDS, IWM, XLK, XLY, XLF, HYG, EEM);
+    - every board tile shown on the sheet;
+    - the fetch list.
+
+    None is one of the 11 alternative commodities or 19 EM bond yields. HG_F (copper), DCOILWTICO (WTI), DEXUSEU and
+    DEXJPUS are book markets. DTWEXBGS is the Fed's published broad index. EEM and HYG are not on either list. **One
+    exception:** the sheet's board block shows part 1's tile **em_fx** (average 12-month change of ZAR, **INR**, KRW,
+    MXN and BRL). INR is a set-aside currency, and the tile is also written weekly to board_ledger.csv. Part 4 computes
+    nothing new here: it is part 1's public output, published on the board since 2026-12-07. But item 5's sentence "No
+    other series ... belongs to a set-aside market" is not true of the sheet as a whole. Replace the last three
+    sentences of item 5 from "Scored events: 40" on with:
+
+    > Scored events: 40 (card 5: four). No other series of events_v1.json, and no series the forecast code fetches,
+    > belongs to a set-aside market (copper and WTI are in the book). The sheet's board block repeats part 1's tiles as
+    > published; one of them, em_fx, averages five emerging currencies including the Indian rupee, which is on the
+    > set-aside list. Part 4 computes nothing from it beyond what part 1 publishes, and no event reads it; whether part 1
+    > may keep the rupee in that tile is a question for part 1 and the B3 seal, not for part 4. The power check's ranges
+    > (4.8 item 8) were computed with 42; two fewer events of one card do not change any rule, and the first
+    > descriptive report (13 cycles) restates them.
+
+    Flag for the lead: em_fx and the B3 seal (referee of the seal entry). This is not a part-4 defect.
+  - (d) forecast-dry holds no cocoa value: the cocoa events were not asked, usual_n is 0, CC_F reads "no observation",
+    and no ledger row names cocoa.
+  - (e) No part-4 path reads macro-data research/Y_CC_F.csv. Data maps only the monitor and forecast directories, the
+    board trace opened no cocoa file, and a grep of macro/monitor, situations and views finds no cocoa reader.
+
+### 2. M1-M3 and S1-S11
+
+All closed as written or as amended by 4.20:
+- Builder's suite: 199 checks pass, 0 fail.
+- My scripts, re-run against 1.1.0:
+  - indep_resolver --quick: AGREES, 0 mismatches, 0 baseline differences. The first re-run differed on C1_LEADERS_DOWN
+    only because my copy still lacked S5; after adding S5 it agrees.
+  - indep_labels: 0 of 28 differ.
+  - h10_and_edges: D1 "no reading" and fallback to the usual rate for C1_USD_DOWN, C2_EUR_UP and C2_YEN_UP; C3's choice
+    set has no early currency; D2: 0 origins before the 252-day window is full; D3 truncation PASS at 4 cuts.
+  - remake_check: FROZEN KEPT.
+- S3: the strict init check (`tools == []` and `mcp_servers == []`) is in check_run.
+- S7 is only partly met. BANNED_FORMS is enforced, but the writer prompt lists only BANNED, so the writer is told one
+  set and refused on a larger one (bull, bear, uncertain, "risk on" ...). Cost only: more script-written reads. R6 below.
+- The new ledger column trend_note follows from 4.20 item 1. It is not in the 4.12 table, so R4 adds a line.
+
+Planted defects. P05, P06, P07, P11, P12, P17, P19 and P23 are now caught by the builder's own suite:
+- P05, P06 and P07 by t_rates_and_labels_planted;
+- P11 and P12 by its Holm and two-baseline checks;
+- P17 by t_ai_more;
+- P19 by t_workflow_security;
+- P23 by t_push_and_history.
+
+The re-aimed P18 (OAuth token added to the fetch step) and P20 (banned forms no longer refused) are caught too.
+P01-P04, P08-P10, P13-P16, P21, P22 and P24 were already caught at 1.0.0 and still are (planted_defects.py, logs
+planted4/pl_*). All 24 are now caught by the builder's suite alone.
+
+### 3. The builder's five open points
+
+1. Answer rows' late flag set at write time; the second 'late' cycles row written at push: **fine.**
+   score.on_time_cycles drops every cycle with a 'late' cycles row, so a cycle pushed after the deadline never
+   decides, whatever its answer rows say. When the page is built, it must take lateness from the cycles rows.
+2. Marker file in $RUNNER_TEMP: **fine.** The marker only has to live for the run. A new run starts with no marker,
+   and marker-ok then blocks nothing because no cycle commit is pending.
+3. The read pack lacks "the board (this run)" (4.11 item 2): **must be closed before the first read (2027-01-09), not
+   before switch-on.** R5: either add the board block (group scores and tiles as shown on the sheet) to the pack as
+   tokens, or add a 4.20 line: "4.11 item 2: the read pack carries the board as the sheet shows it (12 group scores and
+   tiles of classes A-B, as tokens); no other board figure." The second option still needs that code. Choosing to drop
+   the board from the read instead would be a change to 4.11 and needs the change procedure.
+4. The monitor job's views step keeps job-level GH_TOKEN: **fine.** 4.5 item 10 and M3 are about part 4's steps. The
+   monitor job is part 3's and is unchanged apart from the run-start step (see R2).
+5. LIMITS text "Front-futures series (copper, cocoa)": **needs a 4.20 line (R1)**, and the same words in
+   score.py:254 when next touched (the text goes into forecasts.json).
+
+### 4. M3 in both workflows
+
+workflow_check.py: FINDINGS none.
+- forecast_dry.yml pushes only to HEAD:forecast-dry and "$B:$B" with B=forecast-dry-status. Every push form was
+  checked, including refs/heads/..., and the test now catches a planted monitor-record push.
+- No step that holds CLAUDE_CODE_OAUTH_TOKEN also holds GH_TOKEN, and no token is written to $GITHUB_ENV. The
+  forecasts job checks out with persist-credentials false.
+- The draft equals the live monitor_week.yml plus exactly these declared additions:
+  - header comment;
+  - workflow_dispatch input forecast_dry;
+  - monitor job outputs raw_pushed and run_start;
+  - first monitor step "Run start" (echo run_start to GITHUB_OUTPUT);
+  - id rawstore and `echo "raw_pushed=true"` at the end of "Save raw store to branch monitor-data";
+  - the forecasts job.
+
+  Nothing else in the monitor job differs.
+
+### 5. Parts 1-3
+
+git diff 3ef9b80..f7571db touches only macro/forecasts/**, tests/forecasts_*, the two workflow files, part-4 docs,
+MONITOR_PROTOCOL 4.20 and macro/CHANGES.md. Nothing under macro/monitor, macro/views, situations, gm or gm_site is
+changed. monitor_smoke, views_smoke and gm_site_smoke pass. Full tests/run_tests.py: 1,319 ok and 1 FAILED, the known gm_sources_smoke T6 (local holidays), as at the baseline; FORECASTS SMOKE OK.
+
+### 6. Second dry cycle: REQUIRED before switch-on
+
+The corrected path has never run on a runner:
+- "no reading" lines and trend_note;
+- 40 events;
+- the strict init check;
+- the scenario skip;
+- the new read pack and its states;
+- check_history in the manifest.
+
+Start it by hand (`gh workflow run forecast_dry.yml --ref main`) within 4 New York days of the last ^GSPC date on
+monitor-data, e.g. after the Saturday 26 Dec weekly run, by Mon 28 Dec. Read, besides the list in section 8:
+1. status.md: SHEET_VERSION sheet-1.1.0, forecasts-1.1.0, 40 events, "void from the start: C5_COCOA_UP,
+   C5_COCOA_TREND_GOES_ON", no fetch line for CC.
+2. Every init record: tools [] and mcp_servers []. Every run valid. A single invalid run must give the reason text
+   (the strict check must not fail on a key the CLI spells differently).
+3. sheet.md / frozen.json: C1_USD_DOWN, C2_EUR_UP and C2_YEN_UP show "today: no reading", with trend rate = usual rate
+   and trend_note filled. C3_MOVE_EXTENDS chooses only among markets with a value at o.
+4. Ledger rows (dry): the trend_note column present. On real data, no cocoa row and no CC_F in sheet.json's series
+   block.
+5. The read: the pack contains the analysts' means, views_near and the views score line as tokens, and "changes since
+   the last read" reads "first read". Source writer or script, with the reason when script.
+6. forecasts_manifest.json on forecast-dry carries check_history with the ledgers' hashes.
+7. Cost: ai_calls <= 26; tokens and minutes within 4.14. The first dry cycle used 0.59M tokens and about 5 minutes.
+
+The push split and the weekly push cannot be exercised by the dry workflow. The weekly push is first exercised by the
+2027-01-02 live run (no cycle). The cycle push and the late-at-push rule are first exercised at cycle 1. They are covered
+meanwhile by the suite's bare-repository test.
+
+### 7. Switch-on steps
+
+**Safe as written** (BUILD_PART4 "Switch-on"), after R1-R4 are in 4.20 and the second dry cycle has been read:
+- copy macro/forecasts/workflows/monitor_week.yml.part4 over .github/workflows/monitor_week.yml;
+- set `"switch_on_saturday": "2027-01-09"` in macro/forecasts/config.json;
+- make ONE commit with "[skip actions]" in its first line, before Sat 2027-01-02.
+
+Why it is safe:
+- "[skip actions]" stops macro.yml (which force-pushes macro-data on a push under macro/**).
+- monitor_week's own push trigger fires only on tools/monitor_trigger/**.
+- Cosmetic: the copied header still says "DRAFT ... NOT switched on". Edit that comment in the same commit, or leave it.
+- Check before committing: `cmp` the two files after copying, so that nothing else rides along.
+
+**What the 2027-01-02 run does** (and the run of 26 Dec, if switched on before it). The monitor job runs as usual and
+adds run_start. Then the forecasts job:
+- (2) fetch, then a force push to forecast-data (branch created; no CC file);
+- (3) outcomes: nothing due;
+- (4)-(5) cycle: "not in a cycle window";
+- (5b) "nothing committed";
+- situations: 29 rows;
+- read: not due;
+- weekly push to monitor-record: the first part-4 files plus forecasts_manifest.json;
+- site data to main ("[skip actions]"), then a gm_site dispatch;
+- (10) status to forecast-status.
+
+**Read after it:**
+- `git fetch origin forecast-status && git show origin/forecast-status:status.md`: every step ok, or its reason.
+- On monitor-record:
+  - situations_ledger.csv: 29 rows;
+  - board_ledger.csv: no class L;
+  - monitor_portfolio_ledger.csv: 60/40;
+  - forecasts_manifest.json with check_history;
+  - NO forecasts_cycles row.
+- The forecast-data file list: the fetch list (40 downloads), no cocoa.
+- views_ledger.csv unchanged by this job.
+- The monitor job's own status unchanged (monitor-status).
+
+If the weekly push fails, cycle 1 will not run (marker-ok and drop_head). Fix before 2027-01-09.
+
+### 8. Remaining items
+
+MUST before switch-on (text only, 4.20, count stays 0):
+- **R1** "4.17: the limit line reads 'Front-futures series (copper) jump on roll days; WTI spot is not a traded
+  contract.' (cocoa is void, item 5)."
+- **R2** "4.13: the monitor job also gets a first step 'Run start' that records the run's start time as the job output
+  run_start (check S1); nothing else in the monitor job changes."
+- **R3** Item 5 replacement text as in section 1 (c) above, including the em_fx sentence.
+- **R4** "4.12: forecasts_ledger.csv carries one more column, trend_note, which states why the trend rate equals the
+  usual rate when it does (item 1); it is written once, like every other column."
+
+MUST before the first read (2027-01-09):
+- **R5** The board block in the read pack (open point 3).
+
+SHOULD:
+- **R6** Writer prompt lists BANNED_FORMS (or the refusal uses BANNED only).
+- **R7** score.py LIMITS string per R1.
+- **R8** Header comment of the live file after switch-on.
+
+Flag (not part 4): em_fx contains the rupee, a set-aside currency (part 1 / B3 seal referee).
+
+### 9. Plain summary of the recheck
+
+The corrections are in, and they work. My separate copy of the rules again gives the same answers, and the builder's
+own tests now catch the hidden errors they used to miss. Leaving out cocoa is right: cocoa is held back for a later
+test, and computing how often it rose would use up that test. The code never downloads, stores or uses a cocoa price.
+One small thing was missed: a board tile the forecasters see averages five emerging currencies, one of which (the
+Indian rupee) is also held back. That tile belongs to the earlier monitor board, so it is a question for that part,
+not for the forecasts.
+
+Before switch-on, the rulebook needs four short added sentences. Run a second trial run between 26 and 28 December.
+The switch-on commit can then be made before 2 January. The monthly read must show the board before its first issue
+on 9 January.

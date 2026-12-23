@@ -59,13 +59,13 @@ D = {
             '    env = dict(os.environ, HOME=home)', "the CLI gets the whole environment (other secrets)", FAST + E2E,
             ["env"]),
     "P18": ("macro/forecasts/workflows/monitor_week.yml.part4",
-            "          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -o pipefail\n          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast",
-            "          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}\n          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -o pipefail\n          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast",
+            "          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}\n        run: |\n          set -o pipefail\n          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast",
+            "          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}\n          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n        run: |\n          set -o pipefail\n          mkdir -p cache/macro/raw/monitor cache/macro/raw/situations cache/forecast",
             "the AI token also in the fetch step", FAST, []),
-    "P19": (".github/workflows/forecast_dry.yml", "          git push -q -f \"$REC_URL\" HEAD:forecast-dry",
-            "          git push -q -f \"$REC_URL\" HEAD:forecast-dry\n          git push -q \"$REC_URL\" HEAD:refs/heads/monitor-record",
+    "P19": (".github/workflows/forecast_dry.yml", "@github.com/${{ github.repository }}.git\" HEAD:forecast-dry\n",
+            "@github.com/${{ github.repository }}.git\" HEAD:forecast-dry\n          git push -q \"https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git\" HEAD:refs/heads/monitor-record\n",
             "the dry workflow also pushes to monitor-record (refs/heads form)", FAST, ["dry"]),
-    "P20": ("macro/forecasts/read.py", '                fails.append("block %d: banned word \'%s\'" % (i, w))', "                pass",
+    "P20": ("macro/forecasts/read.py", '                    fails.append("block %d: banned word \'%s\' (as \'%s\')" % (i, w, form))', "                    pass",
             "banned words no longer refused", FAST, []),
     "P21": ("macro/forecasts/situations_ledger.py", 'if t["cls"] not in ("A", "B", "C"):', 'if t["cls"] not in ("A", "B", "C", "L"):',
             "class L tiles written to the public board ledger", FAST, []),
@@ -129,7 +129,7 @@ def run(scratch, ids):
             continue
         open(p, "w").write(s.replace(old, new))
         code = ("import sys;sys.path.insert(0,'tests');import forecasts_smoke as T\n"
-                "for fn in %r:\n    try:\n        getattr(T, fn)()\n    except Exception as e:\n"
+                "for fn in [n for n in dir(T) if n.startswith('t_')] or %r:\n    try:\n        getattr(T, fn)()\n    except Exception as e:\n"
                 "        T.FAIL.append(fn + ' raised ' + type(e).__name__)\n"
                 "print('BUILDER FAILS', len(T.FAIL), T.FAIL[:3])\n" % (tests,))
         r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=tree, timeout=2400)
