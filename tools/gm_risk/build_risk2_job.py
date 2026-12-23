@@ -1,8 +1,13 @@
 """Write the PAYLOAD block of the risk2 PC jobs from the repository files (gm/CHANGES.md entry "risk version
 gm-3.1.0-risk2", item 2: the jobs carry the tools/gm_risk files they import, byte for byte, sha256 checked).
 
-python3 tools/gm_risk/build_risk2_job.py           rewrite the PAYLOAD block of both jobs
-python3 tools/gm_risk/build_risk2_job.py --check   exit 1 if a job's PAYLOAD block is not what this script would write
+python3 tools/gm_risk/build_risk2_job.py           rewrite the PAYLOAD block of both v2 jobs
+python3 tools/gm_risk/build_risk2_job.py --check   exit 1 if a v2 job's PAYLOAD block is not what this script would
+                                                   write, or a frozen v1 job is not byte-identical to its sha256
+
+The jobs to queue are gm_risk2_gate_a_v2.py and gm_risk2_v2.py (corrections of CHECK_RISK2_CODE.md, commit 537b1d3).
+The v1 jobs (gm_risk2_gate_a_v1.py, gm_risk2_v1.py) stay in the repository byte-identical as the code check read them
+(FROZEN below, sha256 pinned) and are NEVER regenerated or queued: their payloads carry inputs2.py 1.0.0.
 
 Only the text between the two PAYLOAD marker lines of a job changes. Each file is zlib-compressed (level 9) and base64
 encoded; PAYLOAD_SHA holds the sha256 of the file itself (checked by the job after writing it and after importing it).
@@ -21,7 +26,7 @@ END = "# ==== END PAYLOAD ===="
 EMPTY = object()
 
 JOBS = {
-    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_v1.py"): {
+    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_v2.py"): {
         "tools/__init__.py": EMPTY,
         "tools/gm_risk/__init__.py": "tools/gm_risk/__init__.py",
         "tools/gm_risk/risk.py": "tools/gm_risk/risk.py",
@@ -32,13 +37,21 @@ JOBS = {
         "ref/candidate_net_2011-01_2026-09.csv":
             "docs/research/global_macro/review_2026-12-10/risk_run/candidate_net_2011-01_2026-09.csv",
     },
-    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_gate_a_v1.py"): {
+    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_gate_a_v2.py"): {
         "tools/__init__.py": EMPTY,
         "tools/gm_risk/__init__.py": "tools/gm_risk/__init__.py",
         "tools/gm_risk/risk.py": "tools/gm_risk/risk.py",
         "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt": "tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt",
         "tools/gm_risk/inputs2.py": "tools/gm_risk/inputs2.py",
     },
+}
+
+# v1 jobs as CHECK_RISK2_CODE.md checked them (never queue them; never regenerate them)
+FROZEN = {
+    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_v1.py"):
+        "f32b44950387b79d5ed65395b557cfa5fd935524184304fc2ad0a4bad2bf700e",
+    os.path.join(REPO, "tools", "bbgq", "jobs", "gm_risk2_gate_a_v1.py"):
+        "a9a0d9c9f38c11fda8fce3738fcbfdc315b883d882a1d157283a24239aba7a5b",
 }
 
 
@@ -89,6 +102,13 @@ def main(argv=None):
             print("written %s (sha256 %s)" % (os.path.relpath(job, REPO), hashlib.sha256(new.encode()).hexdigest()))
         else:
             print("unchanged %s" % os.path.relpath(job, REPO))
+    for job, want in FROZEN.items():
+        with open(job, "rb") as f:
+            got = hashlib.sha256(f.read()).hexdigest()
+        ok = got == want
+        print("%s %s (frozen v1, never queued; sha256 %s)" % ("PASS" if ok else "FAIL (changed)",
+                                                             os.path.relpath(job, REPO), got[:16]))
+        bad += not ok
     return 1 if bad else 0
 
 

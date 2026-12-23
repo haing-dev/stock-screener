@@ -11,7 +11,7 @@ import json
 import os
 import zipfile
 
-VERSION = "gm-3.1.0-risk2 inputs2 1.0.0"
+VERSION = "gm-3.1.0-risk2 inputs2 1.0.1"
 MANIFEST_SHA = "ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76"
 ZIP_NAME = "gm_free_inputs.zip"
 
@@ -52,9 +52,20 @@ def read_manifest(path):
     return want
 
 
+def record_digest(zip_sha, byrec):
+    """S8 of CHECK_RISK2_CODE.md: one digest of the zip's sha256 and the (name, sha256 on disk) of every file accepted
+    as converted by record, so that the two PC reports (gate (a) job and deciding job) can be compared on one line:
+    sha256 over 'zip <sha>\n' + sorted '<rel> <sha>\n'."""
+    h = hashlib.sha256(("zip %s\n" % zip_sha).encode())
+    for rel, s in sorted(byrec.items()):
+        h.update(("%s %s\n" % (rel, s)).encode())
+    return h.hexdigest()
+
+
 def check(free, manifest_path, freeze_digest, out=print, manifest_sha=MANIFEST_SHA):
-    """Addendum item 1 (a)-(g). -> {"exact": N, "converted": M, "zip_sha": ..., "files": {zip rel: absolute path}}.
-    Raises InputStop at the first failing step."""
+    """Addendum item 1 (a)-(g). -> {"exact": N, "converted": M, "zip_sha": ..., "files": {zip rel: absolute path},
+    "sha": {zip rel: the sha256 step (f) accepted (the manifest's for an exact file, the zip's recorded 'sha256' for
+    a file converted by record)}, "record_digest": record_digest(...)}. Raises InputStop at the first failing step."""
     # (a)
     ms = sha_file(manifest_path)
     out("INPUT CHECK (a) manifest %s sha256 %s | registered %s | %s" % (os.path.basename(manifest_path), ms,
@@ -122,14 +133,18 @@ def check(free, manifest_path, freeze_digest, out=print, manifest_sha=MANIFEST_S
     # (f)
     conv = set(zm.get("converted", []))
     exact, byrec, bad = [], [], []
+    accepted, byrec_sha = {}, {}
     for rel in sorted(wz):
         h = sha_file(have[rel])
         if h == wz[rel]:
             exact.append(rel)
+            accepted[rel] = wz[rel]
             continue
         z = zf.get(rel, {})
         if rel.lower().endswith(".xls") and rel in conv and z.get("converted") and h == z.get("sha256"):
             byrec.append(rel)
+            accepted[rel] = z["sha256"]
+            byrec_sha[rel] = h
             out("INPUT %s converted by record (on disk sha256 %s = the zip's recorded sha256; original_sha256 = the "
                 "manifest's)" % (rel, h))
         else:
@@ -144,4 +159,8 @@ def check(free, manifest_path, freeze_digest, out=print, manifest_sha=MANIFEST_S
         raise InputStop("(f) %d file(s) differ from the manifest and are not converted by record" % len(bad))
     # (g)
     out("INPUT CHECK (g) exact %d, converted by record %d (222 / 17 expected) | PASS" % (len(exact), len(byrec)))
-    return {"exact": len(exact), "converted": len(byrec), "zip_sha": zs, "files": have}
+    rd = record_digest(zs, byrec_sha)
+    out("INPUT RECORD DIGEST %s (sha256 over the zip's sha256 and the %d files converted by record; the run check "
+        "compares this line between the gate (a) job's report and the deciding job's report)" % (rd, len(byrec_sha)))
+    return {"exact": len(exact), "converted": len(byrec), "zip_sha": zs, "files": have, "sha": accepted,
+            "record_digest": rd}
