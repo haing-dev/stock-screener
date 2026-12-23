@@ -1239,6 +1239,41 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   that cannot end (it cost context twice). OPEN, the user's call, unchanged: runner back-off after failed WRDS
   logins; a live 'follow the purchases' record; estimate-based criteria need LSEG (forecast earnings yield is
   verified for three investors and cannot be screened).
+- STATUS 2026-12-23 (later; NEW SYSTEM PLAN v0.1 + JUDGMENT PILOT; read after the version 2 status): USER 2026-12-23: dig
+  through Carver's blog (qoppac.blogspot.com, last 12-18 months), experiment with her seven points (weight the unsaid
+  part quantitatively; set up structure that bites; Fable / Opus for different purposes; screens on the side; be
+  excellent in a few sectors; follow the purchases; AI judgment back-tested carefully) and give a plan to start over.
+  DONE, PLAN ONLY, AWAITING HER GO: docs/research/equity/newsys/NEW_SYSTEM_PLAN_v0.1_2026-12-23.md (project doc
+  claude/new_system_plan_v0.1_2026-12-23.md = the plan + PRIVATE per-investor appendix + digest of the 30 posts; drive
+  folder G:\My Drive\Screener project\New system 2026-12: plan, pilot result, notes on the posts). Not independently
+  checked. CORE: signals instead of recipes (one number per stock per month, kept for good with its opposite); weights
+  by a fixed backward-looking rule instead of pass / fail gates; sector desks (hard technology first, banks second);
+  30-50 names a desk; AI scores and forecasts business results, never picks stocks; scripts (not agents) seal, score
+  and build portfolios. FIRST STEPS ON HER GO: 1 register the system; 2 ONE WRDS study over ALL concentrated 13F filers
+  2010-2025 with investors chosen by backward-looking rule (the deciding test for 'follow the purchases'; needs her
+  WRDS login); 3 live purchase feed from public 13F; 4 hard-technology desk judgment from a tool-less workflow.
+  JUDGMENT PILOT (registered 57d3ffe before any pack; result docs/research/equity/newsys/PILOT_RESULT_2026-12-23.md;
+  code tools/equity/judge/pilot.py; workflow judge_pilot.yml by hand, step=packs -> branch judge-pilot (SEC text),
+  step=score -> branch judge-pilot-status (aggregates only; outcomes never leave the runner)): 40 largest hard-technology
+  companies as known on 2026-06-30, outcomes to 2026-11-30. FINDINGS: (a) a back-test of AI judgment on past years is
+  NOT usable: name-only, 'stand on 2024-12-31', Opus ranked 2025's winners at 0.75 (85% right) from memory, -0.06 on the
+  months after its cut-off; (b) the months after the cut-off are clean for Opus and Sonnet; Fable's name-only probe
+  scored 0.41 there, so its forecasts were set aside by the registered rule (probably a tilt against speculative
+  companies in a falling market); every model version needs this check; (c) scores are stable (same model twice 0.94)
+  but three models are not three views (0.89-0.91) and the filing text adds little to figures plus the name (0.82);
+  (d) AI stock-return forecasts were wrong-way (leaned on past winners, which fell); business forecasts ranked well
+  (0.33-0.49) but no better than figures-only runs and a one-line rule; (e) quotes checked by script 544 of 544.
+  PURCHASE STUDY, NEW CUTS (private report): sector specialists (4 investors) +13.4 points against generalists (9) +4.3;
+  an investor's edge does not carry between 5-year periods (rank corr 0.10 / -0.07 / 0.18); from the filing date +7.1
+  against +7.5; mean +7.5 against median +1.5 (a few big winners). CARVER (30 posts read by an Opus reader, six re-read
+  by the lead; the reader's '5 of 6' for pooling is wrong, it is 4 of 6): True Backtesting = never kill or pick after
+  seeing results, keep every rule with its opposite, weights by backward-looking robust fit; AI only for ideas,
+  summaries, small code; the test framework not AI-written and not agent-run; pool by group, shrink by fixed amounts;
+  diversify. LESSONS: every agent of this chat carries about 185,000 tokens of standing context (the pilot's 15
+  agents cost 4.5M tokens): run bulk judgment from a tool-less workflow, not from chat agents; Fable agents take 20-30
+  minutes where Opus takes 2-3; 'no shell / no web' is an instruction only (1 of 15 agents broke it); pack builder
+  leaks to fix before reuse (current company names, lists in order of size); the hard-technology window July-November
+  2026 is used for these briefs.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
