@@ -14,6 +14,7 @@ changes nothing; a failure here never stops the feed (desks/run.py catches it).
 from collections import defaultdict
 
 from . import feed as F
+from . import ids as I
 
 BINS = ((0, 0, "0"), (1, 1, "1"), (2, 4, "2-4"), (5, 9, "5-9"), (10, 19, "10-19"), (20, None, "20+"))
 QS = (0.25, 0.5, 0.75)
@@ -126,9 +127,83 @@ def names(ids, issuer_names, figi, company_names):
     return out
 
 
+def right_digit(c8):
+    """the eight characters with their check digit, or None"""
+    for d in "0123456789":
+        if I.CUSIP_RE.fullmatch(c8 + d) and I.check_digit_ok(c8 + d):
+            return c8 + d
+    return None
+
+
+def repair(c, ids):
+    """the name of the first simple repair that turns c into an identifier matched to a stock, or None.
+    A count for the read of a rehearsal only: no repair is applied anywhere."""
+    if len(c) == 9:
+        tries = (("first eight + right digit", right_digit(c[:8])),
+                 ("a zero before the first eight", "0" + c[:8]),
+                 ("two zeros before the first seven", "00" + c[:7]))
+    elif len(c) == 8:
+        tries = (("eight characters + check digit", right_digit(c)), ("zeros in front", c.zfill(9)))
+    elif 0 < len(c) < 8:
+        tries = (("zeros in front", c.zfill(9)), ("zeros in front + check digit", right_digit(c.zfill(8))))
+    else:
+        tries = ()
+    for name, x in tries:
+        if x and x in ids and I.is_identifier(x):
+            return name
+    return None
+
+
+def odd(res, ids):
+    """identifiers of kept books that are no security identifier by form: how many, of what kind and length, how
+    many a simple repair would turn into an identifier matched to a stock, and the share of a book's value they
+    carry (books of the newest nine quarter-ends, unit-flagged books left out)"""
+    by_m = defaultdict(dict)
+    for (cik, per), f in res["selected"].items():
+        by_m[cik][per] = f
+    qlo = F.qadd(res["Q"], -F.EVENT_Q)
+    kind, rep = {}, {}
+    shares, rshares = [], []
+    for fs in by_m.values():
+        _, flag, _ = F.manager_books(fs, ids)
+        for q, f in fs.items():
+            if not f.kept:
+                continue
+            tot = bad = fix = 0.0
+            for c, v in zip(f.cusips, f.values):
+                tot += v
+                if c not in kind:
+                    kind[c] = (None if I.is_identifier(c) else "form" if not I.CUSIP_RE.fullmatch(c)
+                               else "check digit" if not I.check_digit_ok(c) else "first letter")
+                    rep[c] = repair(c, ids) if kind[c] in ("form", "check digit") else None
+                if kind[c]:
+                    bad += v
+                    if rep[c]:
+                        fix += v
+            if q >= qlo and not flag[q] and tot > 0:
+                shares.append(bad / tot)
+                rshares.append(fix / tot)
+    n = defaultdict(int)
+    for c, k in kind.items():
+        if k:
+            n[k] += 1
+            n["length %s" % (len(c) if len(c) < 12 else "12+")] += k == "form"
+            n["repair: %s" % (rep[c] or "none")] += k in ("form", "check digit")
+
+    def dist(xs):
+        return {"books": len(xs), "q": [round(x, 4) for x in quantiles(xs, (0.5, 0.9, 0.99))],
+                "over 5%": sum(1 for x in xs if x > 0.05), "over 20%": sum(1 for x in xs if x > 0.2)}
+    return {"identifiers": len(kind), "counts": dict(sorted(n.items())), "value": dist(shares), "repairable": dist(rshares)}
+
+
 def extra(filings, ids, res, scan, panel, desk):
-    return {"books": books(res, ids), "pickers": pickers(res), "running": running(res, scan),
-            "panel": spread(res, panel), "desk": spread(res, desk)}
+    out = {"books": books(res, ids), "pickers": pickers(res), "running": running(res, scan),
+           "panel": spread(res, panel), "desk": spread(res, desk)}
+    try:
+        out["odd"] = odd(res, ids)
+    except Exception as ex:                              # noqa: BLE001 - one part of the aid must not hide the rest
+        out["odd"] = {"error": type(ex).__name__}
+    return out
 
 
 def text(d):
@@ -155,6 +230,18 @@ def text(d):
     if r:
         L += ["events on at the scan by the stock's sector (new purchases / of them by a specialist in its home "
               "sector / exits): " + ", ".join("%s %d / %d / %d" % (s, v[0], v[1], v[2]) for s, v in r.items())]
+    o = d.get("odd") or {}
+    if o.get("error"):
+        L += ["identifiers that are no security identifier by form: not computed (%s)" % o["error"]]
+    elif o:
+        def line(v):
+            return "%d books; share of a book's value: middle %s, 90th %s, 99th %s; books over 5%%: %d, over 20%%: %d" % (
+                v["books"], pct(v["q"][0]) if v["q"] else "-", pct(v["q"][1]) if v["q"] else "-",
+                pct(v["q"][2]) if v["q"] else "-", v["over 5%"], v["over 20%"])
+        L += ["", "identifiers of kept books that are no security identifier by form (of %d identifiers): " % o["identifiers"]
+              + ", ".join("%s %d" % kv for kv in o["counts"].items()),
+              "- value in such identifiers, newest nine quarter-ends: " + line(o["value"]),
+              "- value in those a simple repair would match to a stock: " + line(o["repairable"])]
     n = d.get("names") or {}
     if n:
         L += ["identifiers matched to a stock: %d; issuer name as filed shares no word with the company's name: %d, of "
