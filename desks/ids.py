@@ -246,9 +246,13 @@ class _Stop(Exception):
     pass
 
 
+NOT_CINS = "IOZ"                     # letters the CINS standard does not use as a first character (spec 12.10)
+
+
 def is_identifier(c):
-    """9 letters or digits whose ninth character is the check digit of the first eight (spec 10.3, 12.7)"""
-    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)
+    """9 letters or digits whose ninth character is the check digit of the first eight, and whose first character
+    is not a letter the CINS standard leaves unused (spec 10.3, 12.7, 12.10)"""
+    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c) and c[0] not in NOT_CINS
 
 
 def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None):
@@ -261,7 +265,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
     due = sorted(c for c in set(cusips) if cache.due(c, today))
     bad = [c for c in due if not is_identifier(c)]
     cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True,
-                "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit"} for c in bad])
+                "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit" if not check_digit_ok(c)
+                else "first letter"} for c in bad])
     todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]
     size, pause = batch
     refused = []
@@ -378,7 +383,9 @@ def check_counts(cusips, cache, ids, today):
     out = {}
     for c in cusips:
         k = "digit" if c[:1].isdigit() else "letter"
-        d = out.setdefault(k, {"wrong": 0, "wrong stock": 0, "wrong known": 0, "wrong refused": 0, "right refused": 0})
+        d = out.setdefault(k, {"wrong": 0, "wrong stock": 0, "wrong known": 0, "wrong refused": 0, "right refused": 0,
+                               "not cins": 0})
+        d["not cins"] += bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c) and c[0] in NOT_CINS
         bad = not (CUSIP_RE.fullmatch(c) and check_digit_ok(c))
         ref = cache.refusals(c) > 0
         e = cache.get(c) or {}

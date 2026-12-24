@@ -320,8 +320,10 @@ def status_text(st):
                                                         d["not looked up"], d["refused"]))
     for k, d in (i.get("check") or {}).items():
         L.append("  of the %s-first ones, wrong check digit: %d (matched to a stock %d, known to OpenFIGI %d, refused "
-                 "so far %d); refused so far with a right check digit: %d" % (
-                     k, d["wrong"], d["wrong stock"], d["wrong known"], d["wrong refused"], d["right refused"]))
+                 "so far %d); refused so far with a right check digit: %d; right check digit but a first letter "
+                 "no CINS number has (I, O, Z): %d" % (
+                     k, d["wrong"], d["wrong stock"], d["wrong known"], d["wrong refused"], d["right refused"],
+                     d.get("not cins", 0)))
     if i.get("refusal_words"):
         L.append("what OpenFIGI said at the latest refusal (identifiers): " + "; ".join(
             "%s: %d" % (w, n) for w, n in i["refusal_words"]))

@@ -242,3 +242,12 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      digit in the data set is never sent and is unknown at the first run, the refused-in-run count summed.
    - Lead's code kept as written (diagnostics, S15b/S15c, one count a day); nothing changed in it.
    - Checks 8,416. Mutants: desks/feed.py 70 of 70, sec13f.py 27 of 27, ids.py 37 of 37, run.py 22 of 22.
+7. Lead, 2026-12-24, after rehearsals 51557387069 (fresh cache, 29.0 minutes) and 51562603640: asked as CINS
+   numbers, 380 letter-first identifiers are matched to a stock (0 before); the guard stopped the look-ups at 26
+   refusals, all "Invalid idValue format", all starting with I or O. Spec 12.10: `ids.NOT_CINS = "IOZ"` in
+   `ids.is_identifier` (reason "first letter" in the entry), a count in the status, one test case and two
+   planted-fault copies (I29, I30). Also counts-only diagnostics for a run's refusals (`stop["words"]`,
+   `stop["first"]`) and `ids.letter_counts` (letter-first identifiers with a right check digit by first letter).
+   Checks 8,620; mutants feed 70 of 70, sec13f 27 of 27, ids 39 of 39, run 22 of 22. Read by the checker in its
+   third pass.
+

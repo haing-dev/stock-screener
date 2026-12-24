@@ -1085,8 +1085,10 @@ def ic_split(B):
             {"k": "594918104", "d": "2025-01-01", "t": "M", "ty": "Common Stock", "nm": "", "cik": "7"}])
     cc = B.I.check_counts(["037833101", "037833100", "G1151C100", "594918104", "G1151C101"], c4, {"594918104": ("7", "IT")},
                           "2025-01-03")
-    ok(cc == {"digit": {"wrong": 1, "wrong stock": 0, "wrong known": 0, "wrong refused": 1, "right refused": 1},
-              "letter": {"wrong": 1, "wrong stock": 0, "wrong known": 1, "wrong refused": 0, "right refused": 0}},
+    ok(cc == {"digit": {"wrong": 1, "wrong stock": 0, "wrong known": 0, "wrong refused": 1, "right refused": 1,
+                        "not cins": 0},
+              "letter": {"wrong": 1, "wrong stock": 0, "wrong known": 1, "wrong refused": 0, "right refused": 0,
+                         "not cins": 0}},
        "check digit counts: %s" % cc)
     ok(B.I.refusal_words(["037833101", "037833100", "594918104"], c4) == [("Invalid.", 1), ("Odd.", 1)],
        "what OpenFIGI said at the latest refusal")
@@ -1114,6 +1116,15 @@ def ic_check(B):
     cc = B.I.check_counts(good + wrong, c, {}, "2025-01-01")
     ok(cc["digit"]["wrong"] == 2 and cc["letter"]["wrong"] == 1 and cc["digit"]["right refused"] == 0,
        "check-digit counts: %s" % cc)
+    ioz = [V(x + "00031A10") for x in "IOZ"]
+    sent_ioz = []
+    cz = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
+    lz = B.I.resolve_figi(ioz + [V("Y00031A10")], cz, lambda body: (sent_ioz.extend(j["idValue"] for j in body),
+                          [{"warning": "No identifier found."} for _ in body])[1], {}, "2025-01-01", time.time() + 60)
+    ok(not any(B.I.is_identifier(x) for x in ioz) and B.I.is_identifier(V("Y00031A10"))
+       and sent_ioz == [V("Y00031A10")] and lz == 0 and all(B.I.figi_final(cz.get(x)) for x in ioz)
+       and B.I.check_counts(ioz, cz, {}, "2025-01-02")["letter"]["not cins"] == 3,
+       "a first letter I, O or Z is no CINS number: never sent, unknown for good (12.10)")
     ok(B.I.is_identifier(V("700031A10")) and not B.I.is_identifier(W("700031A10"))
        and not B.I.is_identifier("70003-A10"), "is_identifier")
 
@@ -1633,6 +1644,8 @@ IDS_MUT = [
     ("I09 retry after 29 days", "RETRY_DAYS = 30", "RETRY_DAYS = 29"),
     ("I10 unknown never retried", "return e is None or not self.answer(k, e) or (not self.final(e) and",
      "return e is None or not self.answer(k, e) or (False and"),
+    ("I29 first letters I, O, Z sent as CINS numbers", "check_digit_ok(c) and c[0] not in NOT_CINS", "check_digit_ok(c)"),
+    ("I30 Z taken for a CINS letter", 'NOT_CINS = "IOZ" ', 'NOT_CINS = "IO"  '),
     ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]',
      'todo = [c for c in due if not cache.refused_on(c, today)]'),
     ("I29 check-digit rule dropped from the look-up", "    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)",

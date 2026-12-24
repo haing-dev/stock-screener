@@ -256,4 +256,11 @@ domiciled outside the United States, and which OpenFIGI takes under their own ty
 9. The company cache starts again with feed-1.2.0 (the workflow's cache key changes), because under feed-1.1.0
    the letter-first identifiers were asked under the wrong type. Each look-up entry records the type it was asked
    under; an entry of a letter-first identifier that was not asked as a CINS number does not count as an answer.
+10. First letter (2026-12-24, from the counts of rehearsals 51557387069 and 51562603640; no signal written). With
+   identifiers asked under the right type, 380 letter-first identifiers were matched to a stock (none before). The
+   guard of item 8 then stopped the look-ups: 26 identifiers with a right check digit were refused, OpenFIGI's
+   words for all 26 were "Invalid idValue format", and all 26 start with I or O (4 of 4 that start with I, the
+   first 22 of 82 that start with O). The CINS standard does not use I, O or Z as a first character.
+   Rule: an identifier of 9 letters or digits that starts with I, O or Z is not a security identifier. It is
+   unknown for good at once and is never sent to OpenFIGI. The status counts them.
 Changes after a result: 0.
