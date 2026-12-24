@@ -1630,6 +1630,23 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   screener's price job; check `gh run list` first. OPEN (screener, reported, not changed): prices.py massive_daily
   raises on Massive's 403 for the current day after saving the earlier days -> the job falls back to up to 380
   Twelve Data calls a day; its state is written only inside the ticker loops.
+- 2026-12-24 FUND TRACKER: REST OF THE REVIEWS FIXED (user 2026-12-20 "fix whatever is needed after your review", Fund
+  Tracker chosen): crash-triage 9d143a2bf; record docs/research/equity/fund_tracker/fixes_2026-12-24/FIXES.md (project doc
+  biotech-research/fund-tracker-fixes-2026-12-24.md). funds.py: (1) no rank tags, no 'consistent' (key now 'ahead');
+  luck odds per fund (luck(): share of 200,000 simulated no-skill funds with the fund's own swings passing the filter)
+  + tab line ahead vs luck alone (Biotech 11 vs 6.3, Tech 9 vs 26.2, Generalists 24 vs 15.6); (2) peer rules PEER_MIN_N 8,
+  PEER_MAX_W 0.40 of the top 20, PEER_MAX_FUNDS 0.20 (medians over 20 quarters) -> set apart and named: QVT, Peconic,
+  Tontine; (3) BOOKS special ranked=False: holdings page, 47 funds by 13F value; (4) conviction buys (new >= 2% of book
+  or shares bought >= 1% at quarter-end price) and large sales (2%+ sold out or 1%+ sold) replace 'intel'; funds/ETFs
+  out (is_fund: OpenFIGI type 'Mutual Fund'); flags offered() (priced raise in the quarter) and shares_out() (cover page
+  nearest the quarter end, -120/+75 days; biotech universe); (5) NEW HOLDINGS amendments stored as "late" in the period
+  file (holdings(): rows = 13F + late, rows0 = as filed; after_filing uses rows0); (6) US_EXCH = all US venues in
+  OpenFIGI's list + one second lookup per top-20 CUSIP (flag x); (7) check_out() before writing funds.json (failure
+  keeps the last good file, run marked failed); (8) data health line. prices.py: a day Massive refuses stops the
+  Massive step quietly, updated companies marked done, state saved (tests/test_prices.py in prices.yml). Tests 22 + 3.
+  NOT DONE: dividends (wait for a vendor with delisted history), non-US holder notices, 13D/13G/Form 4 feed, registered
+  WRDS test (login), entry by structure / skill profile, triage panel, split funds.py; repo public = password hides
+  nothing (user's call).
 - HF LEADERBOARD 2026-11-19 (user request): top 50 US + UK/Europe hedge funds >= $1bn by 5-year 13F top-20 return
   2021-2025, HedgeFollow method (verified: weights = PREVIOUS quarter-end 13F; 46/54 quarters match the site).
   docs/research/equity/hf_leaderboard/ (LEADERBOARD_2026-11-19.md, top50 CSV, Q3 2026 activity, reports); job eq_hf
