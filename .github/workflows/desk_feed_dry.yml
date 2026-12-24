@@ -27,11 +27,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
       DESK_FEED_BUDGET_MIN: "240"
       PYTHONUNBUFFERED: "1"
-      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
       - uses: actions/checkout@v4
 
@@ -66,13 +63,17 @@ jobs:
 
       - name: Feed (counts only)
         shell: bash
+        # the feed's error stream goes to a file that is never published (only its line count is)
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
         run: |
           set -o pipefail
           SCAN="${SCAN_IN:-$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m-%d)}"
           echo "scan $SCAN; panel files: $(ls cache/tri/panel 2>/dev/null | wc -l); feed cache files: $(find cache/desks -type f 2>/dev/null | wc -l)" | tee feed.log
-          python -m desks.run feed --scan "$SCAN" 2>&1 | tee -a feed.log
+          python -m desks.run feed --scan "$SCAN" 2> "$RUNNER_TEMP/feed_err.log" | tee -a feed.log
+          echo "error stream lines (not published): $(wc -l < "$RUNNER_TEMP/feed_err.log")" | tee -a feed.log
 
       - name: Save the feed's cache (also when the run stopped on its budget)
         if: always()
@@ -83,12 +84,14 @@ jobs:
 
       - name: Status (branch 'desk-feed-dry', counts only, one commit, force-pushed)
         if: always()
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           mkdir -p dry_out
           {
             echo "# Desk purchase feed rehearsal ${{ github.run_id }}"
             echo "finished: $(date -u '+%Y-%m-%d %H:%M UTC'), job status: ${{ job.status }}, commit ${{ github.sha }}"
-            echo "feed cache: $(du -sh cache/desks 2>/dev/null | cut -f1)"
+            echo "feed cache: $(du -sh cache/desks 2>/dev/null | cut -f1), files $(find cache/desks -type f 2>/dev/null | wc -l)"
             echo
             python -m desks.run status 2>/dev/null || echo "no status"
             echo; echo "## Log"; echo '```'
@@ -99,4 +102,4 @@ jobs:
           git init -q -b desk-feed-dry
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "rehearsal ${{ github.run_id }}"
-          git push -q -f "$REPO_URL" desk-feed-dry || true
+          git push -q -f "$REPO_URL" desk-feed-dry

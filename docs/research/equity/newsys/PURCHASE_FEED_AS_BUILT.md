@@ -1,4 +1,48 @@
-# Live purchase feed: as built (feed-1.0.0, 2026-12-24)
+# Live purchase feed: as built (feed-1.1.0, 2026-12-24)
+
+## 0. Version 1.1.0 (after the independent check CHECK_FEED and spec section 10 = amendment 1)
+What changed from feed-1.0.0 (each item is the lead's ruling in spec section 10; the brief's letters in brackets):
+- (A, 10.1) History fixed by q: earlier passes and the home sector over the HISTORY_Q = 24 quarter-ends before q
+  (`earlier_passes`); READ_Q = 32 quarter-ends read before Q, and Q; events and pickers only for q from Q - 8 to Q
+  (EVENT_Q). A manager's picker status at q is the same at every scan (probe P3 is a hand case).
+- (B, 10.2) Unit flag: reference = median dollar size (all share rows) of the 5 nearest earlier books inside the 24
+  quarter-ends before q (at least 3); with fewer, the 5 nearest books on either side (at least 3), else no flag
+  (`unit_ref`, `flagged`). Hand cases: P4, a wrong first book, 299x / 300x up and down, two wrong in a row (median),
+  fewer than 3 books, later quarters never change the flag when q has 3 earlier books, books beyond 24 quarter-ends.
+- (C, 10.3) Company cache: only a match is final (`Cache` keeps every line; effective entry = first final, else the
+  newest; `due()` = no answer, or a non-final one RETRY_DAYS = 30 old). Profiles final once k10 and a sector. A CUSIP
+  that is not 9 letters or digits, and one OpenFIGI refused three times (refusals written as `err` lines), is
+  cached unknown for good. An appended line always starts on a new line.
+- (D, 10.4) 10-K search reads the recent list and every older page until a 10-K form is found.
+- (E, 10.5) EDGAR candidates: CAND_MIN = 6 passing quarter-ends in the data sets; more than 200 days after the newest
+  data set = incomplete (run.EDGAR_MAX_DAYS).
+- (F, 10.7) EDGAR reader: the table is the XML holding infoTable elements (or an informationTable root); "not
+  readable" only when the folder index was read and holds no other XML, or the table has no row while
+  tableEntryTotal > 0; every other failure (folder index not JSON, a file unreachable, a cover page that does not
+  parse) is left for the next run. An empty report (tableEntryTotal 0) is an empty book. Status: "left out as not
+  readable".
+- (G, 10.8) Errors print `ERROR <class> in step <step>` only; the scan must be a month-end not after today; workflow:
+  secrets only on the feed step, the push URL only on the status step, the feed's error stream to a runner file
+  (only its line count is published), no `|| true` on the push, the cache only through `wc` / `du` totals; the
+  status prints CUSIPs per OpenFIGI security type.
+- (H, 10.6) The code-level choices of 1.0.0 are now rules and stay as built.
+- Tests: 5,223 checks, about 8 seconds. Mutants: desks/feed.py 69 of 69, desks/sec13f.py 18 of 18, desks/ids.py 16
+  of 16, desks/run.py 15 of 15; a mutant counts only when a check fails (an AssertionError), never a crash.
+  The checker's 33 copies that passed the 1.0.0 test: 32 now fail by a case; I05 ("a company with no profile
+  counts as a 10-K filer") does not apply: without a profile there is no SIC code, so `classify` leaves the
+  company out whatever k10 says (the copy is equivalent; checked by running it). Copies whose rule changed are
+  replaced by the new rule's copies: F04-F06 (unit flag), S08 (no table file), R01/R02 (candidate bound 6), R04
+  (error text), I03 (three refusals), I06 (every page).
+- The planted defects of the checker's copy (M1 NEW1 for non-pickers, M2 candidate bound, M3 cache file names in
+  the status) were not in this code; each now has a case: `hc_nonpicker`, the candidate cases in `e2e_main`
+  (exactly 6 read, 5 not), and `wf_check` with four planted workflow faults.
+- Limits (10.9): company matching is today's for every past scan; a retired CUSIP whose ticker now belongs to
+  another company is matched to it (counted in the status, not corrected); the workflow cache is not a durable
+  store (OPEN-L). Also: the unit flag of the oldest quarter-ends read can use fewer earlier books than a scan that
+  reads further back, so a pass near the window's start can in rare cases differ between scans.
+
+Sections 1-7 below describe 1.0.0 where not superseded by section 0.
+
 
 Built by the builder seat (Opus) from PURCHASE_FEED_SPEC_v1.md (sections 1-7) and SYSTEM_REGISTRATION_v1.md
 (sections 4, 4a, 5) only. Not yet independently checked (spec section 8, step 2). Not run on real data: the sandbox
@@ -11,7 +55,7 @@ cannot reach the SEC or OpenFIGI; the first real run is the rehearsal workflow o
 | `desks/sec13f.py` | Reads a 13F data set ZIP by streaming (`qs.holders._table`): SUBMISSION + COVERPAGE -> every 13F submission as metadata; INFOTABLE pass 1 counts distinct CUSIPs among share rows per original, stopping a filing's set at 401 (memory bounded by about 400 x filers), and sums share-row VALUE; pass 2 keeps the share rows of kept originals only. EDGAR: quarterly `full-index/.../form.idx`, then per 13F-HR of a candidate manager its folder `index.json`, `primary_doc.xml` (period, report type) and the information-table XML. Both give the same store layout and the same `feed.Filing`. Data-set list and windows from `triage/owners.py` (`LIST_13F`, `ZIP13F`, `span_13f`). |
 | `desks/ids.py` | CUSIP -> (ticker, security type, name) by OpenFIGI; ticker -> CIK by the SEC ticker file; CIK -> (SIC, 10-K filed) by the SEC profile (recent forms, then up to three older pages). Append-only JSON-lines caches with the day of each entry; the first entry for a key is final (a matched CUSIP keeps its company). Network failures and refused jobs are never written (tried next run). Budgeted by a deadline. |
 | `desks/run.py` | `python -m desks.run feed --scan YYYY-MM-DD` (default the last month-end) and `python -m desks.run status`. Order: data sets -> lookups -> EDGAR for candidate managers (>= 8 passing quarter-ends in the data sets) -> lookups of the new CUSIPs -> `feed.compute`. Any missing piece (data set not read, data sets that do not reach back to the oldest quarter-end, a break between data-set windows, a CUSIP or profile not looked up, an EDGAR filing not read, form index unreachable) -> no signal written, status lists what is missing. Outputs under `cache/desks/feed/out`: `pickers.json.gz`, `events.json.gz`, `signals_<scan>.json.gz`, `manifest_<scan>.json` (feed.py sha256, file hashes), `status.json.gz` (counts only). Errors in the public log are cleaned (`clean_error`). |
-| `tests/desk_feed_smoke.py` | Spec section 7 in full (section 4 below), 1,314 checks, about 2 seconds. Full suite (tests/run_tests.py) on this tree: the desk feed block passes; the only failure is the known gm_sources_smoke T6. In `tests/run_tests.py` (one block after eq_wf). |
+| `tests/desk_feed_smoke.py` | Spec section 7 in full (section 4 below), 5,223 checks in 1.1.0 (1,314 in 1.0.0), about 2 seconds. Full suite (tests/run_tests.py) on this tree: the desk feed block passes; the only failure is the known gm_sources_smoke T6. In `tests/run_tests.py` (one block after eq_wf). |
 | `.github/workflows/desk_feed_dry.yml` | By hand only; input `scan` (empty = last month-end). Restores the Triage work cache read-only (same path list and restore key as screens_dry.yml), restores/saves its own cache `cache/desks` (key `desk-feed-v1-<run id>`, restore key `desk-feed-v1-`; saved with `if: always()`), runs the feed with a 240-minute budget inside a 300-minute job, writes `python -m desks.run status` + the last 40 log lines to branch `desk-feed-dry` (one force-pushed commit). Secrets SEC_USER_AGENT, OPENFIGI_API_KEY from the environment only. |
 
 ## 2. Data kept (workflow cache, never committed)

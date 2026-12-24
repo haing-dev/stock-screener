@@ -16,13 +16,15 @@ The rules, in the order they are applied:
   share row    SSHPRNAMTTYPE 'SH' and an empty PUTCALL
   loose cut    a filing with more than MAX_CUSIPS distinct CUSIPs among its share rows is not kept (before matching)
   unit         VALUE x 1,000 for a filing dated before DOLLARS_FROM (by FILING date)
-  unit flag    a book whose share value is UNIT_FLAG times or more above (or below) every neighbouring quarter's book
-               of the same manager is left out (not a pass, no events at that q, not an earlier book for exits)
+  unit flag    a book whose share value is UNIT_FLAG times or more above or below its reference (unit_ref, spec
+               10.2) is left out (not a pass, no events at that q, not an earlier book for exits)
   stock        OpenFIGI type 'Common Stock' or 'REIT', matched to a company with a sector in screens/ver.py
                broad_sector and a 10-K filed; rows of one company are added up
   pass         NMIN..NMAX stocks and VMIN dollars or more (inclusive)
-  picker at q  pass at q, an original filed for q-1 (whatever it held), NEARLIER passes at quarter-ends before q
-  home sector  largest mean sector share over the NEARLIER most recent passes before q; ties alphabetical;
+  picker at q  pass at q, an original filed for q-1 (whatever it held), NEARLIER passes in the HISTORY_Q
+               quarter-ends before q (fixed by q: the same at every scan; READ_Q + 1 quarter-ends are read, events
+               for q from Q - EVENT_Q to Q; amendment 1 of the spec, section 10.1)
+  home sector  largest mean sector share over the NEARLIER most recent of those passes; ties alphabetical;
                specialist when that share >= SPEC
   NEW1         weight >= W1 at q, not held at q-1 (three tests of spec 4.2); exit: weight >= W1 at q-1, not held at q,
                the manager a picker at q
@@ -35,13 +37,17 @@ from functools import lru_cache
 from qs.holders import _norm_name
 from screens.ver import broad_sector
 
-VERSION = "feed-1.0.0"
+VERSION = "feed-1.1.0"
 NMIN, NMAX = 5, 150
 VMIN = 1e8
 NEARLIER = 8
 W1 = 0.01
 SPEC = 0.50
-HISTORY_Q = 24
+HISTORY_Q = 24                     # quarter-ends before q in which the 8 earlier passes and the home sector count
+READ_Q = 32                        # quarter-ends read before the scan's newest quarter-end Q (and Q itself)
+EVENT_Q = 8                        # events for q from Q - EVENT_Q to Q
+CAND_MIN = 6                       # NEARLIER - 2 passing quarter-ends in the data sets: read from EDGAR
+REF_N, REF_MIN = 5, 3              # unit flag: median of the 5 nearest earlier books, at least 3
 UNIT_FLAG = 300
 DOLLARS_FROM = "2023-01-03"
 MAX_CUSIPS = 400
@@ -141,12 +147,29 @@ def unit(filed):
     return 1000.0 if filed < DOLLARS_FROM else 1.0
 
 
-def flagged(tot, neighbours):
-    """True when the book differs from every neighbouring quarter's book by UNIT_FLAG or more, in the same direction"""
-    nb = [t for t in neighbours if t is not None and t > 0]
-    if tot <= 0 or not nb:
+def _median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2.0
+
+
+def unit_ref(q, tot):
+    """reference size of the book at q: median dollar size (all share rows) of the REF_N nearest earlier books inside
+    the HISTORY_Q quarter-ends before q (at least REF_MIN); with fewer, the REF_N nearest books on either side (at
+    least REF_MIN); else None (no flag)"""
+    lo = qadd(q, -HISTORY_Q)
+    early = sorted((p for p in tot if lo <= p < q and tot[p] > 0), reverse=True)[:REF_N]
+    if len(early) >= REF_MIN:
+        return _median([tot[p] for p in early])
+    near = sorted((p for p in tot if p != q and tot[p] > 0), key=lambda p: (abs(mi(p) - mi(q)), p))[:REF_N]
+    return _median([tot[p] for p in near]) if len(near) >= REF_MIN else None
+
+
+def flagged(tot, ref):
+    """True when the book is UNIT_FLAG times or more above or below its reference"""
+    if ref is None or tot <= 0:
         return False
-    return all(tot >= UNIT_FLAG * t for t in nb) or all(t >= UNIT_FLAG * tot for t in nb)
+    return tot >= UNIT_FLAG * ref or ref >= UNIT_FLAG * tot
 
 
 # ------------------------------------------------------------------------------------------------- stocks
@@ -205,16 +228,22 @@ def manager_books(fs, ids):
     qs = sorted(fs)
     tot = {q: fs[q].total * unit(fs[q].filed) for q in qs}
     rows = {q: _Rows(fs[q], ids) for q in qs if fs[q].kept}
-    flag = {q: flagged(tot[q], [tot.get(qadd(q, -1)), tot.get(qadd(q, 1))]) for q in qs}
+    flag = {q: flagged(tot[q], unit_ref(q, tot)) for q in qs}
     passes = [q for q in qs if q in rows and not flag[q] and NMIN <= len(rows[q].book) <= NMAX
               and rows[q].value >= VMIN]
     return rows, flag, passes
 
 
+def earlier_passes(passes, q):
+    """passes inside the HISTORY_Q quarter-ends before q (q itself never)"""
+    lo = qadd(q, -HISTORY_Q)
+    return [p for p in passes if lo <= p < q]
+
+
 def window(scan):
     """(newest quarter-end on or before the scan, oldest quarter-end read)"""
     Q = qend_on_or_before(scan)
-    return Q, qadd(Q, -HISTORY_Q)
+    return Q, qadd(Q, -READ_Q)
 
 
 def pass_counts(filings, ids, scan):
@@ -229,6 +258,7 @@ def pass_counts(filings, ids, scan):
 
 def compute(filings, ids, scan):
     Q, lo = window(scan)
+    qev = qadd(Q, -EVENT_Q)
     sel = {k: f for k, f in select(filings, scan).items() if lo <= k[1] <= Q}
     sec_of = {c: s for c, s in ids.values()}
     by_m = defaultdict(dict)
@@ -255,7 +285,9 @@ def compute(filings, ids, scan):
             grey += fs[q].ncusip > NMAX
         pk = {}
         for q in passes:
-            earlier = [p for p in passes if p < q]
+            if q < qev:
+                continue
+            earlier = earlier_passes(passes, q)
             if qadd(q, -1) not in fs or len(earlier) < NEARLIER:
                 continue
             shares = defaultdict(float)
@@ -272,14 +304,14 @@ def compute(filings, ids, scan):
                             "share": shares[home], "spec": spec, "filed": fs[q].filed})
         for q in qs:
             prevq = qadd(q, -1)
-            if q not in rows or prevq not in fs:
+            if q < qev or q not in rows or prevq not in fs:
                 continue
             if prevq not in rows:
                 untestable += q in pk
                 continue
             cur, old = rows[q], rows[prevq]
             home, spec = pk.get(q, (None, False))
-            if q in pk:                                       # NEW1 needs a picker at q
+            if q in pk:                                       # NEW1 needs a picker at q (not only a kept book)
                 for c, v in cur.book.items():
                     if round(v / cur.value, 12) >= W1 and not holds(old, cur, c):
                         events.append(_event(cik, q, c, v / cur.value, "new1", fs[q].filed, spec, home, sec_of[c]))

@@ -51,9 +51,10 @@ def ok(cond, what):
 
 
 # ------------------------------------------------------------------------------------------------- 1. constants
-ok(F.VERSION == "feed-1.0.0", "version")
+ok(F.VERSION == "feed-1.1.0", "version")
 ok((F.NMIN, F.NMAX, F.VMIN, F.NEARLIER, F.W1, F.SPEC) == (5, 150, 1e8, 8, 0.01, 0.50), "picker constants")
 ok((F.HISTORY_Q, F.UNIT_FLAG, F.DOLLARS_FROM, F.MAX_CUSIPS) == (24, 300, "2023-01-03", 400), "data constants")
+ok((F.READ_Q, F.EVENT_Q, F.CAND_MIN, F.REF_N, F.REF_MIN) == (32, 8, F.NEARLIER - 2, 5, 3), "amendment 1 constants")
 ok((F.START_M, F.RUN_M, F.RUN24_M, F.TOO_FEW) == (2, 12, 24, 10), "timing constants")
 ok(F.STOCK_TYPES == ("Common Stock", "REIT"), "stock types")
 from triage.owners import DOLLARS_FROM as OWN_DF  # noqa: E402
@@ -235,8 +236,12 @@ def hc_earlier(m):
     # 8 passes before q but one is outside the 24 quarter-ends read
     for q in ["2019-06-30"] + QS[3:]:
         fs.append(fil(m, "9000023", q, mix()))
+    # 7 passes at quarter-ends + one at a month that is not a quarter-end: not a picker
+    for q in ["2024-08-31"] + QS[3:]:
+        fs.append(fil(m, "9000024", q, mix()))
     res = compute(m, fs)
     pk = pickers(res)
+    ok(("9000024", Q) not in pk, "a period that is not a quarter-end is never a filing")
     ok(("9000021", Q) in pk, "8 earlier passes, not consecutive: picker")
     ok(("9000022", Q) not in pk, "7 earlier passes: not a picker (q never counts)")
     ok(("9000023", Q) not in pk, "a pass older than 24 quarter-ends is not read")
@@ -297,18 +302,60 @@ def hc_unit(m):
     fc = m.Filing.make(accn(), "9000053", "2022-12-31", "2023-01-03", rows=rows_of(b5, "2023-01-02"))
     rc, _, pc = m.manager_books({"2022-12-31": fc}, ids)
     ok(abs(rc["2022-12-31"].value - 1e5) < 1e-6 and pc == [], "raw thousands read as dollars after the unit date")
-    # factor-300 flag: the middle of five quarters 300x above both neighbours is flagged; 299x is not
-    qs5 = ["2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31", "2025-03-31"]
-    for what, (each, mid), want in (("300x up", (2e7, 6e9), True), ("299x up", (2e7, 5.98e9), False),
-                                    ("300x down", (6e9, 2e7), True)):
-        fs = {}
-        for q in qs5:
-            v = mid if q == "2024-09-30" else each
+    # factor-300 flag against the median of the 5 nearest earlier books (spec 10.2)
+    def books(sizes, start="2023-03-31"):
+        fs, q = {}, start
+        for v in sizes:
             fs[q] = m.Filing.make(accn(), "9000054", q, default_filed(q),
-                                  rows=rows_of({"it%d" % k: v for k in range(1, 6)}, default_filed(q)))
-        _, flag, passes = m.manager_books(fs, ids)
-        ok(flag["2024-09-30"] == want and sum(flag.values()) == (1 if want else 0), "unit flag %s" % what)
-        ok(("2024-09-30" in passes) == (not want), "a flagged book is not a pass (%s)" % what)
+                                  rows=rows_of({"it%d" % k: v / 5 for k in range(1, 6)}, default_filed(q)))
+            q = m.qadd(q, 1)
+        return fs
+
+    def flags(sizes):
+        _, flag, passes = m.manager_books(books(sizes), ids)
+        return [flag[q] for q in sorted(flag)], passes
+    n = 1e8
+    f, _ = flags([n] * 6 + [300 * n, n])                       # probe P4: one wrong quarter, then a correct newest
+    ok(f == [False] * 6 + [True, False], "only the wrong-unit quarter is flagged (P4): %s" % f)
+    f, _ = flags([300 * n] + [n] * 4)                          # a wrong first book: reference from either side
+    ok(f == [True] + [False] * 4, "a wrong first book is flagged, its neighbours not: %s" % f)
+    f, passes = flags([n] * 5 + [300 * n])
+    ok(f[-1] and len(passes) == 5, "exactly 300x above: flagged, not a pass")
+    f, _ = flags([n] * 5 + [299 * n])
+    ok(not f[-1], "299x above: not flagged")
+    f, _ = flags([300 * n] * 5 + [n])
+    ok(f[-1], "300x below: flagged")
+    f, _ = flags([n] * 4 + [300 * n, 300 * n])                 # two wrong in a row: the median still flags both
+    ok(f[-2:] == [True, True], "median, not mean, of the earlier books: %s" % f)
+    f, _ = flags([n, n])                                        # fewer than 3 books in all: no flag
+    ok(f == [False, False], "fewer than 3 books: no flag")
+    base = [n] * 5 + [300 * n]
+    f1, _ = flags(base)
+    f2, _ = flags(base + [300 * n, 300 * n, 300 * n])
+    ok(f1[5] == f2[5] and f2[5], "the flag of q does not change when later quarters are added")
+    # three old books beyond the 24 quarter-ends before q, two earlier inside, three later: either side decides
+    qq = "2025-03-31"
+    sizes = {m.qadd(qq, -30): 300 * n, m.qadd(qq, -29): 300 * n, m.qadd(qq, -28): 300 * n, m.qadd(qq, -2): n,
+             m.qadd(qq, -1): n, qq: n, m.qadd(qq, 1): n, m.qadd(qq, 2): n, m.qadd(qq, 3): n}
+    fs = {q: m.Filing.make(accn(), "9000055", q, default_filed(q),
+                           rows=rows_of({"it%d" % k: v / 5 for k in range(1, 6)}, default_filed(q)))
+          for q, v in sizes.items()}
+    _, flag, _ = m.manager_books(fs, ids)
+    ok(not flag[qq], "books beyond the 24 quarter-ends before q are not earlier books of the reference")
+
+    def flag_at(sizes, q):
+        fs = {x: m.Filing.make(accn(), "9000056", x, default_filed(x),
+                               rows=rows_of({"it%d" % k: v / 5 for k in range(1, 6)}, default_filed(x)))
+              for x, v in sizes.items()}
+        return m.manager_books(fs, ids)[1][q]
+    # 3 earlier books (with a gap) decide even when later books would outvote them
+    sz = {m.qadd(qq, -5): n, m.qadd(qq, -4): n, m.qadd(qq, -3): n, qq: 300 * n,
+          m.qadd(qq, 1): 300 * n, m.qadd(qq, 2): 300 * n, m.qadd(qq, 3): 300 * n}
+    ok(flag_at(sz, qq), "3 earlier books are enough; later books never enter")
+    # only 2 earlier books: the 5 nearest on either side decide
+    sz = {m.qadd(qq, -2): n, m.qadd(qq, -1): n, qq: 300 * n, m.qadd(qq, 1): 300 * n, m.qadd(qq, 2): 300 * n,
+          m.qadd(qq, 3): 300 * n}
+    ok(not flag_at(sz, qq), "2 earlier books are not enough: either side")
 
 
 def hc_first_filing(m):
@@ -463,6 +510,9 @@ def hc_loose(m):
     opts = m.Filing.make(accn(), "9000141", Q, default_filed(Q), rows=rows_of(mix(), default_filed(Q)) +
                          [("U%08d" % k, "X", 1.0, "SH", "PUT") for k in range(400)])
     ok(opts.kept and opts.ncusip == 10, "options do not count for the loose cut")
+    dup = m.Filing.make(accn(), "9000141", Q, default_filed(Q), rows=rows_of(mix(), default_filed(Q)) + many +
+                        [many[0]])
+    ok(dup.kept and dup.ncusip == 400, "the loose cut counts distinct CUSIPs, not rows")
     fs = history(m, "9000142", QS[:-1], lambda q: mix())
     fs.append(fil(m, "9000142", Q, mix(), extra=many))
     res = compute(m, fs)
@@ -478,13 +528,142 @@ def hc_by_cik(m):
     ok(not [p for p in res["pickers"] if p["mgr"] in ("9000151", "9000152")], "managers are never merged by name")
 
 
-HAND = [hc_picker_bounds, hc_prev_filed, hc_earlier, hc_weights, hc_spec, hc_unit, hc_first_filing, hc_rows,
-        hc_held, hc_exit_picker, hc_p1, hc_home_lookahead, hc_timing, hc_asof, hc_loose, hc_by_cik]
+def hc_dates(m):
+    ok(m.qend_on_or_before("2025-11-30") == "2025-09-30" and m.qend_on_or_before("2025-12-31") == "2025-12-31"
+       and m.qend_on_or_before("2025-12-30") == "2025-09-30" and m.qadd("2025-09-30", -24) == "2019-09-30"
+       and m.month_end(m.mi("2024-02-10")) == "2024-02-29" and m.window("2025-12-31") == ("2025-12-31", "2017-12-31"),
+       "date helpers and the window")
+
+
+def hc_fixed_by_q(m):
+    """spec 10.1: the history of a picker at q is fixed by q (probe P3), events for q from Q-8, Q-32 read"""
+    far = ["2019-09-30", "2019-12-31", "2020-03-31", "2020-06-30", "2020-09-30", "2020-12-31", "2021-03-31",
+           "2021-06-30"]
+    q = far[-1]
+    small = {"it1": 1e6, "it2": 1e6}
+    fs = [fil(m, "9000171", x, mix()) for x in far]
+    while q < "2025-06-30":
+        q = m.qadd(q, 1)
+        fs.append(fil(m, "9000171", q, small))
+    fs.append(fil(m, "9000171", Q, dict(mix(), it_new=5e6)))
+    for scan, want in (("2025-11-30", True), ("2025-12-31", True), ("2026-06-30", True), ("2026-10-31", True),
+                       ("2026-11-30", False)):
+        on = "P0" in compute(m, fs, scan)["signals"].get(cik("it_new"), {})
+        ok(on == want, "probe P3: signal at %s is %s" % (scan, on))
+    # a picker at q = Q-8 whose 8th earlier pass is at q-24 = Q-32: read, counted, its events computed
+    q0 = "2023-09-30"
+    old = ["2017-09-30", "2018-09-30", "2019-09-30", "2020-09-30", "2021-09-30", "2022-09-30", "2022-12-31",
+           "2023-03-31"]
+    fs = [fil(m, "9000172", x, mix()) for x in old]
+    fs.append(fil(m, "9000172", "2023-06-30", small))
+    fs.append(fil(m, "9000172", q0, dict(mix(), n1=5e6)))
+    res = compute(m, fs)
+    ok(("9000172", q0) in pickers(res) and cik("n1") in events(res, "9000172", "new1", q=q0),
+       "Q-32 read, Q-8 events computed")
+    # a pass at q-25 does not count (HISTORY_Q before q), although it is read
+    fs = [fil(m, "9000173", x, mix()) for x in ["2019-06-30"] + QS[3:]]
+    ok(("9000173", Q) not in pickers(compute(m, fs)), "a pass at q-25 does not count")
+
+
+def hc_nonpicker(m):
+    """M1: a manager that is not a picker gives no event, however large its new position"""
+    fs = [fil(m, "9000181", q, dict(mix(), x_it=5e6)) for q in QS[3:-1]]     # 7 earlier passes
+    fs.append(fil(m, "9000181", Q, dict(mix(), it_new=5e6)))
+    fs.append(fil(m, "9000182", QS[-2], {"it1": 1e6, "it2": 1e6, "it3": 1e6}))  # 3 stocks, $3m
+    fs.append(fil(m, "9000182", Q, {"it1": 1e6, "it2": 1e6, "it3": 1e6, "n1": 2e6}))
+    res = compute(m, fs)
+    ok(not [e for e in res["events"] if e["mgr"] in ("9000181", "9000182")], "no event from a non-picker")
+    ok(not res["signals"], "no signal from non-pickers")
+
+
+def hc_flagged_prev(m):
+    """a flagged earlier book gives no exits; its rows still count for held-before"""
+    fs = history(m, "9000191", QS[:-2], lambda q: mix())
+    fs.append(fil(m, "9000191", QS[-2], {k: v * 300 for k, v in dict(mix(), x_it=5e6, heldA=5e6).items()}))
+    fs.append(fil(m, "9000191", Q, dict(mix(), heldA=5e6)))
+    res = compute(m, fs)
+    ok(("9000191", Q) in pickers(res), "picker after a flagged q-1")
+    ok(not events(res, "9000191", "exit"), "no exit from a flagged earlier book")
+    ok(cik("heldA") not in events(res, "9000191", "new1"), "rows of a flagged book count for held")
+
+
+def hc_repeat(m):
+    """one picker, two running NEW1 purchases of one company: 2 events, 1 picker"""
+    fs = history(m, "9000201", ["2022-06-30", "2022-09-30", "2022-12-31"] + QS[:-4], lambda q: mix())
+    fs.append(fil(m, "9000201", QS[-4], dict(mix(), it_new=5e6)))     # new at 2024-12-31
+    fs.append(fil(m, "9000201", QS[-3], mix()))                       # sold
+    fs.append(fil(m, "9000201", QS[-2], mix()))
+    fs.append(fil(m, "9000201", Q, dict(mix(), it_new=5e6)))          # new again
+    s = compute(m, fs)["signals"]
+    ok(s[cik("it_new")]["P0"] == [1, 2, 1], "events 2, distinct pickers 1: %s" % s[cik("it_new")]["P0"])
+
+
+def hc_prev_beyond_cut(m):
+    """q-1 beyond the loose cut: still filed (picker), its purchases not tested"""
+    many = [("U%08d" % k, "BOND THING %d" % k, 1.0, "SH", "") for k in range(400)]
+    fs = history(m, "9000211", QS[:-2], lambda q: mix())
+    fs.append(fil(m, "9000211", QS[-2], mix(), extra=many))
+    fs.append(fil(m, "9000211", Q, dict(mix(), it_new=5e6)))
+    res = compute(m, fs)
+    ok(("9000211", Q) in pickers(res) and res["untestable"] == 1 and not events(res, "9000211"),
+       "q-1 beyond the cut: picker, not tested")
+
+
+def hc_oldest8(m):
+    """home sector from the 8 MOST RECENT earlier passes"""
+    fs = [fil(m, "9000221", q, mix(it=10, hc=0, en=0)) for q in QS[:2]]       # two oldest: 100% IT
+    fs += [fil(m, "9000221", q, dict(mix(it=9, hc=9, en=2, each=10e6))) for q in QS[2:-1]]   # 45% IT
+    fs.append(fil(m, "9000221", Q, dict(mix(it=9, hc=9, en=2, each=10e6), it_new=5e6)))
+    p = pickers(compute(m, fs))[("9000221", Q)]
+    ok(not p["spec"] and p["home"] == "Health care", "the 8 most recent earlier passes decide")
+
+
+def hc_value_share(m):
+    """home sector by mean share of VALUE, not of the number of stocks"""
+    b = {"it1": 60e6, "it2": 60e6, "it3": 60e6}
+    b.update({"hc%d" % k: 120e6 / 7 for k in range(1, 8)})
+    fs = history(m, "9000231", QS[:-1], lambda q: dict(b))
+    fs.append(fil(m, "9000231", Q, dict(b, it_new=5e6)))
+    p = pickers(compute(m, fs))[("9000231", Q)]
+    ok(p["home"] == "Information technology" and p["spec"], "value share 60% IT (stock count 30%)")
+
+
+def hc_combination(m):
+    fs = history(m, "9000241", QS[:-1], lambda q: mix())
+    fs.append(fil(m, "9000241", Q, dict(mix(), it_new=5e6), rtype="13F COMBINATION REPORT"))
+    ok(cik("it_new") in events(compute(m, fs), "9000241", "new1"), "combination reports are originals")
+
+
+def hc_exit_timing(m):
+    """exits: timed by q's filing (late filing), X0 12 months; the event carries q's filing date"""
+    fs = history(m, "9000251", QS[:-2], lambda q: mix())
+    fs.append(fil(m, "9000251", QS[-2], dict(mix(), x_it=5e6)))
+    fs.append(fil(m, "9000251", Q, mix(), filed="2026-01-20"))
+    r = compute(m, fs, "2026-01-31")
+    ok(events(r, "9000251", "exit")[cik("x_it")]["filed"] == "2026-01-20", "exit carries q's filing date")
+    for scan, want in (("2026-01-31", True), ("2026-10-31", True), ("2026-11-30", False)):
+        ok(("X0" in compute(m, fs, scan)["signals"].get(cik("x_it"), {})) == want, "X0 at %s" % scan)
+
+
+def hc_counts(m):
+    """sector masks: exactly TOO_FEW pickers print the number, fewer print 'under 10'"""
+    res = {"selected": {}, "books_q": {}, "events": [], "signals": {}, "scan": SCAN, "Q": Q, "lo": "x",
+           "grey": 0, "flags": [], "untestable": 0,
+           "pickers": [{"mgr": str(k), "q": Q, "home": "Energy" if k < 10 else "Financials", "spec": False}
+                       for k in range(19)]}
+    c = m.counts(res)
+    ok(c["home"] == {"Energy": 10, "Financials": "under 10"}, "under 10: %s" % c["home"])
+
+
+HAND = [hc_dates, hc_picker_bounds, hc_prev_filed, hc_earlier, hc_weights, hc_spec, hc_unit, hc_first_filing, hc_rows,
+        hc_held, hc_exit_picker, hc_p1, hc_home_lookahead, hc_timing, hc_asof, hc_loose, hc_by_cik, hc_fixed_by_q,
+        hc_nonpicker, hc_flagged_prev, hc_repeat, hc_prev_beyond_cut, hc_oldest8, hc_value_share, hc_combination,
+        hc_exit_timing, hc_counts]
 for h in HAND:
     h(F)
 print("2. hand cases (%d): OK" % len(HAND))
 
-# ------------------------------------------------------------------------------------------------- 3. two sources
+# ------------------------------------------------------------------------------------------------- helpers 3-5
 MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
 
@@ -507,15 +686,18 @@ def make_zip(specs, path):
         z.writestr("SUBMISSION.tsv", "\n".join(sub) + "\n")
         z.writestr("COVERPAGE.tsv", "\n".join(cov) + "\n")
         z.writestr("INFOTABLE.tsv", "\n".join(inf) + "\n")
+    return path
 
 
-def xml_primary(s):
+def xml_primary(s, total=None):
     q = s["q"]
+    total = len(s["rows"]) if total is None else total
     return ('<?xml version="1.0"?><edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler"><headerData>'
             '<filerInfo><periodOfReport>%s-%s-%s</periodOfReport></filerInfo></headerData><formData><coverPage>'
             '<reportCalendarOrQuarter>%s-%s-%s</reportCalendarOrQuarter><filingManager><name>%s</name>'
-            '</filingManager><reportType>%s</reportType></coverPage></formData></edgarSubmission>' % (
-                q[5:7], q[8:10], q[:4], q[5:7], q[8:10], q[:4], "INVENTED MGR", s["rtype"])).encode()
+            '</filingManager><reportType>%s</reportType></coverPage><summaryPage><tableEntryTotal>%d'
+            '</tableEntryTotal></summaryPage></formData></edgarSubmission>' % (
+                q[5:7], q[8:10], q[:4], q[5:7], q[8:10], q[:4], "INVENTED MGR", s["rtype"], total)).encode()
 
 
 def xml_info(s):
@@ -539,100 +721,294 @@ class FakeNet:
         return v() if callable(v) else v
 
 
-def edgar_pages(s):
-    base = S.FOLDER.format(cik=int(s["mgr"]), nodash=s["accn"].replace("-", ""))
-    return {base + "index.json": json.dumps({"directory": {"item": [{"name": "primary_doc.xml"},
-                                                                    {"name": "infotable_x.xml"},
-                                                                    {"name": s["accn"] + ".txt"}]}}).encode(),
-            base + "primary_doc.xml": xml_primary(s), base + "infotable_x.xml": xml_info(s)}
+def folder(s):
+    return S.FOLDER.format(cik=int(s["mgr"]), nodash=s["accn"].replace("-", ""))
 
 
+def edgar_pages(s, names=("primary_doc.xml", "infotable_x.xml"), info=None, total=None):
+    base = folder(s)
+    items = [{"name": n} for n in names] + [{"name": s["accn"] + ".txt"}]
+    out = {base + "index.json": json.dumps({"directory": {"item": items}}).encode(),
+           base + "primary_doc.xml": xml_primary(s, total)}
+    if "infotable_x.xml" in names:
+        out[base + "infotable_x.xml"] = xml_info(s) if info is None else info
+    if "other.xml" in names:
+        out[base + "other.xml"] = b'<?xml version="1.0"?><somethingElse><x>1</x></somethingElse>'
+    return out
+
+
+def load_copy(path, name):
+    """a module from a file, inside package desks (relative imports resolve to the real modules)"""
+    spec = importlib.util.spec_from_file_location("desks." + name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Bundle:
+    def __init__(self, S_=S, I_=I, R_=None):
+        self.F, self.S, self.I = F, S_, I_
+        self.R = R_ or load_copy(os.path.join(ROOT, "desks", "run.py"), "run_copy%d" % next(_NB))
+        self.R.S, self.R.I = S_, I_
+        self.R.FEED_FILE, self.R.ZLA_FILE = RUN.FEED_FILE, RUN.ZLA_FILE      # copies live in a temporary folder
+
+
+_NB = iter(range(10 ** 6))
 SCR = tempfile.mkdtemp(prefix="deskfeed_")
+
+# ------------------------------------------------------------------------------------------------- 3. sources data
 SPECS[:] = []
 one = fil(F, "9000161", Q, dict(mix(), twoclass=3e6), extra=[(CO["newOpt"]["cus"][0], "OPT", 9e6, "SH", "CALL"),
                                                             (CO["newPrn"]["cus"][0], "PRN", 9e6, "PRN", ""),
                                                             ("U00000099", "A & B CO", 2e6, "SH", "")])
-spec_one = dict(SPECS[-1])
-amd = fil(F, "9000161", Q, mix(), form="13F-HR/A", filed="2025-12-01")
-nt = fil(F, "9000162", Q, {}, form="13F-NT", rtype="13F NOTICE")
-big = fil(F, "9000163", Q, mix(), extra=[("U%08d" % k, "B", 1.0, "SH", "") for k in range(395)])
-zp = os.path.join(SCR, "two.zip")
-make_zip(SPECS, zp)
-with zipfile.ZipFile(zp) as z:
-    st = S.read_dataset(z)
-by = {f.accn: f for f in S.filings_of(st)}
-ds_one = by[spec_one["accn"]]
-net = FakeNet(edgar_pages(spec_one))
-ed = S.edgar_filing(net, spec_one["mgr"], spec_one["accn"], spec_one["filed"])
-ed_one = S.filings_of(ed, "edgar")[0]
-ok((ds_one.cik, ds_one.period, ds_one.filed, ds_one.ncusip, ds_one.kept) ==
-   (ed_one.cik, ed_one.period, ed_one.filed, ed_one.ncusip, ed_one.kept), "same filing metadata from both sources")
-ok(ds_one.cusips == ed_one.cusips and ds_one.names == ed_one.names and ds_one.values == ed_one.values,
-   "same share rows from both sources")
-ids_all = F.classify(INFO)
-ok(F._Rows(ds_one, ids_all).book == F._Rows(ed_one, ids_all).book and F._Rows(ds_one, ids_all).book,
-   "same book from both sources")
-ok(len(ds_one.cusips) == 12 and CO["newOpt"]["cus"][0] not in ds_one.cusips, "store drops option / principal rows")
-ok(by[amd.accn].form == "13F-HR/A" and by[amd.accn].cusips is None and by[nt.accn].rtype == "13F NOTICE",
-   "amendments and notices kept as metadata only")
-ok(not by[big.accn].kept and by[big.accn].ncusip == F.MAX_CUSIPS + 1 and abs(by[big.accn].total - 200e6 - 395) < 1e-6,
-   "loose cut in the store (count stops at 401, total kept)")
-prim_amend = dict(spec_one, rtype="13F HOLDINGS REPORT")
-ok(S.parse_primary(xml_primary(prim_amend)) == (Q, "13F HOLDINGS REPORT"), "primary_doc period and report type")
-idx = ("Form Type   Company Name    CIK   Date Filed  File Name\n" + "-" * 40 + "\n"
-       "13F-HR      SOME FUND LLC   9000161   2025-11-14  edgar/data/9000161/0009990000-25-000777.txt\n"
-       "13F-HR/A    SOME FUND LLC   9000161   2025-11-20  edgar/data/9000161/0009990000-25-000778.txt\n"
-       "13F-HR      OTHER LP        9000999   2025-11-14  edgar/data/9000999/0009990000-25-000779.txt\n"
-       "13F-HR      SOME FUND LLC   9000161   2025-08-30  edgar/data/9000161/0009990000-25-000780.txt\n")
-ok(S.parse_form_index(idx, "2025-08-31", "2025-11-30", {"9000161"}) ==
-   [("9000161", "0009990000-25-000777", "2025-11-14")], "form index: originals of candidates in the window")
-ok(S.index_quarters("2025-08-31", "2026-01-31") == [(2025, 3), (2025, 4), (2026, 1)], "index quarters")
-ok(S.gaps([["2024-03-01", "2024-05-31"], ["2024-06-01", "2024-08-31"]]) == 0 and
-   S.gaps([["2024-03-01", "2024-05-31"], ["2024-09-01", "2024-11-30"]]) == 1, "gaps between windows")
-print("3. two sources agree; store filters: OK")
+SPEC_ONE = dict(SPECS[-1])
+AMD = fil(F, "9000161", Q, mix(), form="13F-HR/A", filed="2025-12-01")
+NT = fil(F, "9000162", Q, {}, form="13F-NT", rtype="13F NOTICE")
+BIG = fil(F, "9000163", Q, mix(), extra=[("U%08d" % k, "B", 1.0, "SH", "") for k in range(395)])
+ZP3 = make_zip(SPECS, os.path.join(SCR, "two.zip"))
 
-# ------------------------------------------------------------------------------------------------- 4. end to end
+
+def sc_sources(B):
+    with zipfile.ZipFile(ZP3) as z:
+        st = B.S.read_dataset(z)
+    by = {f.accn: f for f in B.S.filings_of(st)}
+    ok(all(x in by for x in (SPEC_ONE["accn"], AMD.accn, NT.accn, BIG.accn)), "every 13F submission in the store")
+    ds = by[SPEC_ONE["accn"]]
+    ed = B.S.filings_of(B.S.edgar_filing(FakeNet(edgar_pages(SPEC_ONE)), SPEC_ONE["mgr"], SPEC_ONE["accn"],
+                                         SPEC_ONE["filed"]), "edgar")[0]
+    ok((ds.cik, ds.period, ds.filed, ds.ncusip, ds.kept, ds.rtype) ==
+       (ed.cik, ed.period, ed.filed, ed.ncusip, ed.kept, ed.rtype), "same filing metadata from both sources")
+    ok(ds.cusips == ed.cusips and ds.names == ed.names and ds.values == ed.values and abs(ds.total - ed.total) < 1e-6,
+       "same share rows from both sources")
+    ids = F.classify(INFO)
+    ok(F._Rows(ds, ids).book == F._Rows(ed, ids).book and F._Rows(ds, ids).book, "same book from both sources")
+    ok(len(ds.cusips) == 12 and CO["newOpt"]["cus"][0] not in ds.cusips, "store drops option / principal rows")
+    ok(abs(ds.total - 205e6) < 1e-6, "data-set total = share rows only (options, principal out): %s" % ds.total)
+    ok(by[AMD.accn].form == "13F-HR/A" and by[AMD.accn].cusips is None and by[NT.accn].rtype == "13F NOTICE",
+       "amendments and notices kept as metadata only")
+    ok(not by[BIG.accn].kept and by[BIG.accn].ncusip == F.MAX_CUSIPS + 1 and abs(by[BIG.accn].total - 200e6 - 395) < 1e-6,
+       "loose cut in the store (count stops at 401, total kept)")
+    ok(B.S.parse_primary(xml_primary(SPEC_ONE))[:2] == (Q, "13F HOLDINGS REPORT"), "primary_doc period, report type")
+
+
+def sc_index(B):
+    idx = ("Form Type   Company Name    CIK   Date Filed  File Name\n" + "-" * 40 + "\n"
+           "13F-HR      SOME FUND LLC   9000161   2025-11-14  edgar/data/9000161/0009990000-25-000777.txt\n"
+           "13F-HR/A    SOME FUND LLC   9000161   2025-11-20  edgar/data/9000161/0009990000-25-000778.txt\n"
+           "13F-HR      OTHER LP        9000999   2025-11-14  edgar/data/9000999/0009990000-25-000779.txt\n"
+           "13F-HR      SOME FUND LLC   9000161   2025-08-31  edgar/data/9000161/0009990000-25-000780.txt\n"
+           "13F-HR      SOME FUND LLC   9000161   2025-09-01  edgar/data/9000161/0009990000-25-000781.txt\n"
+           "13F-HR      SOME FUND LLC   9000161   2025-12-01  edgar/data/9000161/0009990000-25-000782.txt\n")
+    ok(B.S.parse_form_index(idx, "2025-08-31", "2025-11-30", {"9000161"}) ==
+       [("9000161", "0009990000-25-000777", "2025-11-14"), ("9000161", "0009990000-25-000781", "2025-09-01")],
+       "form index: originals of candidates, after the data sets' last day, up to the scan")
+    ok(B.S.index_quarters("2025-08-31", "2026-01-31") == [(2025, 3), (2025, 4), (2026, 1)], "index quarters")
+    ok(B.S.gaps([["2024-03-01", "2024-05-31"], ["2024-06-01", "2024-08-31"]]) == 0 and
+       B.S.gaps([["2024-03-01", "2024-05-31"], ["2024-09-01", "2024-11-30"]]) == 1, "gaps between windows")
+    links = [("a", ("2017-06-01", "2017-08-31")), ("b", ("2017-09-01", "2017-11-30")), ("c", ("2025-09-01",
+                                                                                              "2025-11-30")),
+             ("d", ("2025-12-01", "2026-02-28"))]
+    ok([u for u, _ in B.S.needed(links, "2017-09-30", "2025-11-30")] == ["b", "c"],
+       "data sets needed: ending on or after the oldest quarter-end, starting on or before the scan")
+
+
+def sc_edgar(B):
+    s = dict(SPEC_ONE)
+    net = FakeNet(edgar_pages(s, names=("primary_doc.xml", "other.xml", "infotable_x.xml")))
+    st = B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"])
+    ok(st not in (None, B.S.UNREADABLE) and st["subs"] and st["subs"][0][8] and len(st["rows"].get(s["accn"], [])) == 12,
+       "the table is the XML that holds infoTable elements")
+    net = FakeNet(edgar_pages(s))
+    net.pages[folder(s) + "index.json"] = b"<html>busy</html>"
+    ok(B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"]) is None, "an unreadable folder index: next run")
+    net = FakeNet(edgar_pages(s, names=("primary_doc.xml",)))
+    ok(B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"]) == B.S.UNREADABLE, "no table file: not readable")
+    empty = b'<?xml version="1.0"?><informationTable xmlns="x"></informationTable>'
+    net = FakeNet(edgar_pages(s, info=empty))
+    ok(B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"]) == B.S.UNREADABLE,
+       "no row while the cover page reports rows: not readable")
+    net = FakeNet(edgar_pages(s, info=empty, total=0))
+    st = B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"])
+    ok(st != B.S.UNREADABLE and st["subs"][0][8] and st["rows"][s["accn"]] == [], "an empty report is an empty book")
+    net = FakeNet(edgar_pages(s))
+    net.pages[folder(s) + "infotable_x.xml"] = None
+    ok(B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"]) is None, "table file unreachable: next run")
+    net = FakeNet(edgar_pages(s))
+    net.pages[folder(s) + "primary_doc.xml"] = b"<not xml"
+    ok(B.S.edgar_filing(net, s["mgr"], s["accn"], s["filed"]) is None, "cover page unreadable: next run")
+    sn = dict(s, rtype="13F NOTICE")
+    f = B.S.filings_of(B.S.edgar_filing(FakeNet(edgar_pages(sn)), s["mgr"], s["accn"], s["filed"]), "edgar")[0]
+    ok(f.rtype == "13F NOTICE" and not F.is_original(f), "a notice read from EDGAR is not an original")
+    # update_edgar: a filing already in a data set is not read again; not readable stored; failures left
+    d = os.path.join(SCR, "ue_%d" % next(_NB))
+    s2 = dict(s, accn="0009990000-25-000888")
+    s3 = dict(s, accn="0009990000-25-000889")
+    pages = dict(edgar_pages(s2, names=("primary_doc.xml",)))
+    idx = "\n".join("13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (x["mgr"], x["mgr"], x["accn"])
+                    for x in (s, s2, s3))
+    pages[S.FULL_INDEX.format(y=2025, q=4)] = idx.encode()
+    net = FakeNet(pages)
+    r = B.S.update_edgar(net, "2025-10-01", "2025-11-30", {s["mgr"]}, {s["accn"]}, d, time.time() + 60, lambda *a: 0)
+    ok(not [u for u in net.calls if folder(s) in u], "a filing already in a data set is not read from EDGAR")
+    ok(r == (3, 1, 1) and B.S.read_gz(os.path.join(d, s2["accn"] + ".json.gz")).get("unreadable")
+       and not os.path.exists(os.path.join(d, s3["accn"] + ".json.gz")), "update_edgar counts: %s" % (r,))
+
+
+def ic_cache(B):
+    path = os.path.join(SCR, "c_%d.jsonl" % next(_NB))
+    c = B.I.Cache(path, B.I.figi_final)
+    c.add([{"k": "Q00000110", "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None}])
+    ok(not c.due("Q00000110", "2025-01-30") and c.due("Q00000110", "2025-01-31"), "unknown looked up after 30 days")
+    c.add([{"k": "Q00000110", "d": "2025-01-31", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77"}])
+    c.add([{"k": "Q00000110", "d": "2025-03-31", "t": "CD", "ty": "Common Stock", "nm": "", "cik": "88"}])
+    ok(c.get("Q00000110")["cik"] == "77" and not c.due("Q00000110", "2030-01-01"), "a match is final")
+    with open(path, "a") as f:
+        f.write('{"k": "Q00000210", "d": "2025-0')            # a line cut by a stopped run
+    c2 = B.I.Cache(path, B.I.figi_final)
+    c2.add([{"k": "Q00000310", "d": "2025-02-01", "t": "", "ty": "", "nm": "", "cik": None}])
+    c3 = B.I.Cache(path, B.I.figi_final)
+    ok(c3.get("Q00000110")["cik"] == "77" and "Q00000310" in c3 and "Q00000210" not in c3,
+       "reload: the match stays, an entry after a cut line is kept")
+    with open(path, "a") as f:                             # two matches in the file (an older writer): first wins
+        f.write(json.dumps({"k": "Q00000410", "d": "2025-01-01", "cik": "1"}) + "\n" +
+                json.dumps({"k": "Q00000410", "d": "2025-02-01", "cik": "2"}) + "\n")
+    ok(B.I.Cache(path, B.I.figi_final).get("Q00000410")["cik"] == "1", "the first match in the file stays")
+    c3.add([{"k": "Q00000310", "d": "2025-03-05", "t": "", "ty": "ETP", "nm": "", "cik": None}])
+    ok(B.I.Cache(path, B.I.figi_final).get("Q00000310")["ty"] == "ETP", "without a match the newest entry counts")
+    pp = os.path.join(SCR, "p_%d.jsonl" % next(_NB))
+    p = B.I.Cache(pp, B.I.profile_final)
+    p.add([{"k": "1", "d": "2025-01-01", "sic": "3674", "k10": False},
+           {"k": "2", "d": "2025-01-01", "sic": "9999", "k10": True},
+           {"k": "3", "d": "2025-01-01", "sic": "3674", "k10": True}])
+    ok(p.due("1", "2025-02-01") and p.due("2", "2025-02-01") and not p.due("3", "2030-01-01")
+       and not p.due("1", "2025-01-20"), "profiles: final with a 10-K and a sector, else read again after 30 days")
+    p.add([{"k": "1", "d": "2025-02-01", "sic": "3674", "k10": True}])
+    ok(B.I.Cache(pp, B.I.profile_final).get("1")["k10"], "a profile that shows a 10-K later becomes final")
+
+
+def ic_figi(B):
+    path = os.path.join(SCR, "f_%d.jsonl" % next(_NB))
+    c = B.I.Cache(path, B.I.figi_final)
+    sent = []
+    ans = {"Q00001A10": {"data": [{"marketSector": "Govt", "ticker": "T9", "securityType": "Bond"},
+                                  {"marketSector": "Equity", "ticker": "BRK/B", "securityType": "Common Stock",
+                                   "name": "X"}]},
+           "Q00002A10": {"error": "Invalid idValue"},
+           "Q00003A10": {"warning": "No identifier found."}}
+
+    def post(body):
+        sent.extend(j["idValue"] for j in body)
+        return [ans.get(j["idValue"], {"warning": "No identifier found."}) for j in body]
+    sec = json.dumps({"fields": ["cik", "name", "ticker", "exchange"], "data": [[123, "Berk", "BRK-B", "NYSE"]]})
+    tick = B.I.ticker_map(FakeNet({TICKERS_URL: sec.encode()}))
+    cus = ["Q00001A10", "Q00002A10", "Q00003A10", "BAD-CUSIP", "q0000"]
+    left = B.I.resolve_figi(cus, c, post, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
+    e = c.get("Q00001A10")
+    ok(e["cik"] == "123" and e["ty"] == "Common Stock", "equity result, ticker cleaned on both sides: %s" % e)
+    ok("BAD-CUSIP" not in sent and "q0000" not in sent and not c.due("BAD-CUSIP", "2030-01-01"),
+       "a CUSIP that is not 9 letters or digits is cached unknown for good, never sent")
+    ok(c.due("Q00002A10", "2025-01-01") and left == 1 and c.get("Q00003A10")["cik"] is None, "a refusal is no answer")
+    for day in ("2025-01-02", "2025-01-03"):
+        B.I.resolve_figi(cus, c, post, tick, day, time.time() + 60, batch=(100, 0.0))
+    ok(not c.due("Q00002A10", "2025-01-03") and c.refusals("Q00002A10") == 3, "refused three times: unknown for good")
+    n = len(sent)
+    B.I.resolve_figi(["Q00003A10"], c, post, tick, "2025-01-30", time.time() + 60, batch=(100, 0.0))
+    ok(len(sent) == n, "an unknown CUSIP is not sent again before 30 days")
+    ans["Q00003A10"] = {"data": [{"marketSector": "Equity", "ticker": "BRK.B", "securityType": "Common Stock"}]}
+    B.I.resolve_figi(["Q00003A10"], c, post, tick, "2025-01-31", time.time() + 60, batch=(100, 0.0))
+    ok(len(sent) == n + 1 and c.get("Q00003A10")["cik"] == "123", "after 30 days looked up again and matched")
+    c2 = B.I.Cache(os.path.join(SCR, "f_%d.jsonl" % next(_NB)), B.I.figi_final)
+    B.I.resolve_figi(["Q00001A10"], c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
+    ok("Q00001A10" not in c2, "a failed request writes nothing")
+
+
+def ic_profile(B):
+    def subm(forms, files=()):
+        return json.dumps({"sic": "3674", "filings": {"recent": {"form": forms},
+                                                     "files": [{"name": n} for n in files]}}).encode()
+    pages = {SUBMISSIONS_URL.format(cik=1): subm(["10-Q", "8-K"], ["p1.json", "p2.json", "p3.json", "p4.json"]),
+             SUBMISSIONS_URL.format(cik=2): subm(["10-Q", "S-1"]), SUBMISSIONS_URL.format(cik=3): subm(["10-K405"]),
+             SUBMISSIONS_URL.format(cik=4): subm(["10-Q"], ["q1.json"])}
+    for k in range(1, 4):
+        pages[B.I.FILES_URL.format(name="p%d.json" % k)] = json.dumps({"form": ["10-Q"]}).encode()
+    pages[B.I.FILES_URL.format(name="p4.json")] = json.dumps({"form": ["10-KT"]}).encode()
+    net = FakeNet(pages)
+    ok(B.I.profile(net, "1") == {"sic": "3674", "k10": True}, "every older page is read until a 10-K is found")
+    ok(B.I.profile(net, "2")["k10"] is False and B.I.profile(net, "3")["k10"] is True, "10-Q / S-1 no; 10-K405 yes")
+    ok(B.I.profile(net, "4") is None and B.I.profile(net, "5") is None, "an unreachable page: no answer")
+    c = B.I.Cache(os.path.join(SCR, "pr_%d.jsonl" % next(_NB)), B.I.profile_final)
+    left = B.I.resolve_profiles({"3", "5"}, c, net, "2025-01-01", time.time() + 60)
+    ok(left == 1 and "5" not in c and c.get("3")["k10"], "a profile that could not be read is not cached")
+    figi = {"Q1": {"ty": "Common Stock", "cik": "5"}, "Q3": {"ty": "Common Stock", "cik": "3"}, "Q4": {"ty": "ETP"}}
+    inf = B.I.info(["Q1", "Q3", "Q4"], figi, c.d)
+    ok(F.classify(inf) == {"Q3": ("3", "Information technology")}, "a company without a profile is not a stock")
+    ok(B.I.type_counts(["Q1", "Q3", "Q4", "Q9"], figi) == {"(none)": 1, "Common Stock": 2, "ETP": 1}, "type counts")
+    ok(B.I.stock_ciks(["Q1", "Q3", "Q4"], figi) == {"5", "3"}, "profiles only for stock types")
+
+
+# ------------------------------------------------------------------------------------------------- 4. e2e data
+from triage.owners import LIST_13F  # noqa: E402
+from qs.sec import TICKERS_URL, SUBMISSIONS_URL  # noqa: E402
 SPECS[:] = []
 _ACC[0] = 5000
-E_FS = []
 DS_END = "2025-08-31"
-# eleven pickers: three IT specialists, eight mixed; everything up to 2025-06-30 in the data set, q from EDGAR
 for j in range(11):
     mgr = "93%05d" % (j + 1)
     MGR_NAMES[mgr] = "ALPHA%02d PARTNERS" % j
     shape = (lambda q: mix(it=6, hc=2, en=2)) if j < 3 else (lambda q, j=j: mix(it=3, hc=4, en=3, off=j))
-    E_FS += history(F, mgr, QS[:-1], shape)
-    E_FS.append(fil(F, mgr, Q, dict(shape(Q), it_new=5e6, twoclass=3e6) if j < 3 else dict(shape(Q), hc_new=5e6)))
-ds_specs = [s for s in SPECS if s["filed"] <= DS_END]
-ed_specs = [s for s in SPECS if s["filed"] > DS_END]
-ZIPNAME = "01jul2019-31aug2025_form13f.zip"
-ZIPURL = "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/" + ZIPNAME
-zpath = os.path.join(SCR, ZIPNAME)
-make_zip(ds_specs, zpath)
-from triage.owners import LIST_13F  # noqa: E402
-from qs.sec import TICKERS_URL, SUBMISSIONS_URL  # noqa: E402
-pages = {LIST_13F[0]: ('<a href="/files/structureddata/data/form-13f-data-sets/%s">x</a>' % ZIPNAME).encode(),
-         ZIPURL: lambda: open(zpath, "rb").read()}
-tick_rows = []
-FIGI = {}
+    history(F, mgr, QS[:-1], shape)
+    fil(F, mgr, Q, dict(shape(Q), it_new=5e6, twoclass=3e6) if j < 3 else dict(shape(Q), hc_new=5e6))
+for mgr, nm in (("9400001", "BETA ONE LLC"), ("9400002", "BETA TWO LLC"), ("9400003", "BETA THREE LLC"),
+                ("9400004", "BETA FOUR LLC")):
+    MGR_NAMES[mgr] = nm
+history(F, "9400001", QS[4:10], lambda q: mix())                  # exactly CAND_MIN passes in the data sets
+fil(F, "9400001", Q, mix())
+history(F, "9400002", QS[5:10], lambda q: mix())                  # one under the bound
+fil(F, "9400002", Q, mix())
+history(F, "9400003", QS[:-1], lambda q: mix())                   # q from EDGAR is a notice
+fil(F, "9400003", Q, dict(mix(), newOpt=5e6), rtype="13F NOTICE")
+history(F, "9400004", QS[:-2], lambda q: mix())                   # q-1 filed the first day after the data sets
+fil(F, "9400004", QS[-2], mix(), filed="2025-09-01")
+fil(F, "9400004", Q, dict(mix(), lateN=5e6))
+DS_SPECS = [s for s in SPECS if s["filed"] <= DS_END]
+ED_SPECS = [s for s in SPECS if s["filed"] > DS_END]
+BOTH = DS_SPECS[0]                                                # listed in the form index too (wrongly dated)
+ZIPNAME = "01jul2017-31aug2025_form13f.zip"
+ZBASE = "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/"
+ZPATH = make_zip(DS_SPECS, os.path.join(SCR, ZIPNAME))
+
+
+def listing(*names):
+    return "".join('<a href="/files/structureddata/data/form-13f-data-sets/%s">x</a>' % n for n in names).encode()
+
+
+PAGES = {LIST_13F[0]: listing(ZIPNAME), ZBASE + ZIPNAME: lambda: open(ZPATH, "rb").read()}
+TICK_ROWS, FIGI = [], {}
 for key, c in CO.items():
     t = "TK%s" % c["cik"][-4:]
-    tick_rows.append([int(c["cik"]), c["name"].title(), t, "Nasdaq"])
+    TICK_ROWS.append([int(c["cik"]), c["name"].title(), t, "Nasdaq"])
     for cu in c["cus"]:
         FIGI[cu] = {"data": [{"ticker": t, "securityType": INFO[cu]["ty"], "marketSector": "Equity",
                               "name": c["name"]}]}
-    pages[SUBMISSIONS_URL.format(cik=int(c["cik"]))] = json.dumps(
+    PAGES[SUBMISSIONS_URL.format(cik=int(c["cik"]))] = json.dumps(
         {"sic": INFO[c["cus"][0]]["sic"] or "", "filings": {"recent": {"form": ["10-Q", "10-K" if INFO[c["cus"][0]]
                                                                                  ["k10"] else "8-K"]}}}).encode()
-pages[TICKERS_URL] = json.dumps({"fields": ["cik", "name", "ticker", "exchange"], "data": tick_rows}).encode()
-idx_lines = ["Form Type   Company Name   CIK   Date Filed   File Name", "-" * 60]
-for s in ed_specs:
-    idx_lines.append("%-10s  %s  %s  %s  edgar/data/%s/%s.txt" % (s["form"], MGR_NAMES[s["mgr"]], s["mgr"], s["filed"],
-                                                                 s["mgr"], s["accn"]))
-    pages.update(edgar_pages(s))
-pages[S.FULL_INDEX.format(y=2025, q=3)] = "\n".join(idx_lines[:2]).encode()
-pages[S.FULL_INDEX.format(y=2025, q=4)] = "\n".join(idx_lines).encode()
-
+PAGES[TICKERS_URL] = json.dumps({"fields": ["cik", "name", "ticker", "exchange"], "data": TICK_ROWS}).encode()
+IDX = ["Form Type   Company Name   CIK   Date Filed   File Name", "-" * 60]
+for s in ED_SPECS + [dict(BOTH, filed="2025-11-14")]:
+    IDX.append("%-10s  %s  %s  %s  edgar/data/%s/%s.txt" % (s["form"], MGR_NAMES.get(s["mgr"], "X"), s["mgr"],
+                                                           s["filed"], s["mgr"], s["accn"]))
+for s in ED_SPECS:
+    PAGES.update(edgar_pages(s))
+PAGES[S.FULL_INDEX.format(y=2025, q=3)] = "\n".join(IDX[:2] + [x for x in IDX[2:] if "2025-09-0" in x]).encode()
+PAGES[S.FULL_INDEX.format(y=2025, q=4)] = "\n".join(IDX).encode()
+PANEL = {}
+for key, c in CO.items():
+    PANEL[c["cik"]] = {"mc": 5e9, "px": 50.0, "adv": 5e7, "sic": INFO[c["cus"][0]]["sic"], "tk": "X", "nm": c["name"],
+                       "sym": "X"}
+STRAY = F.Filing.make("0009990000-25-999999", "9300004", Q, "2025-08-31", rows=rows_of(dict(mix(off=3, it=3, hc=4,
+                                                                                               en=3), earlyN=5e6),
+                                                                                      "2025-08-31"))
 POSTS = []
 
 
@@ -645,98 +1021,175 @@ def post_refuse(body):
     return None
 
 
-PANEL = {}
-for key, c in CO.items():
-    PANEL[c["cik"]] = {"mc": 5e9, "px": 50.0, "adv": 5e7, "sic": INFO[c["cus"][0]]["sic"], "tk": "X", "nm": c["name"],
-                       "sym": "X"}
+def set_root(R, d):
+    R.ROOT = d
+    R.STORE, R.EDGAR, R.IDS = os.path.join(d, "store"), os.path.join(d, "edgar"), os.path.join(d, "ids")
+    R.OUT, R.WORK = os.path.join(d, "out"), os.path.join(d, "_work")
 
 
-def set_root(d):
-    RUN.ROOT = d
-    RUN.STORE, RUN.EDGAR, RUN.IDS = os.path.join(d, "store"), os.path.join(d, "edgar"), os.path.join(d, "ids")
-    RUN.OUT, RUN.WORK = os.path.join(d, "out"), os.path.join(d, "_work")
-
-
-def run_feed(post, budget):
+def run_feed(B, pages, post=post_ok, budget=5, scan=SCAN, today="2025-12-02"):
+    net = FakeNet(pages)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        st = RUN.feed(SCAN, net=FakeNet(pages), post=post, budget_min=budget, today="2025-12-02",
-                      panel_loader=lambda scan: PANEL, batch=(100, 0.0), sleep=lambda s: None)
-    return st, buf.getvalue()
+        st = B.R.feed(scan, net=net, post=post, budget_min=budget, today=today, panel_loader=lambda sc: PANEL,
+                      batch=(100, 0.0), sleep=lambda s: None)
+    return st, buf.getvalue(), net
 
 
 SECRETS = set()
 for c in CO.values():
-    SECRETS.add(c["cik"])
-    SECRETS.add(c["name"])
-    SECRETS.add(c["name"].title())
-    SECRETS.update(c["cus"])
+    SECRETS.update([c["cik"], c["name"], c["name"].title()] + c["cus"])
 SECRETS.update(MGR_NAMES.values())
-SECRETS.update(m for m in MGR_NAMES)
+SECRETS.update(MGR_NAMES)
 
 
 def clean_text(t):
     return not [x for x in SECRETS if x in t]
 
 
-d1 = os.path.join(SCR, "run1")
-set_root(d1)
-st0, log0 = run_feed(post_ok, 0)
-ok(not st0["complete"] and any("data sets not read" in x for x in st0["info"]["missing"]), "zero budget: incomplete")
-ok(not os.path.exists(os.path.join(RUN.OUT, "signals_%s.json.gz" % SCAN)), "incomplete: no signal written")
-txt0 = RUN.status_text(st0)
-ok("MISSING" in txt0 and clean_text(txt0) and clean_text(log0), "incomplete status says what is missing")
-st1, log1 = run_feed(post_ok, 5)
-ok(st1["complete"], "resumed run completes: %s" % st1["info"].get("missing"))
-ok(st1["info"]["filings_edgar"] == 11 and st1["info"]["edgar_candidates"] == 11, "q's filings read from EDGAR")
-sig = S.read_gz(os.path.join(RUN.OUT, "signals_%s.json.gz" % SCAN))
-ok(sig["P2"] == F.P2_TEXT and sig["signals"][cik("it_new")]["P1"] == [1, 3, 3]
-   and sig["signals"][cik("hc_new")]["P0"] == [1, 8, 8] and "P1" not in sig["signals"][cik("hc_new")],
-   "signals of the end-to-end run")
-man = json.load(open(os.path.join(RUN.OUT, "manifest_%s.json" % SCAN)))
-ok(man["feed_sha256"] == RUN.sha256(SRC) and man["version"] == F.VERSION, "manifest carries the sha256 of feed.py")
-txt1 = RUN.status_text(st1)
-ok(clean_text(txt1) and clean_text(log1), "status and log hold no company, manager, CIK or CUSIP")
-ok("under 10" in txt1 and "Information technology under 10" in txt1, "a sector with fewer than 10 pickers")
-ok("| 2025-09-30 | 11 | 11 |" in txt1 and "- P2: cannot be computed" in txt1, "status table and P2 line")
-ok("P1: panel 2, desk 2" in txt1, "desk counts in the status: %s" % [x for x in txt1.splitlines() if "P1:" in x])
-n_posts = len(POSTS)
-st2, _ = run_feed(post_ok, 5)
-ok(st2["complete"] and len(POSTS) == n_posts and st2["counts"] == st1["counts"], "cached lookups are not repeated")
-fc = I.Cache(os.path.join(RUN.IDS, "figi.jsonl"))
-ok(all(e["d"] == "2025-12-02" for e in fc.d.values()) and fc.get(CO["it1"]["cus"][0])["ty"] == "Common Stock",
-   "id cache entries carry their day")
-fc.add([{"k": CO["it1"]["cus"][0], "d": "2026-01-01", "t": "OTHER", "ty": "Common Stock", "nm": "", "cik": "1"}])
-ok(I.Cache(os.path.join(RUN.IDS, "figi.jsonl")).get(CO["it1"]["cus"][0])["cik"] == cik("it1"),
-   "a CUSIP once matched keeps its company")
-d2 = os.path.join(SCR, "run2")
-set_root(d2)
-st3, log3 = run_feed(post_refuse, 5)
-ok(not st3["complete"] and any("CUSIPs still to look up" in x for x in st3["info"]["missing"]) and
-   not os.path.exists(os.path.join(RUN.OUT, "signals_%s.json.gz" % SCAN)), "refused lookups: incomplete, no signal")
-late = "01jan2024-31aug2025_form13f.zip"
-pages_late = dict(pages)
-pages_late[LIST_13F[0]] = ('<a href="/files/structureddata/data/form-13f-data-sets/%s">x</a>' % late).encode()
-pages_late[ZIPURL.replace(ZIPNAME, late)] = pages[ZIPURL]
-set_root(os.path.join(SCR, "run3"))
-with contextlib.redirect_stdout(io.StringIO()):
-    st4 = RUN.feed(SCAN, net=FakeNet(pages_late), post=post_ok, budget_min=5, today="2025-12-02",
-                   panel_loader=lambda scan: PANEL, batch=(100, 0.0), sleep=lambda s: None)
-ok(not st4["complete"] and any("reach back" in x for x in st4["info"]["missing"]),
-   "data sets that do not reach back to the oldest quarter-end: incomplete")
-e = RUN.clean_error("HTTP 403 for https://www.sec.gov/x/0000123456 CUSIP Q00001A10 holder ACME FUND LP failed")
-ok("123456" not in e and "Q00001A10" not in e and "ACME" not in e and "sec.gov" not in e, "error text cleaned")
-ok(RUN.last_month_end("2025-12-02") == "2025-11-30" and RUN.last_month_end("2026-03-01") == "2026-02-28",
-   "default scan = last month-end")
-print("4. end to end (fake SEC and OpenFIGI): OK")
+def e2e_main(B):
+    R = B.R
+    set_root(R, os.path.join(SCR, "e2e_%d" % next(_NB)))
+    st0, log0, _ = run_feed(B, PAGES, budget=0)
+    ok(not st0["complete"] and any("data sets not read" in x for x in st0["info"]["missing"]), "zero budget: incomplete")
+    ok(not os.path.exists(os.path.join(R.OUT, "signals_%s.json.gz" % SCAN)), "incomplete: no signal written")
+    ok("MISSING" in R.status_text(st0) and clean_text(R.status_text(st0)) and clean_text(log0), "incomplete status")
+    stray = {"subs": [[STRAY.accn, STRAY.cik, Q, STRAY.filed, "13F-HR", "", STRAY.ncusip, STRAY.total, True]],
+             "rows": {STRAY.accn: [[c, n, v] for c, n, v in zip(STRAY.cusips, STRAY.names, STRAY.values)]}}
+    B.S.write_gz(os.path.join(R.EDGAR, STRAY.accn + ".json.gz"), stray)
+    st1, log1, net = run_feed(B, PAGES)
+    ok(st1["complete"], "resumed run completes: %s" % st1["info"].get("missing"))
+    ok(st1["info"]["edgar_candidates"] == 14, "EDGAR candidates (at least 6 passes): %s" % st1["info"]["edgar_candidates"])
+    ed = {s["mgr"]: s for s in ED_SPECS if s["q"] == Q}
+    ok([u for u in net.calls if folder(ed["9400001"]) in u], "a manager with exactly 6 passes is read from EDGAR")
+    ok(not [u for u in net.calls if folder(ed["9400002"]) in u], "a manager with 5 passes is not")
+    ok(not [u for u in net.calls if folder(BOTH) in u], "a filing in both sources is read from the data set")
+    ok(st1["info"]["filings_edgar"] == 15, "EDGAR filings used: %s" % st1["info"]["filings_edgar"])
+    sig = B.S.read_gz(os.path.join(R.OUT, "signals_%s.json.gz" % SCAN))["signals"]
+    ok(sig[cik("it_new")]["P1"] == [1, 3, 3] and sig[cik("hc_new")]["P0"] == [1, 8, 8] and "P1" not in sig[cik("hc_new")],
+       "signals of the end-to-end run")
+    ok(cik("lateN") in sig, "q-1 filed the first day after the data sets: used")
+    ok(cik("newOpt") not in sig, "a notice read from EDGAR is not used")
+    ok(cik("earlyN") not in sig, "an EDGAR file dated on or before the data sets' end is not used")
+    man = json.load(open(os.path.join(R.OUT, "manifest_%s.json" % SCAN)))
+    ok(man["feed_sha256"] == R.sha256(SRC) and man["version"] == F.VERSION, "manifest carries the sha256 of feed.py")
+    txt = R.status_text(st1)
+    ok(clean_text(txt) and clean_text(log1), "status and log hold no company, manager, CIK or CUSIP")
+    ok("Health care under 10" in txt and "Information technology under 10" in txt, "sectors under 10")
+    ok("| 2025-09-30 | 13 | 13 |" in txt and "- P2: cannot be computed" in txt, "status table and P2 line")
+    ok("P1: panel 2, desk 2" in txt and "P0: panel 4, desk 3" in txt, "desk = ZLA companies inside the panel")
+    ok("CUSIPs by OpenFIGI security type: Common Stock" in txt, "OpenFIGI type counts in the status")
+    n = len(POSTS)
+    st2, _, _ = run_feed(B, PAGES)
+    ok(st2["complete"] and len(POSTS) == n and st2["counts"] == st1["counts"], "cached lookups are not repeated")
+
+
+def e2e_missing(B):
+    def stop(pages, want, **kw):
+        set_root(B.R, os.path.join(SCR, "miss_%d" % next(_NB)))
+        st, log, _ = run_feed(B, pages, **kw)
+        ok(not st["complete"] and any(want in x for x in st["info"]["missing"]) and clean_text(log)
+           and not os.path.exists(os.path.join(B.R.OUT, "signals_%s.json.gz" % kw.get("scan", SCAN))),
+           "stop '%s': %s" % (want, st["info"].get("missing")))
+    p = dict(PAGES)
+    del p[SUBMISSIONS_URL.format(cik=int(cik("it1")))]
+    stop(p, "company profiles still to read: ")
+    p = dict(PAGES)
+    del p[folder(ED_SPECS[-1]) + "index.json"]
+    stop(p, "EDGAR filings still to read")
+    p = dict(PAGES)
+    a, b = "01jul2017-31dec2024_form13f.zip", "01feb2025-31aug2025_form13f.zip"
+    p[LIST_13F[0]] = listing(a, b)
+    p[ZBASE + a] = p[ZBASE + b] = PAGES[ZBASE + ZIPNAME]
+    stop(p, "break between data set windows")
+    p = dict(PAGES)
+    p[LIST_13F[0]] = listing("01jan2024-31aug2025_form13f.zip")
+    p[ZBASE + "01jan2024-31aug2025_form13f.zip"] = PAGES[ZBASE + ZIPNAME]
+    stop(p, "reach back")
+    stop(PAGES, "more than 200", scan="2026-03-31", today="2026-04-02")
+    p = dict(PAGES)
+    del p[S.FULL_INDEX.format(y=2025, q=4)]
+    stop(p, "form index not reachable")
+    stop(PAGES, "CUSIPs still to look up", post=post_refuse)
+
+
+def r_misc(B):
+    e = B.R.error_line(ValueError("could not convert string to float: 'apple hospitality reit' 19617"))
+    ok(e.startswith("ERROR ValueError in step ") and "apple" not in e and "19617" not in e, "error: class and step only")
+    ok(B.R.check_scan("2025-11-30", "2025-12-02") is None and B.R.check_scan("2025-11-15", "2025-12-02")
+       and B.R.check_scan("2025-12-31", "2025-12-02") and B.R.check_scan("2025-02-30", "2026-01-01")
+       and B.R.check_scan("2024-02-29", "2025-01-01") is None, "scan: a month-end not after today")
+    ok(B.R.last_month_end("2025-12-02") == "2025-11-30" and B.R.last_month_end("2026-03-01") == "2026-02-28",
+       "default scan = last month-end")
+
+
+SC = [sc_sources, sc_index, sc_edgar]
+IC = [ic_cache, ic_figi, ic_profile]
+EC = [e2e_main, e2e_missing, r_misc]
+REAL = Bundle(S, I, RUN)
+for g in SC + IC + EC:
+    g(REAL)
+print("3. sources, company cache, end to end (fake SEC / OpenFIGI): OK (%d cases)" % len(SC + IC + EC))
+
+
+# ------------------------------------------------------------------------------------------------- 4b. workflow
+def wf_check(text):
+    """M3 / S8: nothing under cache/desks listed, printed or copied except through wc / du totals; secrets only on
+    the step that needs them; the feed's error stream not in the published log; no '|| true' on the push"""
+    import yaml
+    wf = yaml.safe_load(text)
+    job = wf["jobs"]["feed"]
+    ok(not [k for k in (job.get("env") or {}) if k in ("SEC_USER_AGENT", "OPENFIGI_API_KEY", "REPO_URL")],
+       "no secret in the job's environment")
+    for st in job["steps"]:
+        run = st.get("run") or ""
+        env = st.get("env") or {}
+        for line in run.splitlines():
+            if "cache/desks" in line:
+                for part in line.split("$("):
+                    if "cache/desks" in part:
+                        ok(("wc -l" in part or "du -s" in part) and not re.search(r"\b(cp|mv|cat|head|tar|rsync)\b", part),
+                           "cache/desks only through wc / du totals: %s" % line.strip())
+            ok("dry_out" not in line or "cache" not in line, "nothing of the cache copied into the committed folder")
+            if "desks.run feed" in line:
+                ok("2>&1" not in line and "2>" in line and "feed.log" not in line.split("2>")[1].split("|")[0],
+                   "the feed's error stream stays out of feed.log")
+            if "git push" in line:
+                ok("|| true" not in line, "a failed push is not hidden")
+        if "SEC_USER_AGENT" in env or "OPENFIGI_API_KEY" in env:
+            ok("desks.run feed" in run, "secrets only on the feed step")
+        if "REPO_URL" in env:
+            ok("git push" in run, "the push URL only on the push step")
+    ok(text.count("secrets.SEC_USER_AGENT") == 1 and text.count("secrets.OPENFIGI_API_KEY") == 1, "each secret once")
+
+
+import re  # noqa: E402
+WF = open(os.path.join(ROOT, ".github", "workflows", "desk_feed_dry.yml")).read()
+wf_check(WF)
+for bad in (WF.replace('feed cache files: $(find cache/desks -type f 2>/dev/null | wc -l)',
+                       'feed cache files: $(ls -t cache/desks/feed/edgar | head -n 15)'),
+            WF.replace('git push -q -f "$REPO_URL" desk-feed-dry', 'git push -q -f "$REPO_URL" desk-feed-dry || true'),
+            WF.replace('2> "$RUNNER_TEMP/feed_err.log" | tee -a feed.log', '2>&1 | tee -a feed.log'),
+            WF.replace("          mkdir -p dry_out\n", "          mkdir -p dry_out\n          cp -r cache/desks/feed/out dry_out/\n")):
+    ok(bad != WF, "workflow mutation applies")
+    try:
+        wf_check(bad)
+        caught = False
+    except AssertionError:
+        caught = True
+    ok(caught, "a workflow that publishes from the cache fails the test")
+print("4b. workflow: nothing of the cache published; secrets per step: OK")
 
 # ------------------------------------------------------------------------------------------------- 5. mutants
-MUTANTS = [
+FEED_MUT = [
     ("home sector reads later quarters (look-ahead)", "for p in earlier[-NEARLIER:]:", "for p in passes[-NEARLIER:]:"),
     ("home sector reads quarters after q, not q", "for p in earlier[-NEARLIER:]:",
      "for p in [x for x in passes if x != q][-NEARLIER:]:"),
-    ("q counted among the earlier quarters", "earlier = [p for p in passes if p < q]",
-     "earlier = [p for p in passes if p <= q]"),
+    ("F18 home sector from the 8 oldest earlier passes", "for p in earlier[-NEARLIER:]:", "for p in earlier[:NEARLIER]:"),
+    ("q counted among the earlier quarters", "return [p for p in passes if lo <= p < q]",
+     "return [p for p in passes if lo <= p <= q]"),
+    ("earlier passes counted over everything read (not fixed by q)", "return [p for p in passes if lo <= p < q]",
+     "return [p for p in passes if p < q]"),
     ("held-before test read at q (purchases)", "and not holds(old, cur, c):", "and not holds(cur, cur, c):"),
     ("held-at-q test read at q-1 (exits)", "and not holds(cur, old, c):", "and not holds(old, old, c):"),
     ("timing one scan early", "START_M = 2", "START_M = 1"),
@@ -752,55 +1205,191 @@ MUTANTS = [
     ("unit by period", "u = unit(f.filed)", "u = unit(f.period)"),
     ("unit flag at 301", "UNIT_FLAG = 300", "UNIT_FLAG = 301"),
     ("unit flag ignored", "flag = {q: flagged(", "flag = {q: False and flagged("),
+    ("unit flag only upward", "return tot >= UNIT_FLAG * ref or ref >= UNIT_FLAG * tot", "return tot >= UNIT_FLAG * ref"),
+    ("unit flag: mean instead of median", "return _median([tot[p] for p in early])",
+     "return sum(tot[p] for p in early) / len(early)"),
+    ("unit flag: earlier books not limited to 24 quarter-ends", "early = sorted((p for p in tot if lo <= p < q",
+     "early = sorted((p for p in tot if p < q"),
+    ("unit flag: either side always", "if len(early) >= REF_MIN:", "if False:"),
+    ("unit flag: 2 earlier books enough", "REF_N, REF_MIN = 5, 3", "REF_N, REF_MIN = 5, 2"),
+    ("unit flag: no flag without 3 earlier books", "    return _median([tot[p] for p in near]) if len(near) >= REF_MIN else None",
+     "    return None"),
     ("amendment used", '(f.form or "").strip().upper() == ORIGINAL', '(f.form or "").strip().upper().startswith(ORIGINAL)'),
     ("notice used", 'and "NOTICE" not in (f.rtype or "").upper()', ""),
+    ("F21 combination reports not used", 'and "NOTICE" not in (f.rtype or "").upper()',
+     'and "NOTICE" not in (f.rtype or "").upper() and "COMBINATION" not in (f.rtype or "").upper()'),
+    ("F03 period need not be a quarter-end", " or not is_qend(f.period):", ":"),
     ("last filing by date", "if k not in best or (f.filed, f.accn) < (best[k].filed, best[k].accn):",
      "if k not in best or (f.filed, f.accn) > (best[k].filed, best[k].accn):"),
     ("filing after the scan used", "or f.filed > scan or", "or"),
+    ("F01 NEW1 for any kept book (not only pickers)", "            if q in pk:                                       # NEW1",
+     "            if q in rows:                                     # NEW1"),
     ("exits without the picker condition", "if q in pk and not flag[prevq] and old.value > 0:",
      "if not flag[prevq] and old.value > 0:"),
+    ("F07 exits taken from a flagged earlier book", "if q in pk and not flag[prevq] and old.value > 0:",
+     "if q in pk and old.value > 0:"),
+    ("F25 exit needs the earlier book to pass", "if q in pk and not flag[prevq] and old.value > 0:",
+     "if q in pk and prevq in passes and not flag[prevq] and old.value > 0:"),
+    ("F08 exit timed by the earlier filing", '"exit", fs[q].filed, spec', '"exit", fs[prevq].filed, spec'),
+    ("F24 exit weight against the book at q", "if round(v / old.value, 12) >= W1 and not holds(cur, old, c):",
+     "if round(v / max(cur.value, 1.0), 12) >= W1 and not holds(cur, old, c):"),
     ("P1 without the home-sector condition", '"inhome": bool(spec and home == sector)', '"inhome": bool(spec)'),
+    ("F19 X1 without the home-sector condition", '("X1", e["kind"] == "exit" and e["inhome"], RUN_M)',
+     '("X1", e["kind"] == "exit", RUN_M)'),
+    ("F20 P1_24 without the home-sector condition", '("P1_24", e["kind"] == "new1" and e["inhome"], RUN24_M)',
+     '("P1_24", e["kind"] == "new1", RUN24_M)'),
+    ("F27 X0 runs 24 months", '("X0", e["kind"] == "exit", RUN_M)', '("X0", e["kind"] == "exit", RUN24_M)'),
+    ("F28 P0_24 runs 12 months", '("P0_24", e["kind"] == "new1", RUN24_M)', '("P0_24", e["kind"] == "new1", RUN_M)'),
+    ("F10 picker count = event count", "return {c: {s: [1, a[0], len(a[1])]", "return {c: {s: [1, a[0], a[0]]"),
     ("5 stocks exclusive", "NMIN <= len(rows[q].book) <= NMAX", "NMIN < len(rows[q].book) <= NMAX"),
     ("150 stocks exclusive", "NMIN <= len(rows[q].book) <= NMAX", "NMIN <= len(rows[q].book) < NMAX"),
     ("$100 million exclusive", "and rows[q].value >= VMIN", "and rows[q].value > VMIN"),
     ("no filing before q needed", "if qadd(q, -1) not in fs or len(earlier) < NEARLIER:",
      "if len(earlier) < NEARLIER:"),
+    ("F12 filing before q must be kept", "if qadd(q, -1) not in fs or len(earlier) < NEARLIER:",
+     "if qadd(q, -1) not in rows or len(earlier) < NEARLIER:"),
     ("7 earlier passes", "NEARLIER = 8", "NEARLIER = 7"),
-    ("25 quarter-ends read", "HISTORY_Q = 24", "HISTORY_Q = 25"),
+    ("25 quarter-ends before q", "HISTORY_Q = 24  ", "HISTORY_Q = 25  "),
+    ("F16 one quarter-end fewer read", "if lo <= k[1] <= Q}", "if lo < k[1] <= Q}"),
+    ("31 quarter-ends read", "READ_Q = 32", "READ_Q = 31"),
+    ("events from Q-7 only", "EVENT_Q = 8", "EVENT_Q = 7"),
     ("put / call rows counted", 'and not (putcall or "").strip()', ""),
     ("principal amounts counted", '(shtype or "").strip().upper() == "SH"', '(shtype or "").strip().upper() in ("SH", "PRN")'),
     ("loose cut at 399", "MAX_CUSIPS = 400", "MAX_CUSIPS = 399"),
+    ("F14 loose cut counts rows", "n = len(set(cu))", "n = len(cu)"),
+    ("F15 issuer test on 8 characters (held-before b)", "self.c6_of[c].add(cu[:6])", "self.c6_of[c].add(cu[:8])"),
     ("held-before test (b) dropped", "or bool(src.c6_of[c] & other.c6)", "or False"),
     ("held-before test (c) dropped", "or bool(src.nm_of[c] & other.nm)", "or False"),
     ("held-before test (a) dropped", "return c in other.book or", "return"),
     ("depositary receipts counted", 'STOCK_TYPES = ("Common Stock", "REIT")', 'STOCK_TYPES = ("Common Stock", "REIT", "ADR")'),
     ("no 10-K needed", 'or not x.get("k10"):', ":"),
+    ("F13 company without a sector kept", "        if sec is None:\n            continue",
+     "        if sec is None:\n            sec = 'Other'"),
     ("share classes not added up", "self.book[c] = self.book.get(c, 0.0) + v * u", "self.book[c] = v * u"),
+    ("F09 home sector by dollars pooled", "shares[sec_of[c]] += v / V", "shares[sec_of[c]] += v / 1e9"),
+    ("F29 home sector by number of stocks", "shares[sec_of[c]] += v / V",
+     "shares[sec_of[c]] += 1.0 / len(rows[p].book)"),
+    ("F17 exactly 10 pickers printed 'under 10'", "(n if n >= TOO_FEW else", "(n if n > TOO_FEW else"),
+    ("F02 newest quarter-end strictly before the scan", "return e if e <= d else month_end(q - 3)",
+     "return e if e < d else month_end(q - 3)"),
 ]
-src = open(SRC).read()
-tmp = tempfile.mkdtemp(prefix="deskmut_")
-caught_n = 0
-for k, (what, a, b) in enumerate(MUTANTS):
-    ok(src.count(a) == 1, "mutation anchor not found once: " + what)
-    path = os.path.join(tmp, "feed_mut%d.py" % k)
-    with open(path, "w") as f_:
-        f_.write(src.replace(a, b))
-    spec = importlib.util.spec_from_file_location("desks.feed_mut%d" % k, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    caught = False
-    for h in HAND:
-        try:
-            h(mod)
-        except AssertionError:
-            caught = True
-            break
-    caught_n += caught
-    if not caught:
-        print("   NOT CAUGHT: " + what)
-ok(caught_n == len(MUTANTS), "mutants caught %d of %d" % (caught_n, len(MUTANTS)))
-print("5. mutants caught %d of %d: OK" % (caught_n, len(MUTANTS)))
+SEC_MUT = [
+    ("S01 EDGAR period read as DD-MM-YYYY", "m.group(3), m.group(1), m.group(2)) if m",
+     "m.group(3), m.group(2), m.group(1)) if m"),
+    ("S02 EDGAR days include the data set's last day", "not (d0 < fd <= d1)", "not (d0 <= fd <= d1)"),
+    ("S02b EDGAR days after the scan", "not (d0 < fd <= d1)", "not (d0 < fd)"),
+    ("S03 EDGAR index takes amendments", "if len(p) < 4 or p[0] != F.ORIGINAL:", "if len(p) < 4:"),
+    ("S03b EDGAR index of other managers", "or not (d0 < fd <= d1) or cik not in ciks:", "or not (d0 < fd <= d1):"),
+    ("S04 rows of filings beyond the loose cut kept", "keep = {a for a in orig if F.loose_keep(ncu[a])}",
+     "keep = set(orig)"),
+    ("S05 data sets that start after the scan are read", "if s[1] >= lo and s[0] <= scan]", "if s[1] >= lo]"),
+    ("S05b data sets that end before the oldest quarter-end are read", "if s[1] >= lo and s[0] <= scan]",
+     "if s[0] <= scan]"),
+    ("S06 EDGAR report type dropped", '"subs": [[accn, f.cik, per, filed, F.ORIGINAL, rtype, f.ncusip',
+     '"subs": [[accn, f.cik, per, filed, F.ORIGINAL, "", f.ncusip'),
+    ("S07 a filing already in a data set read again", "        if accn in have:\n            continue\n", ""),
+    ("S08 no table file reads as an empty book", "        return UNREADABLE                                # the folder",
+     "        return {'subs': [[accn, str(cik), '', filed, F.ORIGINAL, '', 0, 0.0, True]], 'rows': {accn: []}}  #"),
+    ("S08b first XML taken as the table", "        if table is not None:\n            break",
+     "        break"),
+    ("S08c empty table with rows reported is read", "if table is None or (not table and (total or 0) > 0):",
+     "if table is None:"),
+    ("S08d unreadable folder index stored as not readable", "    except (ValueError, AttributeError):\n        return None",
+     "    except (ValueError, AttributeError):\n        return UNREADABLE"),
+    ("S08e unreachable table stored as not readable", "        b = net.get(base + n)\n        if not b:\n            return None",
+     "        b = net.get(base + n)\n        if not b:\n            return UNREADABLE"),
+    ("S09 data set total counts option rows", 'if a not in total or not F.share_row(r.get("SSHPRNAMTTYPE"), r.get("PUTCALL")):\n'
+     '            continue\n        total[a] += _num(r.get("VALUE"))',
+     'if a not in total:\n            continue\n        total[a] += _num(r.get("VALUE"))\n'
+     '        if not F.share_row(r.get("SSHPRNAMTTYPE"), r.get("PUTCALL")):\n            continue'),
+    ("S10 a break between data set windows not seen", "            n += 1\n        last = b", "            n += 0\n        last = b"),
+    ("S11 notices dropped from the store", 'if not form.startswith("13F"):', 'if not form.startswith("13F-HR"):'),
+]
+IDS_MUT = [
+    ("I01 a later match replaces the first", "if e.get(\"err\") or (cur is not None and self.final(cur)):",
+     "if e.get(\"err\"):"),
+    ("I01b the first non-final entry stays", "        self.d[k] = e                                    # first final",
+     "        self.d.setdefault(k, e)  #"),
+    ("I02 any 10- form counts as a 10-K", 'startswith("10-K")', 'startswith("10-")'),
+    ("I03 a refused job cached unknown at the first refusal", "if cache.refusals(c) + 1 >= REFUSALS:",
+     "if True:"),
+    ("I03b refusals never final", "if cache.refusals(c) + 1 >= REFUSALS:", "if False:"),
+    ("I04 ticker not cleaned before the SEC match", "hit = tickers.get(norm_ticker(t)) if t else None",
+     "hit = tickers.get(t) if t else None"),
+    ("I06 older pages never read", 'for extra in fil.get("files") or []:', 'for extra in (fil.get("files") or [])[:0]:'),
+    ("I06b only three older pages", 'for extra in fil.get("files") or []:', 'for extra in (fil.get("files") or [])[:3]:'),
+    ("I07 non-equity results taken", '(d.get("marketSector") or "Equity") == "Equity" and d.get("ticker")',
+     'd.get("ticker")'),
+    ("I08 an unread profile cached as no 10-K", "        if p is None:\n            continue\n        cache.add",
+     "        if p is None:\n            p = {'sic': '', 'k10': False}\n        cache.add"),
+    ("I09 retry after 29 days", "RETRY_DAYS = 30", "RETRY_DAYS = 29"),
+    ("I10 unknown never retried", "return e is None or (not self.final(e) and days(e.get(\"d\") or today, today) >= RETRY_DAYS)",
+     "return e is None"),
+    ("I11 a bad CUSIP sent", 'todo = [c for c in due if CUSIP_RE.fullmatch(c)]', 'todo = list(due)'),
+    ("I12 profile final without a sector", 'return bool(e.get("k10")) and F.broad_sector(e.get("sic")) is not None',
+     'return bool(e.get("k10"))'),
+    ("I13 cut line not ended", 'lead = "" if f.read(1) == b"\\n" else "\\n"', 'lead = ""'),
+    ("I14 type counts lose unknowns", 't = e.get("ty") or "(none)"', 't = e.get("ty") or "Common Stock"'),
+]
+RUN_MUT = [
+    ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
+    ("R02 EDGAR candidates: 7 passes", "if n >= F.CAND_MIN}", "if n > F.CAND_MIN}"),
+    ("R03 EDGAR files dated on or before the data sets' end used", "if f.accn not in seen and d_end < f.filed <= scan:",
+     "if f.accn not in seen and f.filed <= scan:"),
+    ("R04 error text printed", 'return "ERROR %s in step %s" % (type(e).__name__, STEP[0])',
+     'return "ERROR %s in step %s: %s" % (type(e).__name__, STEP[0], e)'),
+    ("R05 profiles still to read do not stop", '    if pleft:\n        missing.append("company profiles still to read: %d" % pleft)\n', ''),
+    ("R06 desk = every panel company", 'if in_ranges(r.get("sic"), rng)}', '}'),
+    ("R07 EDGAR filings still to read do not stop", '        elif r[2]:\n            missing.append("EDGAR filings still to read: %d" % r[2])\n', ''),
+    ("R08 a break between windows does not stop", '        missing.append("break between data set windows: %d" % S.gaps([s for _, s in sets]))\n',
+     '        pass\n'),
+    ("R09 more than 200 days does not stop", '        missing.append("days after the newest data set: more than %d" % EDGAR_MAX_DAYS)\n',
+     '        pass\n'),
+    ("R10 reach back not checked", '        missing.append("data sets do not reach back to the oldest quarter-end read")\n',
+     '        pass\n'),
+    ("R11 scan need not be a month-end", '    if F.month_end(F.mi(scan)) != scan:\n        return "scan date must be a month-end"\n', ''),
+    ("R12 scan may be after today", '    if scan > today:\n        return "scan date is after today"\n', ''),
+    ("R13 refused lookups do not stop", '    if left:\n        missing.append("CUSIPs still to look up: %d" % left)\n', ''),
+    ("R14 form index unreachable does not stop", '            missing.append("EDGAR form index not reachable")', '            pass'),
+    ("R15 a data set not read does not stop", '        missing.append("data sets not read yet: %d of %d" % (len(sets) - len(have), len(sets)))',
+     '        pass'),
+]
+
+
+def run_mutants(rel, muts, groups, bundle_of, label):
+    src_ = open(os.path.join(ROOT, rel)).read()
+    tmp_ = tempfile.mkdtemp(prefix="deskmut_")
+    caught_n = 0
+    for k, (what, a, b) in enumerate(muts):
+        ok(src_.count(a) == 1, "%s mutation anchor not found once: %s" % (label, what))
+        path = os.path.join(tmp_, "%s_mut%d.py" % (label, k))
+        with open(path, "w") as f_:
+            f_.write(src_.replace(a, b))
+        mod = load_copy(path, "%s_mut%d" % (label, k))
+        arg = bundle_of(mod)
+        caught = False
+        for h in groups:
+            try:
+                h(arg)
+            except AssertionError:                       # only a failed check counts (not a crash of the copy)
+                caught = True
+                break
+        caught_n += caught
+        if not caught:
+            print("   NOT CAUGHT (%s): %s" % (label, what))
+    shutil.rmtree(tmp_, ignore_errors=True)
+    ok(caught_n == len(muts), "%s mutants caught %d of %d" % (label, caught_n, len(muts)))
+    return caught_n
+
+
+with contextlib.redirect_stdout(io.StringIO()) as _quiet:
+    pass
+cf = run_mutants("desks/feed.py", FEED_MUT, HAND, lambda m: m, "feed")
+cs = run_mutants("desks/sec13f.py", SEC_MUT, SC + IC + EC, lambda m: Bundle(m, I), "sec13f")
+ci = run_mutants("desks/ids.py", IDS_MUT, SC + IC + EC, lambda m: Bundle(S, m), "ids")
+cr = run_mutants("desks/run.py", RUN_MUT, SC + IC + EC, lambda m: Bundle(S, I, m), "run")
+print("5. mutants caught: feed %d of %d, sec13f %d of %d, ids %d of %d, run %d of %d: OK" % (
+    cf, len(FEED_MUT), cs, len(SEC_MUT), ci, len(IDS_MUT), cr, len(RUN_MUT)))
 shutil.rmtree(SCR, ignore_errors=True)
-shutil.rmtree(tmp, ignore_errors=True)
 print("checks: %d (%.0f s)" % (NCHECK[0], time.time() - T0))
 print("DESK FEED SMOKE OK")

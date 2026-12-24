@@ -47,14 +47,28 @@ def sha256(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def clean_error(text):
-    """error text for a public log: no runs of six or more digits, no CUSIP-like tokens, no URL, no capitalised
-    word (names); what is left is the error's own wording"""
-    t = re.sub(r"https?://\S+", "<url>", str(text))
-    t = re.sub(r"\d{6,}", "#", t)
-    t = re.sub(r"\b(?=\w*\d)[0-9A-Za-z]{9}\b", "#", t)
-    t = " ".join(w if not re.search(r"[A-Z]", w) else "<x>" for w in t.split())
-    return t[:300]
+EDGAR_MAX_DAYS = 200                 # days after the newest data set that EDGAR may fill (spec 10.5)
+STEP = ["start"]                     # the step the run is in (printed with an error's class, spec 10.8)
+
+
+def error_line(e):
+    """an error for the public log: its class and the step only, nothing of its text (spec 10.8)"""
+    return "ERROR %s in step %s" % (type(e).__name__, STEP[0])
+
+
+def check_scan(scan, today):
+    """None when the scan is a month-end not after today, else the reason"""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", scan or ""):
+        return "scan date must be YYYY-MM-DD"
+    try:
+        date.fromisoformat(scan)
+    except ValueError:
+        return "scan date is not a date"
+    if F.month_end(F.mi(scan)) != scan:
+        return "scan date must be a month-end"
+    if scan > today:
+        return "scan date is after today"
+    return None
 
 
 # ------------------------------------------------------------------------------------------------- network (real)
@@ -122,6 +136,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     log("feed %s: scan %s, quarter-ends %s..%s, budget %.0f min" % (F.VERSION, scan, lo, Q, budget))
 
     # (1) data sets
+    STEP[0] = "data sets"
     links = S.list_datasets(net, date.fromisoformat(today))
     sets = S.needed(links, lo, scan)
     if not sets:
@@ -144,14 +159,16 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     d_end = max((s[1] for _, s in have), default=None)
 
     # (2) companies of the data-set filings
-    figi, prof = I.Cache(os.path.join(IDS, "figi.jsonl")), I.Cache(os.path.join(IDS, "profiles.jsonl"))
+    STEP[0] = "companies"
+    figi = I.Cache(os.path.join(IDS, "figi.jsonl"), I.figi_final)
+    prof = I.Cache(os.path.join(IDS, "profiles.jsonl"), I.profile_final)
     tick = {"m": None}
 
     def lookups(fs):
         cus = {c for f in fs if f.kept for c in f.cusips}
-        if any(c not in figi for c in cus) and tick["m"] is None:
+        if any(figi.due(c, today) for c in cus) and tick["m"] is None:
             tick["m"] = I.ticker_map(net)
-        left = len([c for c in cus if c not in figi])
+        left = len([c for c in cus if figi.due(c, today)])
         if left and tick["m"] is not None:
             left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep)
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
@@ -166,10 +183,13 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
         missing.append("company profiles still to read: %d" % pleft)
 
     # (3) EDGAR after the newest data set
+    STEP[0] = "EDGAR"
     n_edgar, unreadable = 0, 0
+    if d_end and d_end < scan and (date.fromisoformat(scan) - date.fromisoformat(d_end)).days > EDGAR_MAX_DAYS:
+        missing.append("days after the newest data set: more than %d" % EDGAR_MAX_DAYS)
     if not missing and d_end and d_end < scan:
         ids = F.classify(I.info(cus, figi.d, prof.d))
-        cands = {m for m, n in F.pass_counts(filings, ids, scan).items() if n >= F.NEARLIER}
+        cands = {m for m, n in F.pass_counts(filings, ids, scan).items() if n >= F.CAND_MIN}
         info["edgar_candidates"] = len(cands)
         r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log)
         if r is None:
@@ -202,6 +222,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
             originals[f.period] += 1
     info["originals"] = dict(sorted(originals.items()))
     info["cusips"] = len(cus)
+    info["figi_types"] = I.type_counts(cus, figi.d)
 
     os.makedirs(OUT, exist_ok=True)
     if missing:
@@ -211,8 +232,10 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
         log("INCOMPLETE - no signal written: " + "; ".join(missing))
         return st
 
+    STEP[0] = "rules"
     ids = F.classify(I.info(cus, figi.d, prof.d))
     res = F.compute(filings, ids, scan)
+    STEP[0] = "outputs"
     pan, desk = panel_and_desk(scan, panel_loader)
     cnt = F.counts(res, pan or (), desk or ())
     names = {}
@@ -257,11 +280,13 @@ def status_text(st):
              i["scan"], i["lo"], i["Q"], "yes" if st.get("complete") else "NO", i.get("minutes")),
          "data sets read: %d (windows %s)" % (len(i.get("datasets") or []), ", ".join(
              "%s..%s" % tuple(s) for s in i.get("datasets") or []) or "none"),
-         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s; unreadable %s)" % (
+         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s; left out as not readable %s)" % (
              i.get("filings_ds"), i.get("filings_edgar"), i.get("through"), i.get("edgar_candidates", "-"),
              i.get("edgar_unreadable")),
          "CUSIPs of kept filings: %s; matched to a stock: %s; issuer and company name share no word: %s" % (
-             i.get("cusips"), i.get("stock_cusips", "-"), i.get("name_mismatch", "-"))]
+             i.get("cusips"), i.get("stock_cusips", "-"), i.get("name_mismatch", "-")),
+         "CUSIPs by OpenFIGI security type: " + (", ".join("%s %d" % kv for kv in (i.get("figi_types") or {}).items())
+                                                 or "none")]
     if not st.get("complete"):
         L += ["", "MISSING (no signal written):"] + ["- " + m for m in i.get("missing") or []]
         return "\n".join(L)
@@ -304,15 +329,16 @@ def main(argv):
     if len(argv) > 1 and argv[1] == "feed":
         scan = argv[argv.index("--scan") + 1] if "--scan" in argv and argv.index("--scan") + 1 < len(argv) else ""
         scan = scan or last_month_end()
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", scan):
-            print("scan date must be YYYY-MM-DD")
+        why = check_scan(scan, date.today().isoformat())
+        if why:
+            print(why)
             return 2
         try:
             feed(scan)
         except SystemExit:
             raise
-        except Exception as e:  # noqa: BLE001 - the public log gets the cleaned text only
-            print("ERROR %s: %s" % (type(e).__name__, clean_error(e)))
+        except Exception as e:  # noqa: BLE001 - the public log gets the class and the step only
+            print(error_line(e))
             return 1
         return 0
     print(__doc__)

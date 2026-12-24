@@ -31,7 +31,7 @@ from . import feed as F
 
 FULL_INDEX = "https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"
 FOLDER = "https://www.sec.gov/Archives/edgar/data/{cik}/{nodash}/"
-UNREADABLE = {"subs": [], "rows": {}, "unreadable": True}     # a filing without a readable XML information table
+UNREADABLE = {"subs": [], "rows": {}, "unreadable": True}     # folder read, no information table (spec 10.7)
 
 
 # ------------------------------------------------------------------------------------------------- files
@@ -191,8 +191,6 @@ def parse_form_index(text, d0, d1, ciks):
     """[(cik, accn, filed)] of 13F-HR lines filed in (d0, d1] by a manager in ciks"""
     out = []
     for line in text.splitlines():
-        if not line.startswith("13F-HR ") and not line.startswith("13F-HR\t"):
-            continue
         p = line.split()
         if len(p) < 4 or p[0] != F.ORIGINAL:
             continue
@@ -222,43 +220,67 @@ def _find(el, *names):
 
 
 def parse_primary(b):
-    """(period 'YYYY-MM-DD', report type) of primary_doc.xml"""
+    """(period 'YYYY-MM-DD', report type, tableEntryTotal or None) of primary_doc.xml"""
     x = _strip(ET.fromstring(b))
     per = _find(x, "periodOfReport", "reportCalendarOrQuarter")
     m = re.fullmatch(r"(\d{2})-(\d{2})-(\d{4})", per)          # EDGAR writes MM-DD-YYYY
-    return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper()
+    tot = _find(x, "tableEntryTotal")
+    try:
+        tot = int(float(tot)) if tot else None
+    except ValueError:
+        tot = None
+    return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper(), tot
 
 
 def parse_infotable(b):
-    """[(cusip, issuer name, VALUE, SSHPRNAMTTYPE, PUTCALL)] of an information table XML"""
+    """[(cusip, issuer name, VALUE, SSHPRNAMTTYPE, PUTCALL)] of an information table XML, or None when the file holds
+    no information table (no informationTable root and no infoTable element)"""
     x = _strip(ET.fromstring(b))
-    out = []
-    for t in x.iter("infoTable"):
-        out.append((_find(t, "cusip"), _find(t, "nameOfIssuer"), _num(_find(t, "value")),
-                    _find(t, "sshPrnamtType"), _find(t, "putCall")))
-    return out
+    rows = list(x.iter("infoTable"))
+    if not rows and x.tag != "informationTable":
+        return None
+    return [(_find(t, "cusip"), _find(t, "nameOfIssuer"), _num(_find(t, "value")), _find(t, "sshPrnamtType"),
+             _find(t, "putCall")) for t in rows]
 
 
 def edgar_filing(net, cik, accn, filed):
-    """store dict of one EDGAR 13F-HR filing, or None when it cannot be read now"""
+    """store dict of one EDGAR 13F-HR filing; UNREADABLE when the folder index was read and holds no information
+    table, or the table has no row while the cover page reports rows; None for any other failure (next run)"""
     base = FOLDER.format(cik=int(cik), nodash=accn.replace("-", ""))
     idx = net.get(base + "index.json")
     if not idx:
         return None
-    names = [i.get("name", "") for i in (json.loads(idx).get("directory") or {}).get("item", [])]
+    try:
+        names = [i.get("name", "") for i in (json.loads(idx).get("directory") or {}).get("item", [])]
+    except (ValueError, AttributeError):
+        return None
     xmls = [n for n in names if n.lower().endswith(".xml")]
     prim = next((n for n in xmls if n.lower() == "primary_doc.xml"), None)
-    info = [n for n in xmls if n != prim]
-    if not prim or not info:
-        return UNREADABLE
+    if not [n for n in xmls if n != prim]:
+        return UNREADABLE                                # the folder holds no file that could be the table
+    if not prim:
+        return None
     pb = net.get(base + prim)
-    ib = net.get(base + info[0])
-    if not pb or not ib:
+    if not pb:
         return None
     try:
-        per, rtype = parse_primary(pb)
-        table = parse_infotable(ib)
+        per, rtype, total = parse_primary(pb)
     except ET.ParseError:
+        return None
+    table = None
+    for n in xmls:
+        if n == prim:
+            continue
+        b = net.get(base + n)
+        if not b:
+            return None
+        try:
+            table = parse_infotable(b)
+        except ET.ParseError:
+            return None
+        if table is not None:
+            break
+    if table is None or (not table and (total or 0) > 0):
         return UNREADABLE
     f = F.Filing.make(accn, cik, per, filed, F.ORIGINAL, rtype, table, src="edgar")
     rows = {accn: [[c, n, v] for c, n, v in zip(f.cusips, f.names, f.values)]} if f.kept else {}
@@ -285,10 +307,7 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
         if time.time() > deadline:
             left += 1
             continue
-        try:
-            st = edgar_filing(net, cik, accn, fd)
-        except (ValueError, KeyError, AttributeError):
-            st = UNREADABLE
+        st = edgar_filing(net, cik, accn, fd)
         if st is None:
             left += 1
             continue

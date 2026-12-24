@@ -4,13 +4,17 @@
   ticker -> company CIK, company name       SEC company_tickers_exchange.json (fetched once a day)
   CIK    -> (SIC code, has filed a 10-K)    SEC submissions profile (data.sec.gov)
 
-Append-only cache (cache/desks/feed/ids/*.jsonl, one JSON line per entry, each with the day it was made):
+Append-only cache (cache/desks/feed/ids/*.jsonl, one JSON line per entry, each with the day it was made; amendment
+1 of the spec, section 10.3):
   figi.jsonl      {"k": cusip, "d": day, "t": ticker, "ty": security type, "nm": name, "cik": company or null}
+                  (+ "final": true for a CUSIP that is not 9 letters or digits, or one OpenFIGI refused three times;
+                  {"k", "d", "err": true} records one refusal and is never an answer)
   profiles.jsonl  {"k": cik, "d": day, "sic": SIC, "k10": bool}
-A CUSIP once matched to a company keeps that company: the first entry written for a key is final and no second
-entry is ever written for it (also an entry without a company: OpenFIGI did not know the CUSIP, or its ticker had no
-SEC company that day). A lookup that failed on the network or was refused is never written (tried again next run). Only CUSIPs that appear in kept
-filings are looked up; profiles only for companies matched to a stock security type.
+Only a match is final. figi: an entry with a company (or marked final) is final; the effective entry is the first
+final one, else the newest; a non-final entry is looked up again once it is RETRY_DAYS old and the newer entry is
+appended. profiles: final once k10 is true and the SIC has a sector (that day's SIC stays); otherwise read again
+after RETRY_DAYS. A lookup that failed on the network is never written. Every appended line starts on a new line.
+Only CUSIPs that appear in kept filings are looked up; profiles only for companies matched to a stock security type.
 
 Network: `post(body) -> list of results` (OpenFIGI) and `net.get(url) -> bytes or None` (SEC); tests pass fakes.
 Secrets are read from the environment by the real functions and never printed or written.
@@ -33,11 +37,29 @@ def norm_ticker(t):
     return re.sub(r"[^A-Z0-9]", "", (t or "").upper())
 
 
-class Cache:
-    """append-only JSON-lines file; get(k) = the first entry written for k"""
+RETRY_DAYS = 30
+REFUSALS = 3
+CUSIP_RE = re.compile(r"[0-9A-Z]{9}")
 
-    def __init__(self, path):
-        self.path, self.d = path, {}
+
+def figi_final(e):
+    return bool(e.get("cik")) or bool(e.get("final"))
+
+
+def profile_final(e):
+    return bool(e.get("k10")) and F.broad_sector(e.get("sic")) is not None
+
+
+def days(a, b):
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+
+class Cache:
+    """append-only JSON-lines file. get(k) = the first final entry, else the newest answer; due(k, today) = True
+    when k has no answer or only a non-final one RETRY_DAYS old or older"""
+
+    def __init__(self, path, final=figi_final):
+        self.path, self.final, self.all, self.d = path, final, {}, {}
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 for line in f:
@@ -45,13 +67,18 @@ class Cache:
                         e = json.loads(line)
                     except ValueError:
                         continue                         # a line cut by a stopped run
-                    self._take(e)
+                    if isinstance(e, dict):
+                        self._take(e)
 
     def _take(self, e):
         k = e.get("k")
-        if k is None or k in self.d:
+        if k is None:
             return
-        self.d[k] = e
+        self.all.setdefault(k, []).append(e)
+        cur = self.d.get(k)
+        if e.get("err") or (cur is not None and self.final(cur)):
+            return
+        self.d[k] = e                                    # first final entry stays; else the newest answer
 
     def __contains__(self, k):
         return k in self.d
@@ -59,12 +86,26 @@ class Cache:
     def get(self, k):
         return self.d.get(k)
 
+    def refusals(self, k):
+        return sum(1 for e in self.all.get(k, []) if e.get("err"))
+
+    def due(self, k, today):
+        e = self.d.get(k)
+        return e is None or (not self.final(e) and days(e.get("d") or today, today) >= RETRY_DAYS)
+
     def add(self, entries):
-        new = [e for e in entries if e.get("k") not in self.d]
+        new = [e for e in entries if e.get("k") is not None and (e.get("err") or not (
+            self.d.get(e["k"]) is not None and self.final(self.d[e["k"]])))]
         if not new:
             return 0
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        lead = ""
+        if os.path.exists(self.path) and os.path.getsize(self.path):
+            with open(self.path, "rb") as f:
+                f.seek(-1, 2)
+                lead = "" if f.read(1) == b"\n" else "\n"
         with open(self.path, "a", encoding="utf-8") as f:
+            f.write(lead)
             for e in new:
                 f.write(json.dumps(e, separators=(",", ":")) + "\n")
                 self._take(e)
@@ -136,7 +177,7 @@ def profile(net, cik):
     j = json.loads(b)
     fil = j.get("filings") or {}
     k10 = has_10k((fil.get("recent") or {}).get("form") or [])
-    for extra in (fil.get("files") or [])[:3]:
+    for extra in fil.get("files") or []:
         if k10:
             break
         eb = net.get(FILES_URL.format(name=extra.get("name", "")))
@@ -147,8 +188,11 @@ def profile(net, cik):
 
 
 def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep):
-    """look up every CUSIP not in the cache, until the deadline; returns the number still to look up"""
-    todo = sorted(c for c in set(cusips) if c not in cache)
+    """look up every CUSIP that is due, until the deadline; returns the number still due"""
+    due = sorted(c for c in set(cusips) if cache.due(c, today))
+    bad = [c for c in due if not CUSIP_RE.fullmatch(c)]
+    cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True} for c in bad])
+    todo = [c for c in due if CUSIP_RE.fullmatch(c)]
     size, pause = batch
     i = 0
     while i < len(todo) and time.time() < deadline:
@@ -159,7 +203,12 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
         ent = []
         for c, r in zip(chunk, res):
             if not isinstance(r, dict) or r.get("error"):
-                continue                                 # a refused job is tried again next run
+                if cache.refusals(c) + 1 >= REFUSALS:   # refused three times: unknown for good
+                    ent.append({"k": c, "d": today, "err": True})
+                    ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
+                else:
+                    ent.append({"k": c, "d": today, "err": True})
+                continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
             ent.append({"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if hit else None})
@@ -167,11 +216,11 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
         i += size
         if pause:
             sleep(pause)
-    return sum(1 for c in set(cusips) if c not in cache)
+    return sum(1 for c in set(cusips) if cache.due(c, today))
 
 
 def resolve_profiles(ciks, cache, net, today, deadline):
-    todo = sorted(c for c in set(ciks) if c not in cache)
+    todo = sorted(c for c in set(ciks) if cache.due(c, today))
     for c in todo:
         if time.time() > deadline:
             break
@@ -179,7 +228,7 @@ def resolve_profiles(ciks, cache, net, today, deadline):
         if p is None:
             continue
         cache.add([{"k": c, "d": today, "sic": p["sic"], "k10": p["k10"]}])
-    return sum(1 for c in set(ciks) if c not in cache)
+    return sum(1 for c in set(ciks) if cache.due(c, today))
 
 
 def stock_ciks(cusips, figi):
@@ -190,6 +239,16 @@ def stock_ciks(cusips, figi):
         if e and e.get("cik") and e.get("ty") in F.STOCK_TYPES:
             out.add(e["cik"])
     return out
+
+
+def type_counts(cusips, figi):
+    """{OpenFIGI security type: CUSIPs} (type names only; '(none)' = not known)"""
+    out = {}
+    for c in cusips:
+        e = figi.get(c) or {}
+        t = e.get("ty") or "(none)"
+        out[t] = out.get(t, 0) + 1
+    return dict(sorted(out.items()))
 
 
 def info(cusips, figi, prof):
