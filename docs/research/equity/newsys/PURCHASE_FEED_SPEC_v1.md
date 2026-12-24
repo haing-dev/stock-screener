@@ -141,3 +141,47 @@ Beside each value the feed keeps the count of running events and of distinct pic
 - A 13F holds US-listed long positions only, 45 days late, and can leave out positions under a confidential
   treatment request.
 Changes after a result: 0.
+
+## 10. Amendment 1 (2026-12-24, after the independent check of feed-1.0.0, before any run on real data and before the forward study's report exists)
+The check (CHECK_FEED_2026-12-24.md) and the builder's own questions showed five places where the rules above were
+open or gave an unstable signal. They are fixed here; where this section and sections 2 to 4 differ, this section
+holds.
+1. History fixed by q, not by the scan (finding M5). The 8 earlier passes and the home sector of a picker at q are
+   counted over the 24 quarter-ends before q (HISTORY_Q = 24, now relative to q). The feed reads the 32 quarter-ends
+   before the scan's newest quarter-end Q, and Q itself (READ_Q = 32); events are computed for q from Q - 8 to Q
+   (the 24-month forms need no older q). So a manager is or is not a picker at q whatever the scan date, and a
+   running signal cannot switch off early.
+2. The unit flag (finding S6, builder's point 1). Reference = the median dollar size (all share rows) of the 5
+   nearest earlier books of the manager inside the 24 quarter-ends before q; at least 3 are needed. With fewer than
+   3 earlier books, the 5 nearest books of the manager on either side (at least 3, else no flag). A book 300 times
+   or more above or below its reference is flagged and left out as a book: no pass, no events at that q, not the
+   earlier book of an exit. It still counts as a filing for "filed the quarter-end before" and its rows still count
+   for "held".
+3. What is final in the company cache (finding M4). Final: a CUSIP matched to a company; a company's profile once
+   it shows a 10-K and a SIC code (the sector of that day stays). Not final: "OpenFIGI does not know the CUSIP", "the
+   ticker has no SEC company", "no 10-K yet", "no SIC code". Such an entry is read again once it is 30 days old
+   (RETRY_DAYS = 30) and the newer entry is appended. A rebuild of a past scan can therefore gain a company; it can
+   never change or lose one. A CUSIP that is not 9 letters or digits is cached as unknown for good and never sent.
+4. "Has filed a 10-K" (builder's point 6): the profile's recent filings and every older page are read until a form
+   whose name starts with 10-K is found.
+5. Which managers are read from EDGAR (finding N2): every manager with at least 6 passing quarter-ends in the data
+   sets (NEARLIER - 2), because up to two of the 8 earlier passes can themselves lie in the days after the newest
+   data set. If those days span more than 200 days the run stops as incomplete.
+6. Added to section 4 (choices that settle which purchases count; all were in the builder's note, none is new
+   after a result): a picker whose filing for q - 1 is beyond the loose cut has no NEW1 and no exit at q (counted
+   in the status as "not tested"); two originals of one manager and period filed on the same day: the smaller
+   accession number; weights and shares are rounded to 12 decimals before the 1% and 50% tests; OpenFIGI: the first
+   Equity result with a ticker, exchange code US, field `securityType`; two tickers of the SEC file that are equal
+   after cleaning: the first; combination reports count as originals.
+7. EDGAR filings (findings S1, S2): the information table is the XML file that holds infoTable elements. A filing
+   is stored as "not readable" only when its folder index was read and holds no such file, or the table has no row
+   while the cover page reports rows; every other failure is tried again at the next run. The status prints the
+   number of filings left out as not readable.
+8. Output (findings S3, S8, M3): an error prints its class and the step it happened in, nothing of its text. The
+   scan date must be a month-end not after today. The workflow publishes no file name of the cache, keeps the
+   feed's error stream out of the published log, and gives each secret only to the step that needs it. The status
+   also prints how many CUSIPs fall under each OpenFIGI security type (the type names only).
+9. Stated limits added to section 9: company matching (OpenFIGI, ticker file, profiles) is today's for every past
+   scan; a retired CUSIP whose ticker now belongs to another company is matched to that company (counted, not
+   corrected); the workflow cache is not a durable store (the live feed needs the ledger of plan step 5, OPEN-L).
+Changes after a result: 0.
