@@ -1354,6 +1354,8 @@ def e2e_main(B):
     ok("left out as not readable: 1 of this scan's EDGAR days, 2 stored in all" in txt, "not readable by scan (N13)")
     ok(cik("n099") not in sig, "a filing without a table is left out")
     ok(len([x for x in txt.splitlines() if "wrong check digit:" in x]) == 2, "check digit counts in the status")
+    ok("## Reading aid (aggregates only; not part of the rules)" in txt and "hard-technology desk, " in txt
+       and "pickers / specialists by home sector:" in txt and "not computed" not in txt, "the reading aid is in the status")
     pre = [x for x in txt.splitlines() if x.startswith("identifiers starting with a")]
     ok(len(pre) == 2 and all("not looked up 0" in x and "refused so far 0" in x for x in pre)
        and "look-ups stopped" not in txt, "identifier counts by first character: %s" % pre)

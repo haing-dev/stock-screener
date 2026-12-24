@@ -23,6 +23,7 @@ from datetime import date
 
 from qs.config import CACHE_DIR
 
+from . import diag as D
 from . import feed as F
 from . import ids as I
 from . import sec13f as S
@@ -264,6 +265,10 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     STEP[0] = "outputs"
     pan, desk = panel_and_desk(scan, panel_loader)
     cnt = F.counts(res, pan or (), desk or ())
+    try:                                                 # reading aid, aggregates only: never stops the feed
+        info["diag"] = D.extra(filings, ids, res, scan, pan, desk)
+    except Exception as ex:                              # noqa: BLE001
+        info["diag"] = {"error": type(ex).__name__}
     names = {}
     for f in filings:
         if f.kept:
@@ -362,6 +367,7 @@ def status_text(st):
     for s, v in c["signals"].items():
         L.append("- %s: panel %d, desk %d (all companies %d)" % (s, v["panel"], v["desk"], v["all"]))
     L.append("- P2: %s" % c["P2"])
+    L += D.text(i.get("diag"))
     return "\n".join(L)
 
 
