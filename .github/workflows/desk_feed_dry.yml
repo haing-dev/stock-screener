@@ -14,6 +14,10 @@ on:
         description: "scan date YYYY-MM-DD (empty = the last month-end)"
         required: false
         default: ""
+      budget:
+        description: "minutes of work before the feed stops and saves (a short first run shows whether the real files read)"
+        required: false
+        default: "240"
 
 concurrency:
   group: desk-feed-dry
@@ -27,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
-      DESK_FEED_BUDGET_MIN: "240"
+      DESK_FEED_BUDGET_MIN: ${{ github.event.inputs.budget || '240' }}
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
