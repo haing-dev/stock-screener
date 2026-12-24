@@ -264,3 +264,45 @@ domiciled outside the United States, and which OpenFIGI takes under their own ty
    Rule: an identifier of 9 letters or digits that starts with I, O or Z is not a security identifier. It is
    unknown for good at once and is never sent to OpenFIGI. The status counts them.
 Changes after a result: 0.
+
+## 13. Amendment 4 (2026-12-24, after the checker's third pass; no signal is live and the forward study's report does not exist)
+The third pass (CHECK_FEED_2026-12-24.md, part 3) approved feed-1.2.0 for merging and rehearsal and found two
+ways in which a fault of the look-up service could make identifiers of real companies "unknown for good", which
+the append-only cache cannot take back (M1, M2), and four weak points of the EDGAR reader (S1-S4). This section
+replaces 11.2, the identifier half of 12.6, 12.8 and 12.5-12.6 for filings. "Run" means one execution of the
+feed, with all its look-up passes. "Day" means the runner's date in UTC.
+1. What is final in the look-up cache: (a) a match to a company; (b) an identifier that is no security identifier
+   by its form: not 9 letters or digits, a wrong check digit (12.7), or a first letter I, O or Z (12.10). Nothing
+   else is final. **A refusal by OpenFIGI is never final**: the rule "refused three times = unknown for good" is
+   withdrawn.
+2. Refusal: OpenFIGI answers an error for one identifier inside an answer, or refuses a request that holds only
+   that identifier (12.2 stays: a refused request is split). The refusals of a run are recorded at the end of its
+   look-ups, and only if all three hold: (a) the look-ups did not end on a stop (rate limit, key, server, network,
+   other) or on the budget; (b) at most 25 identifiers were refused in the run, all passes together; (c) after the
+   last refusal two control identifiers, one CUSIP and one CINS number of large companies fixed in the code, were
+   sent in one request and both were answered with a security. Otherwise the look-ups end with the word
+   "refused", none of the run's refusals is recorded, the identifiers stay to be looked up and the run is
+   incomplete. The two control identifiers are public reference values and say nothing about any filing.
+3. A recorded refusal makes the identifier unknown at this scan. It is asked again after 30 days like any unknown
+   identifier, and a later answer replaces it. The status prints how many identifiers have a recorded refusal.
+4. What OpenFIGI said is mapped to a short fixed list of phrases ("Invalid idValue format", "request refused",
+   "not an object"); anything else is "other". Only the mapped phrase is stored and printed.
+5. EDGAR reads. (a) A failed read counts once a day, whatever its reason; on the third day with a failure (the
+   days need not follow each other) the filing is stored as not readable, with the latest reason. (b) The outage
+   rule is judged only on filings tried for the first time in the run: when at least four were tried for the
+   first time and more than half of those were unreachable, the run's unreachable failures are not counted. A run
+   that tries no filing for the first time has no outage rule. (c) Any error while one filing is read is the
+   reason "read error"; it never ends the run. (d) A filing stored as not readable for an unreachable reason is
+   tried again once at each later run until a data set holds it; when it reads, it replaces the record.
+6. Status. Identifiers that are not 9 letters or digits are counted apart from wrong check digits. Identifiers
+   that start with I, O or Z are counted as such when their check digit is right (with a wrong one they are
+   counted under the check digit). The "not readable" line is printed only when the EDGAR step ran. The line on a
+   run's refusals says what happened: recorded, or stopped and not recorded.
+7. Two sentences made exact. 12.9: a final entry counts as an answer whatever type it was asked under. 12.10: the
+   first-letter rule rests on the CINS standard for Z; no Z-first refusal has been seen.
+8. Still to do before the first live month, beside 11.6: a private count of what the identifiers with a wrong
+   check digit are and what share of book value they carry (if material, a repair rule is written here first);
+   the 7 name mismatches read on the runner; `_fails` pruned; the budget input checked; invented identifiers in
+   place of the five real check-digit examples of the smoke test.
+Changes after a result: 0.
+
