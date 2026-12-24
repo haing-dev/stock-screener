@@ -53,7 +53,7 @@ shared = (mine & rev) - {"pull", "report", "build", "books", "_needed", "_clean"
 ok(not shared, "eq_wf redefines eq_rev functions: %s" % sorted(shared))
 imps = {a.name for n in tree.body if isinstance(n, ast.Import) for a in n.names}
 ok("eq_rev" in imps, "eq_wf must import eq_rev")
-ok(W.VERSION == "eq_wf-1.0.1", "version")
+ok(W.VERSION == "eq_wf-1.0.2", "version")
 
 
 def hand_pins(Wm):
@@ -151,6 +151,11 @@ def hand_sql(Wm):
     for q in qs_:
         ok(q.count("where fdate = rdate and rdate = '") == 1 and "shares > 0" in q, "first filed version: " + q[:20])
     ok(len(qs_) == 121, "121 queries")
+    hq = [q for q in qs_ if q.startswith("/* eqwf h")][0]
+    mq_ = [q for q in qs_ if q.startswith("/* eqwf m")][0]
+    ok("sum(case when fp.permno is not null then j.sh end)" in hq and "sum(j.sh)" not in hq,
+       "h query: shares only on date-valid first-line matches, raw rows left empty")
+    ok("px >= 1.0" in mq_ and "rk <= 3300" in mq_, "m query: $1 price floor and rank band")
     return True
 
 
@@ -469,10 +474,79 @@ def hand_groups(Wm):
         ok(G_[lab] == [201112, 201309, 201312, 202409], "%s range %s" % (lab, G_[lab]))
     for lab in ("5.3 R-top", "5.4 S-own and R-top", "5.6 Exits R-top"):
         ok(G_[lab] == [201312, 202409], "%s range %s" % (lab, G_[lab]))
+    # membership: a specialist's purchase outside its home sector is S-other, never S-own; G holds no specialist
+    m_ = pd.DataFrame({"q": 201512, "mgrno": [1, 2, 3, 4], "spec": [True, True, False, True],
+                       "spec70": [True, False, False, True], "home": ["45", "45", "20", "20"],
+                       "gsector": ["45", "20", "20", "20"], "rgroup": ["top", "mid", "bottom", "top"],
+                       "roster": [True, False, False, True]})
+    H_ = {lab: sorted(ev_.mgrno) for lab, ev_, _ in Wm.groups_of(m_, m_)}
+    ok(H_["5.2 S-own (50%)"] == [1, 4] and H_["5.2 S-other"] == [2] and H_["5.2 G (non-specialists)"] == [3],
+       "S-own / S-other / G membership: %s" % {k: H_[k] for k in H_ if k.startswith("5.2")})
+    ok(H_["5.2 S70-own (70%)"] == [1, 4] and H_["5.4 S-own and R-top"] == [1, 4] and H_["5.5 Hindsight roster"] == [1, 4]
+       and H_["5.3 R-top"] == [1, 4] and H_["5.3 R-bottom"] == [3], "other memberships")
+    ok(H_["5.6 Exits S-own"] == [1, 4] and H_["5.6 Exits R-top"] == [1, 4], "exit memberships")
     return True
 
 
-for f in (hand_positions, hand_toofew, hand_section8, hand_interval, hand_spec, hand_new1_exact, hand_groups):
+def hand_thirds(Wm):
+    """thirds are ranked on the SHRUNK record s, not on the raw mean r (a short good record falls behind a long one)"""
+    qs_ = R.quarter_ends(201112, 201712)
+    pk_ = pd.DataFrame([(m, q, True, False) for m in (1, 2, 3) for q in qs_], columns=["mgrno", "q", "picker", "spec"])
+    ev_ = []
+    for p_ in qs_[:8]:
+        ev_.append((1, p_, 0.30, False))                         # A: 8 purchases, r .30
+        ev_.append((3, p_, -0.60, False))                        # C: 8 purchases, r -.60
+    for p_ in qs_[:8]:
+        for k in range(12):
+            ev_.append((2, p_, 0.28, False))                     # B: 96 purchases, r .28
+    rec = Wm.record_table(pk_, pd.DataFrame(ev_, columns=["mgrno", "q", "x", "cls"])).set_index(["mgrno", "q"])
+    q_ = R.ym_add(qs_[7], 15)
+    a_, b_ = rec.loc[(1, q_)], rec.loc[(2, q_)]
+    ok(a_.r > b_.r and a_.s < b_.s, "set-up: A ahead on r, behind on s")
+    ok(rec.rgroup.loc[(2, q_)] == "top" and rec.rgroup.loc[(1, q_)] == "mid" and rec.rgroup.loc[(3, q_)] == "bottom",
+       "thirds on s: %s" % [rec.rgroup.loc[(m, q_)] for m in (1, 2, 3)])
+    return True
+
+
+def hand_exit_bar(Wm):
+    """an exit needs >= 1% of the earlier book: 1.5% and 2% are exits, 0.9% is not"""
+    E0 = mkE()
+    base = list(range(1000, 1010))
+    H = []
+    for q in Q[:7]:
+        H += holdings(1, q, base)
+    H += holdings(1, Q[7], base, val=9.56e6)
+    H += holdings(1, Q[7], [1100], val=1.5e6)
+    H += holdings(1, Q[7], [1101], val=2e6)
+    H += holdings(1, Q[7], [1102], val=0.9e6)
+    H += holdings(1, Q[8], base)
+    H = pd.DataFrame(H, columns=["mgrno", "q", "permno", "sh"])
+    M = pd.DataFrame([(1, q, 10) for q in Q[:9]], columns=["mgrno", "q", "nall"])
+    bk, mq, filed, held = Wm.books(H, M, E0)
+    ex_ = Wm.exits(Wm.picker_table(mq, filed), bk, held, E0)
+    ok(set(ex_.permno) == {1100, 1101}, "exit bar 1%%: %s" % sorted(ex_.permno))
+    return True
+
+
+def hand_beat(Wm):
+    """beat = place inside the matched group above 0.5"""
+    ev_ = pd.DataFrame({"q": np.repeat(R.quarter_ends(201112, 201512), 4), "mgrno": np.tile([1, 2, 3, 4], 17)})
+    for h in Wm.HORIZONS:
+        ev_["xp%d" % h] = 0.01
+    ev_["plp12"] = np.where(np.arange(len(ev_)) % 2 == 0, 0.45, 0.55)
+    ok(abs(Wm.event_stats(ev_, "p")["beat"] - 0.5) < 1e-12, "beat at 0.5 (places 0.45 / 0.55)")
+    return True
+
+
+def hand_roster(Wm):
+    ids = Wm.roster_ids()
+    want = {int(m) for r_ in R.INVESTORS if r_["group"] == "roster" for m in r_["mgrnos"]}
+    ok(ids == want and len(ids) == 18 and 8350 not in ids, "roster filer numbers, no control group")
+    return True
+
+
+for f in (hand_positions, hand_toofew, hand_section8, hand_interval, hand_spec, hand_new1_exact, hand_groups,
+          hand_thirds, hand_exit_bar, hand_beat, hand_roster):
     f(W)
 # raw holding keys and the best-tenth share
 ks = W.hkey([999999, 999999, 1, 1], [202512, 200912, 202512, 202512], [999999, 999999, 10001, 10002])
@@ -635,6 +709,14 @@ ok("exact passes near the boundaries: more than 140 stocks 0; book under $110m 0
 ok("purchases with no own return in at least one of their 12 months (sector fill used): 0; exits: 0" in txt,
    "sector-fill counts printed")
 ok("too few (" not in txt, "too-few lines print no counts")
+ok("S-OWN (50%) BY HOME SECTOR (described only" in txt, "sector split heading")
+sx = [x for x in lines if x.startswith("  45 Information technology")]
+ok(len(sx) == 2 and "too few" not in sx[0] and " ann " in sx[1], "sector 45 prints an event and a calendar line")
+ok([x for x in lines if x.startswith("  20 Industrials")] == ["%-34s too few" % "  20 Industrials"], "thin sector")
+ok(sum(res["sector_counts"].values()) == res["n_sown"] > 0, "sector counts add up to S-own: %s vs %d" % (
+    res["sector_counts"], res["n_sown"]))
+ok("exact passes that used the count margin (n_lo 151-200): 0; filer-quarters just outside it (n_lo 201-250): 0" in txt,
+   "count-margin use printed")
 for mg, _, _ in MGR:
     ok(str(mg) not in txt, "a filer number in the output")
 for p_ in permno:
@@ -708,25 +790,35 @@ base_ex = json.load(open(real_exempt))
 wf_txt = open(SRC, encoding="utf-8").read()
 
 
-def trial(declare=True, drop_rev=False, rev_text=None):
-    """a temporary exempt file with a trial eq_wf entry and a temporary lib folder; returns (ok, messages) per job"""
+REV_TXT = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read()
+REV_PIN = {"code_sha256": SC.code_hash(REV_TXT), "input_sha256": SC.input_hash(REV_TXT)}
+
+
+def trial(imports="pin", drop_rev=False, rev_text=None, rev_chain=False):
+    """a temporary exempt file with a trial eq_wf entry and a temporary lib folder; returns (ok, messages) per job.
+    imports: "pin" (the right dict), None (no key), or any value to put under imports_exempt"""
     d = tempfile.mkdtemp(prefix="wfseal_")
     ex = json.loads(json.dumps(base_ex))
     if drop_rev:
         ex["jobs"] = [e for e in ex["jobs"] if e["module"] != "eq_rev"]
+    if rev_chain:
+        for e in ex["jobs"]:
+            if e["module"] == "eq_rev":
+                e["imports_exempt"] = {"eq_score": {"code_sha256": "x", "input_sha256": "y"}}
     ent = {"registered_job": "forward_purchase_study", "module": "eq_wf", "code_sha256": SC.code_hash(wf_txt),
            "names": [{"pattern": "eq_wf_pull_v\\d+[a-z]?", "functions": {"pull": "sql, save, load, out, budget=\\d+"}},
                      {"pattern": "eq_wf_v\\d+[a-z]?", "functions": {"report": "load, save, out"}}]}
-    if declare:
-        ent["imports_exempt"] = ["eq_rev"]
+    if imports == "pin":
+        ent["imports_exempt"] = {"eq_rev": dict(REV_PIN)}
+    elif imports is not None:
+        ent["imports_exempt"] = imports
     ex["jobs"].append(ent)
     path = os.path.join(d, "seal_exempt.json")
     json.dump(ex, open(path, "w"))
     lib = os.path.join(d, "lib")
     os.makedirs(lib)
     shutil.copy(SRC, lib)
-    rev_src = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read()
-    open(os.path.join(lib, "eq_rev.py"), "w", encoding="utf-8").write(rev_text if rev_text is not None else rev_src)
+    open(os.path.join(lib, "eq_rev.py"), "w", encoding="utf-8").write(rev_text if rev_text is not None else REV_TXT)
     SC.EXEMPT = path
     try:
         return [SC.check_job(os.path.join(JOBS, j), [lib])[:2] for j in ("eq_wf_pull_v1.json", "eq_wf_v1.json")]
@@ -734,20 +826,42 @@ def trial(declare=True, drop_rev=False, rev_text=None):
         SC.EXEMPT = real_exempt
 
 
+def refused_with(res, text, what):
+    for okj, msgs in res:
+        ok(not okj and any(text in m for m in msgs), "%s: refused with '%s': %s" % (what, text, msgs))
+
+
+ok(REV_PIN["code_sha256"].startswith("dcee55a9"), "eq_rev is the registered file (code hash dcee55a9...)")
 for okj, msgs in trial():
-    ok(okj, "declared import of eq_rev with its registered hash must pass: %s" % msgs)
-for okj, msgs in trial(declare=False):
-    ok(not okj and any("exempt module imports eq_rev (not allowed)" in m for m in msgs), "undeclared: refused")
-rev_mod = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read() + "\nX_PLANTED = 1\n"
-for okj, msgs in trial(rev_text=rev_mod):
-    ok(not okj and any("does not match its registered" in m for m in msgs), "eq_rev file changed: refused %s" % msgs)
-for okj, msgs in trial(drop_rev=True):
-    ok(not okj and any("has no entry of its own" in m for m in msgs), "eq_rev without its own entry: refused %s" % msgs)
+    ok(okj, "pinned import of eq_rev with both hashes must pass: %s" % msgs)
+refused_with(trial(imports=None), "exempt module imports eq_rev (not allowed)", "undeclared")
+refused_with(trial(imports=["eq_rev"]), "imports_exempt must be a dict", "a list")
+refused_with(trial(imports="eq_rev"), "imports_exempt must be a dict", "a string")
+refused_with(trial(imports={"eq_rev": {"code_sha256": REV_PIN["code_sha256"]}}), "must give code_sha256 and input",
+             "pin without the input hash")
+refused_with(trial(imports={"eq_rev": dict(REV_PIN, code_sha256="0" * 64)}), "does not match the pinned",
+             "wrong pinned code hash")
+refused_with(trial(rev_text=REV_TXT + "\nX_PLANTED = 1\n"), "does not match its registered", "eq_rev code changed")
+i0, i1 = REV_TXT.index("# >>> FROZEN INPUT"), REV_TXT.index("# <<< FROZEN INPUT")
+blk = REV_TXT[i0:i1]
+ok(blk.count("CONV_V2 = json.loads(") == 1, "eq_rev frozen block as expected")
+changed = REV_TXT[:i0] + blk.replace('\\"Dev Kantesaria\\": [12, 31]', '\\"Dev Kantesaria\\": [13, 31]') + REV_TXT[i1:]
+ok(changed != REV_TXT and SC.code_hash(changed) == REV_PIN["code_sha256"], "only the input block changed")
+refused_with(trial(rev_text=changed), "input SHA-256", "eq_rev input block changed (code hash unchanged)")
+planted = REV_TXT[:i1] + "import subprocess\n" + REV_TXT[i1:]
+ok(SC.code_hash(planted) == REV_PIN["code_sha256"], "code inside the block leaves the code hash")
+res = trial(rev_text=planted, imports={"eq_rev": {"code_sha256": REV_PIN["code_sha256"],
+                                                  "input_sha256": SC.input_hash(planted)}})
+for okj, msgs in res:
+    ok(not okj and [m for m in msgs if m.startswith("exempt module imports eq_rev: ") and "SHA-256" not in m],
+       "python inside eq_rev's frozen block refused even with its input hash pinned: %s" % msgs)
+refused_with(trial(drop_rev=True), "has no entry of its own", "eq_rev without its own entry")
+refused_with(trial(rev_chain=True), "chains are refused", "eq_rev with imports_exempt of its own")
 ok(SC.EXEMPT == real_exempt, "the real exempt file path is restored")
 okr, msr = SC.check_job(os.path.join(JOBS, "eq_rev_v1.json"), SC.DEFAULT_LIBS)[:2]
 ok(okr, "eq_rev_v1 still passes under the real exempt file")
-print("6. seal_check: declared import of an exempt module with a matching hash passes; undeclared, changed file or "
-      "no own entry refused: OK")
+print("6. seal_check: pinned import of an exempt module passes; undeclared, list / string, missing or wrong pins, "
+      "changed code or input block, code in the block, no own entry, chains refused: OK")
 
 
 # ------------------------------------------------------------------- 7. report failure, timing, mutation check
@@ -839,6 +953,20 @@ MUTANTS = [
     ("t bar 1.9", "T_BAR = 2.0", "T_BAR = 1.9", hand_section8),
     ("60 months -> 59", "MIN_MONTHS = 60", "MIN_MONTHS = 59", hand_section8),
     ("no minimum of months", 'if c.get("n", 0) < MIN_MONTHS:', 'if False:', hand_section8),
+    ("S-own without the home-sector condition",
+     'own = lambda d, col: d[d[col].fillna(False).astype(bool) & (d.gsector.astype(str) == d.home.astype(str))]',
+     'own = lambda d, col: d[d[col].fillna(False).astype(bool)]', hand_groups),
+    ("thirds on raw r", 'rk = t[t.has_rec].groupby("q").s.rank(method="first")',
+     'rk = t[t.has_rec].groupby("q").r.rank(method="first")', hand_thirds),
+    ("exit bar 3%", "b = b[b.w >= W1]  # exit bar", "b = b[b.w >= 3 * W1]  # exit bar", hand_exit_bar),
+    ("roster reads the control group", 'if r_["group"] == "roster" for m in r_["mgrnos"]}',
+     'if r_["group"] == "control" for m in r_["mgrnos"]}', hand_roster),
+    ("G includes specialists", '("5.2 G (non-specialists)", pa[~pa.spec.fillna(False).astype(bool)], "p")',
+     '("5.2 G (non-specialists)", pa, "p")', hand_groups),
+    ("beat at 0.4", "beat=float((pl > 0.5).mean())", "beat=float((pl > 0.4).mean())", hand_beat),
+    ("h query gives shares to raw rows", "sum(case when fp.permno is not null then j.sh end)::float8 as sh",
+     "sum(j.sh)::float8 as sh", hand_sql),
+    ("m query without the $1 floor", "where rk <= %(rhi)d and px >= %(pmin)s", "where rk <= %(rhi)d", hand_sql),
 ]
 src = open(SRC).read()
 tmp = tempfile.mkdtemp(prefix="wfmut_")

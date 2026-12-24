@@ -18,9 +18,11 @@ Rules
   pattern lists under export_names: files for the USER's own computer, never read by Claude; added 2026-12-10 for the
   purchase study, V04_REGISTRATION A19). The module's code hash (the module with its frozen input block
   left out) must match; the block may hold only NAME = json.loads("...") with valid JSON; the module may import no
-  lib module, except another seal-exempt module M that its entry lists under "imports_exempt" (added 2026-12-24 for
-  the forward purchase study, A21), when M has its own entry and M's file has the code hash registered there (M's own
-  imports are checked under M's entry, not followed).
+  lib module, except another seal-exempt module M that its entry pins under "imports_exempt": {M: {"code_sha256",
+  "input_sha256"}} (added 2026-12-24 for the forward purchase study, A21): M must have its own entry without
+  imports_exempt (no chains), its code hash must equal both M's entry and the pin, its frozen input block must pass the
+  same block check and equal the pinned input hash. Which functions of M are called is limited by the importer's own
+  code hash (no list of M's functions is kept).
 - Other jobs whose name starts with eq_: no pull or export step; no delete of a scorecard data set; python steps and
   every lib module they import are read as syntax trees. Refused: a direct read (the names sql, db, load, DATA,
   unless passed to eq_reader.read / load_ds / count or to a function of a lib module that is itself checked; any
@@ -275,22 +277,43 @@ def _module_imports(text):
 
 
 def _check_exempt_import(entry, m, libs):
-    """an exempt module may import another seal-exempt module M only if (a) its entry lists M under imports_exempt,
-    (b) M has its own entry in seal_exempt.json and (c) M's file in the lib folders has the code hash registered in
-    M's own entry. M's own imports are not followed (M is checked under its own entry). Returns the errors."""
-    if m not in entry.get("imports_exempt", []):
+    """an exempt module may import another seal-exempt module M only if the importing entry pins M under
+    "imports_exempt": {M: {"code_sha256": ..., "input_sha256": ...}} and (a) M has its own entry, (b) that entry has no
+    imports_exempt of its own (no chains), (c) M's file in the lib folders has the code hash of M's own entry AND of the
+    pin, (d) its frozen input block passes check_input_block and has the pinned input hash. Which functions of M are
+    called is limited by the importer's own code hash (no list of M's functions is kept). Returns the errors."""
+    imp = entry.get("imports_exempt", {})
+    if not isinstance(imp, dict):
+        return ["exempt module imports %s: imports_exempt must be a dict {module: {code_sha256, input_sha256}}, "
+                "not a %s" % (m, type(imp).__name__)]
+    if m not in imp:
         return ["exempt module imports %s (not allowed)" % m]
+    pin = imp[m]
+    if not isinstance(pin, dict) or not isinstance(pin.get("code_sha256"), str) or \
+            not isinstance(pin.get("input_sha256"), str):
+        return ["exempt module imports %s: its pin must give code_sha256 and input_sha256" % m]
     own = [e for e in load_exempt() if e.get("module") == m]
     if not own:
-        return ["exempt module imports %s: declared in imports_exempt but %s has no entry of its own" % (m, m)]
+        return ["exempt module imports %s: pinned in imports_exempt but %s has no entry of its own" % (m, m)]
+    if own[0].get("imports_exempt"):
+        return ["exempt module imports %s: %s itself imports exempt modules (chains are refused)" % (m, m)]
     mp = find_module(m, libs)
     if not mp:
-        return ["exempt module imports %s: declared but its file is not in the lib folders" % m]
-    ch = code_hash(open(mp, encoding="utf-8").read())
+        return ["exempt module imports %s: pinned but its file is not in the lib folders" % m]
+    text = open(mp, encoding="utf-8").read()
+    ch, ih = code_hash(text), input_hash(text)
+    errs = []
     if ch != own[0].get("code_sha256"):
-        return ["exempt module imports %s: its code SHA-256 %s does not match its registered %s" % (
-            m, ch[:16], str(own[0].get("code_sha256"))[:16])]
-    return []
+        errs.append("exempt module imports %s: its code SHA-256 %s does not match its registered %s" % (
+            m, ch[:16], str(own[0].get("code_sha256"))[:16]))
+    if ch != pin["code_sha256"]:
+        errs.append("exempt module imports %s: its code SHA-256 %s does not match the pinned %s" % (
+            m, ch[:16], pin["code_sha256"][:16]))
+    if ih != pin["input_sha256"]:
+        errs.append("exempt module imports %s: its input SHA-256 %s does not match the pinned %s" % (
+            m, ih[:16], pin["input_sha256"][:16]))
+    errs += ["exempt module imports %s: %s" % (m, e) for e in check_input_block(split_input(text)[1])]
+    return errs
 
 
 def check_exempt(job, entry, pat, libs):

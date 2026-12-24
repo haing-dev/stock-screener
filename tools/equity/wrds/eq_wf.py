@@ -34,6 +34,10 @@ a true margin); PLUMBING prints the grey zones of the loose test and the near-bo
 exits that need the sector fill; spec amendment 1: a candidate needs 60 kept calendar months (MIN_MONTHS), "both
 shown" is one finding, two limits added; pull keeps only the wf_m sets in memory; error text masks every digit run and
 CUSIP-like token; a "too few" line prints no counts; report() prints only a cleaned error and fails.
+1.0.2 (2026-12-24, after the checker's re-read, before any pull): spec amendment 2: the S-own line split by home
+sector (event and calendar line per GICS sector, described only); PLUMBING prints the exact passes that used the
+count margin (n_lo 151-200) and the filer-quarters just outside it (n_lo 201-250); roster_ids() and sector_lines()
+are separate functions (tested); no other change of definition.
 """
 import hashlib
 import math
@@ -46,7 +50,7 @@ import pandas as pd
 
 import eq_rev as R
 
-VERSION = "eq_wf-1.0.1"
+VERSION = "eq_wf-1.0.2"
 
 # ------------------------------------------------------------------------------- registered constants (spec v1)
 NMIN, NMAX, VMIN = 5, 150, 1e8          # section 3: stocks of the stock set in the book, book value
@@ -362,7 +366,7 @@ def exits(pk, bk, held, E):
     pkk = pk[pk.picker][["mgrno", "q"]].copy()
     pkk["q0"] = [R.ym_add(int(q), -3) for q in pkk.q]
     b = bk.rename(columns={"q": "q0"}).merge(pkk, on=["mgrno", "q0"], how="inner")
-    b = b[b.w >= W1]
+    b = b[b.w >= W1]  # exit bar
     return b[~is_held(held, b.mgrno, b.q, b.permno)].reset_index(drop=True)
 
 
@@ -632,10 +636,31 @@ def build(load, out):
     rec = record_table(pk, pu.assign(x=pu["xp%d" % OUT_H], cls=pu.spec))
     pu = pu.merge(rec[["mgrno", "q", "n", "s", "rgroup"]], on=["mgrno", "q"], how="left")
     ex = ex.merge(rec[["mgrno", "q", "rgroup"]], on=["mgrno", "q"], how="left")
-    roster = {int(m) for r_ in R.INVESTORS if r_["group"] == "roster" for m in r_["mgrnos"]}
-    pu["roster"] = pu.mgrno.isin(roster)
+    pu["roster"] = pu.mgrno.isin(roster_ids())
     pu, ex = pu.reset_index(drop=True), ex.reset_index(drop=True)
     return dict(B=B, E=E, rets=rets, bk=bk, mq=mq, pk=pk, pu=pu, ex=ex, rec=rec, filed=filed, held=held), []
+
+
+def roster_ids():
+    """filer numbers of the 16 roster investors of eq_rev (group 'roster'; the control group is not used)"""
+    return {int(m) for r_ in R.INVESTORS if r_["group"] == "roster" for m in r_["mgrnos"]}
+
+
+def sector_lines(ev, X, YM, out):
+    """spec amendment 2, described only: the S-own events split by home sector, one event line and one calendar line
+    per GICS sector (too-few rule and MIN_POS as everywhere). Returns the purchase count per sector"""
+    counts = {}
+    for code in sorted(R.SECTOR_NAMES):
+        d = ev[ev.home.astype(str) == code]
+        counts[code] = len(d)
+        label = "  %s %s" % (code, R.SECTOR_NAMES[code])
+        if too_few(d):
+            out("%-34s too few" % label)
+            continue
+        ev_line(label, d, "p", out)
+        s, dropped = calendar(Monthly.long(X, YM, d.index.to_numpy()))
+        cal_line(label + " (cal.)", s, dropped, out)
+    return counts
 
 
 def groups_of(pu, ex):
@@ -691,6 +716,10 @@ def _report(load, save, out):
     ep = mq[mq.passes]
     out("exact passes near the boundaries: more than 140 stocks %d; book under $110m %d" % (
         int((ep.n > 140).sum()), int((ep.v < 1.1e8).sum())))
+    epm = ep[["mgrno", "q"]].merge(M[["mgrno", "q", "n_lo"]], on=["mgrno", "q"], how="left")
+    out("exact passes that used the count margin (n_lo %d-%d): %d; filer-quarters just outside it (n_lo %d-%d): %d" % (
+        NMAX + 1, NLO_MAX, int(((epm.n_lo > NMAX) & (epm.n_lo <= NLO_MAX)).sum()), NLO_MAX + 1, NLO_MAX + 50,
+        int(((lp.n_lo > NLO_MAX) & (lp.n_lo <= NLO_MAX + 50)).sum())))
     pp = pk[pk.picker]
     out("picker manager-quarters by year: " + ", ".join("%d %d" % (y, n) for y, n in
                                                        pp.groupby(pp.q // 100).size().items()))
@@ -732,6 +761,10 @@ def _report(load, save, out):
         S[label] = s
         C[label] = cal_line(label, s, dropped, out)
     out("")
+    out("S-OWN (50%) BY HOME SECTOR (described only, decides nothing; spec amendment 2): event line, then calendar line")
+    sown = [ev for label, ev, kind in G if label == "5.2 S-own (50%)"][0]
+    sector_counts = sector_lines(sown, XP[0], XP[1], out)
+    out("")
     out("DIFFERENCES (calendar portfolios, month by month over the months both keep)")
     for a, b in (("5.2 S-own (50%)", "5.2 G (non-specialists)"), ("5.3 R-top", "5.3 R-bottom"),
                  ("5.1 All", "5.6 Exits All"), ("5.2 S-own (50%)", "5.6 Exits S-own"), ("5.3 R-top", "5.6 Exits R-top"),
@@ -764,4 +797,4 @@ def _report(load, save, out):
     out("")
     out(LIMITS)
     out("report: done")
-    return dict(case=case, weights=w, per=per)
+    return dict(case=case, weights=w, per=per, sector_counts=sector_counts, n_sown=len(sown))

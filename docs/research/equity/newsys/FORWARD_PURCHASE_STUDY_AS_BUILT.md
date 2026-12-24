@@ -1,10 +1,26 @@
-# Forward purchase study: as built (eq_wf 1.0.1, 2026-12-24, before any pull)
+# Forward purchase study: as built (eq_wf 1.0.2, 2026-12-24, before any pull)
 
-Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.1), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
+Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.2), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
 jobs `tools/wrdsq/jobs/eq_wf_pull_v1.json` (pull, budget 6,000 s, re-run until "ALL PULLS COMPLETE") and
 `eq_wf_v1.json` (report; refuses while any data set is missing). Spec: FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007).
 Built by a builder agent on invented data only. 1.0.0 was checked independently (CHECK_EQ_WF, APPROVED WITH
 CORRECTIONS); 1.0.1 applies the corrections below. No seal entry yet (the lead writes it with the 1.0.1 hash).
+
+## Changed after the re-read (1.0.2)
+- seal_check (Z1-Z3): "imports_exempt" is now a dict {module: {"code_sha256", "input_sha256"}}; a list or a string is
+  refused. For an imported M: M needs its own entry without imports_exempt (no chains are allowed); M's code hash must
+  equal its own entry and the pin; M's frozen input block must pass the same block check as for M's own jobs and equal
+  the pinned input hash. The importer's own code hash limits which functions of M it calls (no function list kept).
+  Every existing eq_ job keeps the same PASS / REFUSED lines.
+- Tests: hand cases for the eight mutants of the re-read (S-own without the home-sector condition, thirds on raw r,
+  exit bar 3%, roster line reading the control group, G with specialists, beat at 0.4, the h query giving shares to
+  raw rows, the m query without the $1 floor) and for each seal refusal; 35 of 35 mutants caught; 1,792 checks.
+- Spec amendment 2 (section 12): after the calendar portfolios, "S-OWN (50%) BY HOME SECTOR (described only)": per
+  GICS sector (eq_rev.SECTOR_NAMES) one event line and one calendar line, too-few rule and MIN_POS as everywhere
+  (sector_lines()).
+- S1 residue: PLUMBING prints the exact passes that used the count margin (n_lo 151-200) and the filer-quarters just
+  outside it (n_lo 201-250).
+- roster_ids() is now its own function (the roster line's filer numbers; tested to exclude the control group).
 
 ## Changed after the check (1.0.1)
 - S1: loose count limit n_lo <= 200 (NLO_MAX). n_lo counts holdings in the 2,900 largest lines whether or not they
@@ -48,10 +64,8 @@ CORRECTIONS); 1.0.1 applies the corrections below. No seal entry yet (the lead w
    common lines, price >= $1, GICS sector known (eq_rev measure_panel's set). A holding outside it is not in the book.
 
 ## Lead's rulings (2026-12-24)
-- 1 (seal): tools/equity/seal_check.py amended: an exempt entry may list "imports_exempt": ["eq_rev"]; such an import is
-  allowed only if declared, if eq_rev has its own entry and if eq_rev's file has the code hash registered there (its own
-  imports are not followed). Every existing eq_ job gets the same PASS / REFUSED lines as before. The eq_wf entry
-  carries "imports_exempt": ["eq_rev"].
+- 1 (seal): tools/equity/seal_check.py amended (form of 1.0.2: a dict pinning eq_rev's code and input hashes, see
+  "Changed after the re-read").
 - 2: the class pool is made of purchases whose buyer was of that class when it bought, compared with m's class at q.
 - 3: the record counts NEW1 purchases made while m was a picker.
 - 4: an exit's earlier book need not pass the section-3 test.
@@ -116,7 +130,7 @@ holding rows (int32 / float64, about 0.5-1 GB) plus merges: peak 3-5 GB; 10-30 m
 | Section 8 reading | SECTION 8 READING (case A or B in words, with the weights) |
 | Section 7 (counts only, too few) | every block; PLUMBING prints counts of filer-quarters, passes, pickers by year, purchases and exits |
 
-## Tests (tests/eq_wf_smoke.py, 1,479 checks, about 1 minute)
+## Tests (tests/eq_wf_smoke.py, 1,792 checks, about 2 minutes)
 Picker test (5 / 150 stocks, $100m, prior quarter filed, 8 earlier passing quarter-ends not consecutive, a filing
 without stock-set holdings counts as filed); NEW1 and exits (raw rows without a price count as held); home sector from
 earlier quarters only; record boundary p + 14 <= q on both sides and a future winner not ranked early; shrink; thirds;
