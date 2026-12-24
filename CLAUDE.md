@@ -1351,6 +1351,64 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   mismatches, unit flags, run time). Without an OPENFIGI_API_KEY secret the CUSIP look-ups take several 240-minute
   runs (re-run the workflow until the status says complete). NEXT (plan steps 4-5, not started): hard-technology
   judgment from a tool-less workflow, combiner + paper portfolio, OPEN-W and OPEN-R before the first live month.
+- STATUS 2026-12-24 (third; FEED REHEARSED ON REAL DATA = feed-1.3.0 ON MAIN; REGISTRATION v1.3; THE STUDY WAITS FOR THE
+  PC; read after the two earlier 2026-12-24 statuses, this one holds where they differ).
+  STUDY (step 2): the PC left the bridge about 08:05 UTC on 24 Dec (01:05 PC time, probably asleep: the pull pauses and
+  resumes at wake) and was still off at 11:40 UTC. Last seen: eq_wf_pull_v1 running since 23:45 PC time; v1b, v1c queued;
+  eq_wf_v1 (the report) NOT queued. ORDER FROM HERE: (1) PC back: stage BY NAME runner_status.txt and
+  runner\results\eq_wf_pull_v1.txt (+ v1b, v1c), read row counts and "ALL PULLS COMPLETE" (queue a v1d copy if a set is
+  missing); (2) BEFORE THE REPORT IS QUEUED close OPEN-W (yearly weight rule) and OPEN-R (reading rule, with the lean of
+  P1n to large companies) with a referee's note: registration 16.10 (if the report is read first, closing them is a counted
+  change); (3) queue eq_wf_v1.json (ONE run), read it, write the pooled note, A21 item 7, T007 result, the weights.
+  REGISTRATION v1.3 (SYSTEM_REGISTRATION_v1.md section 16 = the referee's text; newsys/REFEREE_V1.3.md, PROPOSAL_V1.3_...;
+  newsys/CHANGES.md RUNNING COUNT 1): the weighted purchase signals are the COUNTS P1n / P2n = number of different pickers
+  with a running purchase of the company (kind "count": ranked across the desk with zeros in, ties at the mean rank,
+  r = (rank - 1) / (n - 1), x = 2r - 1); the yes/no forms P1 / P2 stay recorded at weight zero with P0, the exits, the
+  24-month forms, their counts and buyers minus sellers (N1, N0). Reason: on the hard-technology desk a purchase is not
+  rare (P1 runs for 96 of 169 companies, P0 for 143), so yes/no only splits the desk in two. The referee ruled that it
+  COUNTS (change 1: "after counts of the live signal at one scan; before any return, record or study figure"), that no
+  user's yes is needed and that she must be told before the report is read: TOLD in the reply of 24 Dec. Study spec
+  section 14 (amendment 4) says the same. After the report is read, any change of the form needs a referee's note and
+  her yes. OPEN-M: the manifest prints the rank correlation of P1n with market value (plan step 5).
+  FEED (step 3) = feed-1.3.0 on main (82c18e3; desks/feed.py sha256 6064e1ed39f7...; tests/desk_feed_smoke.py 12,108
+  checks; planted-fault copies feed 70/70, sec13f 38/38, ids 48/48, run 29/29). What real data taught, in order: (a) the
+  user-agent line break; (b) MY FIRST READING OF THE STOP WAS WRONG: I wrote "a whole request refused" into the spec from
+  the size of a number; a counts-only diagnostic showed that the 6,263 identifiers left are exactly those with a wrong
+  CUSIP check digit; (c) identifiers that start with a letter (CINS numbers of companies registered abroad) must be asked
+  as ID_CINS: 388 now match a stock, 0 before; (d) no CINS number starts with I, O or Z; (e) the checker's third pass: a
+  misbehaving look-up service could make identifiers "unknown for good". RULES NOW (PURCHASE_FEED_SPEC_v1.md sections 12
+  and 13): final = a match, or not an identifier by form (9 letters or digits, check digit, first letter); A REFUSAL IS
+  NEVER FINAL: a run's refusals are recorded only with no stop and no budget end, at most 25 refused in the run, and two
+  control identifiers (037833100, G1151C101: public reference values in desks/ids.py) answered after the last refusal; a
+  recorded refusal is unknown for 30 days; fixed phrase list for the service's words. EDGAR: failures count by day
+  whatever the reason, third day = not readable, outage rule on first-time reads only, "read error" never ends a run,
+  unreachable records are tried again. Workflow cache key desk-feed-v2-; GitHub Actions caches are scoped to the branch
+  (a side-branch rehearsal never touches main's cache: use that for unchecked code). desks/diag.py = reading aid in the
+  status (aggregates only, outside the rules, guarded twice).
+  REHEARSAL NUMBERS (scan 2026-11-30; read note newsys/PURCHASE_FEED_REHEARSAL_2026-12-24.md; status copy
+  newsys/REHEARSAL_STATUS_2026-11-30.md): 34 data sets, 294,288 filings, 43,159 identifiers (4,150 matched to a stock;
+  6,263 with a wrong check digit, carrying under 1% of a book's value even at the 99th percentile; 276 name mismatches,
+  269 of them renamed companies, 7 to look at); 2,183 pickers at 2026-09-30 (quartiles 27 / 59 / 96 stocks, $212m / $402m /
+  $1,031m), 591 specialists (IT 290, health care 106, financials 65); IT is home to 1,333 pickers (61%: SIC sectors put
+  the largest companies into one sector, the study uses GICS: compare with the study's report); 2,788 to 3,919 new 1%
+  purchases a quarter; running at the scan 14,563 purchases (2,691 by a specialist in its home sector) on 2,648 companies;
+  panel 3,222: P0 1,741, P1 674; desk 169: P0 143, P1 96; the middle book's matched share is 50-58% at every quarter-end
+  since 2018; unit flags 1,080 / 701 / 615 at the three quarter-ends after the SEC's change of unit; a run on an empty
+  cache takes 29 minutes, on the cache under 1 minute. THE EDGAR READER HAS NOT RUN ON REAL DATA (the newest data set ended
+  on the scan date): first chance `gh workflow run desk_feed_dry.yml --ref main -f scan=2026-12-31` on or after that day.
+  CHECKS: newsys/CHECK_FEED_2026-12-24.md parts 3 and 4 (third pass 2 MUST + 6 SHOULD -> feed-1.3.0; fourth pass APPROVED TO
+  MERGE AND REHEARSE, no MUST). OPEN FOR feed-1.3.1 BEFORE THE FEED RUNS ALONE (spec 13.11): a limit for unreadable EDGAR
+  filings (more than 25 and more than 2% of those listed = incomplete), `_fails` pruning, two tests of the control rule,
+  "final" honoured only with a match or a form reason; also the durable store (OPEN-L: the Actions cache is deleted after
+  7 days without use; a run on an empty cache rebuilds it in 29 minutes), the EDGAR reader on real data, the 7 name
+  mismatches read on the runner.
+  NEXT: OPEN-W + OPEN-R (before the report) -> the study's report -> plan step 4 (hard-technology judgment from a
+  tool-less workflow) -> step 5 (combiner with the count form, paper portfolio, ledger, OPEN-M, OPEN-V).
+  LESSONS: never write a cause into a spec from the size of a number: add a counts-only diagnostic first (a cached
+  rehearsal costs under a minute); the limit of 25 refusals stopped the run twice and each time showed a real rule;
+  builder rounds grow with its history (0.36M -> 0.71M tokens by round 5): start a fresh builder for feed-1.3.1; a resumed
+  checker re-runs its own scripts cheaply. Tokens 24 Dec for the feed: builder about 2.85M (five rounds), checker about
+  1.45M (four passes), referee 0.27M.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
