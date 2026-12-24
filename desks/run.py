@@ -181,6 +181,9 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
             if st1.get("why"):
                 stop["why"] = st1["why"]
             stop["refused"] = stop.get("refused", 0) + st1.get("refused", 0)
+            for key in ("words", "first"):
+                for w, n in (st1.get(key) or {}).items():
+                    stop.setdefault(key, {})[w] = stop.get(key, {}).get(w, 0) + n
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
         return cus, left, pleft
 
@@ -230,6 +233,8 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["edgar_unreadable_all"] = unreadable_all
     info["lookup_stop"] = stop.get("why")
     info["refused_run"] = stop.get("refused", 0)
+    info["refused_run_words"] = stop.get("words") or {}
+    info["refused_run_first"] = stop.get("first") or {}
     info["through"] = d_end
     info["minutes"] = round((time.time() - t0) / 60, 1)
     originals = defaultdict(int)
@@ -242,6 +247,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     stocks = F.classify(I.info(cus, figi.d, prof.d))
     info["prefix"] = I.prefix_counts(cus, figi, stocks, today)
     info["check"] = I.check_counts(cus, figi, stocks, today)
+    info["letters"] = I.letter_counts(cus, figi, stocks, today)
     info["refusal_words"] = I.refusal_words(cus, figi)
 
     os.makedirs(OUT, exist_ok=True)
@@ -323,6 +329,14 @@ def status_text(st):
         L.append("look-ups stopped: %s" % i["lookup_stop"])
     L.append("identifiers refused by OpenFIGI in this run: %d (more than %d: none counted)" % (
         i.get("refused_run") or 0, I.REFUSE_STOP))
+    if i.get("refused_run_words"):
+        L.append("  what OpenFIGI said in this run: " + "; ".join("%s: %d" % kv for kv in i["refused_run_words"].items()))
+        L.append("  first character of the identifiers refused in this run: " + ", ".join(
+            "%s %d" % kv for kv in (i.get("refused_run_first") or {}).items()))
+    if i.get("letters"):
+        L.append("letter-first identifiers with a right check digit, by first letter (all/stock/known not a stock/"
+                 "unknown/to look up): " + ", ".join("%s %s" % (k, "/".join(str(x) for x in v))
+                                                     for k, v in i["letters"].items()))
     if not st.get("complete"):
         L += ["", "MISSING (no signal written):"] + ["- " + m for m in i.get("missing") or []]
         return "\n".join(L)

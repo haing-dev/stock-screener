@@ -306,6 +306,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
             stop["why"] = str(e)
     if stop is not None:
         stop["refused"] = len(refused)
+        stop["words"] = tally(w for _, w in refused)              # counts only: what OpenFIGI said in this run
+        stop["first"] = tally(c[:1] for c, _ in refused)          # and the first character of what it refused
     if len(refused) <= REFUSE_STOP:                      # written at the end of the run, and only within the guard
         ent = []
         for c, w in refused:
@@ -385,6 +387,27 @@ def check_counts(cusips, cache, ids, today):
         d["wrong known"] += bad and bool(e.get("ty") or e.get("t"))
         d["wrong refused"] += bad and ref
         d["right refused"] += ref and not bad
+    return dict(sorted(out.items()))
+
+
+def tally(xs):
+    n = defaultdict(int)
+    for x in xs:
+        n[x] += 1
+    return dict(sorted(n.items()))
+
+
+def letter_counts(cusips, cache, ids, today):
+    """counts only: identifiers that start with a letter and have a right check digit, by that letter:
+    [all, matched to a stock, known but not a stock, unknown, not looked up]"""
+    out = {}
+    for c in cusips:
+        if not c[:1].isalpha() or not is_identifier(c):
+            continue
+        d = out.setdefault(c[0], [0, 0, 0, 0, 0])
+        e = cache.get(c)
+        d[0] += 1
+        d[1 if c in ids else 4 if (e is None or cache.due(c, today)) else 2 if (e.get("ty") or e.get("t")) else 3] += 1
     return dict(sorted(out.items()))
 
 

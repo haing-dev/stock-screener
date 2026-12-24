@@ -1090,6 +1090,10 @@ def ic_split(B):
        "check digit counts: %s" % cc)
     ok(B.I.refusal_words(["037833101", "037833100", "594918104"], c4) == [("Invalid.", 1), ("Odd.", 1)],
        "what OpenFIGI said at the latest refusal")
+    lc = B.I.letter_counts(["G1151C101", "G5960L103", "H1467J104", "G1151C100", "594918104"], c4, {"G1151C101": ("7", "IT")},
+                           "2025-01-03")
+    ok(lc == {"G": [2, 1, 0, 0, 1], "H": [1, 0, 0, 0, 1]} and B.I.tally("abca") == {"a": 2, "b": 1, "c": 1},
+       "letter-first identifiers by first letter: %s" % lc)
     c3 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
     c3.add([{"k": V("Q00011A10"), "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None, "it": "ID_CINS"}])
     ok(B.I.prefix_counts([V("Q00011A10")], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
