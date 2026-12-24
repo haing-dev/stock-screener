@@ -20,6 +20,7 @@ Network: `post(body) -> list of results` (OpenFIGI) and `net.get(url) -> bytes o
 Secrets are read from the environment by the real functions and never printed or written.
 """
 import json
+from collections import defaultdict
 import os
 import re
 import time
@@ -157,6 +158,24 @@ def openfigi_post(body):
     return why
 
 
+def check_digit_ok(c):
+    """True when the ninth character is the CUSIP check digit of the first eight (CINS numbers follow the same rule)"""
+    s = 0
+    for i, ch in enumerate(c[:8]):
+        v = int(ch) if ch.isdigit() else ord(ch) - 55    # A = 10 ... Z = 35
+        if i % 2:
+            v *= 2
+        s += v // 10 + v % 10
+    return c[8:9] == str((10 - s % 10) % 10)
+
+
+def refusal_word(r):
+    """what OpenFIGI said when it refused one identifier, safe to count in the status: at most 60 characters, every
+    run of six or more capitals and digits (an identifier) replaced by #"""
+    w = r.get("error") if isinstance(r, dict) else "not an object"
+    return re.sub(r"[0-9A-Z]{6,}", "#", " ".join(str(w).split()))[:60]
+
+
 def id_type(c):
     """OpenFIGI identifier type: a letter first = a CINS number, a digit first = a CUSIP (spec 12.1)"""
     return "ID_CINS" if c[:1].isalpha() else "ID_CUSIP"
@@ -228,8 +247,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
     todo = [c for c in due if CUSIP_RE.fullmatch(c) and not cache.refused_on(c, today)]
     size, pause = batch
 
-    def refuse(c):
-        ent = [{"k": c, "d": today, "err": True}]
+    def refuse(c, w):
+        ent = [{"k": c, "d": today, "err": True, "w": w}]
         if cache.refusals(c) + 1 >= REFUSALS:            # refused at three runs: unknown for good
             ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
         cache.add(ent)
@@ -242,7 +261,7 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
             sleep(pause)
         if res == BAD:
             if len(chunk) == 1:
-                refuse(chunk[0])
+                refuse(chunk[0], "request refused")
                 return
             half = len(chunk) // 2
             send(chunk[:half])
@@ -253,7 +272,7 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
         ent = []
         for c, r in zip(chunk, res):
             if not isinstance(r, dict) or r.get("error"):
-                refuse(c)
+                refuse(c, refusal_word(r))
                 continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
@@ -321,6 +340,34 @@ def prefix_counts(cusips, cache, ids, today):
             d["unknown"] += 1
         d["refused"] += cache.refusals(c) > 0
     return dict(sorted(out.items()))
+
+
+def check_counts(cusips, cache, ids, today):
+    """counts only, by the first character: identifiers with a wrong check digit and what became of them, and
+    identifiers refused so far although their check digit is right"""
+    out = {}
+    for c in cusips:
+        k = "digit" if c[:1].isdigit() else "letter"
+        d = out.setdefault(k, {"wrong": 0, "wrong stock": 0, "wrong known": 0, "wrong refused": 0, "right refused": 0})
+        bad = not (CUSIP_RE.fullmatch(c) and check_digit_ok(c))
+        ref = cache.refusals(c) > 0
+        e = cache.get(c) or {}
+        d["wrong"] += bad
+        d["wrong stock"] += bad and c in ids
+        d["wrong known"] += bad and bool(e.get("ty") or e.get("t"))
+        d["wrong refused"] += bad and ref
+        d["right refused"] += ref and not bad
+    return dict(sorted(out.items()))
+
+
+def refusal_words(cusips, cache, top=6):
+    """[(what OpenFIGI said, identifiers)] for the latest refusal of each identifier refused so far, most frequent first"""
+    n = defaultdict(int)
+    for c in cusips:
+        errs = [e for e in cache.all.get(c, []) if e.get("err")]
+        if errs:
+            n[errs[-1].get("w") or "(no text kept)"] += 1
+    return sorted(n.items(), key=lambda kv: (-kv[1], kv[0]))[:top]
 
 
 def info(cusips, figi, prof):

@@ -234,7 +234,10 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["originals"] = dict(sorted(originals.items()))
     info["cusips"] = len(cus)
     info["figi_types"] = I.type_counts(cus, figi.d)
-    info["prefix"] = I.prefix_counts(cus, figi, F.classify(I.info(cus, figi.d, prof.d)), today)
+    stocks = F.classify(I.info(cus, figi.d, prof.d))
+    info["prefix"] = I.prefix_counts(cus, figi, stocks, today)
+    info["check"] = I.check_counts(cus, figi, stocks, today)
+    info["refusal_words"] = I.refusal_words(cus, figi)
 
     os.makedirs(OUT, exist_ok=True)
     if missing:
@@ -304,6 +307,13 @@ def status_text(st):
         L.append("identifiers starting with a %s: %d; matched to a stock %d, known but not a stock %d, unknown %d, "
                  "not looked up %d, refused so far %d" % (k, d["all"], d["stock"], d["not a stock"], d["unknown"],
                                                         d["not looked up"], d["refused"]))
+    for k, d in (i.get("check") or {}).items():
+        L.append("  of the %s-first ones, wrong check digit: %d (matched to a stock %d, known to OpenFIGI %d, refused "
+                 "so far %d); refused so far with a right check digit: %d" % (
+                     k, d["wrong"], d["wrong stock"], d["wrong known"], d["wrong refused"], d["right refused"]))
+    if i.get("refusal_words"):
+        L.append("what OpenFIGI said at the latest refusal (identifiers): " + "; ".join(
+            "%s: %d" % (w, n) for w, n in i["refusal_words"]))
     if i.get("lookup_stop"):
         L.append("look-ups stopped: %s" % i["lookup_stop"])
     if not st.get("complete"):

@@ -1051,6 +1051,24 @@ def ic_split(B):
     ok(pc["digit"]["all"] == 21 and pc["digit"]["stock"] == 1 and pc["digit"]["unknown"] == 20 and
        pc["letter"]["all"] == 23 and pc["letter"]["stock"] == 1 and pc["letter"]["refused"] == 1 and
        pc["letter"]["not looked up"] == 1 and pc["letter"]["unknown"] == 21, "prefix counts: %s" % pc)
+    ok(all(B.I.check_digit_ok(x) for x in ("037833100", "594918104", "G1151C101", "G5960L103", "H1467J104"))
+       and not any(B.I.check_digit_ok(x) for x in ("037833101", "594918100", "G1151C100", "G1151C10", "")),
+       "check digit of a CUSIP and of a CINS number")
+    ok(B.I.refusal_word({"error": "Invalid idValue 037833100X for G1151C101."}) == "Invalid idValue # for #."
+       and B.I.refusal_word(None) == "not an object" and len(B.I.refusal_word({"error": "x" * 200})) == 60,
+       "what OpenFIGI said, without identifiers")
+    c4 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
+    c4.add([{"k": "037833101", "d": "2025-01-01", "err": True, "w": "Invalid."},
+            {"k": "037833100", "d": "2025-01-01", "err": True}, {"k": "037833100", "d": "2025-01-02", "err": True, "w": "Odd."},
+            {"k": "G1151C100", "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None},
+            {"k": "594918104", "d": "2025-01-01", "t": "M", "ty": "Common Stock", "nm": "", "cik": "7"}])
+    cc = B.I.check_counts(["037833101", "037833100", "G1151C100", "594918104", "G1151C101"], c4, {"594918104": ("7", "IT")},
+                          "2025-01-03")
+    ok(cc == {"digit": {"wrong": 1, "wrong stock": 0, "wrong known": 0, "wrong refused": 1, "right refused": 1},
+              "letter": {"wrong": 1, "wrong stock": 0, "wrong known": 1, "wrong refused": 0, "right refused": 0}},
+       "check digit counts: %s" % cc)
+    ok(B.I.refusal_words(["037833101", "037833100", "594918104"], c4) == [("Invalid.", 1), ("Odd.", 1)],
+       "what OpenFIGI said at the latest refusal")
     c3 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
     c3.add([{"k": "Q00011A10", "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None}])
     ok(B.I.prefix_counts(["Q00011A10"], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
@@ -1237,6 +1255,7 @@ def e2e_main(B):
     ok("CUSIPs by OpenFIGI security type: Common Stock" in txt, "OpenFIGI type counts in the status")
     ok("left out as not readable: 1 of this scan's EDGAR days, 2 stored in all" in txt, "not readable by scan (N13)")
     ok(cik("n099") not in sig, "a filing without a table is left out")
+    ok(len([x for x in txt.splitlines() if "wrong check digit:" in x]) == 2, "check digit counts in the status")
     pre = [x for x in txt.splitlines() if x.startswith("identifiers starting with a")]
     ok(len(pre) == 2 and all("not looked up 0" in x and "refused so far 0" in x for x in pre)
        and "look-ups stopped" not in txt, "identifier counts by first character: %s" % pre)
@@ -1529,8 +1548,16 @@ IDS_MUT = [
      "        if res == BAD:\n            raise _Stop('other')\n            if len(chunk) == 1:"),
     ("I17 a refused request counted as a refusal of every identifier in it",
      "        if res == BAD:\n            if len(chunk) == 1:", "        if res == BAD:\n            if True:"),
-    ("I17b a refused request refuses only its first identifier", "                refuse(chunk[0])\n                return",
-     "                refuse(chunk[0])\n                return\n            refuse(chunk[0])\n            return"),
+    ("I17b a refused request refuses only its first identifier",
+     '                refuse(chunk[0], "request refused")\n                return',
+     '                refuse(chunk[0], "request refused")\n                return\n'
+     '            refuse(chunk[0], "request refused")\n            return'),
+    ("I25 check digit never checked", "    return c[8:9] == str((10 - s % 10) % 10)", "    return True"),
+    ("I26 check digit without doubling every second character", "        if i % 2:\n            v *= 2", "        if False:\n            v *= 2"),
+    ("I27 identifiers left in what OpenFIGI said", '    return re.sub(r"[0-9A-Z]{6,}", "#", " ".join(str(w).split()))[:60]',
+     '    return " ".join(str(w).split())[:60]'),
+    ("I28 a right check digit counted as wrong", "        bad = not (CUSIP_RE.fullmatch(c) and check_digit_ok(c))",
+     "        bad = bool(CUSIP_RE.fullmatch(c) and check_digit_ok(c))"),
     ("I18 refused twice in one run", " and not cache.refused_on(c, today)]", "]"),
     ("I19 stop reasons mixed up: 401 read as a server error", '        if r.status_code in (401, 403):\n            return "key"',
      '        if r.status_code in (401, 403):\n            return "server"'),
@@ -1571,6 +1598,7 @@ RUN_MUT = [
      "unreadable += 0"),
     ("R18 the stop reason not in the status", '        L.append("look-ups stopped: %s" % i["lookup_stop"])', '        pass'),
     ("R19 identifier counts not in the status", '    for k, d in (i.get("prefix") or {}).items():', '    for k, d in {}.items():'),
+    ("R20 check digit counts not in the status", '    for k, d in (i.get("check") or {}).items():', '    for k, d in {}.items():'),
     ("R15 a data set not read does not stop", '        missing.append("data sets not read yet: %d of %d" % (len(sets) - len(have), len(sets)))',
      '        pass'),
 ]
