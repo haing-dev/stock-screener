@@ -22,7 +22,9 @@ Rules
   "input_sha256"}} (added 2026-12-24 for the forward purchase study, A21): M must have its own entry without
   imports_exempt (no chains), its code hash must equal both M's entry and the pin, its frozen input block must pass the
   same block check and equal the pinned input hash. Which functions of M are called is limited by the importer's own
-  code hash (no list of M's functions is kept).
+  code hash (no list of M's functions is kept). Z5 (2026-12-24): for an exempt module and each module it pins, refused
+  when more than one lib folder holds <name>.py, or a lib folder holds a directory <name> or a compiled <name>.pyc /
+  .pyd / .so / <name>.*.so / <name>.*.pyd (Python could import that instead of the checked file).
 - Other jobs whose name starts with eq_: no pull or export step; no delete of a scorecard data set; python steps and
   every lib module they import are read as syntax trees. Refused: a direct read (the names sql, db, load, DATA,
   unless passed to eq_reader.read / load_ds / count or to a function of a lib module that is itself checked; any
@@ -142,6 +144,27 @@ def find_module(name, libs):
         if os.path.exists(p):
             return p
     return None
+
+
+def module_conflicts(name, libs):
+    """Z5 (2026-12-24): what Python could import instead of the checked <name>.py: refused when more than one lib
+    folder holds <name>.py, or any lib folder holds a directory <name> or a compiled <name>.pyc / .pyd / .so /
+    <name>.*.so / <name>.*.pyd"""
+    errs, files = [], []
+    for d in libs:
+        if not os.path.isdir(d):
+            continue
+        if os.path.isfile(os.path.join(d, name + ".py")):
+            files.append(d)
+        if os.path.isdir(os.path.join(d, name)):
+            errs.append("module %s: a directory of that name is in lib folder %s" % (name, d))
+        for f in sorted(os.listdir(d)):
+            if f in (name + ".pyc", name + ".pyd", name + ".so") or (
+                    f.startswith(name + ".") and (f.endswith(".so") or f.endswith(".pyd"))):
+                errs.append("module %s: compiled file %s is in lib folder %s" % (name, f, d))
+    if len(files) > 1:
+        errs.append("module %s: %s.py is in more than one lib folder (%s)" % (name, name, ", ".join(files)))
+    return errs
 
 
 def shadowing(libs):
@@ -300,6 +323,9 @@ def _check_exempt_import(entry, m, libs):
     mp = find_module(m, libs)
     if not mp:
         return ["exempt module imports %s: pinned but its file is not in the lib folders" % m]
+    conf = module_conflicts(m, libs)
+    if conf:
+        return ["exempt module imports %s: %s" % (m, e) for e in conf]
     text = open(mp, encoding="utf-8").read()
     ch, ih = code_hash(text), input_hash(text)
     errs = []
@@ -322,6 +348,9 @@ def check_exempt(job, entry, pat, libs):
     mp = find_module(mod, libs)
     if not mp:
         return ["exempt module %s not found" % mod], extra
+    conf = module_conflicts(mod, libs)
+    if conf:
+        return ["exempt " + e for e in conf], extra
     text = open(mp, encoding="utf-8").read()
     ch, ih = code_hash(text), input_hash(text)
     extra = {"module": mp, "code_sha256": ch, "input_sha256": ih}

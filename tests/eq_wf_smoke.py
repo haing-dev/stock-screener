@@ -53,7 +53,7 @@ shared = (mine & rev) - {"pull", "report", "build", "books", "_needed", "_clean"
 ok(not shared, "eq_wf redefines eq_rev functions: %s" % sorted(shared))
 imps = {a.name for n in tree.body if isinstance(n, ast.Import) for a in n.names}
 ok("eq_rev" in imps, "eq_wf must import eq_rev")
-ok(W.VERSION == "eq_wf-1.0.2", "version")
+ok(W.VERSION == "eq_wf-1.0.3", "version")
 
 
 def hand_pins(Wm):
@@ -475,16 +475,16 @@ def hand_groups(Wm):
     for lab in ("5.3 R-top", "5.4 S-own and R-top", "5.6 Exits R-top"):
         ok(G_[lab] == [201312, 202409], "%s range %s" % (lab, G_[lab]))
     # membership: a specialist's purchase outside its home sector is S-other, never S-own; G holds no specialist
-    m_ = pd.DataFrame({"q": 201512, "mgrno": [1, 2, 3, 4], "spec": [True, True, False, True],
-                       "spec70": [True, False, False, True], "home": ["45", "45", "20", "20"],
-                       "gsector": ["45", "20", "20", "20"], "rgroup": ["top", "mid", "bottom", "top"],
-                       "roster": [True, False, False, True]})
+    m_ = pd.DataFrame({"q": 201512, "mgrno": [1, 2, 3, 4, 5], "spec": [True, True, False, True, True],
+                       "spec70": [True, False, False, True, False], "home": ["45", "45", "20", "20", "35"],
+                       "gsector": ["45", "20", "20", "20", "35"], "rgroup": ["top", "mid", "bottom", "top", "mid"],
+                       "roster": [True, False, False, True, False]})
     H_ = {lab: sorted(ev_.mgrno) for lab, ev_, _ in Wm.groups_of(m_, m_)}
-    ok(H_["5.2 S-own (50%)"] == [1, 4] and H_["5.2 S-other"] == [2] and H_["5.2 G (non-specialists)"] == [3],
-       "S-own / S-other / G membership: %s" % {k: H_[k] for k in H_ if k.startswith("5.2")})
+    ok(H_["5.2 S-own (50%)"] == [1, 4, 5] and H_["5.2 S-other"] == [2] and H_["5.2 G (non-specialists)"] == [3],
+       "S-own (50%% flag, home sector) / S-other / G membership: %s" % {k: H_[k] for k in H_ if k.startswith("5.2")})
     ok(H_["5.2 S70-own (70%)"] == [1, 4] and H_["5.4 S-own and R-top"] == [1, 4] and H_["5.5 Hindsight roster"] == [1, 4]
        and H_["5.3 R-top"] == [1, 4] and H_["5.3 R-bottom"] == [3], "other memberships")
-    ok(H_["5.6 Exits S-own"] == [1, 4] and H_["5.6 Exits R-top"] == [1, 4], "exit memberships")
+    ok(H_["5.6 Exits S-own"] == [1, 4, 5] and H_["5.6 Exits R-top"] == [1, 4], "exit memberships")
     return True
 
 
@@ -538,6 +538,68 @@ def hand_beat(Wm):
     return True
 
 
+def hand_candidates(Wm):
+    """section 8 reads the 50% S-own line and R-top, never the 70% line"""
+    C_ = {"5.2 S-own (50%)": "a", "5.2 S70-own (70%)": "b", "5.3 R-top": "c", "5.3 R-mid": "d"}
+    ok(Wm.candidate_lines(C_) == ("a", "c"), "candidate lines: %s" % (Wm.candidate_lines(C_),))
+    return True
+
+
+def hand_record_input(Wm):
+    """the record reads the 12-month excess from the filing start"""
+    pu_ = pd.DataFrame({"spec": [True, False], **{"xp%d" % h: [0.01 * h, -0.01 * h] for h in Wm.HORIZONS}})
+    ri = Wm.record_input(pu_)
+    ok(list(ri.x) == [0.12, -0.12] and list(ri.cls) == [True, False], "record input = 12-month excess, class")
+    return True
+
+
+def hand_hidden(Wm):
+    """X1: no too-few sector follows by subtraction from the S-own line"""
+    def ev_of(spec):                                             # spec: {code: (purchases, pickers)}
+        rows_, mg = [], 0
+        for code, (n, k) in spec.items():
+            for i in range(n):
+                rows_.append((code, 100 * mg + i % k))
+            mg += 1
+        return pd.DataFrame(rows_, columns=["home", "mgrno"])
+    codes = sorted(R.SECTOR_NAMES)
+    # (i) as the invented market: one sector of one purchase, one big sector -> the big one is hidden too
+    ok(Wm.hidden_sectors(ev_of({"45": (1784, 14), "20": (1, 1)})) == {"45", "20"}, "one tiny + one big: both hidden")
+    # (ii) two natural too-few sectors pool to 22 purchases: the smallest printed sector joins
+    e2 = ev_of({"10": (10, 5), "15": (12, 6), "20": (40, 12), "45": (100, 20), "35": (40, 12)})
+    H2 = Wm.hidden_sectors(e2)
+    ok(H2 == {"10", "15", "35"}, "two too-few sectors pooled under 30: the smallest printed (tie by name) joins: %s"
+       % sorted(H2))
+    # two too-few sectors that pool to 31 purchases but only 8 pickers: also pooled too few
+    e2b = ev_of({"10": (16, 4), "15": (15, 4), "45": (100, 20), "35": (60, 15)})
+    ok(Wm.hidden_sectors(e2b) == {"10", "15", "35"}, "pooled pickers under 10: a printed sector joins")
+    # (iii) no too-few sector: nothing hidden
+    ok(Wm.hidden_sectors(ev_of({"45": (100, 20), "35": (40, 12)})) == set(), "nothing hidden")
+    # arithmetic check on (ii): S-own minus printed sectors never gives fewer than 30 purchases / 10 pickers
+    for e_ in (e2, e2b, ev_of({"45": (1784, 14), "20": (1, 1)})):
+        H_ = Wm.hidden_sectors(e_)
+        rest = e_[e_.home.isin(H_)]
+        ok(not H_ or not Wm.too_few(rest) or H_ == {c for c in codes if (e_.home == c).any()},
+           "hidden pool clears the bars unless every sector with purchases is hidden")
+    # printing: every hidden sector prints "too few" on both lines; the count line has no sector names
+    ln = []
+    X_ = np.zeros((len(e2), 12))
+    YM_ = np.tile(np.arange(201601, 201613), (len(e2), 1))
+    cnt, H_ = Wm.sector_lines(e2.assign(q=201512, xp3=0.0, xp6=0.0, xp12=0.0, xp24=0.0, xp36=0.0, plp12=0.6),
+                              X_, YM_, ln.append)
+    for c in ("10", "15", "35"):                                # 35 Health care before 20 Industrials by name
+        lab = "  %s %s" % (c, R.SECTOR_NAMES[c])
+        ok(["%-34s too few" % lab, "%-34s too few" % (lab + " (cal.)")] == [x for x in ln if x.startswith(lab)],
+           "hidden sector %s: too few on both lines" % c)
+    lab0 = "  55 Utilities"
+    ok([x for x in ln if x.startswith(lab0)] == ["%-34s too few" % lab0, "%-34s too few" % (lab0 + " (cal.)")],
+       "a sector with no purchase prints the same too-few lines")
+    last = ln[-1]
+    ok(last.startswith("sector lines shown as too few: %d of 11 (" % (11 - 2)), "count line: " + last)
+    ok(sum(cnt.values()) == len(e2), "counts add up")
+    return True
+
+
 def hand_roster(Wm):
     ids = Wm.roster_ids()
     want = {int(m) for r_ in R.INVESTORS if r_["group"] == "roster" for m in r_["mgrnos"]}
@@ -546,7 +608,7 @@ def hand_roster(Wm):
 
 
 for f in (hand_positions, hand_toofew, hand_section8, hand_interval, hand_spec, hand_new1_exact, hand_groups,
-          hand_thirds, hand_exit_bar, hand_beat, hand_roster):
+          hand_thirds, hand_exit_bar, hand_beat, hand_roster, hand_candidates, hand_record_input, hand_hidden):
     f(W)
 # raw holding keys and the best-tenth share
 ks = W.hkey([999999, 999999, 1, 1], [202512, 200912, 202512, 202512], [999999, 999999, 10001, 10002])
@@ -711,8 +773,11 @@ ok("purchases with no own return in at least one of their 12 months (sector fill
 ok("too few (" not in txt, "too-few lines print no counts")
 ok("S-OWN (50%) BY HOME SECTOR (described only" in txt, "sector split heading")
 sx = [x for x in lines if x.startswith("  45 Information technology")]
-ok(len(sx) == 2 and "too few" not in sx[0] and " ann " in sx[1], "sector 45 prints an event and a calendar line")
-ok([x for x in lines if x.startswith("  20 Industrials")] == ["%-34s too few" % "  20 Industrials"], "thin sector")
+ok(sx == ["%-34s too few" % "  45 Information technology", "%-34s too few" % "  45 Information technology (cal.)"],
+   "X1 on the invented market: the one printed sector is hidden with the one-purchase sector: %s" % sx)
+ok(res["hidden"] and all(res["sector_counts"][c] > 0 for c in res["hidden"]) and len(res["hidden"]) == 2, "hidden set")
+sec_block = txt[txt.index("S-OWN (50%) BY HOME SECTOR"):txt.index("DIFFERENCES")]
+ok(not re.search(r"\d+\s+\d+\s+\d+\s+[+-]", sec_block), "no sector line prints figures here")
 ok(sum(res["sector_counts"].values()) == res["n_sown"] > 0, "sector counts add up to S-own: %s vs %d" % (
     res["sector_counts"], res["n_sown"]))
 ok("exact passes that used the count margin (n_lo 151-200): 0; filer-quarters just outside it (n_lo 201-250): 0" in txt,
@@ -794,7 +859,7 @@ REV_TXT = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read()
 REV_PIN = {"code_sha256": SC.code_hash(REV_TXT), "input_sha256": SC.input_hash(REV_TXT)}
 
 
-def trial(imports="pin", drop_rev=False, rev_text=None, rev_chain=False):
+def trial(imports="pin", drop_rev=False, rev_text=None, rev_chain=False, tweak=None):
     """a temporary exempt file with a trial eq_wf entry and a temporary lib folder; returns (ok, messages) per job.
     imports: "pin" (the right dict), None (no key), or any value to put under imports_exempt"""
     d = tempfile.mkdtemp(prefix="wfseal_")
@@ -819,9 +884,10 @@ def trial(imports="pin", drop_rev=False, rev_text=None, rev_chain=False):
     os.makedirs(lib)
     shutil.copy(SRC, lib)
     open(os.path.join(lib, "eq_rev.py"), "w", encoding="utf-8").write(rev_text if rev_text is not None else REV_TXT)
+    libs = tweak(lib, d) if tweak else [lib]
     SC.EXEMPT = path
     try:
-        return [SC.check_job(os.path.join(JOBS, j), [lib])[:2] for j in ("eq_wf_pull_v1.json", "eq_wf_v1.json")]
+        return [SC.check_job(os.path.join(JOBS, j), libs)[:2] for j in ("eq_wf_pull_v1.json", "eq_wf_v1.json")]
     finally:
         SC.EXEMPT = real_exempt
 
@@ -857,11 +923,48 @@ for okj, msgs in res:
        "python inside eq_rev's frozen block refused even with its input hash pinned: %s" % msgs)
 refused_with(trial(drop_rev=True), "has no entry of its own", "eq_rev without its own entry")
 refused_with(trial(rev_chain=True), "chains are refused", "eq_rev with imports_exempt of its own")
+
+
+def second_lib(name):
+    def f(lib, d):
+        lib2 = os.path.join(d, "lib2")
+        os.makedirs(lib2)
+        shutil.copy(os.path.join(lib, name + ".py"), lib2)
+        return [lib, lib2]
+    return f
+
+
+def put_dir(name, init):
+    def f(lib, d):
+        os.makedirs(os.path.join(lib, name))
+        if init:
+            open(os.path.join(lib, name, "__init__.py"), "w").write("VERSION = 'fake'\n")
+        return [lib]
+    return f
+
+
+def put_file(fname):
+    def f(lib, d):
+        open(os.path.join(lib, fname), "wb").write(b"\0")
+        return [lib]
+    return f
+
+
+refused_with(trial(tweak=second_lib("eq_rev")), "eq_rev.py is in more than one lib folder", "second eq_rev.py")
+refused_with(trial(tweak=second_lib("eq_wf")), "eq_wf.py is in more than one lib folder", "second eq_wf.py")
+refused_with(trial(tweak=put_dir("eq_rev", True)), "a directory of that name", "package eq_rev/")
+refused_with(trial(tweak=put_dir("eq_wf", False)), "a directory of that name", "directory eq_wf/ without __init__")
+for fn in ("eq_rev.pyc", "eq_rev.pyd", "eq_rev.so", "eq_rev.cpython-312-x86_64-linux-gnu.so", "eq_wf.cp312-win_amd64.pyd",
+           "eq_wf.pyc"):
+    refused_with(trial(tweak=put_file(fn)), "compiled file %s" % fn, "compiled " + fn)
+for okj, msgs in trial(tweak=put_file("eq_revision_notes.txt")):
+    ok(okj, "an unrelated file does not refuse: %s" % msgs)
 ok(SC.EXEMPT == real_exempt, "the real exempt file path is restored")
 okr, msr = SC.check_job(os.path.join(JOBS, "eq_rev_v1.json"), SC.DEFAULT_LIBS)[:2]
 ok(okr, "eq_rev_v1 still passes under the real exempt file")
 print("6. seal_check: pinned import of an exempt module passes; undeclared, list / string, missing or wrong pins, "
-      "changed code or input block, code in the block, no own entry, chains refused: OK")
+      "changed code or input block, code in the block, no own entry, chains, second copies, directories and compiled "
+      "files of the module names refused: OK")
 
 
 # ------------------------------------------------------------------- 7. report failure, timing, mutation check
@@ -967,6 +1070,13 @@ MUTANTS = [
     ("h query gives shares to raw rows", "sum(case when fp.permno is not null then j.sh end)::float8 as sh",
      "sum(j.sh)::float8 as sh", hand_sql),
     ("m query without the $1 floor", "where rk <= %(rhi)d and px >= %(pmin)s", "where rk <= %(rhi)d", hand_sql),
+    ("hide only the natural too-few sectors", "while H and too_few(ev[home.isin(H)]):", "while False:", hand_hidden),
+    ("S-own on the 70% flag", '("5.2 S-own (50%)", own(pa, "spec"), "p")', '("5.2 S-own (50%)", own(pa, "spec70"), "p")',
+     hand_groups),
+    ("section 8 reads the 70% line", 'return C.get("5.2 S-own (50%)"), C.get("5.3 R-top")',
+     'return C.get("5.2 S70-own (70%)"), C.get("5.3 R-top")', hand_candidates),
+    ("record from the 6-month outcome", 'return pu.assign(x=pu["xp%d" % OUT_H], cls=pu.spec)',
+     'return pu.assign(x=pu["xp6"], cls=pu.spec)', hand_record_input),
 ]
 src = open(SRC).read()
 tmp = tempfile.mkdtemp(prefix="wfmut_")

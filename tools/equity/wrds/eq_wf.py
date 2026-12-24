@@ -38,6 +38,9 @@ CUSIP-like token; a "too few" line prints no counts; report() prints only a clea
 sector (event and calendar line per GICS sector, described only); PLUMBING prints the exact passes that used the
 count margin (n_lo 151-200) and the filer-quarters just outside it (n_lo 201-250); roster_ids() and sector_lines()
 are separate functions (tested); no other change of definition.
+1.0.3 (2026-12-24, after the checker's final pass, before any report run): X1: the by-sector block hides a set of
+sectors so that no too-few sector can be worked out by subtraction from the S-own line (hidden_sectors());
+record_input() and candidate_lines() are separate functions (tested). Pull side unchanged.
 """
 import hashlib
 import math
@@ -50,7 +53,7 @@ import pandas as pd
 
 import eq_rev as R
 
-VERSION = "eq_wf-1.0.2"
+VERSION = "eq_wf-1.0.3"
 
 # ------------------------------------------------------------------------------- registered constants (spec v1)
 NMIN, NMAX, VMIN = 5, 150, 1e8          # section 3: stocks of the stock set in the book, book value
@@ -633,7 +636,7 @@ def build(load, out):
     ex = ex.merge(Ex[["row"] + ["xe%d" % h for h in HORIZONS] + ["ple%d" % OUT_H]], on="row", how="left")
     pu =pu.merge(pk[["mgrno", "q", "home", "spec", "spec70"]], on=["mgrno", "q"], how="left")
     ex = ex.merge(pk[["mgrno", "q", "home", "spec", "spec70"]], on=["mgrno", "q"], how="left")
-    rec = record_table(pk, pu.assign(x=pu["xp%d" % OUT_H], cls=pu.spec))
+    rec = record_table(pk, record_input(pu))
     pu = pu.merge(rec[["mgrno", "q", "n", "s", "rgroup"]], on=["mgrno", "q"], how="left")
     ex = ex.merge(rec[["mgrno", "q", "rgroup"]], on=["mgrno", "q"], how="left")
     pu["roster"] = pu.mgrno.isin(roster_ids())
@@ -646,21 +649,55 @@ def roster_ids():
     return {int(m) for r_ in R.INVESTORS if r_["group"] == "roster" for m in r_["mgrnos"]}
 
 
+def hidden_sectors(ev):
+    """X1 (spec section 7): the set H of sectors whose lines print "too few". H starts with the sectors that are too few
+    and have at least one purchase; while H pooled is itself too few, the printed sector with the fewest purchases
+    (ties: sector name order) joins H. So the S-own line minus the printed sectors never gives fewer than 30 purchases
+    or 10 pickers (unless every sector is hidden)"""
+    home = ev.home.astype(str)
+    codes = sorted(R.SECTOR_NAMES)
+    per = {c: ev[home == c] for c in codes}
+    H = {c for c in codes if len(per[c]) > 0 and too_few(per[c])}
+    while H and too_few(ev[home.isin(H)]):
+        cand = [c for c in codes if c not in H and not too_few(per[c])]
+        if not cand:
+            break
+        H.add(min(cand, key=lambda c: (len(per[c]), R.SECTOR_NAMES[c])))
+    return H
+
+
 def sector_lines(ev, X, YM, out):
     """spec amendment 2, described only: the S-own events split by home sector, one event line and one calendar line
-    per GICS sector (too-few rule and MIN_POS as everywhere). Returns the purchase count per sector"""
+    per GICS sector (too-few rule and MIN_POS as everywhere; hidden set of X1). Returns (purchase count per sector,
+    hidden set)"""
     counts = {}
+    H = hidden_sectors(ev)
+    shown_few = 0
     for code in sorted(R.SECTOR_NAMES):
         d = ev[ev.home.astype(str) == code]
         counts[code] = len(d)
         label = "  %s %s" % (code, R.SECTOR_NAMES[code])
-        if too_few(d):
+        if code in H or too_few(d):
             out("%-34s too few" % label)
+            out("%-34s too few" % (label + " (cal.)"))
+            shown_few += 1
             continue
         ev_line(label, d, "p", out)
         s, dropped = calendar(Monthly.long(X, YM, d.index.to_numpy()))
         cal_line(label + " (cal.)", s, dropped, out)
-    return counts
+    out("sector lines shown as too few: %d of %d (section 7; sectors are hidden so that none follows by subtraction)"
+        % (shown_few, len(R.SECTOR_NAMES)))
+    return counts, H
+
+
+def record_input(pu):
+    """the record of 5.3 reads the 12-month excess from the filing start (and the class of the purchase)"""
+    return pu.assign(x=pu["xp%d" % OUT_H], cls=pu.spec)
+
+
+def candidate_lines(C):
+    """section 8: the two candidate calendar lines, S-own at 50% and R-top"""
+    return C.get("5.2 S-own (50%)"), C.get("5.3 R-top")
 
 
 def groups_of(pu, ex):
@@ -763,7 +800,7 @@ def _report(load, save, out):
     out("")
     out("S-OWN (50%) BY HOME SECTOR (described only, decides nothing; spec amendment 2): event line, then calendar line")
     sown = [ev for label, ev, kind in G if label == "5.2 S-own (50%)"][0]
-    sector_counts = sector_lines(sown, XP[0], XP[1], out)
+    sector_counts, hidden = sector_lines(sown, XP[0], XP[1], out)
     out("")
     out("DIFFERENCES (calendar portfolios, month by month over the months both keep)")
     for a, b in (("5.2 S-own (50%)", "5.2 G (non-specialists)"), ("5.3 R-top", "5.3 R-bottom"),
@@ -784,7 +821,7 @@ def _report(load, save, out):
     out("")
     out("SECTION 8 READING (fixed 2026-12-24): an edge is shown when the calendar portfolio's mean is above zero with "
         "t >= %.1f over all months AND above zero in both halves" % T_BAR)
-    cs, cr = C.get("5.2 S-own (50%)"), C.get("5.3 R-top")
+    cs, cr = candidate_lines(C)
     for nme, c in (("S-own", cs), ("R-top", cr)):
         out("  %s: %s" % (nme, "too few" if c is None else "ann %s, t %s, halves %s / %s -> edge %s" % (
             R.fpct(c["ann"], 2, sign=True), R.fnum(c["t"]), R.fpct(c["h1"], 2, sign=True), R.fpct(c["h2"], 2, sign=True),
@@ -797,4 +834,5 @@ def _report(load, save, out):
     out("")
     out(LIMITS)
     out("report: done")
-    return dict(case=case, weights=w, per=per, sector_counts=sector_counts, n_sown=len(sown))
+    return dict(case=case, weights=w, per=per, sector_counts=sector_counts, n_sown=len(sown),
+                hidden=hidden)

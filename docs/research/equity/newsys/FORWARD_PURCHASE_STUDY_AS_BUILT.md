@@ -1,10 +1,24 @@
-# Forward purchase study: as built (eq_wf 1.0.2, 2026-12-24, before any pull)
+# Forward purchase study: as built (eq_wf 1.0.3, 2026-12-24, before any report run)
 
-Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.2), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
+Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.3), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
 jobs `tools/wrdsq/jobs/eq_wf_pull_v1.json` (pull, budget 6,000 s, re-run until "ALL PULLS COMPLETE") and
 `eq_wf_v1.json` (report; refuses while any data set is missing). Spec: FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007).
 Built by a builder agent on invented data only. 1.0.0 was checked independently (CHECK_EQ_WF, APPROVED WITH
 CORRECTIONS); 1.0.1 applies the corrections below. No seal entry yet (the lead writes it with the 1.0.1 hash).
+
+## Changed after the final pass (1.0.3; the pull side is text-identical to 1.0.2)
+- X1 (spec section 7) in "S-OWN (50%) BY HOME SECTOR": the too-few rule could be undone by subtracting the printed
+  sectors from the S-own line. Now a hidden set H is built (hidden_sectors()): it starts with the sectors that are too
+  few (fewer than 30 purchases or 10 pickers) and have at least one purchase; while H pooled is itself too few, the
+  printed sector with the fewest purchases (ties by sector name) joins H; it stops when the pool clears both bars or
+  no printed sector is left. Every sector in H, and every sector with no purchase, prints "too few" on both its event
+  and its calendar line with no counts; one line under the block gives only the number of sector lines shown as too
+  few. On the invented market (one sector of one purchase) the one printed sector is hidden too.
+- Hand cases for three more mutants (S-own on the 70% flag, section 8 reading the 70% line, the record from the
+  6-month outcome) and for X1 (including "hide only the natural too-few sectors"); 39 of 39 mutants caught.
+- seal_check Z5 (true for every exempt module): for an exempt module and each module it pins, refused when more than
+  one lib folder holds <name>.py, a lib folder holds a directory <name> (with or without __init__.py), or a compiled
+  <name>.pyc / .pyd / .so / <name>.*.so / <name>.*.pyd. Every existing job keeps its PASS / REFUSED line.
 
 ## Changed after the re-read (1.0.2)
 - seal_check (Z1-Z3): "imports_exempt" is now a dict {module: {"code_sha256", "input_sha256"}}; a list or a string is
@@ -113,6 +127,10 @@ Pulled (new, all `wf_*`):
 Reused (stored by eq_ref, read by eq_rev; not pulled again): ref_msf, ref_link, ref_gics, ref_ff, ref_dv_2008..2025.
 Not used: ref_fq, ref_ibes, ref_names, rc_*, rev_* (no measure of a purchased company enters this study).
 
+## Limit on publication
+All = S-own + S-other + G and the thirds are whole registered lines; if one of them ever printed too few, its figures
+would follow from the others, so in that case none of those sibling lines may be published.
+
 ## Run time and memory on WRDS (estimates)
 Pull: each query reads one quarter-end of s34 with a CRSP join, like eq_rec's per-quarter query (60 of those took about
 2 h): about 2 h for wf_m and 2 h for wf_h, so two or three runs of the pull job at 6,000 s. Report: loading 15-35M
@@ -130,7 +148,7 @@ holding rows (int32 / float64, about 0.5-1 GB) plus merges: peak 3-5 GB; 10-30 m
 | Section 8 reading | SECTION 8 READING (case A or B in words, with the weights) |
 | Section 7 (counts only, too few) | every block; PLUMBING prints counts of filer-quarters, passes, pickers by year, purchases and exits |
 
-## Tests (tests/eq_wf_smoke.py, 1,792 checks, about 2 minutes)
+## Tests (tests/eq_wf_smoke.py, 1,847 checks, about 2 minutes)
 Picker test (5 / 150 stocks, $100m, prior quarter filed, 8 earlier passing quarter-ends not consecutive, a filing
 without stock-set holdings counts as filed); NEW1 and exits (raw rows without a price count as held); home sector from
 earlier quarters only; record boundary p + 14 <= q on both sides and a future winner not ranked early; shrink; thirds;
