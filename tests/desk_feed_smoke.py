@@ -62,6 +62,9 @@ ok(OWN_DF == F.DOLLARS_FROM, "unit date as in triage/owners.py")
 ok(F.qend_on_or_before("2025-11-30") == "2025-09-30" and F.qend_on_or_before("2025-12-31") == "2025-12-31"
    and F.qend_on_or_before("2025-12-30") == "2025-09-30" and F.qadd("2025-09-30", -24) == "2019-09-30"
    and F.qadd("2024-12-31", 1) == "2025-03-31" and F.month_end(F.mi("2024-02-10")) == "2024-02-29", "date helpers")
+import desks.run as _RUN_UA
+ok(_RUN_UA.clean_ua(" A  B\nc@d.e \r\n") == "A B c@d.e" and _RUN_UA.clean_ua("") == "" and _RUN_UA.clean_ua(None) == "",
+   "the SEC user agent is made one header line (a line break in the secret broke every request)")
 print("1. constants and dates: OK")
 
 # ------------------------------------------------------------------------------------------------- invented world

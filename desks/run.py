@@ -72,9 +72,14 @@ def check_scan(scan, today):
 
 
 # ------------------------------------------------------------------------------------------------- network (real)
+def clean_ua(s):
+    """the SEC user agent as one header line: the secret can hold a line break, which breaks every request"""
+    return " ".join((s or "").split())
+
+
 class SecNet:
     def __init__(self):
-        ua = os.environ.get("SEC_USER_AGENT", "").strip()
+        ua = clean_ua(os.environ.get("SEC_USER_AGENT", ""))
         if not ua:
             raise SystemExit("SEC_USER_AGENT is not set")
         from qs.sec import SECClient

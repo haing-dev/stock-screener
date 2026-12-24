@@ -164,3 +164,10 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
 - Run time, memory and cache size on the runner (section 3 are estimates).
 - The workflow itself (YAML parses; the steps follow screens_dry.yml).
 - The Triage panel file format on the runner (the end-to-end test uses a loader with invented companies).
+
+## Found at the rehearsals on real data (2026-12-24; fixes by the lead, plumbing only, desks/feed.py untouched)
+1. Run 51546556117 (budget 20 minutes): every SEC request failed (list pages and data sets "not available", 7
+   minutes of retries). Cause: the SEC_USER_AGENT secret holds a line break; `.strip()` does not remove one inside
+   the value, and the HTTP library refuses such a header. Fix: `clean_ua()` in desks/run.py (one line, as
+   macro/monitor/fetch.py and congress/run.py already do), with a check in the smoke test. Not re-read by the
+   checker.
