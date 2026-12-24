@@ -121,3 +121,16 @@ What the study cannot show is said plainly: its sectors are GICS, its stocks the
 copy of 13F; the live signal uses the screens' SIC-based sectors, a desk's companies and the SEC's own 13F files. A
 pooled edge over all sectors is taken as the starting assumption for each desk, not as a finding about that desk.
 Changes after a result: 0.
+
+## 13. Amendment 3 (2026-12-24, after the checker's final pass on the code, before any pull or outcome)
+The final pass found that the too-few rule of section 7 could be undone by subtraction in the sector split of
+section 12 (its finding X1): when one sector line is hidden, its number of purchases and its mean follow from the
+S-own line and the printed sectors. Fixed here for the report's sector block:
+- Hidden set: the sectors that are too few and have at least one purchase. While the hidden sectors pooled have
+  fewer than 30 purchases or fewer than 10 pickers, the printed sector with the fewest purchases is hidden as well.
+- Every hidden sector prints "too few" on its event line and on its calendar line, with no counts; a sector with no
+  purchase prints the same.
+The same holds for publication of the whole lines: All = S-own + S-other + G, and the three thirds make up the
+pickers with a record. If one of those lines ever printed "too few", none of its sibling lines may be published.
+The system registration is at v1.2 from the same pass (live form of the purchase signals, written before the pull).
+Changes after a result: 0.

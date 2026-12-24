@@ -1,9 +1,10 @@
-# Desks: system registration v1.1 (2026-12-24)
+# Desks: system registration v1.2 (2026-12-24)
 
 Step 1 of NEW_SYSTEM_PLAN_v0.1 (user's go 2026-12-24). It fixes the rules of the new system before anything is
 built on them. v1 was written first and then read by the independent checker of the forward purchase study
-(CHECK_EQ_WF_2026-12-24.md, findings G1 to G10); v1.1 answers them. No signal, weight, portfolio or study result
-existed at either version (section 14).
+(CHECK_EQ_WF_2026-12-24.md, findings G1 to G10); v1.1 answers them, and v1.2 answers the four points of the
+checker's final pass (section 15). No signal, weight, portfolio or study result existed at any of the three
+versions; the study's data pull had not started.
 
 ## 0. Standing
 - New equity work follows this file, not the recipe-by-recipe workflow (plans v0.3 to v0.5, gates of A10).
@@ -39,12 +40,9 @@ Starting entries:
 - P (event signals): P1 purchases of specialists in their home sector, P2 purchases of the top third by earlier
   record, in the form the forward purchase study tests: value 1 for the 12 months from the filing start, then 0.
   Recorded beside them at weight zero: their opposites (exits), the same two with 24 months, and P0 (all pickers).
-  Live form: books from the SEC's own 13F files; pickers by the study's structural test; home sector by the study's
-  rule (8 earlier quarters, 50%) on the screens' eleven SIC-based sectors; a desk takes the purchases of its own
-  companies by pickers whose home sector is the desk's sector. This is the nearest public-data form of what the
-  study tests (GICS sectors, the 3,000 largest stocks, Thomson's copy of 13F, all sectors pooled); the pooled result
-  is the starting assumption for a desk, not a finding about it. P2 needs each picker's earlier record, which the
-  live data cannot give at the start (OPEN-P).
+  The live form is fixed in section 4a. It is the nearest public-data form of what the study tests (GICS sectors,
+  the 3,000 largest stocks, Thomson's copy of 13F, all sectors pooled); the pooled result is the starting assumption
+  for a desk, not a finding about it.
 - F (level signals): one composite each for value, quality and momentum, from forms that screens/ver.py already has;
   the list is fixed in the registry before the first live month and no new form is written for the start (OPEN-F).
   The live screens' match scores are 'recorded', not weighted: they are near-copies of these ideas, and the sealed
@@ -53,13 +51,49 @@ Starting entries:
   chances (sales growth speeds up, margin up), the name-only prior. The judge's stock-return chance is 'recorded'.
 - S: desk-specific figures, defined at plan step 4 (OPEN-S).
 
+## 4a. Purchase signals: the live form (fixed in v1.2, before any pull of the study)
+Everything comes from the SEC's own files and the live panel. Nothing comes from WRDS: no list of pickers, no
+record, no figure.
+- Filing: a manager's first 13F-HR for quarter-end q. Amendments are not used (the study's source holds first
+  versions).
+- Stock of the book: a row of shares (not an option, not a principal amount) in the common stock of a company that
+  files 10-K reports with the SEC and has a SIC code. Funds, trusts and depositary receipts are left out; a
+  company's share classes are added up. Stated difference: the study's set is the 3,000 largest such stocks on the
+  three main exchanges at $1 or more; the live set has no size rank.
+- Picker at q: the book holds 5 to 150 companies worth $100 million or more together, at the values the filing
+  reports; the manager also filed for the quarter-end before; at least 8 earlier quarter-ends pass the count and
+  value test. This is counted on the SEC's 13F history, so it can be computed from the first live month.
+- NEW1: a company at 1% or more of the book at q that the manager did not hold at the quarter-end before. Exit: a
+  company at 1% or more at the quarter-end before that the manager does not hold at q.
+- Sector: one of the eleven sectors that screens/ver.py reads from a company's SIC code. Home sector and the 50%
+  test as in section 5.2 of the study's spec (the 8 most recent earlier passing quarter-ends; q itself is not used).
+- P1 for a desk company: a NEW1 purchase of that company by a picker whose home sector is the company's own sector.
+  The test is per purchase, as in the study. A desk has no sector of its own.
+- Timing: the signal is 1 from the month-end scan two months after q (the first scan after the 45-day filing
+  deadline) to the scan 13 months after q: 12 monthly holding periods, the study's months q+3 to q+14. A filing
+  that becomes public only after that first scan starts at the first scan after it is public and ends at the same
+  scan as the others; it is not extended. The real filing date never starts a signal earlier.
+- P2: a picker's record is built from public data only. It holds the picker's NEW1 purchases whose whole 12-month
+  window lies inside the live panel's price files and has ended; excess = the stock's return over the window minus
+  the equal-weighted return of the panel's companies of the same sector and size third over the same months; a
+  stock whose price file stops inside the window counts to its last price and at that peer return afterwards; a
+  purchase with no price file is left out (a tilt toward survivors, to be said beside every use). From there
+  section 5.3 of the spec as written: at least 8 ended windows, shrinking by 20 toward the pooled mean of the
+  picker's class, thirds among the pickers that have a record at the scan. P2 can be computed at a scan once at
+  least 30 pickers have a record. No record, list or figure is taken from WRDS, and nothing is filled in from the
+  study.
+
 ## 5. Family weights at the start
 By section 8 of FORWARD_PURCHASE_STUDY_SPEC_v1: purchases 40, figures 40, judgment 10, sector drivers 10; or
 purchases 10, figures 70, judgment 10, drivers 10. Inside a family the 'weighted' signals share its weight equally.
-A weighted signal that cannot be computed yet passes its weight to the family's other weighted signals, and a
-family with no weighted signal that can be computed passes its weight to figures, until it can. So at the start:
-an edge shown for P1 alone or for both puts the purchases weight on P1; an edge shown for P2 alone leaves figures
-at 80 until P2 can be computed; no edge shown puts the 10 on P1.
+Two cases are kept apart:
+- A weighted signal that CANNOT BE COMPUTED at a scan, because its inputs do not exist yet (P2 until 30 pickers
+  have a record; a judgment score before the judge's first run), passes its weight to the family's other weighted
+  signals that can be computed; a family with none passes its weight to figures. The scan's manifest says so.
+- A signal that can be computed and is EMPTY at a scan (no live purchase among the desk's companies) passes nothing
+  on: by section 6 its family has no spread and adds nothing that month, and the other weights stay as they are.
+So at the start: an edge shown for P1 alone or for both puts the purchases weight on P1; an edge shown for P2 alone
+leaves figures at 80 until P2 can be computed; no edge shown puts the 10 on P1.
 Weights are shares of influence: every family score is brought to the same spread before it is weighted (section 6).
 
 ## 6. Combiner (script)
@@ -70,6 +104,12 @@ Per desk and scan:
 - Each family score is standardised across the desk's companies (its mean taken off, divided by its standard
   deviation, cut at -3 and +3). A family with no spread at that scan adds nothing; its weight is not passed on.
 - Combined score = sum over families of weight times standardised family score. Ties: the larger company first.
+- What this does with a rare event, meant and said here so that it is no surprise: when few of a desk's companies
+  have a live purchase, each of them stands near the cut on the purchases family (1 company in 175: +3; 18 in 175:
+  +2.95; 35 in 175: +2.0). At a weight of 40 a live purchase then adds about 1.2 to the combined score, as much as
+  the best possible figures score and far more than a usual one, so nearly every company with a live purchase is
+  in the book while its signal runs. At a weight of 10 it adds 0.3, a nudge. That difference is what the rule of
+  section 5 decides, and the cut at 3 is what bounds it.
 
 ## 7. Paper portfolio (script)
 - Size N = 40 names (a quarter of the desk, rounded, when it has fewer than 160 companies). First scan: the N best
@@ -81,7 +121,8 @@ Per desk and scan:
   charges 0.10% of traded value each way.
 - Comparisons. Deciding: the book's place among 1,000 books built by the same rule from random scores (same desk,
   same months), and the book against its shadow built by the same rule from figures only. Reported: the desk's
-  companies at equal weight and the sector's index funds.
+  companies at equal weight and the sector's index funds. What holds when the two deciding comparisons disagree is
+  part of the reading rule (OPEN-R).
 
 ## 8. Yearly weight rule
 The starting weights hold until the first update in January 2028. The rule is registered BEFORE the desk's first
@@ -123,7 +164,9 @@ Log: docs/research/equity/newsys/CHANGES.md, running count from 0. A change to a
 registered definition after a result has been seen needs a referee's note by an independent agent first, and the
 user's yes when it changes a reading or locked data. Closing an open item of section 13 after a live month of that
 desk exists, or after the forward purchase study's report has been read where the item touches purchases, counts as
-such a change.
+such a change. Code that carries out a rule already written here (how a filing is fetched, how a row is matched to
+a company) is not an open item; where such code has to settle which purchases count, the choice and its reason are
+logged in CHANGES.md, and after the study's report has been read it is counted.
 
 ## 13. Open items
 | Id | What | Closed by |
@@ -132,8 +175,8 @@ such a change.
 | OPEN-F | the three figure composites from existing forms | before the first live month |
 | OPEN-S | sector-driver signals of the hard-technology desk | plan step 4, before the first live month |
 | OPEN-W | yearly weight rule | before the first live month |
-| OPEN-R | rule for reading the live record | before the first live month |
-| OPEN-P | how the earlier-record signal becomes computable live (a quarterly list of picker numbers from a WRDS job; the user's yes) | when the study's report is in |
+| OPEN-R | rule for reading the live record, with what holds when the two deciding comparisons of section 7 disagree | before the first live month |
+| OPEN-P | closed in v1.2: the live form of P1 and P2 is section 4a; no list leaves WRDS | closed |
 | OPEN-B | banks desk: universe, data, signals | plan step 6 |
 | OPEN-V | check that 12 monthly returns exist for the desk's companies in the Triage files | plan step 5 |
 
@@ -150,3 +193,13 @@ such a change.
 - Minimum numbers for the memory check and the decoys [G7].
 - The live screens' scores are recorded, not weighted [G10]. G9 (wording of the study's "one finding"): no change
   to weights; the result note will say it.
+
+## 15. Changes from v1.1 (same day, after the checker's final pass, before any pull or result)
+- Section 4a added: the live form of P1 (which rows make the book, the $100 million test, sectors, the per-purchase
+  home-sector test, timing by scans) and of P2 (record from public data only, when it can be computed). The route
+  that foresaw a list of picker numbers leaving WRDS is dropped; OPEN-P is closed [final pass, point 4].
+- Section 5: 'cannot be computed' (weight passes on) and 'empty at a scan' (nothing passes on) are kept apart.
+- Section 6: what the standardised score does with a rare purchase is stated, with the numbers, as meant.
+- Section 7 and OPEN-R: the rule for a disagreement of the two deciding comparisons belongs to the reading rule.
+- Section 12: code that carries out a written rule is not an open item; a choice in it that settles which purchases
+  count is logged, and counted once the study's report has been read.
