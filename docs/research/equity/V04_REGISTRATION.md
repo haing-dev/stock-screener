@@ -1408,3 +1408,21 @@ Written before any batch-3 document was read by a reader agent. Protocol = `CORR
      was rendered for every says-and-does screen and view against a stub page with invented companies (no error, no
      empty field). Full test suite: everything passes but the known unrelated check of this container
      (`gm_sources_smoke` T6, local holidays).
+
+## A21. Forward purchase study (2026-12-24; registered before any code, pull or outcome)
+
+User 2026-12-24 ("pls proceed") = her go for NEW_SYSTEM_PLAN_v0.1. Step 2 of that plan is one WRDS study over all
+concentrated 13F filers, 2010-2025, with investors chosen by rules that look only backward.
+
+1. Specification: docs/research/equity/newsys/FORWARD_PURCHASE_STUDY_SPEC_v1.md (pickers by structure; NEW1 purchases
+   and exits; groups All, specialists in and outside their home sector, thirds by shrunk earlier record, the
+   hindsight roster as a comparison; event tables and calendar portfolios against similar stocks; what may be
+   printed; reading and consequence; order of work; limits). Trial T007.
+2. It is a registered descriptive job in the sense of gate G8 (it reads US 2011+ under the seal's exempt list); the
+   exempt entry `forward_purchase_study` (module `eq_wf`) is written with the code hash after the independent check
+   and before the first run.
+3. It decides one thing by the rule of its section 8: the starting weight of the purchases family in the new system
+   (40% or 10%). It promotes no screen, changes no class, and no figure of it is a try under P1 (no screen, no
+   recipe). Two candidate signals are read (specialists in their home sector; the top third by earlier record).
+4. The data sets of A19 on WRDS are reused where they fit; new pulls are named `wf_*`.
+5. The run record (as built, hashes, run dates, result) is added below as item 6 when it exists.
