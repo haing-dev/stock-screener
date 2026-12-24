@@ -223,3 +223,22 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    asked as CUSIPs: 5,970 answered "unknown", none of 6,633 matched. Spec 12.7-12.9; built by the builder in the
    next round (check-digit rule, guard at 25 refusals, cache restart with the type recorded).
 
+6. Builder, spec 12.7-12.9 (2026-12-24; VERSION stays feed-1.2.0; desks/feed.py unchanged, sha256 as in item 3):
+   - 12.7 `ids.is_identifier` = 9 letters or digits AND a right check digit (`check_digit_ok`, the lead's). Anything
+     else is written final unknown at once (field "bad": "form" or "check digit"), never sent, never refused, and is
+     not "still to look up". The three-refusals rule stays for identifiers with a right check digit.
+   - 12.8 `REFUSE_STOP = 25`: `resolve_figi` collects refusals during the run and writes them at its end (also after
+     another stop or the budget) only if there are at most 25; at the 26th the look-ups stop with "refused" and none
+     is written. `stop["refused"]` = refused in the run; run.py sums it over both look-up rounds and the status
+     prints "identifiers refused by OpenFIGI in this run: N (more than 25: none counted)".
+   - 12.9 every answer records "it" (the type asked under). `Cache` takes an `answer` rule (`figi_answer` by default
+     for the OpenFIGI cache): a letter-first identifier's non-final entry not asked as ID_CINS is no answer, so
+     `due()` is true at once; `due()` is the one test used by the look-up, "still to look up" and the status counts.
+     Workflow cache key desk-feed-v2- (key, restore key, save key); the workflow test pins it.
+   - Test world: every invented identifier that reaches a look-up now carries a right check digit (`ck`, `V`; the test's
+     own copy of the rule); the "U" generators became ck("U%07d") so the ninth character is no longer a counter; `W`
+     makes a wrong one. New cases: ic_check, ic_guard (25 counted; 26 stop and count none, three days in a row
+     never final), ic_it (old letter-first entry asked again as ID_CINS, digit-first not), end to end: a wrong check
+     digit in the data set is never sent and is unknown at the first run, the refused-in-run count summed.
+   - Lead's code kept as written (diagnostics, S15b/S15c, one count a day); nothing changed in it.
+   - Checks 8,416. Mutants: desks/feed.py 70 of 70, sec13f.py 27 of 27, ids.py 37 of 37, run.py 22 of 22.

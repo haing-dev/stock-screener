@@ -61,9 +61,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: cache/desks
-          key: desk-feed-v1-${{ github.run_id }}
+          key: desk-feed-v2-${{ github.run_id }}
           restore-keys: |
-            desk-feed-v1-
+            desk-feed-v2-
 
       - name: Feed (counts only)
         shell: bash
@@ -84,7 +84,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: cache/desks
-          key: desk-feed-v1-${{ github.run_id }}
+          key: desk-feed-v2-${{ github.run_id }}
 
       - name: Status (branch 'desk-feed-dry', counts only, one commit, force-pushed)
         if: always()

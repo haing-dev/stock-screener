@@ -40,11 +40,18 @@ def norm_ticker(t):
 
 RETRY_DAYS = 30
 REFUSALS = 3
+REFUSE_STOP = 25                     # more refusals than this in one run: stop, write none of them (spec 12.8)
 CUSIP_RE = re.compile(r"[0-9A-Z]{9}")
 
 
 def figi_final(e):
     return bool(e.get("cik")) or bool(e.get("final"))
+
+
+def figi_answer(k, e):
+    """does the entry count as an answer? A letter-first identifier not asked as a CINS number does not, unless the
+    entry is final (spec 12.9)"""
+    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"
 
 
 def profile_final(e):
@@ -59,8 +66,9 @@ class Cache:
     """append-only JSON-lines file. get(k) = the first final entry, else the newest answer; due(k, today) = True
     when k has no answer or only a non-final one RETRY_DAYS old or older"""
 
-    def __init__(self, path, final=figi_final):
+    def __init__(self, path, final=figi_final, answer=None):
         self.path, self.final, self.all, self.d = path, final, {}, {}
+        self.answer = answer or (figi_answer if final is figi_final else (lambda k, e: True))
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 for line in f:
@@ -95,7 +103,8 @@ class Cache:
 
     def due(self, k, today):
         e = self.d.get(k)
-        return e is None or (not self.final(e) and days(e.get("d") or today, today) >= RETRY_DAYS)
+        return e is None or not self.answer(k, e) or (not self.final(e) and
+                                                       days(e.get("d") or today, today) >= RETRY_DAYS)
 
     def add(self, entries):
         new = [e for e in entries if e.get("k") is not None and (e.get("err") or not (
@@ -237,21 +246,30 @@ class _Stop(Exception):
     pass
 
 
+def is_identifier(c):
+    """9 letters or digits whose ninth character is the check digit of the first eight (spec 10.3, 12.7)"""
+    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)
+
+
 def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None):
-    """look up every identifier that is due, until the deadline; returns the number still due. A request refused as
-    a whole (BAD) is split in two down to single identifiers; a single identifier refused counts one refusal (at
-    most one a run); any other refusal ends the look-ups and its reason word goes into stop['why']"""
+    """look up every identifier that is due, until the deadline; returns the number still due. One that is not an
+    identifier (not 9 letters or digits, or a wrong check digit) is unknown for good at once and never sent. A request
+    refused as a whole (BAD) is split in two down to single identifiers; a single identifier refused counts one
+    refusal (at most one a day). Refusals are collected and written at the end of the run, unless more than
+    REFUSE_STOP were refused: then the look-ups stop with 'refused' and none is written (spec 12.8). Any other refusal
+    ends the look-ups and its reason word goes into stop['why']; stop['refused'] = refused in this run"""
     due = sorted(c for c in set(cusips) if cache.due(c, today))
-    bad = [c for c in due if not CUSIP_RE.fullmatch(c)]
-    cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True} for c in bad])
-    todo = [c for c in due if CUSIP_RE.fullmatch(c) and not cache.refused_on(c, today)]
+    bad = [c for c in due if not is_identifier(c)]
+    cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True,
+                "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit"} for c in bad])
+    todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]
     size, pause = batch
+    refused = []
 
     def refuse(c, w):
-        ent = [{"k": c, "d": today, "err": True, "w": w}]
-        if cache.refusals(c) + 1 >= REFUSALS:            # refused at three runs: unknown for good
-            ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
-        cache.add(ent)
+        refused.append((c, w))
+        if len(refused) > REFUSE_STOP:
+            raise _Stop("refused")
 
     def send(chunk):
         if time.time() >= deadline:
@@ -276,7 +294,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
                 continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
-            ent.append({"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if hit else None})
+            ent.append({"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if hit else None,
+                        "it": id_type(c)})
         cache.add(ent)
 
     try:
@@ -285,6 +304,15 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
     except _Stop as e:
         if stop is not None:
             stop["why"] = str(e)
+    if stop is not None:
+        stop["refused"] = len(refused)
+    if len(refused) <= REFUSE_STOP:                      # written at the end of the run, and only within the guard
+        ent = []
+        for c, w in refused:
+            ent.append({"k": c, "d": today, "err": True, "w": w})
+            if cache.refusals(c) + 1 >= REFUSALS:        # refused on three days: unknown for good
+                ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
+        cache.add(ent)
     return sum(1 for c in set(cusips) if cache.due(c, today))
 
 

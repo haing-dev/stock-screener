@@ -176,7 +176,11 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
             tick["m"] = I.ticker_map(net)
         left = len([c for c in cus if figi.due(c, today)])
         if left and tick["m"] is not None:
-            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, stop=stop)
+            st1 = {}
+            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, stop=st1)
+            if st1.get("why"):
+                stop["why"] = st1["why"]
+            stop["refused"] = stop.get("refused", 0) + st1.get("refused", 0)
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
         return cus, left, pleft
 
@@ -225,6 +229,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["edgar_unreadable"] = unreadable
     info["edgar_unreadable_all"] = unreadable_all
     info["lookup_stop"] = stop.get("why")
+    info["refused_run"] = stop.get("refused", 0)
     info["through"] = d_end
     info["minutes"] = round((time.time() - t0) / 60, 1)
     originals = defaultdict(int)
@@ -316,6 +321,8 @@ def status_text(st):
             "%s: %d" % (w, n) for w, n in i["refusal_words"]))
     if i.get("lookup_stop"):
         L.append("look-ups stopped: %s" % i["lookup_stop"])
+    L.append("identifiers refused by OpenFIGI in this run: %d (more than %d: none counted)" % (
+        i.get("refused_run") or 0, I.REFUSE_STOP))
     if not st.get("complete"):
         L += ["", "MISSING (no signal written):"] + ["- " + m for m in i.get("missing") or []]
         return "\n".join(L)

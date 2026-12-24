@@ -50,6 +50,27 @@ def ok(cond, what):
         raise AssertionError(what)
 
 
+def ck(s8):
+    """s8 + its CUSIP check digit (the test's own copy of the rule)"""
+    t = 0
+    for i, ch in enumerate(s8):
+        v = int(ch) if ch.isdigit() else ord(ch) - 55
+        v = v * 2 if i % 2 else v
+        t += v // 10 + v % 10
+    return s8 + str((10 - t % 10) % 10)
+
+
+def V(s9):
+    """the same identifier with a right check digit"""
+    return ck(s9[:8])
+
+
+def W(s9):
+    """the same identifier with a wrong check digit"""
+    r = V(s9)
+    return r[:8] + str((int(r[8]) + 1) % 10)
+
+
 # ------------------------------------------------------------------------------------------------- 1. constants
 ok(F.VERSION == "feed-1.2.0", "version")
 ok((F.NMIN, F.NMAX, F.VMIN, F.NEARLIER, F.W1, F.SPEC) == (5, 150, 1e8, 8, 0.01, 0.50), "picker constants")
@@ -78,7 +99,7 @@ def company(key, sec="IT", ty="Common Stock", k10=True, sic=None, classes=1):
     i = len(CO) + 1
     cik = "71%05d" % i
     lead = "Q" if i % 2 else "4"                    # half letter-first (CINS numbers), half digit-first (CUSIPs)
-    cus = ["%s%05d%s10" % (lead, i, "AB"[k] if k < 2 else "C") for k in range(classes)]
+    cus = [ck("%s%05d%s1" % (lead, i, "AB"[k] if k < 2 else "C")) for k in range(classes)]
     nm = "ZETA%04d WIDGETS INC" % i
     for c in cus:
         INFO[c] = {"ty": ty, "cik": cik, "sic": sic if sic is not None else SECT.get(sec), "k10": k10}
@@ -401,8 +422,8 @@ def hc_held(m):
     prev = dict(mix(), exB=3e6, exC=3e6, exD=3e6)
     prev_extra = [(hA["cus"][1], NAME[hA["cus"][1]], 3e6, "SH", ""),                            # (a) other class of heldA
                   (CO["newB"]["cus"][0][:6] + "ZZ9", "OTHER WORDING", 3e6, "SH", ""),   # (b) same CUSIP-6, unknown
-                  ("U00000017", "Newc Widgets Corporation", 3e6, "SH", ""),            # (c) same cleaned name
-                  ("U00000018", "UNRELATED THING", 3e6, "SH", ""),
+                  (V("U00000017"), "Newc Widgets Corporation", 3e6, "SH", ""),            # (c) same cleaned name
+                  (V("U00000018"), "UNRELATED THING", 3e6, "SH", ""),
                   (eA["cus"][0], eA["name"], 3e6, "SH", "")]
     fs.append(fil(m, "9000081", QS[-2], prev, extra=prev_extra))
     cur = dict(mix(), newB=3e6, newD=3e6)
@@ -410,7 +431,7 @@ def hc_held(m):
                  (CO["newC"]["cus"][0], "NEWC WIDGETS INC", 3e6, "SH", ""),
                  (eA["cus"][1], NAME[eA["cus"][1]], 3e6, "SH", ""),                           # (a) exit test: other class
                  (CO["exB"]["cus"][0][:6] + "ZZ8", "SOMETHING ELSE", 3e6, "SH", ""),  # (b) exit test
-                 ("U00000020", NAME[CO["exC"]["cus"][0]].replace("INC", "CORPORATION"), 3e6, "SH", "")]   # (c)
+                 (V("U00000020"), NAME[CO["exC"]["cus"][0]].replace("INC", "CORPORATION"), 3e6, "SH", "")]   # (c)
     fs.append(fil(m, "9000081", Q, cur, extra=cur_extra))
     res = compute(m, fs)
     ev = events(res, "9000081", "new1")
@@ -505,13 +526,13 @@ def hc_asof(m):
 
 
 def hc_loose(m):
-    many = [("U%08d" % k, "BOND THING %d" % k, 1.0, "SH", "") for k in range(390)]
+    many = [(ck("U%07d" % k), "BOND THING %d" % k, 1.0, "SH", "") for k in range(390)]
     f400 = m.Filing.make(accn(), "9000141", Q, default_filed(Q), rows=rows_of(mix(), default_filed(Q)) + many)
     f401 = m.Filing.make(accn(), "9000141", Q, default_filed(Q),
-                         rows=rows_of(mix(), default_filed(Q)) + many + [("U99999999", "X", 1.0, "SH", "")])
+                         rows=rows_of(mix(), default_filed(Q)) + many + [(V("U99999999"), "X", 1.0, "SH", "")])
     ok(f400.kept and f400.ncusip == 400 and not f401.kept and f401.cusips is None, "loose cut at 400 distinct CUSIPs")
     opts = m.Filing.make(accn(), "9000141", Q, default_filed(Q), rows=rows_of(mix(), default_filed(Q)) +
-                         [("U%08d" % k, "X", 1.0, "SH", "PUT") for k in range(400)])
+                         [(ck("U%07d" % k), "X", 1.0, "SH", "PUT") for k in range(400)])
     ok(opts.kept and opts.ncusip == 10, "options do not count for the loose cut")
     dup = m.Filing.make(accn(), "9000141", Q, default_filed(Q), rows=rows_of(mix(), default_filed(Q)) + many +
                         [many[0]])
@@ -611,7 +632,7 @@ def hc_repeat(m):
 
 def hc_prev_beyond_cut(m):
     """q-1 beyond the loose cut: still filed (picker), its purchases not tested"""
-    many = [("U%08d" % k, "BOND THING %d" % k, 1.0, "SH", "") for k in range(400)]
+    many = [(ck("U%07d" % k), "BOND THING %d" % k, 1.0, "SH", "") for k in range(400)]
     fs = history(m, "9000211", QS[:-2], lambda q: mix())
     fs.append(fil(m, "9000211", QS[-2], mix(), extra=many))
     fs.append(fil(m, "9000211", Q, dict(mix(), it_new=5e6)))
@@ -771,11 +792,11 @@ SCR = tempfile.mkdtemp(prefix="deskfeed_")
 SPECS[:] = []
 one = fil(F, "9000161", Q, dict(mix(), twoclass=3e6), extra=[(CO["newOpt"]["cus"][0], "OPT", 9e6, "SH", "CALL"),
                                                             (CO["newPrn"]["cus"][0], "PRN", 9e6, "PRN", ""),
-                                                            ("U00000099", "A & B CO", 2e6, "SH", "")])
+                                                            (V("U00000099"), "A & B CO", 2e6, "SH", "")])
 SPEC_ONE = dict(SPECS[-1])
 AMD = fil(F, "9000161", Q, mix(), form="13F-HR/A", filed="2025-12-01")
 NT = fil(F, "9000162", Q, {}, form="13F-NT", rtype="13F NOTICE")
-BIG = fil(F, "9000163", Q, mix(), extra=[("U%08d" % k, "B", 1.0, "SH", "") for k in range(395)])
+BIG = fil(F, "9000163", Q, mix(), extra=[(ck("U%07d" % k), "B", 1.0, "SH", "") for k in range(395)])
 ZP3 = make_zip(SPECS, os.path.join(SCR, "two.zip"))
 
 
@@ -907,24 +928,24 @@ def sc_edgar(B):
 def ic_cache(B):
     path = os.path.join(SCR, "c_%d.jsonl" % next(_NB))
     c = B.I.Cache(path, B.I.figi_final)
-    c.add([{"k": "Q00000110", "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None}])
-    ok(not c.due("Q00000110", "2025-01-30") and c.due("Q00000110", "2025-01-31"), "unknown looked up after 30 days")
-    c.add([{"k": "Q00000110", "d": "2025-01-31", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77"}])
-    c.add([{"k": "Q00000110", "d": "2025-03-31", "t": "CD", "ty": "Common Stock", "nm": "", "cik": "88"}])
-    ok(c.get("Q00000110")["cik"] == "77" and not c.due("Q00000110", "2030-01-01"), "a match is final")
+    c.add([{"k": "900000110", "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None}])
+    ok(not c.due("900000110", "2025-01-30") and c.due("900000110", "2025-01-31"), "unknown looked up after 30 days")
+    c.add([{"k": "900000110", "d": "2025-01-31", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77"}])
+    c.add([{"k": "900000110", "d": "2025-03-31", "t": "CD", "ty": "Common Stock", "nm": "", "cik": "88"}])
+    ok(c.get("900000110")["cik"] == "77" and not c.due("900000110", "2030-01-01"), "a match is final")
     with open(path, "a") as f:
-        f.write('{"k": "Q00000210", "d": "2025-0')            # a line cut by a stopped run
+        f.write('{"k": "900000210", "d": "2025-0')            # a line cut by a stopped run
     c2 = B.I.Cache(path, B.I.figi_final)
-    c2.add([{"k": "Q00000310", "d": "2025-02-01", "t": "", "ty": "", "nm": "", "cik": None}])
+    c2.add([{"k": "900000310", "d": "2025-02-01", "t": "", "ty": "", "nm": "", "cik": None}])
     c3 = B.I.Cache(path, B.I.figi_final)
-    ok(c3.get("Q00000110")["cik"] == "77" and "Q00000310" in c3 and "Q00000210" not in c3,
+    ok(c3.get("900000110")["cik"] == "77" and "900000310" in c3 and "900000210" not in c3,
        "reload: the match stays, an entry after a cut line is kept")
     with open(path, "a") as f:                             # two matches in the file (an older writer): first wins
-        f.write(json.dumps({"k": "Q00000410", "d": "2025-01-01", "cik": "1"}) + "\n" +
-                json.dumps({"k": "Q00000410", "d": "2025-02-01", "cik": "2"}) + "\n")
-    ok(B.I.Cache(path, B.I.figi_final).get("Q00000410")["cik"] == "1", "the first match in the file stays")
-    c3.add([{"k": "Q00000310", "d": "2025-03-05", "t": "", "ty": "ETP", "nm": "", "cik": None}])
-    ok(B.I.Cache(path, B.I.figi_final).get("Q00000310")["ty"] == "ETP", "without a match the newest entry counts")
+        f.write(json.dumps({"k": "900000410", "d": "2025-01-01", "cik": "1"}) + "\n" +
+                json.dumps({"k": "900000410", "d": "2025-02-01", "cik": "2"}) + "\n")
+    ok(B.I.Cache(path, B.I.figi_final).get("900000410")["cik"] == "1", "the first match in the file stays")
+    c3.add([{"k": "900000310", "d": "2025-03-05", "t": "", "ty": "ETP", "nm": "", "cik": None}])
+    ok(B.I.Cache(path, B.I.figi_final).get("900000310")["ty"] == "ETP", "without a match the newest entry counts")
     pp = os.path.join(SCR, "p_%d.jsonl" % next(_NB))
     p = B.I.Cache(pp, B.I.profile_final)
     p.add([{"k": "1", "d": "2025-01-01", "sic": "3674", "k10": False},
@@ -940,36 +961,36 @@ def ic_figi(B):
     path = os.path.join(SCR, "f_%d.jsonl" % next(_NB))
     c = B.I.Cache(path, B.I.figi_final)
     sent = []
-    ans = {"Q00001A10": {"data": [{"marketSector": "Govt", "ticker": "T9", "securityType": "Bond"},
+    ans = {V("Q00001A10"): {"data": [{"marketSector": "Govt", "ticker": "T9", "securityType": "Bond"},
                                   {"marketSector": "Equity", "ticker": "BRK/B", "securityType": "Common Stock",
                                    "name": "X"}]},
-           "Q00002A10": {"error": "Invalid idValue"},
-           "Q00003A10": {"warning": "No identifier found."}}
+           V("Q00002A10"): {"error": "Invalid idValue"},
+           V("Q00003A10"): {"warning": "No identifier found."}}
 
     def post(body):
         sent.extend(j["idValue"] for j in body)
         return [ans.get(j["idValue"], {"warning": "No identifier found."}) for j in body]
     sec = json.dumps({"fields": ["cik", "name", "ticker", "exchange"], "data": [[123, "Berk", "BRK-B", "NYSE"]]})
     tick = B.I.ticker_map(FakeNet({TICKERS_URL: sec.encode()}))
-    cus = ["Q00001A10", "Q00002A10", "Q00003A10", "BAD-CUSIP", "q0000"]
+    cus = [V("Q00001A10"), V("Q00002A10"), V("Q00003A10"), "BAD-CUSIP", "q0000"]
     left = B.I.resolve_figi(cus, c, post, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
-    e = c.get("Q00001A10")
+    e = c.get(V("Q00001A10"))
     ok(e["cik"] == "123" and e["ty"] == "Common Stock", "equity result, ticker cleaned on both sides: %s" % e)
     ok("BAD-CUSIP" not in sent and "q0000" not in sent and not c.due("BAD-CUSIP", "2030-01-01"),
        "a CUSIP that is not 9 letters or digits is cached unknown for good, never sent")
-    ok(c.due("Q00002A10", "2025-01-01") and left == 1 and c.get("Q00003A10")["cik"] is None, "a refusal is no answer")
+    ok(c.due(V("Q00002A10"), "2025-01-01") and left == 1 and c.get(V("Q00003A10"))["cik"] is None, "a refusal is no answer")
     for day in ("2025-01-02", "2025-01-03"):
         B.I.resolve_figi(cus, c, post, tick, day, time.time() + 60, batch=(100, 0.0))
-    ok(not c.due("Q00002A10", "2025-01-03") and c.refusals("Q00002A10") == 3, "refused three times: unknown for good")
+    ok(not c.due(V("Q00002A10"), "2025-01-03") and c.refusals(V("Q00002A10")) == 3, "refused three times: unknown for good")
     n = len(sent)
-    B.I.resolve_figi(["Q00003A10"], c, post, tick, "2025-01-30", time.time() + 60, batch=(100, 0.0))
+    B.I.resolve_figi([V("Q00003A10")], c, post, tick, "2025-01-30", time.time() + 60, batch=(100, 0.0))
     ok(len(sent) == n, "an unknown CUSIP is not sent again before 30 days")
-    ans["Q00003A10"] = {"data": [{"marketSector": "Equity", "ticker": "BRK.B", "securityType": "Common Stock"}]}
-    B.I.resolve_figi(["Q00003A10"], c, post, tick, "2025-01-31", time.time() + 60, batch=(100, 0.0))
-    ok(len(sent) == n + 1 and c.get("Q00003A10")["cik"] == "123", "after 30 days looked up again and matched")
+    ans[V("Q00003A10")] = {"data": [{"marketSector": "Equity", "ticker": "BRK.B", "securityType": "Common Stock"}]}
+    B.I.resolve_figi([V("Q00003A10")], c, post, tick, "2025-01-31", time.time() + 60, batch=(100, 0.0))
+    ok(len(sent) == n + 1 and c.get(V("Q00003A10"))["cik"] == "123", "after 30 days looked up again and matched")
     c2 = B.I.Cache(os.path.join(SCR, "f_%d.jsonl" % next(_NB)), B.I.figi_final)
-    B.I.resolve_figi(["Q00001A10"], c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
-    ok("Q00001A10" not in c2, "a failed request writes nothing")
+    B.I.resolve_figi([V("Q00001A10")], c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
+    ok(V("Q00001A10") not in c2, "a failed request writes nothing")
 
 
 def ic_profile(B):
@@ -996,7 +1017,7 @@ def ic_profile(B):
     ok(B.I.stock_ciks(["Q1", "Q3", "Q4"], figi) == {"5", "3"}, "profiles only for stock types")
 
 
-def poisoned_post(sent, poison=("PZZZZZ101",), table=None):
+def poisoned_post(sent, poison=(V("PZZZZZ101"),), table=None):
     """a fake OpenFIGI (spec 12.1-12.2): BAD for a request holding a letter-first identifier sent as ID_CUSIP, or
     holding a poisoned identifier whatever its type; else the answers of `table` (default FIGI)"""
     table = FIGI if table is None else table
@@ -1013,9 +1034,9 @@ def poisoned_post(sent, poison=("PZZZZZ101",), table=None):
 
 def ic_split(B):
     tick = {"TK1": ("501", "A"), "TK2": ("502", "B")}
-    table = {"Q00011A10": {"data": [{"marketSector": "Equity", "ticker": "TK1", "securityType": "Common Stock"}]},
-             "400012A10": {"data": [{"marketSector": "Equity", "ticker": "TK2", "securityType": "REIT"}]}}
-    cus = ["Q00011A10", "400012A10", "PZZZZZ101"] + ["4%05dX10" % k for k in range(20)] + ["R%05dX10" % k for k in range(20)]
+    table = {V("Q00011A10"): {"data": [{"marketSector": "Equity", "ticker": "TK1", "securityType": "Common Stock"}]},
+             V("400012A10"): {"data": [{"marketSector": "Equity", "ticker": "TK2", "securityType": "REIT"}]}}
+    cus = [V("Q00011A10"), V("400012A10"), V("PZZZZZ101")] + [V("4%05dX10" % k) for k in range(20)] + [V("R%05dX10" % k) for k in range(20)]
     sent = []
     c = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
     stop = {}
@@ -1024,18 +1045,18 @@ def ic_split(B):
     types = {v: t for req in sent for v, t in req}
     ok(all(types[x] == ("ID_CINS" if x[0].isalpha() else "ID_CUSIP") for x in cus if x in types) and len(types) == len(cus),
        "every identifier sent with its type (letter first: ID_CINS)")
-    ok((c.get("Q00011A10") or {}).get("cik") == "501" and (c.get("400012A10") or {}).get("cik") == "502",
+    ok((c.get(V("Q00011A10")) or {}).get("cik") == "501" and (c.get(V("400012A10")) or {}).get("cik") == "502",
        "letter-first and digit-first matched")
-    ok(left == 1 and c.refusals("PZZZZZ101") == 1 and all(not c.due(x, "2025-01-01") for x in cus if x != "PZZZZZ101"),
+    ok(left == 1 and c.refusals(V("PZZZZZ101")) == 1 and all(not c.due(x, "2025-01-01") for x in cus if x != V("PZZZZZ101")),
        "everything else looked up; one refusal for the poisoned identifier")
-    ok(sum(1 for req in sent if len(req) == 1 and req[0][0] == "PZZZZZ101") == 1 and not stop.get("why"),
+    ok(sum(1 for req in sent if len(req) == 1 and req[0][0] == V("PZZZZZ101")) == 1 and not stop.get("why"),
        "the request is split down to the single poisoned identifier; no stop")
     n = len(sent)
     B.I.resolve_figi(cus, c, poisoned_post(sent, table=table), tick, "2025-01-01", time.time() + 60, batch=(16, 0.0))
-    ok(len(sent) == n and c.refusals("PZZZZZ101") == 1, "at most one refusal a run")
+    ok(len(sent) == n and c.refusals(V("PZZZZZ101")) == 1, "at most one refusal a run")
     for day in ("2025-01-02", "2025-01-03"):
         left = B.I.resolve_figi(cus, c, poisoned_post(sent, table=table), tick, day, time.time() + 60, batch=(16, 0.0))
-    ok(left == 0 and not c.due("PZZZZZ101", "2025-01-03") and (c.get("PZZZZZ101") or {"cik": 1}).get("cik") is None,
+    ok(left == 0 and not c.due(V("PZZZZZ101"), "2025-01-03") and (c.get(V("PZZZZZ101")) or {"cik": 1}).get("cik") is None,
        "refused at the third run: unknown for good")
     # a stop that is not about the request ends the look-ups and says why
     c2 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
@@ -1047,7 +1068,7 @@ def ic_split(B):
     stop = {}
     B.I.resolve_figi(cus, c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(16, 0.0), stop=stop)
     ok(stop.get("why") == "network", "no answer: stop 'network'")
-    pc = B.I.prefix_counts(cus + ["Q99999A10"], c, {"Q00011A10": ("501", "IT"), "400012A10": ("502", "RE")}, "2025-01-03")
+    pc = B.I.prefix_counts(cus + [V("Q99999A10")], c, {V("Q00011A10"): ("501", "IT"), V("400012A10"): ("502", "RE")}, "2025-01-03")
     ok(pc["digit"]["all"] == 21 and pc["digit"]["stock"] == 1 and pc["digit"]["unknown"] == 20 and
        pc["letter"]["all"] == 23 and pc["letter"]["stock"] == 1 and pc["letter"]["refused"] == 1 and
        pc["letter"]["not looked up"] == 1 and pc["letter"]["unknown"] == 21, "prefix counts: %s" % pc)
@@ -1070,8 +1091,69 @@ def ic_split(B):
     ok(B.I.refusal_words(["037833101", "037833100", "594918104"], c4) == [("Invalid.", 1), ("Odd.", 1)],
        "what OpenFIGI said at the latest refusal")
     c3 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
-    c3.add([{"k": "Q00011A10", "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None}])
-    ok(B.I.prefix_counts(["Q00011A10"], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
+    c3.add([{"k": V("Q00011A10"), "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None, "it": "ID_CINS"}])
+    ok(B.I.prefix_counts([V("Q00011A10")], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
+
+
+def ic_check(B):
+    """spec 12.7: a wrong check digit is never sent, unknown for good at the first run, never keeps a run incomplete"""
+    sent = []
+    good = [V("700031A10"), V("R00032A10")]
+    wrong = [W("700033A10"), W("R00034A10"), W("700035A10")]
+    c = B.I.Cache(os.path.join(SCR, "k_%d.jsonl" % next(_NB)), B.I.figi_final)
+    left = B.I.resolve_figi(good + wrong, c, poisoned_post(sent, poison=()), {}, "2025-01-01", time.time() + 60,
+                            batch=(100, 0.0))
+    got = {v for req in sent for v, _ in req}
+    ok(got == set(good) and left == 0, "only identifiers with a right check digit are sent: %s" % sorted(got))
+    ok(all(not c.due(x, "2025-01-01") and c.refusals(x) == 0 and c.get(x).get("final") for x in wrong),
+       "a wrong check digit: unknown for good at once, no refusal")
+    cc = B.I.check_counts(good + wrong, c, {}, "2025-01-01")
+    ok(cc["digit"]["wrong"] == 2 and cc["letter"]["wrong"] == 1 and cc["digit"]["right refused"] == 0,
+       "check-digit counts: %s" % cc)
+    ok(B.I.is_identifier(V("700031A10")) and not B.I.is_identifier(W("700031A10"))
+       and not B.I.is_identifier("70003-A10"), "is_identifier")
+
+
+def ic_guard(B):
+    """spec 12.8: at most 25 refusals a run are counted; 26 stop the look-ups and none is counted"""
+    def run_with(n, day, c):
+        ids_ = [V("7%05dG10" % k) for k in range(n)] + [V("7%05dH10" % k) for k in range(10)]
+        refuse = set(ids_[:n])
+
+        def post(body):
+            return [{"error": "Invalid idValue"} if j["idValue"] in refuse else {"warning": "No identifier found."}
+                    for j in body]
+        st = {}
+        B.I.resolve_figi(ids_, c, post, {}, day, time.time() + 60, batch=(7, 0.0), stop=st)
+        return ids_, refuse, st
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    ids_, refuse, st = run_with(25, "2025-01-01", c)
+    ok(st.get("refused") == 25 and not st.get("why") and all(c.refusals(x) == 1 for x in refuse),
+       "25 refused in a run: all counted (%s)" % st)
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    for day in ("2025-01-01", "2025-01-02", "2025-01-03"):
+        ids_, refuse, st = run_with(26, day, c)
+        ok(st.get("why") == "refused" and st.get("refused") == 26 and not [x for x in refuse if c.refusals(x)],
+           "26 refused: the look-ups stop with 'refused', none counted (%s, %s)" % (day, st))
+    ok(not [x for x in refuse if not c.due(x, "2025-01-03")], "three such days never make anything unknown for good")
+
+
+def ic_it(B):
+    """spec 12.9: a letter-first identifier's old entry not asked as ID_CINS is no answer; a digit-first one is"""
+    c = B.I.Cache(os.path.join(SCR, "t_%d.jsonl" % next(_NB)), B.I.figi_final)
+    lf, df = V("R00041A10"), V("700042A10")
+    c.add([{"k": lf, "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None},
+           {"k": df, "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None}])
+    ok(c.due(lf, "2025-01-02") and not c.due(df, "2025-01-02"), "old letter-first entry without the type is due")
+    sent = []
+    B.I.resolve_figi([lf, df], c, poisoned_post(sent, poison=()), {}, "2025-01-02", time.time() + 60, batch=(100, 0.0))
+    ok([(v, t) for req in sent for v, t in req] == [(lf, "ID_CINS")], "asked again as ID_CINS, the digit-first one not")
+    ok(c.get(lf).get("it") == "ID_CINS" and not c.due(lf, "2025-01-03"), "the new entry records its type and counts")
+    pc = B.I.prefix_counts([lf, V("R00043A10")], c, {}, "2025-01-03")
+    ok(pc["letter"]["unknown"] == 1 and pc["letter"]["not looked up"] == 1, "status counts use the same rule: %s" % pc)
+    c2 = B.I.Cache(os.path.join(SCR, "t_%d.jsonl" % next(_NB)), B.I.figi_final)
+    c2.add([{"k": lf, "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "it": "ID_CUSIP"}])
+    ok(c2.due(lf, "2025-01-02"), "asked as ID_CUSIP: still due")
 
 
 def ic_post_reasons(B):
@@ -1166,7 +1248,8 @@ PAGES.update(edgar_pages(NOTAB, names=("primary_doc.xml",)))
 MGR_NAMES["9400006"] = "BETA SIX LLC"
 POISON_SPEC = {"accn": "0009990000-25-777777", "mgr": "9400006", "q": "2025-06-30", "filed": "2025-08-14",
                "form": "13F-HR", "rtype": "13F HOLDINGS REPORT",
-               "rows": rows_of(mix(), "2025-08-14") + [("PZZZZZ101", "POISONED THING", 1e6, "SH", "")]}
+               "rows": rows_of(mix(), "2025-08-14") + [(V("PZZZZZ101"), "POISONED THING", 1e6, "SH", ""),
+                                                       (W("400777A10"), "NOT AN IDENTIFIER", 1e6, "SH", "")]}
 ZPATH_P = make_zip(DS_SPECS + [POISON_SPEC], os.path.join(SCR, "p_" + ZIPNAME))
 
 PAGES[S.FULL_INDEX.format(y=2025, q=3)] = "\n".join(IDX[:2] + [x for x in IDX[2:] if "2025-09-0" in x]).encode()
@@ -1310,11 +1393,15 @@ def e2e_poison(B):
     ok(m1 == ["CUSIPs still to look up: 1"], "first run: only the poisoned identifier is left: %s" % m1)
     ok(not outs[1]["complete"] and outs[2]["complete"], "complete at the third run")
     fc = B.I.Cache(os.path.join(B.R.IDS, "figi.jsonl"), B.I.figi_final)
-    ok(fc.refusals("PZZZZZ101") == 3 and not fc.due("PZZZZZ101", "2025-12-04"), "three refusals: unknown for good")
+    ok(fc.refusals(V("PZZZZZ101")) == 3 and not fc.due(V("PZZZZZ101"), "2025-12-04"), "three refusals: unknown for good")
+    ok(not [1 for req in sent for v, t in req if v == W("400777A10")] and not fc.due(W("400777A10"), "2025-12-02")
+       and fc.refusals(W("400777A10")) == 0, "a wrong check digit is never sent and unknown for good at once")
     ok(all(t == ("ID_CINS" if v[0].isalpha() else "ID_CUSIP") for req in sent if len(req) > 1 for v, t in req),
        "identifier types sent")
     txt = B.R.status_text(outs[0])
     ok("refused so far 1" in txt and clean_text(txt), "the refusal is counted in the status")
+    ok("identifiers refused by OpenFIGI in this run: 1 " in txt, "refused in the run printed")
+    ok(outs[2]["info"]["refused_run"] == 1, "refused in the run summed over both look-up rounds")
 
 
 def r_misc(B):
@@ -1328,7 +1415,7 @@ def r_misc(B):
 
 
 SC = [sc_sources, sc_index, sc_edgar]
-IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons]
+IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it]
 EC = [e2e_main, e2e_missing, e2e_poison, r_misc]
 REAL = Bundle(S, I, RUN)
 for g in SC + IC + EC:
@@ -1364,6 +1451,7 @@ def wf_check(text):
             ok("desks.run feed" in run, "secrets only on the feed step")
         if "REPO_URL" in env:
             ok("git push" in run, "the push URL only on the push step")
+    ok(text.count("desk-feed-v2-") == 3 and "desk-feed-v1-" not in text, "the feed cache starts again under desk-feed-v2-")
     ok(text.count("secrets.SEC_USER_AGENT") == 1 and text.count("secrets.OPENFIGI_API_KEY") == 1, "each secret once")
 
 
@@ -1539,10 +1627,21 @@ IDS_MUT = [
     ("I08 an unread profile cached as no 10-K", "        if p is None:\n            continue\n        cache.add",
      "        if p is None:\n            p = {'sic': '', 'k10': False}\n        cache.add"),
     ("I09 retry after 29 days", "RETRY_DAYS = 30", "RETRY_DAYS = 29"),
-    ("I10 unknown never retried", "return e is None or (not self.final(e) and days(e.get(\"d\") or today, today) >= RETRY_DAYS)",
-     "return e is None"),
-    ("I11 a bad CUSIP sent", 'todo = [c for c in due if CUSIP_RE.fullmatch(c) and not cache.refused_on(c, today)]',
+    ("I10 unknown never retried", "return e is None or not self.answer(k, e) or (not self.final(e) and",
+     "return e is None or not self.answer(k, e) or (False and"),
+    ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]',
      'todo = [c for c in due if not cache.refused_on(c, today)]'),
+    ("I29 check-digit rule dropped from the look-up", "    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)",
+     "    return bool(CUSIP_RE.fullmatch(c))"),
+    ("I30 guard at 26", "REFUSE_STOP = 25 ", "REFUSE_STOP = 26 "),
+    ("I31 refusals written beyond the guard", "    if len(refused) <= REFUSE_STOP:", "    if True:"),
+    ("I32 the guard never stops the look-ups", '        if len(refused) > REFUSE_STOP:\n            raise _Stop("refused")',
+     '        if False:\n            raise _Stop("refused")'),
+    ("I33 the type asked under not recorded", '                        "it": id_type(c)})', '                        })'),
+    ("I34 old letter-first entries count as answers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
+     '    return True'),
+    ("I35 the type rule applied to digit-first identifiers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
+     '    return figi_final(e) or e.get("it") == "ID_CINS"'),
     ("I15 CINS numbers sent as CUSIPs", 'return "ID_CINS" if c[:1].isalpha() else "ID_CUSIP"', 'return "ID_CUSIP"'),
     ("I16 no split: a refused request ends the look-ups", "        if res == BAD:\n            if len(chunk) == 1:",
      "        if res == BAD:\n            raise _Stop('other')\n            if len(chunk) == 1:"),
@@ -1599,6 +1698,10 @@ RUN_MUT = [
     ("R18 the stop reason not in the status", '        L.append("look-ups stopped: %s" % i["lookup_stop"])', '        pass'),
     ("R19 identifier counts not in the status", '    for k, d in (i.get("prefix") or {}).items():', '    for k, d in {}.items():'),
     ("R20 check digit counts not in the status", '    for k, d in (i.get("check") or {}).items():', '    for k, d in {}.items():'),
+    ("R21 refused in the run not in the status", '    L.append("identifiers refused by OpenFIGI in this run: %d (more than %d: none counted)" % (',
+     '    (L.append if False else print)("x %d %d" % ('),
+    ("R22 refused in the run counted from the last call only", '            stop["refused"] = stop.get("refused", 0) + st1.get("refused", 0)',
+     '            stop["refused"] = st1.get("refused", 0)'),
     ("R15 a data set not read does not stop", '        missing.append("data sets not read yet: %d of %d" % (len(sets) - len(have), len(sets)))',
      '        pass'),
 ]
