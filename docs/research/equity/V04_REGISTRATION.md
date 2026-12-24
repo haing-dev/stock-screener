@@ -1426,3 +1426,29 @@ concentrated 13F filers, 2010-2025, with investors chosen by rules that look onl
    recipe). Two candidate signals are read (specialists in their home sector; the top third by earlier record).
 4. The data sets of A19 on WRDS are reused where they fit; new pulls are named `wf_*`.
 5. The run record (as built, hashes, run dates, result) is added below as item 6 when it exists.
+6. Run record, part 1 (2026-12-24, before any pull).
+   (a) As built: newsys/FORWARD_PURCHASE_STUDY_AS_BUILT.md. Module tools/equity/wrds/eq_wf.py, VERSION eq_wf-1.0.3,
+       code 6f974c7907300b5130688355925fc4f7f805cd0e79fa231d30c2bcf11750ec8a (no frozen input block). It imports eq_rev 1.1.0
+       (code dcee55a9cf8c62f7..., input e1fa79cedd12...) and calls its functions unchanged. Jobs
+       tools/wrdsq/jobs/eq_wf_pull_v1.json and eq_wf_v1.json. Test tests/eq_wf_smoke.py (1,847 checks; 39 of 39
+       copies with a planted fault fail it), part of tests/run_tests.py.
+   (b) Spec amendments 1 to 3 (sections 11 to 13), each written before any pull: halves of the kept months and at
+       least 60 months for a reading; S-own by home sector (described) and the tested 12-month form for the live
+       signals; hidden lines that cannot be worked out by subtraction.
+   (c) Seal: tools/equity/seal_check.py amended before any run: `imports_exempt` (an exempt module may import another
+       exempt module whose code hash and input hash its entry pins; no chains) and Z5 (a second copy, a directory or
+       a compiled file of the same name is refused). Every earlier job keeps its line (75 PASS, 5 REFUSED before and
+       after); the two eq_wf jobs PASS. Exempt entry `forward_purchase_study`. Lock id 1a2b8ff8ea59fc41... (was
+       b39d650578591a70...). SEAL_LOG entry of 2026-12-24.
+   (d) Independent check: newsys/CHECK_EQ_WF_2026-12-24.md. Builder: Opus. Checker: Fable at effort high, on a copy
+       in which the lead had planted three defects the builder's test could not see, without being told: 3 of 3
+       found (bar: 2). Four passes: 1.0.0 approved with corrections; 1.0.1 approved to run on two conditions; 1.0.2
+       pull approved, report not yet; 1.0.3 report approved. At every pass the checker rebuilt timing, groups and
+       calendar months on its own: 0 mismatches. Open and not blocking: X2 (half lines and nested lines, handled by
+       spec section 13 until the next version of the module).
+   (e) The runner's copy of eq_rev.py was read back on 2026-12-24: sha256 8dcf46f3e187..., identical to the
+       repository's file. To do at deployment: write eq_wf.py to the runner's lib folder, read it back and compare,
+       and list that folder once (names only) for a copy, folder or compiled file that would shadow a module.
+   (f) Order of the run: `eq_wf_pull_v1`, then `v1b` and `v1c` (resumable, 6,000 seconds each, about four hours in
+       all); the pull's row counts are read; then `eq_wf_v1` (the report, one run).
+   (g) Not queued on 2026-12-24: the user's PC was off the bridge. The result is added as item 7.

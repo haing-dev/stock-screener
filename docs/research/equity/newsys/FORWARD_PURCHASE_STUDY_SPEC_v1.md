@@ -132,5 +132,10 @@ S-own line and the printed sectors. Fixed here for the report's sector block:
   purchase prints the same.
 The same holds for publication of the whole lines: All = S-own + S-other + G, and the three thirds make up the
 pickers with a record. If one of those lines ever printed "too few", none of its sibling lines may be published.
+The checker's confirmation of the corrected code (finding X2) adds two cases of the same kind, handled by this rule
+until the module is next changed: (a) the two half lines under an event line: when exactly one half prints "too
+few", the other half is not set against the whole line, not quoted and not published; (b) nested lines (S-own and
+S70-own; R-top and its part that is also S-own): they are never set against each other, because what is left is no
+registered line. A new version of the module prints both halves as "too few" in case (a).
 The system registration is at v1.2 from the same pass (live form of the purchase signals, written before the pull).
 Changes after a result: 0.

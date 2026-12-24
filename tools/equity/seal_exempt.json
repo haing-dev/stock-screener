@@ -1,5 +1,5 @@
 {
- "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7) and the purchase study (V04_REGISTRATION A19) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude).",
+ "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7), the purchase study (V04_REGISTRATION A19) and the forward purchase study (V04_REGISTRATION A21) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude). imports_exempt (2026-12-24, A21): an exempt module may import another exempt module only when its entry pins that module's code hash and input hash here; the checker refuses anything else.",
  "jobs": [
   {
    "registered_job": "scorecard",
@@ -424,6 +424,33 @@
      "pattern": "eq_ind_v\\d+[a-z]?",
      "functions": {
       "industries": "load, save, out, part=[1-9]"
+     }
+    }
+   ]
+  },
+  {
+   "registered_job": "forward_purchase_study",
+   "module": "eq_wf",
+   "code_sha256": "6f974c7907300b5130688355925fc4f7f805cd0e79fa231d30c2bcf11750ec8a",
+   "imports_exempt": {
+    "eq_rev": {
+     "code_sha256": "dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6",
+     "input_sha256": "e1fa79cedd121e5bf823c8178a41ea503f37a58a2283ef24d814064bc1fd8ab2"
+    }
+   },
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A21 (2026-12-24), trial T007; spec docs/research/equity/newsys/FORWARD_PURCHASE_STUDY_SPEC_v1.md (amendments 1-3); as built FORWARD_PURCHASE_STUDY_AS_BUILT.md (eq_wf 1.0.3, after the independent check CHECK_EQ_WF_2026-12-24.md and before any pull)",
+   "output": "counts and pooled statistics only (event tables, calendar portfolios, S-own by home sector, differences, section-8 reading); no filer, no company, no single purchase",
+   "names": [
+    {
+     "pattern": "eq_wf_pull_v\\d+[a-z]?",
+     "functions": {
+      "pull": "sql, save, load, out, budget=\\d+"
+     }
+    },
+    {
+     "pattern": "eq_wf_v\\d+[a-z]?",
+     "functions": {
+      "report": "load, save, out"
      }
     }
    ]

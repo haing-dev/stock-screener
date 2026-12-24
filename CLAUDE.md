@@ -1274,6 +1274,48 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   minutes where Opus takes 2-3; 'no shell / no web' is an instruction only (1 of 15 agents broke it); pack builder
   leaks to fix before reuse (current company names, lists in order of size); the hard-technology window July-November
   2026 is used for these briefs.
+- STATUS 2026-12-24 (NEW SYSTEM STARTED = steps 1 and 2 of NEW_SYSTEM_PLAN_v0.1; read after the 2026-12-23 statuses):
+  USER 2026-12-24: "pls proceed" = her go for the plan. STEP 1 DONE: docs/research/equity/newsys/
+  SYSTEM_REGISTRATION_v1.md (now v1.2) + CHANGES.md (running count of changes after a result: 0). Desks (hard
+  technology first = SIC rule ZLA, 175 companies; banks second), ledger branch `desk-record` and registry
+  `desks/registry.json` (NEITHER CREATED YET), signal families P purchases / F figures / J judgment / S sector
+  drivers, starting weights 40/40/10/10 or 10/70/10/10 by the forward study's section 8, combiner (level signals
+  ranked, event signals by value, family scores standardised and cut at 3), paper portfolio of 40 names, seats (judge
+  Opus without tools, shadows Sonnet, sceptic Fable high, builder Opus, checker = another model on a copy with planted
+  defects, counts at 2 of 3 found), section 4a = live form of the purchase signals from the SEC's own 13F files
+  (NOTHING from WRDS: no picker list, no record), open items OPEN-L, -F, -S, -W, -R (W and R BEFORE the first live
+  month), -B, -V. STEP 2 BUILT AND CHECKED, NOT RUN: forward purchase study = V04_REGISTRATION A21 (item 6 = run
+  record), trial T007, spec newsys/FORWARD_PURCHASE_STUDY_SPEC_v1.md (sections 1-13; amendments 1-3 written before any
+  pull). All concentrated 13F filers (5-150 stocks, book $100m+, 8 earlier passing quarters; no names, no records
+  chosen), new 1%+ purchases 2011-12..2024-09 followed for 12 months from quarter-end + 2 months against similar
+  stocks; groups All, S-own (specialists, 50%+ of the book in one sector, buying in it), S-other, G, thirds by shrunk
+  earlier record (R-top), the hindsight roster, exits. DECIDING: calendar portfolios of S-own and R-top; an edge is
+  shown when the mean is above zero with t >= 2.0 and above zero in both halves of at least 60 kept months ->
+  purchases start at 40%, else 10%. Everything else is described. Code: tools/equity/wrds/eq_wf.py 1.0.3 (sha256
+  6f974c7907300b51..., 43,556 bytes; imports eq_rev 1.1.0 unchanged), tests/eq_wf_smoke.py (1,847 checks; 39 of 39
+  planted-fault copies fail it; in run_tests), jobs tools/wrdsq/jobs/eq_wf_pull_v1.json (+ v1b, v1c) and eq_wf_v1.json,
+  as built newsys/FORWARD_PURCHASE_STUDY_AS_BUILT.md. Seal: entry `forward_purchase_study`; seal_check amended
+  (`imports_exempt` = an exempt module may import another exempt module whose code and input hash its entry pins; Z5
+  = a shadowing copy, folder or compiled file is refused); lock 1a2b8ff8ea59fc41...; every earlier job keeps its line.
+  CHECK newsys/CHECK_EQ_WF_2026-12-24.md: Opus builder; Fable-high checker on a copy with three planted defects (not
+  told): 3 of 3 found; four passes; PULL AND REPORT APPROVED on 1.0.3; the checker rebuilt timing and groups by hand
+  at every pass (0 mismatches). Open, not blocking: X2 (half lines and nested lines: rule in spec section 13; code in
+  the next version). The runner's lib\eq_rev.py was read back: identical (sha256 8dcf46f3e187...).
+  NOT QUEUED (PC off the bridge 2026-12-24 05:30 UTC). TO RUN: (1) write eq_wf.py to
+  C:\Users\admin\Documents\Screenerdata\runner\lib (fresh unique outputs name, wait, commit, stage back, cmp:
+  sha256 6f974c79...ec8a) and list that folder once, names only (no folder, second copy or .pyc named eq_wf / eq_rev);
+  (2) queue eq_wf_pull_v1.json, v1b, v1c in ...\runner\jobs (resumable, 6,000 s each, about 4 h; the WRDS login must
+  be alive, the user types it); (3) read the pull's row counts (wf_m about 5,000-8,000 rows a quarter, wf_h 0.2-0.6M)
+  and "ALL PULLS COMPLETE"; (4) queue eq_wf_v1.json (the report, ONE run; it refuses while a set is missing);
+  (5) write the pooled result note newsys/FORWARD_PURCHASE_STUDY_RESULT_<date>.md, A21 item 7, T007 result, and the
+  section-8 reading -> starting weights. Reading rules: spec sections 8, 11, 13 (no differencing of half, nested or
+  sibling lines; S-own by sector decides nothing and never picks or drops a desk). NEXT, not started (plan steps 3-5):
+  live purchase feed from the SEC's 13F files (registration 4a), hard-technology judgment from a tool-less workflow
+  (pack builder repaired first), combiner + paper portfolio; OPEN-W and OPEN-R before the first live month. Tokens
+  2026-12-24: builder about 1.9M (five rounds), checker about 1.4M (four passes). LESSONS: a planted defect must pass
+  the builder's own tests or it is no test of the checker (the first plant was caught by the truncation test); the
+  checker's finds were test gaps, the seal and printing leaks, never timing; branch an agent's clone from the commit
+  that already holds the registration files; `isolation: worktree` is denied here (separate clones under /tmp).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently

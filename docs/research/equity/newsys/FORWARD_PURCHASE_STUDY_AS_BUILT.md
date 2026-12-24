@@ -3,8 +3,11 @@
 Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.3), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
 jobs `tools/wrdsq/jobs/eq_wf_pull_v1.json` (pull, budget 6,000 s, re-run until "ALL PULLS COMPLETE") and
 `eq_wf_v1.json` (report; refuses while any data set is missing). Spec: FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007).
-Built by a builder agent on invented data only. 1.0.0 was checked independently (CHECK_EQ_WF, APPROVED WITH
-CORRECTIONS); 1.0.1 applies the corrections below. No seal entry yet (the lead writes it with the 1.0.1 hash).
+Built by a builder agent on invented data only. 1.0.0 was checked independently on a copy with three planted
+defects (CHECK_EQ_WF_2026-12-24.md: 3 of 3 found, APPROVED WITH CORRECTIONS); 1.0.1 to 1.0.3 apply the corrections
+below. 1.0.3 is the version in the seal's exempt list (entry `forward_purchase_study`, code
+6f974c7907300b5130688355925fc4f7f805cd0e79fa231d30c2bcf11750ec8a; the checker's confirmation: pull and report
+approved). Open from that confirmation (X2, not blocking): half lines and nested lines, spec section 13.
 
 ## Changed after the final pass (1.0.3; the pull side is text-identical to 1.0.2)
 - X1 (spec section 7) in "S-OWN (50%) BY HOME SECTOR": the too-few rule could be undone by subtracting the printed

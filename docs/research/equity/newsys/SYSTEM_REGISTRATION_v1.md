@@ -62,7 +62,10 @@ record, no figure.
   three main exchanges at $1 or more; the live set has no size rank.
 - Picker at q: the book holds 5 to 150 companies worth $100 million or more together, at the values the filing
   reports; the manager also filed for the quarter-end before; at least 8 earlier quarter-ends pass the count and
-  value test. This is counted on the SEC's 13F history, so it can be computed from the first live month.
+  value test. This is counted on the SEC's 13F history, so it can be computed from the first live month. Values are
+  read in dollars: a filing made before 3 January 2023 reports thousands of dollars and is multiplied by 1,000; a
+  book that would differ about a thousandfold from the same manager's neighbouring quarters is flagged and left
+  out, not guessed.
 - NEW1: a company at 1% or more of the book at q that the manager did not hold at the quarter-end before. Exit: a
   company at 1% or more at the quarter-end before that the manager does not hold at q.
 - Sector: one of the eleven sectors that screens/ver.py reads from a company's SIC code. Home sector and the 50%
@@ -81,7 +84,8 @@ record, no figure.
   section 5.3 of the spec as written: at least 8 ended windows, shrinking by 20 toward the pooled mean of the
   picker's class, thirds among the pickers that have a record at the scan. P2 can be computed at a scan once at
   least 30 pickers have a record. No record, list or figure is taken from WRDS, and nothing is filled in from the
-  study.
+  study. Said plainly: with price files of about two rolling years, P2 may not be computable for a long time, or
+  ever; if the study shows an edge for P2 alone, figures stay at 80 for all of that time (section 5).
 
 ## 5. Family weights at the start
 By section 8 of FORWARD_PURCHASE_STUDY_SPEC_v1: purchases 40, figures 40, judgment 10, sector drivers 10; or
@@ -203,3 +207,5 @@ logged in CHANGES.md, and after the study's report has been read it is counted.
 - Section 7 and OPEN-R: the rule for a disagreement of the two deciding comparisons belongs to the reading rule.
 - Section 12: code that carries out a written rule is not an open item; a choice in it that settles which purchases
   count is logged, and counted once the study's report has been read.
+- After the checker's confirmation of the code (same day, before any pull): the unit of the filing's values and how
+  long P2 may stay out are written into section 4a.
