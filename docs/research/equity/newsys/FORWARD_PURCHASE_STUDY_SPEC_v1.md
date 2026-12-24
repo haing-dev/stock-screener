@@ -93,3 +93,18 @@ independent check on a copy with planted defects (the check counts only if it fi
 Similar stocks are matched on sector and size only. Managers that stopped filing are in the data (no survivor
 filter), but s34 has gaps and late amendments are not used. The roster line is a comparison, not a test. One sample,
 2011 to 2025, which the roster study and the scans have already looked at in other ways.
+
+## 11. Amendment 1 (2026-12-24, after the independent check of the code, before any pull or outcome)
+The check (CHECK_EQ_WF_2026-12-24.md) found that section 8 could be read two ways (its finding S5) and that the two
+candidate signals are not independent (N1). Fixed now, with no data pulled and no figure seen:
+- "Both halves" in section 8 means the two halves of the calendar months that the line keeps: the earlier half
+  (rounded up) and the rest, as section 6 says for the calendar portfolio. The event-table halves (purchase
+  quarter-ends to 2018-12, from 2019-03) are description only.
+- A candidate signal has a reading only if its calendar line keeps at least 60 months. With fewer, no edge is shown.
+- Each picker's record is shrunk toward the mean of its own class, so the top third by record leans to specialists
+  when specialists did well. If an edge is shown for both candidates, that is one finding, not two. The weight rule
+  of section 8 is unchanged.
+- Added to the limits of section 10: a stock taken over between two quarter-ends counts as an exit whose following
+  months carry the sector's return; mergers, spin-offs and gaps in the 13F data make some false purchases and exits.
+  Both pull every line toward zero, the exit lines most.
+Nothing else in sections 1 to 10 changes. Changes after a result: 0.
