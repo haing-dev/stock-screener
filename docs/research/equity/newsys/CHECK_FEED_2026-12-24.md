@@ -353,3 +353,390 @@ first real test.
 
 **Cost.** Builder, two rounds: about 0.8 million tokens. Checker, two passes: about 0.6 million. Sums of the
 figures the harness reports per round.
+
+---
+
+# Part 3: third pass, feed-1.2.0 (after the first runs on real data)
+
+A new checker run (Fable, effort high; a fresh agent, since the first one's session had ended), on the diff from
+feed-1.1.0 as re-read to feed-1.2.0 at e8a022f. No planted defects in this pass or the next: the count of the first
+pass (3 of 3) stands for the seat. The checker's report, as written:
+
+## Independent check, third pass: feed-1.2.0 (`git diff check..check3`)
+
+Checker: a model other than the builder and the lead; third pass, 2026-12-24. Worked only in /tmp/feed_check (clone on
+branch `check3`, scratch in scratch3). Nothing of the clone was changed, nothing pushed, no network, no other agent.
+The earlier report (CHECK_FEED.md) was read for background only after the code. The as-built note was read last.
+
+### Verdict: APPROVED WITH CORRECTIONS
+
+feed-1.2.0 may be merged and rehearsed as it is: the rehearsal writes no durable state and no finding below can put
+a wrong signal into a complete run. The two MUST items have to be closed before feed-1.2.0 becomes the live feed
+(before the durable store of OPEN-L is seeded from this cache), because both end in "unknown for good", which the
+append-only cache can never take back. desks/feed.py: only VERSION changed (one line), confirmed.
+
+### MUST
+
+**M1. The guard of 12.8 counts by look-up pass, not by run: 50 refusals were counted in one run.**
+desks/ids.py 272-277 and 316-322 (the list `refused` lives inside one call of `resolve_figi`); desks/run.py 173-190
+and 225 (`lookups` is called twice in a run: before EDGAR and after it). When the first pass ends with nothing due
+(its refused identifiers reach their third day and become final), the second pass starts its own count at 0.
+Evidence (scratch3/e1_twopass.py, end to end through `run.feed` with the smoke test's own invented world plus 25
+refused identifiers in a data-set filing and 25 in an EDGAR filing): on the third day the run wrote 50 refusals,
+the look-ups did not stop, and the status printed "identifiers refused by OpenFIGI in this run: 50 (more than 25:
+none counted)". Spec 12.8 says: more than 25 in one run, the look-ups stop and none of that run's refusals is
+counted. The smoke test has no case with refusals in both passes (its end-to-end case has one refused identifier).
+Fix: one refusal list for the run (hand the first pass's count, or the list itself, to the second pass and write
+once at the end of the run); a test with refusals in both passes; the status sentence only when it is true.
+
+**M2. Shortest way to make identifiers of real companies unknown for good: three runs on three days in which no
+more than 25 are refused. The guard does not see a wholesale refusal when few identifiers are due, or when another
+stop comes first.** desks/ids.py 285-288 (a single identifier whose request gets HTTP 400 or 413 counts one
+refusal), 297-299 (an "error" inside an answer), 316-322 (written whenever the run's total is at most 25, also after
+a rate limit or the budget), 320 (three refusals, on any three days, never reset).
+Evidence (scratch3/a2_guard.py, a3_slices.py):
+- Five well-known identifiers due, every request answered 400 on three days: day 1 and 2 five refusals each, day 3
+  all five final. A year later, with the service healthy, no request is sent for them (0 requests).
+- 25 due, every job answered with an error inside a 200 answer: all 25 final on day 3.
+- 300 due, every request refused, and a rate-limit stop before the 26th refusal (a service that misbehaves often
+  does both): 18 counted a day, 18 final on day 3; with errors inside answers and no key (10 a request, stop after
+  two requests): 20 a day, 20 final on day 3. Six such runs on ONE day counted 120 refusals (20 different
+  identifiers each).
+- Refusals add up for ever: refused on day 1, answered on day 2 (known security, ticker not yet in the SEC file,
+  the case of a new listing), refused again 30 and 60 days later: final, and the final empty entry replaces the
+  answer.
+So the sentence of 12.8 ("a change at OpenFIGI cannot turn a month's identifiers into unknown for good within
+three days") does not hold when at most 25 identifiers are due (the usual size of the second pass and of the runs
+between two 30-day waves; those identifiers are mostly new securities, which is what a purchase feed is for), nor
+when a stop ends the run early. This is where the rule kept from the misreading does harm: 12.7 states that no
+request was ever refused as a whole, so 12.2 has never been seen at work, yet it turns an HTTP 400 or 413 (a
+statement about the request; 413 is about size) into a count against the single identifier.
+Fix, for the lead to rule (a rule change with a CHANGES line; no result exists): (a) a refused single-identifier
+request is a stop ("request refused"), not a refusal of the identifier; (b) refusals of a run count only when the
+service has shown in the same run that it answers: one fixed control identifier of each type sent with the first
+request and again when anything is refused; control refused = stop, nothing counted; (c) nothing is counted in a
+run that ends on another stop or the budget; (d) an answer sets the identifier's refusal count back to 0; (e)
+consider making "three refusals" a long retry (for example 180 days) instead of for ever: 10.3 says only a match
+is final.
+
+### SHOULD (before the first live month)
+
+**S1. Outage rule (12.5): four or more filings that never become reachable keep the scan incomplete for ever.**
+desks/sec13f.py 328-333. After the first run only the failing filings are tried, so "at least four tried, more
+than half unreachable" is true at every later run. Evidence (scratch3/b1_edgar.py): 1 or 3 dead filings are stored
+as not readable on day 3; 4 or 6 dead filings are still "to read" after 10 days; 10 filings of which 4 are dead:
+counted on day 1 (4 of 10), never again. Three dead and one malformed: the malformed one settles on day 3, the three
+dead on day 6. The smoke test pins this ("an outage is never counted, on however many days": its five filings are
+simply never reachable). 11.5 was written so that this cannot happen. Fix: judge an outage on reads tried for the
+first time, or on a control read of a filing already stored, or count an unreachable failure anyway after it was
+skipped on, say, five different days.
+
+**S2. `refusal_word` (desks/ids.py 181-185) lets through more than spec section 5 allows, and the text goes to the
+public status.** It replaces runs of six or more capitals and digits and cuts to 60 characters. It passes
+(scratch3/c1_words.py): an identifier echoed in lower case or split by spaces or hyphens ("G1151 C101" style), a
+ticker, a company name whose words are short or in mixed case, a URL, markup. Section 5: "cleaned of digit runs of
+six or more and of names". OpenFIGI never receives a manager or a filing, so nothing can point to one; what can
+leak is the identifier or what OpenFIGI knows about it (ticker, name). Fix: map the text to a short list of known
+phrases ("Invalid idValue format", "request refused", "not an object", ...) and print "other" for the rest; keep
+the raw text out of the cache too, or keep it only there.
+
+**S3. A readable filing can be stored as not readable.** By the rule as written: the same "unreachable" word on
+three different days, which need not follow each other, with fewer than four reads tried or less than half of them
+failing (scratch3/b1_edgar.py B4: days 1, 2 and 5; B5: three filings and the folder server down on three days).
+It then stays out until a data set holds it (the file exists, so it is never tried again): up to the next
+quarterly data set, at most about 200 days by EDGAR_MAX_DAYS; that manager has no book for the quarter in every
+scan until then. Suggest: records stored for an "unreachable" word get one more try at each later scan.
+
+**S4. Other routes to "incomplete for ever" in the EDGAR reader.** (a) Reasons that alternate (index unreachable
+one day, table not readable the next) never reach three (B3). (b) Three inputs crash the run instead of giving a
+reason word (B8, B9; lines 229, 255, 259; old lines, but they defeat 11.5): `"item": null` in the folder index
+(TypeError), a `"name": null` entry (AttributeError outside the try), `tableEntryTotal` = inf (OverflowError). A
+crash at one filing ends every later run at the same place and no status is written. Fix: catch any error of
+`edgar_filing` in `update_edgar` as the reason "read error".
+
+**S5. "Wrong check digit = not a security identifier" (12.7) rests on less than it says.** The counts show that
+OpenFIGI does not know these 9-character strings. They do not show that the first eight characters are no security.
+15% of the digit-first identifiers (5,600 of 36,526) is far too many for typing errors; a common cause would be
+filers who hold 8-character CUSIPs and fill the ninth place. The forward study matches on 8 characters. Before the
+first live month, a count in the private cache (counts only): for how many of the 6,263 is "first eight + right
+digit" among the identifiers already matched to a stock, and what share of kept book value do they carry. If the
+share is material, the repair (look up first eight + right digit) is a rule for the spec.
+
+**S6. Tests: what the smoke test does not pin.** 52 planted-fault copies of my own in the changed code (none from
+the builder's lists; scratch3/d1_mutants.py and the second list): 27 not caught. The ones that matter:
+- Output rule: the status gets the refused identifiers instead of their first character (C17); the raw error text
+  is stored and printed (C18); runs of seven instead of six (C14); cut before cleaning (C15). The end-to-end check
+  `clean_text` does not know the refused identifiers of the test world.
+- Guard: refused single requests not counted by the guard (C21); two passes (M1).
+- 12.5: needs 5 reads, or 2 (E01, E02); exactly half (E03); in an outage no failure at all is counted (E04); an
+  outage judged on all failures (E05). 12.5 is pinned only by "five dead filings are never stored".
+- A different reason on the same day does not restart the count (E07); "no cover page" and "table not readable"
+  stored as not readable at once (E08, E11); the stored reason word dropped (E06).
+- run.py passes the scan date as the day of the run, so every run is "the same day" (U10); not readable by scan
+  without its upper end (U02); words of the first pass lost (U03); three status lines dropped (U07-U09).
+- Look-up: exchange code US not sent (C13); a digit-first identifier with a letter in second place sent as CINS
+  (C22); one more first letter treated as "no CINS letter" (A or X: C26, C27; only I, O, Z are tested, not that the
+  other letters stay); wrong-check-digit count also counts I, O, Z (C23).
+- Workflow: a broader restore prefix `desk-feed-` (the old cache comes back, W1); the budget input pasted into the
+  shell script (W2).
+Caught: every fault in the check digit itself (4), the thresholds 3 and 25/26 from both sides (4), the type rule
+of 12.9, the split (3), I/O/Z anywhere in the identifier, three refusals not final, a wrong check digit not final,
+an unreachable index or cover page stored at once, fail counts not saved, the by-scan count swapped, the key
+without its dash, `clean_ua` (pinned on the real module in section 1).
+
+### NOTE
+
+1. Check digit: `check_digit_ok` equals my own version written from the standard (value table lookup, 1-based even
+   places doubled, digit sum) on 400,000 random identifiers with letters in every place (0 differences), gives
+   exactly one right ninth character for 20,000 random bodies, and accepts 51 identifiers of well-known US and
+   foreign-domiciled companies that I know. It is only called behind `CUSIP_RE`; alone it raises on a non-ASCII
+   digit.
+2. First letter (12.10): right by the CINS standard as I know it (the country letters are A-H, J-N, P-Y; I, O and Z
+   are not used). Z rests on the standard alone (no Z-first refusal was seen). It cannot drop a 0, 1 or 2 typed as
+   O, I or Z: such a slip never keeps a right check digit (0 of 150,000 tries), so it is already out by 12.7. On the
+   counts given no real company is lost (none of 6,633 letter-first identifiers matched as a CUSIP). I could not
+   see what the 82 O-first identifiers with a right check digit are.
+3. "Three days" are calendar dates of the runner (UTC): 23:55, the next day and 00:05 the day after make three
+   counts in about 24 hours, for identifiers and for EDGAR reads.
+4. Status counts: "wrong check digit" also counts identifiers that are not 9 letters or digits (line 389); the
+   check-digit line sorts an empty or oddly starting identifier under "letter", the line above it under "digit"
+   (lines 364 and 385); I, O, Z-first identifiers with a wrong check digit are counted and stored as "check digit",
+   not "first letter" (12.10 says the status counts "them"); "left out as not readable: 0 of ..., 0 stored in all"
+   is printed when the EDGAR step was never reached; the log's "read now" includes filings stored as not readable.
+5. Spec 12.9 against the code: a FINAL entry of a letter-first identifier counts as an answer whatever type it was
+   asked under (`figi_answer`). The spec sentence has no such exception. Without effect after the cache restart.
+6. `_fails.json.gz` is never pruned (entries of filings that a data set now holds stay).
+7. Workflow. Key: all three places read `desk-feed-v2-`, nothing matches v1. A run on a side branch restores the
+   newest v2 cache of its own branch, else of the default branch, and saves under its own branch; main never sees
+   a side-branch cache. So the first run on main after the merge starts with an empty cache (the complete run of
+   the brief was on agents/feed-1.2.0), and day counts of refusals and failures do not cross between branches.
+   The budget input is not checked: more than about 270 runs into the job's 300-minute limit, "nan" never stops.
+   Every run saves a new cache; the 10 GB shared with the Triage caches was noted in the first report.
+8. `openfigi_post` line 158: a `ratelimit-reset` header that is not a number raises, a very large one sleeps
+   through the job. Old line.
+9. The smoke test commits five real identifiers as check-digit examples; section 5 says no CUSIP is committed.
+   They are textbook values and carry nothing of the data; invented ones made with `ck` would do the same.
+10. As-built note: item 3 still says a stop writes nothing and "at most one a run"; items 4 and 6 correct both.
+    Item 6 says run.py sums the refused count over both rounds; it does not say that the guard is per round (M1).
+11. Built and not in the spec: the status lines with OpenFIGI's words and with the counts by first letter and
+    first character (12.8 names only the number); the "bad" reason and the cleaned text "w" in the cache; the
+    budget input.
+12. Sentences of sections 11-12 that can be built two ways: 12.8 "in one run" (per pass or per run; whether a
+    refused single request counts; whether a run ended by another stop counts); 12.6 "three different days" (in a
+    row or not; whether an answer in between starts again; which clock); 12.5 "reads tried" (filings or files;
+    first-time reads or all); 12.10 "the status counts them" (all I, O, Z-first, or those with a right check
+    digit); 12.9 "does not count as an answer" (final entries too?); 12.2 "a single identifier refused" (an error
+    inside an answer only, or also HTTP 400 on a request of one).
+
+### What was checked and found right
+- Identifier type by first character; wrong check digit and I, O, Z written final at once, before any request,
+  never sent, never "still to look up", also when the budget is already over.
+- Split down to single identifiers (2n - 1 requests for n); one refusal a day; three = final; exactly 25 written,
+  26 stop with "refused" and write nothing, in one request or across requests, batch 10 and 100, also when the
+  26th is the last identifier; three days of 26 never make anything final.
+- The cache is still append-only; final = a match, or one of the four cases the spec names (form, three refusals,
+  check digit, first letter); a letter-first entry not asked as ID_CINS is due at once and asked again.
+- EDGAR: the seven reason words of 12.5; one count a day; another reason starts again; three days store the record
+  with filing date and word; outage rule as written; counts by scan and in all; `_fails` kept out of the store.
+- Output: no new log line; new status lines hold counts, first characters and cleaned words only; new stored
+  fields stay in the cache. Error class and step only, as before.
+- Spec numbers add up (5,600 + 663 = 6,263; 36,526 + 6,633 = 43,159; 3,762 + 388 = 4,150).
+
+### What I ran
+`python3 tests/desk_feed_smoke.py`: OK, 8,620 checks, mutants 70/70, 27/27, 39/39, 22/22 (the stray "x 0 25" lines
+come from the builder's copy R21). Own scripts in scratch3: a1_checkdigit.py, a2_guard.py, a3_slices.py,
+b1_edgar.py, c1_words.py, c2_counts.py, e1_twopass.py (end to end), d1_mutants.py (planted-fault copies on the
+smoke test's own cases; equivalent copies and one duplicate left out of the 52).
+
+### What I could not check here
+OpenFIGI itself (which status code and words it gives for which fault, ID_CINS with exchange code US, whether a
+400 ever names one identifier); the SEC's files; how GitHub scopes and evicts caches and what `always()` does at
+the job's time limit; the real cache (what the wrong-check-digit and the O-first identifiers are, S5 and note 2).
+
+### In plain terms
+The new version does what the amended rules say in the normal case: identifiers with a letter in front are asked
+the right way, broken identifiers are set aside at once, and the arithmetic of the check digit is right. Two
+things are not yet safe for a feed that runs alone every month. The limit that should stop the feed when OpenFIGI
+suddenly refuses many identifiers is counted twice in one run, and it does not work at all when only a few
+identifiers are being asked or when the run is cut short, so a three-day fault at OpenFIGI could mark real
+companies as "not a stock" for good. On the SEC side, four or more filings that can never be fetched would keep a
+month's scan unfinished for ever, which is what the three-day rule was meant to prevent. Neither can put a wrong
+purchase into a finished run today, so the rehearsal can go on while these are fixed.
+
+---
+
+# Part 4: fourth pass, feed-1.3.0 (the builder's round for part 3)
+
+The same checker, resumed, on the diff from e8a022f to 249faf9 (the builder's commit 19dca6e on top of the lead's
+reading aid and documents). The checker's report, as written:
+
+## Independent check, fourth pass (confirm): feed-1.3.0 (`git diff check3..check4`)
+
+Checker: the same model as in the third pass, not the builder and not the lead; 2026-12-24. Worked only in
+/tmp/feed_check (clone switched to branch `check4`, nothing edited or committed; scratch in scratch4). No network,
+no push, no other agent. The registration change v1.3 and its referee text were not read (out of scope).
+
+### Verdict: APPROVED TO MERGE AND REHEARSE
+
+Both MUST items of the third pass are closed. I found no way left to make an identifier of a real company unknown
+for good through a refusal, and no way to finish a run with refused identifiers that are neither recorded nor
+still to look up. desks/feed.py: only VERSION changed (one line). The reading aid changes no output file.
+
+**Before the feed may run alone every month, three things still stand:** S1 below (a scan can now be marked
+complete without its EDGAR filings), S2 (the status printer is not protected from the reading aid), and the
+spec's own open items (11.6 durable store; 13.8 name mismatches read on the runner). S3 and S4 are smaller.
+
+### MUST
+None.
+
+### SHOULD (before the feed runs alone)
+
+**S1. A scan is now marked complete without its EDGAR filings when the filing folders cannot be reached on four
+run-days while the form index can.** desks/sec13f.py 348-365; desks/run.py 220. Rule 13.5 (a) + (b) as written:
+the outage rule protects a filing only at its first try; from the next run on every failure counts, and on the
+third counted day the filing is stored as not readable and no longer keeps the scan open. There is no limit on how
+many filings may go that way (the look-ups have one: 25).
+Evidence: scratch4/b2_edgar_new.py c: 50 filings, folders dead, index reachable: day 1 not counted, day 4 all 50
+stored, nothing left to read (day 3 with two runs on day 1). scratch4/e3_outage5.py, end to end through
+`run.feed` in the smoke test's world: "complete: yes", 0 of 15 EDGAR filings used, 16 not readable, 0 companies
+with a signal against 4 in the healthy run. When the server is back, a later run of the same scan reads them
+(13.5 d works) and gives the healthy signals, so the scan's signals differ between two "complete" runs.
+A total outage is safe (the form index fails first, nothing is counted). The case that is not safe is a lasting
+change at the SEC that touches only the folder files (`index.json` withdrawn, or refused to the runner's
+address): an unattended feed would write a month's signals from the data sets alone and say "complete".
+Fix (a rule for the spec): when more than N filings of this scan's EDGAR days (say 25, or 5% of those listed) are
+not readable for an unreachable reason or a read error, the run is incomplete and says so, like 13.2 (b).
+
+**S2. `status_text` calls the reading aid's printer without protection.** desks/run.py 393 (`L += D.text(...)`).
+13.9 says a failure in the aid never stops the feed; that holds for the feed (the two calls at 281 and 297 are
+caught), but an aid record of another shape makes `status_text` raise (scratch4/e2_outage_diag.py j: KeyError or
+AttributeError for five shapes), and the workflow then prints "no status" in place of the whole status, rules
+part included. It can happen when a status file written by another version of the aid is in the cache and the feed
+fails before it writes a new one. Fix: try/except around that line, printing "reading aid: not printed (<class>)".
+
+**S3. `_fails` pruning gives a filing its "first try" back.** desks/sec13f.py 367-368. Pruning keeps only the
+filings listed for THIS run's window and candidates. (a) Two scan dates run in turn on one cache (the rehearsal
+has a scan input): 5 dead filings filed in December, scan to 31 December and scan to 30 November run each day for 8
+days: the November run prunes the December filings, the December run sees them as first-time again, the outage
+rule applies again, and they never settle (b2_edgar_new.py e; alone, the December scan settles on day 4). This is
+the third pass's S1 under one condition. (b) A manager who leaves the candidates for one run (a gained or lost
+company moved a pass count) loses his counts: two more days (f). Fix: prune what a data set now holds or what was
+filed on or before the newest data set's last day, nothing else.
+
+**S4. Tests.** My 27 copies that the smoke test missed in the third pass: 18 are now caught, 1 no longer exists
+(the summed words), 8 are still missed: a folder without a cover page stored as not readable at once (E08); a
+malformed table stored at once (E11), both against 13.5 (a); not readable by scan without its upper end (U02);
+three status lines dropped (U07, U08, U09); the wrong-check-digit count also counting I, O, Z (C23); refused
+single requests passing the guard (C21; harmless now, `finish_run` refuses to record more than 25).
+35 new copies in this round's code (scratch4/d_new.py, d_new_diag.py): 12 not caught:
+- control rule 13.2 (c): one answered control is enough (N02); an answer that is not a list of two accepted (N11).
+  These two matter: with N02 a failure of the CINS type alone would be recorded.
+- a recorded refusal dated with the old answer's day (N12); a later stop word replaces the first (N08);
+- EDGAR: a retry that finds no table replaces the record and loses its filing date (N21); `_fails` never pruned
+  (N24); pruned to this run's failures (N29); a retry after the budget's end (N28);
+- reading aid (it has no case of its own): the "under 10" rule dropped in its sector line (N50); an identifier
+  used as a count's name (N53); the largest book printed in dollars (N54); the aid emptying the signals makes the
+  run crash, which the smoke test's list does not count (N52).
+Caught: recording after a stop, a control without a security, the control without the exchange code or under one
+type, a final refusal, a pass sending again what was refused, unrecorded refusals not counted as left, a refusal
+without its type, exact-phrase matching, every outage and retry rule except the four above, all seven copies in
+run.py (among them: a run complete with unrecorded refusals; one list per pass; the control before the EDGAR
+step), and a manager's number in the aid's text.
+
+### NOTE
+1. Old cache lines. A line `"final": true` without a form reason (three refusals under feed-1.2.0) is still final
+   under 1.3.0 and is never asked again (scratch4/a1_lookups.py 9); the cache key is still v2. By the counts given
+   no such line exists (26 refusals stopped, then 0). One line closes it: `figi_final` accepts "final" only with
+   "bad", or the key goes to v3.
+2. What a refusal can still do, by the rule: when at most 25 identifiers are refused and the service answers the
+   control afterwards, they are unknown at this scan for 30 days. Example: without a key (10 a request) two bad
+   requests, then healthy: 20 recorded. Never final; a later answer replaced all five in my test on day 30, not on
+   day 29 (a run 28 days later, after February, does not ask yet).
+3. Control. Sent once, last, only when something was refused, with exchange code US, as one request of two; its
+   answers are not cached. If one of the two fixed identifiers is ever retired, every run with a refusal stays
+   incomplete until the code changes (safe, but it needs a person); the status says "refused" for this and for
+   "more than 25" alike. 13.2 says the look-ups end with the word "refused"; after a stop the code prints the
+   stop's own word (rate-limit, budget ...), which is more useful.
+4. After the guard stops pass 1 on its last identifier, the EDGAR step and pass 2 still run and send requests;
+   nothing is recorded and the run is incomplete.
+5. A recorded refusal becomes the cache's current entry and hides an older "known, not a stock" answer for 30
+   days (type counts only; nothing a stock depends on).
+6. 13.5 (d): a retry that now reads the folder but finds no table, or a malformed one, leaves the "unreachable"
+   record and is tried at every later run (one request each). A record stored for "not readable" or "read error"
+   is never tried again, as written.
+7. A filing listed twice in the form index pages costs one more day (the smoke test's world lists September
+   filings in two pages; the real index lists a filing once).
+8. Reading aid and the output rule. Nothing in it names a company, a manager, a filing or an identifier; the
+   sector line uses the "under 10" rule. Figures of one manager or of very few companies do appear: the largest
+   book's share of all value; the quartiles of stocks held and of book value (to $1 million), each the figure of
+   one manager; the top bands of pickers behind a signal (a band can hold one company of 175 on the desk); events
+   by sector without a floor; and one sector under 10 can be worked out from the printed total. All of it can be
+   computed by anyone from the public filings with the public code, so I do not hold it against the rule; rounding
+   the book-value quartiles to two digits would cost nothing. The lines on the share of a book's value in malformed
+   identifiers are printed but not in 13.9's list.
+9. The aid calls `manager_books` twice more for every manager (run time on real data not measured here). Output
+   files with and without the aid are identical (four files, same hashes; counts equal).
+10. 13.10 gives 43,157 identifiers and 6,261 wrong check digits, 12.7 gave 43,159 and 6,263 (another run, I take
+    it). The private count answers my S5; I cannot check it here.
+11. The one irreversible state a service fault can still cause is the old one: a match is final (10.3), so
+    answers given back in the wrong order would be final matches. No guard; not new in this round.
+12. Section 13, sentences built one of two ways: "tried for the first time in the run" (code: not in `_fails`, so
+    pruning makes a filing first-time again, S3); "the look-ups end with the word refused" (note 3); "how many
+    identifiers have a recorded refusal" (the count includes old "err" lines). Built and not written: the control
+    is skipped when nothing was refused; a failed read in an outage is kept with count 0; a scan may complete with
+    any number of filings not readable (S1). Written and not built: nothing found (13.8's open items are open).
+
+### What was found right
+- Look-ups (scratch4/a1_lookups.py, e1_twopass.py): every request refused, or every job answered with an error,
+  with 5, 25, 26 and 300 due, three days, six kinds of control answer: nothing final in any case; nothing recorded
+  unless the control answered both with a security; 26 never recorded. Stops: rate limit in pass 1, in pass 2
+  after a clean pass 1, budget over before pass 2: nothing recorded, control not sent, run incomplete. Across
+  passes: 25+0 and 13+12 recorded, 13+13, 25+1 and 0+26 not. Control identifiers refused themselves: not recorded.
+  End to end: complete only when recorded; "refusals not recorded" in the missing list otherwise; no signal file;
+  no refused identifier in status or log; recorded refusals asked again on day 30 and replaced by the answer.
+- EDGAR (b1_edgar.py, b2_edgar_new.py): my B1-B7 all settle (1, 3, 4, 6 dead filings; alternating reasons on day
+  3); the three crash inputs give "read error" and settle on day 3; a readable filing stored for an unreachable
+  reason is read at the next run; the outage rule at its edges (3 of 3 counted; 4 of 4, 3 of 4, 3 of 5, 4 of 7,
+  21 of 40 not counted; 2 of 4, 3 of 6, 20 of 40 counted); one count a day, latest reason kept.
+- Output: only fixed phrases and stop words reach the status ("other" for any other text, also for old raw words in
+  the cache); the two control identifiers are the only real identifiers left in code and tests; budget input
+  checked (not a number, negative, infinite: 240; cap 280).
+- Check digit unchanged (again 0 differences on 400,000).
+
+### What I ran
+`python3 tests/desk_feed_smoke.py`: OK, 11,868 checks, mutants 70/70, 38/38, 48/48, 28/28. Own scripts in scratch4:
+a1_lookups.py, e1_twopass.py, b1_edgar.py (third pass's B1-B9), b2_edgar_new.py, e2_outage_diag.py, e3_outage5.py,
+d_old.py (the 27), d_new.py and d_new_diag.py (35 new; a copy counts only when a check fails).
+
+### What I could not check here
+OpenFIGI and the SEC themselves; the real cache (old final lines, note 1; the counts of 13.10); the aid's run time
+and its figures on real data; how GitHub handles the cache.
+
+### In plain terms
+The two dangerous faults from the last pass are gone: a refusal by the look-up service can no longer mark a real
+company as "not a stock" for good, and the feed checks with two well-known companies that the service is working
+before it writes anything down. The reader of SEC filings no longer gets stuck. But the cure went one step too
+far: if the SEC's filing folders cannot be reached for four days while its index can, the feed now gives up on all
+of those filings and calls the month finished without them. That should get a limit before the feed runs with
+nobody watching; for a rehearsal that a person reads, the status line shows it. The new reading aid prints only
+totals and spreads and changes none of the results; one small guard is missing so that a fault in it cannot blank
+the status page.
+
+---
+
+# Lead's record for parts 3 and 4 (2026-12-24)
+
+| Finding | What was done |
+|---|---|
+| Part 3 M1 (guard counted per look-up pass) | Spec 13.2: one refusal list for the run; built in feed-1.3.0; part 4 confirms |
+| Part 3 M2 (a misbehaving service could make identifiers unknown for good) | Spec 13.1-13.3: a refusal is never final; recorded only in a run without a stop, with at most 25 refused, after two control identifiers were answered; retried after 30 days. Part 4: no sequence found |
+| Part 3 S1, S3, S4 (EDGAR reader) | Spec 13.5 a-d; built in feed-1.3.0 |
+| Part 3 S2 (words of the look-up service in the status) | Spec 13.4: fixed phrase list; built |
+| Part 3 S5 (what the wrong-check-digit identifiers are) | Counted on real data (spec 13.10): 6,261 identifiers, 420 repairable, 0.9% of a book's value at the 99th percentile: no repair rule |
+| Part 4 S2 (the reading aid's printer could hide the status) | Fixed by the lead after part 4 (`status_text`, one test, one planted-fault copy R30); not re-read |
+| Part 4 S1 (a scan complete without its EDGAR filings when only the filing folders fail), S3 (`_fails` pruning), S4 (test gaps), the notes | Open: spec 13.11, feed-1.3.1, before the first live month. Nothing is live and the EDGAR reader has not yet run on real data |
+
+Cost of the day for the feed (harness figures): builder (Opus) five rounds, about 2.85 million tokens (0.36, 0.46,
+0.50, 0.63, 0.71); checker (Fable, effort high) four passes, about 1.45 million (0.30, 0.34, 0.35, 0.46); referee
+of registration v1.3 about 0.27 million.
+

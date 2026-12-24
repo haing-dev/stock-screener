@@ -1493,6 +1493,13 @@ def e2e_main(B):
     ok(len([x for x in txt.splitlines() if "wrong check digit:" in x]) == 2, "check digit counts in the status")
     ok("## Reading aid (aggregates only; not part of the rules)" in txt and "hard-technology desk, " in txt
        and "pickers / specialists by home sector:" in txt and "not computed" not in txt, "the reading aid is in the status")
+    for shape in ({"books": 5}, {"pickers": {"q": 1}}, {"desk": {"companies": 1}}, [1], "x"):
+        try:
+            bad = R.status_text(dict(st1, info=dict(st1["info"], diag=shape)))
+        except Exception as ex:                          # noqa: BLE001 - a raise is the failure this case looks for
+            bad = "raised %s" % type(ex).__name__
+        ok("reading aid: not printed (" in bad and "- P1: panel" in bad and "| quarter-end |" in bad,
+           "an aid record of another shape never hides the status: %r" % (shape,))
     pre = [x for x in txt.splitlines() if x.startswith("identifiers starting with a")]
     ok(len(pre) == 2 and all("not looked up 0" in x and "refused so far 0" in x for x in pre)
        and "look-ups stopped" not in txt, "identifier counts by first character: %s" % pre)
@@ -1915,6 +1922,8 @@ RUN_MUT = [
     ("R17 not readable always 0 (N13)", "unreadable += bool(st.get(\"filed\") and d_end < st[\"filed\"] <= scan)",
      "unreadable += 0"),
     ("R18 the stop reason not in the status", '        L.append("look-ups stopped: %s" % i["lookup_stop"])', '        pass'),
+    ("R30 the aid's printer can hide the status", "    try:                                                 # the aid's printer never hides the status (spec 13.9)\n        L += D.text(i.get(\"diag\"))\n    except Exception as ex:                              # noqa: BLE001\n        L += [\"\", \"reading aid: not printed (%s)\" % type(ex).__name__]",
+     "    L += D.text(i.get(\"diag\"))"),
     ("R19 identifier counts not in the status", '    for k, d in (i.get("prefix") or {}).items():', '    for k, d in {}.items():'),
     ("R20 check digit counts not in the status", '    for k, d in (i.get("check") or {}).items():', '    for k, d in {}.items():'),
     ("R21 the refusal line missing when nothing was recorded",

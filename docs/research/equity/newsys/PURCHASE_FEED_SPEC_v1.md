@@ -317,5 +317,13 @@ feed, with all its look-up passes. "Day" means the runner's date in UTC.
    character, 49 by a zero put in front). In the newest nine quarter-ends they carry 0.0% of the middle book's
    value and of the 90th percentile's, 0.9% of the 99th's; 241 of 63,463 books hold more than 5% in them, 25 in
    the repairable ones. Not material: no repair rule is written.
+11. After the checker's fourth pass (feed-1.3.0 approved to merge and rehearse, no MUST). To build as feed-1.3.1
+   before the feed runs alone: (a) a limit for the EDGAR reader like 13.2 (b): when more than 25 filings of a
+   scan's EDGAR days, and more than 2% of those listed, are not readable for an unreachable reason or a read error,
+   the run is incomplete and says so (today a lasting fault of the SEC's filing folders alone would end in a
+   "complete" scan without its EDGAR filings); (b) `_fails` is pruned only of filings that a data set now holds;
+   (c) the tests the fourth pass lists (two in the control rule: both controls needed, an answer of another shape
+   refused); (d) a "final" line is honoured only with a match or a form reason. Done by the lead after the pass:
+   the reading aid's printer can no longer hide the status.
 Changes after a result: 0.
 

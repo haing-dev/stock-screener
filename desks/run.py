@@ -390,7 +390,10 @@ def status_text(st):
     for s, v in c["signals"].items():
         L.append("- %s: panel %d, desk %d (all companies %d)" % (s, v["panel"], v["desk"], v["all"]))
     L.append("- P2: %s" % c["P2"])
-    L += D.text(i.get("diag"))
+    try:                                                 # the aid's printer never hides the status (spec 13.9)
+        L += D.text(i.get("diag"))
+    except Exception as ex:                              # noqa: BLE001
+        L += ["", "reading aid: not printed (%s)" % type(ex).__name__]
     return "\n".join(L)
 
 

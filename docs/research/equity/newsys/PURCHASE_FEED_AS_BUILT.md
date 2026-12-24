@@ -283,3 +283,9 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      refusals, two passes, every outage boundary, the scan date as the run's day, exchCode, a letter in second
      place, other first letters, restore prefix, an input pasted into the script). Checks 11,868. Mutants:
      feed.py 70 of 70, sec13f.py 38 of 38, ids.py 48 of 48, run.py 28 of 28.
+9. Lead, after the checker's fourth pass (feed-1.3.0: approved to merge and rehearse, no MUST): `run.status_text`
+   catches any error of the reading aid's printer and prints "reading aid: not printed (<class>)" (test with five
+   record shapes; planted-fault copy R30). Checks 12,108; mutants feed 70 of 70, sec13f 38 of 38, ids 48 of 48, run
+   29 of 29. Rehearsal 51571308952 of feed-1.3.0 on real data: complete, the same counts as feed-1.2.0 (18,291
+   picker rows, 55,935 events, 2,648 companies with a running signal). Open for feed-1.3.1: spec 13.11.
+
