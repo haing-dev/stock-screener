@@ -46,7 +46,10 @@ Starting entries:
 
 ## 5. Family weights at the start
 By section 8 of FORWARD_PURCHASE_STUDY_SPEC_v1: purchases 40, figures 40, judgment 10, sector drivers 10; or
-purchases 10, figures 70, judgment 10, drivers 10. Inside a family the 'weighted' signals share its weight equally.
+purchases 10, figures 70, judgment 10, drivers 10. Inside a family the 'weighted' signals share its weight equally. A weighted signal that cannot be computed yet
+passes its weight to the family's other weighted signals, and a family with none passes its weight to figures,
+until it can be computed (for example the earlier-record signal, which needs a price history the live data does
+not have at the start).
 
 ## 6. Combiner (script)
 Per desk and scan: each signal's value is ranked among the desk's companies that have one; r in 0..1 becomes
