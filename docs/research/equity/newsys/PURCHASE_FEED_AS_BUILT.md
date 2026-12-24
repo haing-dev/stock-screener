@@ -171,3 +171,8 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    the value, and the HTTP library refuses such a header. Fix: `clean_ua()` in desks/run.py (one line, as
    macro/monitor/fetch.py and congress/run.py already do), with a check in the smoke test. Not re-read by the
    checker.
+2. Run 51548079649 (budget 20 minutes): 34 data sets read in under 15 minutes (294,288 filings; 4,100 to 6,700 kept
+   books a window), 43,159 identifiers of kept filings, OpenFIGI answered at key speed. It stopped with 6,263
+   identifiers and 2,510 company profiles still to read. Run 51551555541 read the profiles and stopped at the same
+   6,263: the look-up breaks at the first request OpenFIGI refuses as a whole, and the identifiers left start with a
+   letter (CINS numbers). Spec section 12; fixed in feed-1.2.0 by the builder.

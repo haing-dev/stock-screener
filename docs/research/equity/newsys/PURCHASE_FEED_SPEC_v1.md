@@ -209,3 +209,23 @@ the fifth and sixth points are work still to do before the first live month.
    days without use; and a read of the first rehearsal on real data (file layouts, security types, name
    mismatches, unit flags, run time).
 Changes after a result: 0.
+
+## 12. Amendment 3 (2026-12-24, after the first rehearsals on real data; no signal had been written and the forward study's report did not exist)
+The rehearsals (runs 51548079649 and 51551555541: 34 data sets, 294,288 filings, 43,159 identifiers of kept filings)
+stopped as incomplete with 6,263 identifiers never looked up. The look-up sends identifiers in sorted order and stops
+at the first request OpenFIGI refuses as a whole; everything after that point was left. The identifiers left are
+those that start with a letter: numbers of the international series (CINS), which 13F filings use for issuers
+domiciled outside the United States, and which OpenFIGI takes under their own type.
+1. An identifier of 9 letters or digits that starts with a letter is looked up as a CINS number (OpenFIGI type
+   ID_CINS); one that starts with a digit as a CUSIP (ID_CUSIP). Everything after the look-up is the same: security
+   type Common Stock or REIT, a company in the SEC's ticker file, a 10-K filed, a SIC code with a sector. So a
+   company domiciled abroad that files 10-K reports is a stock, as registration 4a says. Stated difference: the
+   study's set holds US-incorporated companies only. This belongs to the choices of section 4.
+2. A request OpenFIGI refuses as a whole is split in two and sent again, down to single identifiers; a single
+   identifier refused counts one refusal (three = unknown for good, 11.2). One bad identifier can no longer stop the
+   others. A refusal that is not about the request itself (rate limit, server error, key) ends the look-ups of that
+   run as before.
+3. The status prints, as counts only: identifiers that start with a digit and with a letter, and for each how many
+   are matched to a stock, known but not a stock, unknown, and refused.
+4. feed-1.2.0 also builds the items of 11.5.
+Changes after a result: 0.
