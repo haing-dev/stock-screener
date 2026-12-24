@@ -108,3 +108,16 @@ candidate signals are not independent (N1). Fixed now, with no data pulled and n
   months carry the sector's return; mergers, spin-offs and gaps in the 13F data make some false purchases and exits.
   Both pull every line toward zero, the exit lines most.
 Nothing else in sections 1 to 10 changes. Changes after a result: 0.
+
+## 12. Amendment 2 (2026-12-24, after the checker's re-read, before any pull or outcome)
+The re-read found that the signal the new system would weight was not the signal this study tests (its finding G2).
+Two things are fixed here; the system registration (v1.1) carries the rest.
+- Added to section 6, described only, deciding nothing: the S-own line split by home sector (one event line and one
+  calendar line per GICS sector, the too-few rule as everywhere). The desks were chosen before this study (hard
+  technology, then banks); these lines show where the pooled figure comes from.
+- The live purchase signals of the system registration take the form this study tests: value 1 for the 12 months
+  from the filing start, then 0. A 24-month form is recorded beside them at weight zero.
+What the study cannot show is said plainly: its sectors are GICS, its stocks the 3,000 largest, its filings Thomson's
+copy of 13F; the live signal uses the screens' SIC-based sectors, a desk's companies and the SEC's own 13F files. A
+pooled edge over all sectors is taken as the starting assumption for each desk, not as a finding about that desk.
+Changes after a result: 0.
