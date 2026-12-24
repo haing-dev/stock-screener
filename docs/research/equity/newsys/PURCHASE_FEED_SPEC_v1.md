@@ -237,4 +237,23 @@ domiciled outside the United States, and which OpenFIGI takes under their own ty
    day count once, so "three runs" reads "three different days". Stated effect: a scan with such an identifier or
    filing is complete on the third day at the earliest. A filing stored as not readable stays out until a data set
    holds it, and the status counts it by scan.
+7. Correction of this section's first paragraph, and the check digit (2026-12-24, from the counts of rehearsals
+   51555080524 and 51555815828 on feed-1.2.0 with diagnostics; counts only, no signal written). The first paragraph
+   read the stop wrongly. No request was refused as a whole. The 6,263 identifiers left had been refused one by
+   one in both runs and would have become unknown for good at the third run. They are exactly the identifiers
+   whose ninth character is not the check digit of the first eight: 5,600 of 36,526 that start with a digit and
+   663 of 6,633 that start with a letter; OpenFIGI refused every one of them, knew none of them, and refused no
+   identifier with a right check digit (0 of 36,896). Separately, the 5,970 letter-first identifiers with a right
+   check digit had been asked as CUSIPs and answered "unknown": not one of the 6,633 was matched to a stock. So
+   item 1 stands on that count and item 2 stands as a safeguard.
+   Rule: an identifier of 9 letters or digits whose ninth character is not the check digit of its first eight
+   (the CUSIP rule; CINS numbers follow the same rule) is not a security identifier. It is unknown for good at
+   once and is never sent to OpenFIGI. The three-refusals rule (11.2, 12.6) stays for identifiers with a right
+   check digit. The status counts identifiers with a wrong check digit by first character.
+8. Guard: when more than 25 identifiers with a right check digit are refused in one run, the look-ups stop with
+   the word "refused", none of that run's refusals is counted, and the status prints the number. So a change at
+   OpenFIGI cannot turn a month's identifiers into "unknown for good" within three days. (First build: 0 refused.)
+9. The company cache starts again with feed-1.2.0 (the workflow's cache key changes), because under feed-1.1.0
+   the letter-first identifiers were asked under the wrong type. Each look-up entry records the type it was asked
+   under; an entry of a letter-first identifier that was not asked as a CINS number does not count as an answer.
 Changes after a result: 0.

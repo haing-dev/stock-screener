@@ -216,3 +216,10 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    (`Cache.refused_on`). Tests: runs repeated on one day count once; the outage case now runs on four different
    days; two new planted-fault copies (S15b, S15c). Checks 6,977; mutants feed 70 of 70, sec13f 27 of 27, ids 26
    of 26, run 19 of 19.
+5. Correction of item 2 (lead, 2026-12-24, rehearsals 51555080524 and 51555815828 on the side branch
+   agents/feed-1.2.0, with the lead's counts-only diagnostics `ids.check_digit_ok`, `ids.check_counts`,
+   `ids.refusal_words`): item 2 read the stop wrongly. No request was refused as a whole; the 6,263 identifiers
+   were refused one by one and all of them, and only they, have a wrong check digit. Letter-first identifiers
+   asked as CUSIPs: 5,970 answered "unknown", none of 6,633 matched. Spec 12.7-12.9; built by the builder in the
+   next round (check-digit rule, guard at 25 refusals, cache restart with the type recorded).
+
