@@ -86,6 +86,9 @@ class Cache:
     def get(self, k):
         return self.d.get(k)
 
+    def refused_on(self, k, day):
+        return any(e.get("err") and e.get("d") == day for e in self.all.get(k, []))
+
     def refusals(self, k):
         return sum(1 for e in self.all.get(k, []) if e.get("err"))
 
@@ -113,26 +116,50 @@ class Cache:
 
 
 # ------------------------------------------------------------------------------------------------- network (real)
+BAD = "bad"                          # OpenFIGI refused the request itself (HTTP 400 / 413): split it (spec 12.2)
+STOPS = ("rate-limit", "key", "server", "network", "other")       # reasons that end this run's look-ups
+
+
 def openfigi_post(body):
-    """one OpenFIGI mapping request; returns the list of results, None on a refusal that ends this run's lookups"""
+    """one OpenFIGI mapping request: the list of results; BAD when the request itself is refused (400, 413); else
+    one of STOPS (429 after retries, 401/403, 5xx, network, anything else), which ends this run's look-ups"""
     import requests
     hdr = {"Content-Type": "application/json"}
     key = os.environ.get("OPENFIGI_API_KEY", "").strip()
     if key:
         hdr["X-OPENFIGI-APIKEY"] = key
+    why = "network"
     for attempt in range(6):
         try:
             r = requests.post(FIGI_URL, data=json.dumps(body), headers=hdr, timeout=60)
         except requests.RequestException:
+            why = "network"
             time.sleep(10 * (attempt + 1))
             continue
         if r.status_code == 200:
-            return r.json()
+            try:
+                return r.json()
+            except ValueError:
+                return "other"
+        if r.status_code in (400, 413):
+            return BAD
         if r.status_code == 429:
+            why = "rate-limit"
             time.sleep(max(6.0, float(r.headers.get("ratelimit-reset") or 0)))
             continue
-        return None
-    return None
+        if r.status_code in (401, 403):
+            return "key"
+        if r.status_code >= 500:
+            why = "server"
+            time.sleep(10 * (attempt + 1))
+            continue
+        return "other"
+    return why
+
+
+def id_type(c):
+    """OpenFIGI identifier type: a letter first = a CINS number, a digit first = a CUSIP (spec 12.1)"""
+    return "ID_CINS" if c[:1].isalpha() else "ID_CUSIP"
 
 
 def figi_batch():
@@ -187,35 +214,58 @@ def profile(net, cik):
     return {"sic": str(j.get("sic") or ""), "k10": bool(k10)}
 
 
-def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep):
-    """look up every CUSIP that is due, until the deadline; returns the number still due"""
+class _Stop(Exception):
+    pass
+
+
+def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None):
+    """look up every identifier that is due, until the deadline; returns the number still due. A request refused as
+    a whole (BAD) is split in two down to single identifiers; a single identifier refused counts one refusal (at
+    most one a run); any other refusal ends the look-ups and its reason word goes into stop['why']"""
     due = sorted(c for c in set(cusips) if cache.due(c, today))
     bad = [c for c in due if not CUSIP_RE.fullmatch(c)]
     cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True} for c in bad])
-    todo = [c for c in due if CUSIP_RE.fullmatch(c)]
+    todo = [c for c in due if CUSIP_RE.fullmatch(c) and not cache.refused_on(c, today)]
     size, pause = batch
-    i = 0
-    while i < len(todo) and time.time() < deadline:
-        chunk = todo[i:i + size]
-        res = post([{"idType": "ID_CUSIP", "idValue": c, "exchCode": "US"} for c in chunk])
-        if res is None or len(res) != len(chunk):
-            break
+
+    def refuse(c):
+        ent = [{"k": c, "d": today, "err": True}]
+        if cache.refusals(c) + 1 >= REFUSALS:            # refused at three runs: unknown for good
+            ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
+        cache.add(ent)
+
+    def send(chunk):
+        if time.time() >= deadline:
+            raise _Stop("budget")
+        res = post([{"idType": id_type(c), "idValue": c, "exchCode": "US"} for c in chunk])
+        if pause:
+            sleep(pause)
+        if res == BAD:
+            if len(chunk) == 1:
+                refuse(chunk[0])
+                return
+            half = len(chunk) // 2
+            send(chunk[:half])
+            send(chunk[half:])
+            return
+        if not isinstance(res, list) or len(res) != len(chunk):
+            raise _Stop(res if res in STOPS else ("network" if res is None else "other"))
         ent = []
         for c, r in zip(chunk, res):
             if not isinstance(r, dict) or r.get("error"):
-                if cache.refusals(c) + 1 >= REFUSALS:   # refused three times: unknown for good
-                    ent.append({"k": c, "d": today, "err": True})
-                    ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
-                else:
-                    ent.append({"k": c, "d": today, "err": True})
+                refuse(c)
                 continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
             ent.append({"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if hit else None})
         cache.add(ent)
-        i += size
-        if pause:
-            sleep(pause)
+
+    try:
+        for i in range(0, len(todo), size):
+            send(todo[i:i + size])
+    except _Stop as e:
+        if stop is not None:
+            stop["why"] = str(e)
     return sum(1 for c in set(cusips) if cache.due(c, today))
 
 
@@ -248,6 +298,28 @@ def type_counts(cusips, figi):
         e = figi.get(c) or {}
         t = e.get("ty") or "(none)"
         out[t] = out.get(t, 0) + 1
+    return dict(sorted(out.items()))
+
+
+def prefix_counts(cusips, cache, ids, today):
+    """spec 12.3, counts only: identifiers that start with a digit / a letter, and for each: matched to a stock,
+    known but not a stock, unknown (answered without a security, or unknown for good), not looked up yet, refused
+    so far (at least one refusal)"""
+    out = {}
+    for c in cusips:
+        k = "letter" if c[:1].isalpha() else "digit"
+        d = out.setdefault(k, {"all": 0, "stock": 0, "not a stock": 0, "unknown": 0, "not looked up": 0, "refused": 0})
+        d["all"] += 1
+        e = cache.get(c)
+        if c in ids:
+            d["stock"] += 1
+        elif e is None or cache.due(c, today):
+            d["not looked up"] += 1
+        elif e.get("ty") or e.get("t"):
+            d["not a stock"] += 1
+        else:
+            d["unknown"] += 1
+        d["refused"] += cache.refusals(c) > 0
     return dict(sorted(out.items()))
 
 

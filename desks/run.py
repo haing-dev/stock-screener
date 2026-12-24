@@ -168,6 +168,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     figi = I.Cache(os.path.join(IDS, "figi.jsonl"), I.figi_final)
     prof = I.Cache(os.path.join(IDS, "profiles.jsonl"), I.profile_final)
     tick = {"m": None}
+    stop = {}
 
     def lookups(fs):
         cus = {c for f in fs if f.kept for c in f.cusips}
@@ -175,7 +176,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
             tick["m"] = I.ticker_map(net)
         left = len([c for c in cus if figi.due(c, today)])
         if left and tick["m"] is not None:
-            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep)
+            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, stop=stop)
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
         return cus, left, pleft
 
@@ -189,7 +190,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
 
     # (3) EDGAR after the newest data set
     STEP[0] = "EDGAR"
-    n_edgar, unreadable = 0, 0
+    n_edgar, unreadable, unreadable_all = 0, 0, 0
     if d_end and d_end < scan and (date.fromisoformat(scan) - date.fromisoformat(d_end)).days > EDGAR_MAX_DAYS:
         missing.append("days after the newest data set: more than %d" % EDGAR_MAX_DAYS)
     if not missing and d_end and d_end < scan:
@@ -202,10 +203,13 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
         elif r[2]:
             missing.append("EDGAR filings still to read: %d" % r[2])
         if os.path.isdir(EDGAR):
-            paths = [os.path.join(EDGAR, x) for x in sorted(os.listdir(EDGAR)) if x.endswith(".json.gz")]
+            paths = [os.path.join(EDGAR, x) for x in sorted(os.listdir(EDGAR))
+                     if x.endswith(".json.gz") and not x.startswith("_")]
             for p in paths:
                 st = S.read_gz(p) or {}
-                unreadable += bool(st.get("unreadable"))
+                if st.get("unreadable"):
+                    unreadable_all += 1
+                    unreadable += bool(st.get("filed") and d_end < st["filed"] <= scan)
             for f in load_store(paths, lo, Q, "edgar"):
                 if f.accn not in seen and d_end < f.filed <= scan:
                     seen.add(f.accn)
@@ -219,6 +223,8 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["filings_ds"] = len(filings) - n_edgar
     info["filings_edgar"] = n_edgar
     info["edgar_unreadable"] = unreadable
+    info["edgar_unreadable_all"] = unreadable_all
+    info["lookup_stop"] = stop.get("why")
     info["through"] = d_end
     info["minutes"] = round((time.time() - t0) / 60, 1)
     originals = defaultdict(int)
@@ -228,6 +234,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["originals"] = dict(sorted(originals.items()))
     info["cusips"] = len(cus)
     info["figi_types"] = I.type_counts(cus, figi.d)
+    info["prefix"] = I.prefix_counts(cus, figi, F.classify(I.info(cus, figi.d, prof.d)), today)
 
     os.makedirs(OUT, exist_ok=True)
     if missing:
@@ -285,13 +292,20 @@ def status_text(st):
              i["scan"], i["lo"], i["Q"], "yes" if st.get("complete") else "NO", i.get("minutes")),
          "data sets read: %d (windows %s)" % (len(i.get("datasets") or []), ", ".join(
              "%s..%s" % tuple(s) for s in i.get("datasets") or []) or "none"),
-         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s; left out as not readable %s)" % (
+         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s; left out as not readable: %s of "
+         "this scan's EDGAR days, %s stored in all)" % (
              i.get("filings_ds"), i.get("filings_edgar"), i.get("through"), i.get("edgar_candidates", "-"),
-             i.get("edgar_unreadable")),
+             i.get("edgar_unreadable"), i.get("edgar_unreadable_all")),
          "CUSIPs of kept filings: %s; matched to a stock: %s; issuer and company name share no word: %s" % (
              i.get("cusips"), i.get("stock_cusips", "-"), i.get("name_mismatch", "-")),
          "CUSIPs by OpenFIGI security type: " + (", ".join("%s %d" % kv for kv in (i.get("figi_types") or {}).items())
                                                  or "none")]
+    for k, d in (i.get("prefix") or {}).items():
+        L.append("identifiers starting with a %s: %d; matched to a stock %d, known but not a stock %d, unknown %d, "
+                 "not looked up %d, refused so far %d" % (k, d["all"], d["stock"], d["not a stock"], d["unknown"],
+                                                        d["not looked up"], d["refused"]))
+    if i.get("lookup_stop"):
+        L.append("look-ups stopped: %s" % i["lookup_stop"])
     if not st.get("complete"):
         L += ["", "MISSING (no signal written):"] + ["- " + m for m in i.get("missing") or []]
         return "\n".join(L)

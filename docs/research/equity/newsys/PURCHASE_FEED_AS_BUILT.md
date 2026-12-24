@@ -176,3 +176,36 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    identifiers and 2,510 company profiles still to read. Run 51551555541 read the profiles and stopped at the same
    6,263: the look-up breaks at the first request OpenFIGI refuses as a whole, and the identifiers left start with a
    letter (CINS numbers). Spec section 12; fixed in feed-1.2.0 by the builder.
+3. feed-1.2.0 (builder, spec sections 12 and 11.5):
+   - 12.1 `ids.id_type`: an identifier of 9 letters or digits that starts with a letter goes as `ID_CINS`, one that
+     starts with a digit as `ID_CUSIP` (both with exchCode US); nothing after the look-up changed.
+   - 12.2 `ids.openfigi_post` tells three outcomes apart: answered (a list); the request refused as such (HTTP 400 or
+     413: `BAD`); a stop that ends the run's look-ups, with one reason word of `ids.STOPS` (rate-limit after the
+     retries, key for 401/403, server for 5xx after retries, network, other). `resolve_figi` splits a `BAD` request
+     in two down to single identifiers; a single identifier refused counts one refusal, at most one a run
+     (`Cache.refused_on`), three = unknown for good. A stop writes nothing and its word goes into the status line
+     "look-ups stopped: <word>"; the budget ending the look-ups is the word "budget".
+   - 12.3 status, counts only: identifiers starting with a digit / a letter, each with matched to a stock, known but
+     not a stock, unknown, not looked up yet, refused so far (`ids.prefix_counts`; "not looked up" is added so the
+     columns add up).
+   - 11.5 `sec13f.edgar_filing` returns a reason word for every failure it can tell apart (index unreachable, index
+     not readable, no cover page, cover page unreachable / not readable, table unreachable / not readable);
+     `update_edgar` keeps `edgar/_fails.json.gz` {accession: [reason, runs]}; the same reason at FAIL_RUNS = 3 runs
+     stores the filing as not readable (with its filing date and the reason); another reason starts the count
+     again. Outage rule (mine, see below): in a run where at least 4 reads were tried and most failed as
+     "unreachable", unreachable failures of that run are not counted. "Not readable" records carry the filing date;
+     the status prints the count of this scan's EDGAR days beside the count of every stored record.
+   - Tests for the checker's re-read: S06 (report type dropped at three places: the cover-page reader, the filing,
+     the stored record; a notice read from EDGAR is never used), N04c (pickers only from Q-8), N13 (not-readable
+     count by scan, end to end). Fake OpenFIGI answering `BAD` for any request with a letter-first identifier sent
+     as ID_CUSIP (or a digit-first one as ID_CINS) and for any request holding a poisoned identifier: a unit case
+     (idType per identifier, split to the single identifier, one refusal a run, unknown at the third run, stops
+     with their words, prefix counts) and an end-to-end case (run 1 incomplete with only that identifier left,
+     complete at run 3). `openfigi_post` checked on a fake HTTP layer for every status code.
+   - Checks 6,874. Mutants: desks/feed.py 70 of 70, sec13f.py 25 of 25, ids.py 26 of 26, run.py 19 of 19 (a copy
+     counts only when a check fails; a crash is printed and not counted).
+   - desks/feed.py: only VERSION changed (N04c needed a test, not a code change). Its sha256 therefore changed:
+     a4c1cbfb02ac5577327a85ea20a76647b3bd20023b3b281c710c72975dc8d85e.
+   - Needs the lead's ruling: (a) the outage rule is not in the spec; without it an SEC outage over three runs would
+     store every EDGAR filing of the scan as not readable; (b) "the same way" read as the same reason word,
+     whatever the day; a filing that fails twice in one day counts two runs.

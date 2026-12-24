@@ -245,59 +245,67 @@ def parse_infotable(b):
 
 def edgar_filing(net, cik, accn, filed):
     """store dict of one EDGAR 13F-HR filing; UNREADABLE when the folder index was read and holds no information
-    table, or the table has no row while the cover page reports rows; None for any other failure (next run)"""
+    table, or the table has no row while the cover page reports rows; for any other failure the reason (a string),
+    tried again at the next run (update_edgar stores it as not readable after FAIL_RUNS runs, spec 11.5)"""
     base = FOLDER.format(cik=int(cik), nodash=accn.replace("-", ""))
     idx = net.get(base + "index.json")
     if not idx:
-        return None
+        return "index unreachable"
     try:
         names = [i.get("name", "") for i in (json.loads(idx).get("directory") or {}).get("item", [])]
     except (ValueError, AttributeError):
-        return None
+        return "index not readable"
     xmls = [n for n in names if n.lower().endswith(".xml")]
     prim = next((n for n in xmls if n.lower() == "primary_doc.xml"), None)
     if not [n for n in xmls if n != prim]:
         return UNREADABLE                                # the folder holds no file that could be the table
     if not prim:
-        return None
+        return "no cover page"
     pb = net.get(base + prim)
     if not pb:
-        return None
+        return "cover page unreachable"
     try:
         per, rtype, total = parse_primary(pb)
     except ET.ParseError:
-        return None
+        return "cover page not readable"
     table = None
     for n in xmls:
         if n == prim:
             continue
         b = net.get(base + n)
         if not b:
-            return None
+            return "table unreachable"
         try:
             table = parse_infotable(b)
         except ET.ParseError:
-            return None
+            return "table not readable"
         if table is not None:
             break
     if table is None or (not table and (total or 0) > 0):
         return UNREADABLE
     f = F.Filing.make(accn, cik, per, filed, F.ORIGINAL, rtype, table, src="edgar")
     rows = {accn: [[c, n, v] for c, n, v in zip(f.cusips, f.names, f.values)]} if f.kept else {}
-    return {"subs": [[accn, f.cik, per, filed, F.ORIGINAL, rtype, f.ncusip, f.total, f.kept]], "rows": rows}
+    return {"subs": [[accn, f.cik, f.period, filed, f.form, f.rtype, f.ncusip, f.total, f.kept]], "rows": rows}
+
+
+FAIL_RUNS = 3                        # the same failure at three runs: stored as not readable (spec 11.5)
 
 
 def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
     """read the 13F-HR filings of managers in ciks filed in (d0, d1] that are not in a data set (have = accession
-    numbers already known); returns (listed, read now, still to read)"""
+    numbers already known); returns (listed, read now, still to read). A read that fails in the same way at
+    FAIL_RUNS runs is stored as not readable. Outage rule: when most reads of a run (at least 4) find a file
+    unreachable, unreachable failures of that run are not counted."""
     todo = []
     for y, q in index_quarters(d0, d1):
         b = net.get(FULL_INDEX.format(y=y, q=q))
         if b is None:
             return None
         todo += parse_form_index(b.decode("latin-1"), d0, d1, ciks)
-    listed, done = len(todo), 0
-    left = 0
+    fpath = os.path.join(edgar_dir, "_fails.json.gz")
+    fails = read_gz(fpath) or {}
+    listed, done, left = len(todo), 0, 0
+    failed = []
     for cik, accn, fd in todo:
         if accn in have:
             continue
@@ -308,10 +316,30 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
             left += 1
             continue
         st = edgar_filing(net, cik, accn, fd)
-        if st is None:
+        if isinstance(st, str):
+            failed.append((accn, fd, st))
+            continue
+        if st.get("unreadable"):
+            st = dict(st, filed=fd)
+        write_gz(path, st)
+        fails.pop(accn, None)
+        done += 1
+    tried = done + len(failed)
+    outage = tried >= 4 and sum(1 for _, _, w in failed if w.endswith("unreachable")) * 2 > tried
+    for accn, fd, why in failed:
+        if outage and why.endswith("unreachable"):
             left += 1
             continue
-        write_gz(path, st)
-        done += 1
+        old = fails.get(accn)
+        n = old[1] + 1 if old and old[0] == why else 1
+        if n >= FAIL_RUNS:
+            write_gz(os.path.join(edgar_dir, accn + ".json.gz"), dict(UNREADABLE, filed=fd, why=why))
+            fails.pop(accn, None)
+            done += 1
+        else:
+            fails[accn] = [why, n]
+            left += 1
+    if fails or os.path.exists(fpath):
+        write_gz(fpath, fails)
     log("  EDGAR: %d filings listed, %d read now, %d still to read" % (listed, done, left))
     return listed, done, left
