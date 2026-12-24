@@ -1316,6 +1316,41 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   the builder's own tests or it is no test of the checker (the first plant was caught by the truncation test); the
   checker's finds were test gaps, the seal and printing leaks, never timing; branch an agent's clone from the commit
   that already holds the registration files; `isolation: worktree` is denied here (separate clones under /tmp).
+- STATUS 2026-12-24 (later; STUDY QUEUED + LIVE PURCHASE FEED BUILT; read after the first 2026-12-24 status): USER
+  2026-12-24: "ok go". STEP 2: runner lib\eq_wf.py written and read back identical (sha256 6f974c79...ec8a; the lib
+  folder holds no folder, second copy or compiled file named eq_wf / eq_rev); eq_wf_pull_v1, v1b, v1c QUEUED
+  2026-12-23 23:43 PC time (the PC clock is UTC-7); the runner logged in to WRDS and started eq_wf_pull_v1 at 23:45.
+  The PC then LEFT THE BRIDGE about 01:00 PC time (probably asleep: a sleeping PC pauses the pull; it is resumable
+  and the runner goes on at wake). NEXT FOR STEP 2: read ...\runner\results\eq_wf_pull_v1*.txt (row counts, "ALL
+  PULLS COMPLETE"; queue a v1d copy if a set is still missing), THEN queue tools/wrdsq/jobs/eq_wf_v1.json (ONE run),
+  then the pooled result note, A21 item 7, T007 result and the section-8 reading. Do NOT list the results folder
+  (about 120 files); stage the files by name.
+  STEP 3 (live purchase feed) BUILT, CHECKED, REHEARSAL STARTED: spec newsys/PURCHASE_FEED_SPEC_v1.md (sections
+  1-11; amendments 1-2; every code-level choice that settles which purchases count was logged in newsys/CHANGES.md
+  BEFORE the study's report existed). Code = package `desks/` feed-1.1.0: desks/feed.py (the registered rules, pure
+  functions; sha256 e78bbe4caf397c64...), sec13f.py (SEC 13F data sets + EDGAR for the days after the newest data
+  set), ids.py (CUSIP -> OpenFIGI type and ticker -> SEC company -> SIC and 10-K; append-only cache, only a match is
+  final, other entries read again after 30 days), run.py (`python -m desks.run feed --scan YYYY-MM-DD`, `status`);
+  tests/desk_feed_smoke.py (5,223 checks; planted-fault lists for all four files, 118 of 118 fail; in run_tests);
+  as built newsys/PURCHASE_FEED_AS_BUILT.md. Signals per month-end scan: P0 (new 1%+ purchase by any picker), P1
+  (by a specialist in its home sector), exits X0 / X1, 24-month forms, P2 "cannot be computed" (not built: needs a
+  record from public prices). Rules: picker = 5-150 stocks, $100m+, filed the quarter before, 8 earlier passes in
+  the 24 quarter-ends before q (32 read); stocks = OpenFIGI type Common Stock or REIT of a 10-K filer with a SIC
+  sector (screens/ver.py broad_sector); "held before" by company, issuer code or name; signal on at scans q+2..q+13.
+  CHECK newsys/CHECK_FEED_2026-12-24.md: Opus builder (2 rounds, about 0.8M tokens); Fable-high checker on a copy
+  with three planted defects (not told): 3 of 3 found; real findings fixed in feed-1.1.0 (a "no" in the company
+  cache was final for ever; a running signal could switch off when the history window moved; 33 of the checker's 55
+  planted faults passed the first test); re-read: APPROVED TO REHEARSE, the checker's own rebuild agrees in 160 of
+  160 cases and picker status is the same at every scan in 576 of 576 runs. REHEARSAL = workflow
+  .github/workflows/desk_feed_dry.yml (by hand: `gh workflow run desk_feed_dry.yml --ref main [-f scan=YYYY-MM-DD]
+  [-f budget=MINUTES]`; resumable through its own Actions cache `desk-feed-v1-`; counts-only status: `git fetch
+  origin desk-feed-dry && git show origin/desk-feed-dry:status.md`). The tables that name managers and companies
+  stay in the workflow cache (never committed). OPEN BEFORE THE FIRST LIVE MONTH (spec 11.5-11.6): feed-1.2.0 (cap
+  on EDGAR reads that never heal, "not readable" by scan, three tests), a durable store (OPEN-L: the Actions cache
+  is deleted after 7 days without use), a read of the first complete rehearsal (file layouts, security types, name
+  mismatches, unit flags, run time). Without an OPENFIGI_API_KEY secret the CUSIP look-ups take several 240-minute
+  runs (re-run the workflow until the status says complete). NEXT (plan steps 4-5, not started): hard-technology
+  judgment from a tool-less workflow, combiner + paper portfolio, OPEN-W and OPEN-R before the first live month.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
