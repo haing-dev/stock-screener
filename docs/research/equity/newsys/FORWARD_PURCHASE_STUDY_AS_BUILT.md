@@ -1,9 +1,33 @@
-# Forward purchase study: as built (eq_wf 1.0.0, 2026-12-24, before any pull)
+# Forward purchase study: as built (eq_wf 1.0.1, 2026-12-24, before any pull)
 
-Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.0), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
+Module `tools/equity/wrds/eq_wf.py` (VERSION eq_wf-1.0.1), smoke test `tests/eq_wf_smoke.py` (in tests/run_tests.py),
 jobs `tools/wrdsq/jobs/eq_wf_pull_v1.json` (pull, budget 6,000 s, re-run until "ALL PULLS COMPLETE") and
 `eq_wf_v1.json` (report; refuses while any data set is missing). Spec: FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007).
-Built by a builder agent on invented data only; not yet independently checked; no seal entry (the lead writes it).
+Built by a builder agent on invented data only. 1.0.0 was checked independently (CHECK_EQ_WF, APPROVED WITH
+CORRECTIONS); 1.0.1 applies the corrections below. No seal entry yet (the lead writes it with the 1.0.1 hash).
+
+## Changed after the check (1.0.1)
+- S1: loose count limit n_lo <= 200 (NLO_MAX). n_lo counts holdings in the 2,900 largest lines whether or not they
+  have a GICS sector, while the exact test counts only lines with a sector; a filer with 150 sector lines and some
+  lines without a sector would fail a limit of 150. 200 leaves a margin of 50 such lines. The line "exact passes
+  outside the loose test (should be 0)" is gone (it could not show a miss); PLUMBING now prints the loose passes
+  inside the margins (n_lo 151-200; v_hi from $95m to under $100m) and the exact passes near the boundaries (more
+  than 140 stocks; book under $110m), so the size of the grey zone is seen.
+- S2: tests. Every registered constant and boundary is pinned by a hand case; 27 copies of eq_wf with a planted fault
+  (timing of the following and of the exits, the 12-month window, >= 20 positions, the line ranges, 50% / 70%, 1%,
+  the event halves, fdate = rdate in both queries, the loose superset, the interval by quarter, the too-few bars,
+  T_BAR, the 60 months, and the four earlier look-ahead mutants) all fail the smoke test.
+- S3: pull() keeps only the wf_m sets in memory; the existence of every other set is tested by loading it and
+  dropping it at once (the runner's load is the only existence test, as in eq_rev).
+- Spec amendment 1 (section 11): a candidate signal has a reading only if its calendar line keeps at least 60 months
+  (MIN_MONTHS; the report says so when it does not); "both halves" = halves of the kept calendar months (as built);
+  if both candidates show an edge the report says it is one finding, not two; the two new limits are in LIMITS.
+- N2: error text masks every digit run and CUSIP-like token. N3: a "too few" line prints no counts. N4: see "Too few"
+  below. N5: PLUMBING prints how many purchases and exits have no own return in at least one of their 12 months.
+  N7: report() catches any error, prints only "REPORT FAILED: <cleaned text>" and raises RuntimeError("REPORT
+  FAILED") so the job ends as failed without data in the message.
+- The three MUST findings of the check (M1-M3) were planted in the checker's copy and are not in this code; the new
+  hand cases catch each of them.
 
 ## Needs the lead's ruling
 1. **Seal rule vs "import eq_rev".** The brief requires eq_wf to import eq_rev and call its functions. seal_check
@@ -44,12 +68,11 @@ Built by a builder agent on invented data only; not yet independently checked; n
   line by number, as eq_rev). Quarter-end price = ref_msf `prc` (abs(mthprc)), the field eq_rev's rev_fac holds.
 - **Two-stage pull with a loose server test.** s34 is filtered and aggregated on the server, one quarter-end per query.
   Stage 1 (wf_m) counts every filer's holdings in the 3,300 largest US-incorporated common lines with price >= $1
-  (n_hi, value v_hi) and in the 2,900 largest (n_lo). Loose pass = n_hi >= 5, n_lo <= 150, v_hi >= $95m. With the same
-  CRSP lines as ref_msf this is a superset of the exact test (exact set lies between the two rankings); the margins
-  cover small differences in the line population. Stage 2 (wf_h) pulls the holdings of the filers that pass loosely at
+  (n_hi, value v_hi) and in the 2,900 largest (n_lo). Loose pass = n_hi >= 5, n_lo <= 200, v_hi >= $95m. With the same
+  CRSP lines as ref_msf this is a superset of the exact test (exact set lies between the two rankings; n_lo may count
+  lines without a sector, hence the margin of 50); the margins cover small differences in the line population. Stage 2 (wf_h) pulls the holdings of the filers that pass loosely at
   q - 1, q or q + 1, so every exact pass, the quarter before every picker quarter and every earlier passing quarter is
-  present. The report prints the count of exact passes outside the loose test (true by construction on pulled filers;
-  the guarantee rests on the margins).
+  present. The guarantee rests on the margins; PLUMBING prints the grey zones (see "Changed after the check").
 - **Horizons 3, 6 and 24 months** are not in eq_rev's OUTC. eq_rev.add_outcomes is called unchanged with a temporary
   OUTC (windows (2, h) for purchases, (5, h) for exits), restored afterwards. The 12-month window equals OUTC["12f"].
 - **Exits are measured from the quarter-end before q** (matched group and windows of the row where the stock was in
@@ -61,8 +84,9 @@ Built by a builder agent on invented data only; not yet independently checked; n
 - **Event tables.** "Purchases" = events in the line's quarter range; statistics on those with a 12-month excess.
   Beat = place inside the matched group above 0.5 (eq_rev). The best-tenth share is printed "-" when the summed excess
   is not positive (undefined). Halves of purchase quarters: to 2018-12, from 2019-03.
-- **Too few** applies to every printed line (halves included); a difference needs both legs above the bar; a candidate
-  signal printed "too few" counts as "edge not shown".
+- **Too few** applies to every event-table line (each half line too) and to a calendar line AS A WHOLE (its two halves
+  are not tested apart); a difference needs both legs above the bar; a candidate signal printed "too few", or with
+  fewer than 60 kept months, counts as "edge not shown". A too-few line prints "too few" only.
 - **Thirds** = ceil(rank / n x 3) among the pickers with a record at q (n = 5 gives 1 / 2 / 2).
 - **Home sector ties** go to the lower GICS sector code.
 
@@ -92,7 +116,7 @@ holding rows (int32 / float64, about 0.5-1 GB) plus merges: peak 3-5 GB; 10-30 m
 | Section 8 reading | SECTION 8 READING (case A or B in words, with the weights) |
 | Section 7 (counts only, too few) | every block; PLUMBING prints counts of filer-quarters, passes, pickers by year, purchases and exits |
 
-## Tests (tests/eq_wf_smoke.py, about 890 checks, ~20 s)
+## Tests (tests/eq_wf_smoke.py, 1,479 checks, about 1 minute)
 Picker test (5 / 150 stocks, $100m, prior quarter filed, 8 earlier passing quarter-ends not consecutive, a filing
 without stock-set holdings counts as filed); NEW1 and exits (raw rows without a price count as held); home sector from
 earlier quarters only; record boundary p + 14 <= q on both sides and a future winner not ranked early; shrink; thirds;
@@ -101,4 +125,8 @@ section-8 rule (one, both, neither, t >= 2 with one half negative); pull (server
 text with numbers masked); report end to end on an invented market (planted specialist edge -> case A; no filer number,
 CRSP line or investor name printed); states up to 2018-06 unchanged when every input ends there. Mutation check: the
 hand cases fail on four copies of eq_wf with planted look-ahead (home sector reads q; record lag 11 months; q counted
-among the earlier quarters; held-before read at q).
+among the earlier quarters; held-before read at q). 1.0.1 adds: timing of purchases and exits (months q+3..q+14,
+windows against a direct product), 20 / 19 positions, line ranges, 50% / 70% and 1% inclusive, $100m inclusive,
+both SQL texts read the first filed version, the loose superset on constants and invented filers, the interval by
+purchase quarter on data with a quarter effect, too-few lines without counts, MIN_MONTHS, the cleaned report
+failure, a resumed pull holding no stored set but the wf_m ones; 27 of 27 mutants caught.

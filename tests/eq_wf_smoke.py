@@ -8,8 +8,8 @@
    record from windows ended by q only (p + 14 months <= q, both sides of the boundary; good purchases in the future
    are not known); shrink formula; thirds; calendar portfolio by hand (months with < 20 positions left out and
    counted); monthly excess against a direct computation; the too-few rule; the section-8 rule.
-4. Mutation check: the hand cases FAIL on copies of eq_wf with look-ahead planted (home sector reads q, record lag 11,
-   q counted among the earlier quarters).
+4. (now part 7) Mutation check: the hand cases FAIL on copies of eq_wf with a planted fault (look-ahead, timing,
+   boundaries, constants, the two SQL texts, the loose superset, the interval, the too-few bars, T_BAR, MIN_MONTHS).
 6. seal_check: an exempt module may import eq_rev only when declared (imports_exempt), when eq_rev has its own entry
    and when eq_rev's file has its registered hash (temporary copies of the exempt file, never the real one).
 5. End to end on an invented market: report() runs, refuses while a pull is missing, finds a planted specialist edge,
@@ -53,12 +53,22 @@ shared = (mine & rev) - {"pull", "report", "build", "books", "_needed", "_clean"
 ok(not shared, "eq_wf redefines eq_rev functions: %s" % sorted(shared))
 imps = {a.name for n in tree.body if isinstance(n, ast.Import) for a in n.names}
 ok("eq_rev" in imps, "eq_wf must import eq_rev")
-ok(W.VERSION == "eq_wf-1.0.0", "version")
-ok((W.NMIN, W.NMAX, W.VMIN, W.NEARLIER) == (5, 150, 1e8, 8), "section 3 constants")
-ok(W.W1 == 0.01 and W.START == 2 and W.HORIZONS == (3, 6, 12, 24, 36), "section 4 constants")
-ok((W.SPEC_A, W.SPEC_B, W.REC_N, W.SHRINK, W.REC_LAG) == (0.5, 0.7, 8, 20, 14), "section 5 constants")
-ok((W.MIN_POS, W.NW_LAGS, W.TOO_FEW_N, W.TOO_FEW_M, W.T_BAR) == (20, 6, 30, 10, 2.0), "sections 6-8 constants")
-ok(W.P_ALL == (201112, 202409) and W.P_REC == (201312, 202409), "purchase quarter ranges")
+ok(W.VERSION == "eq_wf-1.0.1", "version")
+
+
+def hand_pins(Wm):
+    ok((Wm.NMIN, Wm.NMAX, Wm.VMIN, Wm.NEARLIER) == (5, 150, 1e8, 8), "section 3 constants")
+    ok(Wm.W1 == 0.01 and Wm.START == 2 and Wm.HORIZONS == (3, 6, 12, 24, 36), "section 4 constants")
+    ok((Wm.SPEC_A, Wm.SPEC_B, Wm.REC_N, Wm.SHRINK, Wm.REC_LAG) == (0.5, 0.7, 8, 20, 14), "section 5 constants")
+    ok((Wm.MIN_POS, Wm.NW_LAGS, Wm.TOO_FEW_N, Wm.TOO_FEW_M, Wm.T_BAR) == (20, 6, 30, 10, 2.0), "sections 6-8")
+    ok(Wm.MIN_MONTHS == 60, "spec amendment 1: 60 kept months")
+    ok(Wm.P_ALL == (201112, 202409) and Wm.P_REC == (201312, 202409), "purchase quarter ranges")
+    ok((Wm.HALF1_END, Wm.HALF2_START) == (201812, 201903), "event-table halves")
+    ok((Wm.QM0, Wm.QM1, Wm.QH0, Wm.QH1) == (200912, 202412, 200912, 202409), "quarter-ends pulled")
+    return True
+
+
+hand_pins(W)
 print("1. imports eq_rev, no copied function, registered constants: OK")
 
 # ---------------------------------------------------------------------------------------------------- 2. pull()
@@ -69,7 +79,7 @@ def mk_sql(fail_h=False):
     def sql(q):
         queries.append(q)
         if q.startswith("/* eqwf m"):
-            ok("from tfn.s34" in q and "fdate = rdate" in q and "shares > 0" in q and "group by mgrno, cusip" in q,
+            ok("from tfn.s34" in q and "where fdate = rdate and rdate = '" in q and "shares > 0" in q and "group by mgrno, cusip" in q,
                "s34 filtered and aggregated on the server")
             d = re.search(r"rdate = '(\d{4}-\d{2}-\d{2})'", q).group(1)
             ok(q.count("rdate = '") == 1, "one quarter-end per query")
@@ -79,6 +89,8 @@ def mk_sql(fail_h=False):
                                  "v_hi": [3e8 + ym, 1e9]})
         if q.startswith("/* eqwf h"):
             ok(q.count("rdate = '") == 1 and "mgrno in (111111)" in q, "holdings only of loose-pass filers")
+            ok("where fdate = rdate and rdate = '" in q and "shares > 0" in q and "group by mgrno, cusip" in q,
+               "h query: first filed version, filtered and aggregated on the server")
             if fail_h:
                 raise RuntimeError("relation error near mgrno 111111 permno 55555")
             return pd.DataFrame({"mgrno": [111111], "permno": [1], "sh": [1.0]})
@@ -116,6 +128,67 @@ del store["ref_msf"]
 plines.clear()
 W.pull(mk_sql(), lambda n, d: store.__setitem__(n, d), load_mem, lambda *a: plines.append(" ".join(map(str, a))))
 ok(not queries and "stored eq_ref data sets missing: ref_msf" in "\n".join(plines), "reused data sets are not pulled")
+ce = W._clean(RuntimeError("bad value for mgrno 110 cusip G1151C10 near 7"))
+ok("110" not in ce and "G1151C10" not in ce and "1151" not in ce and not re.search(r"\d", ce.split(":", 1)[1]),
+   "error text masks every digit run and CUSIP-like tokens: " + ce)
+
+
+def hand_sql(Wm):
+    """both queries read the first filed version of one quarter-end (run through pull with a mock sql)"""
+    st, qs_ = {n: pd.DataFrame({"x": [1]}) for n in Wm.REUSE}, []
+
+    def sq(q):
+        qs_.append(q)
+        if q.startswith("/* eqwf m"):
+            return pd.DataFrame({"mgrno": [7], "nall": [9], "n_hi": [9], "n_lo": [9], "v_hi": [2e8]})
+        return pd.DataFrame({"mgrno": [7], "permno": [1], "sh": [1.0]})
+
+    def ld(n):
+        if n not in st:
+            raise KeyError(n)
+        return st[n]
+    Wm.pull(sq, lambda n, d: st.__setitem__(n, d), ld, lambda *a: None, budget=10 ** 9)
+    for q in qs_:
+        ok(q.count("where fdate = rdate and rdate = '") == 1 and "shares > 0" in q, "first filed version: " + q[:20])
+    ok(len(qs_) == 121, "121 queries")
+    return True
+
+
+hand_sql(W)
+
+
+def hand_loose(Wm):
+    """the loose server test is a superset of the exact one: on the constants and on invented filers"""
+    ok(Wm.LOOSE_V <= Wm.VMIN and Wm.NLO_MAX >= Wm.NMAX + 50, "loose bars outside the exact ones (value, count)")
+    ok(Wm.LOOSE_RANK_HI >= R.CFG["top_b"] >= Wm.LOOSE_RANK_LO, "rank bands around the 3,000 stock set")
+    m = pd.DataFrame({"n_hi": [150, 150, 151, 151, 5, 4, 160], "n_lo": [150, 150, 151, 200, 5, 4, 201],
+                      "v_hi": [1e8, 1.02e8, 1.5e8, 1.5e8, 1e8, 1e9, 1e9]})
+    ok(list(Wm.loose_pass(m)) == [True, True, True, True, True, False, False],
+       "invented filers at $100m / $102m and 150 / 151 / 200 names pass loosely: %s" % list(Wm.loose_pass(m)))
+    return True
+
+
+hand_loose(W)
+
+# pull keeps only the wf_m sets in memory on a resumed run
+import gc  # noqa: E402
+import weakref  # noqa: E402
+alive, peak = weakref.WeakSet(), [0]
+
+
+def ld_track(n):
+    if n not in store:
+        raise KeyError(n)
+    gc.collect()
+    peak[0] = max(peak[0], len(alive))
+    d_ = store[n].copy()
+    if not n.startswith("wf_m_"):
+        alive.add(d_)
+    return d_
+
+
+W.pull(mk_sql(), lambda n, d: None, ld_track, lambda *a: None, budget=10 ** 9)
+ok(peak[0] <= 1, "resumed pull holds at most the set being tested, not every stored set (peak %d)" % peak[0])
 print("2. pull(): server-side s34 queries per quarter-end, resumable, reuse of eq_ref sets, masked errors: OK")
 
 # ----------------------------------------------------------------------------------------------- 3. hand cases
@@ -288,19 +361,119 @@ h1, h2 = W.halves(s)
 ok(len(h1) == 7 and len(h2) == 6 and h1.ym.max() < h2.ym.min(), "halves of the months")
 d = W.diff_series(s, s.assign(x=s.x - 0.002))
 ok(np.allclose(d.x, 0.002), "difference month by month")
-# too few
-mk = lambda n, m: pd.DataFrame({"mgrno": np.arange(n) % m, "q": 201512})  # noqa: E731
-ok(W.too_few(mk(29, 10)) and W.too_few(mk(30, 9)) and not W.too_few(mk(30, 10)), "too-few rule (30, 10)")
-# section 8
-C = lambda a, t, h1_, h2_: dict(ann=a, t=t, h1=h1_, h2=h2_)  # noqa: E731
-good, flat = C(0.03, 2.4, 0.02, 0.04), C(0.01, 0.8, 0.01, 0.01)
-ok(W.reading(good, flat)[0] == "A" and W.reading(good, flat)[2] == {"S-own": 0.40, "R-top": 0.0}, "edge for one")
-ok(W.reading(flat, good)[2] == {"S-own": 0.0, "R-top": 0.40}, "edge for the other")
-ok(W.reading(good, good)[2] == {"S-own": 0.20, "R-top": 0.20} and W.reading(good, good)[1]["purchases"] == 0.40, "both")
-ok(W.reading(flat, flat)[0] == "B" and W.reading(flat, flat)[1] == {"figures": 0.70, "judgment": 0.10,
-                                                                     "sector drivers": 0.10, "purchases": 0.10}, "none")
-ok(W.reading(C(0.05, 3.0, 0.08, -0.01), None)[0] == "B", "t >= 2 but one half negative: not shown; too few: not shown")
-ok(not W.edge_shown(C(0.05, 1.99, 0.05, 0.05)) and W.edge_shown(C(0.05, 2.0, 0.05, 0.05)), "t bar 2.0 inclusive")
+
+
+def hand_positions(Wm):
+    """a month with exactly 20 positions is kept, one with 19 is left out and counted"""
+    lg_ = []
+    for m_, npos in ((1, 20), (2, 19), (3, 25)):
+        for e_ in range(npos):
+            lg_.append((e_, R.ym_add(201512, m_), 0.01))
+    s_, dr = Wm.calendar(pd.DataFrame(lg_, columns=["ev", "ym", "x"]))
+    ok(dr == 1 and list(s_.npos) == [20, 25], "20 kept, 19 left out (%s, %d)" % (list(s_.npos), dr))
+    return True
+
+
+def hand_toofew(Wm):
+    mk = lambda n, m: pd.DataFrame({"mgrno": np.arange(n) % m, "q": 201512})  # noqa: E731
+    ok(Wm.too_few(mk(29, 10)) and Wm.too_few(mk(30, 9)) and not Wm.too_few(mk(30, 10)), "too-few rule (30, 10)")
+    ln = []
+    Wm.ev_line("5.5 Hindsight roster", mk(12, 3), "p", ln.append)
+    ok(ln == ["%-34s too few" % "5.5 Hindsight roster"], "a too-few line prints no counts: %s" % ln)
+    return True
+
+
+def hand_section8(Wm):
+    C = lambda a, t, h1_, h2_, n=120: dict(ann=a, t=t, h1=h1_, h2=h2_, n=n)  # noqa: E731
+    good, flat = C(0.03, 2.4, 0.02, 0.04), C(0.01, 0.8, 0.01, 0.01)
+    ok(Wm.reading(good, flat)[0] == "A" and Wm.reading(good, flat)[2] == {"S-own": 0.40, "R-top": 0.0}, "one")
+    ok(Wm.reading(flat, good)[2] == {"S-own": 0.0, "R-top": 0.40}, "edge for the other")
+    ok(Wm.reading(good, good)[2] == {"S-own": 0.20, "R-top": 0.20} and Wm.reading(good, good)[1]["purchases"] == 0.40,
+       "both")
+    ok("ONE finding, not two" in Wm.reading(good, good)[3], "both shown = one finding")
+    ok(Wm.reading(flat, flat)[0] == "B" and Wm.reading(flat, flat)[1] == {
+        "figures": 0.70, "judgment": 0.10, "sector drivers": 0.10, "purchases": 0.10}, "none")
+    ok(Wm.reading(C(0.05, 3.0, 0.08, -0.01), None)[0] == "B", "t >= 2 but one half negative; too few: not shown")
+    ok(not Wm.edge_shown(C(0.05, 1.99, 0.05, 0.05)) and Wm.edge_shown(C(0.05, 2.0, 0.05, 0.05)), "t bar 2.0 inclusive")
+    ok(not Wm.edge_shown(C(0.05, 3.0, 0.05, 0.05, n=59)) and Wm.edge_shown(C(0.05, 3.0, 0.05, 0.05, n=60)),
+       "60 kept months needed")
+    return True
+
+
+def hand_interval(Wm):
+    """the 90% interval resamples purchase quarters: with a strong quarter effect it is far wider than by manager"""
+    rg = np.random.default_rng(5)
+    rows_ = []
+    for k, q in enumerate(R.quarter_ends(201112, 202109)):
+        eff = rg.normal(0, 0.2)
+        for m_ in range(25):
+            rows_.append((q, m_, eff + rg.normal(0, 0.02)))
+    ev_ = pd.DataFrame(rows_, columns=["q", "mgrno", "x"])
+    for h in Wm.HORIZONS:
+        ev_["xp%d" % h] = ev_.x
+    ev_["plp12"] = 0.6
+    r_ = Wm.event_stats(ev_, "p")
+    lo_q, hi_q = R.boot_q(ev_.x.to_numpy(), ev_.q.to_numpy())
+    lo_m, hi_m = R.boot_q(ev_.x.to_numpy(), ev_.mgrno.to_numpy())
+    ok(abs(r_["lo"] - lo_q) < 1e-12 and abs(r_["hi"] - hi_q) < 1e-12, "interval = eq_rev boot_q by purchase quarter")
+    ok((hi_q - lo_q) > 3 * (hi_m - lo_m), "interval by quarter much wider than by manager")
+    return True
+
+
+def hand_spec(Wm):
+    """50% inclusive for a specialist, 70% for the second line (shares built over 8 earlier passing quarters)"""
+    res_ = {}
+    for w45 in (0.5, 0.47, 0.68, 0.75):
+        qs_ = R.quarter_ends(201003, 201206)                     # 10 quarter-ends
+        p_ = pd.DataFrame({"mgrno": 1, "q": qs_})
+        bk_ = pd.concat([pd.DataFrame({"mgrno": 1, "q": qs_, "gsector": "45", "w": w45}),
+                         pd.DataFrame({"mgrno": 1, "q": qs_, "gsector": "20", "w": (1 - w45) / 2}),
+                         pd.DataFrame({"mgrno": 1, "q": qs_, "gsector": "35", "w": (1 - w45) / 2})])
+        h_ = Wm.home_table(p_, bk_).set_index("q")
+        ok(h_.home.loc[qs_[9]] == "45", "home sector")
+        res_[w45] = (bool(h_.spec.loc[qs_[9]]), bool(h_.spec70.loc[qs_[9]]))
+    ok(res_ == {0.5: (True, False), 0.47: (False, False), 0.68: (True, False), 0.75: (True, True)},
+       "specialist 50%% / 70%% lines: %s" % res_)
+    return True
+
+
+def hand_new1_exact(Wm):
+    """NEW1 at exactly 1% of a $100m book (both inclusive); 0.9% is not"""
+    E0 = mkE()
+    base = list(range(1000, 1010))
+    H = []
+    for q in Q[:8]:
+        H += holdings(1, q, base)
+    H += holdings(1, Q[8], base, val=9.66e6)
+    H += holdings(1, Q[8], [1100], val=1e6)
+    H += holdings(1, Q[8], [1101], val=1.5e6)
+    H += holdings(1, Q[8], [1102], val=0.9e6)
+    H = pd.DataFrame(H, columns=["mgrno", "q", "permno", "sh"])
+    M = pd.DataFrame([(1, q, 10) for q in Q[:9]], columns=["mgrno", "q", "nall"])
+    bk, mq, filed, held = Wm.books(H, M, E0)
+    ok(bool(mq.set_index("q").passes.loc[Q[8]]) and mq.set_index("q").v.loc[Q[8]] == 1e8, "$100m inclusive")
+    pu_ = Wm.purchases(Wm.picker_table(mq, filed), bk, held)
+    ok(set(pu_.permno) == {1100, 1101}, "NEW1 at 1%% inclusive: %s" % sorted(pu_.permno))
+    return True
+
+
+def hand_groups(Wm):
+    """quarter ranges of the lines: 5.1 / 5.2 / 5.5 and exits of All from 2011-12, 5.3 / 5.4 / R-top exits from
+    2013-12, all to 2024-09"""
+    qq = [201109, 201112, 201309, 201312, 202409, 202412]
+    d_ = pd.DataFrame({"q": qq, "mgrno": 1, "spec": True, "spec70": True, "home": "45", "gsector": "45",
+                       "rgroup": "top", "roster": True})
+    G_ = {lab: sorted(ev_.q) for lab, ev_, _ in Wm.groups_of(d_, d_)}
+    for lab in ("5.1 All", "5.2 S-own (50%)", "5.2 S70-own (70%)", "5.5 Hindsight roster", "5.6 Exits All",
+                "5.6 Exits S-own"):
+        ok(G_[lab] == [201112, 201309, 201312, 202409], "%s range %s" % (lab, G_[lab]))
+    for lab in ("5.3 R-top", "5.4 S-own and R-top", "5.6 Exits R-top"):
+        ok(G_[lab] == [201312, 202409], "%s range %s" % (lab, G_[lab]))
+    return True
+
+
+for f in (hand_positions, hand_toofew, hand_section8, hand_interval, hand_spec, hand_new1_exact, hand_groups):
+    f(W)
 # raw holding keys and the best-tenth share
 ks = W.hkey([999999, 999999, 1, 1], [202512, 200912, 202512, 202512], [999999, 999999, 10001, 10002])
 ok(len(set(ks.tolist())) == 4 and ks.max() < 2 ** 63 - 1, "holding keys distinct, no overflow")
@@ -310,33 +483,6 @@ ok(list(W.is_held(hk, [5, 5, 5, 6], [201003, 201006, 201006, 201003], [77, 78, 7
 ok(abs(W.top_tenth_share(np.arange(1, 21)) - (20 + 19) / 210) < 1e-12 and np.isnan(W.top_tenth_share([-1, 0.5])),
    "best tenth share (undefined when the sum is not positive)")
 print("3b. calendar portfolio by hand, halves, differences, too-few rule, section-8 rule: OK")
-
-# ---------------------------------------------------------------------------------------- 4. mutation check
-MUTANTS = [("home sector reads q", "rolling(NEARLIER, min_periods=NEARLIER).mean().shift(1)",
-            "rolling(NEARLIER, min_periods=NEARLIER).mean()", hand_home),
-           ("record lag 11 months", "REC_N, SHRINK, REC_LAG = 8, 20, 14", "REC_N, SHRINK, REC_LAG = 8, 20, 11",
-            hand_record),
-           ("q among the earlier quarters", 'p["k_before"] = p.groupby("mgrno").cumcount()',
-            'p["k_before"] = p.groupby("mgrno").cumcount() + 1', hand_picker),
-           ("held-before read at q", "return b[~is_held(held, b.mgrno, qprev, b.permno)]",
-            "return b[~is_held(held, b.mgrno, b.q, b.permno)]", hand_new1_exit)]
-src = open(SRC).read()
-tmp = tempfile.mkdtemp(prefix="wfmut_")
-for k, (what, a, b, check) in enumerate(MUTANTS):
-    ok(src.count(a) == 1, "mutation anchor not found once: " + what)
-    path = os.path.join(tmp, "eq_wf_mut%d.py" % k)
-    with open(path, "w") as f_:
-        f_.write(src.replace(a, b))
-    spec = importlib.util.spec_from_file_location("eq_wf_mut%d" % k, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    try:
-        check(mod)
-        caught = False
-    except AssertionError:
-        caught = True
-    ok(caught, "the hand cases did not catch the planted look-ahead: " + what)
-print("4. hand cases fail on %d copies with planted look-ahead: OK" % len(MUTANTS))
 
 # ------------------------------------------------------------------------------------------ 5. end to end
 rng = np.random.default_rng(20261224)
@@ -484,7 +630,11 @@ txt = "\n".join(lines)
 ok(res is not None and "report: done" in txt, txt[-800:])
 ok(W.VERSION in lines[0] and re.search(r"sha256 of this file: [0-9a-f]{64}", lines[0]), "version and own sha256 on top")
 ok("rows dated later dropped unread" in txt and not re.search(r"\(0 rows dated later", txt), "seal cut at 2025-12")
-ok("exact passes outside the loose test (should be 0): 0" in txt, "loose test is a superset")
+ok("loose passes inside the margins: n_lo 151-200: 60; v_hi from $95m to under $100m: 0" in txt, "grey zones printed")
+ok("exact passes near the boundaries: more than 140 stocks 0; book under $110m 0" in txt, "near-boundary counts")
+ok("purchases with no own return in at least one of their 12 months (sector fill used): 0; exits: 0" in txt,
+   "sector-fill counts printed")
+ok("too few (" not in txt, "too-few lines print no counts")
 for mg, _, _ in MGR:
     ok(str(mg) not in txt, "a filer number in the output")
 for p_ in permno:
@@ -598,6 +748,119 @@ okr, msr = SC.check_job(os.path.join(JOBS, "eq_rev_v1.json"), SC.DEFAULT_LIBS)[:
 ok(okr, "eq_rev_v1 still passes under the real exempt file")
 print("6. seal_check: declared import of an exempt module with a matching hash passes; undeclared, changed file or "
       "no own entry refused: OK")
+
+
+# ------------------------------------------------------------------- 7. report failure, timing, mutation check
+def bad_load(n):
+    d_ = make_load()(n)
+    if n == "ref_msf":
+        d_ = d_.drop(columns=["prc"])
+    return d_
+
+
+fl, raised = [], None
+try:
+    W.report(bad_load, None, fl.append)
+except RuntimeError as e:
+    raised = str(e)
+ok(raised == "REPORT FAILED" and fl and fl[-1].startswith("REPORT FAILED: ") and not re.search(r"\d", fl[-1]),
+   "an error prints only its cleaned text and the job fails: %s / %s" % (raised, fl[-1:]))
+
+
+def hand_timing(Wm):
+    """purchases follow months q+3 .. q+14 from the row of q; exits the same months from the row of q - 1; the
+    windows of add_outcomes equal a direct product over those months (all own returns present on this market)"""
+    E_, rets_ = Wm.panel(B5, lambda *a: None)
+    mon_ = Wm.Monthly(E_, rets_)
+    gid, pidx = E_.gid.to_numpy(), E_.pidx.to_numpy().astype(int)
+
+    def direct(row, ym_from, k):
+        mem = np.flatnonzero(gid == gid[row])
+        a_, b_ = rets_.mi[ym_from], rets_.mi[ym_from] + k
+        grow = np.prod(1 + rets_.R[pidx[mem], a_:b_], axis=1) - 1
+        own = grow[mem == row][0]
+        return own - (grow.sum() - own) / (len(mem) - 1)
+    for q in (201203, 201809, 202306):
+        q0 = R.ym_add(q, -3)
+        rp = int(np.flatnonzero((E_.t == q).to_numpy())[5])
+        perm = int(E_.permno.iat[rp])
+        re_ = np.flatnonzero(((E_.t == q0) & (E_.permno == perm)).to_numpy())
+        ok(len(re_) == 1, "exit row")
+        re_ = int(re_[0])
+        _, YMp = mon_.matrix([rp], Wm.follow_start("p"))
+        _, YMe = mon_.matrix([re_], Wm.follow_start("e"))
+        want = [R.ym_add(q, k) for k in range(3, 15)]
+        ok(list(YMp[0]) == want, "purchase months q+3..q+14: %s" % list(YMp[0][:2]))
+        ok(list(YMe[0]) == want, "exit months q+3..q+14 from the row of q-1: %s" % list(YMe[0][:2]))
+        for h in (3, 12):
+            ok(abs(E_["xp%d" % h].iat[rp] - direct(rp, R.ym_add(q, 3), h)) < 1e-10, "xp%d = months q+3.." % h)
+            ok(abs(E_["xe%d" % h].iat[re_] - direct(re_, R.ym_add(q, 3), h)) < 1e-10, "xe%d = months q+3.." % h)
+    return True
+
+
+hand_timing(W)
+
+MUTANTS = [
+    ("home sector reads q", "rolling(NEARLIER, min_periods=NEARLIER).mean().shift(1)",
+     "rolling(NEARLIER, min_periods=NEARLIER).mean()", hand_home),
+    ("record lag 11 months", "REC_N, SHRINK, REC_LAG = 8, 20, 14", "REC_N, SHRINK, REC_LAG = 8, 20, 11", hand_record),
+    ("q among the earlier quarters", 'p["k_before"] = p.groupby("mgrno").cumcount()',
+     'p["k_before"] = p.groupby("mgrno").cumcount() + 1', hand_picker),
+    ("held-before read at q", "return b[~is_held(held, b.mgrno, qprev, b.permno)]",
+     "return b[~is_held(held, b.mgrno, b.q, b.permno)]", hand_new1_exit),
+    ("following from the quarter-end (START 0)", 'START = R.OUTC["12f"][0]', "START = 0", hand_timing),
+    ("following from 1 month", 'START = R.OUTC["12f"][0]', "START = 1", hand_timing),
+    ("12-month outcome from the quarter-end", 'win = {"p%d" % h: (follow_start("p"), h)', 'win = {"p%d" % h: (0, h)',
+     hand_timing),
+    ("exit windows 3 months early", '{"e%d" % h: (follow_start("e"), h)', '{"e%d" % h: (follow_start("p"), h)',
+     hand_timing),
+    ("exit months 3 months early", 'return START if kind == "p" else START + 3', 'return START', hand_timing),
+    ("> 20 positions", "keep = g.npos >= MIN_POS", "keep = g.npos > MIN_POS", hand_positions),
+    ("record lines from 2011-12 (groups)", "pa, pr = inr(pu, P_ALL), inr(pu, P_REC)",
+     "pa, pr = inr(pu, P_ALL), inr(pu, P_ALL)", hand_groups),
+    ("record lines from 2011-12 (constant)", "P_REC = (201312, 202409)", "P_REC = (201112, 202409)", hand_groups),
+    ("specialist at 45%", "SPEC_A, SPEC_B = 0.50, 0.70", "SPEC_A, SPEC_B = 0.45, 0.70", hand_spec),
+    ("70% line at 65%", "SPEC_A, SPEC_B = 0.50, 0.70", "SPEC_A, SPEC_B = 0.50, 0.65", hand_spec),
+    ("NEW1 at 2%", "W1 = R.NEW1_W", "W1 = 0.02", hand_new1_exact),
+    ("first event half to 2019-12", "HALF1_END, HALF2_START = 201812, 201903",
+     "HALF1_END, HALF2_START = 201912, 201903", hand_pins),
+    ("h query without fdate = rdate", "where fdate = rdate and rdate = '%(d)s' and shares > 0 and mgrno in",
+     "where rdate = '%(d)s' and shares > 0 and mgrno in", hand_sql),
+    ("m query without fdate = rdate", "where fdate = rdate and rdate = '%(d)s' and shares > 0 group by",
+     "where rdate = '%(d)s' and shares > 0 group by", hand_sql),
+    ("loose value above $100m", "LOOSE_RANK_HI, LOOSE_RANK_LO, LOOSE_V = 3300, 2900, 0.95e8",
+     "LOOSE_RANK_HI, LOOSE_RANK_LO, LOOSE_V = 3300, 2900, 1.05e8", hand_loose),
+    ("loose count limit below 150", "NLO_MAX = 200", "NLO_MAX = 140", hand_loose),
+    ("loose count limit 150 (no margin)", "NLO_MAX = 200", "NLO_MAX = 150", hand_loose),
+    ("interval by manager", "lo, hi = R.boot_q(xv, qv)", "lo, hi = R.boot_q(xv, ev.mgrno.to_numpy()[ok])",
+     hand_interval),
+    ("too-few purchases 29", "TOO_FEW_N, TOO_FEW_M = 30, 10", "TOO_FEW_N, TOO_FEW_M = 29, 10", hand_toofew),
+    ("too-few pickers 9", "TOO_FEW_N, TOO_FEW_M = 30, 10", "TOO_FEW_N, TOO_FEW_M = 30, 9", hand_toofew),
+    ("t bar 1.9", "T_BAR = 2.0", "T_BAR = 1.9", hand_section8),
+    ("60 months -> 59", "MIN_MONTHS = 60", "MIN_MONTHS = 59", hand_section8),
+    ("no minimum of months", 'if c.get("n", 0) < MIN_MONTHS:', 'if False:', hand_section8),
+]
+src = open(SRC).read()
+tmp = tempfile.mkdtemp(prefix="wfmut_")
+caught_n = 0
+for k, (what, a, b, check) in enumerate(MUTANTS):
+    ok(src.count(a) == 1, "mutation anchor not found once: " + what)
+    path = os.path.join(tmp, "eq_wf_mut%d.py" % k)
+    with open(path, "w") as f_:
+        f_.write(src.replace(a, b))
+    spec = importlib.util.spec_from_file_location("eq_wf_mut%d" % k, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        check(mod)
+        caught = False
+    except AssertionError:
+        caught = True
+    caught_n += caught
+    if not caught:
+        print("   NOT CAUGHT: " + what)
+ok(caught_n == len(MUTANTS), "mutants caught %d of %d" % (caught_n, len(MUTANTS)))
+print("7. report failure cleaned; timing q+3..q+14; mutants caught %d of %d: OK" % (caught_n, len(MUTANTS)))
 
 print("checks: %d" % NCHECK[0])
 print("WF SMOKE OK")

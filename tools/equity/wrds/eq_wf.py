@@ -29,6 +29,11 @@ record lines); returns to 2025-12 (every input cut at 2025-12-31 on load). The p
 q use only filings of q and earlier quarter-ends and outcome windows that ended by q.
 
 1.0.0 (2026-12-24): first version.
+1.0.1 (2026-12-24, after the independent check CHECK_EQ_WF, before any pull): loose count limit n_lo <= 200 (NLO_MAX,
+a true margin); PLUMBING prints the grey zones of the loose test and the near-boundary exact passes, and the purchases /
+exits that need the sector fill; spec amendment 1: a candidate needs 60 kept calendar months (MIN_MONTHS), "both
+shown" is one finding, two limits added; pull keeps only the wf_m sets in memory; error text masks every digit run and
+CUSIP-like token; a "too few" line prints no counts; report() prints only a cleaned error and fails.
 """
 import hashlib
 import math
@@ -41,7 +46,7 @@ import pandas as pd
 
 import eq_rev as R
 
-VERSION = "eq_wf-1.0.0"
+VERSION = "eq_wf-1.0.1"
 
 # ------------------------------------------------------------------------------- registered constants (spec v1)
 NMIN, NMAX, VMIN = 5, 150, 1e8          # section 3: stocks of the stock set in the book, book value
@@ -53,6 +58,7 @@ OUT_H = 12
 SPEC_A, SPEC_B = 0.50, 0.70             # 5.2
 REC_N, SHRINK, REC_LAG = 8, 20, 14      # 5.3: n >= 8, shrink weight 20, p + 14 months <= q
 MIN_POS = 20                            # section 6: months with fewer positions are left out
+MIN_MONTHS = 60                         # spec amendment 1: kept calendar months a candidate needs for a reading
 NW_LAGS = 6
 TOO_FEW_N, TOO_FEW_M = 30, 10           # section 7
 T_BAR = 2.0                             # section 8
@@ -63,13 +69,16 @@ QM0, QM1 = R.Q0, 202412                 # quarter-ends of wf_m
 QH0, QH1 = R.Q0, 202409                 # quarter-ends of wf_h
 # loose server-side test (a superset of the exact test: see the as-built note)
 LOOSE_RANK_HI, LOOSE_RANK_LO, LOOSE_V = 3300, 2900, 0.95e8
+NLO_MAX = 200                           # loose count limit: n_lo also counts lines without a GICS sector (margin 50)
 REUSE = (["ref_msf", "ref_link", "ref_gics", "ref_ff"]
          + ["ref_dv_%d" % y for y in range(R.CFG["y0"] + 1, R.CFG["y1"] + 1)])
 LIMITS = ("Limits: 13F shows long US positions at quarter-ends, about 45 days late; purchases inside a quarter are "
           "dated to its end. Similar stocks are matched on sector and size only (eq_rev), not on style. Filers that "
           "stopped filing are in the data, but s34 has gaps and late amendments are not used. The roster line is a "
           "comparison, not a test. One sample, 2011-2025, which the roster study and the scans have already looked "
-          "at in other ways.")
+          "at in other ways. A stock taken over between two quarter-ends counts as an exit whose following months "
+          "carry the sector's return; mergers, spin-offs and gaps in the 13F data make some false purchases and "
+          "exits. Both pull every line toward zero, the exit lines most.")
 
 
 def _self_sha():
@@ -81,9 +90,11 @@ def _self_sha():
 
 
 def _clean(e):
-    """error text without numbers that could identify a filer or a security (digit runs of 4+ masked)"""
+    """error text without numbers that could identify a filer or a security: CUSIP-like tokens (6-12 letters and
+    digits with at least one digit) and every digit run masked"""
     s = str(e).split("[SQL")[0].strip().splitlines()
-    return "%s: %s" % (type(e).__name__, re.sub(r"\d{4,}", "#", (s[0] if s else ""))[:160])
+    t = re.sub(r"\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{6,12}\b", "#", (s[0] if s else ""))
+    return "%s: %s" % (type(e).__name__, re.sub(r"\d+", "#", t)[:160])
 
 
 def qdate(ym):
@@ -130,7 +141,7 @@ def loose_pass(m):
     n_hi = pd.to_numeric(m.n_hi, errors="coerce").fillna(0)
     n_lo = pd.to_numeric(m.n_lo, errors="coerce").fillna(0)
     v_hi = pd.to_numeric(m.v_hi, errors="coerce").fillna(0)
-    return (n_hi >= NMIN) & (n_lo <= NMAX) & (v_hi >= LOOSE_V)
+    return (n_hi >= NMIN) & (n_lo <= NLO_MAX) & (v_hi >= LOOSE_V)
 
 
 def _needed():
@@ -140,17 +151,23 @@ def _needed():
 
 def pull(sql, save, load, out, budget=6000):
     t0 = time.time()
-    cache = {}
+    cache, present = {}, set()          # only the wf_m sets are kept (they choose the filers of wf_h)
 
     def have(name):
-        try:
-            cache[name] = load(name)
+        if name in present:
             return True
+        try:
+            df = load(name)
         except Exception:  # noqa: BLE001
             return False
+        present.add(name)
+        if name.startswith("wf_m_"):
+            cache[name] = df
+        del df
+        return True
 
     def step(name, fn):
-        if name in cache or have(name):
+        if have(name):
             return True
         if time.time() - t0 > budget:
             return False
@@ -161,7 +178,9 @@ def pull(sql, save, load, out, budget=6000):
             out("%-14s FAILED: %s" % (name, _clean(e)))
             return False
         save(name, df)
-        cache[name] = df
+        present.add(name)
+        if name.startswith("wf_m_"):
+            cache[name] = df
         out("%-14s rows %9d  cols %2d  %5.0f s" % (name, len(df), df.shape[1], time.time() - t1))
         return True
 
@@ -171,7 +190,7 @@ def pull(sql, save, load, out, budget=6000):
                                                       "rlo": LOOSE_RANK_LO, "pmin": repr(R.CFG["min_price_b"])}))
     for q in R.quarter_ends(QH0, QH1):
         nb = ["wf_m_%d" % x for x in (R.ym_add(q, -3), q, R.ym_add(q, 3)) if QM0 <= x <= QM1]
-        if not all(n in cache or have(n) for n in nb):
+        if not all(have(n) for n in nb):
             continue
         ids = set()
         for n in nb:
@@ -181,7 +200,7 @@ def pull(sql, save, load, out, budget=6000):
             step("wf_h_%d" % q, lambda q=q, ids=ids: sql(H_SQL % {"d": qdate(q), "ids": ",".join(map(str, sorted(ids)))}))
         else:
             step("wf_h_%d" % q, lambda: pd.DataFrame({"mgrno": [], "permno": [], "sh": []}))
-    left = [n for n in _needed() if not (n in cache or have(n))]
+    left = [n for n in _needed() if not have(n)]
     reuse_left = [n for n in left if n in REUSE]
     if not left:
         out("pull: ALL PULLS COMPLETE after %.0f s" % (time.time() - t0))
@@ -216,7 +235,9 @@ def load_wf(load, out):
     for q in R.quarter_ends(QM0, QM1):
         m = D["wf_m_%d" % q]
         mm.append(pd.DataFrame({"mgrno": pd.to_numeric(m.mgrno, errors="coerce"), "q": q,
-                                "nall": pd.to_numeric(m.nall, errors="coerce"), "loose": loose_pass(m).to_numpy()}))
+                                "nall": pd.to_numeric(m.nall, errors="coerce"), "loose": loose_pass(m).to_numpy(),
+                                "n_lo": pd.to_numeric(m.n_lo, errors="coerce"),
+                                "v_hi": pd.to_numeric(m.v_hi, errors="coerce")}))
     for q in R.quarter_ends(QH0, QH1):
         h = D["wf_h_%d" % q]
         hh.append(pd.DataFrame({"mgrno": pd.to_numeric(h.mgrno, errors="coerce"), "q": q,
@@ -230,12 +251,18 @@ def load_wf(load, out):
     return B, []
 
 
+def follow_start(kind):
+    """months after the row's quarter-end at which following starts: purchases from the row of q (2 months), exits
+    from the row of the quarter-end before q (5 months), so both follow months q+3 .. q+14"""
+    return START if kind == "p" else START + 3
+
+
 def outcomes(E, rets):
     """eq_rev.add_outcomes, unchanged, called with the windows of this study: purchases from the quarter-end row q
     (start 2 months later: names 'p3' .. 'p36'), exits from the row of the quarter-end before (start 5 months later,
     the same calendar months: names 'e3' .. 'e36')"""
-    win = {"p%d" % h: (START, h) for h in HORIZONS}
-    win.update({"e%d" % h: (START + 3, h) for h in HORIZONS})
+    win = {"p%d" % h: (follow_start("p"), h) for h in HORIZONS}
+    win.update({"e%d" % h: (follow_start("e"), h) for h in HORIZONS})
     keep = R.OUTC
     R.OUTC = win
     try:
@@ -436,6 +463,22 @@ class Monthly:
             X[e_[idx], k[idx]] = np.where(hit, exc[pos], np.nan)
         return X, YM
 
+    def filled(self, rows, start):
+        """per event: True when at least one of its 12 months has no own return (the sector fill is used); NaN-free
+        False for events without a window"""
+        rows = np.asarray(rows, float)
+        res = np.zeros(len(rows), dtype=bool)
+        ok = np.isfinite(rows)
+        ri = np.where(ok, rows, 0).astype(np.int64)
+        ok &= ~np.isnan(self.ep[ri]) & ~np.isnan(self.ti[ri])
+        t0 = np.where(ok, np.nan_to_num(self.ti[ri]), 0).astype(np.int64) + start
+        ok &= t0 + OUT_H <= self.rets.T - 1
+        ev = np.flatnonzero(ok)
+        if len(ev):
+            cols = t0[ev][:, None] + 1 + np.arange(OUT_H)[None, :]
+            res[ev] = ~self.rets.has[self.ep[ri[ev]].astype(int)[:, None], cols].all(axis=1)
+        return res
+
     @staticmethod
     def long(X, YM, sel):
         """long table (event, month, excess) of the selected events"""
@@ -511,7 +554,7 @@ def event_stats(ev, kind):
 
 def ev_line(label, ev, kind, out):
     if too_few(ev):
-        out("%-34s too few (%d purchases, %d pickers)" % (label, len(ev), ev.mgrno.nunique()))
+        out("%-34s too few" % label)
         return None
     r = event_stats(ev, kind)
     if "mean" not in r:
@@ -543,6 +586,8 @@ def edge_shown(c):
     vals = [c.get(k) for k in ("ann", "t", "h1", "h2")]
     if any(v is None or not np.isfinite(v) for v in vals):
         return False
+    if c.get("n", 0) < MIN_MONTHS:
+        return False
     return c["ann"] > 0 and c["t"] >= T_BAR and c["h1"] > 0 and c["h2"] > 0
 
 
@@ -558,7 +603,9 @@ def reading(c_sown, c_rtop):
                     " and ".join(shown),
                     ("the two signals share it equally (20% each)" if len(shown) == 2 else
                      "%s takes it all (40%%)" % shown[0]),
-                    ("the other signal is kept in the ledger at zero" if len(shown) == 1 else "no signal at zero")))
+                    ("the other signal is kept in the ledger at zero" if len(shown) == 1 else
+                     "no signal at zero. This is ONE finding, not two: each record is shrunk toward its own class, "
+                     "so the top third by record leans to the specialist class when specialists did well")))
         return "A", w, per, text
     w = {"figures": 0.70, "judgment": 0.10, "sector drivers": 0.10, "purchases": 0.10}
     per = {"S-own": 0.05, "R-top": 0.05}
@@ -614,6 +661,15 @@ def groups_of(pu, ex):
 
 
 def report(load, save, out):
+    """the registered report; any error prints only its cleaned text and the job fails without data in the message"""
+    try:
+        return _report(load, save, out)
+    except Exception as e:  # noqa: BLE001
+        out("REPORT FAILED: %s" % _clean(e))
+        raise RuntimeError("REPORT FAILED") from None
+
+
+def _report(load, save, out):
     out("%s report   sha256 of this file: %s" % (VERSION, _self_sha()))
     out("spec docs/research/equity/newsys/FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007); eq_rev %s imported" % R.VERSION)
     res, miss = build(load, out)
@@ -628,9 +684,13 @@ def report(load, save, out):
     out("13F filer-quarters %d; loose server test passed %d; exact book test passed %d; pickers %d (filed the "
         "quarter before and >= %d earlier passing quarter-ends)" % (
             len(lp), int(lp.loose.sum()), int(mq.passes.sum()), int(pk.picker.sum()), NEARLIER))
-    lq = set(zip(lp.mgrno[lp.loose], lp.q[lp.loose]))
-    nx = int(sum((m, q) not in lq for m, q in zip(mq.mgrno[mq.passes], mq.q[mq.passes])))
-    out("exact passes outside the loose test (should be 0): %d" % nx)
+    lz = lp[lp.loose]
+    out("loose passes inside the margins: n_lo %d-%d: %d; v_hi from $%.0fm to under $%.0fm: %d" % (
+        NMAX + 1, NLO_MAX, int(((lz.n_lo > NMAX) & (lz.n_lo <= NLO_MAX)).sum()), LOOSE_V / 1e6, VMIN / 1e6,
+        int(((lz.v_hi >= LOOSE_V) & (lz.v_hi < VMIN)).sum())))
+    ep = mq[mq.passes]
+    out("exact passes near the boundaries: more than 140 stocks %d; book under $110m %d" % (
+        int((ep.n > 140).sum()), int((ep.v < 1.1e8).sum())))
     pp = pk[pk.picker]
     out("picker manager-quarters by year: " + ", ".join("%d %d" % (y, n) for y, n in
                                                        pp.groupby(pp.q // 100).size().items()))
@@ -641,6 +701,10 @@ def report(load, save, out):
         REC_N, P_REC[0], R.fpct(rc[rc.q >= P_REC[0]].has_rec.mean())))
     out("NEW1 purchases of pickers %d (with a 12-month outcome %d); exits %d (with an outcome %d)" % (
         len(pu), int(pu["xp%d" % OUT_H].notna().sum()), len(ex), int(ex["xe%d" % OUT_H].notna().sum())))
+    mon = Monthly(E, res["rets"])
+    out("purchases with no own return in at least one of their 12 months (sector fill used): %d; exits: %d" % (
+        int(mon.filled(pu.row.to_numpy(float), follow_start("p")).sum()),
+        int(mon.filled(ex.row.to_numpy(float), follow_start("e")).sum())))
     G = groups_of(pu, ex)
     out("")
     out("EVENT TABLES (12-month excess from the filing start; points; 90% interval from 2,000 resamples of purchase "
@@ -655,9 +719,8 @@ def report(load, save, out):
     out("CALENDAR PORTFOLIOS (each month: mean over the group's positions within their 12 months of following of stock "
         "minus similar-stock return; x 12; Newey-West t, %d lags; months with fewer than %d positions left out)" % (
             NW_LAGS, MIN_POS))
-    mon = Monthly(E, res["rets"])
-    XP = mon.matrix(pu.row.to_numpy(float), START)
-    XE = mon.matrix(ex.row.to_numpy(float), START + 3)
+    XP = mon.matrix(pu.row.to_numpy(float), follow_start("p"))
+    XE = mon.matrix(ex.row.to_numpy(float), follow_start("e"))
     C, S = {}, {}
     for label, ev, kind in G:
         if too_few(ev):
@@ -692,7 +755,8 @@ def report(load, save, out):
     for nme, c in (("S-own", cs), ("R-top", cr)):
         out("  %s: %s" % (nme, "too few" if c is None else "ann %s, t %s, halves %s / %s -> edge %s" % (
             R.fpct(c["ann"], 2, sign=True), R.fnum(c["t"]), R.fpct(c["h1"], 2, sign=True), R.fpct(c["h2"], 2, sign=True),
-            "SHOWN" if edge_shown(c) else "not shown")))
+            "SHOWN" if edge_shown(c) else ("not shown (only %d kept months; a reading needs %d)" % (c["n"], MIN_MONTHS)
+                                           if c["n"] < MIN_MONTHS else "not shown"))))
     case, w, per, text = reading(cs, cr)
     out("  " + text)
     out("  All, the 70% line, the combination, the roster, the exits and every difference are described and decide "
