@@ -107,6 +107,25 @@ def spread(res, group):
     return out
 
 
+def names(ids, issuer_names, figi, company_names):
+    """identifiers matched to a stock: how many have an issuer name (as filed) that shares no word with the matched
+    company's name, and of those how many have an OpenFIGI name that shares a word with it (a renamed company) or
+    none (to be looked at: the ticker may have led to another company)"""
+    from qs.holders import _norm_name
+
+    def words(s):
+        return set(_norm_name(s or "").split())
+    out = {"matched": 0, "issuer differs": 0, "renamed": 0, "both differ": 0}
+    for c in ids:
+        e = figi.get(c) or {}
+        a, b, f = words(issuer_names.get(c, "")), words(company_names.get(e.get("cik"), "")), words(e.get("nm"))
+        out["matched"] += 1
+        if a and b and not (a & b):
+            out["issuer differs"] += 1
+            out["renamed" if (f & b) else "both differ"] += 1
+    return out
+
+
 def extra(filings, ids, res, scan, panel, desk):
     return {"books": books(res, ids), "pickers": pickers(res), "running": running(res, scan),
             "panel": spread(res, panel), "desk": spread(res, desk)}
@@ -136,6 +155,11 @@ def text(d):
     if r:
         L += ["events on at the scan by the stock's sector (new purchases / of them by a specialist in its home "
               "sector / exits): " + ", ".join("%s %d / %d / %d" % (s, v[0], v[1], v[2]) for s, v in r.items())]
+    n = d.get("names") or {}
+    if n:
+        L += ["identifiers matched to a stock: %d; issuer name as filed shares no word with the company's name: %d, of "
+              "them OpenFIGI's name shares one (a renamed company): %d, shares none (to be looked at): %d" % (
+                  n["matched"], n["issuer differs"], n["renamed"], n["both differ"])]
     for key, name in (("panel", "panel"), ("desk", "hard-technology desk")):
         g = d.get(key) or {}
         if not g:

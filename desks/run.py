@@ -280,6 +280,11 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     cname = {v[0]: v[1] for v in tm.values()}
     info["stock_cusips"] = len(ids)
     info["name_mismatch"] = I.name_mismatch(ids, names, figi.d, cname) if tm else "ticker file not read this run"
+    try:
+        if tm and not info["diag"].get("error"):
+            info["diag"]["names"] = D.names(ids, names, figi.d, cname)
+    except Exception:                                    # noqa: BLE001
+        pass
     info["panel"] = len(pan) if pan else "no panel file"
     info["desk"] = len(desk) if desk is not None else "no panel file"
     pk = [[p["mgr"], p["q"], p["n"], round(p["value"]), p["home"], p["share"], p["spec"]] for p in res["pickers"]]
