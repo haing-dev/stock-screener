@@ -197,7 +197,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
         ids = F.classify(I.info(cus, figi.d, prof.d))
         cands = {m for m, n in F.pass_counts(filings, ids, scan).items() if n >= F.CAND_MIN}
         info["edgar_candidates"] = len(cands)
-        r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log)
+        r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today)
         if r is None:
             missing.append("EDGAR form index not reachable")
         elif r[2]:

@@ -859,39 +859,48 @@ def sc_edgar(B):
                     for x in (s, s2, s3))
     pages[S.FULL_INDEX.format(y=2025, q=4)] = idx.encode()
     net = FakeNet(pages)
-    r = B.S.update_edgar(net, "2025-10-01", "2025-11-30", {s["mgr"]}, {s["accn"]}, d, time.time() + 60, lambda *a: 0)
+    r = B.S.update_edgar(net, "2025-10-01", "2025-11-30", {s["mgr"]}, {s["accn"]}, d, time.time() + 60, lambda *a: 0,
+                         "2025-12-01")
     ok(not [u for u in net.calls if folder(s) in u], "a filing already in a data set is not read from EDGAR")
     ok(r == (3, 1, 1) and B.S.read_gz(os.path.join(d, s2["accn"] + ".json.gz")).get("unreadable")
        and not os.path.exists(os.path.join(d, s3["accn"] + ".json.gz")), "update_edgar counts: %s" % (r,))
     ok(B.S.read_gz(os.path.join(d, s2["accn"] + ".json.gz")).get("filed") == "2025-11-14", "not readable keeps its date")
-    # a read that fails the same way at three runs is stored as not readable; another kind of failure starts again
+    # a read that fails the same way on three days is stored as not readable; another kind of failure starts again;
+    # runs repeated on one day count once (spec 12.6)
     d = os.path.join(SCR, "ue_%d" % next(_NB))
     s4 = dict(s, accn="0009990000-25-000890")
     pages = dict(edgar_pages(s4))
     pages[folder(s4) + "primary_doc.xml"] = b"<not xml"
     pages[S.FULL_INDEX.format(y=2025, q=4)] = ("13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (
         s4["mgr"], s4["mgr"], s4["accn"])).encode()
+
+    def run_day(day):
+        return B.S.update_edgar(FakeNet(pages), "2025-10-01", "2025-11-30", {s4["mgr"]}, set(), d,
+                                time.time() + 60, lambda *a: 0, day)
+
+    def stored():
+        return B.S.read_gz(os.path.join(d, s4["accn"] + ".json.gz")) or {}
     out = []
     for k in range(4):
         if k == 1:
             pages[folder(s4) + "primary_doc.xml"] = None          # another kind of failure: the count starts again
         if k == 2:
             pages[folder(s4) + "primary_doc.xml"] = b"<not xml"
-        out.append(B.S.update_edgar(FakeNet(pages), "2025-10-01", "2025-11-30", {s4["mgr"]}, set(), d,
-                                    time.time() + 60, lambda *a: 0))
+        out.append(run_day("2025-12-0%d" % (k + 1)))
     ok([o[2] for o in out] == [1, 1, 1, 1], "still to read at runs 1-4 (count restarted): %s" % out)
-    out.append(B.S.update_edgar(FakeNet(pages), "2025-10-01", "2025-11-30", {s4["mgr"]}, set(), d, time.time() + 60,
-                                lambda *a: 0))
-    st5 = B.S.read_gz(os.path.join(d, s4["accn"] + ".json.gz")) or {}
+    again = [run_day("2025-12-04") for _ in range(3)]              # the day of run 4, three more times
+    ok([o[2] for o in again] == [1, 1, 1] and not stored(), "runs repeated on one day count once: %s" % again)
+    out.append(run_day("2025-12-05"))
+    st5 = stored()
     ok(out[-1][2] == 0 and st5.get("unreadable") and st5.get("filed") == "2025-11-14",
-       "the same failure at three runs: not readable")
-    # an outage (most reads unreachable) is never counted
+       "the same failure on three days: not readable")
+    # an outage (most reads unreachable) is never counted, on however many days
     d = os.path.join(SCR, "ue_%d" % next(_NB))
     many = [dict(s, accn="0009990000-25-0009%02d" % k) for k in range(5)]
     idx = "\n".join("13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (x["mgr"], x["mgr"], x["accn"]) for x in many)
     for k in range(4):
         r = B.S.update_edgar(FakeNet({S.FULL_INDEX.format(y=2025, q=4): idx.encode()}), "2025-10-01", "2025-11-30",
-                             {s["mgr"]}, set(), d, time.time() + 60, lambda *a: 0)
+                             {s["mgr"]}, set(), d, time.time() + 60, lambda *a: 0, "2025-12-0%d" % (k + 1))
     ok(r[2] == 5 and not [x for x in (os.listdir(d) if os.path.isdir(d) else []) if not x.startswith("_")], "an outage is not counted: %s" % (r,))
 
 
@@ -1478,6 +1487,9 @@ SEC_MUT = [
     ("S13 not readable after two runs", "FAIL_RUNS = 3 ", "FAIL_RUNS = 2 "),
     ("S14 failures of different kinds added up", "n = old[1] + 1 if old and old[0] == why else 1", "n = old[1] + 1 if old else 1"),
     ("S15 no outage rule", "    outage = tried >= 4 and", "    outage = False and"),
+    ("S15b runs repeated on one day all counted", "        if old and old[0] == why and old[2:] == [today]:", "        if False:"),
+    ("S15c a failure counted once for ever", "        if old and old[0] == why and old[2:] == [today]:",
+     "        if old and old[0] == why:"),
     ("S16 not-readable record without its filing date", "            st = dict(st, filed=fd)", "            st = dict(st)"),
     ("S17 report type dropped in the cover-page reader", 'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper(), tot',
      'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), "", tot'),

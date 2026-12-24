@@ -288,13 +288,14 @@ def edgar_filing(net, cik, accn, filed):
     return {"subs": [[accn, f.cik, f.period, filed, f.form, f.rtype, f.ncusip, f.total, f.kept]], "rows": rows}
 
 
-FAIL_RUNS = 3                        # the same failure at three runs: stored as not readable (spec 11.5)
+FAIL_RUNS = 3                        # the same failure on three days: stored as not readable (spec 11.5, 12.6)
 
 
-def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
+def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
     """read the 13F-HR filings of managers in ciks filed in (d0, d1] that are not in a data set (have = accession
-    numbers already known); returns (listed, read now, still to read). A read that fails in the same way at
-    FAIL_RUNS runs is stored as not readable. Outage rule: when most reads of a run (at least 4) find a file
+    numbers already known); returns (listed, read now, still to read). A read that fails in the same way on
+    FAIL_RUNS different days (today = the day of this run) is stored as not readable: runs repeated on one day
+    count once (spec 12.6). Outage rule (spec 12.5): when most reads of a run (at least 4) find a file
     unreachable, unreachable failures of that run are not counted."""
     todo = []
     for y, q in index_quarters(d0, d1):
@@ -331,13 +332,16 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
             left += 1
             continue
         old = fails.get(accn)
+        if old and old[0] == why and old[2:] == [today]:
+            left += 1                                    # this failure is already counted today (spec 12.6)
+            continue
         n = old[1] + 1 if old and old[0] == why else 1
         if n >= FAIL_RUNS:
             write_gz(os.path.join(edgar_dir, accn + ".json.gz"), dict(UNREADABLE, filed=fd, why=why))
             fails.pop(accn, None)
             done += 1
         else:
-            fails[accn] = [why, n]
+            fails[accn] = [why, n, today]
             left += 1
     if fails or os.path.exists(fpath):
         write_gz(fpath, fails)

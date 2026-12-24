@@ -228,4 +228,13 @@ domiciled outside the United States, and which OpenFIGI takes under their own ty
 3. The status prints, as counts only: identifiers that start with a digit and with a letter, and for each how many
    are matched to a stock, known but not a stock, unknown, and refused.
 4. feed-1.2.0 also builds the items of 11.5.
+5. Lead's ruling on 11.5 as built (2026-12-24, before feed-1.2.0 ran on real data). An EDGAR read "fails in the
+   same way" when its reason word is the same: the folder index, the cover page or the table, each unreachable or
+   not readable, or no cover page. Another reason starts the count again. Outage rule: in a run where at least four
+   reads were tried and more than half of them found a file unreachable, the unreachable failures of that run are
+   not counted, so an outage of the SEC's site cannot store the filings of a scan's EDGAR days as not readable.
+6. One count a day, for a refused identifier (11.2, 12.2) and for a failing EDGAR read (11.5): runs repeated on one
+   day count once, so "three runs" reads "three different days". Stated effect: a scan with such an identifier or
+   filing is complete on the third day at the earliest. A filing stored as not readable stays out until a data set
+   holds it, and the status counts it by scan.
 Changes after a result: 0.

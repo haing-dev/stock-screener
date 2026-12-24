@@ -206,6 +206,13 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      counts only when a check fails; a crash is printed and not counted).
    - desks/feed.py: only VERSION changed (N04c needed a test, not a code change). Its sha256 therefore changed:
      a4c1cbfb02ac5577327a85ea20a76647b3bd20023b3b281c710c72975dc8d85e.
-   - Needs the lead's ruling: (a) the outage rule is not in the spec; without it an SEC outage over three runs would
-     store every EDGAR filing of the scan as not readable; (b) "the same way" read as the same reason word,
-     whatever the day; a filing that fails twice in one day counts two runs.
+   - The builder asked for the lead's ruling: (a) the outage rule is not in the spec; without it an SEC outage over
+     three runs would store every EDGAR filing of the scan as not readable; (b) "the same way" read as the same
+     reason word, whatever the day; a filing that fails twice in one day counts two runs.
+4. Lead's ruling and change (spec 12.5, 12.6; on top of the builder's commit, read by the checker afterwards):
+   (a) the outage rule stays; (b) the same reason word stays, but a failure counts once a day:
+   `sec13f.update_edgar` takes the day of the run, `_fails.json.gz` holds [reason, count, day], and a failure with
+   the same reason on the day already counted is left as it is. A refused identifier already counts once a day
+   (`Cache.refused_on`). Tests: runs repeated on one day count once; the outage case now runs on four different
+   days; two new planted-fault copies (S15b, S15c). Checks 6,977; mutants feed 70 of 70, sec13f 27 of 27, ids 26
+   of 26, run 19 of 19.
