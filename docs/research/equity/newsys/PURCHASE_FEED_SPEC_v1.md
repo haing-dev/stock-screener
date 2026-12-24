@@ -1,0 +1,143 @@
+# Live purchase feed: specification v1 (2026-12-24)
+
+Step 3 of NEW_SYSTEM_PLAN_v0.1 (user's go 2026-12-24). Written while the forward purchase study's data pull was
+running and before its report existed; no result of that study is used here. The rules are those of
+SYSTEM_REGISTRATION_v1.md (v1.2), sections 4 and 4a. This file adds only what code needs: sources, order of
+work, constants, outputs and tests. Where the code has to settle which purchases count, the choice is in section 4
+and logged in CHANGES.md before the study's report is read.
+
+## 1. What the feed does
+At a month-end scan date t it computes, for every company, the purchase signals of registration section 4 from
+the SEC's own 13F filings as public on t, and nothing else:
+
+| Signal | Value 1 while it runs | Runs |
+|---|---|---|
+| P0 | a NEW1 purchase by any picker | scans q+2 .. q+13 months |
+| P1 | a NEW1 purchase by a specialist picker whose home sector is the company's sector | scans q+2 .. q+13 |
+| X0, X1 | the opposites: an exit by any picker; an exit by a specialist in its home sector | scans q+2 .. q+13 |
+| P0_24, P1_24 | P0 and P1 with 24 months | scans q+2 .. q+25 |
+| P2 | not built in this version: "cannot be computed" (registration 4a, 5) | - |
+
+q is the quarter-end of the filing's period. A company with several running events of one signal has the value 1.
+Beside each value the feed keeps the count of running events and of distinct pickers behind it (recorded only).
+
+## 2. Sources and the as-of rule
+- Filings: original 13F-HR filings (holdings or combination reports; notices and amendments are not used). One
+  filing per manager (filer CIK) and period: the first by filing date. The period must be a calendar quarter-end.
+- A run for scan date t uses only filings with a filing date on or before t. A rebuild for a past t must give the
+  same signals whatever was filed later (tested).
+- Where the filings come from: (a) the SEC's Form 13F data sets for every window they cover; (b) for filing days
+  after the newest data set's window, EDGAR itself: the form index of those days and the information table of each
+  13F-HR of a manager that could be a picker (at least 8 earlier passing quarter-ends in (a)). A filing found in
+  both is read from (a). A public filing must not wait for the next data set: the registered timing starts a
+  signal at the first scan after the filing deadline.
+- History read: the 24 quarter-ends before the scan's newest quarter-end (HISTORY_Q = 24). Older quarters are not
+  read; the "8 earlier passing quarter-ends" and the home sector are counted inside what is read.
+- Companies: the SEC's ticker file and each company's SEC profile (SIC code, forms filed); CUSIP to ticker and
+  security type from OpenFIGI. All are kept in an append-only cache with the day each entry was made. A CUSIP once
+  matched to a company keeps that company.
+- Desk companies and their sectors: the live panel (the Triage work cache), as the screens read it.
+- Nothing comes from WRDS: no list, no record, no figure.
+
+## 3. Rules (registration 4a, with the constants)
+- Row of a book: SSHPRNAMTTYPE "SH" and an empty PUTCALL. Value in dollars: a filing made before 2023-01-03 reports
+  thousands and is multiplied by 1,000. A book that would differ from the same manager's neighbouring quarters by a
+  factor of 300 or more in the same direction is flagged and left out (UNIT_FLAG = 300), not guessed.
+- Stock of the book: a row whose CUSIP matches a company that (i) has a SIC code with a sector in
+  screens/ver.py `broad_sector`, and (ii) has filed a 10-K (any 10-K form type) with the SEC. Rows of one company
+  are added up.
+- Picker at q: 5 to 150 stocks (NMIN 5, NMAX 150) worth $100 million or more together (VMIN 1e8), both bounds
+  inclusive; the manager also filed for the quarter-end before q (any original 13F-HR, whatever it held); at
+  least 8 earlier quarter-ends pass the count and value test (NEARLIER 8; they need not be consecutive; q itself
+  and later quarters never count).
+- NEW1 at q: a stock with a weight of 1% or more of the book (W1 0.01, inclusive) that the manager did not hold at
+  the quarter-end before. Exit at q: a stock with 1% or more of the book at the quarter-end before that the
+  manager does not hold at q; the manager must be a picker at q; the earlier book need not pass the picker test.
+- Sector: `broad_sector(sic)` of screens/ver.py, unchanged (eleven sectors).
+- Home sector of a picker at q: the sector with the largest mean share of the book over the 8 most recent earlier
+  quarter-ends that pass the test (q itself never). Specialist: that mean share is 50% or more (SPEC 0.50,
+  inclusive). Ties go to the sector first in alphabetical order.
+- Timing: a signal from a filing for q is 1 at the month-end scans from q + 2 months to q + 13 months (to
+  q + 25 for the 24-month forms). A filing dated after the scan of q + 2 months starts at the first scan on or
+  after its filing date and ends at the same scan as the others. No signal starts before the scan of q + 2 months.
+
+## 4. Choices the code has to settle (logged in CHANGES.md on 2026-12-24, before the study's report is read)
+1. Which securities are stocks: OpenFIGI security type "Common Stock" or "REIT" only. Funds, exchange-traded
+   products, trusts that hold commodities or coins, depositary receipts, units, warrants, rights, preferred and
+   notes are left out. Reason: the study's set is common shares; a trust can file a 10-K.
+2. "Held at the quarter-end before": the earlier filing has any share row that (a) matches the same company, or
+   (b) has the same first six characters of the CUSIP as a row of that company at q, or (c) carries the same
+   issuer name after the pipeline's own name cleaning. Reason: a changed or retired CUSIP must not read as a new
+   purchase. The same three tests decide "does not hold at q" for an exit.
+3. A CUSIP that OpenFIGI does not know is not a stock (the row counts for "held", by 2 (b) and (c), but not for the
+   book). Stated limit: companies that have left the market drop out of older books, so counts, values and sector
+   shares of older quarters are slightly low.
+4. Loose first cut: a filing with more than 400 distinct CUSIPs among its share rows is not kept (it cannot hold
+   150 or fewer stocks in practice). The feed prints how many kept filings have 151 to 400 distinct CUSIPs and
+   pass the exact test, so the margin can be seen.
+5. HISTORY_Q = 24 and UNIT_FLAG = 300 as above.
+6. P2 is not built in this version. The feed writes "cannot be computed" for it at every scan; by registration
+   section 5 its weight passes on.
+
+## 5. Output
+- Kept in the workflow's own cache (not committed; the repository is public): the compact store of books per data
+  set, the picker table (manager, q, stocks, value, home sector, share, specialist), the events (manager, q,
+  company, weight, kind), the signals per scan and company with the event and picker counts.
+- Committed by the rehearsal workflow to branch `desk-feed-dry`, one force-pushed commit, COUNTS ONLY: data sets
+  read and their windows; filings read from each source; filings and managers per quarter; passes of the picker
+  test per quarter; specialists and their share; pickers by home sector (a sector with fewer than 10 pickers
+  prints "under 10"); NEW1 purchases and exits per quarter; share of book value matched to a company per quarter;
+  the grey-zone count of 4.4; unit flags; for the scan: companies with a running P0, P1, X0, X1 in the whole
+  panel and on the hard-technology desk (counts; no company, no manager); P2 "cannot be computed".
+- No name of a company or manager and no CUSIP is printed to a log or committed. Error text is cleaned of digits
+  runs of six or more and of names.
+
+## 6. Code
+- Package `desks/` (new): `desks/feed.py` (the rules of section 3, pure functions on plain tables, no network),
+  `desks/sec13f.py` (reading the data sets and EDGAR into the compact store), `desks/ids.py` (CUSIP to company:
+  OpenFIGI, ticker file, profiles, the append-only cache), `desks/run.py` (`python -m desks.run feed --scan
+  YYYY-MM-DD` and `status`). VERSION "feed-1.0.0". Existing helpers may be imported unchanged (qs/sec.py client
+  and rate limit, qs/holders.py table reader and OpenFIGI call, triage/owners.py list of data sets and unit date,
+  screens/ver.py `broad_sector`, the panel loader the screens use). No file under screens/, triage/ or qs/ is
+  changed (the screens' code is pinned by hash).
+- `desks/feed.py` is the registered part: its sha256 goes into the feed's manifest and into the registry entry of
+  each P signal at plan step 5.
+- Workflow `.github/workflows/desk_feed_dry.yml`, by hand only: restores the Triage work cache read-only and its
+  own cache (`desk-feed-v1-`), runs the feed for the last month-end, writes the status of section 5. Resumable: a
+  run that meets its time budget saves what it has and the next run goes on. Secrets used: SEC_USER_AGENT,
+  OPENFIGI_API_KEY if set. They are never printed.
+
+## 7. Tests (tests/desk_feed_smoke.py, in tests/run_tests.py; invented data only)
+- Every constant and boundary of section 3 by a hand case: 5 and 150 stocks, $100 million, the filing before q,
+  8 earlier passes not consecutive, q never among the earlier ones, 1% inclusive, 50% inclusive, the unit date on
+  both sides and the factor-300 flag, first filing by date, an amendment and a notice ignored, options and
+  principal amounts ignored, share classes added up, a fund and a depositary receipt left out, a company without
+  a 10-K or without a sector left out.
+- "Held before" by each of the three tests of 4.2; an exit; a picker's exit where the earlier book fails the test.
+- Timing by scans: on at q + 2, off after q + 13 (and q + 25); a late filing starts late and ends on time; nothing
+  before q + 2 even when filed early.
+- As-of: signals for a scan are unchanged when later filings are added; a filing dated after the scan is not used.
+- The two sources agree: a filing read from EDGAR's form gives the same book as from the data set.
+- Output rule: the status text holds no company name, manager name or CUSIP of the invented data; a sector with
+  fewer than 10 pickers prints "under 10".
+- A mutation list as in tests/eq_wf_smoke.py: copies of `desks/feed.py` with one planted fault each (at least: a
+  look-ahead in the home sector, q counted among the earlier quarters, the held-before test read at q, timing one
+  scan early, timing one scan long, 1% and 50% exclusive, the unit date ignored, an amendment used, exits without
+  the picker condition, P1 without the home-sector condition) must each fail the smoke test.
+
+## 8. Order of work
+1. This spec and the CHANGES.md row are committed.
+2. Builder (Opus) builds from this file and the registration. Independent check by another model on a copy with
+   three planted defects (counts only if 2 of 3 are found), corrections, re-read.
+3. Rehearsal on the runner (counts only). The feed's tables stay in the cache until the ledger of plan step 5
+   exists (OPEN-L).
+
+## 9. Known limits (before building)
+- Section 4.3: older books lose companies that have left the market.
+- The live sectors are SIC-based, the study's are GICS; the live set has no size rank (registration 4a).
+- OpenFIGI gives today's ticker for a CUSIP; a ticker reused by another company could match wrongly. The cache
+  keeps the first match and its day; the status counts CUSIPs whose issuer name and matched company name share
+  no word.
+- A 13F holds US-listed long positions only, 45 days late, and can leave out positions under a confidential
+  treatment request.
+Changes after a result: 0.
