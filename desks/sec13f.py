@@ -288,15 +288,25 @@ def edgar_filing(net, cik, accn, filed):
     return {"subs": [[accn, f.cik, f.period, filed, f.form, f.rtype, f.ncusip, f.total, f.kept]], "rows": rows}
 
 
-FAIL_RUNS = 3                        # the same failure on three days: stored as not readable (spec 11.5, 12.6)
+FAIL_RUNS = 3                        # a failed read on three days: stored as not readable (spec 13.5)
+OUTAGE_MIN = 4                       # outage rule: at least 4 first-time tries, more than half unreachable
+
+
+def _read(net, cik, accn, fd):
+    try:
+        return edgar_filing(net, cik, accn, fd)
+    except Exception:                                    # noqa: BLE001 - any error of one filing (spec 13.5 (c))
+        return "read error"
 
 
 def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
     """read the 13F-HR filings of managers in ciks filed in (d0, d1] that are not in a data set (have = accession
-    numbers already known); returns (listed, read now, still to read). A read that fails in the same way on
-    FAIL_RUNS different days (today = the day of this run) is stored as not readable: runs repeated on one day
-    count once (spec 12.6). Outage rule (spec 12.5): when most reads of a run (at least 4) find a file
-    unreachable, unreachable failures of that run are not counted."""
+    numbers already known); returns (listed, read now, still to read). Spec 13.5: (a) a failed read counts once a day,
+    whatever its reason; on the FAIL_RUNS-th day with a failure the filing is stored as not readable with the latest
+    reason; (b) outage rule on filings tried for the first time in this run only: at least OUTAGE_MIN first-time tries
+    and more than half of them unreachable = no unreachable failure of the run is counted; (c) any error while one
+    filing is read = 'read error'; (d) a filing stored as not readable for an unreachable reason is tried again once
+    at each later run and replaced when it reads."""
     todo = []
     for y, q in index_quarters(d0, d1):
         b = net.get(FULL_INDEX.format(y=y, q=q))
@@ -306,36 +316,47 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
     fpath = os.path.join(edgar_dir, "_fails.json.gz")
     fails = read_gz(fpath) or {}
     listed, done, left = len(todo), 0, 0
-    failed = []
+    failed, first_tried, first_unreach = [], 0, 0
     for cik, accn, fd in todo:
         if accn in have:
             continue
         path = os.path.join(edgar_dir, accn + ".json.gz")
         if os.path.exists(path):
+            old = read_gz(path) or {}
+            if old.get("unreadable") and str(old.get("why") or "").endswith("unreachable") and time.time() <= deadline:
+                st = _read(net, cik, accn, fd)           # (d) one more try at each later run
+                if not isinstance(st, str) and not st.get("unreadable"):
+                    write_gz(path, st)
+                    done += 1
             continue
         if time.time() > deadline:
             left += 1
             continue
-        st = edgar_filing(net, cik, accn, fd)
+        first = accn not in fails
+        st = _read(net, cik, accn, fd)
+        if first:
+            first_tried += 1
         if isinstance(st, str):
             failed.append((accn, fd, st))
+            first_unreach += first and st.endswith("unreachable")
             continue
         if st.get("unreadable"):
             st = dict(st, filed=fd)
         write_gz(path, st)
         fails.pop(accn, None)
         done += 1
-    tried = done + len(failed)
-    outage = tried >= 4 and sum(1 for _, _, w in failed if w.endswith("unreachable")) * 2 > tried
+    outage = first_tried >= OUTAGE_MIN and first_unreach * 2 > first_tried
     for accn, fd, why in failed:
+        old = fails.get(accn)
         if outage and why.endswith("unreachable"):
+            fails[accn] = [why, old[1] if old else 0, old[2] if old else ""]   # tried, not counted
             left += 1
             continue
-        old = fails.get(accn)
-        if old and old[0] == why and old[2:] == [today]:
-            left += 1                                    # this failure is already counted today (spec 12.6)
+        if old and old[2:] == [today] and old[1] > 0:
+            fails[accn] = [why, old[1], today]           # counted today already; the latest reason is kept
+            left += 1
             continue
-        n = old[1] + 1 if old and old[0] == why else 1
+        n = (old[1] + 1) if old else 1
         if n >= FAIL_RUNS:
             write_gz(os.path.join(edgar_dir, accn + ".json.gz"), dict(UNREADABLE, filed=fd, why=why))
             fails.pop(accn, None)
@@ -343,6 +364,8 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
         else:
             fails[accn] = [why, n, today]
             left += 1
+    listed_accns = {a for _, a, _ in todo}
+    fails = {a: v for a, v in fails.items() if a in listed_accns}      # pruned: only filings still listed
     if fails or os.path.exists(fpath):
         write_gz(fpath, fails)
     log("  EDGAR: %d filings listed, %d read now, %d still to read" % (listed, done, left))

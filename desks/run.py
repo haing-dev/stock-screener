@@ -57,6 +57,20 @@ def error_line(e):
     return "ERROR %s in step %s" % (type(e).__name__, STEP[0])
 
 
+BUDGET_MAX = 280                     # minutes; the job is cut at 300
+
+
+def check_budget(v):
+    """the time budget in minutes: a number from 0 to BUDGET_MAX, else the default 240"""
+    try:
+        b = float(v)
+    except (TypeError, ValueError):
+        return 240.0
+    if b != b or b < 0 or b == float("inf"):
+        return 240.0
+    return min(b, float(BUDGET_MAX))
+
+
 def check_scan(scan, today):
     """None when the scan is a month-end not after today, else the reason"""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", scan or ""):
@@ -131,7 +145,7 @@ def load_store(paths, lo, Q, src):
 
 def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=None, batch=None, sleep=time.sleep):
     t0 = time.time()
-    budget = float(budget_min if budget_min is not None else os.environ.get("DESK_FEED_BUDGET_MIN", 240))
+    budget = check_budget(budget_min if budget_min is not None else os.environ.get("DESK_FEED_BUDGET_MIN", 240))
     deadline = t0 + 60 * budget
     today = today or date.today().isoformat()
     net = net or SecNet()
@@ -169,7 +183,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     figi = I.Cache(os.path.join(IDS, "figi.jsonl"), I.figi_final)
     prof = I.Cache(os.path.join(IDS, "profiles.jsonl"), I.profile_final)
     tick = {"m": None}
-    stop = {}
+    lrun = I.LookupRun()                                 # the look-ups of this run, all passes together (spec 13.2)
 
     def lookups(fs):
         cus = {c for f in fs if f.kept for c in f.cusips}
@@ -177,14 +191,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
             tick["m"] = I.ticker_map(net)
         left = len([c for c in cus if figi.due(c, today)])
         if left and tick["m"] is not None:
-            st1 = {}
-            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, stop=st1)
-            if st1.get("why"):
-                stop["why"] = st1["why"]
-            stop["refused"] = stop.get("refused", 0) + st1.get("refused", 0)
-            for key in ("words", "first"):
-                for w, n in (st1.get(key) or {}).items():
-                    stop.setdefault(key, {})[w] = stop.get(key, {}).get(w, 0) + n
+            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, run=lrun)
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
         return cus, left, pleft
 
@@ -199,12 +206,14 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     # (3) EDGAR after the newest data set
     STEP[0] = "EDGAR"
     n_edgar, unreadable, unreadable_all = 0, 0, 0
+    info["edgar_ran"] = False
     if d_end and d_end < scan and (date.fromisoformat(scan) - date.fromisoformat(d_end)).days > EDGAR_MAX_DAYS:
         missing.append("days after the newest data set: more than %d" % EDGAR_MAX_DAYS)
     if not missing and d_end and d_end < scan:
         ids = F.classify(I.info(cus, figi.d, prof.d))
         cands = {m for m, n in F.pass_counts(filings, ids, scan).items() if n >= F.CAND_MIN}
         info["edgar_candidates"] = len(cands)
+        info["edgar_ran"] = True
         r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today)
         if r is None:
             missing.append("EDGAR form index not reachable")
@@ -232,10 +241,13 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["filings_edgar"] = n_edgar
     info["edgar_unreadable"] = unreadable
     info["edgar_unreadable_all"] = unreadable_all
-    info["lookup_stop"] = stop.get("why")
-    info["refused_run"] = stop.get("refused", 0)
-    info["refused_run_words"] = stop.get("words") or {}
-    info["refused_run_first"] = stop.get("first") or {}
+    fin = I.finish_run(lrun, figi, post, today)          # one end for the run: control, then record or not
+    if fin["refused"] and not fin["recorded"]:
+        missing.append("refusals not recorded (%s): %d" % (fin["why"], fin["refused"]))
+    info["lookup_stop"] = lrun.why or fin["why"]
+    info["refused_run"] = fin["refused"]
+    info["refused_recorded"] = fin["recorded"]
+    info["refused_run_words"] = I.tally(lrun.refused.values())
     info["through"] = d_end
     info["minutes"] = round((time.time() - t0) / 60, 1)
     originals = defaultdict(int)
@@ -316,35 +328,41 @@ def status_text(st):
              i["scan"], i["lo"], i["Q"], "yes" if st.get("complete") else "NO", i.get("minutes")),
          "data sets read: %d (windows %s)" % (len(i.get("datasets") or []), ", ".join(
              "%s..%s" % tuple(s) for s in i.get("datasets") or []) or "none"),
-         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s; left out as not readable: %s of "
-         "this scan's EDGAR days, %s stored in all)" % (
-             i.get("filings_ds"), i.get("filings_edgar"), i.get("through"), i.get("edgar_candidates", "-"),
-             i.get("edgar_unreadable"), i.get("edgar_unreadable_all")),
+         "filings read: data sets %s, EDGAR %s (after %s; candidate managers %s)" % (
+             i.get("filings_ds"), i.get("filings_edgar"), i.get("through"), i.get("edgar_candidates", "-")),
          "CUSIPs of kept filings: %s; matched to a stock: %s; issuer and company name share no word: %s" % (
              i.get("cusips"), i.get("stock_cusips", "-"), i.get("name_mismatch", "-")),
          "CUSIPs by OpenFIGI security type: " + (", ".join("%s %d" % kv for kv in (i.get("figi_types") or {}).items())
                                                  or "none")]
+    if i.get("edgar_ran"):
+        L.append("EDGAR filings left out as not readable: %s of this scan's EDGAR days, %s stored in all" % (
+            i.get("edgar_unreadable"), i.get("edgar_unreadable_all")))
     for k, d in (i.get("prefix") or {}).items():
         L.append("identifiers starting with a %s: %d; matched to a stock %d, known but not a stock %d, unknown %d, "
                  "not looked up %d, refused so far %d" % (k, d["all"], d["stock"], d["not a stock"], d["unknown"],
                                                         d["not looked up"], d["refused"]))
     for k, d in (i.get("check") or {}).items():
-        L.append("  of the %s-first ones, wrong check digit: %d (matched to a stock %d, known to OpenFIGI %d, refused "
-                 "so far %d); refused so far with a right check digit: %d; right check digit but a first letter "
-                 "no CINS number has (I, O, Z): %d" % (
-                     k, d["wrong"], d["wrong stock"], d["wrong known"], d["wrong refused"], d["right refused"],
-                     d.get("not cins", 0)))
+        L.append("  of the %s-first ones, not 9 letters or digits: %d; wrong check digit: %d (matched to a stock %d, "
+                 "known to OpenFIGI %d, refused so far %d); refused so far with a right check digit: %d; right check "
+                 "digit but a first letter no CINS number has (I, O, Z): %d" % (
+                     k, d.get("form", 0), d["wrong"], d["wrong stock"], d["wrong known"], d["wrong refused"],
+                     d["right refused"], d.get("not cins", 0)))
     if i.get("refusal_words"):
         L.append("what OpenFIGI said at the latest refusal (identifiers): " + "; ".join(
             "%s: %d" % (w, n) for w, n in i["refusal_words"]))
     if i.get("lookup_stop"):
         L.append("look-ups stopped: %s" % i["lookup_stop"])
-    L.append("identifiers refused by OpenFIGI in this run: %d (more than %d: none counted)" % (
-        i.get("refused_run") or 0, I.REFUSE_STOP))
+    n_ref = i.get("refused_run") or 0
+    if not n_ref:
+        L.append("identifiers refused by OpenFIGI in this run: 0")
+    elif i.get("refused_recorded"):
+        L.append("identifiers refused by OpenFIGI in this run: %d, recorded (unknown at this scan, asked again after "
+                 "%d days)" % (n_ref, I.RETRY_DAYS))
+    else:
+        L.append("identifiers refused by OpenFIGI in this run: %d, look-ups stopped (%s), none recorded" % (
+            n_ref, i.get("lookup_stop")))
     if i.get("refused_run_words"):
         L.append("  what OpenFIGI said in this run: " + "; ".join("%s: %d" % kv for kv in i["refused_run_words"].items()))
-        L.append("  first character of the identifiers refused in this run: " + ", ".join(
-            "%s %d" % kv for kv in (i.get("refused_run_first") or {}).items()))
     if i.get("letters"):
         L.append("letter-first identifiers with a right check digit, by first letter (all/stock/known not a stock/"
                  "unknown/to look up): " + ", ".join("%s %s" % (k, "/".join(str(x) for x in v))

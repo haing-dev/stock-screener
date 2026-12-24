@@ -39,8 +39,9 @@ def norm_ticker(t):
 
 
 RETRY_DAYS = 30
-REFUSALS = 3
-REFUSE_STOP = 25                     # more refusals than this in one run: stop, write none of them (spec 12.8)
+REFUSE_STOP = 25                     # more refusals than this in one run: stop, record none of them (spec 13.2)
+CONTROL = (("037833100", "ID_CUSIP"), ("G1151C101", "ID_CINS"))   # public reference identifiers (spec 13.2 (c))
+KNOWN_WORDS = ("Invalid idValue format", "request refused", "not an object")   # spec 13.4
 CUSIP_RE = re.compile(r"[0-9A-Z]{9}")
 
 
@@ -95,11 +96,9 @@ class Cache:
     def get(self, k):
         return self.d.get(k)
 
-    def refused_on(self, k, day):
-        return any(e.get("err") and e.get("d") == day for e in self.all.get(k, []))
-
     def refusals(self, k):
-        return sum(1 for e in self.all.get(k, []) if e.get("err"))
+        """recorded refusals of k (spec 13.3; 'err' lines of earlier versions count too)"""
+        return sum(1 for e in self.all.get(k, []) if e.get("ref") or e.get("err"))
 
     def due(self, k, today):
         e = self.d.get(k)
@@ -179,10 +178,15 @@ def check_digit_ok(c):
 
 
 def refusal_word(r):
-    """what OpenFIGI said when it refused one identifier, safe to count in the status: at most 60 characters, every
-    run of six or more capitals and digits (an identifier) replaced by #"""
-    w = r.get("error") if isinstance(r, dict) else "not an object"
-    return re.sub(r"[0-9A-Z]{6,}", "#", " ".join(str(w).split()))[:60]
+    """what OpenFIGI said when it refused one identifier, mapped to a fixed phrase (spec 13.4): one of KNOWN_WORDS,
+    else 'other'. Nothing of the raw text is kept."""
+    if not isinstance(r, dict):
+        return "not an object"
+    w = " ".join(str(r.get("error") or "").split()).lower()
+    for k in KNOWN_WORDS:
+        if k.lower() in w:
+            return k
+    return "other"                                       # unknown wording
 
 
 def id_type(c):
@@ -255,25 +259,41 @@ def is_identifier(c):
     return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c) and c[0] not in NOT_CINS
 
 
-def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None):
-    """look up every identifier that is due, until the deadline; returns the number still due. One that is not an
-    identifier (not 9 letters or digits, or a wrong check digit) is unknown for good at once and never sent. A request
-    refused as a whole (BAD) is split in two down to single identifiers; a single identifier refused counts one
-    refusal (at most one a day). Refusals are collected and written at the end of the run, unless more than
-    REFUSE_STOP were refused: then the look-ups stop with 'refused' and none is written (spec 12.8). Any other refusal
-    ends the look-ups and its reason word goes into stop['why']; stop['refused'] = refused in this run"""
+class LookupRun:
+    """the look-ups of one run, all passes together (spec 13.2): refusals waiting to be recorded, the stop word"""
+
+    def __init__(self):
+        self.refused = {}                # identifier -> mapped word, in the order refused
+        self.why = None                  # stop or budget word of any pass
+        self.result = None               # set by finish_run
+
+    def stopped(self, word):
+        if self.why is None:
+            self.why = word
+
+
+def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None,
+                 run=None):
+    """look up every identifier that is due, until the deadline; returns the number still due, not counting
+    identifiers refused in this run (they wait for finish_run). One that is not an identifier by its form (not 9
+    letters or digits, a wrong check digit, a first letter I, O or Z) is unknown for good at once and never sent. A
+    request refused as a whole (BAD) is split in two down to single identifiers; a single identifier refused is a
+    refusal of it. Refusals are kept in `run` (all passes of a run together); more than REFUSE_STOP stop the look-ups
+    with 'refused'. Any other refusal or the budget ends the look-ups with its word. Without `run` the call is a run
+    of its own and finish_run is called at its end."""
+    own = run is None
+    run = run or LookupRun()
     due = sorted(c for c in set(cusips) if cache.due(c, today))
     bad = [c for c in due if not is_identifier(c)]
     cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True,
                 "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit" if not check_digit_ok(c)
                 else "first letter"} for c in bad])
-    todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]
+    todo = [c for c in due if is_identifier(c) and c not in run.refused]
     size, pause = batch
-    refused = []
 
     def refuse(c, w):
-        refused.append((c, w))
-        if len(refused) > REFUSE_STOP:
+        run.refused[c] = w
+        if len(run.refused) > REFUSE_STOP:
             raise _Stop("refused")
 
     def send(chunk):
@@ -307,20 +327,39 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
         for i in range(0, len(todo), size):
             send(todo[i:i + size])
     except _Stop as e:
-        if stop is not None:
-            stop["why"] = str(e)
+        run.stopped(str(e))
+    if own:
+        finish_run(run, cache, post, today)
     if stop is not None:
-        stop["refused"] = len(refused)
-        stop["words"] = tally(w for _, w in refused)              # counts only: what OpenFIGI said in this run
-        stop["first"] = tally(c[:1] for c, _ in refused)          # and the first character of what it refused
-    if len(refused) <= REFUSE_STOP:                      # written at the end of the run, and only within the guard
-        ent = []
-        for c, w in refused:
-            ent.append({"k": c, "d": today, "err": True, "w": w})
-            if cache.refusals(c) + 1 >= REFUSALS:        # refused on three days: unknown for good
-                ent.append({"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True})
-        cache.add(ent)
-    return sum(1 for c in set(cusips) if cache.due(c, today))
+        if run.why or (run.result and run.result.get("why")):
+            stop["why"] = run.why or run.result["why"]
+        stop["refused"] = len(run.refused)
+        stop["words"] = tally(run.refused.values())               # counts only: what OpenFIGI said in this run
+    return sum(1 for c in set(cusips) if cache.due(c, today) and (c not in run.refused or run.result is not None))
+
+
+def finish_run(run, cache, post, today):
+    """end of a run's look-ups (spec 13.2): the refusals are recorded only when (a) no pass ended on a stop or the
+    budget, (b) at most REFUSE_STOP were refused, (c) the two CONTROL identifiers, sent now in one request, were both
+    answered with a security. A recorded refusal = unknown at this scan, asked again after RETRY_DAYS. Returns
+    {'refused': n, 'recorded': n, 'why': word or None}"""
+    n = len(run.refused)
+    why = None
+    if n:
+        if run.why:
+            why = run.why
+        elif n > REFUSE_STOP:
+            why = "refused"
+        else:
+            res = post([{"idType": t, "idValue": c, "exchCode": "US"} for c, t in CONTROL])
+            if isinstance(res, list) and len(res) == len(CONTROL) and all(
+                    isinstance(r, dict) and not r.get("error") and pick(r)[0] for r in res):
+                cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "it": id_type(c),
+                            "ref": True, "w": w} for c, w in run.refused.items()])
+            else:
+                why = res if res in STOPS else "refused"
+    run.result = {"refused": n, "recorded": n if (n and why is None) else 0, "why": why}
+    return run.result
 
 
 def resolve_profiles(ciks, cache, net, today, deadline):
@@ -361,7 +400,7 @@ def prefix_counts(cusips, cache, ids, today):
     so far (at least one refusal)"""
     out = {}
     for c in cusips:
-        k = "letter" if c[:1].isalpha() else "digit"
+        k = "digit" if c[:1].isdigit() else "letter"
         d = out.setdefault(k, {"all": 0, "stock": 0, "not a stock": 0, "unknown": 0, "not looked up": 0, "refused": 0})
         d["all"] += 1
         e = cache.get(c)
@@ -383,10 +422,12 @@ def check_counts(cusips, cache, ids, today):
     out = {}
     for c in cusips:
         k = "digit" if c[:1].isdigit() else "letter"
-        d = out.setdefault(k, {"wrong": 0, "wrong stock": 0, "wrong known": 0, "wrong refused": 0, "right refused": 0,
-                               "not cins": 0})
-        d["not cins"] += bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c) and c[0] in NOT_CINS
-        bad = not (CUSIP_RE.fullmatch(c) and check_digit_ok(c))
+        d = out.setdefault(k, {"form": 0, "wrong": 0, "wrong stock": 0, "wrong known": 0, "wrong refused": 0,
+                               "right refused": 0, "not cins": 0})
+        form = not CUSIP_RE.fullmatch(c)
+        d["form"] += form                                # not 9 letters or digits (spec 13.6)
+        d["not cins"] += (not form) and check_digit_ok(c) and c[0] in NOT_CINS
+        bad = (not form) and not check_digit_ok(c)       # 9 letters or digits with a wrong check digit
         ref = cache.refusals(c) > 0
         e = cache.get(c) or {}
         d["wrong"] += bad
@@ -422,9 +463,10 @@ def refusal_words(cusips, cache, top=6):
     """[(what OpenFIGI said, identifiers)] for the latest refusal of each identifier refused so far, most frequent first"""
     n = defaultdict(int)
     for c in cusips:
-        errs = [e for e in cache.all.get(c, []) if e.get("err")]
+        errs = [e for e in cache.all.get(c, []) if e.get("ref") or e.get("err")]
         if errs:
-            n[errs[-1].get("w") or "(no text kept)"] += 1
+            w = errs[-1].get("w")
+            n[w if w in KNOWN_WORDS else "other"] += 1           # only a fixed phrase is ever printed (spec 13.4)
     return sorted(n.items(), key=lambda kv: (-kv[1], kv[0]))[:top]
 
 

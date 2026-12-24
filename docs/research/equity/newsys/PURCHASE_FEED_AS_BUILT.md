@@ -182,9 +182,10 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    - 12.2 `ids.openfigi_post` tells three outcomes apart: answered (a list); the request refused as such (HTTP 400 or
      413: `BAD`); a stop that ends the run's look-ups, with one reason word of `ids.STOPS` (rate-limit after the
      retries, key for 401/403, server for 5xx after retries, network, other). `resolve_figi` splits a `BAD` request
-     in two down to single identifiers; a single identifier refused counts one refusal, at most one a run
-     (`Cache.refused_on`), three = unknown for good. A stop writes nothing and its word goes into the status line
-     "look-ups stopped: <word>"; the budget ending the look-ups is the word "budget".
+     in two down to single identifiers; a single identifier refused counts one refusal. [Superseded: the bookkeeping
+     of refusals (once a day, three = unknown for good, written after a stop) changed in items 4 and 6 and was
+     replaced in item 8: a refusal is never final.] A stop's word goes into the status line "look-ups stopped:
+     <word>"; the budget ending the look-ups is the word "budget".
    - 12.3 status, counts only: identifiers starting with a digit / a letter, each with matched to a stock, known but
      not a stock, unknown, not looked up yet, refused so far (`ids.prefix_counts`; "not looked up" is added so the
      columns add up).
@@ -251,3 +252,34 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    Checks 8,620; mutants feed 70 of 70, sec13f 27 of 27, ids 39 of 39, run 22 of 22. Read by the checker in its
    third pass.
 
+8. feed-1.3.0 (builder, spec section 13 = Amendment 4, after the checker's third pass; desks/diag.py untouched, its
+   hook in run.py kept):
+   - 13.1-13.3 A refusal is never final. REFUSALS and `Cache.refused_on` are gone. "final" is written only for a
+     match (company) or a form reason (not 9 letters or digits, wrong check digit, first letter I/O/Z). A recorded
+     refusal is a non-final entry {"ref": true, "w": phrase, "it": type}: unknown at this scan, due after
+     RETRY_DAYS, replaced by a later answer. `Cache.refusals` counts "ref" lines (and old "err" lines).
+   - 13.2 / M1 One refusal list per run: `ids.LookupRun` (run.py creates one and passes it to both look-up passes);
+     a pass never re-sends what an earlier pass refused; more than REFUSE_STOP (25) in the run stop the look-ups with
+     "refused". `ids.finish_run` is called once at the end of the run: nothing is recorded after a stop or the budget,
+     with more than 25, or unless the CONTROL request (037833100 as ID_CUSIP, G1151C101 as ID_CINS, exchCode US, sent
+     after the last refusal) is answered with a security for both; otherwise the run is incomplete ("refusals not
+     recorded (<word>): N") and the identifiers stay due. A call of `resolve_figi` without a run is a run of its own.
+     The `elif n > REFUSE_STOP` branch of finish_run cannot be reached (the guard stops at the 26th refusal first); it
+     is kept as a second line and has no mutant.
+   - 13.4 `refusal_word` maps to "Invalid idValue format", "request refused", "not an object" (case-insensitive),
+     else "other"; old raw "w" values are printed as "other".
+   - 13.5 EDGAR: a failed read counts once a day whatever its reason (the latest reason kept); outage rule on filings
+     tried for the first time only (OUTAGE_MIN 4, more than half unreachable); a filing skipped in an outage is kept
+     in `_fails` with count 0, so it is no longer first-time at the next run; any exception while reading one filing
+     = "read error"; a record stored for an unreachable reason is tried again at each later run and replaced when it
+     reads; `_fails` is pruned to the filings still listed.
+   - 13.6 status: "not 9 letters or digits" counted apart from wrong check digits; the first-character rule is the
+     same in both count lines (digit first, else letter); the not-readable line only when the EDGAR step ran; the
+     refusal line says recorded, or stopped with the word and none recorded. run.py passes the run's day to every
+     day count (tested: cache entries and `_fails` carry the run's day, not the scan date).
+   - Budget input checked in run.py (`check_budget`: not a number, negative or infinite = 240; at most 280).
+   - Tests: invented identifiers in place of the real check-digit examples (the two control identifiers stay);
+     the checker's missed copies that matter are pinned (identifiers in the status, raw text, single-request
+     refusals, two passes, every outage boundary, the scan date as the run's day, exchCode, a letter in second
+     place, other first letters, restore prefix, an input pasted into the script). Checks 11,868. Mutants:
+     feed.py 70 of 70, sec13f.py 38 of 38, ids.py 48 of 48, run.py 28 of 28.

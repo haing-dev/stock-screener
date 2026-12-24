@@ -72,7 +72,7 @@ def W(s9):
 
 
 # ------------------------------------------------------------------------------------------------- 1. constants
-ok(F.VERSION == "feed-1.2.0", "version")
+ok(F.VERSION == "feed-1.3.0", "version")
 ok((F.NMIN, F.NMAX, F.VMIN, F.NEARLIER, F.W1, F.SPEC) == (5, 150, 1e8, 8, 0.01, 0.50), "picker constants")
 ok((F.HISTORY_Q, F.UNIT_FLAG, F.DOLLARS_FROM, F.MAX_CUSIPS) == (24, 300, "2023-01-03", 400), "data constants")
 ok((F.READ_Q, F.EVENT_Q, F.CAND_MIN, F.REF_N, F.REF_MIN) == (32, 8, F.NEARLIER - 2, 5, 3), "amendment 1 constants")
@@ -886,8 +886,7 @@ def sc_edgar(B):
     ok(r == (3, 1, 1) and B.S.read_gz(os.path.join(d, s2["accn"] + ".json.gz")).get("unreadable")
        and not os.path.exists(os.path.join(d, s3["accn"] + ".json.gz")), "update_edgar counts: %s" % (r,))
     ok(B.S.read_gz(os.path.join(d, s2["accn"] + ".json.gz")).get("filed") == "2025-11-14", "not readable keeps its date")
-    # a read that fails the same way on three days is stored as not readable; another kind of failure starts again;
-    # runs repeated on one day count once (spec 12.6)
+    # spec 13.5 (a): a failed read counts once a day whatever its reason; the third day stores it with the latest reason
     d = os.path.join(SCR, "ue_%d" % next(_NB))
     s4 = dict(s, accn="0009990000-25-000890")
     pages = dict(edgar_pages(s4))
@@ -895,34 +894,81 @@ def sc_edgar(B):
     pages[S.FULL_INDEX.format(y=2025, q=4)] = ("13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (
         s4["mgr"], s4["mgr"], s4["accn"])).encode()
 
-    def run_day(day):
-        return B.S.update_edgar(FakeNet(pages), "2025-10-01", "2025-11-30", {s4["mgr"]}, set(), d,
-                                time.time() + 60, lambda *a: 0, day)
+    def run_day(day, pg=None, dd=None, mgrs=None):
+        return B.S.update_edgar(FakeNet(pg or pages), "2025-10-01", "2025-11-30", mgrs or {s4["mgr"]}, set(),
+                                dd or d, time.time() + 60, lambda *a: 0, day)
 
-    def stored():
-        return B.S.read_gz(os.path.join(d, s4["accn"] + ".json.gz")) or {}
-    out = []
-    for k in range(4):
-        if k == 1:
-            pages[folder(s4) + "primary_doc.xml"] = None          # another kind of failure: the count starts again
-        if k == 2:
-            pages[folder(s4) + "primary_doc.xml"] = b"<not xml"
-        out.append(run_day("2025-12-0%d" % (k + 1)))
-    ok([o[2] for o in out] == [1, 1, 1, 1], "still to read at runs 1-4 (count restarted): %s" % out)
-    again = [run_day("2025-12-04") for _ in range(3)]              # the day of run 4, three more times
-    ok([o[2] for o in again] == [1, 1, 1] and not stored(), "runs repeated on one day count once: %s" % again)
-    out.append(run_day("2025-12-05"))
-    st5 = stored()
-    ok(out[-1][2] == 0 and st5.get("unreadable") and st5.get("filed") == "2025-11-14",
-       "the same failure on three days: not readable")
-    # an outage (most reads unreachable) is never counted, on however many days
-    d = os.path.join(SCR, "ue_%d" % next(_NB))
+    def stored(accn=s4["accn"], dd=None):
+        return B.S.read_gz(os.path.join(dd or d, accn + ".json.gz")) or {}
+    out = [run_day("2025-12-01"), run_day("2025-12-02")]
+    pages[folder(s4) + "primary_doc.xml"] = None                   # another reason later on day 2: latest kept
+    again = [run_day("2025-12-02") for _ in range(3)]
+    ok([o[2] for o in out + again] == [1] * 5 and not stored(), "runs repeated on one day count once: %s" % (out + again))
+    fl = B.S.read_gz(os.path.join(d, "_fails.json.gz"))[s4["accn"]]
+    ok(fl[:2] == ["cover page unreachable", 2], "the latest reason is kept, two days counted: %s" % fl)
+    pages[folder(s4) + "primary_doc.xml"] = b"<not xml"
+    r3 = run_day("2025-12-03")
+    st3 = stored()
+    ok(r3[2] == 0 and st3.get("unreadable") and st3.get("why") == "cover page not readable"
+       and st3.get("filed") == "2025-11-14", "third day with a failure: not readable, latest reason: %s" % st3)
+    # (c) any error while reading one filing = 'read error'; never ends the run
+    def safe_read(net):
+        try:
+            return B.S._read(net, s["mgr"], s["accn"], s["filed"])
+        except Exception as ex:                                     # noqa: BLE001 - a crash fails the check
+            return "crash %s" % type(ex).__name__
+    for bad in (b'{"directory": {"item": null}}', b'{"directory": {"item": [{"name": null}, {"name": "x.xml"}]}}'):
+        net = FakeNet(edgar_pages(s))
+        net.pages[folder(s) + "index.json"] = bad
+        ok(safe_read(net) == "read error", "a crash input is a read error: %s" % bad)
+    pg = edgar_pages(s)
+    pg[folder(s) + "primary_doc.xml"] = xml_primary(s).replace(b"<tableEntryTotal>12", b"<tableEntryTotal>inf")
+    pg[folder(s) + "infotable_x.xml"] = b'<?xml version="1.0"?><informationTable xmlns="x"></informationTable>'
+    ok(safe_read(FakeNet(pg)) in ("read error", B.S.UNREADABLE),
+       "an infinite table total does not crash")
+    # (b) outage rule on first-time tries only, with every boundary
+    def outage_case(n_first, n_unreach, n_old=0, label=""):
+        dd = os.path.join(SCR, "uo_%d" % next(_NB))
+        fs_ = [dict(s, accn="0009990000-25-07%04d" % (k + 100 * next(_NB) % 9000)) for k in range(n_first + n_old)]
+        pg = {S.FULL_INDEX.format(y=2025, q=4): "\n".join(
+            "13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (x["mgr"], x["mgr"], x["accn"]) for x in fs_).encode()}
+        olds, firsts = fs_[:n_old], fs_[n_old:]
+        if olds:                                                    # failures already counted on an earlier day
+            B.S.write_gz(os.path.join(dd, "_fails.json.gz"), {x["accn"]: ["index unreachable", 1, "2025-11-30"]
+                                                              for x in olds})
+        for k, x in enumerate(firsts):
+            if k >= n_unreach:                                      # reachable but not readable
+                pg.update(edgar_pages(x))
+                pg[folder(x) + "primary_doc.xml"] = b"<not xml"
+        run_day("2025-12-01", pg=pg, dd=dd, mgrs={s["mgr"]})
+        fl = B.S.read_gz(os.path.join(dd, "_fails.json.gz")) or {}
+        return sum(1 for x in fs_ if x["accn"] in fl and fl[x["accn"]][2] == "2025-12-01")
+    ok(outage_case(4, 3) == 1, "4 first tries, 3 unreachable: outage, only the other failure counted")
+    ok(outage_case(4, 2) == 4, "4 first tries, exactly half unreachable: no outage, all counted")
+    ok(outage_case(3, 3) == 3, "3 first tries: no outage rule, all counted")
+    ok(outage_case(5, 5) == 0, "5 first tries all unreachable: outage, none counted")
+    ok(outage_case(0, 0, n_old=5) == 5, "no first-time try: no outage rule, the old failures are counted")
+    ok(outage_case(2, 2, n_old=4) == 6, "outage judged on first-time tries only (2 of them, under 4): all counted")
+    ok(outage_case(3, 3, n_old=2) == 5, "3 first tries + 2 old, all unreachable: no outage (old tries do not count)")
+    ok(outage_case(4, 1, n_old=4) == 8, "4 first tries, 1 unreachable, 4 old unreachable: no outage (old failures do "
+                                        "not count)")
+    # five dead filings settle: day 1 outage, then counted on days 2-4
+    dd = os.path.join(SCR, "uo_%d" % next(_NB))
     many = [dict(s, accn="0009990000-25-0009%02d" % k) for k in range(5)]
     idx = "\n".join("13F-HR  X  %s  2025-11-14  edgar/data/%s/%s.txt" % (x["mgr"], x["mgr"], x["accn"]) for x in many)
-    for k in range(4):
-        r = B.S.update_edgar(FakeNet({S.FULL_INDEX.format(y=2025, q=4): idx.encode()}), "2025-10-01", "2025-11-30",
-                             {s["mgr"]}, set(), d, time.time() + 60, lambda *a: 0, "2025-12-0%d" % (k + 1))
-    ok(r[2] == 5 and not [x for x in (os.listdir(d) if os.path.isdir(d) else []) if not x.startswith("_")], "an outage is not counted: %s" % (r,))
+    pg = {S.FULL_INDEX.format(y=2025, q=4): idx.encode()}
+    rs = [run_day("2025-12-0%d" % (k + 1), pg=pg, dd=dd, mgrs={s["mgr"]}) for k in range(4)]
+    ok([r[2] for r in rs] == [5, 5, 5, 0] and all(stored(x["accn"], dd).get("unreadable") for x in many),
+       "dead filings settle on the fourth day (day 1 outage): %s" % rs)
+    # (d) a record stored for an unreachable reason is tried again at a later run and replaced when it reads
+    pg.update(edgar_pages(many[0]))
+    rs5 = run_day("2025-12-05", pg=pg, dd=dd, mgrs={s["mgr"]})
+    ok(not stored(many[0]["accn"], dd).get("unreadable") and stored(many[0]["accn"], dd).get("subs")
+       and stored(many[1]["accn"], dd).get("unreadable"), "a stored unreachable record is replaced when it reads")
+    pg2 = dict(pages)
+    pg2[folder(s4) + "primary_doc.xml"] = xml_primary(s4)
+    run_day("2025-12-06", pg=pg2)
+    ok(stored().get("unreadable"), "a record stored for a not-readable reason is not tried again")
 
 
 def ic_cache(B):
@@ -978,10 +1024,18 @@ def ic_figi(B):
     ok(e["cik"] == "123" and e["ty"] == "Common Stock", "equity result, ticker cleaned on both sides: %s" % e)
     ok("BAD-CUSIP" not in sent and "q0000" not in sent and not c.due("BAD-CUSIP", "2030-01-01"),
        "a CUSIP that is not 9 letters or digits is cached unknown for good, never sent")
-    ok(c.due(V("Q00002A10"), "2025-01-01") and left == 1 and c.get(V("Q00003A10"))["cik"] is None, "a refusal is no answer")
-    for day in ("2025-01-02", "2025-01-03"):
-        B.I.resolve_figi(cus, c, post, tick, day, time.time() + 60, batch=(100, 0.0))
-    ok(not c.due(V("Q00002A10"), "2025-01-03") and c.refusals(V("Q00002A10")) == 3, "refused three times: unknown for good")
+    ok(c.due(V("Q00002A10"), "2025-01-01") and left == 1 and c.get(V("Q00003A10"))["cik"] is None,
+       "control not answered: the refusal is not recorded, the identifier stays due")
+    ans.update(CONTROL_OK)
+    left = B.I.resolve_figi(cus, c, post, tick, "2025-01-02", time.time() + 60, batch=(100, 0.0))
+    e2 = c.get(V("Q00002A10"))
+    ok(left == 0 and not c.due(V("Q00002A10"), "2025-01-02") and e2.get("ref") and not e2.get("final")
+       and e2.get("w") == "other" and c.refusals(V("Q00002A10")) == 1,
+       "control answered: the refusal is recorded, unknown at this scan, never final: %s" % e2)
+    ok(c.due(V("Q00002A10"), "2025-02-01") and not c.due(V("Q00002A10"), "2025-01-31"), "asked again after 30 days")
+    ans[V("Q00002A10")] = {"data": [{"marketSector": "Equity", "ticker": "BRK/B", "securityType": "Common Stock"}]}
+    B.I.resolve_figi([V("Q00002A10")], c, post, tick, "2025-02-01", time.time() + 60, batch=(100, 0.0))
+    ok(c.get(V("Q00002A10"))["cik"] == "123", "refused, then answered: the answer stands")
     n = len(sent)
     B.I.resolve_figi([V("Q00003A10")], c, post, tick, "2025-01-30", time.time() + 60, batch=(100, 0.0))
     ok(len(sent) == n, "an unknown CUSIP is not sent again before 30 days")
@@ -991,6 +1045,10 @@ def ic_figi(B):
     c2 = B.I.Cache(os.path.join(SCR, "f_%d.jsonl" % next(_NB)), B.I.figi_final)
     B.I.resolve_figi([V("Q00001A10")], c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0))
     ok(V("Q00001A10") not in c2, "a failed request writes nothing")
+
+
+CONTROL_OK = {"037833100": {"data": [{"marketSector": "Equity", "ticker": "CTLA", "securityType": "Common Stock"}]},
+              "G1151C101": {"data": [{"marketSector": "Equity", "ticker": "CTLB", "securityType": "Common Stock"}]}}
 
 
 def ic_profile(B):
@@ -1018,46 +1076,44 @@ def ic_profile(B):
 
 
 def poisoned_post(sent, poison=(V("PZZZZZ101"),), table=None):
-    """a fake OpenFIGI (spec 12.1-12.2): BAD for a request holding a letter-first identifier sent as ID_CUSIP, or
-    holding a poisoned identifier whatever its type; else the answers of `table` (default FIGI)"""
+    """a fake OpenFIGI (spec 12.1-12.2): BAD for a request holding a letter-first identifier sent as ID_CUSIP (or a
+    digit-first one as ID_CINS), a job without exchCode US, or a poisoned identifier whatever its type; else the
+    answers of `table` (default FIGI); the two control identifiers are always answered with a security"""
     table = FIGI if table is None else table
 
     def post(body):
         sent.append([(j["idValue"], j["idType"]) for j in body])
         if any(j["idValue"][:1].isalpha() and j["idType"] != "ID_CINS" for j in body) or \
                 any(j["idValue"][:1].isdigit() and j["idType"] != "ID_CUSIP" for j in body) or \
-                any(j["idValue"] in poison for j in body):
+                any(j.get("exchCode") != "US" for j in body) or any(j["idValue"] in poison for j in body):
             return "bad"
-        return [table.get(j["idValue"], {"warning": "No identifier found."}) for j in body]
+        return [table.get(j["idValue"]) or CONTROL_OK.get(j["idValue"]) or {"warning": "No identifier found."}
+                for j in body]
     return post
 
 
 def ic_split(B):
     tick = {"TK1": ("501", "A"), "TK2": ("502", "B")}
-    table = {V("Q00011A10"): {"data": [{"marketSector": "Equity", "ticker": "TK1", "securityType": "Common Stock"}]},
-             V("400012A10"): {"data": [{"marketSector": "Equity", "ticker": "TK2", "securityType": "REIT"}]}}
-    cus = [V("Q00011A10"), V("400012A10"), V("PZZZZZ101")] + [V("4%05dX10" % k) for k in range(20)] + [V("R%05dX10" % k) for k in range(20)]
+    q11, d12, pz = V("Q00011A10"), V("400012A10"), V("PZZZZZ101")
+    table = {q11: {"data": [{"marketSector": "Equity", "ticker": "TK1", "securityType": "Common Stock"}]},
+             d12: {"data": [{"marketSector": "Equity", "ticker": "TK2", "securityType": "REIT"}]}}
+    cus = [q11, d12, pz] + [V("4%05dX10" % k) for k in range(19)] + [V("4A0000X10")] + [V("R%05dX10" % k) for k in range(20)]
     sent = []
     c = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
     stop = {}
     left = B.I.resolve_figi(cus, c, poisoned_post(sent, table=table), tick, "2025-01-01", time.time() + 60,
                             batch=(16, 0.0), stop=stop)
     types = {v: t for req in sent for v, t in req}
-    ok(all(types[x] == ("ID_CINS" if x[0].isalpha() else "ID_CUSIP") for x in cus if x in types) and len(types) == len(cus),
+    ok(all(types.get(x) == ("ID_CINS" if x[0].isalpha() else "ID_CUSIP") for x in cus),
        "every identifier sent with its type (letter first: ID_CINS)")
-    ok((c.get(V("Q00011A10")) or {}).get("cik") == "501" and (c.get(V("400012A10")) or {}).get("cik") == "502",
+    ok([req for req in sent if [v for v, _ in req] == [x for x, _ in B.I.CONTROL]] == [list(B.I.CONTROL)],
+       "the control identifiers sent once, in one request, after the refusal")
+    ok((c.get(q11) or {}).get("cik") == "501" and (c.get(d12) or {}).get("cik") == "502",
        "letter-first and digit-first matched")
-    ok(left == 1 and c.refusals(V("PZZZZZ101")) == 1 and all(not c.due(x, "2025-01-01") for x in cus if x != V("PZZZZZ101")),
-       "everything else looked up; one refusal for the poisoned identifier")
-    ok(sum(1 for req in sent if len(req) == 1 and req[0][0] == V("PZZZZZ101")) == 1 and not stop.get("why"),
+    ok(left == 0 and c.refusals(pz) == 1 and not c.due(pz, "2025-01-01") and not (c.get(pz) or {}).get("final")
+       and all(not c.due(x, "2025-01-01") for x in cus), "everything else looked up; the poisoned one recorded, not final")
+    ok(sum(1 for req in sent if len(req) == 1 and req[0][0] == pz) == 1 and not stop.get("why"),
        "the request is split down to the single poisoned identifier; no stop")
-    n = len(sent)
-    B.I.resolve_figi(cus, c, poisoned_post(sent, table=table), tick, "2025-01-01", time.time() + 60, batch=(16, 0.0))
-    ok(len(sent) == n and c.refusals(V("PZZZZZ101")) == 1, "at most one refusal a run")
-    for day in ("2025-01-02", "2025-01-03"):
-        left = B.I.resolve_figi(cus, c, poisoned_post(sent, table=table), tick, day, time.time() + 60, batch=(16, 0.0))
-    ok(left == 0 and not c.due(V("PZZZZZ101"), "2025-01-03") and (c.get(V("PZZZZZ101")) or {"cik": 1}).get("cik") is None,
-       "refused at the third run: unknown for good")
     # a stop that is not about the request ends the look-ups and says why
     c2 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
     stop = {}
@@ -1068,37 +1124,40 @@ def ic_split(B):
     stop = {}
     B.I.resolve_figi(cus, c2, lambda body: None, tick, "2025-01-01", time.time() + 60, batch=(16, 0.0), stop=stop)
     ok(stop.get("why") == "network", "no answer: stop 'network'")
-    pc = B.I.prefix_counts(cus + [V("Q99999A10")], c, {V("Q00011A10"): ("501", "IT"), V("400012A10"): ("502", "RE")}, "2025-01-03")
+    pc = B.I.prefix_counts(cus + [V("Q99999A10")], c, {q11: ("501", "IT"), d12: ("502", "RE")}, "2025-01-03")
     ok(pc["digit"]["all"] == 21 and pc["digit"]["stock"] == 1 and pc["digit"]["unknown"] == 20 and
        pc["letter"]["all"] == 23 and pc["letter"]["stock"] == 1 and pc["letter"]["refused"] == 1 and
        pc["letter"]["not looked up"] == 1 and pc["letter"]["unknown"] == 21, "prefix counts: %s" % pc)
-    ok(all(B.I.check_digit_ok(x) for x in ("037833100", "594918104", "G1151C101", "G5960L103", "H1467J104"))
-       and not any(B.I.check_digit_ok(x) for x in ("037833101", "594918100", "G1151C100", "G1151C10", "")),
-       "check digit of a CUSIP and of a CINS number")
-    ok(B.I.refusal_word({"error": "Invalid idValue 037833100X for G1151C101."}) == "Invalid idValue # for #."
-       and B.I.refusal_word(None) == "not an object" and len(B.I.refusal_word({"error": "x" * 200})) == 60,
-       "what OpenFIGI said, without identifiers")
+    good = [V("1234567A0"), V("2B4C6D8E0"), V("G7654321A"), V("K11111110"), V("A12345678")]
+    ok(all(B.I.check_digit_ok(x) for x in good) and not any(B.I.check_digit_ok(W(x)) for x in good)
+       and not B.I.check_digit_ok(good[0][:8]) and not B.I.check_digit_ok(""), "check digit of a CUSIP and of a CINS number")
+    ok(B.I.refusal_word({"error": "Invalid idValue format."}) == "Invalid idValue format"
+       and B.I.refusal_word({"error": "  INVALID IDVALUE   format for xyz123 Apple Inc"}) == "Invalid idValue format"
+       and B.I.refusal_word({"error": "invalid idvalue format"}) == "Invalid idValue format"
+       and B.I.refusal_word({"error": "Something about ACME CORP 4500012A1"}) == "other"
+       and B.I.refusal_word(None) == "not an object" and B.I.refusal_word({"error": "Request refused"}) == "request refused",
+       "what OpenFIGI said: a fixed phrase or 'other', nothing of the raw text")
+    a_r, a_w, g_r, g_w, m_r = V("300001A10"), W("300002A10"), V("G00003A10"), W("G00004A10"), V("500005A10")
     c4 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
-    c4.add([{"k": "037833101", "d": "2025-01-01", "err": True, "w": "Invalid."},
-            {"k": "037833100", "d": "2025-01-01", "err": True}, {"k": "037833100", "d": "2025-01-02", "err": True, "w": "Odd."},
-            {"k": "G1151C100", "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None},
-            {"k": "594918104", "d": "2025-01-01", "t": "M", "ty": "Common Stock", "nm": "", "cik": "7"}])
-    cc = B.I.check_counts(["037833101", "037833100", "G1151C100", "594918104", "G1151C101"], c4, {"594918104": ("7", "IT")},
-                          "2025-01-03")
-    ok(cc == {"digit": {"wrong": 1, "wrong stock": 0, "wrong known": 0, "wrong refused": 1, "right refused": 1,
-                        "not cins": 0},
-              "letter": {"wrong": 1, "wrong stock": 0, "wrong known": 1, "wrong refused": 0, "right refused": 0,
-                         "not cins": 0}},
-       "check digit counts: %s" % cc)
-    ok(B.I.refusal_words(["037833101", "037833100", "594918104"], c4) == [("Invalid.", 1), ("Odd.", 1)],
-       "what OpenFIGI said at the latest refusal")
-    lc = B.I.letter_counts(["G1151C101", "G5960L103", "H1467J104", "G1151C100", "594918104"], c4, {"G1151C101": ("7", "IT")},
-                           "2025-01-03")
+    c4.add([{"k": a_w, "d": "2025-01-01", "err": True, "w": "Invalid idValue format"},
+            {"k": a_r, "d": "2025-01-01", "ref": True, "t": "", "ty": "", "cik": None},
+            {"k": a_r, "d": "2025-01-02", "ref": True, "t": "", "ty": "", "cik": None, "w": "raw text ACME 12345"},
+            {"k": g_w, "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None},
+            {"k": m_r, "d": "2025-01-01", "t": "M", "ty": "Common Stock", "nm": "", "cik": "7"}])
+    cc = B.I.check_counts([a_w, a_r, g_w, m_r, g_r, "SHORT1", "AB-123456"], c4, {m_r: ("7", "IT")}, "2025-01-03")
+    ok(cc == {"digit": {"form": 0, "wrong": 1, "wrong stock": 0, "wrong known": 0, "wrong refused": 1,
+                        "right refused": 1, "not cins": 0},
+              "letter": {"form": 2, "wrong": 1, "wrong stock": 0, "wrong known": 1, "wrong refused": 0,
+                         "right refused": 0, "not cins": 0}},
+       "check digit counts (not 9 letters or digits apart): %s" % cc)
+    ok(B.I.refusal_words([a_w, a_r, m_r], c4) == [("Invalid idValue format", 1), ("other", 1)],
+       "what OpenFIGI said at the latest refusal: fixed phrases only")
+    lc = B.I.letter_counts([g_r, V("G00006A10"), V("H00007A10"), g_w, m_r], c4, {g_r: ("7", "IT")}, "2025-01-03")
     ok(lc == {"G": [2, 1, 0, 0, 1], "H": [1, 0, 0, 0, 1]} and B.I.tally("abca") == {"a": 2, "b": 1, "c": 1},
        "letter-first identifiers by first letter: %s" % lc)
     c3 = B.I.Cache(os.path.join(SCR, "s_%d.jsonl" % next(_NB)), B.I.figi_final)
-    c3.add([{"k": V("Q00011A10"), "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None, "it": "ID_CINS"}])
-    ok(B.I.prefix_counts([V("Q00011A10")], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
+    c3.add([{"k": q11, "d": "2025-01-01", "t": "X", "ty": "ETP", "nm": "", "cik": None, "it": "ID_CINS"}])
+    ok(B.I.prefix_counts([q11], c3, {}, "2025-01-02")["letter"]["not a stock"] == 1, "known but not a stock")
 
 
 def ic_check(B):
@@ -1127,30 +1186,100 @@ def ic_check(B):
        "a first letter I, O or Z is no CINS number: never sent, unknown for good (12.10)")
     ok(B.I.is_identifier(V("700031A10")) and not B.I.is_identifier(W("700031A10"))
        and not B.I.is_identifier("70003-A10"), "is_identifier")
+    ok(all(B.I.is_identifier(V(x + "1234567X")) for x in "ABGKXY") and
+       not any(B.I.is_identifier(V(x + "1234567X")) for x in "IOZ"), "first letters: I, O, Z are no CINS letter; A, X are")
 
 
 def ic_guard(B):
-    """spec 12.8: at most 25 refusals a run are counted; 26 stop the look-ups and none is counted"""
-    def run_with(n, day, c):
-        ids_ = [V("7%05dG10" % k) for k in range(n)] + [V("7%05dH10" % k) for k in range(10)]
-        refuse = set(ids_[:n])
-
+    """spec 13.2: refusals are recorded only for a run with no stop, at most 25 refused (all passes together) and the
+    control answered after the last refusal; a refusal is never final"""
+    def poster(refuse, control=True, every_bad=False):
         def post(body):
-            return [{"error": "Invalid idValue"} if j["idValue"] in refuse else {"warning": "No identifier found."}
-                    for j in body]
-        st = {}
-        B.I.resolve_figi(ids_, c, post, {}, day, time.time() + 60, batch=(7, 0.0), stop=st)
-        return ids_, refuse, st
+            if every_bad:
+                return "bad"
+            out = []
+            for j in body:
+                v = j["idValue"]
+                if v in CONTROL_OK:
+                    out.append(CONTROL_OK[v] if control else {"error": "Invalid idValue format"})
+                else:
+                    out.append({"error": "Invalid idValue format"} if v in refuse else {"warning": "No identifier found."})
+            return out
+        return post
+
+    def ids_(n, tag):
+        return [V("7%05d%s10" % (k, tag)) for k in range(n)]
     c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
-    ids_, refuse, st = run_with(25, "2025-01-01", c)
-    ok(st.get("refused") == 25 and not st.get("why") and all(c.refusals(x) == 1 for x in refuse),
-       "25 refused in a run: all counted (%s)" % st)
+    r25 = ids_(25, "G")
+    st = {}
+    B.I.resolve_figi(r25 + ids_(10, "H"), c, poster(set(r25)), {}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+    ok(st.get("refused") == 25 and not st.get("why") and all(c.refusals(x) == 1 and not c.due(x, "2025-01-01")
+                                                            and not c.get(x).get("final") for x in r25),
+       "25 refused in a run: recorded, unknown at this scan, never final (%s)" % st)
     c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    r26 = ids_(30, "G")
     for day in ("2025-01-01", "2025-01-02", "2025-01-03"):
-        ids_, refuse, st = run_with(26, day, c)
-        ok(st.get("why") == "refused" and st.get("refused") == 26 and not [x for x in refuse if c.refusals(x)],
-           "26 refused: the look-ups stop with 'refused', none counted (%s, %s)" % (day, st))
-    ok(not [x for x in refuse if not c.due(x, "2025-01-03")], "three such days never make anything unknown for good")
+        st = {}
+        B.I.resolve_figi(r26 + ids_(10, "H"), c, poster(set(r26)), {}, day, time.time() + 60, batch=(7, 0.0), stop=st)
+        ok(st.get("why") == "refused" and st.get("refused") == 26 and not [x for x in r26 if c.refusals(x)],
+           "26 refused: the look-ups stop with 'refused', none recorded (%s, %s)" % (day, st))
+    ok(all(c.due(x, "2025-01-03") for x in r26), "three such days never make anything unknown")
+    # the control refused: nothing recorded
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    r3 = ids_(3, "G")
+    st = {}
+    B.I.resolve_figi(r3, c, poster(set(r3), control=False), {}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+    ok(st.get("why") == "refused" and not [x for x in r3 if c.refusals(x)] and all(c.due(x, "2025-01-01") for x in r3),
+       "control refused: nothing recorded, the identifiers stay due")
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+
+    def post_warn(body):
+        return [{"warning": "No identifier found."} if j["idValue"] in CONTROL_OK else {"error": "Invalid idValue format"}
+                for j in body]
+    st = {}
+    B.I.resolve_figi(r3, c, post_warn, {}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+    ok(st.get("why") == "refused" and not [x for x in r3 if c.refusals(x)], "control answered without a security: nothing recorded")
+    # five due, every request HTTP 400 on five days: nothing final, nothing recorded
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    r5 = ids_(5, "K")
+    for k in range(5):
+        st = {}
+        B.I.resolve_figi(r5, c, poster(set(), every_bad=True), {}, "2025-01-0%d" % (k + 1), time.time() + 60,
+                         batch=(7, 0.0), stop=st)
+    ok(not [x for x in r5 if c.refusals(x) or (c.get(x) or {}).get("final")] and all(c.due(x, "2025-01-05") for x in r5)
+       and st.get("refused") == 5, "every request refused on five days: nothing recorded, nothing final")
+    # a budget end or another stop in the run: nothing recorded
+    c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+    calls = []
+
+    def post_then_stop(body):
+        calls.append(1)
+        if len(calls) == 1 or body[0]["idValue"] in CONTROL_OK:
+            return poster(set(r3))(body)
+        return "rate-limit"
+    st = {}
+    B.I.resolve_figi(r3 + ids_(10, "H"), c, post_then_stop, {}, "2025-01-01", time.time() + 60, batch=(3, 0.0), stop=st)
+    ok(st.get("why") == "rate-limit" and not [x for x in r3 if c.refusals(x)], "a stop after refusals: none recorded")
+    # 26 in two passes of 13 (one run): nothing recorded; 12 + 13 = 25 in two passes: recorded once at the end
+    for n1, n2, rec in ((13, 13, False), (12, 13, True)):
+        c = B.I.Cache(os.path.join(SCR, "g_%d.jsonl" % next(_NB)), B.I.figi_final)
+        p1, p2 = ids_(n1, "M"), ids_(n2, "N")
+        sent = []
+        post = poster(set(p1 + p2))
+
+        def rec_post(body, post=post):
+            sent.append(body)
+            return post(body)
+        run = B.I.LookupRun()
+        B.I.resolve_figi(p1, c, rec_post, {}, "2025-01-01", time.time() + 60, batch=(5, 0.0), run=run)
+        ok(not [x for x in p1 if c.refusals(x)], "nothing recorded before the end of the run")
+        B.I.resolve_figi(p1 + p2, c, rec_post, {}, "2025-01-01", time.time() + 60, batch=(5, 0.0), run=run)
+        fin = B.I.finish_run(run, c, rec_post, "2025-01-01")
+        recorded = [x for x in p1 + p2 if c.refusals(x)]
+        ok(len(recorded) == (n1 + n2 if rec else 0) and fin["refused"] == n1 + n2
+           and (fin["why"] is None) == rec and fin["recorded"] == (n1 + n2 if rec else 0),
+           "two passes, %d + %d refused: %s (%s)" % (n1, n2, "recorded" if rec else "none recorded", fin))
+        ok(sum(1 for b in sent for j in b if j["idValue"] in p1) == n1, "pass 2 does not send pass 1's refusals again")
 
 
 def ic_it(B):
@@ -1266,6 +1395,13 @@ POISON_SPEC = {"accn": "0009990000-25-777777", "mgr": "9400006", "q": "2025-06-3
                "rows": rows_of(mix(), "2025-08-14") + [(V("PZZZZZ101"), "POISONED THING", 1e6, "SH", ""),
                                                        (W("400777A10"), "NOT AN IDENTIFIER", 1e6, "SH", "")]}
 ZPATH_P = make_zip(DS_SPECS + [POISON_SPEC], os.path.join(SCR, "p_" + ZIPNAME))
+REF_DS = [V("5%05dR10" % k) for k in range(13)]                  # refused in the data-set pass
+REF_ED = [V("6%05dR10" % k) for k in range(13)]                  # refused in the EDGAR pass
+MGR_NAMES["9400007"] = "BETA SEVEN LLC"
+REF_SPEC = {"accn": "0009990000-25-777778", "mgr": "9400007", "q": "2025-06-30", "filed": "2025-08-14",
+            "form": "13F-HR", "rtype": "13F HOLDINGS REPORT",
+            "rows": rows_of(mix(), "2025-08-14") + [(x, "SOME ISSUER", 1e6, "SH", "") for x in REF_DS]}
+ZPATH_R = make_zip(DS_SPECS + [REF_SPEC], os.path.join(SCR, "r_" + ZIPNAME))
 
 PAGES[S.FULL_INDEX.format(y=2025, q=3)] = "\n".join(IDX[:2] + [x for x in IDX[2:] if "2025-09-0" in x]).encode()
 PAGES[S.FULL_INDEX.format(y=2025, q=4)] = "\n".join(IDX).encode()
@@ -1324,6 +1460,7 @@ def e2e_main(B):
     ok(not st0["complete"] and any("data sets not read" in x for x in st0["info"]["missing"]), "zero budget: incomplete")
     ok(not os.path.exists(os.path.join(R.OUT, "signals_%s.json.gz" % SCAN)), "incomplete: no signal written")
     ok("MISSING" in R.status_text(st0) and clean_text(R.status_text(st0)) and clean_text(log0), "incomplete status")
+    ok("not readable" not in R.status_text(st0), "no not-readable line when the EDGAR step did not run")
     stray = {"subs": [[STRAY.accn, STRAY.cik, Q, STRAY.filed, "13F-HR", "", STRAY.ncusip, STRAY.total, True]],
              "rows": {STRAY.accn: [[c, n, v] for c, n, v in zip(STRAY.cusips, STRAY.names, STRAY.values)]}}
     B.S.write_gz(os.path.join(R.EDGAR, STRAY.accn + ".json.gz"), stray)
@@ -1377,6 +1514,8 @@ def e2e_missing(B):
     p = dict(PAGES)
     del p[folder(ED_SPECS[-1]) + "index.json"]
     stop(p, "EDGAR filings still to read")
+    fl = B.S.read_gz(os.path.join(B.R.EDGAR, "_fails.json.gz")) or {}
+    ok(fl.get(ED_SPECS[-1]["accn"], [0, 0, 0])[2] == "2025-12-02", "EDGAR failures carry the run's day: %s" % fl)
     p = dict(PAGES)
     a, b = "01jul2017-31dec2024_form13f.zip", "01feb2025-31aug2025_form13f.zip"
     p[LIST_13F[0]] = listing(a, b)
@@ -1396,29 +1535,54 @@ def e2e_missing(B):
 
 
 def e2e_poison(B):
-    """one poisoned identifier in the data sets: everything else is looked up; one refusal a run; complete at the
-    third run (spec 12.2)"""
+    """one poisoned identifier in the data sets: everything else is looked up; the control is answered, so the
+    refusal is recorded and the run is complete at once (spec 13.2); a wrong check digit is never sent"""
     set_root(B.R, os.path.join(SCR, "poison_%d" % next(_NB)))
     sent = []
     post = poisoned_post(sent)
     pages = dict(PAGES)
     pages[ZBASE + ZIPNAME] = lambda: open(ZPATH_P, "rb").read()
-    outs = []
-    for k in range(3):
-        outs.append(run_feed(B, pages, post=post, today="2025-12-0%d" % (2 + k))[0])
-    m1 = outs[0]["info"].get("missing")
-    ok(m1 == ["CUSIPs still to look up: 1"], "first run: only the poisoned identifier is left: %s" % m1)
-    ok(not outs[1]["complete"] and outs[2]["complete"], "complete at the third run")
+    st1, log1, _ = run_feed(B, pages, post=post, today="2025-12-02")
+    ok(st1["complete"], "complete at the first run: %s" % st1["info"].get("missing"))
     fc = B.I.Cache(os.path.join(B.R.IDS, "figi.jsonl"), B.I.figi_final)
-    ok(fc.refusals(V("PZZZZZ101")) == 3 and not fc.due(V("PZZZZZ101"), "2025-12-04"), "three refusals: unknown for good")
+    pz = V("PZZZZZ101")
+    ok(fc.refusals(pz) == 1 and not fc.due(pz, "2025-12-02") and fc.due(pz, "2026-01-01")
+       and not (fc.get(pz) or {}).get("final"), "the refusal is recorded: unknown at this scan, asked after 30 days")
+    ok(all(e.get("d") == "2025-12-02" for e in fc.d.values()), "entries carry the day of the run, not the scan date")
     ok(not [1 for req in sent for v, t in req if v == W("400777A10")] and not fc.due(W("400777A10"), "2025-12-02")
        and fc.refusals(W("400777A10")) == 0, "a wrong check digit is never sent and unknown for good at once")
-    ok(all(t == ("ID_CINS" if v[0].isalpha() else "ID_CUSIP") for req in sent if len(req) > 1 for v, t in req),
-       "identifier types sent")
-    txt = B.R.status_text(outs[0])
-    ok("refused so far 1" in txt and clean_text(txt), "the refusal is counted in the status")
-    ok("identifiers refused by OpenFIGI in this run: 1 " in txt, "refused in the run printed")
-    ok(outs[2]["info"]["refused_run"] == 1, "refused in the run summed over both look-up rounds")
+    ok(all(t == ("ID_CINS" if v[0].isalpha() else "ID_CUSIP") for req in sent for v, t in req), "identifier types sent")
+    txt = B.R.status_text(st1)
+    ok("refused so far 1" in txt and clean_text(txt) and pz not in txt and pz not in log1,
+       "the refusal is counted in the status, the identifier is not printed")
+    ok("identifiers refused by OpenFIGI in this run: 1, recorded" in txt, "the status says the refusal was recorded")
+
+
+def e2e_twopass(B):
+    """M1: 13 refused in the data-set pass and 13 in the EDGAR pass = 26 in one run: nothing recorded, incomplete"""
+    set_root(B.R, os.path.join(SCR, "twopass_%d" % next(_NB)))
+    refuse = set(REF_DS + REF_ED)
+    sent = []
+
+    def post(body):
+        sent.append([j["idValue"] for j in body])
+        return [{"error": "Invalid idValue format"} if j["idValue"] in refuse else
+                (CONTROL_OK.get(j["idValue"]) or FIGI.get(j["idValue"]) or {"warning": "No identifier found."})
+                for j in body]
+    pages = dict(PAGES)
+    pages[ZBASE + ZIPNAME] = lambda: open(ZPATH_R, "rb").read()
+    spec = dict([x for x in ED_SPECS if x["mgr"] == "9300001" and x["q"] == Q][0])
+    spec["rows"] = list(spec["rows"]) + [(x, "OTHER ISSUER", 1e6, "SH", "") for x in REF_ED]
+    pages.update(edgar_pages(spec))
+    st, log, _ = run_feed(B, pages, post=post)
+    fc = B.I.Cache(os.path.join(B.R.IDS, "figi.jsonl"), B.I.figi_final)
+    ok(not st["complete"] and not [x for x in refuse if fc.refusals(x)] and st["info"]["refused_run"] == 26,
+       "26 refused in two passes: nothing recorded (%s)" % st["info"].get("missing"))
+    ok(any("refusals not recorded (refused): 26" in m for m in st["info"]["missing"]), "the run says why")
+    txt = B.R.status_text(st)
+    ok("identifiers refused by OpenFIGI in this run: 26, look-ups stopped (refused), none recorded" in txt
+       and not [x for x in refuse if x in txt or x in log], "status: what happened, no identifier printed")
+    ok(sum(1 for b in sent for v in b if v in REF_DS) == 13, "pass 2 does not send pass 1's refusals again")
 
 
 def r_misc(B):
@@ -1427,13 +1591,16 @@ def r_misc(B):
     ok(B.R.check_scan("2025-11-30", "2025-12-02") is None and B.R.check_scan("2025-11-15", "2025-12-02")
        and B.R.check_scan("2025-12-31", "2025-12-02") and B.R.check_scan("2025-02-30", "2026-01-01")
        and B.R.check_scan("2024-02-29", "2025-01-01") is None, "scan: a month-end not after today")
+    ok(B.R.check_budget("90") == 90.0 and B.R.check_budget("nan") == 240.0 and B.R.check_budget("abc") == 240.0
+       and B.R.check_budget("-5") == 240.0 and B.R.check_budget("inf") == 240.0 and B.R.check_budget("1000") == 280.0
+       and B.R.check_budget(None) == 240.0, "the budget input is checked")
     ok(B.R.last_month_end("2025-12-02") == "2025-11-30" and B.R.last_month_end("2026-03-01") == "2026-02-28",
        "default scan = last month-end")
 
 
 SC = [sc_sources, sc_index, sc_edgar]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it]
-EC = [e2e_main, e2e_missing, e2e_poison, r_misc]
+EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc]
 REAL = Bundle(S, I, RUN)
 for g in SC + IC + EC:
     g(REAL)
@@ -1469,6 +1636,12 @@ def wf_check(text):
         if "REPO_URL" in env:
             ok("git push" in run, "the push URL only on the push step")
     ok(text.count("desk-feed-v2-") == 3 and "desk-feed-v1-" not in text, "the feed cache starts again under desk-feed-v2-")
+    for st in job["steps"]:
+        w = st.get("with") or {}
+        if w.get("path") == "cache/desks" and "restore-keys" in w:
+            ok([x.strip() for x in w["restore-keys"].split("\n") if x.strip()] == ["desk-feed-v2-"],
+               "the feed cache restores only desk-feed-v2- caches")
+        ok("inputs." not in (st.get("run") or ""), "no input pasted into a shell script (inputs go through env)")
     ok(text.count("secrets.SEC_USER_AGENT") == 1 and text.count("secrets.OPENFIGI_API_KEY") == 1, "each secret once")
 
 
@@ -1478,6 +1651,8 @@ wf_check(WF)
 for bad in (WF.replace('feed cache files: $(find cache/desks -type f 2>/dev/null | wc -l)',
                        'feed cache files: $(ls -t cache/desks/feed/edgar | head -n 15)'),
             WF.replace('git push -q -f "$REPO_URL" desk-feed-dry', 'git push -q -f "$REPO_URL" desk-feed-dry || true'),
+            WF.replace("          restore-keys: |\n            desk-feed-v2-", "          restore-keys: |\n            desk-feed-"),
+            WF.replace('python -m desks.run feed --scan "$SCAN"', 'DESK_FEED_BUDGET_MIN=${{ github.event.inputs.budget }} python -m desks.run feed --scan "$SCAN"'),
             WF.replace('2> "$RUNNER_TEMP/feed_err.log" | tee -a feed.log', '2>&1 | tee -a feed.log'),
             WF.replace("          mkdir -p dry_out\n", "          mkdir -p dry_out\n          cp -r cache/desks/feed/out dry_out/\n")):
     ok(bad != WF, "workflow mutation applies")
@@ -1609,11 +1784,24 @@ SEC_MUT = [
     ("S08e unreachable table stored as not readable", '            return "table unreachable"', '            return UNREADABLE'),
     ("S12 a failing read never stored as not readable", "        if n >= FAIL_RUNS:", "        if False:"),
     ("S13 not readable after two runs", "FAIL_RUNS = 3 ", "FAIL_RUNS = 2 "),
-    ("S14 failures of different kinds added up", "n = old[1] + 1 if old and old[0] == why else 1", "n = old[1] + 1 if old else 1"),
-    ("S15 no outage rule", "    outage = tried >= 4 and", "    outage = False and"),
-    ("S15b runs repeated on one day all counted", "        if old and old[0] == why and old[2:] == [today]:", "        if False:"),
-    ("S15c a failure counted once for ever", "        if old and old[0] == why and old[2:] == [today]:",
-     "        if old and old[0] == why:"),
+    ("S14 a different reason restarts the count", "n = (old[1] + 1) if old else 1", "n = (old[1] + 1) if old and old[0] == why else 1"),
+    ("S15 no outage rule", "    outage = first_tried >= OUTAGE_MIN and first_unreach * 2 > first_tried", "    outage = False"),
+    ("S15d outage needs 5 first tries", "OUTAGE_MIN = 4 ", "OUTAGE_MIN = 5 "),
+    ("S15e outage needs 3 first tries", "OUTAGE_MIN = 4 ", "OUTAGE_MIN = 3 "),
+    ("S15f exactly half unreachable is an outage", "first_unreach * 2 > first_tried", "first_unreach * 2 >= first_tried"),
+    ("S15g outage judged on all tries", "        if first:\n            first_tried += 1", "        if True:\n            first_tried += 1"),
+    ("S15h outage judged on all failures", 'first_unreach += first and st.endswith("unreachable")', 'first_unreach += st.endswith("unreachable")'),
+    ("S15i in an outage no failure counted", '        if outage and why.endswith("unreachable"):', '        if outage:'),
+    ("S15b runs repeated on one day all counted", "        if old and old[2:] == [today] and old[1] > 0:", "        if False:"),
+    ("S15c a filing skipped in an outage stays first-time", '            fails[accn] = [why, old[1] if old else 0, old[2] if old else ""]   # tried, not counted',
+     '            pass  #'),
+    ("S19 the latest reason dropped", "            fails[accn] = [why, old[1], today]           # counted today already",
+     "            fails[accn] = old  #"),
+    ("S20 the stored reason word dropped", "dict(UNREADABLE, filed=fd, why=why)", "dict(UNREADABLE, filed=fd)"),
+    ("S21 a crash of one filing not caught", "        return edgar_filing(net, cik, accn, fd)\n    except Exception:",
+     "        return edgar_filing(net, cik, accn, fd)\n    except KeyError:"),
+    ("S22 no retry of a stored unreachable record", 'str(old.get("why") or "").endswith("unreachable")', "False"),
+    ("S23 every stored record retried", 'str(old.get("why") or "").endswith("unreachable")', "True"),
     ("S16 not-readable record without its filing date", "            st = dict(st, filed=fd)", "            st = dict(st)"),
     ("S17 report type dropped in the cover-page reader", 'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper(), tot',
      'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), "", tot'),
@@ -1632,9 +1820,10 @@ IDS_MUT = [
     ("I01b the first non-final entry stays", "        self.d[k] = e                                    # first final",
      "        self.d.setdefault(k, e)  #"),
     ("I02 any 10- form counts as a 10-K", 'startswith("10-K")', 'startswith("10-")'),
-    ("I03 a refused job cached unknown at the first refusal", "if cache.refusals(c) + 1 >= REFUSALS:",
-     "if True:"),
-    ("I03b refusals never final", "if cache.refusals(c) + 1 >= REFUSALS:", "if False:"),
+    ("I03 a recorded refusal final", '"ref": True, "w": w} for c, w in run.refused.items()])',
+     '"ref": True, "final": True, "w": w} for c, w in run.refused.items()])'),
+    ("I03b the control never accepted", "            if isinstance(res, list) and len(res) == len(CONTROL) and all(",
+     "            if isinstance(res, list) and len(res) == len(CONTROL) and False and all("),
     ("I04 ticker not cleaned before the SEC match", "hit = tickers.get(norm_ticker(t)) if t else None",
      "hit = tickers.get(t) if t else None"),
     ("I06 older pages never read", 'for extra in fil.get("files") or []:', 'for extra in (fil.get("files") or [])[:0]:'),
@@ -1648,19 +1837,38 @@ IDS_MUT = [
      "return e is None or not self.answer(k, e) or (False and"),
     ("I29 first letters I, O, Z sent as CINS numbers", "check_digit_ok(c) and c[0] not in NOT_CINS", "check_digit_ok(c)"),
     ("I30 Z taken for a CINS letter", 'NOT_CINS = "IOZ" ', 'NOT_CINS = "IO"  '),
-    ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and not cache.refused_on(c, today)]',
-     'todo = [c for c in due if not cache.refused_on(c, today)]'),
+    ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and c not in run.refused]',
+     'todo = [c for c in due if c not in run.refused]'),
     ("I29 check-digit rule dropped from the look-up", "    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)",
      "    return bool(CUSIP_RE.fullmatch(c))"),
     ("I30 guard at 26", "REFUSE_STOP = 25 ", "REFUSE_STOP = 26 "),
-    ("I31 refusals written beyond the guard", "    if len(refused) <= REFUSE_STOP:", "    if True:"),
-    ("I32 the guard never stops the look-ups", '        if len(refused) > REFUSE_STOP:\n            raise _Stop("refused")',
-     '        if False:\n            raise _Stop("refused")'),
     ("I33 the type asked under not recorded", '                        "it": id_type(c)})', '                        })'),
     ("I34 old letter-first entries count as answers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
      '    return True'),
     ("I35 the type rule applied to digit-first identifiers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
      '    return figi_final(e) or e.get("it") == "ID_CINS"'),
+    ("I32 the guard never stops the look-ups", '        if len(run.refused) > REFUSE_STOP:\n            raise _Stop("refused")',
+     '        if False:\n            raise _Stop("refused")'),
+    ("I36 recorded after a stop", "        if run.why:\n            why = run.why", "        if False:\n            why = run.why"),
+    ("I37 the CINS control asked as a CUSIP", '("G1151C101", "ID_CINS")', '("G1151C101", "ID_CUSIP")'),
+    ("I38 the control needs no security", "isinstance(r, dict) and not r.get(\"error\") and pick(r)[0] for r in res)",
+     "isinstance(r, dict) and not r.get(\"error\") for r in res)"),
+    ("I39 a refused single request not counted", '                refuse(chunk[0], "request refused")\n                return',
+     '                return'),
+    ("I27 the raw text kept", '    return "other"                                       # unknown wording', '    return w'),
+    ("I27b case-sensitive phrases", "        if k.lower() in w:", "        if k in w:"),
+    ("I28 not 9 characters counted as a wrong check digit", "        bad = (not form) and not check_digit_ok(c)",
+     "        bad = form or not check_digit_ok(c)"),
+    ("I40 not 9 characters not counted", '        d["form"] += form', '        d["form"] += 0'),
+    ("I18 pass 2 sends pass 1's refusals again", "and c not in run.refused]", "]"),
+    ("I22 the stop word not kept", "        run.stopped(str(e))", "        pass"),
+    ("I23 prefix counts: letter and digit swapped", 'k = "digit" if c[:1].isdigit() else "letter"\n        d = out.setdefault(k, {"all": 0',
+     'k = "letter" if c[:1].isdigit() else "digit"\n        d = out.setdefault(k, {"all": 0'),
+    ("I41 a letter in second place sent as CINS", 'return "ID_CINS" if c[:1].isalpha() else "ID_CUSIP"',
+     'return "ID_CINS" if (c[:1].isalpha() or c[1:2].isalpha()) else "ID_CUSIP"'),
+    ("I42 A treated as no CINS letter", 'NOT_CINS = "IOZ"', 'NOT_CINS = "IOZA"'),
+    ("I43 X treated as no CINS letter", 'NOT_CINS = "IOZ"', 'NOT_CINS = "IOZX"'),
+    ("I44 exchCode US not sent", '"exchCode": "US"} for c in chunk])', '} for c in chunk])'),
     ("I15 CINS numbers sent as CUSIPs", 'return "ID_CINS" if c[:1].isalpha() else "ID_CUSIP"', 'return "ID_CUSIP"'),
     ("I16 no split: a refused request ends the look-ups", "        if res == BAD:\n            if len(chunk) == 1:",
      "        if res == BAD:\n            raise _Stop('other')\n            if len(chunk) == 1:"),
@@ -1672,19 +1880,11 @@ IDS_MUT = [
      '            refuse(chunk[0], "request refused")\n            return'),
     ("I25 check digit never checked", "    return c[8:9] == str((10 - s % 10) % 10)", "    return True"),
     ("I26 check digit without doubling every second character", "        if i % 2:\n            v *= 2", "        if False:\n            v *= 2"),
-    ("I27 identifiers left in what OpenFIGI said", '    return re.sub(r"[0-9A-Z]{6,}", "#", " ".join(str(w).split()))[:60]',
-     '    return " ".join(str(w).split())[:60]'),
-    ("I28 a right check digit counted as wrong", "        bad = not (CUSIP_RE.fullmatch(c) and check_digit_ok(c))",
-     "        bad = bool(CUSIP_RE.fullmatch(c) and check_digit_ok(c))"),
-    ("I18 refused twice in one run", " and not cache.refused_on(c, today)]", "]"),
     ("I19 stop reasons mixed up: 401 read as a server error", '        if r.status_code in (401, 403):\n            return "key"',
      '        if r.status_code in (401, 403):\n            return "server"'),
     ("I20 stop reasons mixed up: 400 read as a stop", "        if r.status_code in (400, 413):\n            return BAD",
      "        if r.status_code in (400, 413):\n            return \"other\""),
     ("I21 stop reasons mixed up: rate limit read as a key refusal", '            why = "rate-limit"', '            why = "key"'),
-    ("I22 the stop reason not passed on", '            stop["why"] = str(e)', '            pass'),
-    ("I23 prefix counts: letter and digit swapped", 'k = "letter" if c[:1].isalpha() else "digit"',
-     'k = "digit" if c[:1].isalpha() else "letter"'),
     ("I12 profile final without a sector", 'return bool(e.get("k10")) and F.broad_sector(e.get("sic")) is not None',
      'return bool(e.get("k10"))'),
     ("I13 cut line not ended", 'lead = "" if f.read(1) == b"\\n" else "\\n"', 'lead = ""'),
@@ -1717,10 +1917,18 @@ RUN_MUT = [
     ("R18 the stop reason not in the status", '        L.append("look-ups stopped: %s" % i["lookup_stop"])', '        pass'),
     ("R19 identifier counts not in the status", '    for k, d in (i.get("prefix") or {}).items():', '    for k, d in {}.items():'),
     ("R20 check digit counts not in the status", '    for k, d in (i.get("check") or {}).items():', '    for k, d in {}.items():'),
-    ("R21 refused in the run not in the status", '    L.append("identifiers refused by OpenFIGI in this run: %d (more than %d: none counted)" % (',
-     '    (L.append if False else print)("x %d %d" % ('),
-    ("R22 refused in the run counted from the last call only", '            stop["refused"] = stop.get("refused", 0) + st1.get("refused", 0)',
-     '            stop["refused"] = st1.get("refused", 0)'),
+    ("R21 the refusal line missing when nothing was recorded",
+     '        L.append("identifiers refused by OpenFIGI in this run: %d, look-ups stopped (%s), none recorded" % (',
+     '        (lambda *a: 0)("%d %s" % ('),
+    ("R22 one refusal list per pass", "sleep=sleep, run=lrun)", "sleep=sleep, run=None)"),
+    ("R23 not-readable line without the EDGAR step", '    if i.get("edgar_ran"):', '    if True:'),
+    ("R24 the scan date as the run's day (look-ups)", 'I.resolve_figi(cus, figi, post, tick["m"], today, deadline,',
+     'I.resolve_figi(cus, figi, post, tick["m"], scan, deadline,'),
+    ("R25 the scan date as the run's day (EDGAR)", "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today)",
+     "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, scan)"),
+    ("R26 refusals not recorded do not stop", '    if fin["refused"] and not fin["recorded"]:', '    if False:'),
+    ("R27 budget not checked", '    if b != b or b < 0 or b == float("inf"):', '    if False:'),
+    ("R28 budget not capped", '    return min(b, float(BUDGET_MAX))', '    return b'),
     ("R15 a data set not read does not stop", '        missing.append("data sets not read yet: %d of %d" % (len(sets) - len(have), len(sets)))',
      '        pass'),
 ]
