@@ -1,4 +1,4 @@
-# Desks: system registration v1.2 (2026-12-24)
+# Desks: system registration v1.3 (2026-12-24)
 
 Step 1 of NEW_SYSTEM_PLAN_v0.1 (user's go 2026-12-24). It fixes the rules of the new system before anything is
 built on them. v1 was written first and then read by the independent checker of the forward purchase study
@@ -178,11 +178,12 @@ logged in CHANGES.md, and after the study's report has been read it is counted.
 | OPEN-L | ledger file layout and sealing code | plan step 5, before the first live month |
 | OPEN-F | the three figure composites from existing forms | before the first live month |
 | OPEN-S | sector-driver signals of the hard-technology desk | plan step 4, before the first live month |
-| OPEN-W | yearly weight rule | before the first live month |
-| OPEN-R | rule for reading the live record, with what holds when the two deciding comparisons of section 7 disagree | before the first live month |
+| OPEN-W | yearly weight rule | before the first live month, and before the study's report is read (16.10) |
+| OPEN-R | rule for reading the live record, with what holds when the two deciding comparisons of section 7 disagree, and how the lean of P1n to large companies is kept apart from skill (16.6) | before the first live month, and before the study's report is read (16.10) |
 | OPEN-P | closed in v1.2: the live form of P1 and P2 is section 4a; no list leaves WRDS | closed |
 | OPEN-B | banks desk: universe, data, signals | plan step 6 |
 | OPEN-V | check that 12 monthly returns exist for the desk's companies in the Triage files | plan step 5 |
+| OPEN-M | manifest line: rank correlation of P1n with market value across the desk at every scan (16.6) | plan step 5 |
 
 ## 14. Changes from v1 (same day, before any result; checker's findings in brackets)
 - Combiner: event signals enter by their value, not by a rank among the few companies that have one; family scores
@@ -209,3 +210,91 @@ logged in CHANGES.md, and after the study's report has been read it is counted.
   count is logged, and counted once the study's report has been read.
 - After the checker's confirmation of the code (same day, before any pull): the unit of the filing's values and how
   long P2 may stay out are written into section 4a.
+
+## 16. Changes from v1.2 (v1.3, 2026-12-24): how a company's purchase signal is valued
+
+Referee's note: REFEREE_V1.3.md (approved with corrections M1 to M6). Running count of changes after a result: 1.
+
+16.1 What had been seen. The first complete rehearsal of the live feed on real SEC data (feed-1.2.0, run
+51565539146, scan 2026-11-30), as counts only. A copy of its status is kept as
+docs/research/equity/newsys/REHEARSAL_STATUS_2026-11-30.md (sha256 a0f12badd141b5f93734469f79651d82c118f21c4c383b4ed89b1f796a6bdf72).
+On the hard-technology desk (169 companies) a P1 purchase runs for 96 companies and a P0 purchase for 143. Distinct
+pickers behind the running P1 purchases: none 73 companies, one 30, two to four 26, five to nine 18, ten to
+nineteen 13, twenty or more 9. Not seen: any return, any picker's record, any figure of the forward purchase study,
+any name of a company or manager. The study's report did not exist. This is a change to a registered definition
+after a result (the spread of the registered signal over the first desk) had been seen. It is counted. It did not
+need the user's yes: no reading rule and no locked data change. She is told.
+
+16.2 Section 4, purchases. A purchase runs as before: 12 monthly scans, by section 4a. Nothing in section 4a
+changes except the one sentence of 16.3.
+- P1n: for a company at a scan, the number of different pickers that have at least one running P1 purchase of it.
+  A picker is one SEC filer number. A picker with two running purchases of the same company counts once. A purchase
+  counts for all its 12 scans, whether or not the picker has sold since. Whether a purchase is a P1 purchase is
+  tested once, at its own quarter-end, as section 4a says.
+- P2n: the same for P2 purchases.
+- Kind: count. This is a third kind beside level and event.
+- P1n and P2n are the weighted purchase signals. Wherever section 5 of this file or section 8 of the study's spec
+  puts a weight on P1 or P2, the weight sits on P1n or P2n. "Cannot be computed" holds for P2n as it did for P2.
+- Recorded at weight zero, for good: P1 and P2 as yes/no (ids unchanged); P0 and its count P0n; the exits X1, X2,
+  X0 and their counts X1n, X2n, X0n; the 24-month forms with their counts; buyers minus sellers N1 = P1n - X1n and
+  N0 = P0n - X0n. Opposites: of P1n it is X1n, of P2n it is X2n, of P0n it is X0n. When a score is needed for a
+  recorded count or difference, it is ranked by the rule of 16.4.
+
+16.3 Section 4a, P2 (one sentence made exact). A purchase is a P2 purchase when its picker is in the top third at
+the purchase's quarter-end, with the records as they stand then (section 5.3 of the study's spec). That is fixed
+then. It does not move while the signal runs.
+
+16.4 Section 6, new line. Count signal:
+- Every company of the desk at the scan has a value. A company with no running purchase has the value 0. That
+  includes a company that the feed found in no book. Zero is a value, not "missing".
+- Rank the n companies of the desk from the lowest count (rank 1) to the highest (rank n). Companies with the same
+  count all get the mean of the ranks they cover. r = (rank - 1) / (n - 1). x = 2r - 1.
+- The rank is never taken among the companies that have a purchase only.
+- If all counts are equal, every x is 0 and the signal has no spread. All counts zero is the "empty at a scan" case
+  of section 5. A desk of one company has no spread.
+- From there section 6 as written: family score, standardising over the desk's companies, the cut at -3 and +3;
+  a family with no spread adds nothing and passes nothing on.
+- When no company has more than one picker, this gives exactly the yes/no score of v1.2.
+
+16.5 Section 6, the paragraph on a rare event. It stays as history. It holds only where few companies have a live
+purchase. On the first desk the event is not rare. At the rehearsal scan the yes/no value would have stood at +0.87
+(96 companies) and -1.15 (73 companies). The count form stands at about -1.03 with no picker, +0.07 with one,
++0.4 to +0.9 with two to four, +1.15 with five to nine, +1.5 with ten to nineteen, +1.7 with twenty or more
+(highest +1.8). At a weight of 40 that is -0.41 with no picker, +0.03 with one and up to about +0.7 for the
+most-bought companies. At a weight of 10 it is a quarter of that. So at 40 the purchases family does not put every
+bought company in the book. It lifts the companies many specialists bought and lowers those none bought; one buyer
+alone adds almost nothing. That is meant, and said here so that it is no surprise.
+
+16.6 Limits, said plainly.
+- The purchase is the study's unit: a company bought by five pickers enters the study's portfolio five times. So
+  the count is nearer to the tested form than yes/no. But the study does not test whether more buyers is better
+  than fewer. None of its lines is split by the number of buyers. Only this ledger can show it: P1 and P1n are
+  recorded side by side.
+- The study measures each purchase against stocks of the same sector and size. The desk rank does not. Large and
+  popular companies collect more purchases, so P1n leans to them. The manifest of every scan prints the rank
+  correlation between P1n and market value across the desk. The reading rule (OPEN-R) must say how this lean is
+  kept apart from skill.
+- Ranks flatten the top: thirty buyers count little more than twenty. The study's portfolio does not flatten.
+- The count is of pickers, not purchases. A picker that buys, sells and buys again counts once here and twice in
+  the study.
+- One scan of one desk was seen.
+
+16.7 Not changed, though the counts show what they mean. Sectors (SIC-based), the 50% test and the home sector
+stay as section 4a has them. At 2026-09-30 information technology is the home sector of 1,333 of 2,183 pickers and
+of 290 of 591 specialists. Of 2,691 running P1 purchases in the panel, 1,124 are in information technology and 854
+in health care; in six sectors P1 hardly exists. So on this desk P1 is the purchase signal of funds that hold half
+their stock book in technology. The study's lines by sector decide nothing and move neither this form nor the
+desk, whatever they show.
+
+16.8 Sections 5, 7 and 8: no rule changes. The study's reading rule (its section 8) is unchanged: it sets the
+weight of the family, not the form.
+
+16.9 This section, its row in CHANGES.md and amendment 4 of the study's spec were committed before the forward
+purchase study's report existed. After the report has been read, any further change to the form of a purchase
+signal needs a new referee's note and the user's yes.
+
+16.10 Lead's line, added with the referee's point on open items (not part of the referee's text). OPEN-W (yearly
+weight rule) and OPEN-R (reading rule) touch purchases in the sense of section 12. They are to be closed before the
+forward purchase study's report is read. If the report is read first, closing them is a counted change and needs a
+referee's note. New open item OPEN-M: the manifest line of 16.6 (rank correlation of P1n with market value across
+the desk at every scan), built with the combiner in plan step 5.

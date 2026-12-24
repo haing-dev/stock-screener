@@ -69,7 +69,14 @@ The lead's first reading of the stop (a whole request refused) was wrong; the co
 - **On this desk the purchase event is common, not rare.** The registration's combiner values it as yes or no and
   describes what that does with a rare event (section 6). With 96 of 169 companies at "yes" the family only splits
   the desk in two. Proposal `PROPOSAL_V1.3_PURCHASE_COUNT_2026-12-24.md` (count of pickers, ranked) went to an
-  independent referee before the study's report exists.
+  independent referee before the study's report exists. The referee approved it with six corrections and ruled
+  that it counts as a change made after a result (`REFEREE_V1.3.md`; registration v1.3, section 16; running count
+  1).
+
+## 5a. Identifiers that fail the form test (rehearsal 51567615612)
+6,261 identifiers have a wrong check digit and 114 start with I, O or Z; none has another length. A simple repair
+would match 420 of them to a stock. They carry almost no value: 0.9% of a book's value at the 99th percentile of
+63,463 books; 241 books hold more than 5% in them. Not material, so no repair rule (spec 13.10).
 
 ## 6. Time and store
 A run on an empty cache takes 29 minutes (data sets about 15, look-ups and company profiles the rest); a run on

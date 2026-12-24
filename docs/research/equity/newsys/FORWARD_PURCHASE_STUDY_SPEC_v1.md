@@ -139,3 +139,15 @@ S70-own; R-top and its part that is also S-own): they are never set against each
 registered line. A new version of the module prints both halves as "too few" in case (a).
 The system registration is at v1.2 from the same pass (live form of the purchase signals, written before the pull).
 Changes after a result: 0.
+
+## 14. Amendment 4 (2026-12-24, after the first rehearsal of the live feed, before this study's report exists)
+Section 12 says the live purchase signals take "value 1 for the 12 months from the filing start, then 0". That
+stays true of each purchase. What changes is how a company is valued (system registration v1.3, section 16): by
+the number of different pickers of the group with a running purchase of it, ranked across the desk. The yes/no
+form is recorded beside it at weight zero. Reason: this study's unit is the purchase, and on the first desk a
+purchase is not rare (counts of the rehearsal; no return and no figure of this study had been seen).
+Nothing in sections 1 to 13 changes. The reading rule of section 8 is unchanged: where it gives a weight to a
+candidate signal, the weight sits on that signal's count form. This study does not test whether more buyers is
+better than fewer; no line is added for it.
+Changes after a result of this study: 0. In the system's log this change is counted (1): it was made after the
+live signal's spread had been seen.

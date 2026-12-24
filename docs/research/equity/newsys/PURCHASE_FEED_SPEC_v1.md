@@ -304,5 +304,18 @@ feed, with all its look-up passes. "Day" means the runner's date in UTC.
    check digit are and what share of book value they carry (if material, a repair rule is written here first);
    the 7 name mismatches read on the runner; `_fails` pruned; the budget input checked; invented identifiers in
    place of the five real check-digit examples of the smoke test.
+9. Printed output, logged here (no rule): after a complete run the status also prints a "Reading aid"
+   (`desks/diag.py`, outside the rules; a failure in it never stops the feed): per quarter-end the kept books, unit
+   flags, the matched share without flagged books, the middle book's matched share and the largest book's share of
+   all value; quartiles of the pickers' books; pickers and specialists by home sector; running events by the
+   stock's sector; for the panel and the desk the companies in bands of distinct pickers behind each signal, and
+   buyers minus sellers; counts of identifiers that fail the form test and of those a simple repair would match;
+   a count of name mismatches. Aggregates only. `feed.py` does not change for it: it already keeps the number of
+   distinct pickers behind every signal.
+10. The private count of 13.8 was made at rehearsal 51567615612: of 43,157 identifiers 6,261 have a wrong check
+   digit (none has another length); a simple repair would match 420 of them to a stock (371 by the right ninth
+   character, 49 by a zero put in front). In the newest nine quarter-ends they carry 0.0% of the middle book's
+   value and of the 90th percentile's, 0.9% of the 99th's; 241 of 63,463 books hold more than 5% in them, 25 in
+   the repairable ones. Not material: no repair rule is written.
 Changes after a result: 0.
 
