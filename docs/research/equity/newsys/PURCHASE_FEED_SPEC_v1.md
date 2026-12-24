@@ -185,3 +185,27 @@ holds.
    scan; a retired CUSIP whose ticker now belongs to another company is matched to that company (counted, not
    corrected); the workflow cache is not a durable store (the live feed needs the ledger of plan step 5, OPEN-L).
 Changes after a result: 0.
+
+## 11. Amendment 2 (2026-12-24, after the checker's re-read of feed-1.1.0, before any run on real data and before the forward study's report exists)
+The re-read found section 10 built as written and four sentences missing from it. They describe what is built;
+the fifth and sixth points are work still to do before the first live month.
+1. Unit flag (10.2): a "book" for the reference is every selected original with share rows worth more than 0,
+   also one beyond the loose cut and one that is itself flagged. "Either side" reaches over everything read. Of an
+   earlier and a later book at the same distance the earlier one is taken. Stated limit: the oldest quarter-ends
+   read have fewer earlier books than a scan that reads further back, so a pass near the start of the window can
+   in rare cases differ between scans.
+2. Company cache (10.3): a CUSIP of 9 letters or digits that OpenFIGI refuses at three runs (REFUSALS = 3) is
+   unknown for good, so it is not a stock. This belongs to the choices of section 4.
+3. Company cache (10.3): "can gain a company, never lose one" holds for companies, not for signals. A gained
+   company enters the older books too and can move a book across 150 stocks, a weight across 1% or a home share
+   across 50%. So after a retry a running signal can change at a later scan. Rare. The ledger of plan step 5 keeps
+   what each scan saw.
+4. Candidates (10.5): the passes are counted over everything read (the wider reading).
+5. To build before the first live month (feed-1.2.0): an EDGAR read that fails in the same way at three runs is
+   stored as not readable (today it keeps every scan incomplete until a data set covers the filing); the "not
+   readable" count by scan; tests for the three copies the smoke test still passes (the report type of an EDGAR
+   filing dropped; pickers listed for q older than Q - 8; the "not readable" count always 0).
+6. To do before the first live month: a durable store (OPEN-L), because the workflow cache is deleted after seven
+   days without use; and a read of the first rehearsal on real data (file layouts, security types, name
+   mismatches, unit flags, run time).
+Changes after a result: 0.
