@@ -1,0 +1,122 @@
+# Live purchase feed: as built (feed-1.0.0, 2026-12-24)
+
+Built by the builder seat (Opus) from PURCHASE_FEED_SPEC_v1.md (sections 1-7) and SYSTEM_REGISTRATION_v1.md
+(sections 4, 4a, 5) only. Not yet independently checked (spec section 8, step 2). Not run on real data: the sandbox
+cannot reach the SEC or OpenFIGI; the first real run is the rehearsal workflow on a GitHub runner.
+
+## 1. What was built
+| File | What it does |
+|---|---|
+| `desks/feed.py` | The registered rules (spec 3 and 4) as pure functions: `Filing.make`, `share_row`, `loose_keep`, `is_original`, `select`, `unit`, `flagged`, `classify`, `manager_books`, `holds`, `runs`, `compute`, `signals`, `counts`, `pass_counts`. No network, no file reading. Constants at the top with the spec's names; `VERSION = "feed-1.0.0"`. Imports only `qs.holders._norm_name` (the pipeline's name cleaning) and `screens.ver.broad_sector`, unchanged. |
+| `desks/sec13f.py` | Reads a 13F data set ZIP by streaming (`qs.holders._table`): SUBMISSION + COVERPAGE -> every 13F submission as metadata; INFOTABLE pass 1 counts distinct CUSIPs among share rows per original, stopping a filing's set at 401 (memory bounded by about 400 x filers), and sums share-row VALUE; pass 2 keeps the share rows of kept originals only. EDGAR: quarterly `full-index/.../form.idx`, then per 13F-HR of a candidate manager its folder `index.json`, `primary_doc.xml` (period, report type) and the information-table XML. Both give the same store layout and the same `feed.Filing`. Data-set list and windows from `triage/owners.py` (`LIST_13F`, `ZIP13F`, `span_13f`). |
+| `desks/ids.py` | CUSIP -> (ticker, security type, name) by OpenFIGI; ticker -> CIK by the SEC ticker file; CIK -> (SIC, 10-K filed) by the SEC profile (recent forms, then up to three older pages). Append-only JSON-lines caches with the day of each entry; the first entry for a key is final (a matched CUSIP keeps its company). Network failures and refused jobs are never written (tried next run). Budgeted by a deadline. |
+| `desks/run.py` | `python -m desks.run feed --scan YYYY-MM-DD` (default the last month-end) and `python -m desks.run status`. Order: data sets -> lookups -> EDGAR for candidate managers (>= 8 passing quarter-ends in the data sets) -> lookups of the new CUSIPs -> `feed.compute`. Any missing piece (data set not read, data sets that do not reach back to the oldest quarter-end, a break between data-set windows, a CUSIP or profile not looked up, an EDGAR filing not read, form index unreachable) -> no signal written, status lists what is missing. Outputs under `cache/desks/feed/out`: `pickers.json.gz`, `events.json.gz`, `signals_<scan>.json.gz`, `manifest_<scan>.json` (feed.py sha256, file hashes), `status.json.gz` (counts only). Errors in the public log are cleaned (`clean_error`). |
+| `tests/desk_feed_smoke.py` | Spec section 7 in full (section 4 below), 1,314 checks, about 2 seconds. Full suite (tests/run_tests.py) on this tree: the desk feed block passes; the only failure is the known gm_sources_smoke T6. In `tests/run_tests.py` (one block after eq_wf). |
+| `.github/workflows/desk_feed_dry.yml` | By hand only; input `scan` (empty = last month-end). Restores the Triage work cache read-only (same path list and restore key as screens_dry.yml), restores/saves its own cache `cache/desks` (key `desk-feed-v1-<run id>`, restore key `desk-feed-v1-`; saved with `if: always()`), runs the feed with a 240-minute budget inside a 300-minute job, writes `python -m desks.run status` + the last 40 log lines to branch `desk-feed-dry` (one force-pushed commit). Secrets SEC_USER_AGENT, OPENFIGI_API_KEY from the environment only. |
+
+## 2. Data kept (workflow cache, never committed)
+- `store/<data set>.json.gz`: subs `[accn, filer CIK, period, filed, form, report type, distinct CUSIPs (401 = more
+  than 400), share-row VALUE total, kept]` for every 13F submission of the window; rows `[CUSIP, issuer name, VALUE
+  as filed]` of the kept originals only.
+- `edgar/<accn>.json.gz`: the same for one EDGAR filing (or `unreadable`).
+- `ids/figi.jsonl`, `ids/profiles.jsonl`: the append-only caches.
+- `out/`: picker table, events, signals per scan, manifest, status.
+
+## 3. Expected run time and size on the runner (estimates, not measured)
+- History of 24 quarter-ends before the scan's newest quarter-end -> about 26 data sets (quarterly windows before
+  2024, three-month windows after). Download about 50-120 MB each; reading about 1-3 minutes each (two streamed
+  passes over about 3 million rows). Cold start about 60-90 minutes for the data sets.
+- OpenFIGI: CUSIPs of kept filings over six years, perhaps 40,000-70,000. With a key about 25,000 a minute (a few
+  minutes); without a key about 250 a minute, i.e. several runs of 240 minutes (resumable). SEC profiles: a few
+  thousand companies at 8 requests a second, about 10-20 minutes.
+- EDGAR tail: one or two form indexes (30-50 MB each) and 3 requests per candidate filing (about 1,000-2,000
+  filings in a filing season): 10-15 minutes.
+- Cache size: store about 5-10 MB compressed per data set, 150-300 MB in all; id caches 10-30 MB.
+- Memory: all kept filings of the window are held as `Filing` objects (interned CUSIP and name strings), roughly
+  1-2 GB for about 150,000 filings x about 100 rows; books, held-before sets and home sectors are built one manager
+  at a time. A warm run (everything cached) should take 5-15 minutes.
+
+## 4. Which test pins which rule (hand cases in tests/desk_feed_smoke.py)
+| Rule | Test | Mutants it catches |
+|---|---|---|
+| 5 and 150 stocks, $100 million, inclusive | `hc_picker_bounds` | 5 / 150 / $100m exclusive |
+| filing for q-1 needed, whatever it held; amendment / notice is not a filing | `hc_prev_filed` | no filing before q needed, amendment used, notice used |
+| 8 earlier passes not consecutive; q never counted; 24 quarter-ends read | `hc_earlier` | q among the earlier, 7 earlier, 25 quarter-ends, unit date ignored |
+| 1% inclusive for NEW1 and exits | `hc_weights` | 1% exclusive (two), held-before read at q, held-at-q read at q-1 |
+| 50% inclusive, ties alphabetical, P1 counts | `hc_spec` | 50% exclusive, ties to the last sector, home look-ahead |
+| unit date on both sides, by filing date; factor-300 flag up and down, 299 not | `hc_unit` | unit by period, unit flag at 301, unit flag ignored |
+| first original by filing date (ties by accession); amendment never used | `hc_first_filing` | last filing by date |
+| options and principal amounts ignored; share classes added up; fund, depositary receipt, no 10-K, no sector left out | `hc_rows` | put/call counted, principal counted, ADR counted, no 10-K needed, share classes not added up |
+| held before by (a) same company, (b) CUSIP-6, (c) cleaned name; the same three for exits | `hc_held` | held-before test (a), (b), (c) dropped |
+| exit needs a picker at q; earlier book may fail the test | `hc_exit_picker` | exits without the picker condition |
+| P1 / X1 / P1_24 by the home sector | `hc_p1` | P1 without the home-sector condition |
+| home sector from earlier passes only | `hc_home_lookahead` | home sector reads quarters after q |
+| timing q+2 .. q+13 and q+25; late filing; nothing before q+2 | `hc_timing` | one scan early, one scan long, 24 -> 25 months, late filing starts at q+2 |
+| as-of: later filings change nothing; a filing after the scan is not used | `hc_asof` | filing after the scan used |
+| loose cut at 400 (options do not count), grey zone | `hc_loose` | loose cut at 399 |
+| managers by filer CIK, never by name | `hc_by_cik` | - |
+Mutants: 38 of 38 caught (every mutant must raise an AssertionError in one of the hand cases). Sections 3 and 4 of
+the test check the two sources (same filing as data-set ZIP and EDGAR XML -> same rows and book; store keeps
+amendments and notices as metadata only, drops options / principal rows, applies the loose cut), and an end-to-end
+run with a fake SEC / OpenFIGI (zero budget -> incomplete, no signal; resumed run complete; signals, manifest with
+the feed.py sha256; status and log free of every invented company name, manager name, CIK and CUSIP; "under 10";
+refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
+
+## 5. Readings and departures (each also under section 6 where it is a choice)
+1. Unit flag: "neighbouring quarters" read as the manager's selected filings for q-1 and q+1 that are inside the
+   window and filed by the scan; a book is flagged when it is 300x or more above (or below) EVERY neighbour present;
+   with only one neighbour present (first or newest quarter of a history) that one decides; with none, no flag. The
+   book's size for the flag is the dollar value of ALL share rows (matched or not), since a unit error scales every
+   row. A flagged book is left out as a book (no pass, no events at that q, not the earlier book of an exit) but still
+   counts as a filing for "filed for the quarter-end before" and its rows still count for "held before".
+2. History window: Q = the latest calendar quarter-end on or before the scan; quarters Q-24 .. Q are read (25
+   quarter-ends: Q and the 24 before it). The count of earlier passes is taken inside that window, so it depends on
+   the scan date (not on later data).
+3. A picker whose filing for q-1 exists but was not kept by the loose cut (more than 400 CUSIPs): its NEW1 purchases
+   and exits at q are not computed (the held-before tests need the earlier rows); counted as "events not tested" in
+   the status.
+4. Ties of the first filing on the same filing date: the smaller accession number.
+5. `runs()` keeps `max(q + 2, month of filing)` as the spec writes it; with the as-of filter (filed on or before the
+   scan) and month-end scans the second term can never decide, so the late start is in practice the as-of filter.
+6. Distinct-CUSIP count in the store stops at 401: the status's grey zone only needs counts up to 400.
+7. OpenFIGI security type is read from the field `securityType` of the first Equity result with a ticker (request
+   with exchCode US). A CUSIP OpenFIGI returns a warning for is cached as unknown (not a stock); one it returns an
+   error for is not cached.
+8. Ticker -> CIK: punctuation removed on both sides (OpenFIGI writes `BRK/B`, the SEC `BRK-B`). A ticker not in the
+   SEC file that day leaves the CUSIP without a company, and that entry is final (append-only, first entry decides).
+9. "Has filed a 10-K": any form whose name starts with `10-K` (10-K, 10-K405, 10-KT, 10-KSB, and their amendments)
+   in the profile's recent filings or its first three older pages.
+10. Pickers by home sector are printed for the newest quarter-end with pickers.
+11. Desk companies: `screens.run.base_rows` (price $5+, $2m+ a day, market value known) of the panel file of the
+    scan's month (or the latest before it), SIC in rule ZLA of tools/equity/verified/sectors.py.
+
+## 6. Needs the lead's ruling
+1. Unit flag with one neighbour (5.1): a wrong book at the end of a history flags its correct neighbour too; the
+   newest quarter can only be compared with q-1. Also whether the flag should use all share rows (built) or matched
+   stocks only, and whether a flagged q-1 book may still serve as the earlier book of exits (built: no).
+2. History window (5.2): "the 24 quarter-ends before the scan's newest quarter-end" read as Q-24 .. Q with Q the
+   calendar quarter-end on or before the scan. Because earlier passes are counted inside a window that moves with
+   the scan, a running event can lose its picker status at a later scan (only for a picker with 8 passes spread over
+   more than 16 earlier quarters). Alternative: count earlier passes over the 24 quarter-ends before q itself.
+3. Picker whose q-1 filing failed the loose cut (5.3): built as "not tested". Alternatives: keep the rows of every
+   filing of a candidate manager, or treat every row as not held (would create purchases).
+4. Same-day duplicate originals (5.4): built by accession number.
+5. `securityType` vs `securityType2` (5.7): ADRs carry securityType "ADR" and REITs usually "REIT"; some common
+   shares of foreign issuers or MLPs carry other types and are left out. Confirm the field.
+6. Profiles older than three extra pages are not read (5.9): a company with a very long filing list and no recent
+   10-K would be left out.
+7. The as-of rule covers filings only; the company matching (OpenFIGI, ticker file, profiles) is today's, used for
+   past scans as well (spec section 9 states the ticker-reuse limit; the profile and security type are also today's).
+8. A filing for a period inside the window that arrives in a later data set after its first-original rival has been
+   read is handled (selection by filing date over all sources); but an EDGAR filing whose primary_doc gives a period
+   that is not a calendar quarter-end is dropped by `select` (not counted separately).
+9. "Specialists and their share" printed as specialists per quarter and their share of that quarter's pickers.
+
+## 7. Not tested here
+- Nothing touched the network: real SEC data-set ZIPs (column names and date formats were taken from the existing
+  readers in qs/holders.py and triage/owners.py), the EDGAR folder layout (`index.json`, `primary_doc.xml`, the name
+  of the information-table file), the form index layout, OpenFIGI's live answers and rate limits, and the SEC's
+  submissions JSON are tested on fakes only.
+- Run time, memory and cache size on the runner (section 3 are estimates).
+- The workflow itself (YAML parses; the steps follow screens_dry.yml).
+- The Triage panel file format on the runner (the end-to-end test uses a loader with invented companies).

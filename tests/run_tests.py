@@ -1245,6 +1245,14 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_wf smoke", _r.returncode == 0 and "WF SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Live purchase feed (desks/; PURCHASE_FEED_SPEC_v1.md section 7): every boundary of the rules by hand, held-before
+# tests, timing by scans, as-of, both sources give the same book, counts-only status, planted-fault copies of
+# desks/feed.py must fail
+print("\nLive purchase feed (desks feed-1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_feed_smoke.py")],
+                    capture_output=True, text=True)
+check("desk feed smoke", _r.returncode == 0 and "DESK FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # B3 stage 1 data check (tools/bbgq/jobs/b3_datacheck_v2.py; docs/research/b3/STAGE1_DATA_CHECK.md): invented
 # workbooks / catalogs; counts and dates, planted states, planted values refused, seal and held-back tables never opened,
 # fail-closed inputs, the corrections M1-M4 / S1-S9 of CHECK_B3_DATACHECK_V1.md

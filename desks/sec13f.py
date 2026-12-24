@@ -1,0 +1,298 @@
+"""SEC Form 13F data sets and EDGAR filings -> the compact store of books (PURCHASE_FEED_SPEC_v1.md section 2).
+
+Data set (one ZIP per filing window; tables SUBMISSION, COVERPAGE, INFOTABLE, tab-separated): read by streaming.
+  SUBMISSION + COVERPAGE: every 13F submission (form, report type, filer CIK, period, filing date) -> 'subs'
+  INFOTABLE pass 1: per original (feed.is_original), distinct CUSIPs among share rows (feed.share_row), counted only
+    up to MAX_CUSIPS + 1 (a filing beyond that is not kept, feed.loose_keep, and its CUSIP set is dropped at once, so
+    memory stays bounded by about MAX_CUSIPS x filers), and the sum of share-row VALUE
+  INFOTABLE pass 2: the share rows of the kept originals only -> 'rows'
+  -> store/<data set>.json.gz {"url", "span", "subs": [[accn, cik, period, filed, form, rtype, ncusip, total,
+     kept]], "rows": {accn: [[cusip, issuer name, VALUE as filed], ...]}}
+EDGAR (filing days after the newest data set's window): the quarterly form index (full-index/YYYY/QTRn/form.idx),
+  then for each 13F-HR of a candidate manager its folder index, primary_doc.xml (period, report type) and its
+  information table XML -> edgar/<accn>.json.gz in the same layout (one sub).
+Both give feed.Filing objects with the same fields (tested: the same filing from both sources gives the same book).
+
+Network: every call goes through `net.get(url) -> bytes or None` (None = not found); tests pass a fake.
+"""
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+
+from qs.holders import _table, guessed_links
+from triage.owners import LIST_13F, ZIP13F, _abs, _iso, span_13f
+
+from . import feed as F
+
+FULL_INDEX = "https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"
+FOLDER = "https://www.sec.gov/Archives/edgar/data/{cik}/{nodash}/"
+UNREADABLE = {"subs": [], "rows": {}, "unreadable": True}     # a filing without a readable XML information table
+
+
+# ------------------------------------------------------------------------------------------------- files
+def write_gz(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        json.dump(obj, f, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def read_gz(path):
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError, EOFError):
+        return None
+
+
+# ------------------------------------------------------------------------------------------------- data sets
+def list_datasets(net, today):
+    """[(url, [first, last filing day])] of the SEC's 13F data sets, oldest window first"""
+    for u in LIST_13F:
+        page = net.get(u)
+        if page:
+            got = sorted({_abs(h) for h in ZIP13F.findall(page.decode("utf-8", "replace"))})
+            got = [(x, span_13f(x)) for x in got if span_13f(x)]
+            if got:
+                return sorted(got, key=lambda x: x[1])
+    got = [(u, span_13f(u)) for u, _, _ in guessed_links(today) if span_13f(u)]
+    return sorted(set((u, tuple(s)) for u, s in got), key=lambda x: x[1])
+
+
+def needed(links, lo, scan):
+    """data sets whose filing window can hold filings for periods lo.. and starts on or before the scan"""
+    return [(u, list(s)) for u, s in links if s[1] >= lo and s[0] <= scan]
+
+
+def gaps(spans):
+    """number of breaks between consecutive filing windows (a missing data set)"""
+    from datetime import date, timedelta
+    n, last = 0, None
+    for a, b in sorted(spans):
+        if last is not None and date.fromisoformat(a) > date.fromisoformat(last) + timedelta(days=1):
+            n += 1
+        last = b if last is None or b > last else last
+    return n
+
+
+def read_dataset(zf):
+    """store dict of one data set ZIP (an open zipfile.ZipFile); two streamed passes over INFOTABLE"""
+    subs = {}
+    for r in _table(zf, "SUBMISSION"):
+        form = (r.get("SUBMISSIONTYPE") or "").strip().upper()
+        if not form.startswith("13F"):
+            continue
+        subs[r["ACCESSION_NUMBER"].strip()] = [str(r.get("CIK") or "").strip().lstrip("0"),
+                                               _iso(r.get("PERIODOFREPORT")), _iso(r.get("FILING_DATE")), form, ""]
+    for r in _table(zf, "COVERPAGE"):
+        a = (r.get("ACCESSION_NUMBER") or "").strip()
+        if a in subs:
+            subs[a][4] = (r.get("REPORTTYPE") or "").strip().upper()
+    orig = {a for a, s in subs.items() if F.is_original(F.Filing(a, s[0], s[1], s[2], s[3], s[4], None, None, None,
+                                                                  0, 0.0, False))}
+    seen, total, big = {a: set() for a in orig}, {a: 0.0 for a in orig}, set()
+    for r in _table(zf, "INFOTABLE"):
+        a = (r.get("ACCESSION_NUMBER") or "").strip()
+        if a not in total or not F.share_row(r.get("SSHPRNAMTTYPE"), r.get("PUTCALL")):
+            continue
+        total[a] += _num(r.get("VALUE"))
+        if a in big:
+            continue
+        s = seen[a]
+        s.add(sys.intern((r.get("CUSIP") or "").strip().upper()))
+        if not F.loose_keep(len(s)):
+            big.add(a)
+            seen[a] = None
+    ncu = {a: (len(s) if s is not None else F.MAX_CUSIPS + 1) for a, s in seen.items()}
+    keep = {a for a in orig if F.loose_keep(ncu[a])}
+    del seen
+    rows = {a: [] for a in keep}
+    for r in _table(zf, "INFOTABLE"):
+        a = (r.get("ACCESSION_NUMBER") or "").strip()
+        if a in rows and F.share_row(r.get("SSHPRNAMTTYPE"), r.get("PUTCALL")):
+            rows[a].append([(r.get("CUSIP") or "").strip().upper(), (r.get("NAMEOFISSUER") or "").strip(),
+                            _num(r.get("VALUE"))])
+    out = []
+    for a, (cik, per, fd, form, rt) in sorted(subs.items()):
+        out.append([a, cik, per, fd, form, rt, ncu.get(a, 0), total.get(a, 0.0), a in keep])
+    return {"subs": out, "rows": rows}
+
+
+def _num(s):
+    try:
+        return float(str(s).replace(",", "").strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def filings_of(store, src="ds"):
+    """[feed.Filing] of a store dict (data set or EDGAR)"""
+    out, rows = [], store.get("rows") or {}
+    for a, cik, per, fd, form, rt, ncu, tot, kept in store.get("subs") or []:
+        rr = rows.get(a) if kept else None
+        cu = [sys.intern(x[0]) for x in rr] if rr is not None else None
+        nm = [sys.intern(x[1]) for x in rr] if rr is not None else None
+        va = [float(x[2]) for x in rr] if rr is not None else None
+        out.append(F.Filing(a, cik, per, fd, form, rt, cu, nm, va, ncu, tot, bool(kept and rr is not None), src))
+    return out
+
+
+def update_store(net, sets, store_dir, deadline, log, work_dir):
+    """read every data set of `sets` not yet in store_dir (oldest first) until the deadline; returns the number read"""
+    n = 0
+    for url, span in sets:
+        out = os.path.join(store_dir, store_name(url))
+        if os.path.exists(out):
+            continue
+        if time.time() > deadline:
+            break
+        blob = net.get(url)
+        if not blob:
+            log("  data set window %s..%s: not available" % tuple(span))
+            continue
+        os.makedirs(work_dir, exist_ok=True)
+        tmp = os.path.join(work_dir, "_cur.zip")
+        with open(tmp, "wb") as fh:
+            fh.write(blob)
+        del blob
+        with zipfile.ZipFile(tmp) as zf:
+            st = read_dataset(zf)
+        os.remove(tmp)
+        st.update({"url": url, "span": list(span)})
+        write_gz(out, st)
+        n += 1
+        log("  data set window %s..%s: %d submissions, %d kept books" % (span[0], span[1], len(st["subs"]),
+                                                                        len(st["rows"])))
+    return n
+
+
+def store_name(url):
+    return url.rsplit("/", 1)[-1].lower().replace(".zip", ".json.gz")
+
+
+# ------------------------------------------------------------------------------------------------- EDGAR
+def index_quarters(d0, d1):
+    """calendar quarters (y, q) whose days lie in (d0, d1]"""
+    out = []
+    y, q = int(d0[:4]), (int(d0[5:7]) - 1) // 3 + 1
+    while (y, q) <= (int(d1[:4]), (int(d1[5:7]) - 1) // 3 + 1):
+        out.append((y, q))
+        y, q = (y + 1, 1) if q == 4 else (y, q + 1)
+    return out
+
+
+def parse_form_index(text, d0, d1, ciks):
+    """[(cik, accn, filed)] of 13F-HR lines filed in (d0, d1] by a manager in ciks"""
+    out = []
+    for line in text.splitlines():
+        if not line.startswith("13F-HR ") and not line.startswith("13F-HR\t"):
+            continue
+        p = line.split()
+        if len(p) < 4 or p[0] != F.ORIGINAL:
+            continue
+        cik, fd, fn = p[-3].lstrip("0"), p[-2], p[-1]
+        if re.fullmatch(r"\d{8}", fd):
+            fd = "%s-%s-%s" % (fd[:4], fd[4:6], fd[6:])
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fd) or not (d0 < fd <= d1) or cik not in ciks:
+            continue
+        accn = fn.rsplit("/", 1)[-1].replace(".txt", "")
+        out.append((cik, accn, fd))
+    return out
+
+
+def _strip(root):
+    for el in root.iter():
+        if isinstance(el.tag, str) and "}" in el.tag:
+            el.tag = el.tag.split("}", 1)[1]
+    return root
+
+
+def _find(el, *names):
+    for n in names:
+        x = el.find(".//" + n)
+        if x is not None and (x.text or "").strip():
+            return x.text.strip()
+    return ""
+
+
+def parse_primary(b):
+    """(period 'YYYY-MM-DD', report type) of primary_doc.xml"""
+    x = _strip(ET.fromstring(b))
+    per = _find(x, "periodOfReport", "reportCalendarOrQuarter")
+    m = re.fullmatch(r"(\d{2})-(\d{2})-(\d{4})", per)          # EDGAR writes MM-DD-YYYY
+    return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper()
+
+
+def parse_infotable(b):
+    """[(cusip, issuer name, VALUE, SSHPRNAMTTYPE, PUTCALL)] of an information table XML"""
+    x = _strip(ET.fromstring(b))
+    out = []
+    for t in x.iter("infoTable"):
+        out.append((_find(t, "cusip"), _find(t, "nameOfIssuer"), _num(_find(t, "value")),
+                    _find(t, "sshPrnamtType"), _find(t, "putCall")))
+    return out
+
+
+def edgar_filing(net, cik, accn, filed):
+    """store dict of one EDGAR 13F-HR filing, or None when it cannot be read now"""
+    base = FOLDER.format(cik=int(cik), nodash=accn.replace("-", ""))
+    idx = net.get(base + "index.json")
+    if not idx:
+        return None
+    names = [i.get("name", "") for i in (json.loads(idx).get("directory") or {}).get("item", [])]
+    xmls = [n for n in names if n.lower().endswith(".xml")]
+    prim = next((n for n in xmls if n.lower() == "primary_doc.xml"), None)
+    info = [n for n in xmls if n != prim]
+    if not prim or not info:
+        return UNREADABLE
+    pb = net.get(base + prim)
+    ib = net.get(base + info[0])
+    if not pb or not ib:
+        return None
+    try:
+        per, rtype = parse_primary(pb)
+        table = parse_infotable(ib)
+    except ET.ParseError:
+        return UNREADABLE
+    f = F.Filing.make(accn, cik, per, filed, F.ORIGINAL, rtype, table, src="edgar")
+    rows = {accn: [[c, n, v] for c, n, v in zip(f.cusips, f.names, f.values)]} if f.kept else {}
+    return {"subs": [[accn, f.cik, per, filed, F.ORIGINAL, rtype, f.ncusip, f.total, f.kept]], "rows": rows}
+
+
+def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log):
+    """read the 13F-HR filings of managers in ciks filed in (d0, d1] that are not in a data set (have = accession
+    numbers already known); returns (listed, read now, still to read)"""
+    todo = []
+    for y, q in index_quarters(d0, d1):
+        b = net.get(FULL_INDEX.format(y=y, q=q))
+        if b is None:
+            return None
+        todo += parse_form_index(b.decode("latin-1"), d0, d1, ciks)
+    listed, done = len(todo), 0
+    left = 0
+    for cik, accn, fd in todo:
+        if accn in have:
+            continue
+        path = os.path.join(edgar_dir, accn + ".json.gz")
+        if os.path.exists(path):
+            continue
+        if time.time() > deadline:
+            left += 1
+            continue
+        try:
+            st = edgar_filing(net, cik, accn, fd)
+        except (ValueError, KeyError, AttributeError):
+            st = UNREADABLE
+        if st is None:
+            left += 1
+            continue
+        write_gz(path, st)
+        done += 1
+    log("  EDGAR: %d filings listed, %d read now, %d still to read" % (listed, done, left))
+    return listed, done, left
