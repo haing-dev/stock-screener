@@ -1394,7 +1394,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   purchases a quarter; running at the scan 14,563 purchases (2,691 by a specialist in its home sector) on 2,648 companies;
   panel 3,222: P0 1,741, P1 674; desk 169: P0 143, P1 96; the middle book's matched share is 50-58% at every quarter-end
   since 2018; unit flags 1,080 / 701 / 615 at the three quarter-ends after the SEC's change of unit; a run on an empty
-  cache takes 29 minutes, on the cache under 1 minute. THE EDGAR READER HAS NOT RUN ON REAL DATA (the newest data set ended
+  cache takes 29 minutes, on the cache under 1 minute (run 51575993495 on main: complete from an empty cache in one
+  go, 28.9 minutes, 0 refusals, the same counts). THE EDGAR READER HAS NOT RUN ON REAL DATA (the newest data set ended
   on the scan date): first chance `gh workflow run desk_feed_dry.yml --ref main -f scan=2026-12-31` on or after that day.
   CHECKS: newsys/CHECK_FEED_2026-12-24.md parts 3 and 4 (third pass 2 MUST + 6 SHOULD -> feed-1.3.0; fourth pass APPROVED TO
   MERGE AND REHEARSE, no MUST). OPEN FOR feed-1.3.1 BEFORE THE FEED RUNS ALONE (spec 13.11): a limit for unreadable EDGAR

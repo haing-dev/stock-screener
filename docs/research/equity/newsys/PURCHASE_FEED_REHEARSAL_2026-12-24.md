@@ -15,6 +15,8 @@ in `rehearsal_2026-12-24/status_51565539146.md`.
 | 51562603640 | + counts | All 26 refusals: "Invalid idValue format", first letter I or O (no CINS number starts with I, O or Z). |
 | 51563162849 | + first-letter rule | Complete. 0 refusals. 0.8 minutes on the cache. |
 | 51564337995, 51565539146 | + reading aid | The aggregates of sections 3 to 6 below. |
+| 51571308952 | 1.3.0 (side branch) | Complete; the same counts. |
+| 51575993495 | 1.3.0 on main, empty cache | Complete in one run of 28.9 minutes; 0 refusals; the same counts. |
 
 The lead's first reading of the stop (a whole request refused) was wrong; the counts corrected it (spec 12.7).
 

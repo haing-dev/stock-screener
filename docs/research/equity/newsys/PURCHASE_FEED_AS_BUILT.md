@@ -288,4 +288,7 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    record shapes; planted-fault copy R30). Checks 12,108; mutants feed 70 of 70, sec13f 38 of 38, ids 48 of 48, run
    29 of 29. Rehearsal 51571308952 of feed-1.3.0 on real data: complete, the same counts as feed-1.2.0 (18,291
    picker rows, 55,935 events, 2,648 companies with a running signal). Open for feed-1.3.1: spec 13.11.
+10. Rehearsal 51575993495 on main (82c18e3, feed-1.3.0, empty cache): complete in one run of 28.9 minutes, 0
+   refusals, the same counts as on the side branch (4,150 identifiers matched to a stock; 18,291 picker rows;
+   55,935 events; 2,648 companies with a running signal).
 
