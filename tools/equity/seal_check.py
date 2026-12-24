@@ -18,7 +18,9 @@ Rules
   pattern lists under export_names: files for the USER's own computer, never read by Claude; added 2026-12-10 for the
   purchase study, V04_REGISTRATION A19). The module's code hash (the module with its frozen input block
   left out) must match; the block may hold only NAME = json.loads("...") with valid JSON; the module may import no
-  lib module.
+  lib module, except another seal-exempt module M that its entry lists under "imports_exempt" (added 2026-12-24 for
+  the forward purchase study, A21), when M has its own entry and M's file has the code hash registered there (M's own
+  imports are checked under M's entry, not followed).
 - Other jobs whose name starts with eq_: no pull or export step; no delete of a scorecard data set; python steps and
   every lib module they import are read as syntax trees. Refused: a direct read (the names sql, db, load, DATA,
   unless passed to eq_reader.read / load_ds / count or to a function of a lib module that is itself checked; any
@@ -272,6 +274,25 @@ def _module_imports(text):
     return mods
 
 
+def _check_exempt_import(entry, m, libs):
+    """an exempt module may import another seal-exempt module M only if (a) its entry lists M under imports_exempt,
+    (b) M has its own entry in seal_exempt.json and (c) M's file in the lib folders has the code hash registered in
+    M's own entry. M's own imports are not followed (M is checked under its own entry). Returns the errors."""
+    if m not in entry.get("imports_exempt", []):
+        return ["exempt module imports %s (not allowed)" % m]
+    own = [e for e in load_exempt() if e.get("module") == m]
+    if not own:
+        return ["exempt module imports %s: declared in imports_exempt but %s has no entry of its own" % (m, m)]
+    mp = find_module(m, libs)
+    if not mp:
+        return ["exempt module imports %s: declared but its file is not in the lib folders" % m]
+    ch = code_hash(open(mp, encoding="utf-8").read())
+    if ch != own[0].get("code_sha256"):
+        return ["exempt module imports %s: its code SHA-256 %s does not match its registered %s" % (
+            m, ch[:16], str(own[0].get("code_sha256"))[:16])]
+    return []
+
+
 def check_exempt(job, entry, pat, libs):
     errs, extra = [], {}
     mod = entry["module"]
@@ -287,7 +308,7 @@ def check_exempt(job, entry, pat, libs):
     errs += check_input_block(split_input(text)[1])
     for m in sorted(_module_imports(text)):
         if m not in EXEMPT_MODULE_IMPORTS:
-            errs.append("exempt module imports %s (not allowed)" % m)
+            errs += _check_exempt_import(entry, m, libs)
     tmpl = re.compile(r"^import %s\n%s\.(\w+)\(([^()]*)\)$" % (mod, mod))
     for i, st in enumerate(job.get("steps", []), 1):
         do = st.get("do")

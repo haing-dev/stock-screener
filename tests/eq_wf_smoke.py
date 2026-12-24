@@ -10,6 +10,8 @@
    counted); monthly excess against a direct computation; the too-few rule; the section-8 rule.
 4. Mutation check: the hand cases FAIL on copies of eq_wf with look-ahead planted (home sector reads q, record lag 11,
    q counted among the earlier quarters).
+6. seal_check: an exempt module may import eq_rev only when declared (imports_exempt), when eq_rev has its own entry
+   and when eq_rev's file has its registered hash (temporary copies of the exempt file, never the real one).
 5. End to end on an invented market: report() runs, refuses while a pull is missing, finds a planted specialist edge,
    prints no filer number, investor name, CRSP line or company; picker states and records up to a cut date are the
    same when every input is cut at that date.
@@ -543,6 +545,59 @@ for a_, b_, nm_ in zip(full, cut_, ("picker states", "records", "purchases and g
     pd.testing.assert_frame_equal(a_, b_, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
 ok(int((full[1].n >= 8).sum()) > 0, "records exist before the cut")
 print("5c. no look-ahead: picker states, records and purchase groups to %d unchanged when inputs end there: OK" % CUT)
+
+
+# ------------------------------------------------------------------- 6. seal_check: declared import of eq_rev
+import json  # noqa: E402
+import shutil  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "tools", "equity"))
+import seal_check as SC  # noqa: E402
+JOBS = os.path.join(HERE, "..", "tools", "wrdsq", "jobs")
+real_exempt = SC.EXEMPT
+base_ex = json.load(open(real_exempt))
+wf_txt = open(SRC, encoding="utf-8").read()
+
+
+def trial(declare=True, drop_rev=False, rev_text=None):
+    """a temporary exempt file with a trial eq_wf entry and a temporary lib folder; returns (ok, messages) per job"""
+    d = tempfile.mkdtemp(prefix="wfseal_")
+    ex = json.loads(json.dumps(base_ex))
+    if drop_rev:
+        ex["jobs"] = [e for e in ex["jobs"] if e["module"] != "eq_rev"]
+    ent = {"registered_job": "forward_purchase_study", "module": "eq_wf", "code_sha256": SC.code_hash(wf_txt),
+           "names": [{"pattern": "eq_wf_pull_v\\d+[a-z]?", "functions": {"pull": "sql, save, load, out, budget=\\d+"}},
+                     {"pattern": "eq_wf_v\\d+[a-z]?", "functions": {"report": "load, save, out"}}]}
+    if declare:
+        ent["imports_exempt"] = ["eq_rev"]
+    ex["jobs"].append(ent)
+    path = os.path.join(d, "seal_exempt.json")
+    json.dump(ex, open(path, "w"))
+    lib = os.path.join(d, "lib")
+    os.makedirs(lib)
+    shutil.copy(SRC, lib)
+    rev_src = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read()
+    open(os.path.join(lib, "eq_rev.py"), "w", encoding="utf-8").write(rev_text if rev_text is not None else rev_src)
+    SC.EXEMPT = path
+    try:
+        return [SC.check_job(os.path.join(JOBS, j), [lib])[:2] for j in ("eq_wf_pull_v1.json", "eq_wf_v1.json")]
+    finally:
+        SC.EXEMPT = real_exempt
+
+
+for okj, msgs in trial():
+    ok(okj, "declared import of eq_rev with its registered hash must pass: %s" % msgs)
+for okj, msgs in trial(declare=False):
+    ok(not okj and any("exempt module imports eq_rev (not allowed)" in m for m in msgs), "undeclared: refused")
+rev_mod = open(os.path.join(LIB, "eq_rev.py"), encoding="utf-8").read() + "\nX_PLANTED = 1\n"
+for okj, msgs in trial(rev_text=rev_mod):
+    ok(not okj and any("does not match its registered" in m for m in msgs), "eq_rev file changed: refused %s" % msgs)
+for okj, msgs in trial(drop_rev=True):
+    ok(not okj and any("has no entry of its own" in m for m in msgs), "eq_rev without its own entry: refused %s" % msgs)
+ok(SC.EXEMPT == real_exempt, "the real exempt file path is restored")
+okr, msr = SC.check_job(os.path.join(JOBS, "eq_rev_v1.json"), SC.DEFAULT_LIBS)[:2]
+ok(okr, "eq_rev_v1 still passes under the real exempt file")
+print("6. seal_check: declared import of an exempt module with a matching hash passes; undeclared, changed file or "
+      "no own entry refused: OK")
 
 print("checks: %d" % NCHECK[0])
 print("WF SMOKE OK")

@@ -23,6 +23,16 @@ Built by a builder agent on invented data only; not yet independently checked; n
 5. **"Stocks of the eq_rev stock set" (3).** Read as eq_rev's quarter-end rows: in the 3,000 largest US-incorporated
    common lines, price >= $1, GICS sector known (eq_rev measure_panel's set). A holding outside it is not in the book.
 
+## Lead's rulings (2026-12-24)
+- 1 (seal): tools/equity/seal_check.py amended: an exempt entry may list "imports_exempt": ["eq_rev"]; such an import is
+  allowed only if declared, if eq_rev has its own entry and if eq_rev's file has the code hash registered there (its own
+  imports are not followed). Every existing eq_ job gets the same PASS / REFUSED lines as before. The eq_wf entry
+  carries "imports_exempt": ["eq_rev"].
+- 2: the class pool is made of purchases whose buyer was of that class when it bought, compared with m's class at q.
+- 3: the record counts NEW1 purchases made while m was a picker.
+- 4: an exit's earlier book need not pass the section-3 test.
+- 5: the stock set is eq_rev's quarter-end rows.
+
 ## Departures from the spec or from eq_rev (with the reason)
 - **Manager = one 13F filer number.** eq_rev summed the numbers of one investor; here nothing names an investor. The
   roster line (5.5) takes the manager-quarters of any roster filer number (eq_rev.INVESTORS, group roster) that are
