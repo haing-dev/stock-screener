@@ -1240,7 +1240,7 @@ check("eq_rev smoke", _r.returncode == 0 and "REV SMOKE OK" in _r.stdout, (_r.st
 # Forward purchase study (tools/equity/wrds/eq_wf.py; V04_REGISTRATION A21, T007): picker test, NEW1 and exits, home
 # sector and record from earlier data only (fails on planted look-ahead), calendar portfolio by hand, section-8 rule,
 # no filer / company in the output, unchanged states when every input is cut at an earlier date
-print("\nForward purchase study (eq_wf 1.0.0, invented data)")
+print("\nForward purchase study (eq_wf, invented data)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq_wf_smoke.py")],
                     capture_output=True, text=True)
 check("eq_wf smoke", _r.returncode == 0 and "WF SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
