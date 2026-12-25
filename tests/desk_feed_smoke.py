@@ -2503,7 +2503,43 @@ def ic_132d_first_row(B):
            "choice 10: the first row's name decides (%s first): guarded %s" % (rows[0][1][1], x in run.guarded))
 
 
-SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry]
+def sc_132e_order(B):
+    """re-read S5: the first-time reads of a run come before the retries, so retries cannot use the run's budget ahead
+    of new filings; nothing changes in what is counted or stored"""
+    base = dict(SPEC_ONE)
+    olds = [dict(base, accn="0009990000-25-0011%02d" % k) for k in range(20)]
+    new = dict(base, accn="0009990000-25-001199")
+
+    def slow():
+        time.sleep(0.05)
+        return None
+    for deadline_s in (60, 0.4):
+        d = os.path.join(SCR, "or_%d" % next(_NB))
+        for x in olds:
+            B.S.write_gz(os.path.join(d, x["accn"] + ".json.gz"), dict(B.S.UNREADABLE, filed="2025-11-14",
+                                                                        why="index unreachable"))
+        pg = {S.FULL_INDEX.format(y=2025, q=4): _listed(olds + [new])}
+        for x in olds:
+            pg[folder(x) + "index.json"] = slow
+        pg.update(edgar_pages(new))
+        net = FakeNet(pg)
+        stt = {}
+        r = B.S.update_edgar(net, "2025-10-01", "2025-11-30", {base["mgr"]}, set(), d, time.time() + deadline_s,
+                             lambda *a: 0, "2025-12-05", stats=stt)
+        calls = [u for u in net.calls if u.endswith("index.json")]
+        rec = B.S.read_gz(os.path.join(d, new["accn"] + ".json.gz")) or {}
+        ok(calls and calls[0] == folder(new) + "index.json" and rec.get("subs") and not rec.get("unreadable")
+           and r[2] == 0, "re-read S5 (deadline %ss): the new filing is read first and stored: %s %s" % (
+               deadline_s, r, stt))
+        if deadline_s == 60:
+            ok(stt == {"retried": 20, "retry_table": 0} and r == (21, 1, 0)
+               and all((B.S.read_gz(os.path.join(d, x["accn"] + ".json.gz")) or {}).get("why") == "index unreachable"
+                       for x in olds), "re-read S5: the retries follow, counted and stored as before")
+        else:
+            ok(stt["retried"] < 20, "re-read S5: the small budget ends inside the retries (%s)" % stt)
+
+
+SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry, sc_132e_order]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it, ic_131c_control,
       ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass, ic_132d_first_row]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
@@ -2738,8 +2774,8 @@ SEC_MUT = [
      "fails = {a: v for a, v in fails.items() if a not in have}",
      "fails = {a: v for a, v in fails.items() if a in {x for _, x, _ in todo}}"),
     ("S34 13.11b never pruned", "fails = {a: v for a, v in fails.items() if a not in have}", "fails = dict(fails)"),
-    ("S35 N21 a retry that finds no table replaces the record", '                if not isinstance(st, str) and not st.get("unreadable"):',
-     '                if not isinstance(st, str):'),
+    ("S35 N21 a retry that finds no table replaces the record", '            if not isinstance(st, str) and not st.get("unreadable"):',
+     '            if not isinstance(st, str):'),
     ("S36 N28 a stored record tried again after the budget's end",
      'if fault_record(old) and accn not in tried and time.time() <= deadline:',
      'if fault_record(old) and accn not in tried:'),
@@ -2778,22 +2814,25 @@ SEC_MUT = [
      '    if not isinstance(items, list) or not items:\n        return [] if isinstance(j, dict) else None'),
     ('S47 13.13a no table checked before the cover page (as 1.3.1)', '    if not prim:\n        return "no cover page"',
      '    if not [n for n in xmls if n != prim]:\n        return UNREADABLE\n    if not prim:\n        return "no cover page"'),
-    ('S48 13.13c a failed retry replaces the record', '                st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):',
-     '                st = _read(net, cik, accn, fd)\n                if isinstance(st, str):\n                    write_gz(path, dict(old, why=st))\n                if not isinstance(st, str) and not st.get("unreadable"):'),
-    ('S49 13.13c a retry that finds no table replaces the record', '                st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):',
-     '                st = _read(net, cik, accn, fd)\n                if not isinstance(st, str):'),
-    ('S50 13.13c two tries a run', '                st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):',
-     '                st = _read(net, cik, accn, fd)\n                if isinstance(st, str) or st.get("unreadable"):\n                    st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):'),
+    ('S48 13.13c a failed retry replaces the record', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
+     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str):\n                    write_gz(path, dict(old, why=st))\n                if not isinstance(st, str) and not st.get("unreadable"):'),
+    ('S49 13.13c a retry that finds no table replaces the record', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
+     '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str):'),
+    ('S50 13.13c two tries a run', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
+     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str) or st.get("unreadable"):\n                    st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):'),
     ('S51 13.13c a filing listed twice tried twice', 'if fault_record(old) and accn not in tried and time.time() <= deadline:',
      'if fault_record(old) and time.time() <= deadline:'),
     ('S52 13.13c a record stored in this run tried again in the same run', '        tried.add(accn)                                  # stored in this run: tried again only at a later run\n',
      ''),
-    ('S53 13.16 retries not counted', '                retried += 1\n',
+    ('S53 13.16 retries not counted', '            retried += 1\n',
      ''),
-    ('S54 13.16 retries that gave a table not counted', '                    retry_table += 1\n',
+    ('S54 13.16 retries that gave a table not counted', '                retry_table += 1\n',
      ''),
-    ('S55 13.13c a retry counted as a failed read', '                    done += 1\n            continue\n',
-     '                    done += 1\n                else:\n                    failed.append((accn, fd, st if isinstance(st, str) else "no table"))\n            continue\n'),
+    ('S55 13.13c a retry counted as a failed read', '                done += 1\n    outage = ',
+     '                done += 1\n            else:\n                failed.append((accn, fd, st if isinstance(st, str) else "no table"))\n    outage = '),
+    ("S56 re-read S5 retries made before the first-time reads",
+     "            retry.append((cik, accn, fd, path))          # tried again after the first-time reads (re-read S5)\n            continue\n",
+     "            old = read_gz(path) or {}\n            if fault_record(old) and accn not in tried and time.time() <= deadline:\n                tried.add(accn)\n                retried += 1\n                st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get('unreadable'):\n                    write_gz(path, st)\n                    retry_table += 1\n                    done += 1\n            continue\n"),
 ]
 IDS_MUT = [
     ("I01 a later match replaces the first", "if e.get(\"err\") or (cur is not None and self.final(cur)):",

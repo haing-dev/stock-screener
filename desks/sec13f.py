@@ -338,7 +338,8 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today, stats
     reason; (b) outage rule on filings tried for the first time in this run only: at least OUTAGE_MIN first-time tries
     and more than half of them unreachable = no unreachable failure of the run is counted; (c) any error while one
     filing is read = 'read error'. Spec 13.13 (c), in place of 13.5 (d): every stored record without a table of a
-    listed filing, with or without a reason word, is tried again once at each later run inside the budget; a try that
+    listed filing, with or without a reason word, is tried again once at each later run inside the budget, after every
+    first-time read of the run (so retries cannot use the budget ahead of new filings); a try that
     gives a table replaces the record; a try that fails or finds no table leaves the record as it is and counts
     nothing. stats (a dict, optional) gets "retried" and "retry_table" of this run."""
     todo = []
@@ -351,21 +352,13 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today, stats
     fails = read_gz(fpath) or {}
     listed, done, left = len(todo), 0, 0
     failed, first_tried, first_unreach = [], 0, 0
-    retried, retry_table, tried = 0, 0, set()
+    retried, retry_table, tried, retry = 0, 0, set(), []
     for cik, accn, fd in todo:
         if accn in have:
             continue
         path = os.path.join(edgar_dir, accn + ".json.gz")
         if os.path.exists(path):
-            old = read_gz(path) or {}
-            if fault_record(old) and accn not in tried and time.time() <= deadline:
-                tried.add(accn)                          # 13.13 (c): one try a record a run
-                retried += 1
-                st = _read(net, cik, accn, fd)
-                if not isinstance(st, str) and not st.get("unreadable"):
-                    write_gz(path, st)                   # it gives a table: the filing replaces the record
-                    retry_table += 1
-                    done += 1
+            retry.append((cik, accn, fd, path))          # tried again after the first-time reads (re-read S5)
             continue
         if time.time() > deadline:
             left += 1
@@ -384,6 +377,16 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today, stats
         tried.add(accn)                                  # stored in this run: tried again only at a later run
         fails.pop(accn, None)
         done += 1
+    for cik, accn, fd, path in retry:                    # 13.13 (c), after every first-time read of the run
+        old = read_gz(path) or {}
+        if fault_record(old) and accn not in tried and time.time() <= deadline:
+            tried.add(accn)                              # 13.13 (c): one try a record a run
+            retried += 1
+            st = _read(net, cik, accn, fd)
+            if not isinstance(st, str) and not st.get("unreadable"):
+                write_gz(path, st)                       # it gives a table: the filing replaces the record
+                retry_table += 1
+                done += 1
     outage = first_tried >= OUTAGE_MIN and first_unreach * 2 > first_tried
     for accn, fd, why in failed:
         old = fails.get(accn)
