@@ -458,7 +458,11 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     med = median(list(ret.values()))
     above = {c: 1 if v > med else 0 for c, v in ret.items()}
     pilot = set(pilot_ciks)
-    L = [OPENING, "", "# T008, the clean-window test (%s; scoring code sha256 %s)" % (VERSION, code_sha()), "",
+    rel_code = "%s/t008/%s/scoring_code.bin" % (desk, stand)
+    then = store.read(rel_code)["code_sha"] if store.exists(rel_code) else None
+    same = ("not recorded at the calls" if then is None else "same as at the calls" if then == code_sha()
+            else "CHANGED since the calls (then %s)" % then)
+    L = [OPENING, "", "# T008, the clean-window test (%s; scoring code sha256 %s: %s)" % (VERSION, code_sha(), same), "",
          "stand %s; desk %d companies, %d with a full pack; periods %d (joined on the panel's grid, 24.2), companies with a "
          "filled period %d" % (
              stand, len(rows), len(full), rc["periods"], rc["filled"])]

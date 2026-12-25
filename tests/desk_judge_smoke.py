@@ -1172,7 +1172,7 @@ def g_t008():
     ok(sorted(r["cik"] for r in recs if r["seat"] == "second") == sorted(c for c in full if PK.second_pick(STAND, c)),
        "23.3 the second judge by 22.12")
     h, n = st.set_hash("%s/t008/%s" % (J.DESK, STAND))
-    ok(res["sealed_sha"] == h and n == len(recs) + 1, "23.4 the sha256 of the sealed set")
+    ok(res["sealed_sha"] == h and n == len(recs) + 2, "23.4 the sha256 of the sealed set (outputs, packs, scoring code)")
     rf = os.path.join(TMP, "returns_t")
     make_returns(rf, rows, missing={"7700010"})
     try:
@@ -1185,6 +1185,9 @@ def g_t008():
     lines = JS.t008_report(st, new_sf(), rows, rf, TODAY, pilot_ciks={r["cik"] for r in rows[:20]})
     JS.MEM_N = old
     txt = "\n".join(lines)
+    ok("scoring code sha256 %s: same as at the calls" % JS.code_sha() in txt and
+       st.read("%s/t008/%s/scoring_code.bin" % (J.DESK, STAND))["code_sha"] == JS.code_sha(),
+       "23.4 the scoring code's sha256 is kept at the first call and compared at scoring (check S4)")
     ok(lines[0] == JS.OPENING and JS.OPENING.startswith("This is a description, not a test. It covers one half-year") and
        JS.OPENING.endswith("Nothing here moves a weight."), "23.9 the opening sentences")
     ok(hashlib.sha256(JS.OPENING.encode()).hexdigest() == OPENING_SHA, "23.9 word for word")
@@ -1208,7 +1211,12 @@ def g_t008():
     except SystemExit:
         ok(True, "23.4 the scoring run is made once")
     lines2 = JS.t008_report(st, new_sf(), rows, rf, TODAY, repeat="a fault")
-    runs = st.listdir("%s/t008/score" % J.DESK)
+    oc = JS.code_sha
+    JS.code_sha = lambda: "f" * 64
+    lines3 = JS.t008_report(st, new_sf(), rows, rf, TODAY, repeat="code changed")
+    JS.code_sha = oc
+    ok("CHANGED since the calls" in "\n".join(lines3), "23.4 a scoring code changed after the calls is said so (S4)")
+    runs = [n for n in st.listdir("%s/t008/score" % J.DESK) if n != "run_03.bin"]
     ok(len(runs) == 2 and st.read("%s/t008/score/%s" % (J.DESK, runs[1]))["repeat_reason"] == "a fault",
        "23.4 a repeat after a fault is logged")
     ok("## set aside" in "\n".join(lines2), "23.6 a model whose check fails: its lines under 'set aside'")
@@ -1421,6 +1429,7 @@ MUT = {
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
         ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-28"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
+        ("scoring code never compared (check S4)", '"same as at the calls" if then == code_sha()', '"same as at the calls" if True'),
         ("periods do not need the end in the grid (check M3, S3d)", '    if end not in g:', '    if False:'),
         ("period files by the calendar (check M3)", '    return [d for d in J.scan_days() if start <= d < end]',
          '    return [x for x in sorted({__import__("datetime").date(int(start[:4]) + (m // 12), m % 12 + 1, 15).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)} | {(__import__("datetime").date(int(start[:4]) + ((m + 1) // 12), (m + 1) % 12 + 1, 1) - __import__("datetime").timedelta(days=1)).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)}) if start <= x < end]'),

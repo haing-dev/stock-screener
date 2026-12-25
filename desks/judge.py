@@ -1030,6 +1030,10 @@ def run_t008_calls(store, sf=None, rows=None, desk=DESK, guard=None, log=print, 
         rows = desk_rows(scan)
     pk = round_packs(store, desk, "t008", scan, rows, sf, log=log)
     packs = pk["packs"]
+    rel_code = "%s/t008/%s/scoring_code.bin" % (desk, scan)
+    if not store.exists(rel_code):                      # 23.4: the scoring code's sha256, kept at the first call (S4)
+        from . import judge_score
+        store.write(rel_code, {"code_sha": judge_score.code_sha(), "written": iso(utc_now())})
     guard = guard or Guard()
     stopped = None
     try:
