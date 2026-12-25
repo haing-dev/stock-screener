@@ -1,4 +1,4 @@
-"""Outcomes of the judgment seats by script (registration 22.17) and the T008 report (23.4 to 23.9); judge-1.0.0.
+"""Outcomes of the judgment seats by script (registration 22.17) and the T008 report (23.4 to 23.9); judge-1.0.1.
 
   resolve_chances(sf, cik, info, scan, today)    p_accel / p_margin outcomes (22.17), with 'pending' / 'unresolved'
   window_returns(rows, start, rf)                six months of returns from a scan day, filled as 24.3 says
@@ -20,13 +20,15 @@ from . import figures as FG
 from . import judge as J
 from . import packs as PK
 
-VERSION = "judge-1.0.1"
+VERSION = "judge-1.0.2"
 MIN_LINE = 20
 BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7
 N_BOOK, N_RANDOM = 40, 1000
 MEM_N, MEM_BOUND = 150, 0.30
-FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"
+# 23.4 with 24.8 and 24.19 as corrected in v1.7: part 1 of the scan of 2026-12-31 is in time before Friday 2027-01-29,
+# 00:00 UTC; from that day on the scan can no longer be made (check S3c; 23.4's "2027-01-31" is the calendar's day)
+FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"
 OPENING = ("This is a description, not a test. It covers one half-year, in which the sector fell. The companies' "
            "returns moved together, so the intervals are too narrow as a guide to other periods. The briefs grew out "
            "of a pilot on 40 of these companies and on five of these six months; those 40 are shown apart. The report "
@@ -50,16 +52,32 @@ def _d(s):
 # ----------------------------------------------------------------------------------------- 22.17 business chances
 def resolve_chances(sf, cik, info, scan, today):
     """info: the pack's chance lines (q_end, q_growth, accel, margin). The quarter after the pack's newest quarter
-    (its end 77 to 105 days later) in accounts filed before a later month-end scan day, at most seven scans on.
-    -> {"accel": 1/0/None, "margin": 1/0/None, "state": "resolved" | "pending" | "unresolved" | "not asked"}."""
+    (its end 77 to 105 days later) in accounts filed before a later month-end scan day, at most seven scans on. Each
+    chance resolves on its own (check S1): the sales chance when that quarter's growth is on file, the margin chance
+    when its operating margin and that of the same quarter a year earlier are.
+    -> {"accel": 1/0/None, "margin": 1/0/None, "state": overall, "state_accel": ..., "state_margin": ...}; a state is
+    "resolved", "pending", "unresolved" or "not asked"; overall: "not asked" when neither is asked, "pending" when
+    an asked one is pending, "resolved" when every asked one is, else "unresolved"."""
     from .secfacts import quarters
-    if not info.get("accel") and not info.get("margin"):
-        return {"accel": None, "margin": None, "state": "not asked"}
+    want = [k for k in ("accel", "margin") if info.get(k)]
+    got, state = {"accel": None, "margin": None}, {"accel": "not asked", "margin": "not asked"}
+    if not want:
+        return dict(got, state="not asked", state_accel="not asked", state_margin="not asked")
     e = _d(info["q_end"])
+    todo = list(want)
+    pending = False
     for k in range(1, CHANCE_SCANS + 1):
-        u = J.month_end(J.midx(scan) + k)
+        i = J.midx(scan) + k
+        u = J.month_end(i)
+        last = J.grid_last_month()
+        if u is None and (last is None or i > last):
+            pending = True                                                   # that month's scan day is not on file yet
+            break
+        if u is None:
+            continue                                                         # 24.9: no scan day in that month
         if u > today:
-            return {"accel": None, "margin": None, "state": "pending"}
+            pending = True
+            break
         sub, cd = sf.company_data(cik, u)
         if cd is None:
             continue
@@ -67,33 +85,38 @@ def resolve_chances(sf, cik, info, scan, today):
         if not nxt:
             continue
         en, _v, g, om, om0 = nxt[0]
-        a = m = None
-        if info.get("accel"):
-            if g is None or info.get("q_growth") is None:
-                continue
-            a = 1 if g > info["q_growth"] else 0
-        if info.get("margin"):
-            if om is None or om0 is None:
-                continue
-            m = 1 if om > om0 else 0
-        return {"accel": a, "margin": m, "state": "resolved"}
-    return {"accel": None, "margin": None, "state": "unresolved"}
+        if "accel" in todo and g is not None and info.get("q_growth") is not None:
+            got["accel"] = 1 if g > info["q_growth"] else 0
+            todo.remove("accel")
+        if "margin" in todo and om is not None and om0 is not None:
+            got["margin"] = 1 if om > om0 else 0
+            todo.remove("margin")
+        if not todo:
+            break
+    for x in want:
+        state[x] = "resolved" if x not in todo else ("pending" if pending else "unresolved")
+    sts = [state[x] for x in want]
+    overall = "pending" if "pending" in sts else "resolved" if all(v == "resolved" for v in sts) else "unresolved"
+    return dict(got, state=overall, state_accel=state["accel"], state_margin=state["margin"])
 
 
 # ----------------------------------------------------------------------------------------- returns (22.17, 24.2, 24.3)
-def nominal_days(start, end):
-    """The panel's scan days (the 15th and the month's last day) from start (included) to end (excluded)."""
-    out = []
-    i = J.midx(start)
-    while True:
-        y, m = divmod(i, 12)
-        for d in (date(y, m + 1, 15).isoformat(), J.month_end(i)):
-            if start <= d < end:
-                out.append(d)
-        if J.month_end(i) >= end:
-            break
-        i += 1
-    return out
+def period_days(start, end):
+    """The panel's scan days (the 15th's included, as the panel names them) from start (included) to end (excluded):
+    the days whose return files make the periods (24.2)."""
+    return [d for d in J.scan_days() if start <= d < end]
+
+
+def periods_join(start, end):
+    """24.2: the periods from start up to end join when start and end are scan days of the panel's grid; the periods
+    are then the grid's days between them, each running from its entry day to the next one's, the last to the entry
+    day after `end` (the grid's 'e'). -> (days or None, reason)."""
+    g = J.scan_days()
+    if start not in g:
+        return None, "%s is not a scan day of the panel's grid" % start
+    if end not in g:
+        return None, "%s is not a scan day of the panel's grid yet" % end
+    return period_days(start, end), ""
 
 
 def read_period(rf, day):
@@ -127,7 +150,11 @@ def window_returns(rows, start, rf, months=6):
     other companies of its size group at `start`, else of all the desk's companies (24.3).
     -> (returns {cik: r} or None when the periods are not all on file, counts)."""
     end = J.month_end(J.midx(start) + months)
-    days = nominal_days(start, end)
+    if end is None:
+        return None, {"periods": 0, "missing": "the month-end scan day %d months on" % months}
+    days, why = periods_join(start, end)
+    if days is None:
+        return None, {"periods": 0, "missing": why}
     groups = size_groups(rows)
     ciks = [r["cik"] for r in rows]
     per = []
@@ -173,11 +200,14 @@ def excess(rows, ret):
 # ----------------------------------------------------------------------------------------- refusal (23.4)
 def t008_allowed(ledger, today, rf, rows):
     """Scores only when part 1 of the desk's 2026-12-31 scan is sealed (on branch desk-record: a checkout of it at
-    `ledger`) or 2027-01-31 has come, and the twelve return periods of the window are on file and join."""
+    `ledger`; sealed = its manifest is there) or LATE_DAY has come, and the twelve return periods of the window are
+    on file and join on the panel's grid (24.2)."""
     sealed = bool(ledger) and os.path.exists(os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))
     if not sealed and today < LATE_DAY:
         return False, "part 1 of the scan of %s is not sealed and %s has not come" % (FIRST_SCAN, LATE_DAY)
-    days = nominal_days(J.T008_STAND, FIRST_SCAN)
+    days, why = periods_join(J.T008_STAND, FIRST_SCAN)
+    if days is None:
+        return False, "the return periods of the window do not join (24.2): " + why
     miss = [d for d in days if not os.path.exists(os.path.join(rf, "%s.json.gz" % d))]
     if len(days) != 12 or miss:
         return False, "the return periods of the window are not all on file (%d of %d)" % (len(days) - len(miss), len(days))
@@ -394,13 +424,15 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     ok, why = t008_allowed(ledger, today, rf, rows)
     if not ok:
         raise SystemExit("T008 is not scored yet: " + why)
+    pk = store.read("%s/t008/%s/packs.bin" % (desk, J.T008_STAND))
+    if sorted(str(r["cik"]) for r in rows) != sorted(str(x["cik"]) for x in pk["rows"]):
+        raise SystemExit("T008 is not scored: the desk formed now differs from the desk sealed with the packs (S9)")
     runs = [n for n in store.listdir("%s/t008/score" % desk) if n.endswith(".bin")]
     if runs and not repeat:
         raise SystemExit("T008 has been scored once; a repeat after a fault needs --repeat REASON (it is logged)")
     store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1),
                 {"started": J.iso(J.utc_now()), "repeat_reason": repeat, "code_sha": code_sha()})
     stand = J.T008_STAND
-    pk = store.read("%s/t008/%s/packs.bin" % (desk, stand))
     packs = pk["packs"]
     full = {c for c, p in packs.items() if p["sha"]["full"]}
     seats = ("judge", "second", "figures", "name", "name_judge")
@@ -412,8 +444,13 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     med = median(list(ret.values()))
     above = {c: 1 if v > med else 0 for c, v in ret.items()}
     pilot = set(pilot_ciks)
-    L = [OPENING, "", "# T008, the clean-window test (%s; scoring code sha256 %s)" % (VERSION, code_sha()), "",
-         "stand %s; desk %d companies, %d with a full pack; periods %d, companies with a filled period %d" % (
+    rel_code = "%s/t008/%s/scoring_code.bin" % (desk, stand)
+    then = store.read(rel_code)["code_sha"] if store.exists(rel_code) else None
+    same = ("not recorded at the calls" if then is None else "same as at the calls" if then == code_sha()
+            else "CHANGED since the calls (then %s)" % then)
+    L = [OPENING, "", "# T008, the clean-window test (%s; scoring code sha256 %s: %s)" % (VERSION, code_sha(), same), "",
+         "stand %s; desk %d companies, %d with a full pack; periods %d (joined on the panel's grid, 24.2), companies with a "
+         "filled period %d" % (
              stand, len(rows), len(full), rc["periods"], rc["filled"])]
     tagged = []                               # (models, line)
 
@@ -508,13 +545,9 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     L.append("## Memory check (23.6)")
     for model, seat in ((J.OPUS, "name_judge"), (J.SONNET, "name")):
         ks = sorted(c for c in outs[seat] if c in ret and outs[seat][c].get("p_beat") is not None)
-        a, b = [outs[seat][c]["p_beat"] for c in ks], [ret[c] for c in ks]
-        v = J.spear(a, b) if len(ks) >= 3 else None
-        lo, hi = boot(lambda ix: J.spear([a[i] for i in ix], [b[i] for i in ix]), len(ks)) if ks else (None, None)
-        ok_m = (len(ks) >= MEM_N and lo is not None and lo <= 0 <= hi and lo >= -MEM_BOUND and hi <= MEM_BOUND)
+        line, ok_m = memory_line(model, [outs[seat][c]["p_beat"] for c in ks], [ret[c] for c in ks])
         passed[model] = ok_m
-        L.append("memory check %s (name-only p_beat against the return): n %d, rank correlation %s [%s, %s]: %s" % (
-            model, len(ks), f2(v), f2(lo), f2(hi), "passes" if ok_m else "FAILS"))
+        L.append(line)
     L.append("")
     L.append("## Lines")
     L += [ln for m, ln in tagged if all(passed.get(x) for x in m)]
@@ -522,6 +555,20 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     if aside:
         L += ["", "## set aside"] + aside
     return L
+
+
+def memory_line(model, a, b):
+    """23.6 for one model: name-only p_beat (a) against the return (b). No correlation is printed for fewer than 20
+    companies (23.8, check S2); the check then fails (it needs 150). -> (line, passes)."""
+    n = len(a)
+    if n < MIN_LINE:
+        return ("memory check %s (name-only p_beat against the return): fewer than %d companies: FAILS" % (
+            model, MIN_LINE), False)
+    v = J.spear(a, b)
+    lo, hi = boot(lambda ix: J.spear([a[i] for i in ix], [b[i] for i in ix]), n)
+    ok_m = (n >= MEM_N and lo is not None and lo <= 0 <= hi and lo >= -MEM_BOUND and hi <= MEM_BOUND)
+    return ("memory check %s (name-only p_beat against the return): n %d, rank correlation %s [%s, %s]: %s" % (
+        model, n, f2(v), f2(lo), f2(hi), "passes" if ok_m else "FAILS"), ok_m)
 
 
 def _in(c, sel, pilot):

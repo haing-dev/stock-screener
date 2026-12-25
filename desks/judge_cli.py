@@ -1,4 +1,4 @@
-"""Command line of the judgment round (judge-1.0.0). Every printed line holds counts, hashes, times or fixed texts.
+"""Command line of the judgment round (judge-1.0.1). Every printed line holds counts, hashes, times or fixed texts.
 
   python -m desks.judge_cli packs --scan YYYY-MM-DD        build the round's packs once and keep them in the store
   python -m desks.judge_cli rehearsal                      the technical rehearsal of 22.21 (stand 2026-06-30)
@@ -52,17 +52,16 @@ def main(argv=None):
     ap.add_argument("--returns")
     ap.add_argument("--pilot", default=os.path.join(ROOT, "docs", "research", "equity", "newsys", "pilot", "set.json"))
     ap.add_argument("--repeat")
-    ap.add_argument("--today")
     a = ap.parse_args(argv)
     store = J.open_store(a.store)
     guard = J.Guard(budget_min=a.budget)
-    today = a.today or J.utc_now().date().isoformat()
+    today = J.utc_now().date().isoformat()            # the clock (UTC); the caller cannot name the day (check S3a)
     head = ["version %s; pack builder sha256 %s; tool %s" % (J.VERSION, PK.code_sha()[:16], J.ai.cli_version())]
 
     if a.cmd == "packs":
         if not a.scan or not J.is_month_end(a.scan):
-            raise SystemExit("--scan must be a month-end scan day")
-        rows = PK.desk(a.scan)
+            raise SystemExit("--scan must be a month-end scan day of the panel (24.1)")
+        rows = J.desk_rows(a.scan)
         pk = J.round_packs(store, J.DESK, "round", a.scan, rows, _sf(a.cache, _day_after(a.scan)))
         n_full = sum(1 for p in pk["packs"].values() if p["sha"]["full"])
         reasons = {}
@@ -106,7 +105,7 @@ def main(argv=None):
     elif a.cmd == "score-t008":
         from triage import paths as TP
         rf = a.returns or TP.RETURNS
-        rows = PK.desk(J.T008_STAND)
+        rows = J.desk_rows(J.T008_STAND)
         lines = JS.t008_report(store, _sf(a.cache, today), rows, rf, today, ledger=a.ledger,
                                pilot_ciks=JS.pilot_ciks(a.pilot, rows), repeat=a.repeat)
         _emit(head + lines, a.out)

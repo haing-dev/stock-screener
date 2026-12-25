@@ -1,4 +1,4 @@
-# Judgment round of the equity desks (registration sections 22 and 23; judge-1.0.0). BY HAND ONLY:
+# Judgment round of the equity desks (registration sections 22 and 23; judge-1.0.1). BY HAND ONLY:
 #   gh workflow run desk_judge_dry.yml --ref main -f step=rehearsal [-f scan=YYYY-MM-DD] [-f budget=MINUTES]
 # step: packs | rehearsal | round | status | t008 | score-t008 (see desks/judge_cli.py).
 # Reads the Triage work cache (read only) and the SEC's files; keeps its SEC cache in its own Actions cache
@@ -100,7 +100,7 @@ jobs:
           ARGS="$STEP --out judge_out/status.md --budget ${BUDGET:-200}"
           if [ -n "$SCAN" ]; then ARGS="$ARGS --scan $SCAN"; fi
           if [ "$STEP" = "score-t008" ]; then ARGS="$ARGS --ledger ledger"; fi
-          python -m desks.judge_cli $ARGS 2>&1 | tail -n 80 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' | tee judge_run.log
+          python -m desks.judge_cli $ARGS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' | tee judge_run.log
       - name: Append the sealed files to branch desk-judge-store (never force-pushed)
         if: always()
         env:
@@ -121,8 +121,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/djs && cd /tmp/djs
+          # the step's whole counts-only text (judge_out/status.md; the T008 report has about 80 lines), then the log's tail
           { echo "# Desk judgment run ${{ github.run_id }} attempt ${{ github.run_attempt }}: step $STEP ${SCAN:-}"; echo "finished $(date -u '+%F %H:%M UTC'), store $(git -C $DESK_JUDGE_STORE rev-parse --short HEAD 2>/dev/null || echo none)"; echo '```';
-            { cat $GITHUB_WORKSPACE/judge_setup.log $GITHUB_WORKSPACE/judge_run.log 2>/dev/null || true; } | tail -n 100 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```'; } > status.md
+            { cat $GITHUB_WORKSPACE/judge_setup.log $GITHUB_WORKSPACE/judge_out/status.md 2>/dev/null || true; } | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```';
+            echo "log tail (warnings and errors):"; echo '```';
+            { tail -n 40 $GITHUB_WORKSPACE/judge_run.log 2>/dev/null || true; } | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```'; } > status.md
           B=desk-judge-dry
           git init -q -b "$B" && git add status.md && git -c user.name=desk-judge-bot -c user.email=desk-judge-bot@users.noreply.github.com commit -q -m status
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$B:$B"

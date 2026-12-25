@@ -205,6 +205,22 @@ def rows_at(scan=STAND):
     return rows
 
 
+LAG_I = 60                                    # an extra invented company (outside rows_at): its last 10-Q's facts lag
+
+
+def lag_company(i):
+    """Company i with the facts of the quarter that ends 2026-06-30 left out of its company-facts file (the facts
+    lag the filing); its 10-Q for that quarter and the 10-Q's text are filed as usual. -> its panel row."""
+    make_company(i)
+    p = os.path.join(FX, "data.sec.gov", "api", "xbrl", "companyfacts", "CIK%010d.json" % cik_of(i))
+    cf = json.load(open(p))
+    for t, u in cf["facts"]["us-gaap"].items():
+        u["units"]["USD"] = [e for e in u["units"]["USD"] if e["end"] != "2026-06-30"]
+    write(p, json.dumps(cf))
+    return {"cik": str(cik_of(i)), "tk": "TK%d" % i, "nm": "Invented Devices %d Inc" % i, "sic": "3674",
+            "grp": "Communications equipment, components and semiconductors", "mc": 1e9, "dd": 0.0}
+
+
 def new_sf(min_fetched="2000-01-01"):
     from qs.sec import SECClient
     return SF.SecFacts(os.path.join(TMP, "seccache_%d" % time.time_ns()), min_fetched=min_fetched,
@@ -338,6 +354,18 @@ def g_packs():
     t4 = [x if x[0] != "2025-06-30" else ("2025-06-21", 1, 0.1, 0.2, 0.1) for x in t]
     ok(PK.chance_info(t4, ["2025-12-31"])["margin"], "22.5 274 days within 10 (inside)")
     ok(P["7700001"]["info"]["accel"] == P["7700001"]["info"]["margin"] is True, "22.5 the three packs carry the same lines")
+    # 22.5 through build: a 10-Q newer than the table (its facts not yet in the company-facts file) is compared too
+    lag = lag_company(LAG_I)
+    pl = PK.build(lag, "2026-08-31", new_sf())
+    ok(pl["texts"]["full"] is not None and "10-Q, period ended 2026-06-30" in pl["texts"]["full"] and
+       "Newest quarter in the accounts: ends 2026-03-31." in pl["texts"]["full"],
+       "22.5 case: 10-Q of 2026-06-30 excerpted, table ends 2026-03-31")
+    ok(not pl["info"]["accel"] and not pl["info"]["margin"] and "Sales chance: not asked." in pl["texts"]["full"] and
+       "Margin chance: not asked." in pl["texts"]["full"],
+       "22.5 a 10-Q newer than the table: the chances are not asked (the 10-Q's period end, not the 10-K's)")
+    pq = PK.build(rows[1], "2026-08-31", sf)
+    ok(pq["info"]["accel"] and "10-Q, period ended 2026-06-30" in pq["texts"]["full"],
+       "22.5 the same 10-Q with its quarter in the table: asked")
     # 22.6
     again = PK.build(rows[1], STAND, new_sf())
     ok(again["sha"] == cok["sha"], "22.6 the same files give the same packs")
@@ -465,7 +493,7 @@ def g_ai():
 
 # ----------------------------------------------------------------------------------------- G_QUOTES: 22.10
 def g_quotes():
-    text = "# A (B)\n\nIndustry group: x.\n\nlines\n\n## Figures as filed\n- sales grew fast in the year end\n\n" \
+    text = "# A (B)\n\nIndustry group: x.\n\nlines\n\n## Figures as filed\n\n### Annual\n- sales grew fast in the year end\n\n" \
            "## Report excerpts\n\n### Business\nWe make the  best\nchips in the world for the company's \"clients\" - always.\n"
     ok(PK.quote_found("We make the best chips", text), "22.10 white space runs count as one space")
     ok(PK.quote_found("for the company\u2019s \u201cclients\u201d \u2014 always.", text), "22.10 the table of 22.3 is applied")
@@ -475,6 +503,16 @@ def g_quotes():
     ok(not PK.quote_found("sales grew fast in the year", text), "22.10 only under 'Report excerpts'")
     ok(not PK.quote_found("we make the best chips", text), "22.10 nothing else is changed (case)")
     ok(not PK.quote_found(None, text) and not PK.quote_found("", text), "22.10 a missing quote is void")
+    # check S7: word for word = on word edges, inside one excerpt's body
+    two = text + "### Competition (excerpt), 10-K, period ended 2025-12-31\nRivals sell older parts at lower prices.\n"
+    ok(not PK.quote_found("ake the best chips", two) and not PK.quote_found("We make the best chi", two),
+       "22.10 a quote that starts or ends inside a word is not found")
+    ok(not PK.quote_found("always. Rivals sell older", two) and PK.quote_found("Rivals sell older parts", two),
+       "22.10 a quote across two excerpts is not found; inside the second it is")
+    ok(not PK.quote_found("Competition (excerpt), 10-K, period ended 2025-12-31", two),
+       "22.10 an excerpt's heading is not report text")
+    ok(PK.quote_found("\"clients\" - always.", text + "\n") is False and
+       PK.quote_found("company's \"clients\" - always.", text), "22.10 a quote may end on a stop (4 words)")
     rep = {"quotes": {"dominance": "We make the best chips", "pricing": "nope nope nope nope",
                       "management": "chips in the world for", "cycle": "x"}}
     ok(J.void_scores(rep, text) == ["pricing", "cycle"], "22.10 each score stands or falls alone")
@@ -535,10 +573,53 @@ def g_carry():
     ok(f("9")[0]["reply"]["scores"]["cycle"] == 5, "22.13 the newest output")
     ok(f("10", "A")[0] is None, "22.13 line 2 needs a scan before t")
     ok(f("11", seat="judge")[0] is None and f("11", seat="second")[1] == 1, "22.13 per seat")
-    ok(J.month_end(J.midx("2027-02-28") + 1) == "2027-03-31" and J.is_month_end("2028-02-29") and
-       not J.is_month_end("2027-06-15"), "22.11 month-end scan days by the calendar")
+    ok(J.month_end(J.midx("2027-02-26") + 1) == "2027-03-31" and J.is_month_end("2028-02-29") and
+       not J.is_month_end("2027-06-15"), "24.1 month-end scan days of the panel")
+    ok(J.is_month_end("2027-01-29") and not J.is_month_end("2027-01-31") and J.is_month_end("2026-10-30") and
+       not J.is_month_end("2026-10-31") and J.month_end(J.midx("2027-05-03")) == "2027-05-28" and
+       J.month_end(J.midx("2027-04-01")) == "2027-04-30",
+       "24.1 a month-end scan day is the panel's last trading day of the month (weekend, Memorial Day)")
+    ok(J.carry_window("2027-02-26") == ["2027-02-26", "2027-01-29", "2026-12-31", "2026-11-30", "2026-10-30",
+                                        "2026-09-30"], "22.13 the carrying window by the panel's month-end scan days")
+    ok(J.month_end(J.midx("2031-06-30")) is None, "a month the grid does not hold has no scan day")
     ok(J.deadline("2027-06-30") == datetime(2027, 7, 11, tzinfo=timezone.utc), "22.11 the end of the tenth day (UTC)")
     del cl2
+
+
+CLOCK = {}                                   # the clock a round is started with in the tests (set with the grid)
+
+
+def fake_pack(cik):
+    head = "# Fake Devices %s (FK%s)\n\nIndustry group: Invented" % (cik, cik)
+    ln = "Newest quarter in the accounts: ends 2027-03-31.\nSales chance: not asked.\nMargin chance: not asked."
+    fig = "## Figures as filed\n\n### Annual\n- FY2026: sales 1"
+    ex = "## Report excerpts\n\n### Business (opening), 10-K, period ended 2026-12-31\n" + " ".join(words(cik, 80))
+    parts = {"header": head, "lines": ln, "figures": fig, "excerpts": ex}
+    texts = {"name": head + "\n\n" + ln + "\n", "figures": head + "\n\n" + ln + "\n\n" + fig + "\n",
+             "full": head + "\n\n" + ln + "\n\n" + fig + "\n\n" + ex + "\n"}
+    return {"cik": cik, "parts": parts, "texts": texts, "sha": {k: PK.sha(v) for k, v in texts.items()},
+            "info": {"accel": False, "margin": False}}
+
+
+def prefill_round(st, scan, n, outputs=True):
+    """A store in which the round of `scan` has packs for n invented companies with a full pack and (outputs=True) a
+    valid output of the judge, both shadows and the second judge (by 22.12) for each: only the decoys are left."""
+    ciks = [str(8800000 + k) for k in range(n)]
+    packs = {c: fake_pack(c) for c in ciks}
+    st.write("%s/round/%s/packs.bin" % (J.DESK, scan), {"scan": scan, "purpose": "round", "builder": PK.VERSION,
+                                                        "builder_sha": PK.code_sha(), "built": T(scan + "T23:00:00"),
+                                                        "rows": [{"cik": c} for c in ciks], "packs": packs})
+    if not outputs:
+        return packs
+    ended = T(scan + "T23:30:00")
+    for c in ciks:
+        for seat, kind in (("judge", "full"), ("name", "name"), ("figures", "figures"), ("second", "full")):
+            if seat == "second" and not PK.second_pick(scan, c):
+                continue
+            sh = packs[c]["sha"][kind]
+            st.write("%s/round/%s/out/%s.bin" % (J.DESK, scan, J.out_id("round", scan, seat, c, sh, 1)),
+                     rec(seat, c, sh, scan, ended))
+    return packs
 
 
 # ----------------------------------------------------------------------------------------- G_ROUND: 22.11-22.13, 22.19, 22.22, 22.23
@@ -548,7 +629,7 @@ def g_round():
     sf = new_sf()
     rows = rows_at(RSCAN)
     J.PARALLEL = 1
-    res = J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    res = J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     J.PARALLEL = 3
     pk = st.read("%s/round/%s/packs.bin" % (J.DESK, RSCAN))["packs"]
     full = [c for c, p in pk.items() if p["sha"]["full"]]
@@ -599,7 +680,7 @@ def g_round():
        "22.23 each output kept with the hashes of its pack, brief and system text, model, tool version, end time")
     # a resumed round calls nothing more (a finished (seat, pack) is never called twice)
     n0 = len(calls(sd))
-    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     ok(len(calls(sd)) == n0, "22.22 a round that goes on calls no finished (seat, pack) again")
     # sealing
     names = []
@@ -670,21 +751,100 @@ def g_round():
     st6 = new_store("round_closed")
     J.close_round(st6, RSCAN, at=datetime(2027, 7, 1, tzinfo=timezone.utc))
     n1 = len(calls(sd))
-    J.run_round(st6, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st6, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     ok(len(calls(sd)) == n1, "22.11 after the close the round makes no more calls")
-    J.run_round(st6, "2027-05-31", sf, rows=rows, require_frozen=False, log=lambda *a: None,
-                now=lambda: datetime(2027, 6, 11, tzinfo=timezone.utc))
+    J.run_round(st6, "2027-05-28", sf, rows=rows, require_frozen=False, log=lambda *a: None,
+                now=lambda: datetime(2027, 6, 9, tzinfo=timezone.utc))
     ok(len(calls(sd)) == n1, "22.11 at the end of the tenth day the round is closed")
     try:
-        J.run_round(st6, "2027-06-15", sf, rows=rows, require_frozen=False)
+        J.run_round(st6, "2027-06-15", sf, rows=rows, require_frozen=False, **CLOCK)
         ok(False, "22.11 rounds for month-end scan days only")
     except SystemExit:
         ok(True, "22.11 rounds for month-end scan days only")
     try:
-        J.run_round(new_store("unfrozen"), RSCAN, sf, rows=rows)
+        J.run_round(new_store("unfrozen"), RSCAN, sf, rows=rows, **CLOCK)
         ok(False, "22.21 no live round before the texts are frozen")
     except SystemExit:
         ok(True, "22.21 no live round before the texts are frozen")
+    # 22.19 "rounded up": rounds with 87 and 146 full packs judged afresh (nearest would give 4 and 7)
+    for n_af, want in ((87, 5), (146, 8)):
+        stn = new_store("round_dec%d" % n_af)
+        prefill_round(stn, RSCAN, n_af)
+        set_mode(sd, "ok")
+        J.run_round(stn, RSCAN, sf, rows=[], require_frozen=False, log=lambda *a: None, **CLOCK)
+        rr = stn.outputs(J.DESK, "round", RSCAN)
+        nd = len({r["cik"] for r in rr if r["seat"] == "decoy"})
+        ok(len({r["cik"] for r in rr if r["seat"] == "judge"}) == n_af and nd == want,
+           "22.19 decoys = 5%% of %d judged afresh, rounded up = %d (made %d)" % (n_af, want, nd))
+    # 24.1 / 22.13 (check M3): rounds are named by the panel's day; from the second scan on carrying finds them
+    try:
+        J.run_round(new_store("calday"), "2027-01-31", sf, rows=[], require_frozen=False, log=lambda *a: None,
+                    now=lambda: datetime(2027, 2, 2, tzinfo=timezone.utc))
+        ok(False, "24.1 no round for 2027-01-31 (a Sunday; the panel's day is 2027-01-29)")
+    except SystemExit:
+        ok(True, "24.1 no round for 2027-01-31 (a Sunday; the panel's day is 2027-01-29)")
+    stw = new_store("weekend")
+    prefill_round(stw, "2027-01-29", 30)
+    prefill_round(stw, "2027-02-26", 30, outputs=False)
+    view = J.outputs_in_use(J.DESK, "2027-02-26", store=stw, now=datetime(2027, 3, 1, tzinfo=timezone.utc), close=False)
+    js = view["seats"]["judge"]
+    ok(len(js) == 30 and all(v["line"] == 1 and v["scan"] == "2027-01-29" for v in js.values()),
+       "22.13 the outputs of the round of 2027-01-29 are in use at 2027-02-26 (line 1)")
+    J.run_round(stw, "2027-02-26", sf, rows=[], require_frozen=False, log=lambda *a: None,
+                now=lambda: datetime(2027, 2, 27, tzinfo=timezone.utc))
+    r26 = stw.outputs(J.DESK, "round", "2027-02-26")
+    ok(not [r for r in r26 if r["seat"] in ("judge", "name", "figures")],
+       "22.13 the round of 2027-02-26 calls no seat whose output is carried from 2027-01-29")
+    # check M4: packs are never sealed for an empty desk, before the panel file is there, or before the scan day is over
+    def files_of(stx):
+        return [f for _dp, _dn, fn in os.walk(stx.root) for f in fn] if os.path.isdir(stx.root) else []
+    after = lambda: datetime(2027, 1, 30, 1, tzinfo=timezone.utc)                                   # noqa: E731
+    ste = new_store("m4_empty")
+    try:
+        J.run_round(ste, "2027-01-29", sf, rows=[], require_frozen=False, log=lambda *a: None, now=after)
+        ok(False, "M4 an empty desk: refused")
+    except SystemExit:
+        ok(files_of(ste) == [], "M4 an empty desk: refused, nothing written")
+    stp = new_store("m4_panel")
+    try:
+        J.run_round(stp, "2027-01-29", sf, require_frozen=False, log=lambda *a: None, now=after)
+        ok(False, "M4 no panel file of the scan: refused")
+    except SystemExit:
+        ok(files_of(stp) == [], "M4 no panel file of the scan: refused, nothing written")
+    comp = {r["cik"]: {"tk": r["tk"], "nm": r["nm"], "sic": r["sic"], "mc": r["mc"], "px": 20.0, "adv": 5e6,
+                       "dd": r["dd"]} for r in rows}
+    write(J.panel_file("2027-01-29"), b"")
+    with gzip.open(J.panel_file("2027-01-29"), "wt") as f:
+        json.dump({"companies": comp}, f)
+    J.run_round(stp, "2027-01-29", sf, require_frozen=False, log=lambda *a: None, now=after, guard=J.Guard(cap=0, path=""))
+    pkp = stp.read("%s/round/%s/packs.bin" % (J.DESK, "2027-01-29"))
+    ok(len(pkp["packs"]) == N_CO and sorted(pkp["packs"]) == sorted(r["cik"] for r in rows),
+       "M4 started too early, then again when the panel file is there: the packs are built then")
+    stf = new_store("m4_future")
+    for t, allowed in ((datetime(2027, 7, 1, 0, 0, tzinfo=timezone.utc), True),       # packs are built here
+                       (datetime(2027, 6, 1, tzinfo=timezone.utc), False),            # refused even with packs
+                       (datetime(2027, 6, 30, 23, 59, tzinfo=timezone.utc), False)):
+        try:
+            J.run_round(stf, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, now=lambda: t,
+                        guard=J.Guard(cap=0, path=""))
+            ok(allowed, "M4 a round for a scan day that is not over is refused (%s)" % t)
+        except SystemExit:
+            ok(not allowed, "M4 a round from 00:00 UTC of the day after the scan day (%s)" % t)
+    ok(files_of(new_store("m4_none")) == [], "M4 (setup) a new store is empty")
+    stq = new_store("m4_packs")
+    try:
+        J.round_packs(stq, J.DESK, "round", RSCAN, rows, sf, now=datetime(2027, 6, 30, 12, tzinfo=timezone.utc))
+        ok(False, "M4 packs before the scan day is over: refused")
+    except SystemExit:
+        ok(files_of(stq) == [], "M4 packs before the scan day is over: refused, nothing written")
+    for fn in (J.run_t008_calls, J.run_rehearsal):
+        stz = new_store("m4_" + fn.__name__)
+        try:
+            kw = {"require_frozen": False} if fn is J.run_t008_calls else {}
+            fn(stz, sf, rows=[], log=lambda *a: None, **kw)
+            ok(False, "M4 %s with an empty desk: refused" % fn.__name__)
+        except SystemExit:
+            ok(files_of(stz) == [], "M4 %s with an empty desk: refused, nothing written" % fn.__name__)
     # 22.19: count of decoys, fewer when fewer than twice that many are eligible
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(100)], 6)) == 6, "22.19 k decoys")
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(9)], 6)) == 4, "22.19 fewer only when fewer than 2k eligible")
@@ -697,7 +857,7 @@ def g_inuse():
     st = new_store("inuse")
     sf = new_sf()
     rows = rows_at(RSCAN)
-    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     pk = st.read("%s/round/%s/packs.bin" % (J.DESK, RSCAN))["packs"]
     u = J.outputs_in_use(J.DESK, RSCAN, store=st, close=False)
     ok(u["closed"] is None and set(u["seats"]) == {"judge", "second_judge", "shadow_figures", "shadow_name"}, "in use: shape, open round")
@@ -890,7 +1050,7 @@ def g_rehearsal():
 
 # ----------------------------------------------------------------------------------------- G_SCORE: 22.17, 23.4, 23.5
 def make_returns(rf, rows, start=STAND, end="2026-12-31", missing=(), haircut=()):
-    for d in JS.nominal_days(start, end):
+    for d in JS.period_days(start, end):
         data = {}
         for i, r in enumerate(rows):
             if r["cik"] in missing and d == "2026-09-15":
@@ -905,9 +1065,10 @@ def make_returns(rf, rows, start=STAND, end="2026-12-31", missing=(), haircut=()
 def g_score():
     sf = new_sf("2000-01-01")
     rows = rows_at()
-    ok(JS.nominal_days(STAND, "2026-12-31") == ["2026-06-30", "2026-07-15", "2026-07-31", "2026-08-15", "2026-08-31",
-                                                "2026-09-15", "2026-09-30", "2026-10-15", "2026-10-31", "2026-11-15",
-                                                "2026-11-30", "2026-12-15"], "23.5 the twelve periods")
+    ok(JS.period_days(STAND, "2026-12-31") == ["2026-06-30", "2026-07-15", "2026-07-31", "2026-08-14", "2026-08-31",
+                                               "2026-09-15", "2026-09-30", "2026-10-15", "2026-10-30", "2026-11-13",
+                                               "2026-11-30", "2026-12-15"],
+       "23.5 the twelve periods, named as the panel names them (last trading day on or before the nominal date)")
     g = JS.size_groups([{"cik": str(k)} for k in range(19)])
     ok(g["15"] == 1 and g["16"] == 1 and g["18"] == 1 and g["7"] == 0, "17.1 19 = 8 + 11: 3 left join the last group of 8")
     g2 = JS.size_groups([{"cik": str(k)} for k in range(20)])
@@ -920,7 +1081,7 @@ def g_score():
     ret, rc = JS.window_returns(rows, STAND, rf)
     ok(rc["periods"] == 12 and rc["filled"] == 2, "22.17 / 24.3 twelve periods, two companies filled")
     # by hand: company 1010 (group 1) in 2026-09-15 gets the mean of its group's own returns
-    per = {d: json.load(gzip.open(os.path.join(rf, "%s.json.gz" % d), "rt")) for d in JS.nominal_days(STAND, "2026-12-31")}
+    per = {d: json.load(gzip.open(os.path.join(rf, "%s.json.gz" % d), "rt")) for d in JS.period_days(STAND, "2026-12-31")}
     gr = JS.size_groups(rows)
     acc = 1.0
     for d in sorted(per):
@@ -948,13 +1109,34 @@ def g_score():
     grp0 = [c for c in ret if gr[c] == 0]
     ok(abs(exc["7700001"] - (ret["7700001"] - sum(ret[c] for c in grp0) / len(grp0))) < 1e-12,
        "23.5 excess = return minus the mean of its size group")
-    os.remove(os.path.join(rf, "2026-11-15.json.gz"))
+    os.remove(os.path.join(rf, "%s.json.gz" % JS.period_days(STAND, "2026-12-31")[9]))
     ok(JS.window_returns(rows, STAND, rf)[0] is None, "24.2 periods that do not join: nothing is scored")
     ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0], "23.4 the periods must be on file")
     make_returns(rf, rows)
-    ok(not JS.t008_allowed(None, "2027-01-30", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-31")
-    ok(JS.t008_allowed(None, "2027-01-31", rf, rows)[0], "23.4 allowed from 2027-01-31")
+    rfc = os.path.join(TMP, "returns_calendar")
+    for d in JS.period_days(STAND, "2026-12-31"):
+        nd = {"2026-08-14": "2026-08-15", "2026-10-30": "2026-10-31", "2026-11-13": "2026-11-15"}.get(d, d)
+        write(os.path.join(rfc, "%s.json.gz" % nd), open(os.path.join(rf, "%s.json.gz" % d), "rb").read())
+    ok(not JS.t008_allowed(None, "2027-02-15", rfc, rows)[0] and JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
+       "23.5 the period files are those the panel names (2026-08-14, 2026-10-30, 2026-11-13), not the calendar's")
+    gfull = J.GRID_FILE
+    gcut = os.path.join(TMP, "grid_cut.json.gz")
+    with gzip.open(gcut, "wt") as f:
+        json.dump([x for x in json.load(gzip.open(gfull, "rt")) if x["d"] < "2026-12-31"], f)
+    J.GRID_FILE = gcut
+    ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
+       "24.2 the last period must end on the entry day after 2026-12-31: refused while the grid does not hold it")
+    J.GRID_FILE = gfull
+    ok(not JS.t008_allowed(None, "2027-01-28", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-29")
+    ok(JS.t008_allowed(None, "2027-01-29", rf, rows)[0], "23.4 with 24.8 / 24.19 (v1.7): allowed from 2027-01-29")
+    ld = date.fromisoformat(JS.LATE_DAY)
+    ok(ld.weekday() == 4 and ld.month == 1 and (ld + timedelta(days=3)).month == 2,
+       "24.19 the limit of the scan of 2026-12-31: the last Monday-to-Friday day of January 2027")
     led = os.path.join(TMP, "ledger")
+    os.makedirs(os.path.join(led, "hardtech", "2026-12-31", "part1"))
+    write(os.path.join(led, "hardtech", "2026-12-31", "part1", "scores.bin"), b"x")
+    ok(not JS.t008_allowed(led, "2027-01-05", rf, rows)[0],
+       "23.4 a part1 folder without its manifest is not sealed: refused (24.7, 24.13)")
     write(os.path.join(led, "hardtech", "2026-12-31", "part1", "manifest.json"), "{}")
     ok(JS.t008_allowed(led, "2027-01-05", rf, rows)[0], "23.4 allowed once part 1 of 2026-12-31 is sealed")
     # 22.17 chances
@@ -978,6 +1160,18 @@ def g_score():
        "22.17 on file at the seventh scan after: resolved; only at the eighth: unresolved")
     ok(JS.resolve_chances(sf, "7700001", {"accel": False, "margin": False}, STAND, TODAY)["state"] == "not asked",
        "22.17 a chance not asked is not scored")
+    # check S1: each chance resolves on its own (the year-earlier margin of the next quarter is not on file)
+    make_company(61)
+    p61 = os.path.join(FX, "data.sec.gov", "api", "xbrl", "companyfacts", "CIK%010d.json" % cik_of(61))
+    cf = json.load(open(p61))
+    oi = cf["facts"]["us-gaap"]["OperatingIncomeLoss"]["units"]["USD"]
+    cf["facts"]["us-gaap"]["OperatingIncomeLoss"]["units"]["USD"] = [x for x in oi if x["end"] != "2025-06-30"]
+    write(p61, json.dumps(cf))
+    r61 = JS.resolve_chances(new_sf(), str(cik_of(61)), info, STAND, "2030-01-01")
+    q61 = quarter_rev(61, 2026, 2) / quarter_rev(61, 2025, 2) - 1
+    ok(r61["accel"] == (1 if q61 > 0 else 0) and r61["state_accel"] == "resolved" and r61["margin"] is None and
+       r61["state_margin"] == "unresolved", "22.17 the sales chance is scored though the margin chance cannot be")
+    ok(r["state_accel"] == r["state_margin"] == "resolved", "22.17 both resolved: each state says so")
 
 
 # ----------------------------------------------------------------------------------------- G_T008: 23.3 to 23.9
@@ -1005,19 +1199,28 @@ def g_t008():
     ok(sorted(r["cik"] for r in recs if r["seat"] == "second") == sorted(c for c in full if PK.second_pick(STAND, c)),
        "23.3 the second judge by 22.12")
     h, n = st.set_hash("%s/t008/%s" % (J.DESK, STAND))
-    ok(res["sealed_sha"] == h and n == len(recs) + 1, "23.4 the sha256 of the sealed set")
+    ok(res["sealed_sha"] == h and n == len(recs) + 2, "23.4 the sha256 of the sealed set (outputs, packs, scoring code)")
     rf = os.path.join(TMP, "returns_t")
     make_returns(rf, rows, missing={"7700010"})
     try:
         JS.t008_report(st, new_sf(), rows, rf, "2027-01-20")
-        ok(False, "23.4 the report is refused before part 1 or 2027-01-31")
+        ok(False, "23.4 the report is refused before part 1 or 2027-01-29")
     except SystemExit:
-        ok(True, "23.4 the report is refused before part 1 or 2027-01-31")
+        ok(True, "23.4 the report is refused before part 1 or 2027-01-29")
+    try:
+        JS.t008_report(st, new_sf(), rows[:-1], rf, TODAY)
+        ok(False, "23.4 the desk formed again must be the desk sealed with the packs (check S9)")
+    except SystemExit:
+        ok(st.listdir("%s/t008/score" % J.DESK) == [],
+           "23.4 the desk formed again must be the desk sealed with the packs: refused, nothing written (check S9)")
     old = JS.MEM_N
     JS.MEM_N = 30
     lines = JS.t008_report(st, new_sf(), rows, rf, TODAY, pilot_ciks={r["cik"] for r in rows[:20]})
     JS.MEM_N = old
     txt = "\n".join(lines)
+    ok("scoring code sha256 %s: same as at the calls" % JS.code_sha() in txt and
+       st.read("%s/t008/%s/scoring_code.bin" % (J.DESK, STAND))["code_sha"] == JS.code_sha(),
+       "23.4 the scoring code's sha256 is kept at the first call and compared at scoring (check S4)")
     ok(lines[0] == JS.OPENING and JS.OPENING.startswith("This is a description, not a test. It covers one half-year") and
        JS.OPENING.endswith("Nothing here moves a weight."), "23.9 the opening sentences")
     ok(hashlib.sha256(JS.OPENING.encode()).hexdigest() == OPENING_SHA, "23.9 word for word")
@@ -1029,7 +1232,7 @@ def g_t008():
                 "memory check claude-opus-5-5", "memory check claude-sonnet-5-5", "c. [pilot 40]", "c. [others]",
                 "d. [pilot 40]", "d. [others]"):
         ok(tag in txt, "23.7 line %s" % tag)
-    ok("periods 12, companies with a filled period 1" in txt, "23.5 the report prints how many have a filled period")
+    ok("periods 12 (joined on the panel's grid, 24.2), companies with a filled period 1" in txt, "23.5 the report prints how many have a filled period")
     ok(re.search(r"c\. \[all\] judge p_accel: asked and resolved \d+, happened", txt) is not None,
        "23.7 c: asked and resolved, rate, rank correlation, Brier")
     ok(re.search(r"\[(\+|-)\d\.\d\d, (\+|-)\d\.\d\d\]", txt) is not None, "23.7 intervals")
@@ -1041,10 +1244,21 @@ def g_t008():
     except SystemExit:
         ok(True, "23.4 the scoring run is made once")
     lines2 = JS.t008_report(st, new_sf(), rows, rf, TODAY, repeat="a fault")
-    runs = st.listdir("%s/t008/score" % J.DESK)
+    oc = JS.code_sha
+    JS.code_sha = lambda: "f" * 64
+    lines3 = JS.t008_report(st, new_sf(), rows, rf, TODAY, repeat="code changed")
+    JS.code_sha = oc
+    ok("CHANGED since the calls" in "\n".join(lines3), "23.4 a scoring code changed after the calls is said so (S4)")
+    runs = [n for n in st.listdir("%s/t008/score" % J.DESK) if n != "run_03.bin"]
     ok(len(runs) == 2 and st.read("%s/t008/score/%s" % (J.DESK, runs[1]))["repeat_reason"] == "a fault",
        "23.4 a repeat after a fault is logged")
     ok("## set aside" in "\n".join(lines2), "23.6 a model whose check fails: its lines under 'set aside'")
+    # check S2: no memory-check correlation for fewer than 20 companies (23.8)
+    ml, mok = JS.memory_line(J.OPUS, [0.1 * k for k in range(14)], [0.01 * ((k * 7) % 5) for k in range(14)])
+    ok("fewer than 20" in ml and "rank correlation" not in ml and not re.search(r"[+-]\d\.\d\d", ml) and not mok,
+       "23.8 a memory check of 14 companies prints no correlation and fails")
+    ml2, _ = JS.memory_line(J.OPUS, [0.01 * k for k in range(25)], [0.02 * ((k * 7) % 11) for k in range(25)])
+    ok("n 25, rank correlation" in ml2, "23.6 a memory check of 25 companies prints its correlation")
     # 23.6 the memory rule
     ok(JS.MEM_N == 150 and JS.MEM_BOUND == 0.30, "23.6 150 companies, -0.30 to +0.30")
     # 22.15 computability
@@ -1119,6 +1333,10 @@ def g_files():
     ok("CLAUDE_CODE_OAUTH_TOKEN" in wf and "SEC_USER_AGENT" in wf and "SCREENER_PASSWORD" in wf,
        "workflow passes the token, the user agent and the site password")
     ok("[masked]" in wf, "workflow masks e-mail-like strings in the log tail")
+    stp = wf.split("Counts-only status to branch desk-judge-dry")[1]
+    run = wf.split("- name: Run the step")[1].split("- name:")[0]
+    ok("judge_out/status.md" in stp and "tail -n 80" not in run and "tail -n 100" not in stp,
+       "workflow publishes the whole status text (the T008 report is not cut; check S5)")
     ok("CLAUDE_CODE_VERSION" in wf and "npm install -g" in wf, "workflow installs the pinned tool")
     ok("--force" not in wf.split("desk-judge-store")[0][-400:] and "push -q -f" not in
        wf.split("desk-judge-store")[0][-300:], "workflow: the store branch is never force-pushed")
@@ -1126,6 +1344,7 @@ def g_files():
                        cwd=sys.path[0])
     ok(all(c in h.stdout for c in ("packs", "rehearsal", "round", "status", "t008", "score-t008")),
        "cli: the commands of the brief")
+    ok("--today" not in h.stdout, "23.4 cli: the caller cannot name the day (check S3a)")
     rt = open(os.path.join(ROOT, "tests", "run_tests.py")).read()
     ok("desk_judge_smoke.py" in rt, "run_tests runs this smoke")
 
@@ -1135,9 +1354,38 @@ GROUPS = {"G_PACKS": g_packs, "G_AI": g_ai, "G_QUOTES": g_quotes, "G_CARRY": g_c
           "G_T008": g_t008, "G_FROZEN": g_frozen, "G_FILES": g_files}
 
 
+# an invented trading calendar: weekends and these days have no bars (the grid is built by triage/panel.py's own code)
+HOLIDAYS = {"2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15",
+            "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+
+
+def make_grid():
+    """The panel's grid as triage/panel.py scan_grid makes it (last trading day on or before each nominal date, the
+    next trading day as entry), from a fake price source; written as save_grid writes it, under TMP."""
+    from triage import panel as PN
+
+    class _M:
+        def day(self, d, folder=None, adjusted=None):
+            return {} if d.isoformat() in HOLIDAYS else {"X": 1}
+
+    from qs.btprices import BTPrices
+    btp = object.__new__(BTPrices)
+    btp.m, btp.log = _M(), (lambda *a: None)
+    g = PN.scan_grid(btp, (2024, 11), date(2031, 1, 10))
+    path = os.path.join(TMP, "tri", "grid.json.gz")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump([{k: x[k] for k in ("ym", "d", "e")} for x in g], f)
+    J.GRID_FILE = path
+    J.PANEL_DIR = os.path.join(TMP, "tri", "panel")
+    CLOCK["now"] = lambda: datetime(2027, 7, 1, 6, tzinfo=timezone.utc)
+    return g
+
+
 def setup():
     for i in range(N_CO):
         make_company(i)
+    make_grid()
 
 
 # ----------------------------------------------------------------------------------------- planted faults
@@ -1161,11 +1409,17 @@ MUT = {
         ("R2 dropped", 'PART1 = r"(?:part\\s*i\\b" + SEP + r")?"', 'PART1 = r""'),
         ("quote 3 words", '    if n < 4 or n > 30:', '    if n < 3 or n > 30:'),
         ("quote anywhere in the pack", '    ex = excerpts_of(pack_text)', '    ex = pack_text'),
-        ("quote case folded", '    return bool(ex) and q in norm_ws(plain(ex))', '    return bool(ex) and q.lower() in norm_ws(plain(ex)).lower()'),
+        ("quote case folded", '    return any(re.search(pat, norm_ws(plain(b))) for b in excerpt_bodies(ex))',
+         '    return any(re.search(pat, norm_ws(plain(b)), re.I) for b in excerpt_bodies(ex))'),
+        ("quote inside a word (check S7)", '    pat = (r"(?<!\\w)" if re.match(r"\\w", q) else "")', '    pat = (""'),
+        ("quote across excerpts (check S7)", '        if ln.startswith("### "):\n            if cur is not None:',
+         '        if ln.startswith("### ") and cur is None:\n            if cur is not None:'),
         ("decoy keeps the donor's header", 'return true_pack["parts"]["header"] + "\\n\\n" + p["lines"]',
          'return donor_pack["parts"]["header"] + "\\n\\n" + p["lines"]'),
         ("second judge 1 in 4", 'int(order_key("second", scan, cik), 16) % 5 == 0', 'int(order_key("second", scan, cik), 16) % 4 == 0'),
         ("halves: smaller half takes the odd", 'k = (len(rows) + 1) // 2', 'k = len(rows) // 2'),
+        ("10-Q period end not compared (check M1)", '                    ends.append(tenq[4] or None)',
+         '                    ends.append(tenk[4] or None)'),
         ("scan day in the header", 'head = plain(header(name, row.get("tk"), row.get("grp")))',
          'head = plain(header(name, row.get("tk"), row.get("grp")) + " " + scan)'),
     ]),
@@ -1190,6 +1444,16 @@ MUT = {
          '    env = dict(os.environ, HOME=home)'),
     ]),
     "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN"], [
+        ("packs sealed for an empty desk (check M4)", '    if not rows:\n        raise SystemExit("the desk at',
+         '    if False:\n        raise SystemExit("the desk at'),
+        ("round before the scan day is over (check M4)", '    if not scan_over(scan, nowf()):', '    if False:'),
+        ("packs before the scan day is over (check M4)", '    if not scan_over(scan, now or utc_now()):', '    if False:'),
+        ("scan day over one day early (check M4)", 'date.fromisoformat(scan) + timedelta(days=1), datetime.min.time()',
+         'date.fromisoformat(scan), datetime.min.time()'),
+        ("month-end by the calendar (check M3)", '        return isinstance(scan, str) and scan in month_end_days()',
+         '        return (date.fromisoformat(scan) + timedelta(days=1)).day == 1'),
+        ("carrying window by the calendar (check M3)", '        d = month_end(midx(t) - k)\n',
+         '        d = (date((midx(t) - k + 1) // 12, (midx(t) - k + 1) % 12 + 1, 1) - timedelta(days=1)).isoformat()\n'),
         ("order of seats", 'ORDER = ("judge", "name", "figures", "second", "decoy")', 'ORDER = ("judge", "figures", "name", "second", "decoy")'),
         ("company order by number", 'rows = sorted(packs, key=lambda c: PK.order_key("order", scan, c))', 'rows = sorted(packs, key=int)'),
         ("three tries -> four", 'PARALLEL, CAP_RUN, TRIES = 3, 400, 3', 'PARALLEL, CAP_RUN, TRIES = 3, 400, 4'),
@@ -1200,6 +1464,8 @@ MUT = {
         ("seat identity ignores the brief", 'and r["model_seat"] == ident["model"] and r["brief_sha"] == ident["brief_sha"]',
          'and r["model_seat"] == ident["model"]'),
         ("decoy minimum 3", 'DECOY_SHARE, DECOY_MIN = 0.05, 4', 'DECOY_SHARE, DECOY_MIN = 0.05, 3'),
+        ("decoys rounded to the nearest (check M2)", 'k = max(int(math.ceil(DECOY_SHARE * len(af) - 1e-9)), DECOY_MIN)',
+         'k = max(int(DECOY_SHARE * len(af) + 0.5), DECOY_MIN)'),
         ("decoys paired in reverse", 'return [(el[i], el[k + i]) for i in range(k)]', 'return [(el[k + i], el[i]) for i in range(k)]'),
         ("reading points 20, 40, 60", 'READ_AT = (20, 40, 80)', 'READ_AT = (20, 40, 60)'),
         ("flag without the interval", 'and lo is not None and lo > 0', ''),
@@ -1223,9 +1489,18 @@ MUT = {
         ("fill with zero", '            acc[c] *= 1 + (sum(mates) / len(mates) if mates else allm)', '            acc[c] *= 1.0'),
         ("fill includes itself", 'if groups[x] == groups[c] and x != c and x in own]', 'if groups[x] == groups[c] and x in own] + [0.0]'),
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
-        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
+        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-28"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
+        ("desk not compared with the packs (check S9)", '    if sorted(str(r["cik"]) for r in rows) != sorted(', '    if False and sorted('),
+        ("scoring code never compared (check S4)", '"same as at the calls" if then == code_sha()', '"same as at the calls" if True'),
+        ("periods do not need the end in the grid (check M3, S3d)", '    if end not in g:', '    if False:'),
+        ("period files by the calendar (check M3)", '    return [d for d in J.scan_days() if start <= d < end]',
+         '    return [x for x in sorted({__import__("datetime").date(int(start[:4]) + (m // 12), m % 12 + 1, 15).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)} | {(__import__("datetime").date(int(start[:4]) + ((m + 1) // 12), (m + 1) % 12 + 1, 1) - __import__("datetime").timedelta(days=1)).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)}) if start <= x < end]'),
+        ("a part1 folder counts as sealed (check S3b)", 'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))',
+         'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1"))'),
         ("eight scans for chances", 'CHANCE_SCANS = 7', 'CHANCE_SCANS = 8'),
+        ("chances resolve together (check S1)", '        if "accel" in todo and g is not None and info.get("q_growth") is not None:',
+         '        if "accel" in todo and g is not None and info.get("q_growth") is not None and (om0 is not None or "margin" not in want):'),
         ("chance outcome on or before the scan", '        if u > today:', '        if u > "9999":'),
         ("excess against the desk", '    return {c: v - sum(by[g[c]]) / len(by[g[c]]) for c, v in ret.items()}',
          '    return {c: v - sum(ret.values()) / len(ret) for c, v in ret.items()}'),
@@ -1233,11 +1508,13 @@ MUT = {
         ("no half test", '        if half and sum(1 for c in half if vals.get(c) is not None) < 0.5 * len(half):', '        if False:'),
         ("opening changed", 'returns moved together, so the intervals', 'returns moved together; the intervals'),
         ("lines under 20 printed", 'MIN_LINE = 20', 'MIN_LINE = 2'),
+        ("memory line under 20 printed (check S2)", '    if n < MIN_LINE:\n        return ("memory check', '    if n < 3:\n        return ("memory check'),
         ("random number read low digit first", 'hexdigest()[:16], 16)', 'hexdigest()[:16][::-1], 16)'),
     ]),
     "desks/judge_cli.py": (["G_FILES"], [
         ("a command missing", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"]',
          'choices=["packs", "rehearsal", "round", "status", "t008", "close"]'),
+        ("the caller names the day (check S3a)", '    ap.add_argument("--repeat")\n', '    ap.add_argument("--repeat")\n    ap.add_argument("--today")\n'),
     ]),
 }
 
@@ -1281,7 +1558,7 @@ def mutants():
                 r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); sys.path.insert(1, %r); "
                                     "import desks.judge_cli as C; print(C.__doc__ is not None); "
                                     "C.main(['--help'])" % (pr, ROOT)], capture_output=True, text=True)
-                hit = "score-t008" not in r.stdout
+                hit = "score-t008" not in r.stdout or "--today" in r.stdout
             else:
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), "--pkgroot", pr, "--groups",
                                     ",".join(groups)], capture_output=True, text=True, timeout=900)
