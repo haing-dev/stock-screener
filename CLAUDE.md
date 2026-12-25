@@ -1467,6 +1467,64 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   result can be written while the job runs if nothing of the job is staged meanwhile (say so on the record, with
   times and a hash); never paste a referee's sentence that states something untrue: send the fact back and get the
   sentence corrected (the status file).
+- STATUS 2026-12-25, SECOND (REGISTRATION v1.5 + v1.6 = EVERY RULE OF THE FIRST SCAN IS REGISTERED; read after the
+  first 2026-12-25 status; this one holds where they differ). USER 2026-12-25: "continue" (= plan step 4).
+  ON origin/main: commit 76c4e3310205 (2026-12-25T06:04:21Z). SYSTEM_REGISTRATION_v1.md is now v1.6: sections 20
+  figure composites (closes OPEN-F), 21 sector drivers of the hard-technology desk (OPEN-S), 22 judgment in detail,
+  23 the clean-window test T008, 24 ledger, months, returns, the random books' numbers (OPEN-L, OPEN-V, OPEN-M),
+  25 a correction of the record (lead). Texts = the two referees' (newsys/REFEREE_V1.5.md + ADDENDUM + ADDENDUM_2,
+  M1-M16; REFEREE_V1.6.md + ADDENDUM, M1-M13; simulations newsys/sim/referee_v15, referee_v16; proposals
+  PROPOSAL_V1.5_..., PROPOSAL_V1.6_LEDGER_...). RUNNING COUNT STAYS 1. Only OPEN-B (banks) is still open.
+  WHAT IS REGISTERED, IN SHORT. F (section 20): F1 value = ey, fcfy, ep, bp; F2 quality = roc, fcfm, opm high and s01,
+  s02, b01, c04q low; F3 momentum = p03 alone; each form ranked on the desk, composite = mean of its forms' x, needs
+  half of its forms; F4 growth, F5 size, F6 capital spending recorded at zero. S (21): from the SEC's own company-facts
+  file of each desk company (the Triage facts store keeps inventory, receivables, deferred revenue, R&D from ANNUAL
+  reports only and RPO not at all: read in qs/extract.py facts_subset): S1 stocks of goods against sales (low is
+  good), S2 order book against sales (RPO, else deferred revenue; high is good); S3-S5 recorded. J (22): packs built by
+  script from filings filed before the scan day, NO price, value, return or rank in a pack; judge claude-opus-5-5,
+  second judge and both shadows claude-sonnet-5-5, effort medium, one tool-less call per company and seat; quotes
+  checked word for word (4 to 30 words); business chances = the NEXT quarter after the newest in the file; J1-J4
+  scores, J5-J6 business chances, J7 the name-only shadow's p_beat; outputs carried for at most six scans while the
+  pack is the same; 80% rule with a size-half test; a round closes when the part-1 run starts and at the latest at
+  the end of the tenth day after the scan day (UTC); decoys = the donor's WHOLE pack under the true header, read only
+  at 20, 40, 80 decoys, a flag moves nothing; technical rehearsal (12 companies, 50 calls + a date probe, counts only),
+  then the three texts (desks/briefs/) are FROZEN by sha256 before T008 and before the first live round. T008 (23):
+  stand 2026-06-30, window to the scan of 2026-12-31, describes only; its SCORING waits until part 1 of the
+  2026-12-31 scan is sealed (or 2027-01-31 has come). Ledger (24): month = month-end scan to month-end scan, return =
+  product of the panel's two period returns; a period without a return of the company's own (the -30% 'haircut'
+  stand-in included) is FILLED WITH THE MEAN OF ITS SIZE GROUP, not zero; volatility from the twelve months that ended
+  at earlier scans; a folder per scan in two parts (part 1 the scan, part 2 the month's returns), clear manifests
+  with a hash chain, never restated scans; random books' number = first 16 hex digits of sha256("desk-random-book|" +
+  desk id + "|" + k + "|" + SEC number), desk id "hardtech" (worked example in 24.15).
+  THE FIRST SCAN: 2026-12-31, IF part 1 is sealed before 2027-01-31 (marked 'sealed late' after 10 January). IF IT
+  SLIPS TO 2027-01-31, THE FIRST READING AND THE FIRST WEIGHT UPDATE MOVE FROM JANUARY 2028 TO JANUARY 2029. Needed
+  for it: the engine + ledger (plan step 5) and feed-1.3.1, each built and checked. J is in the first scan only if
+  its round is finished by 2027-01-10; otherwise its 10 points pass to figures for January (by rule).
+  RULE IN FORCE FROM 2026-12-31 UNTIL THE FIRST SCAN IS SEALED (24.6, M13): nobody who writes, checks or settles its
+  code reads or adds up a return of a desk company that ended after 2026-12-31. AN AGGREGATE COUNTS (a median, a
+  list's return, a rank correlation), whichever part of the project made it: do NOT open the screens' replay or
+  record lines for v_zla (it picks inside the desk's field), a pilot's or T008's scoring, or any status that shows them.
+  COVER CHECK (counts only; tools/equity/desk_cover/cover.py, workflow desk_cover.yml by hand, branch desk-cover): desk
+  175 companies at 2026-06-30, 164 at 2026-11-30; the panel has two scans a month (50 scans, 24 return periods a
+  year); 10-K within 460 days for all, a 10-Q after it for 145-159; the pilot's reader finds a business section of
+  800 words for only 140-146 (the builder is to improve it); S1 can be formed for 161 / 157, S2 for at most 129 / 122.
+  ERRORS OF MINE FOUND BY THE REFEREES (all corrected before anything was registered; the user is told): (1) "no
+  return of the desk's companies has been computed" was UNTRUE: the pilot of 23 Dec set plain figures and forecasts
+  against the desk's returns (p03 itself -0.44, net profit yield +0.57) and the screens' re-run of 22 Dec showed
+  v_zla (7-9 companies of the desk's own field) at +61.8% against +27.8% -> section 25 and 20.10, 20.12, 22.24, 24.0;
+  (2) "the judges' scores leaned on past price moves" was wrong (their RETURN CHANCES did; the four scores ran against
+  the price change); (3) "technology the weakest sector" of the forward study was wrong: it is the THIRD WEAKEST of
+  eight (financials +0.82%, utilities -1.20% are weaker) -> result note, project doc and drive copy corrected.
+  LESSON: before writing "nothing had been seen", grep the project's own record (CLAUDE.md, pilot/SCORES.md, A20) for
+  returns of the same companies; say what was looked for and where.
+  REFEREE'S SIDE NOTE (the user's call, nothing done): the pilot's forecast files (40 named companies with AI scores)
+  are in the public repository in clear (docs/research/equity/newsys/pilot/forecasts).
+  TOKENS 25 Dec so far: referees v1.4 0.47M, v1.5 0.62M, v1.6 0.38M.
+  BUILDS (see newsys/*_AS_BUILT.md when they exist): judge-1.0.0 (branch agents/judge-1.0.0) and engine-1.0.0
+  (branch agents/engine-1.0.0), each by an Opus builder from /tmp/judge_build/BRIEF.md and /tmp/engine_build/BRIEF.md
+  (copies in newsys/build_briefs/); then a planter and a checker of another model for each (the check counts at 2 of
+  3 planted defects found); then feed-1.3.1 with a fresh builder. Ledger layout both builds use: branch desk-record,
+  <desk>/<scan day>/part1/ and part2/ each with manifest.json; judge store on branch desk-judge-store.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
