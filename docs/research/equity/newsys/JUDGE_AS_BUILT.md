@@ -223,3 +223,5 @@ desks/briefs/ are untouched. Branch agents/judge-1.0.1 (from aac37e7 with main m
   623a3483534d67aa5d1a2cb96eabd78be16aa8d0e4826156b66c5fc47a683d7b; desks/packs.py (pack builder, packs-1.0.1)
   b8281f4bf65272f55602bf9ec0a7289a81ed1d2f4cd16259a670c0f1c01feffe. Unchanged: desks/ai.py, desks/secfacts.py,
   desks/briefs/*.
+- python3 tests/run_tests.py on this branch: only the known gm_sources_smoke T6 failure ("1 FAILED: T6 local
+  holidays ..."); DESK JUDGE SMOKE OK inside it.
