@@ -38,6 +38,18 @@ def check_engine():
         raise RuntimeError("the forms of screens/ver.py do not match the registered list")
 
 
+def company_forms(cd, row, scan):
+    """{form: value or None} of one company: the forms of screens/ver.py on accounts cd (a qs.extract.CompanyData cut
+    to 'filed before the scan day', or None) and the panel row's market value and price ('mc', 'dd'). The one
+    implementation of the forms for the engine (measures) and for T008 (desks/judge_score.py composites)."""
+    try:
+        m = ver.account_measures(cd if cd is not None else SB.NoData(), scan)
+    except Exception:  # noqa: BLE001 - one company's odd filing must not stop the scan (as screens/run.py)
+        m = ver.account_measures(SB.NoData(), scan)
+    r = {"m": m, "mc": row.get("mc"), "dd": row.get("dd")}
+    return {f: ver.value_of(f, r) for f in FORMS}
+
+
 def measures(desk_rows, scan, facts):
     """{form: {company: value or None}} for the desk's companies. desk_rows: [{'cik', 'mc', 'dd'}] from the panel
     of the scan day; facts(cik) -> the Triage cache's SEC facts (qs.btdata.load_facts) or None. Returns also the
@@ -56,14 +68,9 @@ def measures(desk_rows, scan, facts):
                     cd = None
         except Exception:  # noqa: BLE001 - one company's odd filing must not stop the scan (as screens/run.py)
             cd = None
-        try:
-            m = ver.account_measures(cd if cd is not None else SB.NoData(), scan)
-        except Exception:  # noqa: BLE001
-            m = ver.account_measures(SB.NoData(), scan)
         n_read += cd is not None
-        row = {"m": m, "mc": r.get("mc"), "dd": r.get("dd")}
-        for f in FORMS:
-            out[f][r["cik"]] = ver.value_of(f, row)
+        for f, v in company_forms(cd, r, scan).items():
+            out[f][r["cik"]] = v
     return out, n_read
 
 

@@ -15,6 +15,8 @@ import os
 import random
 from datetime import date
 
+from . import combine as C
+from . import figures as FG
 from . import judge as J
 from . import packs as PK
 
@@ -33,10 +35,7 @@ OPENING = ("This is a description, not a test. It covers one half-year, in which
            "memory check that passes shows no sign of memory in one chance; it does not prove that there is none. A "
            "memory check that fails does not prove memory: a lean to steady companies in a falling market fails it "
            "too. Nothing here moves a weight.")
-F_FORMS = {"F1": [("ey", 1), ("fcfy", 1), ("ep", 1), ("bp", 1)],
-           "F2": [("roc", 1), ("fcfm", 1), ("opm", 1), ("s01", -1), ("s02", -1), ("b01", -1), ("c04q", -1)],
-           "F3": [("p03", 1)]}
-F_MIN = {"F1": 2, "F2": 4, "F3": 1}
+F_IDS = ("F1", "F2", "F3")       # the weighted composites of section 20; forms and minimum counts: desks/figures.py
 
 
 def code_sha():
@@ -187,14 +186,11 @@ def t008_allowed(ledger, today, rf, rows):
 
 # ----------------------------------------------------------------------------------------- section 6 at the stand
 def level_x(vals):
-    """{cik: x} for the companies with a value: ranks with ties at the mean rank, r = (rank-1)/(n-1), x = 2r - 1;
-    fewer than two values or all equal: 0."""
+    """{cik: x} for the companies with a value: section 6's level x (desks/combine.py rank_x, the engine's one
+    implementation): ranks with ties at the mean rank, r = (rank-1)/(n-1), x = 2r - 1; fewer than two values or all
+    equal: 0."""
     ks = [c for c, v in vals.items() if v is not None]
-    if len(ks) < 2 or len({vals[c] for c in ks}) == 1:
-        return {c: 0.0 for c in ks}
-    r = J.ranks_of([vals[c] for c in ks])
-    n = len(ks)
-    return {c: 2 * (ri / (n - 1)) - 1 for c, ri in zip(ks, r)}
+    return C.rank_x(vals, ks)
 
 
 def computable(vals, rows, full):
@@ -256,29 +252,17 @@ def t008_outputs(store, packs, seats, desk=J.DESK):
 
 # ----------------------------------------------------------------------------------------- figure composites (20)
 def composites(rows, sf, stand):
-    """Section 20.5 and 20.6 at the stand, from the engine's forms (screens/ver.py). -> {F1: {cik: x}, ...}."""
-    from screens.ver import account_measures, value_of
-    vals = {f: {} for f in F_FORMS}
+    """Section 20.5 and 20.6 at the stand, by the engine's code (desks/figures.py: company_forms, composites) on the
+    accounts of this module's SEC cache, then section 6's x of each composite (missing 0). -> {F1: {cik: x}, ...}."""
+    FG.check_engine()
+    desk = [r["cik"] for r in rows]
+    forms = {f: {} for f in FG.FORMS}
     for r in rows:
-        sub, cd = sf.company_data(r["cik"], stand)
-        m = account_measures(cd, stand) if cd is not None else None
-        for f, forms in F_FORMS.items():
-            for code, _s in forms:
-                v = value_of(code, {"m": m, "mc": r.get("mc"), "dd": r.get("dd")}) if m is not None or code == "p03" else None
-                vals[f].setdefault(code, {})[r["cik"]] = v
-    out = {}
-    for f, forms in F_FORMS.items():
-        xs = {}
-        for code, sgn in forms:
-            x = level_x(vals[f][code])
-            xs[code] = {c: sgn * v for c, v in x.items()}
-        comp = {}
-        for r in rows:
-            have = [xs[code][r["cik"]] for code, _s in forms if r["cik"] in xs[code]]
-            comp[r["cik"]] = sum(have) / len(have) if len(have) >= F_MIN[f] else None
-        x = level_x(comp)
-        out[f] = {r["cik"]: x.get(r["cik"], 0.0) for r in rows}
-    return out
+        _sub, cd = sf.company_data(r["cik"], stand)
+        for f, v in FG.company_forms(cd, r, stand).items():
+            forms[f][r["cik"]] = v
+    vals, _xs = FG.composites(forms, desk)
+    return {f: C.rank_x(vals[f], desk) for f in F_IDS}
 
 
 def residuals(y, X):

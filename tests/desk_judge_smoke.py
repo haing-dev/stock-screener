@@ -1059,6 +1059,13 @@ def g_t008():
     ok(JS.level_x({"a": 1, "b": 2, "c": 2, "d": 3}) == {"a": -1.0, "b": 0.0, "c": 0.0, "d": 1.0},
        "20.7 / 6 equal values get the mean rank; x = 2r - 1")
     ok(JS.random_number("hardtech", 7, 320193) == 7427633441889732132, "24.15 the worked example (T008 random books)")
+    # merge: one implementation of section 20 and of section 6's level x for T008 and the engine
+    from desks import combine as CB, figures as FGm
+    ok(not hasattr(JS, "F_FORMS") and not hasattr(JS, "F_MIN") and set(JS.F_IDS) <= set(FGm.COMPOSITES),
+       "20 (merge) T008's composites use desks/figures.py's forms and minimum counts, no copy")
+    _v = {"a": 3.0, "b": None, "c": 1.0, "d": 1.0, "e": 7.0}
+    ok(JS.level_x(_v) == {c: x for c, x in CB.rank_x(_v, list(_v)).items() if _v[c] is not None},
+       "6 / 20.7 (merge) T008's level x is desks/combine.py rank_x")
     del sd
 
 
