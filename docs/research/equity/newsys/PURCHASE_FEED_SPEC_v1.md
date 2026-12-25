@@ -333,5 +333,48 @@ feed, with all its look-up passes. "Day" means the runner's date in UTC.
    the rehearsal 7 of 4,150 matched identifiers fail this test (269 others differ from the name as filed only
    because the company was renamed). The 7 are therefore not read one by one. Built in feed-1.3.1 with the items
    of 13.11, which are rules of this specification from the day they were written (2026-12-24).
-Changes after a result: 0.
-
+13. EDGAR reads, after the check of feed-1.3.1 (2026-12-25, written after the forward study's report was read;
+   referee's note REFEREE_FEED_S1_S4.md). (a) What counts as read. The answer to the index request is a folder
+   index only when it is a JSON object whose `directory.item` is a list with at least one entry and every entry
+   is an object with a name; any other answer that arrives is the failure "index not readable". A cover page
+   that gives no period of report is the failure "cover page not readable". The record "folder read, no table"
+   (no reason word) is made only from a folder index and such a cover page. (b) The limit of 13.11 (a) counts
+   every stored record without a table of a filing filed in the scan's EDGAR days, with or without a reason
+   word. This replaces "not readable for an unreachable reason or a read error" in 13.11 (a); the numbers 25
+   and 2%, the filings listed and what an incomplete run does are unchanged. (c) This replaces 13.5 (d): every
+   stored record without a table, with or without a reason word, of a filing listed in the scan's EDGAR days
+   is tried again once at each later run, inside the run's budget, until it gives a table or a data set holds
+   the filing. When the try gives a table, the filing replaces the record. When it fails or finds no table,
+   the stored record stays as it is and nothing is counted for the try. (d) 13.5 (a)-(c) are unchanged; the
+   outage rule covers unreachable failures only.
+14. Matches made before the name guard. A cache line with a company and without the guard's mark is put through
+   the guard of 13.12 without a request: ticker, security type and OpenFIGI's name from its own line; the
+   company's name as the day's SEC ticker file gives it for the line's company number; the names as filed of
+   the pass in which it is checked. If it passes, a guarded line with the same ticker, type, name and company
+   is appended under the day and the match stays final (13.1 (a)). It is asked again, like an identifier never
+   asked, only when it fails the guard or cannot be checked (the day's ticker file does not hold the line's
+   company); the answer then stands as for a new identifier (13.2, 13.3, 13.12). Until its guarded line or its
+   new answer exists an old match gives the rules no company and the run is incomplete; with the ticker file
+   not reachable no old match is checked.
+15. Name guard: two readings made exact, and the count. (a) "The issuer name as filed" means every different
+   name under which a kept filing read in that pass reports the identifier; the guard passes when the company's
+   name shares a word with any one of them or with OpenFIGI's name. (b) A name with no word left after the
+   feed's cleaning cannot be compared and is left out; when the company's name has no word, or no other name
+   has one, the test cannot be made and the guard does not refuse. (c) The count "7 of 4,150" in item 12 was
+   made on the first name as filed only and counted nothing where that name had no word. The first real run
+   need not refuse those 7: fewer where another name as filed agrees, more where the first name had no word
+   and the others disagree. (d) Limits kept: "AND" (from "&") and trade words are words, so two companies that
+   share one pass; the guard is decided once, at the look-up, with the names of that pass, and a pass is final.
+16. Status and the first real run. The status prints, for the scan's EDGAR days: stored records without a
+   table (the limit's count), of them with and without a reason word, records tried again in the run and how
+   many of those gave a table; for the look-ups: old matches guarded without a request, old matches asked again
+   (same company, another company, no company, refused), the guard's refusals in all and among stock security
+   types. Before the feed runs alone a person reads the first real run against these lines: records without a
+   reason word near 0, identifiers refused 0, guard refusals among stocks about 7.
+17. Limits kept: a lasting fault of the filing folders, or a reader that finds no table in real filings, gives
+   no complete scan (registration 24.21: then no scan) until the filings read or a data set holds them; up to
+   25 filings, or 2% of those listed, can be missing from a complete scan while they do not read (item 13 c
+   tries them at every run); with 25 or fewer listed the limit cannot bite; the limit's count can hold filings
+   no longer listed. If real filings without a table turn out to be many, changing item 13 (b) needs a
+   referee's note and is counted.
+Changes after a result: items 1-12: 0. Items 13-17: one counted change (newsys/CHANGES.md, count 2).

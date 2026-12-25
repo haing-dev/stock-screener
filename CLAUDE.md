@@ -1525,6 +1525,83 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (copies in newsys/build_briefs/); then a planter and a checker of another model for each (the check counts at 2 of
   3 planted defects found); then feed-1.3.1 with a fresh builder. Ledger layout both builds use: branch desk-record,
   <desk>/<scan day>/part1/ and part2/ each with manifest.json; judge store on branch desk-judge-store.
+- STATUS 2026-12-25, THIRD (THE THREE BUILDS EXIST ON BRANCHES; CHECKS HALF DONE; REGISTRATION v1.7; read after the
+  second 2026-12-25 status; this one holds where they differ). USER 2026-12-25: "continue", twice more.
+  REGISTRATION v1.7 ON origin/main: commit 6bd0b2de42aa (2026-12-25T18:50:49Z) = referee's note 2
+  (newsys/REFEREE_V1.6_NOTE_2.md) on three points of the engine's check; count stays 1: 24.8 CORRECTED: part 1 of the
+  first scan must be sealed BEFORE FRIDAY 2027-01-29, 00:00 UTC (not "before 2027-01-31": that is a Sunday, not a scan
+  day); 24.19 the limit day by the calendar (last Monday-to-Friday day of the next month, moved back for Good Friday
+  or Memorial Day); 24.20 the feed is read for the CALENDAR month-end and that STAYS (registered reading; nothing
+  changes in which filings count); 24.21 REGISTERED CHECKS of what a run must have read (panel at least half of the
+  last scan's count, first scan 82; accounts, company-facts files, own volatility for four fifths of the desk; the
+  feed's COMPLETE output; all return files; judge outputs; days): a failed check seals nothing and is a failed try;
+  NO SCAN WITHOUT THE FEED'S COMPLETE OUTPUT OR WITHOUT THE FIGURES FAMILY (no passing on of the figures' weight).
+  BUILDS (code on branches of origin, NOT merged into main, none has run on real data):
+  (a) ENGINE + LEDGER, branch agents/engine-1.0.0: engine-1.0.0 1ff8f80 -> 1.0.1 89c54d9 (answers the check) ->
+      1.0.2 e0ee169 DONE AND PUSHED (builder agent ab740f5a907eadeef, Opus; main merged in: the limit day of 24.19,
+      the checks (a)-(g) of 24.21 run before anything is computed, a failed try leaves one clear line under
+      <desk>/tries/<scan>/, the manifest lines of 24.20; 307 checks, 63 of 63 planted faults, full suite as on main).
+      TO RECONCILE AT THE MERGE: check (f) reads the key `round_companies` from the judge module's result (the judge
+      module does not give it yet); DESK_JUDGE_STORE (one setting in desk_scan.yml) against the judge's store folder.
+      Files desks/registry.json (118 entries, 13 weighted), figures.py, drivers.py, combine.py, book.py, ledger.py,
+      engine_cli.py (`python -m desks.engine_cli scan|seal|returns|ledger-check|snapshot|verify|in-time|restate`),
+      workflows desk_scan_dry.yml and desk_scan.yml (by hand; seal -> verify -> push part 1 without force -> push the
+      judge's store -> returns), tests/desk_engine_smoke.py (278 checks, 60 of 60 planted faults at 1.0.1), note
+      newsys/ENGINE_AS_BUILT.md on the branch. NOT built: the yearly weight rule 17.3-17.9 and the reading rule
+      18.4-18.7 (January 2028). INDEPENDENT CHECK (Fable high on a copy with three planted defects, not told):
+      newsys/CHECK_ENGINE_1.0.0_2026-12-25.md + _KEY.md: 3 OF 3 FOUND (its three MUSTs are the plants), no other MUST,
+      own rebuild 14,480 cases; APPROVED WITH CORRECTIONS; "not approved to seal a scan" until its SHOULD items are
+      closed and RE-READ: resume checker agent ad84124a826fe8993 with the diff 1ff8f80..(1.0.2) once 1.0.2 is in.
+      Before sealing also: the builder's number-settling choices (1, 4, 8, 10-17, 20; 21 is replaced by 24.19) logged
+      in CHANGES.md (24.6); registry hashes final after the merge of all three branches.
+  (b) JUDGMENT ROUND, branch agents/judge-1.0.0, judge-1.0.0 aac37e7: desks/secfacts.py, packs.py, ai.py, judge.py,
+      judge_score.py, judge_cli.py (`python -m desks.judge_cli packs|rehearsal|round|status|score-t008`), workflow
+      desk_judge_dry.yml, tests/desk_judge_smoke.py (290 checks, 70 of 70 planted faults, 15 minutes; --no-mutants 1
+      minute) + stub tool, note newsys/JUDGE_AS_BUILT.md (31 choices). outputs_in_use(desk, scan, close=True) returns
+      the engine's shape and CLOSES the round on first call. NOT YET CHECKED: the planted copy is ready
+      (/tmp/judge_check/repo; key sha256 10d0ed373fa1...376d; if /tmp is gone: patch + key + checker's brief are in
+      /home/claude/newsys/checks_private and on the drive in New system 2026-12\_checks private; rebuild the copy
+      from aac37e7 with the patch). Launch a FABLE-HIGH checker with /tmp/judge_check/BRIEF.md. Then: corrections,
+      the store folder's environment name agreed with the engine (DESK_JUDGE_STORE), the technical rehearsal (22.21),
+      FREEZE the three texts by sha256 (registry `frozen_texts` + CHANGES.md), T008's calls, the first live round
+      (must end by 2027-01-10 to count at the first scan).
+  (c) PURCHASE FEED 1.3.1, branch agents/feed-1.3.1, 1a03601: spec 13.11 (a)-(d), 13.12 name guard, and the status
+      fault below; tests 19,020 checks, planted faults 225 of 225. Its FIRST RUN re-asks OpenFIGI for every matched
+      identifier (about 29 minutes, incomplete until done). INDEPENDENT CHECK DONE (Fable-high checker
+      aa11070ab8bfe9ae2 on a planted copy; newsys/CHECK_FEED_1.3.1_2026-12-25.md + _KEY.md): 3 OF 3 planted defects
+      found; the builder's own build APPROVED TO MERGE AND REHEARSE WITH CORRECTIONS, no MUST. Corrections by the
+      builder (agent abdab9da6830afa5b; tests for the three planted faults, a malformed answer is a refusal, the
+      status prints the counts to read the first run against): branch head 4f311a9, PUSHED (27,300 checks; planted-
+      fault copies feed 70/70, sec13f 54/54, ids 83/83, run 51/51; re-run by the lead 2026-12-25: OK in 21 s;
+      desks/ids.py sha256 f7c017f94fd8..., run.py f849bfc3b0c9..., feed.py unchanged). THE CORRECTIONS ARE NOT YET
+      RE-READ: resume checker aa11070ab8bfe9ae2 with the diff 1a03601..4f311a9 (with the other re-reads, from 30 Dec).
+      Not done by the builder: no full `run.feed` case with 26 managers filing on EDGAR (the limit is tested on the
+      real update_edgar path and with stored records).
+      FOR A REFEREE BEFORE THE FEED RUNS ALONE (each touches which filings or matches count): S1 the limit of 13.11
+      (a) does not count "index not readable" / "no cover page" filings (30 such filings give a 'complete' scan with
+      4 companies in place of 34); S2 over the limit through "read error" a scan never becomes complete again by
+      itself; S3 the first run re-asks every old match (READ THE FIRST REAL RUN AGAINST: matched to a stock = 4,150
+      minus about 7, refused 0); S4 the builder's choices 1 (any issuer name as filed may share the word) and 2 (a
+      name without words does not refuse) are not in 13.12's text.
+  FEED STATUS FAULT (found by the engine's builder, confirmed in the code): desks/run.py panel_and_desk took the
+  panel of the month BEFORE the scan, so the rehearsal's panel and desk counts (desk 169, P0 143, P1 96, quoted in
+  section 16) are of 2026-10-30, not 2026-11-30 (desk 164). Status code only; rules and signal files untouched; row in
+  CHANGES.md; fixed in feed-1.3.1.
+  USAGE LIMITS HIT TODAY: the 5-hour limit at 06:45 UTC (both builders stopped mid-build, resumed at 15:10) and the
+  user's FABLE limit at about 17:00 UTC ("resets Dec 30, 1am (UTC)"; the feed checker and the referee were stopped;
+  the referee's note was already complete). After the user's next "Continue" a resumed Fable agent ran again.
+  DEFAULT UNTIL SHE SAYS OTHERWISE: start no further Fable agent before 2026-12-30 01:00 UTC; nothing on the path to
+  the first scan needs one before then. Commit and push an agent's work BEFORE it can be stopped (builders now
+  commit after every step; branches are pushed by the lead).
+  ORDER FROM HERE: feed check result -> feed corrections -> (30 Dec) engine re-read, judge check -> merge the three
+  branches into main (judge first, then engine, then feed; tests/run_tests.py gets one line from each) with the
+  registry hashes and the CHANGES rows -> from 2027-01-04 (panel of 2026-12-31 on file): feed-1.3.1 run for
+  2026-12-31, `desk_scan_dry` rehearsal, judge rehearsal and round, then the ONE sealing run before 2027-01-29.
+  Remember 24.6: from 2026-12-31 nobody who works on the first scan's code opens a return of desk companies.
+  KNOWN FLAKY TEST (not ours): tests/screens_smoke.py line 192 (`b"MA" not in blob[:2000]` on an encrypted file)
+  fails at random in about 3% of runs; passes alone.
+  TOKENS 25 Dec: referees 0.47M + 0.62M + 0.38M + note 2; builders engine ~1.0M (three rounds so far), judge ~0.56M,
+  feed ~0.30M; planters 0.26M + 0.29M + 0.26M; engine checker 0.49M.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
