@@ -1,0 +1,2332 @@
+{
+ "registry": "desks signal registry (SYSTEM_REGISTRATION_v1.md section 4); append-only: no entry is edited or deleted",
+ "frozen_texts": {},
+ "entries": [
+  {
+   "id": "P1n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running P1 purchase of the company (16.2)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X1n",
+   "status": "weighted"
+  },
+  {
+   "id": "X1n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running exit (X1) of the company in their home sector (16.2)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1n",
+   "status": "recorded"
+  },
+  {
+   "id": "P2n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running P2 purchase (16.2); cannot be computed until 30 pickers have a record (4a)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X2n",
+   "status": "recorded"
+  },
+  {
+   "id": "X2n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running X2 exit (16.2)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2n",
+   "status": "recorded"
+  },
+  {
+   "id": "P0n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running NEW1 purchase of any picker (16.2)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X0n",
+   "status": "recorded"
+  },
+  {
+   "id": "X0n",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "number of different pickers with a running exit of any picker (16.2)",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0n",
+   "status": "recorded"
+  },
+  {
+   "id": "P1",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while a P1 purchase runs (12 scans, 4a), else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X1",
+   "status": "recorded"
+  },
+  {
+   "id": "X1",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while an exit by a specialist in its home sector runs, else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1",
+   "status": "recorded"
+  },
+  {
+   "id": "P2",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while a P2 purchase runs (4a, 16.3), else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X2",
+   "status": "recorded"
+  },
+  {
+   "id": "X2",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while an exit by a top-third picker runs, else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2",
+   "status": "recorded"
+  },
+  {
+   "id": "P0",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while a NEW1 purchase by any picker runs, else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "X0",
+   "status": "recorded"
+  },
+  {
+   "id": "X0",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "1 while an exit by any picker runs, else 0",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0",
+   "status": "recorded"
+  },
+  {
+   "id": "P1_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "P1 with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P1_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "opposite of P1_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1_24",
+   "status": "recorded"
+  },
+  {
+   "id": "P2_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "P2 with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P2_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "opposite of P2_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2_24",
+   "status": "recorded"
+  },
+  {
+   "id": "P0_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "P0 with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P0_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "event",
+   "definition": "opposite of P0_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0_24",
+   "status": "recorded"
+  },
+  {
+   "id": "P1n_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "P1n with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1n_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P1n_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "opposite of P1n_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P1n_24",
+   "status": "recorded"
+  },
+  {
+   "id": "P2n_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "P2n with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2n_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P2n_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "opposite of P2n_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P2n_24",
+   "status": "recorded"
+  },
+  {
+   "id": "P0n_24",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "P0n with 24 monthly scans",
+   "direction": 1,
+   "code": {
+    "file": "desks/feed.py",
+    "function": "signals",
+    "sha256": "6064e1ed39f7b346afa06e402e85400492df731dedcb7946502b604ab84a034b"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0n_24.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "P0n_24.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "opposite of P0n_24: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "P0n_24",
+   "status": "recorded"
+  },
+  {
+   "id": "N1",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "buyers minus sellers: P1n - X1n (16.2), ranked by 16.4",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "N1.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "N1.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "opposite of N1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "N1",
+   "status": "recorded"
+  },
+  {
+   "id": "N0",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "buyers minus sellers: P0n - X0n (16.2), ranked by 16.4",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "N0.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "N0.opp",
+   "family": "P",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "count",
+   "definition": "opposite of N0: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "build_part1",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "N0",
+   "status": "recorded"
+  },
+  {
+   "id": "F1",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "value: mean x of ey, fcfy, ep, bp (high is good), at least 2 of 4 (20.2, 20.6)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F1.opp",
+   "status": "weighted",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F1.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F1",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F2",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "quality: mean x of roc, fcfm, opm (high) and s01, s02, b01, c04q (low), at least 4 of 7 (20.3, 20.6)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F2.opp",
+   "status": "weighted",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F2.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F2",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F3",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "momentum: x of p03, the price against its 12-month high (high is good) (20.4)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F3.opp",
+   "status": "weighted",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F3.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F3",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F4",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "growth: mean x of gr3, sg, g02, dopm (high), at least 2 of 4 (20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F4.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F4.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F4: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F4",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F5",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "size: x of size (high) (20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F5.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F5.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F5: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F5",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F6",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "capital spending against sales: x of c01 (high) (20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F6.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "F6.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of F6: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/figures.py",
+    "function": "composites",
+    "sha256": "a0cbe7ddf51331e29e2440fd24baee0cc4e6940006d67be1f9a786b2ad965edc"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "F6",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4"
+   }
+  },
+  {
+   "id": "S1",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "stocks of goods against sales at q over the same at y; LOW is good (21.3)",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S1.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "S1.opp",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of S1: the same with its sign turned",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S1",
+   "status": "recorded"
+  },
+  {
+   "id": "S2",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "order book (first of five forms) against sales at q over the same at y; HIGH is good (21.4)",
+   "direction": 1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S2.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "S2.opp",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of S2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S2",
+   "status": "recorded"
+  },
+  {
+   "id": "S3",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "gross margin of the quarter at q minus the same at y; high is good (21.5)",
+   "direction": 1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S3.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "S3.opp",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of S3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S3",
+   "status": "recorded"
+  },
+  {
+   "id": "S4",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "capital spending against sales, four quarters at q over the same at y; low is good (21.5)",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S4.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "S4.opp",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of S4: the same with its sign turned",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S4",
+   "status": "recorded"
+  },
+  {
+   "id": "S5",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "receivables against sales at q over the same at y; low is good (21.5)",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S5.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "S5.opp",
+   "family": "S",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of S5: the same with its sign turned",
+   "direction": -1,
+   "code": {
+    "file": "desks/drivers.py",
+    "function": "company",
+    "sha256": "ba9d425a4792dc1aac142db805b2cdb0aa91fe0a6a7ae1a7ca42dc2b86d79be7"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "S5",
+   "status": "recorded"
+  },
+  {
+   "id": "J1",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's score for dominance (22.14); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J1.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J1.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J1",
+   "status": "recorded"
+  },
+  {
+   "id": "J2",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's score for pricing power; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J2.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J2.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J2",
+   "status": "recorded"
+  },
+  {
+   "id": "J3",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's score for management; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J3.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J3.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J3",
+   "status": "recorded"
+  },
+  {
+   "id": "J4",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's score for the cycle; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J4.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J4.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J4: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J4",
+   "status": "recorded"
+  },
+  {
+   "id": "J5",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's p_accel (sales growth speeds up); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J5.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J5.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J5: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J5",
+   "status": "recorded"
+  },
+  {
+   "id": "J6",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's p_margin (margin up); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J6.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J6.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J6: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J6",
+   "status": "recorded"
+  },
+  {
+   "id": "J7",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only prior: the name-only shadow's p_beat; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J7.opp",
+   "status": "weighted"
+  },
+  {
+   "id": "J7.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of J7: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "J7",
+   "status": "recorded"
+  },
+  {
+   "id": "JB",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the judge's p_beat (stock-return chance); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "JB.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "JB.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of JB: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "JB",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ1",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's dominance; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ1.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ1.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ1",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ2",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's pricing; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ2.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ2.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ2",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ3",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's management; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ3.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ3.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ3",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ4",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's cycle; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ4.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ4.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ4: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ4",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ5",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's p_accel; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ5.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ5.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ5: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ5",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ6",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's p_margin; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ6.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ6.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ6: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ6",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ7",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the second judge's p_beat; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ7.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "SJ7.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of SJ7: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "SJ7",
+   "status": "recorded"
+  },
+  {
+   "id": "FS1",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's dominance; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS1.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS1.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS1",
+   "status": "recorded"
+  },
+  {
+   "id": "FS2",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's pricing; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS2.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS2.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS2",
+   "status": "recorded"
+  },
+  {
+   "id": "FS3",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's management; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS3.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS3.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS3",
+   "status": "recorded"
+  },
+  {
+   "id": "FS4",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's cycle; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS4.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS4.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS4: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS4",
+   "status": "recorded"
+  },
+  {
+   "id": "FS5",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's p_accel; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS5.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS5.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS5: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS5",
+   "status": "recorded"
+  },
+  {
+   "id": "FS6",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's p_margin; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS6.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS6.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS6: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS6",
+   "status": "recorded"
+  },
+  {
+   "id": "FS7",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the figures-only shadow's p_beat; high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS7.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "FS7.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of FS7: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "FS7",
+   "status": "recorded"
+  },
+  {
+   "id": "NS1",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's dominance (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS1.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS1.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS1: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS1",
+   "status": "recorded"
+  },
+  {
+   "id": "NS2",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's pricing (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS2.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS2.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS2: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS2",
+   "status": "recorded"
+  },
+  {
+   "id": "NS3",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's management (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS3.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS3.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS3: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS3",
+   "status": "recorded"
+  },
+  {
+   "id": "NS4",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's cycle (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS4.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS4.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS4: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS4",
+   "status": "recorded"
+  },
+  {
+   "id": "NS5",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's p_accel (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS5.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS5.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS5: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS5",
+   "status": "recorded"
+  },
+  {
+   "id": "NS6",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "the name-only shadow's p_margin (counts only for companies with a full pack, 22.16); high is good",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS6.opp",
+   "status": "recorded"
+  },
+  {
+   "id": "NS6.opp",
+   "family": "J",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of NS6: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "judge_values",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-25",
+   "opposite": "NS6",
+   "status": "recorded"
+  },
+  {
+   "id": "M_kan",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen kan (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_kan.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_kan.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_kan: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_kan",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_nyg",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen v_nyg (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_nyg.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_nyg.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_v_nyg: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_nyg",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_rob",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen v_rob (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_rob.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_rob.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_v_rob: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_rob",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_zla",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen v_zla (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_zla.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_zla.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_v_zla: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_zla",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_kan",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen v_kan (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_kan.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_kan.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_v_kan: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_kan",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_hoh",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "match score of the live screen v_hoh (recorded, section 4 and 20.8)",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_hoh.opp",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  },
+  {
+   "id": "M_v_hoh.opp",
+   "family": "F",
+   "desks": [
+    "hardtech"
+   ],
+   "kind": "level",
+   "definition": "opposite of M_v_hoh: the same with its sign turned",
+   "direction": 1,
+   "code": {
+    "file": "desks/engine_cli.py",
+    "function": "Inputs.match",
+    "sha256": "c3f7f63ad82402e9d10f33938ff6c3569f3f3fa112ca6af45d60da7a6b7df225"
+   },
+   "added": "2026-12-25",
+   "defined": "2026-12-24",
+   "opposite": "M_v_hoh",
+   "status": "recorded",
+   "uses": {
+    "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+    "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5"
+   }
+  }
+ ]
+}
