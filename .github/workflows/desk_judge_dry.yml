@@ -110,7 +110,11 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "store unchanged"; exit 0; fi
           git -c user.name=desk-judge-bot -c user.email=desk-judge-bot@users.noreply.github.com commit -q -m "judge $STEP ${SCAN:-} run ${{ github.run_id }}"
-          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:desk-judge-store
+          # a store file is written once, so a rebase onto origin never collides: replies are not lost to a refused
+          # push (check S6); never forced
+          U="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull -q --rebase "$U" desk-judge-store 2>/dev/null || true
+          git push -q "$U" HEAD:desk-judge-store
       - name: Counts-only status to branch desk-judge-dry
         if: always()
         env:

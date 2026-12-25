@@ -14,7 +14,8 @@
   python -m desks.engine_cli seal no-scan --scan YYYY-MM-DD [--ledger DIR]     24.9: the record of a scan not made
   python -m desks.engine_cli seal rekey [--ledger DIR]                          24.10: the site password changed
         (env DESK_PASSWORD = the new one, DESK_PASSWORD_OLD = the old one)
-  python -m desks.engine_cli ledger-check [--ledger DIR] [--desk hardtech]     the hash chain, without the password
+  python -m desks.engine_cli ledger-check [--ledger DIR] [--desk hardtech] [--empty-ok] [--no-grid]
+        the hash chain, the files and the gaps, without the password (a missing folder or grid is a problem)
   python -m desks.engine_cli registry-check     exit 1 when a code hash of desks/registry.json differs from its file
 
 Password: env DESK_PASSWORD (the site password; never printed). Everything printed holds counts only.
@@ -943,15 +944,32 @@ def main(argv):
     run = run if run and run.isdigit() else None
     try:
         if cmd == "ledger-check":
+            # round 2 (re-read SHOULD 6): a missing --ledger folder or a desk without its folder is a problem unless
+            # --empty-ok (the workflow passes it only for a first scan on an empty branch); the gap check needs the
+            # panel's grid: without it the check fails unless --no-grid is given
+            if not root or not os.path.isdir(root):
+                print("manifests 0, problems 1\n- the ledger folder does not exist")
+                return 1
+            if not os.path.isdir(os.path.join(root, desk_id)) and "--empty-ok" not in argv:
+                print("manifests 0, problems 1\n- the ledger holds no folder of the desk (an empty or wrong checkout; "
+                      "--empty-ok for a first scan)")
+                return 1
             probs, n = LG.ledger_check(root, desk_id)
-            try:                                       # gaps against the panel's month-end scan days (S3)
-                lg = LG.Ledger(root, desk_id, "")
-                newest = (lg.scans() or ["0000"])[-1]      # days after the newest folder are not yet due
-                no1, no2 = gaps(lg, Inputs().grid(), newest)
-                probs += ["month-end scan day without part 1: %s" % d for d in no1]
-                probs += ["month without part 2: %s" % d for d in no2]
-            except Exception as ex:  # noqa: BLE001 - no panel grid on this machine
-                print("gaps not checked (%s)" % type(ex).__name__)
+            lg = LG.Ledger(root, desk_id, "")
+            if lg.scans():
+                try:                                   # gaps against the panel's month-end scan days (S3)
+                    newest = lg.scans()[-1]            # days after the newest folder are not yet due
+                    grid = Inputs().grid()
+                    if not grid:
+                        raise LookupError("no panel grid")
+                    no1, no2 = gaps(lg, grid, newest)
+                    probs += ["month-end scan day without part 1: %s" % d for d in no1]
+                    probs += ["month without part 2: %s" % d for d in no2]
+                except Exception as ex:  # noqa: BLE001 - no panel grid on this machine
+                    if "--no-grid" not in argv:
+                        probs.append("gaps not checked: the panel's grid could not be read (%s)" % type(ex).__name__)
+                    else:
+                        print("gaps not checked (--no-grid)")
             print("manifests %d, problems %d" % (n, len(probs)))
             for p in probs:
                 print("- " + p)

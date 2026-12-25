@@ -44,7 +44,7 @@ with open(SALT, "w") as _f:
     json.dump({"salt": base64.b64encode(b"invented-salt-16").decode()}, _f)
 PW = "invented-password"
 REG_PIN_N = 118
-REG_PIN = "0370c11b2203d1bd119c5753bfae21bc12b84158aa1495a44a8950d6b930ded2"   # python3 tests/desk_engine_smoke.py --pin
+REG_PIN = "b177163f2949344287d60ea4a0b95d769d5c70b8d4ce6cf9e749e9e668f61d17"   # python3 tests/desk_engine_smoke.py --pin
 
 
 def ok(cond, what):
@@ -714,18 +714,43 @@ def t_cli_and_workflow():
         r2 = E.main(["x", "verify", "--ledger", root, "--snapshot", sn])
         os.remove(os.path.join(root, "hardtech", S1, "part1", "x.seal"))
         r3 = E.main(["x", "verify", "--ledger", root, "--snapshot", sn])
-        r4 = E.main(["x", "ledger-check", "--ledger", root])
+        r4 = E.main(["x", "ledger-check", "--ledger", root, "--no-grid"])
+        r5 = E.main(["x", "ledger-check", "--ledger", os.path.join(TMP, "no_such_ledger")])
+        os.makedirs(os.path.join(TMP, "empty_ledger"), exist_ok=True)
+        r6 = E.main(["x", "ledger-check", "--ledger", os.path.join(TMP, "empty_ledger")])
+        r7 = E.main(["x", "ledger-check", "--ledger", os.path.join(TMP, "empty_ledger"), "--empty-ok"])
+        root8 = os.path.join(TMP, "lg_cli8")
+        LG.Ledger(root8, "hardtech", PW, salt=SALT).write_part(S1 + "/part1", {"x": {"1": 1}}, {}, {"kind": "scan"}, {},
+                                                                "r", "c", S1)
+        r8 = E.main(["x", "ledger-check", "--ledger", root8])                # no panel grid on this machine
+        r9 = E.main(["x", "ledger-check", "--ledger", root8, "--no-grid"])
     finally:
         sys.stdout = old
     ok((r1, r2, r3, r4) == (0, 0, 1, 1), "S2 snapshot / verify / ledger-check refuse a removed file (%s)" % [r1, r2, r3, r4])
+    ok((r5, r6, r7, r8, r9) == (1, 1, 0, 1, 0), "SHOULD 6 (round 2) ledger-check: a missing folder or desk fails "
+       "(--empty-ok for a first scan); no grid fails unless --no-grid (%s)" % [r5, r6, r7, r8, r9])
     wf = open(os.path.join(ROOT, ".github", "workflows", "desk_scan.yml")).read()
     ok("push -f" not in wf and "--force" not in wf and "schedule:" not in wf, "S2 the sealing workflow never forces a push; no schedule")
     i_v, i_p1 = wf.index("verify --ledger ledger --snapshot \"$RUNNER_TEMP/snap1.json\""), wf.index("HEAD:desk-record")
     i_r = wf.index("engine_cli returns --scan")
-    ok(wf.index("engine_cli ledger-check --ledger ledger\n") < wf.index("args=(seal scan") < i_v < i_p1 < i_r
+    ok(wf.index("engine_cli ledger-check --ledger ledger") < wf.index("args=(seal scan") < i_v < i_p1 < i_r
        and i_v < wf.index("engine_cli in-time --scan") < i_p1, "S2 check, seal, verify, time limit, push part 1, then part 2")
     dry = open(os.path.join(ROOT, ".github", "workflows", "desk_scan_dry.yml")).read()
     ok("scan --dry" in dry and "DESK_PASSWORD" not in dry and "--ledger" not in dry, "brief: the dry workflow writes no ledger")
+    ns = wf.split("The 'no scan' record (mode no-scan")[1].split("- name:")[0]
+    ok("engine_cli seal no-scan --scan" in ns and "verify --ledger ledger --snapshot" in ns and "HEAD:desk-record" in ns
+       and "mode == 'no-scan'" in ns and "mode:" in wf, "SHOULD 5 (round 2) a workflow mode writes and pushes the 'no scan' record")
+    p1 = wf.split("Push the judge's store (the round's close")[1].split("- name:")[0]
+    ok(p1.index("HEAD:desk-judge-store") < p1.index("HEAD:desk-record") and "pull -q --rebase" in p1,
+       "SHOULD 8 / judge S6 (round 2) the store is pushed first, rebased onto origin, never forced")
+    fl = wf.split("A failed try leaves its one clear line")[1].split("- name:")[0]
+    ok("git diff --cached --quiet" in fl and fl.index("HEAD:desk-judge-store") < fl.index("HEAD:desk-record"),
+       "SHOULD 8 / S11 (round 2) a failed try pushes the store's close and commits no empty try")
+    ok("--empty-ok" in wf.split("Ledger check and snapshot")[1].split("- name:")[0],
+       "SHOULD 6 (round 2) the first scan's ledger check alone may see an empty ledger")
+    jd = open(os.path.join(ROOT, ".github", "workflows", "desk_judge_dry.yml")).read()
+    ok("pull -q --rebase" in jd and "push -f" not in jd.split("desk-judge-store (never force-pushed)")[-1].split("Counts-only")[0],
+       "judge S6 (round 2) the judgment workflow rebases its store push onto origin")
     i_rc = wf.index("engine_cli registry-check")
     ok(i_rc < wf.index("args=(seal scan"), "round 2: desk_scan.yml runs registry-check BEFORE the sealing command")
     ok("engine_cli registry-check" in dry and "|| echo" in dry.split("engine_cli registry-check")[1][:120]
@@ -1239,6 +1264,8 @@ def t_reread(regf):
 
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ('desks/engine_cli.py', 'SHOULD 6 a missing desk folder passes (round 2)', '        if not os.path.isdir(os.path.join(root, desk_id)) and "--empty-ok" not in argv:', '        if False:'),
+    ('desks/engine_cli.py', 'SHOULD 6 the grid error swallowed (round 2)', '                    if "--no-grid" not in argv:', '                    if False:'),
     ('desks/engine_cli.py', 'F7 the manifest never gives the filings after D (round 2)', '"filings_after_scan_day": after_d if fday > scan', '"filings_after_scan_day": None if fday > scan'),
     ('desks/engine_cli.py', 'F4 half of the last scan rounded down (round 2)', '(prev_n + 1) // 2 if prev_n', 'prev_n // 2 if prev_n'),
     ('desks/engine_cli.py', 'F5 entry day equal to the feed day passes (round 2)', 'g["entry day"] <= g["feed day"]', 'g["entry day"] < g["feed day"]'),

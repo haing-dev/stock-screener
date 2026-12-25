@@ -12,6 +12,7 @@ name: Desk scan (sealing, by hand)
 #      pushed without force as a LATER commit. The first scan has no part 2 (that step then says so and goes on).
 # Pushes are never forced: a push refused because origin moved stops the run. Only counts are printed.
 #   gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD [-f first=yes] [-f earlier_try=RUNID:1:run failed]
+#   after the time limit of a scan not made (24.19): gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD -f mode=no-scan
 on:
   workflow_dispatch:
     inputs:
@@ -27,6 +28,10 @@ on:
         description: "earlier try, fixed form RUNID[:ATTEMPT]:run failed|registered check failed (empty = none)"
         required: false
         default: ""
+      mode:
+        description: "scan (part 1, then part 2) or no-scan (24.9 / 24.19: after the time limit, the record that the scan was not made, then part 2)"
+        required: false
+        default: "scan"
 
 concurrency:
   group: desk-record
@@ -102,18 +107,26 @@ jobs:
 
       - name: Ledger check and snapshot
         shell: bash
+        env:
+          FIRST: ${{ github.event.inputs.first }}
         run: |
           set -euo pipefail
-          python -m desks.engine_cli ledger-check --ledger ledger
+          if [ "$FIRST" = "yes" ]; then
+            python -m desks.engine_cli ledger-check --ledger ledger --empty-ok
+          else
+            python -m desks.engine_cli ledger-check --ledger ledger
+          fi
           python -m desks.engine_cli snapshot --ledger ledger --out "$RUNNER_TEMP/snap1.json"
 
       - name: Registry check (the sealing run starts only on registered code)
+        if: github.event.inputs.mode != 'no-scan'
         shell: bash
         run: |
           set -euo pipefail
           python -m desks.engine_cli registry-check
 
       - name: Seal part 1 (counts only)
+        if: github.event.inputs.mode != 'no-scan'
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
@@ -144,31 +157,53 @@ jobs:
           if [ -d "$DESK_JUDGE_STORE/.git" ] && [ -n "$(git -C "$DESK_JUDGE_STORE" status --porcelain)" ]; then
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (failed try, run ${{ github.run_id }})"
+            # a store file is written once, so a rebase onto origin never collides (judge check S6); never forced
+            git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store || true
             git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
           fi
           cd ledger
           [ -d "hardtech/tries/$SCAN_IN" ] || { echo "no try line written"; exit 0; }
           [ ! -e "hardtech/$SCAN_IN" ] || { echo "the scan's folder exists: not pushed"; exit 1; }
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add "hardtech/tries/$SCAN_IN"
+          if git diff --cached --quiet; then echo "no new try line (an earlier one is there already)"; exit 0; fi
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN failed try (run ${{ github.run_id }})"
           git push -q "$REPO_URL" HEAD:desk-record
 
-      - name: Push part 1 (no force), then the judge's store (no force)
+      - name: Push the judge's store (the round's close, 22.11), then part 1 (no force)
+        if: github.event.inputs.mode != 'no-scan'
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
         run: |
           set -euo pipefail
+          # the store first: a later refusal of the ledger push leaves the close recorded (re-read SHOULD 8)
+          if [ -n "$(git -C "$DESK_JUDGE_STORE" status --porcelain)" ]; then
+            git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+            git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (run ${{ github.run_id }})"
+            # a store file is written once, so a rebase onto origin never collides (judge check S6); never forced
+            git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store || true
+            git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
+          fi
           cd ledger
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN part 1 (run ${{ github.run_id }})"
           git push -q "$REPO_URL" HEAD:desk-record
-          cd "$DESK_JUDGE_STORE"
-          if [ -n "$(git status --porcelain)" ]; then
-            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
-            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (run ${{ github.run_id }})"
-            git push -q "$REPO_URL" HEAD:desk-judge-store
-          fi
+
+      - name: The 'no scan' record (mode no-scan; 24.9, 24.19), pushed without force
+        if: github.event.inputs.mode == 'no-scan'
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          DESK_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python -m desks.engine_cli seal no-scan --scan "$SCAN_IN" --ledger ledger
+          python -m desks.engine_cli verify --ledger ledger --snapshot "$RUNNER_TEMP/snap1.json"
+          python -m desks.engine_cli ledger-check --ledger ledger
+          cd ledger
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN no scan (run ${{ github.run_id }})"
+          git push -q "$REPO_URL" HEAD:desk-record
 
       - name: Part 2 and restatements (a later commit, no force)
         shell: bash
