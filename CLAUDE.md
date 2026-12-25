@@ -1410,6 +1410,62 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   builder rounds grow with its history (0.36M -> 0.71M tokens by round 5): start a fresh builder for feed-1.3.1; a resumed
   checker re-runs its own scripts cheaply. Tokens 24 Dec for the feed: builder about 2.85M (five rounds), checker about
   1.45M (four passes), referee 0.27M.
+- STATUS 2026-12-25 (THE FORWARD STUDY IS READ = CASE A; REGISTRATION v1.4; read after the three 2026-12-24 statuses,
+  this one holds where they differ). USER 2026-12-25 (UTC): "continue".
+  CORRECTION: the data pull had FINISHED on 24 Dec 07:02 UTC in 783 seconds (61 sets wf_m, 60 sets wf_h, "ALL PULLS
+  COMPLETE"), an hour before the PC left the bridge. My "about four hours" and my message "the PC slept one hour into
+  the pull" were both wrong: I stated a guess as a cause. She was told. (WRDS jobs of this kind take minutes: the report
+  itself ran 66 seconds.)
+  ORDER KEPT: `eq_wf_v1` queued 25 Dec 01:54 UTC while the PC was awake (read back identical; lib files re-read
+  identical) -> OPEN-W and OPEN-R written, simulated and put to a referee -> registration v1.4 committed 1fc91c8736b4 at
+  03:29:28 UTC -> the result file first staged at 03:29:43 UTC (file time 02:03:12, sha256 e3f45ec9e900...8decd8). In
+  between only the runner's one-line status file was staged, twice (registration 17.0 says what it read).
+  REGISTRATION v1.4 (SYSTEM_REGISTRATION_v1.md sections 17-19; newsys/REFEREE_OPEN_W_R.md with M1-M11 and
+  REFEREE_OPEN_W_R_ADDENDUM.md; newsys/PROPOSAL_OPEN_W_R_2026-12-25.md; simulations newsys/sim/ and sim/referee/;
+  newsys/CHANGES.md RUNNING COUNT STAYS 1). Section 17: SIZE GROUPS OF 8 by market value at each scan (not thirds: with
+  thirds a no-skill book that leans to giants was called ahead in 14-28% of records); the size-matched line and "excess";
+  YEARLY WEIGHT RULE, each January from 2028, always restarting from the starting weights and the whole record: each
+  family's plain book (top N by family score, equal weight), pooled over desks, performance shrunk by half, costs off
+  after, correlations shrunk by three quarters, a tilt of 0.3 per standard-error unit held between 0.6 and 1.4, floor 5
+  points; it moves ONLY the four family weights (a family truly better by 0.5 a year goes 40 -> 47 in ten years: slow on
+  purpose); judgment is measured against the better of its two shadow judges, margin zero. Section 18: READING RULE,
+  each January for a desk with 12 live months: A = the book's place among 1,000 random books (one fixed random number
+  per company, real scores handed out inside size groups, returns before costs), B = t of the book minus the figures
+  book on excess after costs (larger of two standard errors); labels at 0.95 / 0.05 and 2.0 / -2.0: ahead, ahead of
+  chance not of figures alone, behind, behind chance not behind figures alone, undecided; A LABEL MOVES NOTHING; a
+  sceptic's review after two readings in a row at 0.05 or lower. A no-skill book is called ahead within ten readings in
+  1-5% of records (up to 7-10% when the figures are truly good); real skill of 0.5 / 0.3 a year is called ahead in about
+  20%. OPEN-L gets three needs (size group of every company at every scan, the seed rule, the hash of the random books).
+  RESULT (public: newsys/FORWARD_PURCHASE_STUDY_RESULT_2026-12-25.md; report newsys/study_run/eq_wf_v1_report.txt, pooled
+  figures only; V04_REGISTRATION A21 items 6a and 7; TRIAL_LOG T007 result; SEAL_LOG). 283,808 filer-quarters, 81,600
+  picker quarters, 158,733 new 1% purchases by 3,395 pickers. DECIDING: S-own (specialists buying inside their home
+  sector) +2.77% a year over similar stocks, t 2.69, 165 months, halves +1.41 / +4.15 = EDGE SHOWN; R-top (top third by
+  earlier record) +0.82%, t 0.89 = NOT SHOWN. CASE A -> STARTING WEIGHTS (registration section 19): PURCHASES 40, ALL ON
+  P1n; FIGURES 40; JUDGMENT 10; SECTOR DRIVERS 10; P2n recorded at zero. Described, deciding nothing: all pickers +0.99%
+  (t 1.96); non-specialists +0.73%; bottom third by record +1.31% (an earlier record does not order the thirds);
+  hindsight roster +6.74% (t 4.01) = 5.9 points a year above the rule that could have been applied at the time;
+  specialists' purchases minus their exits +1.68% (t 2.74); the middle purchase loses (median -2.5 points, 50.5% beat):
+  the best tenth carries almost four times the sum. BY HOME SECTOR (described only, never picks or drops a desk): health
+  care +5.21% (t 2.17), consumer discretionary +4.12%, industrials +3.91%, energy +2.92%, real estate +2.27%,
+  TECHNOLOGY +1.84% (t 0.92, nothing in the first half), financials +0.82%, utilities -1.20%.
+  STUDY BESIDE THE LIVE FEED: scale agrees (about 3,050 purchases and 2,050 pickers a quarter against the feed's
+  2,800-3,900 and 2,183); specialists are 17% of picker quarters in the study (GICS) and 27% in the feed (SIC);
+  technology specialists make 22% of the study's specialist purchases and 42% of the feed's running ones. So on the
+  hard-technology desk the live signal leans on the part of the result with the least support. The sector map stays
+  as registered (16.7).
+  FROM NOW ON every change that touches purchases is a COUNTED change: a referee's note first, and her yes where it
+  changes a reading (registration 12, 16.9, 18.8). Logged before the report was read (count unchanged): feed spec 13.11
+  (EDGAR limit, `_fails` pruning, "final" only with a match or form reason) and 13.12 (name guard: a match needs a shared
+  word between the company's name and the issuer name as filed or OpenFIGI's name; 7 of 4,150 fail), all for feed-1.3.1.
+  NEXT: plan step 4 (hard-technology judgment from a tool-less workflow; pack builder repaired first); step 5 (combiner
+  with P1n at 40, paper portfolio, ledger = OPEN-L with the three needs, OPEN-M, OPEN-V, OPEN-F, OPEN-S; the builder's
+  tests for sections 17-18 must include a planted second draw of the random books, a re-deal at every scan and thirds in
+  place of groups of 8); feed-1.3.1 with a FRESH builder; the EDGAR reader on real data from 2026-12-31. For OPEN-B: the
+  5% cap with no cash cannot hold on a desk under about 80 companies. Tokens 25 Dec: referee about 0.47M.
+  LESSONS: check a job's result before explaining a stall; queuing is not reading, and a rule that must precede a
+  result can be written while the job runs if nothing of the job is staged meanwhile (say so on the record, with
+  times and a hash); never paste a referee's sentence that states something untrue: send the fact back and get the
+  sentence corrected (the status file).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
