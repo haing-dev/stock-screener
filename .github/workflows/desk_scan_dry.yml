@@ -1,0 +1,92 @@
+name: Desk scan (dry run, by hand)
+# Dry run of the desk engine (desks/engine_cli.py, engine-1.0.0; SYSTEM_REGISTRATION_v1.md sections 2-7, 16-24).
+# By hand only, no schedule. Restores the Triage work cache read only and the purchase feed's cache read only, runs
+# `python -m desks.engine_cli scan --dry` for a scan day (a month-end scan day of the panel) and pushes a counts-only
+# status to branch 'desk-scan-dry' (one force-pushed commit). NOTHING is written to the ledger (branch desk-record):
+# --dry writes nothing and no password is given to the run. The engine's error stream goes to a runner file that is
+# never published (only its line count is).
+#   gh workflow run desk_scan_dry.yml --ref main -f scan=YYYY-MM-DD
+#   git fetch origin desk-scan-dry && git show origin/desk-scan-dry:status.md
+on:
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: "month-end scan day of the panel, YYYY-MM-DD"
+        required: true
+        default: ""
+
+concurrency:
+  group: desk-scan-dry
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  dry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-scan-dry-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Restore the feed's cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/desks
+          key: desk-feed-v2-desk-scan-dry-${{ github.run_id }}
+          restore-keys: |
+            desk-feed-v2-
+
+      - name: Dry scan (counts only)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          set -o pipefail
+          echo "scan $SCAN_IN; panel files: $(ls cache/tri/panel 2>/dev/null | wc -l); feed outputs: $(ls cache/desks/feed/out 2>/dev/null | wc -l)" | tee scan.log
+          python -m desks.engine_cli scan --dry --scan "$SCAN_IN" 2> "$RUNNER_TEMP/scan_err.log" | tee -a scan.log
+          echo "error stream lines (not published): $(wc -l < "$RUNNER_TEMP/scan_err.log")" | tee -a scan.log
+
+      - name: Status (branch 'desk-scan-dry', counts only, one commit, force-pushed)
+        if: always()
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          mkdir -p dry_out
+          {
+            echo "# Desk scan dry run ${{ github.run_id }}"
+            echo "finished: $(date -u '+%Y-%m-%d %H:%M UTC'), job status: ${{ job.status }}, commit ${{ github.sha }}"
+            echo
+            echo '```'
+            tail -n 80 scan.log 2>/dev/null || echo "no log"
+            echo '```'
+          } > dry_out/status.md
+          cd dry_out
+          git init -q -b desk-scan-dry
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "dry scan ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" desk-scan-dry
