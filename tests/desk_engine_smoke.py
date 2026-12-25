@@ -161,7 +161,8 @@ def ent(s, e, v, filed, form="10-Q", fy=2025, fp="Q1"):
 QE = [("01-01", "03-31"), ("04-01", "06-30"), ("07-01", "09-30"), ("10-01", "12-31")]
 
 
-def raw_facts(k, years=(2023, 2024, 2025, 2026), rpo=False, inv=True, gross=True, capex=True):
+def raw_facts(k, years=(2023, 2024, 2025, 2026), rpo=False, inv=True, gross=True, capex=True, accounts=False,
+              extra=None):
     """invented company-facts file; k varies the numbers"""
     def filed(y, e):
         dd = date(y, int(e[:2]), int(e[3:])) + timedelta(days=40)
@@ -186,6 +187,23 @@ def raw_facts(k, years=(2023, 2024, 2025, 2026), rpo=False, inv=True, gross=True
         g["GrossProfit"] = {"units": {"USD": gp}}
     if capex:
         g["PaymentsToAcquirePropertyPlantAndEquipment"] = {"units": {"USD": cx}}
+    if accounts:                     # annual accounts for the figures family (20.1)
+        for tag, base in (("OperatingIncomeLoss", 600.0), ("NetIncomeLoss", 450.0),
+                          ("NetCashProvidedByUsedInOperatingActivities", 700.0)):
+            g[tag] = {"units": {"USD": [ent("%d-01-01" % y, "%d-12-31" % y, base + 13 * k + 7 * (y - 2023) * (k % 4),
+                                            "%d-02-20" % (y + 1), "10-K", y, "FY") for y in years]}}
+        g["DepreciationDepletionAndAmortization"] = {"units": {"USD": [ent("%d-01-01" % y, "%d-12-31" % y, 90.0 + k,
+                                                                           "%d-02-20" % (y + 1), "10-K", y, "FY") for y in years]}}
+        g["PaymentsToAcquirePropertyPlantAndEquipment"]["units"]["USD"] += [
+            ent("%d-01-01" % y, "%d-12-31" % y, 210.0 + 4 * k, "%d-02-20" % (y + 1), "10-K", y, "FY") for y in years]
+        for tag, base in (("StockholdersEquity", 9000.0), ("Assets", 14000.0), ("CashAndCashEquivalentsAtCarryingValue", 800.0),
+                          ("LongTermDebt", 1500.0), ("AssetsCurrent", 3000.0), ("LiabilitiesCurrent", 1800.0),
+                          ("PropertyPlantAndEquipmentNet", 2500.0)):
+            g[tag] = {"units": {"USD": [ent(None, "%d-%s" % (y, e), base + 37 * k * (1 + (tag < "M")) + 11 * i,
+                                            ("%d-02-20" % (y + 1)) if e == "12-31" else filed(y, e), "10-Q", y, "Q")
+                                        for y in years for i, (_s, e) in enumerate(QE)]}}
+    for tag, e_ in (extra or []):
+        g.setdefault(tag, {"units": {"USD": []}})["units"]["USD"].append(e_)
     return {"cik": k, "entityName": "Invented %d" % k, "facts": {"us-gaap": g}}
 
 
@@ -253,6 +271,11 @@ def t_book():
     mt = {"5": 10, "3": 10, "9": 10, "1": 1, "2": 1, "4": 1, "6": 1, "7": 1, "8": 1}
     o = B.size_order(list(mt), mt)
     ok(o[:3] == ["3", "5", "9"], "17.1 equal market values: the lower SEC number first")
+    for n in (1, 3, 9, 41, 175):
+        dd = [str(910000 + i) for i in range(n)]
+        hi, lo = B.halves(dd, {c: 10 ** 6 - i for i, c in enumerate(dd)})
+        ok(len(hi) == (n + 1) // 2 and len(lo) == n // 2 and hi == dd[:len(hi)],
+           "22.15 desk of %d: the half of larger companies takes the odd company" % n)
     ok(B.book_n(175) == 40 and B.book_n(160) == 40 and B.book_n(100) == 25 and B.book_n(30) == 8,
        "7 N = 40, a quarter of the desk (rounded) under 160")
     order = [str(i) for i in range(1, 21)]
@@ -352,6 +375,18 @@ def t_ledger():
     ok(any("changed after sealing" in x for x in probs), "24.10 a ledger file changed after sealing is found")
     ok(LG.verify_append(snap, root) == ["hardtech/2026-09-30/part1/x.seal"], "24.10 a push is refused when a path changed")
     open(p, "wb").write(b)
+    snap2 = LG.snapshot(root)
+    os.remove(p)
+    ok(LG.verify_append(snap2, root) == ["hardtech/2026-09-30/part1/x.seal"], "24.10 a ledger file removed is found")
+    open(p, "wb").write(b)
+    newest = os.path.join(root, "hardtech/2026-10-31/part1")
+    keep = {n: open(os.path.join(newest, n), "rb").read() for n in os.listdir(newest)}
+    shutil.rmtree(os.path.join(root, "hardtech/2026-10-31"))
+    gone = LG.verify_append(snap2, root)
+    ok(sorted(gone) == sorted("hardtech/2026-10-31/part1/" + n for n in keep), "24.10 the newest part removed whole is found")
+    os.makedirs(newest)
+    for n, bb in keep.items():
+        open(os.path.join(newest, n), "wb").write(bb)
     ok(LG.in_time("2026-12-31", "2027-01-28T10:00:00Z") and not LG.in_time("2026-12-31", "2027-01-29T10:00:00Z"),
        "24.7 time limit: before the next month-end scan day")
     ok(not LG.late("2026-12-31", "2027-01-10T23:00:00Z") and LG.late("2026-12-31", "2027-01-11T00:00:00Z"),
@@ -392,8 +427,9 @@ class Fake:
     """invented Triage cache, feed, company facts and seat outputs. late: a number that changes only the returns of
     periods that end after `after`"""
 
-    def __init__(self, base, late=0, after="9999", changes=None):
+    def __init__(self, base, late=0, after="9999", changes=None, accounts=False, extra=None):
         self.base, self.late, self.after = base, late, after
+        self.accounts, self.extra = accounts, extra or {}
         self.changes = changes or {}
         self.judge_res = None
         self.no_facts = set()
@@ -467,7 +503,11 @@ class Fake:
         return os.path.join(self.base, "returns", "index.json.gz")
 
     def facts(self, cik):
-        return None
+        if not self.accounts:
+            return None
+        from qs.extract import facts_subset
+        raw = raw_facts(int(cik) - 900100, accounts=True, extra=self.extra.get(str(cik)))
+        return facts_subset(raw, today=date(2027, 6, 30), quarterly_since="1990-01-01")
 
     def company_facts(self, cik):
         if cik in self.no_facts:
@@ -508,6 +548,36 @@ def judge_res(scan, nfull=30):
 
 
 S1, S2, S3, S4, S5 = "2026-09-30", "2026-10-31", "2026-11-30", "2026-12-31", "2027-01-31"
+
+
+def big(filed):
+    """invented annual accounts of a later year, ten times larger, filed on the given day, for 20 desk companies"""
+    out = {}
+    for c in DESK[:20]:
+        out[c] = [(t, ent(st, "2026-06-30", v, filed, "10-K", 2026, "FY")) for t, st, v in (
+            ("OperatingIncomeLoss", "2025-07-01", 9e5), ("Revenues", "2025-07-01", 2e6), ("NetIncomeLoss", "2025-07-01", 8e5),
+            ("NetCashProvidedByUsedInOperatingActivities", "2025-07-01", 8e5), ("StockholdersEquity", None, 5e6))]
+    return out
+
+
+def t_accounts():
+    """20.1 / 24.5: accounts filed ON the scan day (or after it, before the entry day) change nothing in part 1"""
+    reg = copy.deepcopy(E.load_registry())
+    for e in reg["entries"]:
+        e["defined"] = "2020-01-01"
+    base = attempt(E.build_part1, "hardtech", S1, Fake(os.path.join(TMP, "acc_a"), accounts=True), reg)
+    ok(base[0], "20.1 part 1 builds with invented accounts (%s)" % ("" if base[0] else base[1]))
+    if not base[0]:
+        return
+    ok(base[1][1]["accounts_read"] == 30 and base[1][1]["counts"]["with a value"]["F2"] > 0,
+       "20.1 the accounts are read: F1 and F2 have values")
+    on = attempt(E.build_part1, "hardtech", S1, Fake(os.path.join(TMP, "acc_b"), accounts=True, extra=big(S1)), reg)
+    ok(on[0] and jd(on[1][0]) == jd(base[1][0]), "20.1 accounts filed ON the scan day change no sealed content of part 1")
+    ent_day = (date.fromisoformat(S1) + timedelta(days=1)).isoformat()
+    aft = attempt(E.build_part1, "hardtech", S1, Fake(os.path.join(TMP, "acc_c"), accounts=True, extra=big(ent_day)), reg)
+    ok(aft[0] and jd(aft[1][0]) == jd(base[1][0]), "24.5 accounts filed on the entry day change nothing in part 1")
+    bef = attempt(E.build_part1, "hardtech", S1, Fake(os.path.join(TMP, "acc_d"), accounts=True, extra=big("2026-09-29")), reg)
+    ok(bef[0] and jd(bef[1][0]) != jd(base[1][0]), "20.1 control: accounts filed the day before the scan day do change part 1")
 
 
 def t_end_to_end():
@@ -741,6 +811,9 @@ def t_end_to_end():
 
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ("desks/engine_cli.py", "accounts cut at the panel's entry day", "    forms, n_acc = FG.measures(rows, scan, inputs.facts)", "    forms, n_acc = FG.measures(rows, panel.get(\"e\") or scan, inputs.facts)"),
+    ("desks/book.py", "the odd company to the smaller half", "    h = (len(o) + 1) // 2", "    h = len(o) // 2"),
+    ("desks/ledger.py", "a path that went away treated as unchanged", "    return sorted(p for p, h in before.items() if now.get(p) != h)", "    return sorted(p for p, h in before.items() if now.get(p, h) != h)"),
     ("desks/combine.py", "ties at the lowest rank", "        r = (i + 1 + j + 1) / 2.0", "        r = i + 1.0"),
     ("desks/combine.py", "sample standard deviation", "    var = sum((score[c] - mu) ** 2 for c in cs) / n", "    var = sum((score[c] - mu) ** 2 for c in cs) / (n - 1)"),
     ("desks/combine.py", "no cut at 3", "CUT = 3.0", "CUT = 30.0"),
@@ -795,7 +868,10 @@ MUTANTS = [
 def run_mutants():
     by_file = {}
     caught_all = 0
+    only = os.environ.get("DESK_ENGINE_ONLY")              # a part of a fault's name: run only those (while building)
     for rel, what, a, b in MUTANTS:
+        if only and only not in what:
+            continue
         src = open(os.path.join(ROOT, rel)).read()
         aa, bb = (a, b) if isinstance(a, tuple) else ((a,), (b,))
         found = all(src.count(x) == 1 for x in aa)
@@ -833,7 +909,7 @@ def main():
         print(len(es), hashlib.sha256(jd(es).encode()).hexdigest())
         return 0
     try:
-        for t in (t_combine, t_figures, t_drivers, t_book, t_ledger, t_registry, t_end_to_end):
+        for t in (t_combine, t_figures, t_drivers, t_book, t_ledger, t_registry, t_accounts, t_end_to_end):
             t()
     except Exception as ex:  # noqa: BLE001
         import traceback

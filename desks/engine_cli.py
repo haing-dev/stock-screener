@@ -460,7 +460,9 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
                              "plain": {f: len(plain[f] or {}) for f in C.FAMILIES},
                              "shadow_plain": {s: len(shadow[s] or {}) for s in SHADOW}, "random books": B.K},
                    "S2 forms": {str(k): sum(1 for v in s2form.values() if v == k) for k in range(1, 6)},
-                   "full packs": len(full & set(desk))},
+                   "full packs": len(full & set(desk)),
+                   "with a value": {k: sum(1 for c in desk if comp[k].get(c) is not None) for k in sorted(comp)}},
+        "accounts_read": n_acc,
         "volatility_months": vol_counts, "weights_start": C.START, "weights_in_force": comb["weights"],
         "passed_on": [list(p) for p in comb["passed"]], "within_families": comb["within"],
         "cannot_be_computed": dict(sorted(cannot.items())), "empty": empty, "spread": comb["spread"],
@@ -488,6 +490,8 @@ def status_lines(scan, lines):
     L = ["# Desk scan %s (%s)" % (scan, lines["engine"]),
          "companies %d, size groups %d, accounts read %d, company-facts files read %d, full packs %d" % (
              c["companies"], c["size_groups"], c["accounts read"], c["company-facts files read"], c["full packs"]),
+         "companies with accounts read (S8, for the referee): %d of %d; figure composites with a value: %s" % (
+             lines["accounts_read"], c["companies"], ", ".join("%s %d" % kv for kv in c["with a value"].items())),
          "volatility months: " + ", ".join("%s %d" % kv for kv in lines["volatility_months"].items()),
          "weights in force: " + ", ".join("%s %s" % kv for kv in lines["weights_in_force"].items()),
          "passed on: " + (", ".join("%s -> %s %s" % tuple(p) for p in lines["passed_on"]) or "nothing"),
