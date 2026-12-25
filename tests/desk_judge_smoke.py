@@ -1450,7 +1450,7 @@ MUT = {
         ("packs before the scan day is over (check M4)", '    if not scan_over(scan, now or utc_now()):', '    if False:'),
         ("scan day over one day early (check M4)", 'date.fromisoformat(scan) + timedelta(days=1), datetime.min.time()',
          'date.fromisoformat(scan), datetime.min.time()'),
-        ("month-end by the calendar (check M3)", '        return isinstance(scan, str) and scan in month_end_days()',
+        ("month-end by the calendar (check M3)", '        return DY.is_month_end(scan, grid())',
          '        return (date.fromisoformat(scan) + timedelta(days=1)).day == 1'),
         ("carrying window by the calendar (check M3)", '        d = month_end(midx(t) - k)\n',
          '        d = (date((midx(t) - k + 1) // 12, (midx(t) - k + 1) % 12 + 1, 1) - timedelta(days=1)).isoformat()\n'),
