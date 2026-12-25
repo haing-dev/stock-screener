@@ -86,7 +86,7 @@ def kind_of(i):
 
 
 def cik_of(i):
-    return 1000 + i
+    return 7700000 + i
 
 
 def tenk_html(i, year, kind):
@@ -126,7 +126,7 @@ def quarter_rev(i, year, q):
 
 
 def quarter_margin(i, year, q):
-    return 0.05 + 0.02 * (i % 5) + 0.01 * ((year * 4 + q + i) % 4)
+    return 0.05 + 0.02 * (i % 5) + 0.01 * ((year * 4 + q + i) % 4) + 0.007 * ((year + i) % 3)
 
 
 QEND = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
@@ -237,7 +237,7 @@ def calls(sd):
     return [ln.rstrip("\n").split("|") for ln in open(p)] if os.path.exists(p) else []
 
 
-NAMES_RE = re.compile(r"Invented|Old Name|TK\d+|\b10[0-4]\d\b")
+NAMES_RE = re.compile(r"Invented|Old Name|TK\d+|\b77000\d\d\b")
 
 
 def clean(text):
@@ -250,7 +250,7 @@ def g_packs():
     sf = new_sf()
     rows = rows_at()
     P = {r["cik"]: PK.build(r, STAND, sf) for r in rows}
-    c0, cok = P["1000"], P["1001"]
+    c0, cok = P["7700000"], P["7700001"]
     ok(cok["texts"]["full"] and cok["texts"]["figures"] and cok["texts"]["name"], "22.2 three packs for a company")
     for k in ("full", "figures", "name"):
         t = cok["texts"][k]
@@ -312,8 +312,8 @@ def g_packs():
         ok(p["info"]["reason"] == why, "22.4 the reason (%s)" % why)
         ok("Sales chance: not asked." in p["texts"]["name"] and "Margin chance: not asked." in p["texts"]["name"],
            "22.4 chance lines not asked (%s)" % why)
-    ok("Newest quarter in the accounts: none." in P["1005"]["texts"]["name"], "22.4 without accounts: none")
-    ok("Newest quarter in the accounts: ends 2026-03-31." in P["1003"]["texts"]["name"],
+    ok("Newest quarter in the accounts: none." in P["7700005"]["texts"]["name"], "22.4 without accounts: none")
+    ok("Newest quarter in the accounts: ends 2026-03-31." in P["7700003"]["texts"]["name"],
        "22.4 with accounts and no full pack: the newest quarter")
     # reader R1-R3
     for i, what in ((9, "R1 no Item 1A"), (11, "R2 PART I on the line"), (13, "R3 Items 1 and 2")):
@@ -337,7 +337,7 @@ def g_packs():
     ok(not PK.chance_info(t3, ["2025-12-31"])["margin"], "22.5 274 days within 10 only")
     t4 = [x if x[0] != "2025-06-30" else ("2025-06-21", 1, 0.1, 0.2, 0.1) for x in t]
     ok(PK.chance_info(t4, ["2025-12-31"])["margin"], "22.5 274 days within 10 (inside)")
-    ok(P["1001"]["info"]["accel"] == P["1001"]["info"]["margin"] is True, "22.5 the three packs carry the same lines")
+    ok(P["7700001"]["info"]["accel"] == P["7700001"]["info"]["margin"] is True, "22.5 the three packs carry the same lines")
     # 22.6
     again = PK.build(rows[1], STAND, new_sf())
     ok(again["sha"] == cok["sha"], "22.6 the same files give the same packs")
@@ -369,18 +369,18 @@ def g_packs():
     from qs.sec import SECClient
     cdir = os.path.join(TMP, "cache_min")
     s1 = SF.SecFacts(cdir, min_fetched="2000-01-01", client=SECClient("t t@example.com", fixtures_dir=FX))
-    s1.facts(1001)
-    p = os.path.join(cdir, "facts", "1001.json.gz")
+    s1.facts(7700001)
+    p = os.path.join(cdir, "facts", "7700001.json.gz")
     w = json.load(gzip.open(p, "rt"))
     w["fetched"], w["body"]["facts"] = "2001-01-01", {}
     with gzip.open(p, "wt") as f:
         json.dump(w, f)
     s2 = SF.SecFacts(cdir, min_fetched="2000-01-01", client=SECClient("t t@example.com", fixtures_dir=FX))
-    ok(s2.facts(1001)["facts"] == {}, "22.6 a cached file fetched on or after the day asked is read")
+    ok(s2.facts(7700001)["facts"] == {}, "22.6 a cached file fetched on or after the day asked is read")
     s3 = SF.SecFacts(cdir, min_fetched="2002-01-01", client=SECClient("t t@example.com", fixtures_dir=FX))
-    ok(s3.facts(1001)["facts"] != {}, "22.6 a cached file fetched before the day asked is fetched again")
-    ok(s3.facts(1001).get("subset_version") is not None, "secfacts stores the shape of facts_subset")
-    ok(s3.name_on(1000, "2026-08-31") == "Old Name 0 Corp" and s3.name_on(1000, "2026-09-01") == "Invented Devices 0 Inc",
+    ok(s3.facts(7700001)["facts"] != {}, "22.6 a cached file fetched before the day asked is fetched again")
+    ok(s3.facts(7700001).get("subset_version") is not None, "secfacts stores the shape of facts_subset")
+    ok(s3.name_on(7700000, "2026-08-31") == "Old Name 0 Corp" and s3.name_on(7700000, "2026-09-01") == "Invented Devices 0 Inc",
        "22.3 the earlier name holds up to the day of the change")
 
 
@@ -883,14 +883,14 @@ def g_score():
                                                 "2026-09-15", "2026-09-30", "2026-10-15", "2026-10-31", "2026-11-15",
                                                 "2026-11-30", "2026-12-15"], "23.5 the twelve periods")
     g = JS.size_groups([{"cik": str(k)} for k in range(19)])
-    ok(g["15"] == 1 and g["16"] == 2 and g["18"] == 2, "17.1 3 left join the last group? no: 3 left join (19 = 8+8+3)")
+    ok(g["15"] == 1 and g["16"] == 1 and g["18"] == 1 and g["7"] == 0, "17.1 19 = 8 + 11: 3 left join the last group of 8")
     g2 = JS.size_groups([{"cik": str(k)} for k in range(20)])
     ok(g2["16"] == 2 and g2["19"] == 2 and g2["15"] == 1, "17.1 4 to 7 left are a group")
     g3 = JS.size_groups([{"cik": str(k)} for k in range(17)])
     ok(g3["16"] == 1 and max(g3.values()) == 1, "17.1 1 to 3 left join the last group of 8")
     ok(set(JS.size_groups([{"cik": str(k)} for k in range(7)]).values()) == {0}, "17.1 fewer than 8: one group")
     rf = os.path.join(TMP, "returns")
-    make_returns(rf, rows, missing={"1010"}, haircut={"1011"})
+    make_returns(rf, rows, missing={"7700010"}, haircut={"7700011"})
     ret, rc = JS.window_returns(rows, STAND, rf)
     ok(rc["periods"] == 12 and rc["filled"] == 2, "22.17 / 24.3 twelve periods, two companies filled")
     # by hand: company 1010 (group 1) in 2026-09-15 gets the mean of its group's own returns
@@ -899,28 +899,28 @@ def g_score():
     acc = 1.0
     for d in sorted(per):
         f = per[d]
-        if "1010" in f:
-            acc *= 1 + f["1010"][0]
+        if "7700010" in f:
+            acc *= 1 + f["7700010"][0]
         else:
-            m = [f[c][0] for c in f if gr[c] == gr["1010"] and c != "1010" and f[c][1] != "haircut"]
+            m = [f[c][0] for c in f if gr[c] == gr["7700010"] and c != "7700010" and f[c][1] != "haircut"]
             acc *= 1 + sum(m) / len(m)
-    ok(abs(ret["1010"] - (acc - 1)) < 1e-12, "24.3 the fill: the mean of the other companies of its size group")
+    ok(abs(ret["7700010"] - (acc - 1)) < 1e-12, "24.3 the fill: the mean of the other companies of its size group")
     acc = 1.0
     for d in sorted(per):
         f = per[d]
-        if f["1011"][1] == "haircut":
-            m = [f[c][0] for c in f if gr[c] == gr["1011"] and c != "1011" and f[c][1] != "haircut"]
+        if f["7700011"][1] == "haircut":
+            m = [f[c][0] for c in f if gr[c] == gr["7700011"] and c != "7700011" and f[c][1] != "haircut"]
             acc *= 1 + sum(m) / len(m)
         else:
-            acc *= 1 + f["1011"][0]
-    ok(abs(ret["1011"] - (acc - 1)) < 1e-12, "24.3 the -30% stand-in is not a return of its own")
+            acc *= 1 + f["7700011"][0]
+    ok(abs(ret["7700011"] - (acc - 1)) < 1e-12, "24.3 the -30% stand-in is not a return of its own")
     acc = 1.0
     for d in sorted(per):
-        acc *= 1 + per[d]["1001"][0]
-    ok(abs(ret["1001"] - (acc - 1)) < 1e-12, "22.17 the product of (1 + period return) minus 1")
+        acc *= 1 + per[d]["7700001"][0]
+    ok(abs(ret["7700001"] - (acc - 1)) < 1e-12, "22.17 the product of (1 + period return) minus 1")
     exc = JS.excess(rows, ret)
     grp0 = [c for c in ret if gr[c] == 0]
-    ok(abs(exc["1001"] - (ret["1001"] - sum(ret[c] for c in grp0) / len(grp0))) < 1e-12,
+    ok(abs(exc["7700001"] - (ret["7700001"] - sum(ret[c] for c in grp0) / len(grp0))) < 1e-12,
        "23.5 excess = return minus the mean of its size group")
     os.remove(os.path.join(rf, "2026-11-15.json.gz"))
     ok(JS.window_returns(rows, STAND, rf)[0] is None, "24.2 periods that do not join: nothing is scored")
@@ -933,21 +933,21 @@ def g_score():
     ok(JS.t008_allowed(led, "2027-01-05", rf, rows)[0], "23.4 allowed once part 1 of 2026-12-31 is sealed")
     # 22.17 chances
     info = {"q_end": "2026-03-31", "q_growth": 0.0, "accel": True, "margin": True}
-    r = JS.resolve_chances(sf, "1001", info, STAND, TODAY)
+    r = JS.resolve_chances(sf, "7700001", info, STAND, TODAY)
     q = quarter_rev(1, 2026, 2) / quarter_rev(1, 2025, 2) - 1
     ok(r["state"] == "resolved" and r["accel"] == (1 if q > 0 else 0), "22.17 sales chance: next quarter's growth")
     info2 = dict(info, q_growth=10.0)
-    ok(JS.resolve_chances(sf, "1001", info2, STAND, TODAY)["accel"] == 0, "22.17 not higher: no")
+    ok(JS.resolve_chances(sf, "7700001", info2, STAND, TODAY)["accel"] == 0, "22.17 not higher: no")
     mg = quarter_margin(1, 2026, 2) > quarter_margin(1, 2025, 2)
     ok(r["margin"] == (1 if mg else 0), "22.17 margin chance: against the same quarter a year earlier")
-    ok(JS.resolve_chances(sf, "1001", info, STAND, "2026-08-30")["state"] == "pending",
+    ok(JS.resolve_chances(sf, "7700001", info, STAND, "2026-08-30")["state"] == "pending",
        "22.17 not before accounts filed before a later scan day")
-    ok(JS.resolve_chances(sf, "1001", info, STAND, "2026-08-31")["state"] == "resolved",
+    ok(JS.resolve_chances(sf, "7700001", info, STAND, "2026-08-31")["state"] == "resolved",
        "22.17 filed 2026-08-05: on file at the scan of 2026-08-31")
     far = {"q_end": "2027-06-30", "q_growth": 0.0, "accel": True, "margin": False}
-    ok(JS.resolve_chances(sf, "1001", far, "2027-06-30", "2030-01-01")["state"] == "unresolved",
+    ok(JS.resolve_chances(sf, "7700001", far, "2027-06-30", "2030-01-01")["state"] == "unresolved",
        "22.17 not on file seven scans after: unresolved")
-    ok(JS.resolve_chances(sf, "1001", {"accel": False, "margin": False}, STAND, TODAY)["state"] == "not asked",
+    ok(JS.resolve_chances(sf, "7700001", {"accel": False, "margin": False}, STAND, TODAY)["state"] == "not asked",
        "22.17 a chance not asked is not scored")
 
 
@@ -978,7 +978,7 @@ def g_t008():
     h, n = st.set_hash("%s/t008/%s" % (J.DESK, STAND))
     ok(res["sealed_sha"] == h and n == len(recs) + 1, "23.4 the sha256 of the sealed set")
     rf = os.path.join(TMP, "returns_t")
-    make_returns(rf, rows, missing={"1010"})
+    make_returns(rf, rows, missing={"7700010"})
     try:
         JS.t008_report(st, new_sf(), rows, rf, "2027-01-20")
         ok(False, "23.4 the report is refused before part 1 or 2027-01-31")
@@ -1021,8 +1021,8 @@ def g_t008():
     # 22.15 computability
     rws = [{"cik": str(k)} for k in range(10)]
     full10 = {str(k) for k in range(10)}
-    v8 = {str(k): k for k in range(8)}
-    ok(not JS.computable(v8, rws, full10), "22.15 80% but a half under half")
+    v4 = {str(k): k for k in range(4)}
+    ok(not JS.computable(v4, rws, {str(k) for k in range(5)}), "22.15 80% of the full packs but a half under half")
     v8b = {str(k): k for k in (0, 1, 2, 3, 5, 6, 7, 8)}
     ok(JS.computable(v8b, rws, full10), "22.15 80% and each half at least half")
     v7 = {str(k): k for k in (0, 1, 2, 5, 6, 7, 8)}
