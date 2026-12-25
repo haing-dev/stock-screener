@@ -353,6 +353,12 @@ def g_packs():
     ok(PK.reports([("10-K", "2025-04-05", "a", "d", "2024-12-31")], "2026-07-09")[0] is not None and
        PK.reports([("10-K", "2025-04-05", "a", "d", "2024-12-31")], "2026-07-10")[0] is None,
        "22.3 460 days before the scan day, inclusive")
+    ok(PK.reports([("10-K", "2026-03-01", "a", "d", "2025-12-31")], "2026-03-01")[0] is None and
+       PK.reports([("10-K", "2026-03-01", "a", "d", "2025-12-31")], "2026-03-02")[0] is not None,
+       "22.2 a 10-K filed on the scan day is not used (strict)")
+    D = {("2026-01-01", "2026-06-30"): 200.0, ("2026-01-01", "2026-03-31"): 90.0}
+    ok(SF.qval(D, date(2026, 6, 30)) == 110.0 and SF.qval(D, date(2026, 3, 31)) == 90.0,
+       "22.3 a six-month figure is not a quarter: cumulative minus the one a quarter earlier")
     # section 2 desk
     panel = {"companies": {"1": {"mc": 5e9, "px": 10, "adv": 3e6, "sic": "3674", "tk": "A"},
                            "2": {"mc": 5e9, "px": 4.99, "adv": 3e6, "sic": "3674"},
