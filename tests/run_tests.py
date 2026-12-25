@@ -1253,6 +1253,12 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "de
                     capture_output=True, text=True)
 check("desk feed smoke", _r.returncode == 0 and "DESK FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Judgment round of the desks (desks/secfacts, packs, ai, judge, judge_score, judge_cli; registration 22-23): invented
+# companies and a stub command line tool; planted-fault copies of each module must fail
+print("\nDesk judgment round (judge-1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_judge_smoke.py")], capture_output=True, text=True)
+check("desk judge smoke", _r.returncode == 0 and "DESK JUDGE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # B3 stage 1 data check (tools/bbgq/jobs/b3_datacheck_v2.py; docs/research/b3/STAGE1_DATA_CHECK.md): invented
 # workbooks / catalogs; counts and dates, planted states, planted values refused, seal and held-back tables never opened,
 # fail-closed inputs, the corrections M1-M4 / S1-S9 of CHECK_B3_DATACHECK_V1.md

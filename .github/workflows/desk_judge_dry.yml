@@ -1,0 +1,122 @@
+# Judgment round of the equity desks (registration sections 22 and 23; judge-1.0.0). BY HAND ONLY:
+#   gh workflow run desk_judge_dry.yml --ref main -f step=rehearsal [-f scan=YYYY-MM-DD] [-f budget=MINUTES]
+# step: packs | rehearsal | round | status | t008 | score-t008 (see desks/judge_cli.py).
+# Reads the Triage work cache (read only) and the SEC's files; keeps its SEC cache in its own Actions cache
+# (desk-judge-v1-). Every output is sealed with the site password and appended to branch desk-judge-store (never
+# force-pushed: a file is written once). A counts-only status goes to branch desk-judge-dry (force-pushed):
+#   git fetch origin desk-judge-dry && git show origin/desk-judge-dry:status.md
+# No schedule and no push trigger: committing this file starts nothing.
+name: Desk judgment (by hand)
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "packs, rehearsal, round, status, t008 or score-t008"
+        required: true
+        default: "rehearsal"
+      scan:
+        description: "month-end scan day (packs, round, status)"
+        required: false
+        default: ""
+      budget:
+        description: "minutes of calls in this run (the cost guard of 400 calls holds anyway)"
+        required: false
+        default: "200"
+concurrency:
+  group: desk-judge
+  cancel-in-progress: false
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: "1"
+      CLAUDE_CODE_VERSION: "2.1.353"
+      STEP: ${{ github.event.inputs.step }}
+      SCAN: ${{ github.event.inputs.scan }}
+      BUDGET: ${{ github.event.inputs.budget }}
+      DESK_JUDGE_STORE: ${{ github.workspace }}/store
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python packages, Claude Code at the pinned version
+        run: |
+          pip install -q -r requirements.txt
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" >/dev/null 2>&1
+          claude --version | tee judge_setup.log
+          echo "DESK_JUDGE_RUN_COUNTER=$RUNNER_TEMP/desk_judge_counter" >> "$GITHUB_ENV"
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-judge-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+      - name: Restore and keep the SEC cache of this workflow
+        uses: actions/cache@v4
+        with:
+          path: cache/desk_judge
+          key: desk-judge-v1-${{ github.run_id }}
+          restore-keys: |
+            desk-judge-v1-
+      - name: The store (branch desk-judge-store) and the ledger (branch desk-record), read without a token
+        run: |
+          if git clone -q --single-branch --branch desk-judge-store "https://github.com/${{ github.repository }}.git" store 2>/dev/null; then
+            echo "store: $(git -C store rev-list --count HEAD) commits"
+          else
+            git init -q -b desk-judge-store store; echo "store: new"
+          fi
+          git clone -q --depth 1 --single-branch --branch desk-record "https://github.com/${{ github.repository }}.git" ledger 2>/dev/null || mkdir -p ledger
+      - name: Run the step
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD || secrets.PORTAL_PASSWORD }}
+        run: |
+          set -o pipefail
+          if [ -z "$DESK_SITE_PASSWORD" ]; then echo "::error::no site password secret"; exit 1; fi
+          ARGS="$STEP --out judge_out/status.md --budget ${BUDGET:-200}"
+          if [ -n "$SCAN" ]; then ARGS="$ARGS --scan $SCAN"; fi
+          if [ "$STEP" = "score-t008" ]; then ARGS="$ARGS --ledger ledger"; fi
+          python -m desks.judge_cli $ARGS 2>&1 | tail -n 80 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' | tee judge_run.log
+      - name: Append the sealed files to branch desk-judge-store (never force-pushed)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd store
+          git add -A
+          if git diff --cached --quiet; then echo "store unchanged"; exit 0; fi
+          git -c user.name=desk-judge-bot -c user.email=desk-judge-bot@users.noreply.github.com commit -q -m "judge $STEP ${SCAN:-} run ${{ github.run_id }}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:desk-judge-store
+      - name: Counts-only status to branch desk-judge-dry
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/djs && cd /tmp/djs
+          { echo "# Desk judgment run ${{ github.run_id }} attempt ${{ github.run_attempt }}: step $STEP ${SCAN:-}"; echo "finished $(date -u '+%F %H:%M UTC'), store $(git -C $DESK_JUDGE_STORE rev-parse --short HEAD 2>/dev/null || echo none)"; echo '```';
+            { cat $GITHUB_WORKSPACE/judge_setup.log $GITHUB_WORKSPACE/judge_run.log 2>/dev/null || true; } | tail -n 100 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```'; } > status.md
+          B=desk-judge-dry
+          git init -q -b "$B" && git add status.md && git -c user.name=desk-judge-bot -c user.email=desk-judge-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$B:$B"
