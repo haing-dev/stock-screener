@@ -20,7 +20,7 @@ import re
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "packs-1.0.1"
+VERSION = "packs-1.0.2"
 WORDS = {"business": 1300, "competition": 500, "risk": 300, "mda": 1000, "mda_q": 900}
 MIN_BUSINESS = 800
 TENK_DAYS = 460
@@ -65,34 +65,21 @@ def _d(s):
 
 # ----------------------------------------------------------------------------------------- the desk (section 2)
 def zla_ranges():
-    import qs
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(qs.__file__)))     # the repository that holds qs/
-    p = os.path.join(repo, "tools", "equity", "verified", "sectors.py")
-    spec = importlib.util.spec_from_file_location("ver_sectors_judge", p)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m.RULES["ZLA"]["ranges"]
+    """rule ZLA's SIC ranges (desks/members.py, the one implementation of section 2)"""
+    from . import members as MB
+    return MB.zla_ranges()
 
 
 def desk(scan, panel=None):
-    """The hard-technology desk at a scan: companies of the Triage panel with a SIC code in rule ZLA, price $5 or
-    more, $2m or more traded a day, market value known. Ordered by market value, largest first; equal values: the
-    lower SEC number first (17.1). Each row: cik (str, no leading zeros), tk, nm, sic, grp, mc, dd."""
-    from qs.industry import in_ranges
+    """The hard-technology desk at a scan (section 2) by desks/members.py rows, the engine's own: Triage panel
+    companies with a SIC code in rule ZLA, price $5 or more, $2m or more a day, market value known; largest first,
+    equal values the lower SEC number first (17.1). Each row: cik (str, no leading zeros), tk, nm, sic, grp, mc, dd."""
+    from . import members as MB
     if panel is None:
         from triage import panel as PN
         panel = PN.load(scan) or {}
-    rng = zla_ranges()
-    rows = []
-    for cik, r in (panel.get("companies") or {}).items():
-        if not r.get("mc") or r.get("px") is None or r["px"] < 5 or (r.get("adv") or 0) < 2e6:
-            continue
-        hit = in_ranges(r.get("sic"), rng)
-        if hit:
-            rows.append({"cik": str(int(cik)), "tk": r.get("tk"), "nm": r.get("nm"), "sic": r.get("sic"),
-                         "grp": hit[2], "mc": r["mc"], "dd": r.get("dd")})
-    rows.sort(key=lambda r: (-r["mc"], int(r["cik"])))
-    return rows
+    return [{k: r.get(k) for k in ("cik", "tk", "nm", "sic", "grp", "mc", "dd")}
+            for r in MB.rows(panel.get("companies") or {})]
 
 
 def halves(rows):

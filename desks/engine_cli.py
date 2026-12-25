@@ -40,7 +40,7 @@ CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md
 ZLA_FILE = os.path.join(ROOT, "tools", "equity", "verified", "sectors.py")
 CODE = ["desks/engine_cli.py", "desks/combine.py", "desks/book.py", "desks/figures.py", "desks/drivers.py",
         "desks/ledger.py", "desks/feed.py", "desks/registry.json",
-        "desks/secfacts.py", "desks/judge.py", "desks/packs.py", "desks/ai.py",     # merge: part 1 reads through them "screens/ver.py", "screens/base.py",
+        "desks/secfacts.py", "desks/judge.py", "desks/packs.py", "desks/ai.py", "desks/members.py",     # merge: part 1 reads through them "screens/ver.py", "screens/base.py",
         "screens/kan.py", "screens/run.py", "qs/extract.py", "qs/pit.py", "qs/metrics.py", "qs/portal.py",
         "tools/equity/verified/sectors.py"]
 DESKS = {"hardtech": "ZLA"}
@@ -330,24 +330,16 @@ def periods_of(rr, s0, s1):
 
 # ------------------------------------------------------------------------------------------------- the desk
 def zla_ranges():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("desk_sectors_engine", ZLA_FILE)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return [tuple(r) for r in m.RULES["ZLA"]["ranges"]]
+    """rule ZLA's SIC ranges (desks/members.py, the one implementation of section 2)"""
+    from . import members as MB
+    return MB.zla_ranges()
 
 
 def desk_rows(companies):
-    """section 2: panel companies with a SIC code in rule ZLA, price $5+, $2m+ a day, market value known"""
-    from qs.industry import in_ranges
-    from screens.run import base_rows
-    rng = zla_ranges()
-    out = []
-    for r in base_rows(companies):
-        hit = in_ranges(r.get("sic"), rng)
-        if hit:
-            out.append(dict(r, grp=hit[2]))
-    return out
+    """section 2: panel companies with a SIC code in rule ZLA, price $5+, $2m+ a day, market value known
+    (desks/members.py rows, which the judgment round's packs use too)"""
+    from . import members as MB
+    return MB.rows(companies)
 
 
 # ------------------------------------------------------------------------------------------------- judgment

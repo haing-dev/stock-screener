@@ -1181,6 +1181,8 @@ MUTANTS = [
      "        if man.get(\"scan\") != fscan or sig.get(\"scan\") != fscan", "        if False"),
     ("desks/engine_cli.py", "events of another run read (merge)",
      "        if man.get(\"files\", {}).get(\"events.json.gz\") != sha_file(p):", "        if False:"),
+    ("desks/members.py", "desk order: equal values, higher number first (round 2)",
+     "out.sort(key=lambda r: (-r[\"mc\"], int(r[\"cik\"])))", "out.sort(key=lambda r: (-r[\"mc\"], -int(r[\"cik\"])))"),
     ("desks/drivers.py", "200 days ignored", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days <= IN_DAYS]", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days]"),
     ("desks/book.py", "size thirds in place of groups of 8", "        g = i // GROUP + 1\n        if full and rest and rest <= 3 and g > full:\n            g = full\n        out[c] = g", "        out[c] = 3 * i // n + 1"),
     ("desks/book.py", "16 hex digits read in another order", "    return int(hashlib.sha256(t.encode(\"ascii\")).hexdigest()[:16], 16)", "    return int.from_bytes(hashlib.sha256(t.encode(\"ascii\")).digest()[:8], \"little\")"),

@@ -1166,9 +1166,13 @@ MUT = {
          'return donor_pack["parts"]["header"] + "\\n\\n" + p["lines"]'),
         ("second judge 1 in 4", 'int(order_key("second", scan, cik), 16) % 5 == 0', 'int(order_key("second", scan, cik), 16) % 4 == 0'),
         ("halves: smaller half takes the odd", 'k = (len(rows) + 1) // 2', 'k = len(rows) // 2'),
-        ("desk price floor 4", 'r["px"] < 5', 'r["px"] < 4'),
         ("scan day in the header", 'head = plain(header(name, row.get("tk"), row.get("grp")))',
          'head = plain(header(name, row.get("tk"), row.get("grp")) + " " + scan)'),
+    ]),
+    "desks/members.py": (["G_PACKS"], [                                       # section 2, one implementation (round 2)
+        ("a company outside ZLA kept", 'hit = in_ranges(r.get("sic"), rng)\n', 'hit = in_ranges(r.get("sic"), rng) or (0, 0, "x")\n'),
+        ("equal values: higher number first", 'out.sort(key=lambda r: (-r["mc"], int(r["cik"])))',
+         'out.sort(key=lambda r: (-r["mc"], -int(r["cik"])))'),
     ]),
     "desks/ai.py": (["G_AI", "G_ROUND"], [
         ("effort high", 'EFFORT = "medium"', 'EFFORT = "high"'),
