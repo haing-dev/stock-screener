@@ -293,6 +293,43 @@ def t_sales_reading(raw, scan, r):
     ok(DR.sales_reading(late, scan)[2] == rd[2], "21.1 (merge) a quarter of sales filed on the scan day is not read")
 
 
+def t_feed_reader():
+    """24.21 (d), 24.20 (merge): the real Inputs.feed / feed_events on files in the feed's own layout (desks/run.py
+    writes them so; tests/desk_feed_smoke.py e2e_engine_reads runs it on a real run of the feed)"""
+    from desks import run as FR
+    from desks import sec13f as S13
+    out = os.path.join(TMP, "feed_out")
+    os.makedirs(out, exist_ok=True)
+    t = "2027-01-31"
+    sig = {"scan": t, "version": "feed-1.3.1", "P2": "x", "signals": {DESK[0]: {"P1": [1, 2, 2]}}}
+    ev = [["m1", "2026-09-30", DESK[0], 0.02, "new1", "2027-01-30"]]
+    S13.write_gz(os.path.join(out, "signals_%s.json.gz" % t), sig)
+    S13.write_gz(os.path.join(out, "events.json.gz"), ev)
+    S13.write_gz(os.path.join(out, "status.json.gz"), {"complete": True, "info": {"scan": t}})
+    man = {"scan": t, "version": "feed-1.3.1", "feed_sha256": "f" * 64, "made": "2027-02-01",
+           "files": {n: E.sha_file(os.path.join(out, n)) for n in ("signals_%s.json.gz" % t, "events.json.gz")}}
+    with open(os.path.join(out, "manifest_%s.json" % t), "w") as f:
+        json.dump(man, f)
+    keep = FR.OUT
+    FR.OUT = out
+    try:
+        rd = E.Inputs.__new__(E.Inputs)
+        got, files = rd.feed(t)
+        ok(got == sig["signals"] and files.get("feed.py") == "f" * 64, "24.21 (d) (merge) a complete output is read")
+        ok(rd.feed_events(t) == ev, "24.20 (merge) the events of the output's run are read")
+        S13.write_gz(os.path.join(out, "status.json.gz"), {"complete": False, "info": {"scan": t}})
+        ok(rd.feed(t)[0] is None, "24.21 (d) (merge) the feed's last run for the day incomplete: not complete")
+        S13.write_gz(os.path.join(out, "status.json.gz"), {"complete": False, "info": {"scan": "2027-02-28"}})
+        ok(rd.feed(t)[0] == sig["signals"], "24.21 (d) (merge) an incomplete run for another day changes nothing")
+        S13.write_gz(os.path.join(out, "events.json.gz"), ev + ev)
+        ok(rd.feed_events(t) is None, "24.20 (merge) events.json.gz of another run: refused for the count")
+        with open(os.path.join(out, "manifest_%s.json" % t), "w") as f:
+            json.dump(dict(man, scan="2027-02-28"), f)
+        ok(rd.feed(t)[0] is None, "24.21 (d) (merge) a manifest of another day: not the day's output")
+    finally:
+        FR.OUT = keep
+
+
 def own_deal(groups, score, k):
     """the test's own copy of 18.2 / 24.15"""
     num = lambda c: int(hashlib.sha256(("desk-random-book|hardtech|%d|%d" % (k, int(c))).encode()).hexdigest()[:16], 16)  # noqa: E731
@@ -1117,6 +1154,12 @@ MUTANTS = [
     ("desks/drivers.py", "90% read rule dropped", "        if n_desk == 0 or n_read < READ_SHARE * n_desk:", "        if n_desk == 0:"),
     ("desks/drivers.py", "sales line apart from the pack's (merge)", "        line, D, rows = SF.sales_table(sub, cd)",
      "        line, D, rows = SF.sales_table(sub, cd, fallback=not SF.SALES_FALLBACK)"),
+    ("desks/engine_cli.py", "feed status not read (merge)",
+     "            if (st.get(\"info\") or {}).get(\"scan\") == fscan and not st.get(\"complete\"):", "            if False:"),
+    ("desks/engine_cli.py", "feed day inside the files not compared (merge)",
+     "        if man.get(\"scan\") != fscan or sig.get(\"scan\") != fscan", "        if False"),
+    ("desks/engine_cli.py", "events of another run read (merge)",
+     "        if man.get(\"files\", {}).get(\"events.json.gz\") != sha_file(p):", "        if False:"),
     ("desks/drivers.py", "200 days ignored", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days <= IN_DAYS]", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days]"),
     ("desks/book.py", "size thirds in place of groups of 8", "        g = i // GROUP + 1\n        if full and rest and rest <= 3 and g > full:\n            g = full\n        out[c] = g", "        out[c] = 3 * i // n + 1"),
     ("desks/book.py", "16 hex digits read in another order", "    return int(hashlib.sha256(t.encode(\"ascii\")).hexdigest()[:16], 16)", "    return int.from_bytes(hashlib.sha256(t.encode(\"ascii\")).digest()[:8], \"little\")"),
@@ -1208,7 +1251,8 @@ def main():
         print(len(es), hashlib.sha256(jd(es).encode()).hexdigest())
         return 0
     try:
-        for t in (t_combine, t_figures, t_drivers, t_book, t_ledger, t_registry, t_accounts, t_cli_and_workflow, t_end_to_end):
+        for t in (t_combine, t_figures, t_drivers, t_feed_reader, t_book, t_ledger, t_registry, t_accounts, t_cli_and_workflow,
+                  t_end_to_end):
             t()
     except Exception as ex:  # noqa: BLE001
         import traceback

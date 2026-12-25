@@ -146,7 +146,11 @@ class Inputs:
 
     def feed(self, fscan):
         """(signals {company: {signal: [1, events, pickers]}}, {file: sha256}) of the feed's output for the day fscan
-        (feed_day of the scan), or (None, reason)."""
+        (feed_day of the scan), or (None, reason). The output counts (24.21 (d): there and complete by the feed's own
+        rule, desks/run.py) only when: the signal file and its manifest for fscan exist; both name fscan as their
+        scan date and the same feed version; the signal file's sha256 is the manifest's; and the feed's last status
+        is not an incomplete run for that same day (a later incomplete run of the day stands above an earlier output).
+        The feed's code sha256 from its manifest is returned under 'feed.py' for the manifest of part 1."""
         from desks import run as FR
         sp = os.path.join(FR.OUT, "signals_%s.json.gz" % fscan)
         mp = os.path.join(FR.OUT, "manifest_%s.json" % fscan)
@@ -158,13 +162,29 @@ class Inputs:
             return None, "the feed's signal file does not match its manifest"
         with gzip.open(sp, "rt") as f:
             sig = json.load(f)
-        return sig.get("signals") or {}, {os.path.basename(sp): sha_file(sp), os.path.basename(mp): sha_file(mp)}
+        if man.get("scan") != fscan or sig.get("scan") != fscan or man.get("version") != sig.get("version"):
+            return None, "the feed's output does not name the day %s (or its version differs)" % fscan
+        stp = os.path.join(FR.OUT, "status.json.gz")
+        if os.path.exists(stp):
+            with gzip.open(stp, "rt") as f:
+                st = json.load(f)
+            if (st.get("info") or {}).get("scan") == fscan and not st.get("complete"):
+                return None, "the feed's last run for %s is incomplete" % fscan
+        return sig.get("signals") or {}, {os.path.basename(sp): sha_file(sp), os.path.basename(mp): sha_file(mp),
+                                          "feed.py": man.get("feed_sha256")}
 
     def feed_events(self, fscan):
-        """the feed's event rows (manager, q, company, weight, kind, filed, ...) of its last run, for 24.20's count"""
+        """the feed's event rows (manager, q, company, weight, kind, filed, ...) of the run that made the output for
+        fscan, for 24.20's count; None when events.json.gz (one file for all scans) is not the one the manifest of
+        fscan lists"""
         from desks import run as FR
         p = os.path.join(FR.OUT, "events.json.gz")
-        if not os.path.exists(p):
+        mp = os.path.join(FR.OUT, "manifest_%s.json" % fscan)
+        if not (os.path.exists(p) and os.path.exists(mp)):
+            return None
+        with open(mp) as f:
+            man = json.load(f)
+        if man.get("files", {}).get("events.json.gz") != sha_file(p):
             return None
         with gzip.open(p, "rt") as f:
             return json.load(f)
@@ -465,7 +485,10 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
         cannot[sid] = "P2 cannot be computed (no picker record from public data yet)"
     after_d = None
     if fday > scan:
-        ev = inputs.feed_events(fday) or []
+        ev = inputs.feed_events(fday)
+        if ev is None:
+            raise Refused("the feed's events are not those of its output for %s: the count of 24.20 cannot be made"
+                          % fday)
         after_d = after_scan_day(ev, desk, scan, fday)
 
     # sector drivers (21)
@@ -576,6 +599,8 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     lines = {
         "kind": "scan", "engine": VERSION, "panel_sha256": _sha_or_none(inputs.panel_path(scan)),
         "return_files": dict(sorted(rr.read.items())), "feed_files": feed_files,
+        "feed_code_registered": (feed_files.get("feed.py") == next(
+            (e["code"]["sha256"] for e in entries if e["id"] == "P1n" and e.get("code")), None)),
         "counts": {"companies": len(desk), "size_groups": len(set(groups.values())),
                    "accounts read": n_acc, "company-facts files read": n_read,
                    "with family score": {f: (len(desk) if comb["family"][f] is not None else 0) for f in C.FAMILIES},

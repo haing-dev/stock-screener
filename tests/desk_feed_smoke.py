@@ -2058,10 +2058,54 @@ IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_gua
       ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
       e2e_131_faults]
+def e2e_engine_reads(B):
+    """24.21 (d), 24.20 (merge): the desk engine reads THIS feed's real output files and status (desks/engine_cli.py
+    Inputs.feed / feed_events), not a stand-in: a complete run counts; a later incomplete run of the same day does
+    not; a file changed after the run does not; events of another scan's run are refused for the count of 24.20"""
+    from desks import engine_cli as EC_
+    from desks import run as RUNREAL
+    R = B.R
+    set_root(R, os.path.join(SCR, "e2e_engine_%d" % next(_NB)))
+    st, _log, _ = run_feed(B, PAGES)
+    ok(st["complete"], "engine reads: the feed run completes")
+    keep = RUNREAL.OUT
+    RUNREAL.OUT = R.OUT
+    try:
+        reader = EC_.Inputs.__new__(EC_.Inputs)
+        sig, files = reader.feed(SCAN)
+        real = B.S.read_gz(os.path.join(R.OUT, "signals_%s.json.gz" % SCAN))["signals"]
+        ok(sig == real and files.get("feed.py") == R.sha256(SRC) and "manifest_%s.json" % SCAN in files,
+           "24.21 (d) the engine reads the complete output of the day, with the feed's code sha256")
+        ok(reader.feed("2025-10-31")[0] is None, "24.21 (d) no output for another day: not there")
+        ev = reader.feed_events(SCAN)
+        ok(ev is not None and len(ev) == len(B.S.read_gz(os.path.join(R.OUT, "events.json.gz"))),
+           "24.20 the events of the run that made the day's output are read")
+        # a later incomplete run of the same day (the feed's own status record) stands above the earlier output
+        stp = os.path.join(R.OUT, "status.json.gz")
+        good = B.S.read_gz(stp)
+        B.S.write_gz(stp, {"complete": False, "info": dict(good["info"], missing=["CUSIPs still to look up: 1"])})
+        ok(reader.feed(SCAN)[0] is None, "24.21 (d) the feed's last run for the day is incomplete: not complete")
+        B.S.write_gz(stp, {"complete": False, "info": dict(good["info"], scan="2025-12-31")})
+        ok(reader.feed(SCAN)[0] == real, "24.21 (d) an incomplete run for ANOTHER day leaves this day's output")
+        B.S.write_gz(stp, good)
+        # events.json.gz is one file for all scans: another run's events are not those of this output
+        evp = os.path.join(R.OUT, "events.json.gz")
+        B.S.write_gz(evp, [["m", "2025-09-30", "1", 0.02, "new1", "2025-11-14"]])
+        ok(reader.feed_events(SCAN) is None and reader.feed(SCAN)[0] == real,
+           "24.20 events of another run are refused for the count; the signals still count")
+        # a signal file changed after the run
+        spath = os.path.join(R.OUT, "signals_%s.json.gz" % SCAN)
+        B.S.write_gz(spath, {"scan": SCAN, "version": F.VERSION, "signals": {}})
+        ok(reader.feed(SCAN)[0] is None, "24.21 (d) a signal file that is not the manifest's: not complete")
+    finally:
+        RUNREAL.OUT = keep
+
+
 REAL = Bundle(S, I, RUN)
 for g in SC + IC + EC:
     g(REAL)
-print("3. sources, company cache, end to end (fake SEC / OpenFIGI): OK (%d cases)" % len(SC + IC + EC))
+e2e_engine_reads(REAL)
+print("3. sources, company cache, end to end (fake SEC / OpenFIGI): OK (%d cases + engine reads)" % len(SC + IC + EC))
 
 
 # ------------------------------------------------------------------------------------------------- 4b. workflow
