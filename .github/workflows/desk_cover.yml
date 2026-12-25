@@ -1,0 +1,70 @@
+name: Desk cover check (by hand)
+# Counts-only reading aid for the hard-technology desk (tools/equity/desk_cover/cover.py): how many of the desk's
+# companies have each figure form, each account line, a readable annual and quarterly report, monthly returns on
+# file. No company, ticker, return or figure of a single company is printed or written. The Triage work cache is
+# restored read only. Nothing is deployed. Output: branch 'desk-cover' (status.md).
+on:
+  workflow_dispatch:
+    inputs:
+      scans:
+        description: "scan dates, space separated (empty: 2026-06-30 and the newest)"
+        required: false
+        default: ""
+      text:
+        description: "1 = also read the filings' text (SEC fetches), 0 = accounts only"
+        required: false
+        default: "1"
+
+concurrency:
+  group: desk-cover
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+      SCANS: ${{ github.event.inputs.scans }}
+      DESK_COVER_TEXT: ${{ github.event.inputs.text }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-cover-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Cover check
+        shell: bash
+        run: |
+          set -o pipefail
+          python tools/equity/desk_cover/cover.py cover_out $SCANS 2>&1 | tail -n 120 > cover.log || true
+          mkdir -p cover_out
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat cover_out/status.md 2>/dev/null || { echo "no status; log tail:"; tail -n 40 cover.log | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[mail]/g'; }; } > cover_out/out.md
+          mv cover_out/out.md cover_out/status.md
+          cd cover_out
+          git init -q -b desk-cover
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add status.md
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "cover ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" desk-cover
