@@ -1215,7 +1215,28 @@ def g_t008():
            "23.4 the desk formed again must be the desk sealed with the packs: refused, nothing written (check S9)")
     old = JS.MEM_N
     JS.MEM_N = 30
+    # round 3 (re-read SHOULD 5): a failure before the end writes no "scored once" record and returns nothing
+    oe = JS.excess
+    JS.excess = lambda *a: (_ for _ in ()).throw(RuntimeError("invented failure"))
+    try:
+        JS.t008_report(st, new_sf(), rows, rf, TODAY)
+        ok(False, "23.4 (round 3) a failed scoring writes no record")
+    except RuntimeError:
+        ok(not [n for n in st.listdir("%s/t008/score" % J.DESK) if n.endswith(".bin")],
+           "23.4 (round 3) a failed scoring writes no record (the run can be made again)")
+    finally:
+        JS.excess = oe
+    # round 3 (re-read SHOULD 3): the scoring code's sha256 covers judge.py and packs.py too
+    ok({"judge_score.py", "judge.py", "packs.py", "secfacts.py"} <= set(JS.SCORING_FILES),
+       "23.4 (round 3) the scoring code's sha256 covers judge_score, judge, packs and secfacts")
+    _h = hashlib.sha256()
+    for _n in JS.SCORING_FILES:
+        _h.update(("%s %s\n" % (_n, hashlib.sha256(open(os.path.join(os.path.dirname(JS.__file__), _n), "rb").read())
+                                 .hexdigest())).encode())
+    ok(JS.code_sha() == _h.hexdigest(), "23.4 (round 3) the scoring code's sha256 is taken over every one of those files")
     lines = JS.t008_report(st, new_sf(), rows, rf, TODAY, pilot_ciks={r["cik"] for r in rows[:20]})
+    rec1 = st.read("%s/t008/score/run_01.bin" % J.DESK)
+    ok(rec1.get("report") == lines and rec1.get("ended"), "23.4 (round 3) the record holds the report, written at the end")
     JS.MEM_N = old
     txt = "\n".join(lines)
     ok("scoring code sha256 %s: same as at the calls" % JS.code_sha() in txt and
@@ -1530,6 +1551,9 @@ MUT = {
         ("fill with zero", '            acc[c] *= 1 + (sum(mates) / len(mates) if mates else allm)', '            acc[c] *= 1.0'),
         ("fill includes itself", 'if groups[x] == groups[c] and x != c and x in own]', 'if groups[x] == groups[c] and x in own] + [0.0]'),
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
+        ("scored-once record written before the computing (round 3)", '    started = J.iso(J.utc_now())\n',
+         '    started = J.iso(J.utc_now())\n    store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1), {"started": started})\n'),
+        ("scoring code hash over judge_score.py only (round 3)", '    for n in SCORING_FILES:\n', '    for n in SCORING_FILES[:1]:\n'),
         ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
         ("allowed from the scan's limit day (addendum)", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),

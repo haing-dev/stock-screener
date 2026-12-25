@@ -20,7 +20,7 @@ from . import figures as FG
 from . import judge as J
 from . import packs as PK
 
-VERSION = "judge-1.0.2"
+VERSION = "judge-1.0.3"
 MIN_LINE = 20
 BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7
@@ -41,9 +41,19 @@ OPENING = ("This is a description, not a test. It covers one half-year, in which
 F_IDS = ("F1", "F2", "F3")       # the weighted composites of section 20; forms and minimum counts: desks/figures.py
 
 
+SCORING_FILES = ("judge_score.py", "judge.py", "packs.py", "secfacts.py", "figures.py", "combine.py", "members.py",
+                 "days.py")         # round 3 (re-read SHOULD 3): every desks file the scoring runs through
+
+
 def code_sha():
-    with open(os.path.abspath(__file__), "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    """the scoring code's identity, kept at the calls and printed at the scoring: sha256 over the sha256 of each file
+    of SCORING_FILES, in that order"""
+    h = hashlib.sha256()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for n in SCORING_FILES:
+        with open(os.path.join(here, n), "rb") as f:
+            h.update(("%s %s\n" % (n, hashlib.sha256(f.read()).hexdigest())).encode())
+    return h.hexdigest()
 
 
 def _d(s):
@@ -431,8 +441,7 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     runs = [n for n in store.listdir("%s/t008/score" % desk) if n.endswith(".bin")]
     if runs and not repeat:
         raise SystemExit("T008 has been scored once; a repeat after a fault needs --repeat REASON (it is logged)")
-    store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1),
-                {"started": J.iso(J.utc_now()), "repeat_reason": repeat, "code_sha": code_sha()})
+    started = J.iso(J.utc_now())
     stand = J.T008_STAND
     packs = pk["packs"]
     full = {c for c, p in packs.items() if p["sha"]["full"]}
@@ -555,6 +564,11 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     aside = [ln for m, ln in tagged if not all(passed.get(x) for x in m)]
     if aside:
         L += ["", "## set aside"] + aside
+    # 23.4 "made once": the record is written only now, with the report, after everything is computed (round 3,
+    # re-read SHOULD 5); a failure before this point writes nothing and returns no line
+    store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1),
+                {"started": started, "ended": J.iso(J.utc_now()), "repeat_reason": repeat, "code_sha": code_sha(),
+                 "report": L})
     return L
 
 
