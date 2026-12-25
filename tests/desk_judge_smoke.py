@@ -609,7 +609,8 @@ def g_round():
     except Exception:  # noqa: BLE001
         ok(True, "22.23 the wrong password opens nothing")
     try:
-        st.write("%s/round/%s/packs.bin" % (J.DESK, RSCAN), {})
+        st.write("x/once.bin", {})
+        st.write("x/once.bin", {})
         ok(False, "22.23 the store is append-only")
     except FileExistsError:
         ok(True, "22.23 the store is append-only")
@@ -838,7 +839,8 @@ def g_rehearsal():
     ok(seats == {"judge": 12, "second": 12, "name": 12, "figures": 12, "decoy": 2}, "22.21 the 50 calls by seat")
     pk = st.read("%s/rehearsal/%s/packs.bin" % (J.DESK, STAND))["packs"]
     order = sorted(rows, key=lambda r: hashlib.sha256(("rehearsal|%s" % r["cik"]).encode()).hexdigest())
-    twelve = [r["cik"] for r in order if r["cik"] in pk and pk[r["cik"]]["sha"]["full"]][:12]
+    nofull = {str(cik_of(i)) for i in (3, 5, 7)}
+    twelve = [r["cik"] for r in order if r["cik"] not in nofull][:12]
     ok(sorted({r["cik"] for r in recs if r["seat"] == "judge"}) == sorted(twelve),
        "22.21 the first 12 with a full pack in the order of sha256('rehearsal|' + SEC number)")
     ok({r["cik"] for r in recs if r["seat"] == "name"} == set(twelve), "22.21 both shadows on the same 12")
@@ -947,6 +949,9 @@ def g_score():
     far = {"q_end": "2027-06-30", "q_growth": 0.0, "accel": True, "margin": False}
     ok(JS.resolve_chances(sf, "7700001", far, "2027-06-30", "2030-01-01")["state"] == "unresolved",
        "22.17 not on file seven scans after: unresolved")
+    ok(JS.resolve_chances(sf, "7700001", info, "2026-01-31", TODAY)["state"] == "resolved" and
+       JS.resolve_chances(sf, "7700001", info, "2025-12-31", TODAY)["state"] == "unresolved",
+       "22.17 on file at the seventh scan after: resolved; only at the eighth: unresolved")
     ok(JS.resolve_chances(sf, "7700001", {"accel": False, "margin": False}, STAND, TODAY)["state"] == "not asked",
        "22.17 a chance not asked is not scored")
 
@@ -1065,7 +1070,7 @@ def g_frozen():
 
 def g_files():
     wf = open(os.path.join(ROOT, ".github", "workflows", "desk_judge_dry.yml")).read()
-    ok("schedule" not in wf and "workflow_dispatch" in wf and "push:" not in wf, "workflow: by hand only")
+    ok("schedule:" not in wf and "workflow_dispatch" in wf and "\n  push:" not in wf, "workflow: by hand only")
     for k in ("step:", "scan:", "budget:"):
         ok(k in wf, "workflow input %s" % k)
     ok("desk-judge-v1-" in wf and "actions/cache/restore@v4" in wf and "tri-v1-" in wf,
@@ -1079,6 +1084,10 @@ def g_files():
     ok("CLAUDE_CODE_VERSION" in wf and "npm install -g" in wf, "workflow installs the pinned tool")
     ok("--force" not in wf.split("desk-judge-store")[0][-400:] and "push -q -f" not in
        wf.split("desk-judge-store")[0][-300:], "workflow: the store branch is never force-pushed")
+    h = subprocess.run([sys.executable, "-m", "desks.judge_cli", "--help"], capture_output=True, text=True,
+                       cwd=sys.path[0])
+    ok(all(c in h.stdout for c in ("packs", "rehearsal", "round", "status", "t008", "score-t008")),
+       "cli: the commands of the brief")
     rt = open(os.path.join(ROOT, "tests", "run_tests.py")).read()
     ok("desk_judge_smoke.py" in rt, "run_tests runs this smoke")
 
@@ -1182,7 +1191,8 @@ MUT = {
         ("random number read low digit first", 'hexdigest()[:16], 16)', 'hexdigest()[:16][::-1], 16)'),
     ]),
     "desks/judge_cli.py": (["G_FILES"], [
-        ("cli missing", '    main()', '    pass'),
+        ("a command missing", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"]',
+         'choices=["packs", "rehearsal", "round", "status", "t008", "close"]'),
     ]),
 }
 
@@ -1224,7 +1234,7 @@ def mutants():
                 r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); sys.path.insert(1, %r); "
                                     "import desks.judge_cli as C; print(C.__doc__ is not None); "
                                     "C.main(['--help'])" % (pr, ROOT)], capture_output=True, text=True)
-                hit = "usage:" not in r.stdout
+                hit = "score-t008" not in r.stdout
             else:
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), "--pkgroot", pr, "--groups",
                                     ",".join(groups)], capture_output=True, text=True, timeout=900)

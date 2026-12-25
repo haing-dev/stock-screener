@@ -60,7 +60,9 @@ def _d(s):
 
 # ----------------------------------------------------------------------------------------- the desk (section 2)
 def zla_ranges():
-    p = os.path.join(ROOT, "tools", "equity", "verified", "sectors.py")
+    import qs
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(qs.__file__)))     # the repository that holds qs/
+    p = os.path.join(repo, "tools", "equity", "verified", "sectors.py")
     spec = importlib.util.spec_from_file_location("ver_sectors_judge", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
