@@ -507,3 +507,13 @@ ref_r3.py, ref_r.py, ref_r_e.py).
 18.8 After the forward purchase study's report has been read, a change to section 17 or 18 is a counted change:
 a referee's note first, and the user's yes where it changes a reading (section 12). If a label is ever to move a
 weight or a decision, the bars of 18.4 are set again by a stated rate on no-skill data first.
+
+## 19. The start, as the study's report gives it (2026-12-25; a record, not a change)
+The forward purchase study's report was read on 2026-12-25 at 03:29:43 UTC, after sections 17 and 18 were on
+origin/main (FORWARD_PURCHASE_STUDY_RESULT_2026-12-25.md, section 0). Its section 8 reading is case A: an edge is
+shown for purchases of specialists in their home sector (+2.77% a year over similar stocks, t 2.69, both halves
+positive) and not for purchases of the top third by earlier record (+0.82%, t 0.89). By section 5 and 16.8 the
+starting weights are: purchases 40, all on P1n; figures 40; judgment 10; sector drivers 10. P2n is recorded at
+weight zero. From this reading on, a change to a registered definition that touches purchases is a counted change
+with a referee's note first, and the user's yes where it changes a reading (section 12, 16.9, 18.8).
+

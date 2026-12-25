@@ -1467,4 +1467,20 @@ concentrated 13F filers, 2010-2025, with investors chosen by rules that look onl
    (d) `eq_wf_v1` queued 2026-12-25 01:54, read back identical; the runner started it at 02:01. Its result file is
        not read before OPEN-W and OPEN-R of the system registration are registered (its 16.10); the proposal for
        both (newsys/PROPOSAL_OPEN_W_R_2026-12-25.md, section 0) says so, and so does the referee's brief.
+7. Result (2026-12-25; newsys/FORWARD_PURCHASE_STUDY_RESULT_2026-12-25.md; report kept as
+   newsys/study_run/eq_wf_v1_report.txt, counts and pooled statistics only, sha256 e3f45ec9e900...8decd8).
+   (a) One run of `eq_wf_v1`: started 2026-12-25 02:01 UTC, result file dated 02:03:12 UTC, 66 seconds on WRDS, eq_wf
+       1.0.3 (the report prints its own sha256 6f974c79...ec8a), eq_rev 1.1.0 imported, every input cut at 2025-12-31.
+   (b) Read by the lead at 03:29:43 UTC, after commit 1fc91c8736b4 (03:29:28 UTC) had put the system registration
+       v1.4 on origin/main (its 17.0 has the full account of what was staged before).
+   (c) Sample: 283,808 filer-quarters, 120,719 pass the book test, 81,600 picker quarters, 158,733 new 1% purchases
+       by 3,395 pickers over 52 purchase quarter-ends, 149,770 exits.
+   (d) Deciding reading (spec section 8). S-own: +2.77% a year, t 2.69, 165 months, halves +1.41 / +4.15: EDGE
+       SHOWN. R-top: +0.82% a year, t 0.89, 141 months, halves +0.54 / +1.12: edge not shown. CASE A: purchases
+       start at 40 (all on the specialist signal), figures 40, judgment 10, sector drivers 10.
+   (e) Described, deciding nothing: all pickers +0.99% (t 1.96); non-specialists +0.73%; the bottom third by
+       earlier record +1.31% against the top third's +0.82%; the hindsight roster +6.74% (t 4.01), 5.9 points a year
+       above the rule that could have been applied at the time; specialists' purchases minus their exits +1.68%
+       (t 2.74); by home sector the technology line is +1.84% (t 0.92).
+   (f) No second look with other thresholds was made, and none may be without a new registration (spec section 8).
 

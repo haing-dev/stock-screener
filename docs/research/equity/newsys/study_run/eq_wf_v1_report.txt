@@ -1,0 +1,121 @@
+﻿=== WRDSQ REPORT v1.0.7 | job eq_wf_v1 | 2026-12-24 21:02 | metadata and results only ===
+
+## 1. python
+eq_wf-1.0.3 report   sha256 of this file: 6f974c7907300b5130688355925fc4f7f805cd0e79fa231d30c2bcf11750ec8a
+spec docs/research/equity/newsys/FORWARD_PURCHASE_STUDY_SPEC_v1.md (A21, T007); eq_rev eq_rev-1.1.0 imported
+seal: every input cut at 2025-12-31 on load (0 rows dated later dropped unread)
+CRSP price factor direction check: -1
+GICS source: co_hgic; stock-set months 200909..202512; lines per month: median 3000
+
+PLUMBING (counts only)
+13F filer-quarters 283808; loose server test passed 138407; exact book test passed 120719; pickers 81600 (filed the quarter before and >= 8 earlier passing quarter-ends)
+loose passes inside the margins: n_lo 151-200: 12650; v_hi from $95m to under $100m: 3166
+exact passes near the boundaries: more than 140 stocks 3442; book under $110m 5715
+exact passes that used the count margin (n_lo 151-200): 440; filer-quarters just outside it (n_lo 201-250): 8986
+picker manager-quarters by year: 2011 927, 2012 4210, 2013 4789, 2014 5293, 2015 5640, 2016 5876, 2017 6154, 2018 6236, 2019 6438, 2020 6664, 2021 7170, 2022 7565, 2023 8214, 2024 6424
+specialists among picker manager-quarters: 17.2 at 50%, 9.2 at 70%
+pickers with a record (n >= 8) among picker manager-quarters from 201312: 55.8
+NEW1 purchases of pickers 158733 (with a 12-month outcome 158733); exits 149770 (with an outcome 149770)
+purchases with no own return in at least one of their 12 months (sector fill used): 13949; exits: 24527
+
+EVENT TABLES (12-month excess from the filing start; points; 90% interval from 2,000 resamples of purchase quarters)
+group                                   n  pick qtrs    mean median  beat  interval            quarter-eq   best tenth   | mean at 3/6/12/24/36 months (n)
+5.1 All                            158733  3395   52    +1.1   -1.9  50.6  [+0.5, +1.7]  q-eq   +1.2  top10  710.4  | +0.3(158733)  +0.5(158733)  +1.1(158733)  +1.3(145759)  +0.9(133524)
+   to 201812                        85692  2224   29    +0.4   -1.5  50.2  [-0.1, +0.9]  q-eq   +0.4  top10 1760.5  | +0.1(85692)  +0.2(85692)  +0.4(85692)  +0.8(85692)  +0.8(85692)
+   from 201903                      73041  2683   23    +2.0   -2.6  51.2  [+0.8, +3.2]  q-eq   +2.1  top10  481.9  | +0.5(73041)  +0.8(73041)  +2.0(73041)  +2.0(60067)  +1.1(47832)
+5.2 S-own (50%)                     20898   790   52    +2.9   -2.5  50.5  [+1.7, +4.1]  q-eq   +2.9  top10  380.2  | +0.7(20898)  +1.0(20898)  +2.9(20898)  +4.9(18676)  +4.6(16653)
+   to 201812                         9503   466   29    +2.3   -1.3  51.0  [+1.3, +3.5]  q-eq   +2.3  top10  390.1  | +0.4(9503)  +0.7(9503)  +2.3(9503)  +4.6(9503)  +5.0(9503)
+   from 201903                      11395   561   23    +3.4   -3.6  50.1  [+1.6, +5.5]  q-eq   +3.6  top10  372.3  | +1.0(11395)  +1.3(11395)  +3.4(11395)  +5.1(9173)  +4.0(7150)
+5.2 S-other                         11186   803   52    +1.0   -2.7  49.4  [-0.6, +2.7]  q-eq   +1.5  top10  853.6  | -0.0(11186)  +0.3(11186)  +1.0(11186)  +2.7(10168)  +3.2(9343)
+   to 201812                         5465   464   29    +1.1   -1.5  50.1  [-0.2, +2.4]  q-eq   +1.1  top10  667.6  | -0.0(5465)  +0.2(5465)  +1.1(5465)  +4.0(5465)  +8.3(5465)
+   from 201903                       5721   562   23    +1.0   -4.3  48.7  [-1.9, +4.1]  q-eq   +2.0  top10 1043.3  | -0.0(5721)  +0.4(5721)  +1.0(5721)  +1.1(4703)  -3.9(3878)
+5.2 G (non-specialists)            126649  2901   52    +0.8   -1.7  50.8  [+0.3, +1.4]  q-eq   +0.9  top10  884.2  | +0.3(126649)  +0.4(126649)  +0.8(126649)  +0.7(116915)  +0.1(107528)
+   to 201812                        70724  1921   29    +0.0   -1.5  50.1  [-0.4, +0.5]  q-eq   +0.1  top10 16941.0  | +0.1(70724)  +0.1(70724)  +0.0(70724)  +0.1(70724)  -0.3(70724)
+   from 201903                      55925  2255   23    +1.8   -2.2  51.7  [+0.7, +3.0]  q-eq   +1.9  top10  491.1  | +0.5(55925)  +0.8(55925)  +1.8(55925)  +1.5(46191)  +1.0(36804)
+5.2 S70-own (70%)                   15249   433   52    +3.0   -2.8  50.4  [+1.7, +4.3]  q-eq   +3.1  top10  395.7  | +0.8(15249)  +0.9(15249)  +3.0(15249)  +4.6(13627)  +4.0(12029)
+   to 201812                         6740   243   29    +3.0   -1.6  50.9  [+1.6, +4.5]  q-eq   +3.1  top10  340.3  | +0.5(6740)  +0.8(6740)  +3.0(6740)  +5.2(6740)  +4.8(6740)
+   from 201903                       8509   326   23    +3.0   -3.9  50.0  [+1.0, +5.2]  q-eq   +3.1  top10  437.5  | +1.1(8509)  +1.1(8509)  +3.0(8509)  +4.0(6887)  +3.0(5289)
+5.3 R-top                           36415  1047   44    +0.8   -2.6  49.6  [-0.2, +1.7]  q-eq   +0.9  top10 1102.8  | +0.3(36415)  +0.2(36415)  +0.8(36415)  +1.0(32824)  +0.4(29723)
+   to 201812                        16624   624   21    +0.4   -1.5  49.7  [-0.5, +1.3]  q-eq   +0.4  top10 1769.7  | +0.1(16624)  +0.1(16624)  +0.4(16624)  +1.3(16624)  +1.1(16624)
+   from 201903                      19791   785   23    +1.1   -3.9  49.5  [-0.5, +2.7]  q-eq   +1.4  top10  904.7  | +0.4(19791)  +0.3(19791)  +1.1(19791)  +0.8(16200)  -0.5(13099)
+5.3 R-mid                           35932  1281   44    +1.0   -1.5  51.6  [+0.4, +1.6]  q-eq   +1.0  top10  713.1  | +0.3(35932)  +0.4(35932)  +1.0(35932)  +1.5(32594)  +0.8(29497)
+   to 201812                        16064   765   21    -0.0   -1.0  51.0  [-0.5, +0.6]  q-eq   -0.1  top10      -  | +0.1(16064)  -0.1(16064)  -0.0(16064)  +0.3(16064)  +0.5(16064)
+   from 201903                      19868   951   23    +1.9   -1.9  52.1  [+0.9, +2.9]  q-eq   +2.1  top10  469.3  | +0.5(19868)  +0.8(19868)  +1.9(19868)  +2.7(16530)  +1.1(13433)
+5.3 R-bottom                        28897  1078   44    +1.4   -1.7  51.1  [+0.7, +2.2]  q-eq   +1.4  top10  567.6  | +0.4(28897)  +0.6(28897)  +1.4(28897)  +1.5(26064)  +1.6(23344)
+   to 201812                        13066   665   21    -0.2   -1.6  49.1  [-0.9, +0.5]  q-eq   -0.1  top10      -  | +0.1(13066)  -0.0(13066)  -0.2(13066)  +0.4(13066)  +0.8(13066)
+   from 201903                      15831   788   23    +2.7   -1.8  52.7  [+1.7, +3.9]  q-eq   +2.8  top10  347.0  | +0.7(15831)  +1.1(15831)  +2.7(15831)  +2.5(12998)  +2.7(10278)
+5.4 S-own and R-top                  6999   295   44    +1.9   -4.4  48.5  [+0.1, +3.6]  q-eq   +2.0  top10  636.1  | +0.5(6999)  +0.5(6999)  +1.9(6999)  +4.9(6124)  +4.3(5384)
+   to 201812                         2576   155   21    +2.8   -3.1  49.0  [+0.2, +5.8]  q-eq   +2.4  top10  363.4  | +0.7(2576)  +1.3(2576)  +2.8(2576)  +7.3(2576)  +6.9(2576)
+   from 201903                       4423   229   23    +1.3   -5.6  48.2  [-0.8, +3.6]  q-eq   +1.6  top10  972.7  | +0.3(4423)  +0.0(4423)  +1.3(4423)  +3.1(3548)  +2.0(2808)
+5.5 Hindsight roster                 1225    15   52    +8.6   +1.0  55.3  [+5.1, +12.6]  q-eq   +8.9  top10  134.4  | +2.1(1225)  +4.5(1225)  +8.6(1225)  +14.5(1140)  +16.3(1056)
+   to 201812                          688    10   29    +5.1   -0.0  52.8  [+2.8, +7.6]  q-eq   +5.0  top10  169.6  | +1.6(688)  +3.5(688)  +5.1(688)  +9.6(688)  +11.1(688)
+   from 201903                        537    14   23   +13.2   +2.9  58.7  [+6.5, +21.3]  q-eq  +13.8  top10  115.1  | +2.9(537)  +5.8(537)  +13.2(537)  +22.0(452)  +25.9(368)
+5.6 Exits All                      149770  3382   52    +0.6   -1.5  51.5  [+0.1, +1.1]  q-eq   +0.6  top10 1197.6  | +0.0(149770)  +0.2(149770)  +0.6(149770)  +1.2(137364)  +0.8(125490)
+   to 201812                        81870  2213   29    -0.0   -1.1  50.6  [-0.5, +0.4]  q-eq   +0.0  top10      -  | -0.1(81870)  -0.0(81870)  -0.0(81870)  +0.3(81870)  -0.0(81870)
+   from 201903                      67900  2663   23    +1.4   -1.9  52.7  [+0.5, +2.3]  q-eq   +1.4  top10  634.5  | +0.2(67900)  +0.6(67900)  +1.4(67900)  +2.4(55494)  +2.5(43620)
+5.6 Exits S-own                     20584   813   52    +0.9   -2.4  51.2  [+0.2, +1.5]  q-eq   +0.8  top10 1059.5  | +0.2(20584)  +0.4(20584)  +0.9(20584)  +2.2(18358)  +2.2(16344)
+   to 201812                         9710   479   29    +0.2   -2.3  49.3  [-0.6, +1.1]  q-eq   +0.3  top10 3337.9  | -0.2(9710)  +0.1(9710)  +0.2(9710)  +1.0(9710)  +1.3(9710)
+   from 201903                      10874   575   23    +1.4   -2.5  52.9  [+0.5, +2.3]  q-eq   +1.4  top10  712.4  | +0.4(10874)  +0.6(10874)  +1.4(10874)  +3.5(8648)  +3.5(6634)
+5.6 Exits R-top                     35412  1051   44    +0.3   -1.9  50.5  [-0.5, +1.1]  q-eq   +0.3  top10 3083.8  | -0.1(35412)  -0.1(35412)  +0.3(35412)  +1.1(31953)  +1.0(28871)
+   to 201812                        16588   620   21    -0.5   -1.4  49.7  [-1.2, +0.2]  q-eq   -0.6  top10      -  | -0.2(16588)  -0.3(16588)  -0.5(16588)  -0.5(16588)  -0.7(16588)
+   from 201903                      18824   788   23    +0.9   -2.6  51.2  [-0.4, +2.3]  q-eq   +1.1  top10  983.7  | +0.1(18824)  +0.2(18824)  +0.9(18824)  +2.8(15365)  +3.2(12283)
+
+CALENDAR PORTFOLIOS (each month: mean over the group's positions within their 12 months of following of stock minus similar-stock return; x 12; Newey-West t, 6 lags; months with fewer than 20 positions left out)
+5.1 All                            ann   +0.99  t   1.96  months 165 (left out   0)  positions 11544.2  | half 1   +0.12 (t  0.29, 83)  half 2   +1.88 (t  2.17, 82)
+5.2 S-own (50%)                    ann   +2.77  t   2.69  months 165 (left out   0)  positions 1519.9  | half 1   +1.41 (t  1.85, 83)  half 2   +4.15 (t  2.20, 82)
+5.2 S-other                        ann   +0.66  t   0.52  months 165 (left out   0)  positions  813.5  | half 1   +0.20 (t  0.21, 83)  half 2   +1.12 (t  0.48, 82)
+5.2 G (non-specialists)            ann   +0.73  t   1.67  months 165 (left out   0)  positions 9210.8  | half 1   -0.07 (t -0.16, 83)  half 2   +1.54 (t  2.19, 82)
+5.2 S70-own (70%)                  ann   +3.20  t   2.50  months 165 (left out   0)  positions 1109.0  | half 1   +2.10 (t  2.12, 83)  half 2   +4.33 (t  1.83, 82)
+5.3 R-top                          ann   +0.82  t   0.89  months 141 (left out   0)  positions 3099.1  | half 1   +0.54 (t  0.73, 71)  half 2   +1.12 (t  0.68, 70)
+5.3 R-mid                          ann   +0.75  t   1.88  months 141 (left out   0)  positions 3058.0  | half 1   +0.00 (t  0.00, 71)  half 2   +1.51 (t  2.73, 70)
+5.3 R-bottom                       ann   +1.31  t   2.37  months 141 (left out   0)  positions 2459.3  | half 1   +0.05 (t  0.10, 71)  half 2   +2.58 (t  3.43, 70)
+5.4 S-own and R-top                ann   +1.87  t   1.15  months 141 (left out   0)  positions  595.7  | half 1   +1.73 (t  1.01, 71)  half 2   +2.02 (t  0.76, 70)
+5.5 Hindsight roster               ann   +6.74  t   4.01  months 159 (left out   6)  positions   91.8  | half 1   +4.95 (t  3.28, 80)  half 2   +8.56 (t  2.92, 79)
+5.6 Exits All                      ann   +0.62  t   1.40  months 165 (left out   0)  positions 10892.4  | half 1   -0.12 (t -0.25, 83)  half 2   +1.36 (t  1.96, 82)
+5.6 Exits S-own                    ann   +1.09  t   1.81  months 165 (left out   0)  positions 1497.0  | half 1   +0.23 (t  0.37, 83)  half 2   +1.97 (t  2.00, 82)
+5.6 Exits R-top                    ann   +0.29  t   0.36  months 141 (left out   0)  positions 3013.8  | half 1   -0.38 (t -0.51, 71)  half 2   +0.97 (t  0.70, 70)
+
+S-OWN (50%) BY HOME SECTOR (described only, decides nothing; spec amendment 2): event line, then calendar line
+  10 Energy                          1772    70   52    +2.4   -1.7  52.1  [+0.3, +4.6]  q-eq   +2.5  top10  338.4  | +0.6(1772)  +1.2(1772)  +2.4(1772)  +3.8(1654)  +5.0(1537)
+  10 Energy (cal.)                 ann   +2.92  t   1.94  months 165 (left out   0)  positions  128.9  | half 1   +2.04 (t  1.18, 83)  half 2   +3.81 (t  1.55, 82)
+  15 Materials                     too few
+  15 Materials (cal.)              too few
+  20 Industrials                      312    41   50    +2.7   -1.7  50.6  [-0.5, +6.1]  q-eq   -0.7  top10  272.9  | +1.1(312)  +1.4(312)  +2.7(312)  +7.8(279)  +9.8(247)
+  20 Industrials (cal.)            ann   +3.91  t   1.97  months 108 (left out  57)  positions   28.7  | half 1   +3.13 (t  1.45, 54)  half 2   +4.70 (t  1.52, 54)
+  25 Consumer discretionary          1350   112   52    +3.7   -0.3  52.5  [+1.3, +6.6]  q-eq   +4.2  top10  239.2  | +1.2(1350)  +2.4(1350)  +3.7(1350)  +7.1(1259)  +8.2(1202)
+  25 Consumer discretionary (cal.) ann   +4.12  t   2.61  months 162 (left out   3)  positions   99.8  | half 1   +0.39 (t  0.24, 81)  half 2   +7.84 (t  3.56, 81)
+  30 Consumer staples              too few
+  30 Consumer staples (cal.)       too few
+  35 Health care                     7182   156   52    +3.7   -7.1  49.0  [+0.7, +6.8]  q-eq   +5.1  top10  422.7  | +0.9(7182)  +0.4(7182)  +3.7(7182)  +6.8(6246)  +6.9(5359)
+  35 Health care (cal.)            ann   +5.21  t   2.17  months 165 (left out   0)  positions  522.3  | half 1   +4.05 (t  2.07, 83)  half 2   +6.39 (t  1.44, 82)
+  40 Financials                      3780   129   52    +1.4   -0.2  52.5  [-0.1, +3.1]  q-eq   +1.0  top10  384.2  | +0.6(3780)  +1.0(3780)  +1.4(3780)  +1.0(3471)  -1.5(3196)
+  40 Financials (cal.)             ann   +0.82  t   0.69  months 165 (left out   0)  positions  274.9  | half 1   +0.61 (t  0.59, 83)  half 2   +1.02 (t  0.49, 82)
+  45 Information technology          4595   256   52    +3.6   -3.5  50.1  [+1.1, +6.1]  q-eq   +3.3  top10  311.3  | +0.3(4595)  +1.5(4595)  +3.6(4595)  +5.8(4118)  +5.2(3721)
+  45 Information technology (cal.) ann   +1.84  t   0.92  months 165 (left out   0)  positions  334.2  | half 1   -0.00 (t -0.00, 83)  half 2   +3.70 (t  1.01, 82)
+  50 Communication services        too few
+  50 Communication services (cal.) too few
+  55 Utilities                        459    22   51    -0.8   -1.3  45.1  [-2.3, +0.8]  q-eq   -1.9  top10      -  | +0.3(459)  -0.1(459)  -0.8(459)  +2.6(449)  +8.9(429)
+  55 Utilities (cal.)              ann   -1.20  t  -0.87  months 111 (left out  54)  positions   44.0  | half 1   -3.78 (t -2.22, 56)  half 2   +1.42 (t  0.81, 55)
+  60 Real estate                     1344    41   29    +2.2   +0.4  51.9  [+0.8, +3.5]  q-eq   +1.8  top10  202.7  | +1.0(1344)  +2.1(1344)  +2.2(1344)  +1.9(1118)  +1.4(905)
+  60 Real estate (cal.)            ann   +2.27  t   2.00  months  90 (left out   6)  positions  178.6  | half 1   +3.01 (t  2.24, 45)  half 2   +1.52 (t  0.94, 45)
+sector lines shown as too few: 3 of 11 (section 7; sectors are hidden so that none follows by subtraction)
+
+DIFFERENCES (calendar portfolios, month by month over the months both keep)
+S-own (50%) minus G (non-specialists)                        ann   +2.04  t   2.20  months 165  | halves   +1.47 /   +2.62
+R-top minus R-bottom                                         ann   -0.48  t  -0.63  months 141  | halves   +0.48 /   -1.46
+All minus Exits All                                          ann   +0.38  t   1.31  months 165  | halves   +0.23 /   +0.52
+S-own (50%) minus Exits S-own                                ann   +1.68  t   2.74  months 165  | halves   +1.18 /   +2.19
+R-top minus Exits R-top                                      ann   +0.53  t   1.40  months 141  | halves   +0.91 /   +0.14
+tacit fitting: Hindsight roster minus R-top                  ann   +5.87  t   4.29  months 138  | halves   +3.00 /   +8.74
+tacit fitting: Hindsight roster minus All                    ann   +5.89  t   4.36  months 159  | halves   +4.93 /   +6.87
+
+SECTION 8 READING (fixed 2026-12-24): an edge is shown when the calendar portfolio's mean is above zero with t >= 2.0 over all months AND above zero in both halves
+  S-own: ann +2.77, t 2.69, halves +1.41 / +4.15 -> edge SHOWN
+  R-top: ann +0.82, t 0.89, halves +0.54 / +1.12 -> edge not shown
+  CASE A: an edge is shown for S-own. The purchases family starts at 40% (figures 40%, judgment 10%, sector drivers 10%); S-own takes it all (40%); the other signal is kept in the ledger at zero.
+  All, the 70% line, the combination, the roster, the exits and every difference are described and decide nothing; exits are recorded in the ledger from the first live month whatever this shows.
+
+Limits: 13F shows long US positions at quarter-ends, about 45 days late; purchases inside a quarter are dated to its end. Similar stocks are matched on sector and size only (eq_rev), not on style. Filers that stopped filing are in the data, but s34 has gaps and late amendments are not used. The roster line is a comparison, not a test. One sample, 2011-2025, which the roster study and the scans have already looked at in other ways. A stock taken over between two quarter-ends counts as an exit whose following months carry the sector's return; mergers, spin-offs and gaps in the 13F data make some false purchases and exits. Both pull every line toward zero, the exit lines most.
+report: done
+
+=== END (66 s) ===
