@@ -493,7 +493,7 @@ def g_ai():
 
 # ----------------------------------------------------------------------------------------- G_QUOTES: 22.10
 def g_quotes():
-    text = "# A (B)\n\nIndustry group: x.\n\nlines\n\n## Figures as filed\n- sales grew fast in the year end\n\n" \
+    text = "# A (B)\n\nIndustry group: x.\n\nlines\n\n## Figures as filed\n\n### Annual\n- sales grew fast in the year end\n\n" \
            "## Report excerpts\n\n### Business\nWe make the  best\nchips in the world for the company's \"clients\" - always.\n"
     ok(PK.quote_found("We make the best chips", text), "22.10 white space runs count as one space")
     ok(PK.quote_found("for the company\u2019s \u201cclients\u201d \u2014 always.", text), "22.10 the table of 22.3 is applied")
@@ -503,6 +503,16 @@ def g_quotes():
     ok(not PK.quote_found("sales grew fast in the year", text), "22.10 only under 'Report excerpts'")
     ok(not PK.quote_found("we make the best chips", text), "22.10 nothing else is changed (case)")
     ok(not PK.quote_found(None, text) and not PK.quote_found("", text), "22.10 a missing quote is void")
+    # check S7: word for word = on word edges, inside one excerpt's body
+    two = text + "### Competition (excerpt), 10-K, period ended 2025-12-31\nRivals sell older parts at lower prices.\n"
+    ok(not PK.quote_found("ake the best chips", two) and not PK.quote_found("We make the best chi", two),
+       "22.10 a quote that starts or ends inside a word is not found")
+    ok(not PK.quote_found("always. Rivals sell older", two) and PK.quote_found("Rivals sell older parts", two),
+       "22.10 a quote across two excerpts is not found; inside the second it is")
+    ok(not PK.quote_found("Competition (excerpt), 10-K, period ended 2025-12-31", two),
+       "22.10 an excerpt's heading is not report text")
+    ok(PK.quote_found("\"clients\" - always.", text + "\n") is False and
+       PK.quote_found("company's \"clients\" - always.", text), "22.10 a quote may end on a stop (4 words)")
     rep = {"quotes": {"dominance": "We make the best chips", "pricing": "nope nope nope nope",
                       "management": "chips in the world for", "cycle": "x"}}
     ok(J.void_scores(rep, text) == ["pricing", "cycle"], "22.10 each score stands or falls alone")
@@ -1362,7 +1372,11 @@ MUT = {
         ("R2 dropped", 'PART1 = r"(?:part\\s*i\\b" + SEP + r")?"', 'PART1 = r""'),
         ("quote 3 words", '    if n < 4 or n > 30:', '    if n < 3 or n > 30:'),
         ("quote anywhere in the pack", '    ex = excerpts_of(pack_text)', '    ex = pack_text'),
-        ("quote case folded", '    return bool(ex) and q in norm_ws(plain(ex))', '    return bool(ex) and q.lower() in norm_ws(plain(ex)).lower()'),
+        ("quote case folded", '    return any(re.search(pat, norm_ws(plain(b))) for b in excerpt_bodies(ex))',
+         '    return any(re.search(pat, norm_ws(plain(b)), re.I) for b in excerpt_bodies(ex))'),
+        ("quote inside a word (check S7)", '    pat = (r"(?<!\\w)" if re.match(r"\\w", q) else "")', '    pat = (""'),
+        ("quote across excerpts (check S7)", '        if ln.startswith("### "):\n            if cur is not None:',
+         '        if ln.startswith("### ") and cur is None:\n            if cur is not None:'),
         ("decoy keeps the donor's header", 'return true_pack["parts"]["header"] + "\\n\\n" + p["lines"]',
          'return donor_pack["parts"]["header"] + "\\n\\n" + p["lines"]'),
         ("second judge 1 in 4", 'int(order_key("second", scan, cik), 16) % 5 == 0', 'int(order_key("second", scan, cik), 16) % 4 == 0'),

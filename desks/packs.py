@@ -342,9 +342,26 @@ def norm_ws(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def excerpt_bodies(ex):
+    """The bodies of the excerpts under 'Report excerpts' (each excerpt's text without its '### ' heading)."""
+    bodies, cur = [], None
+    for ln in ex.split("\n"):
+        if ln.startswith("### "):
+            if cur is not None:
+                bodies.append("\n".join(cur))
+            cur = []
+        elif cur is not None:
+            cur.append(ln)
+    if cur is not None:
+        bodies.append("\n".join(cur))
+    return bodies
+
+
 def quote_found(quote, pack_text):
     """22.10: one stretch of 4 to 30 words found word for word under 'Report excerpts'; runs of white space count
-    as one space and the table of 22.3 is applied; nothing else is changed."""
+    as one space and the table of 22.3 is applied; nothing else is changed. Word for word (check S7): inside one
+    excerpt's body (not its heading, not across two excerpts), and a quote that starts or ends with a letter or
+    digit must start or end on a word's edge."""
     if not isinstance(quote, str):
         return False
     q = norm_ws(plain(quote))
@@ -352,7 +369,10 @@ def quote_found(quote, pack_text):
     if n < 4 or n > 30:
         return False
     ex = excerpts_of(pack_text)
-    return bool(ex) and q in norm_ws(plain(ex))
+    if not ex:
+        return False
+    pat = (r"(?<!\w)" if re.match(r"\w", q) else "") + re.escape(q) + (r"(?!\w)" if re.search(r"\w$", q) else "")
+    return any(re.search(pat, norm_ws(plain(b))) for b in excerpt_bodies(ex))
 
 
 def order_key(tag, scan, cik):
