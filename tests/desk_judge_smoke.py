@@ -1383,9 +1383,48 @@ def make_grid():
 
 
 def setup():
+    from desks import members as MBs
+    MBs.FIRST_MIN["hardtech"] = 20       # the invented desk has 44 companies (24.21 (a) asks 82 at the first round)
     for i in range(N_CO):
         make_company(i)
     make_grid()
+
+
+def g_floor():
+    """round 3 (re-read SHOULD 1, the lead's choice): packs are sealed only for a desk at or above the floor: the first
+    round 24.21 (a)'s number (members.FIRST_MIN), a later round half of the packs of the round before"""
+    from desks import members as MBs
+    keep = MBs.FIRST_MIN["hardtech"]
+    MBs.FIRST_MIN["hardtech"] = 30
+    try:
+        st = new_store("floor")
+        sf = new_sf()
+        rows = rows_at(RSCAN)
+        late = datetime(2027, 8, 20, tzinfo=timezone.utc)
+        try:
+            J.round_packs(st, J.DESK, "round", RSCAN, rows[:20], sf, log=lambda *a: None, now=late)
+            ok(False, "floor: a half-written panel file (20 of 44 companies) is refused at the first round")
+        except SystemExit:
+            ok(not st.exists("%s/round/%s/packs.bin" % (J.DESK, RSCAN)),
+               "floor: a half-written panel file (20 of 44 companies) is refused at the first round, nothing written")
+        pk = J.round_packs(st, J.DESK, "round", RSCAN, rows, sf, log=lambda *a: None, now=late)
+        ok(len(pk["packs"]) == N_CO, "floor: the whole file then builds the packs")
+        ok(J.packs_floor(st, J.DESK, "2027-07-30") == (N_CO + 1) // 2, "floor: a later round, half of the round before")
+        try:
+            J.round_packs(st, J.DESK, "round", "2027-07-30", rows[:21], sf, log=lambda *a: None, now=late)
+            ok(False, "floor: 21 of the 44 of the round before are refused")
+        except SystemExit:
+            ok(not st.exists("%s/round/2027-07-30/packs.bin" % J.DESK), "floor: 21 of the 44 of the round before are refused")
+        pk2 = J.round_packs(st, J.DESK, "round", "2027-07-30", rows[:22], sf, log=lambda *a: None, now=late)
+        ok(len(pk2["packs"]) == 22, "floor: 22 of 44 pass")
+        st2 = new_store("floor_reh")
+        J.round_packs(st2, J.DESK, "rehearsal", RSCAN, rows[:12], sf, want_full=12, log=lambda *a: None, now=late)
+        ok(st2.exists("%s/rehearsal/%s/packs.bin" % (J.DESK, RSCAN)), "floor: rounds only (the rehearsal's 12 are not floored)")
+    finally:
+        MBs.FIRST_MIN["hardtech"] = keep
+
+
+GROUPS["G_FLOOR"] = g_floor
 
 
 # ----------------------------------------------------------------------------------------- planted faults
@@ -1443,7 +1482,7 @@ MUT = {
         ("environment passed on", '    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": home}',
          '    env = dict(os.environ, HOME=home)'),
     ]),
-    "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN"], [
+    "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN", "G_FLOOR"], [
         ("packs sealed for an empty desk (check M4)", '    if not rows:\n        raise SystemExit("the desk at',
          '    if False:\n        raise SystemExit("the desk at'),
         ("round before the scan day is over (check M4)", '    if not scan_over(scan, nowf()):', '    if False:'),
@@ -1480,6 +1519,8 @@ MUT = {
         ("rehearsal order by number", 'return sorted(rows, key=lambda r: PK.rehearsal_key(r["cik"]))', 'return sorted(rows, key=lambda r: int(r["cik"]))'),
         ("guard cap ignored", '            if total >= self.cap or self.n >= self.cap:', '            if False:'),
         ("no void for decoys", 'QUOTED = ("judge", "second", "decoy")', 'QUOTED = ("judge", "second")'),
+        ("packs without a floor (round 3)", '        if len(rows) < need:', '        if False:'),
+        ("later floor from the first round's number (round 3)", '    return (n + 1) // 2\n', '    return MB.FIRST_MIN.get(desk, 1)\n'),
         ("round_companies left empty (merge)", '            held.add(cik)\n', ''),
         ("frozen ignores a registry given as read (merge)", '    if isinstance(registry, dict):\n        reg = registry',
          '    if isinstance(registry, dict):\n        reg = {}'),

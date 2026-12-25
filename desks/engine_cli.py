@@ -285,7 +285,7 @@ def fixed(v, kind):
 
 
 FIFTHS = 0.8                 # 24.21: four fifths
-FIRST_MIN = {"hardtech": 82}  # 24.21 (a): first scan, half of the 164 counted at 2026-11-30
+from .members import FIRST_MIN  # noqa: E402  24.21 (a): first scan, half of the 164 counted at 2026-11-30 (one dict)
 
 
 class CheckFailed(Exception):

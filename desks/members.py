@@ -11,7 +11,9 @@ round's pack builder (desks/packs.py desk) and by the engine (desks/engine_cli.p
 import importlib.util
 import os
 
-VERSION = "members-1.0.0"
+VERSION = "members-1.0.1"
+FIRST_MIN = {"hardtech": 82}   # 24.21 (a): the first scan's floor (half of the 164 counted at 2026-11-30); the engine's
+#                                check and the judge's floor for packs (round 3, the lead's choice) read this one dict
 
 
 def sectors_file():

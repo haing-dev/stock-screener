@@ -314,6 +314,19 @@ def out_id(purpose, scan, seat, cik, pack_sha, k):
 
 
 # ----------------------------------------------------------------------------------------- packs of a round
+def packs_floor(store, desk, scan):
+    """Round 3 (the lead's choice where the text is silent; re-read SHOULD 1): the packs of a round are sealed for good,
+    so the desk must pass a floor first: at the first round the number of 24.21 (a) for the first scan
+    (desks/members.py FIRST_MIN); at a later round half of the companies in the packs of the latest round before,
+    rounded up, read from this store."""
+    from . import members as MB
+    earlier = [s for s in store.scans(desk, "round") if s < scan and store.exists("%s/round/%s/packs.bin" % (desk, s))]
+    if not earlier:
+        return MB.FIRST_MIN.get(desk, 1)
+    n = len(store.read("%s/round/%s/packs.bin" % (desk, earlier[-1]))["packs"])
+    return (n + 1) // 2
+
+
 def round_packs(store, desk, purpose, scan, rows, sf, want_full=None, order=None, log=print, now=None):
     """The packs of a round, built once from the SEC's files and kept in the store (a later start reads them).
     want_full: stop once that many companies have a full pack (rehearsal), taking companies in `order`.
@@ -325,6 +338,11 @@ def round_packs(store, desk, purpose, scan, rows, sf, want_full=None, order=None
         raise SystemExit("the scan day %s is not over (UTC): no packs are built (22.2)" % scan)
     if not rows:
         raise SystemExit("the desk at %s has no company: no packs are sealed" % scan)
+    if purpose == "round":
+        need = packs_floor(store, desk, scan)
+        if len(rows) < need:
+            raise SystemExit("the desk at %s has %d companies, under the floor of %d: no packs are sealed (a partial "
+                             "panel file?)" % (scan, len(rows), need))
     from qs.sec import NotFound
     out, nfull = {}, 0
     for r in (order or rows):
