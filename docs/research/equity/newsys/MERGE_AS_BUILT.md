@@ -132,9 +132,11 @@ bumped. M9 `DESK_JUDGE_ONLY` (env) runs only the judge planted faults whose name
 ## 6. Tests (at the head of this branch)
 - tests/desk_engine_smoke.py: 335 checks with 71 of 71 planted faults (258 without), ~6 min.
 - tests/desk_feed_smoke.py: 27,308 checks; planted faults feed 70/70, sec13f 54/54, ids 83/83, run 51/51; ~30 s.
-- tests/desk_judge_smoke.py: see the hand-back (299 group checks; planted faults by hand, ~15 min).
+- tests/desk_judge_smoke.py: 299 group checks; planted faults by hand: secfacts 5/5, packs 16/16, ai 11/11, judge
+  25/25, judge_score 14/14, judge_cli 1/1 (72 of 72), ~17 min.
 - tests/desk_e2e_smoke.py: 38 checks, ~20 s.
-- tests/run_tests.py (full): see the hand-back.
+- tests/run_tests.py (full): every block passes except the known gm_sources_smoke T6 (1 FAILED); the four desk
+  blocks pass.
 
 ## 7. sha256 at the head of this branch
 | File | sha256 |
