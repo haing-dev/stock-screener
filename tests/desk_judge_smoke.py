@@ -1286,6 +1286,10 @@ def g_files():
     ok("CLAUDE_CODE_OAUTH_TOKEN" in wf and "SEC_USER_AGENT" in wf and "SCREENER_PASSWORD" in wf,
        "workflow passes the token, the user agent and the site password")
     ok("[masked]" in wf, "workflow masks e-mail-like strings in the log tail")
+    stp = wf.split("Counts-only status to branch desk-judge-dry")[1]
+    run = wf.split("- name: Run the step")[1].split("- name:")[0]
+    ok("judge_out/status.md" in stp and "tail -n 80" not in run and "tail -n 100" not in stp,
+       "workflow publishes the whole status text (the T008 report is not cut; check S5)")
     ok("CLAUDE_CODE_VERSION" in wf and "npm install -g" in wf, "workflow installs the pinned tool")
     ok("--force" not in wf.split("desk-judge-store")[0][-400:] and "push -q -f" not in
        wf.split("desk-judge-store")[0][-300:], "workflow: the store branch is never force-pushed")
