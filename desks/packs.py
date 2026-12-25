@@ -51,7 +51,7 @@ def sha(text):
 
 def code_sha():
     """the pack builder's identity: sha256 over packs.py and secfacts.py (the quarterly table and its sales line,
-    secfacts.SALES_FALLBACK, live there; merge)"""
+    the one reader of lines, live there; merge)"""
     h = hashlib.sha256()
     for f in (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), "secfacts.py")):
         with open(f, "rb") as fh:

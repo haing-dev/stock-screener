@@ -1146,8 +1146,8 @@ MUT = {
         ("cut not strict", 'facts_as_of(fs, scan)', 'facts_as_of(fs, (date.fromisoformat(scan) + __import__("datetime").timedelta(days=1)).isoformat())'),
         ("former name ignored", '            if a and b and a <= scan < b:\n                return fn.get("name")', '            pass'),
         ("cache age ignored", 'if (w.get("fetched") or "") >= self.min_fetched:', 'if True:'),
-        ("three-month window widened", 'if 77 <= (_d(en) - _d(s)).days <= 105:\n            return v', 'if 60 <= (_d(en) - _d(s)).days <= 200:\n            return v'),
-        ("no cumulative difference", '                    return v - v2', '                    return v'),
+        ("three-month window widened", 'three = [k for k in near if 77 <= _days(k[1], k[0]) <= 105]', 'three = [k for k in near if 60 <= _days(k[1], k[0]) <= 200]'),
+        ("no cumulative difference", '            return D[(s, en)] - D[k2]', '            return D[(s, en)]'),
     ]),
     "desks/packs.py": (["G_PACKS", "G_QUOTES", "G_ROUND"], [
         ("10-K window 470 days", 'TENK_DAYS = 460', 'TENK_DAYS = 470'),

@@ -15,10 +15,9 @@ filed more than once before the scan day, the entry filed last counts; only valu
 """
 from datetime import date
 
-VERSION = "drivers-1.0.1"
+VERSION = "drivers-1.0.2"
 IN_DAYS = 200                # q no more than 200 days before the scan day (21.2)
 YEAR_TOL = 10                # y within 10 days of 365 days before q
-AT_TOL = 6                   # a balance-sheet value "at q" is dated within 6 days
 READ_SHARE = 0.90            # 21.7: files of at least 90% of the desk read
 VALUE_SHARE = 0.25           # 21.7: at least a quarter of the desk with a value
 UNITS = ("USD",)
@@ -73,49 +72,27 @@ def flat(raw, scan):
 
 
 def durations(F, tax, tag):
-    """{(start, end): value} of a duration line; the entry filed last counts"""
-    best = {}
-    for e in F.get((tax, tag)) or []:
-        s, en = e.get("start"), e.get("end")
-        if not s:
-            continue
-        k = (s[:10], en[:10])
-        cur = best.get(k)
-        if cur is None or (e.get("filed") or "") > (cur.get("filed") or ""):
-            best[k] = e
-    return {k: float(v["val"]) for k, v in best.items()}
+    """the duration line of a tag (desks/secfacts.py line_from: the entry filed last counts)"""
+    from . import secfacts as SF
+    return SF.line_from(F.get((tax, tag)) or [])
 
 
 def instants(F, tax, tag):
-    """{end: value} of a balance-sheet line; the entry filed last counts"""
-    best = {}
-    for e in F.get((tax, tag)) or []:
-        if e.get("start"):
-            continue
-        k = e["end"][:10]
-        cur = best.get(k)
-        if cur is None or (e.get("filed") or "") > (cur.get("filed") or ""):
-            best[k] = e
-    return {k: float(v["val"]) for k, v in best.items()}
+    """the balance-sheet line of a tag {end: value} (desks/secfacts.py line_from: the entry filed last counts)"""
+    from . import secfacts as SF
+    return SF.line_from(F.get((tax, tag)) or [], instant=True)
 
 
 def at(I, e):
-    """the value dated within 6 days of e (the nearest date; equal distance: the earlier date)"""
-    c = sorted((abs((_d(k) - e).days), k) for k in I if abs((_d(k) - e).days) <= AT_TOL)
-    return I[c[0][1]] if c else None
+    """the value dated within 6 days of e: the one reader (desks/secfacts.py at: nearest, then filed last)"""
+    from . import secfacts as SF
+    return SF.at(I, e)
 
 
 def qval(D, e):
-    ends = [(s, en, v) for (s, en), v in D.items() if abs((_d(en) - e).days) <= 6]
-    for s, en, v in sorted(ends):
-        if 77 <= (_d(en) - _d(s)).days <= 105:
-            return v
-    for s, en, v in sorted(ends, key=lambda x: ((_d(x[1]) - _d(x[0])).days, x[0], x[1])):
-        if (_d(en) - _d(s)).days > 105:
-            for (s2, en2), v2 in sorted(D.items()):
-                if abs((_d(s2) - _d(s)).days) <= 6 and 77 <= (_d(en) - _d(en2)).days <= 105:
-                    return v - v2
-    return None
+    """the quarter ending on e: the one reader (desks/secfacts.py qval)"""
+    from . import secfacts as SF
+    return SF.qval(D, e)
 
 
 def sales_reading(raw, scan):
@@ -196,7 +173,7 @@ def _form_value(F, form, e):
 
 def four(D, Qends, e, qv=None):
     """sum of the four quarters ending at e (e and the quarter-ends of the sales table nearest 91, 182, 273 days
-    before it, each within 10 days), or None. qv: the quarter reader (sales: the pack's, secfacts.qval)"""
+    before it, each within 10 days), or None"""
     qv = qv or qval
     te = _d(e)
     tot = qv(D, te)
@@ -211,12 +188,6 @@ def four(D, Qends, e, qv=None):
             return None
         tot += v
     return tot
-
-
-def SALES_QVAL(D, e):
-    """the quarter reader of the sales line: the pack's (21.1, 22.3)"""
-    from . import secfacts as SF
-    return SF.qval(D, e)
 
 
 def company(raw, scan):
@@ -253,7 +224,7 @@ def company(raw, scan):
         cq, cy = four(X, list(Q), q), four(X, list(Q), y)
         if cq is None:
             continue
-        rq, ry = four(D, list(Q), q, qv=SALES_QVAL), four(D, list(Q), y, qv=SALES_QVAL)
+        rq, ry = four(D, list(Q), q), four(D, list(Q), y)
         if None not in (cy, rq, ry) and rq > 0 and ry > 0 and cy > 0:
             out["S4"] = (cq / rq) / (cy / ry)
         break

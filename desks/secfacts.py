@@ -149,36 +149,80 @@ class SecFacts:
         return (sub, cd) if cd.currency else (None, None)
 
 
-# ----------------------------------------------------------------------------------------- three-month quarters
-# copied from tools/equity/judge/pilot.py (durations, qval, year_before, quarters), unchanged in what they compute
-def durations(sub, tax, tag):
-    out = {}
-    for unit, ents in (((sub.get("facts") or {}).get(tax) or {}).get(tag) or {}).items():
-        if unit not in ("USD", "usd"):
+# ----------------------------------------------------------------------------------------- the one reader of lines
+# One reader for every line the desks read from the accounts (merge round 2, the lead's answer 2): the pack's quarterly
+# table (22.3), the sector drivers' sales, gross profit, capital spending and balance-sheet lines (21.1, 21.2).
+#  - the same line for the same date filed more than once before the scan day: the entry filed last counts (21.1);
+#  - two entries dated within 6 days of the wanted date: the one nearest to the date, then the one filed last (the
+#    lead's choice where 21.2 does not decide).
+class Line(dict):
+    """{key: value} of one line, the entry filed last for each key; .filed = {key: filing date}"""
+
+    def __init__(self):
+        super().__init__()
+        self.filed = {}
+
+
+def line_from(entries, instant=False):
+    """Line of duration entries {(start, end): value} or, with instant, of balance-sheet entries {end: value}"""
+    best = {}
+    for e in entries:
+        st, en = e.get("start"), e.get("end")
+        if not en or e.get("val") is None or bool(st) == instant:
             continue
-        for e in ents:
-            s, en = e.get("start"), e.get("end")
-            if not s or not en or e.get("val") is None:
-                continue
-            k = (s[:10], en[:10])
-            cur = out.get(k)
-            if cur is None or (e.get("filed") or "") > (cur.get("filed") or ""):
-                out[k] = e
-    return {k: float(v["val"]) for k, v in out.items()}
+        k = en[:10] if instant else (st[:10], en[:10])
+        cur = best.get(k)
+        if cur is None or (e.get("filed") or "") > (cur.get("filed") or ""):
+            best[k] = e
+    out = Line()
+    for k, v in best.items():
+        out[k] = float(v["val"])
+        out.filed[k] = v.get("filed") or ""
+    return out
+
+
+def durations(sub, tax, tag):
+    """the duration line of one tag in US dollars, from facts in the shape of qs.extract.facts_subset"""
+    ents = []
+    for unit, es in (((sub.get("facts") or {}).get(tax) or {}).get(tag) or {}).items():
+        if unit in ("USD", "usd"):
+            ents.extend(es)
+    return line_from(ents)
+
+
+def _days(a, b):
+    return (_d(a) - _d(b)).days
+
+
+def _best(keys, D, near_of):
+    """of keys: the one nearest (near_of(k) = distance in days), then the one filed last, then the key itself"""
+    F = getattr(D, "filed", {})
+    return max(keys, key=lambda k: (-near_of(k), F.get(k, ""), k))
+
+
+def at(I, e):
+    """the value of a balance-sheet line dated within 6 days of e: nearest date, then filed last; or None"""
+    ks = [k for k in I if abs((_d(k) - e).days) <= 6]
+    return I[_best(ks, I, lambda k: abs((_d(k) - e).days))] if ks else None
 
 
 def qval(D, e):
     """Value of the quarter that ends on date e (within 6 days): the three-month figure, else a cumulative figure
-    minus the cumulative figure with the same start that ends a quarter earlier."""
-    ends = [(s, en, v) for (s, en), v in D.items() if abs((_d(en) - e).days) <= 6]
-    for s, en, v in ends:
-        if 77 <= (_d(en) - _d(s)).days <= 105:
-            return v
-    for s, en, v in sorted(ends, key=lambda x: (_d(x[1]) - _d(x[0])).days):
-        if (_d(en) - _d(s)).days > 105:
-            for (s2, en2), v2 in D.items():
-                if abs((_d(s2) - _d(s)).days) <= 6 and 77 <= (_d(en) - _d(en2)).days <= 105:
-                    return v - v2
+    minus the cumulative figure with the same start that ends a quarter earlier. Several entries: nearest to the date,
+    then filed last; cumulative figures from the shortest; the one taken off: start nearest, then a quarter (91 days)
+    nearest, then filed last."""
+    near = [k for k in D if abs((_d(k[1]) - e).days) <= 6]
+    three = [k for k in near if 77 <= _days(k[1], k[0]) <= 105]
+    if three:
+        return D[_best(three, D, lambda k: abs((_d(k[1]) - e).days))]
+    F = getattr(D, "filed", {})
+    longs = sorted((k for k in near if _days(k[1], k[0]) > 105), key=lambda k: (F.get(k, ""), k), reverse=True)
+    longs.sort(key=lambda k: (_days(k[1], k[0]), abs((_d(k[1]) - e).days)))      # stable: filed last first in a tie
+    for s, en in longs:
+        subs = [k for k in D if abs(_days(k[0], s)) <= 6 and 77 <= _days(en, k[1]) <= 105]
+        if subs:
+            k2 = _best(subs, D, lambda k: abs(_days(k[0], s)) * 1000 + abs(_days(en, k[1]) - 91))
+            return D[(s, en)] - D[k2]
     return None
 
 
@@ -187,17 +231,13 @@ def year_before(D, e):
     return _d(c[0]) if c and abs((e - _d(c[0])).days - 365) <= 10 else None
 
 
-SALES_FALLBACK = True     # FOR THE LEAD (MERGE_AS_BUILT): the pilot's 2% fallback to another sales tag; see sales_table
-
-
-def sales_table(sub, cd, fallback=None):
+def sales_table(sub, cd):
     """The pack's reading of quarter sales (22.3), which the sector drivers read too (21.1): the one implementation.
-    -> ((tax, tag) of the line read, {(start, end): value} of that line, [(quarter end, sales, growth on a year
-    earlier, operating margin, margin a year earlier)] oldest first), or (None, {}, []).
-    Sales line: the one the accounts use for the latest fiscal year. With fallback (default SALES_FALLBACK, the pilot's
-    reading as the judge build has it) also any other sales tag whose year total agrees with it within 2%, and of all
-    candidates the one whose table reaches the newest quarter-end; without it only the latest fiscal year's line."""
-    fallback = SALES_FALLBACK if fallback is None else fallback
+    Sales line = the line the accounts use for the latest fiscal year, and only it (22.3; the pilot's 2% fallback to
+    another tag is not in the text: the lead, merge round 2). Where a company changed its line after that year, the
+    later quarters are not there.
+    -> ((tax, tag), Line of that tag, [(quarter end, sales, growth on a year earlier, operating margin, margin a year
+    earlier)] oldest first, quarters with sales above zero), or (None, {}, [])."""
     lab = cd.latest_fy()
     if lab is None:
         return None, {}, []
@@ -206,36 +246,26 @@ def sales_table(sub, cd, fallback=None):
         return None, {}, []
     oi = cd.fact("operating_income", lab)
     DO = durations(sub, oi.tax, oi.tag) if oi is not None and oi.tax != "derived" else {}
-    best, best_line, best_D = [], None, {}
-    tags = [(fy.tax, fy.tag)] + ([t for t in cd._tags("revenue") if t[1] != fy.tag] if fallback else [])
-    for tax, tag in tags:
-        D = durations(sub, tax, tag)
-        if not D:
+    D = durations(sub, fy.tax, fy.tag)
+    out = []
+    for en in sorted({en for (_s, en) in D}):
+        e = _d(en)
+        v = qval(D, e)
+        if v is None or v <= 0:
             continue
-        if tag != fy.tag:
-            tot = [v for (s, en), v in D.items() if 350 <= (_d(en) - _d(s)).days <= 380 and fy.val
-                   and abs(v / fy.val - 1) <= 0.02]
-            if not tot:
-                continue
-        out = []
-        for en in sorted({en for (_s, en) in D}):
-            e = _d(en)
-            v = qval(D, e)
-            if v is None or v <= 0:
-                continue
-            p = year_before(D, e)
-            v0 = qval(D, p) if p else None
-            g = (v / v0 - 1) if v0 and v0 > 0 else None
-            o = qval(DO, e) if DO else None
-            o0 = qval(DO, p) if DO and p else None
-            out.append((en, v, g, (o / v) if o is not None else None,
-                        (o0 / v0) if o0 is not None and v0 and v0 > 0 else None))
-        if out and (not best or out[-1][0] > best[-1][0]):
-            best, best_line, best_D = out, (tax, tag), D
-    return best_line, best_D, best
+        p = year_before(D, e)
+        v0 = qval(D, p) if p else None
+        g = (v / v0 - 1) if v0 and v0 > 0 else None
+        o = qval(DO, e) if DO else None
+        o0 = qval(DO, p) if DO and p else None
+        out.append((en, v, g, (o / v) if o is not None else None,
+                    (o0 / v0) if o0 is not None and v0 and v0 > 0 else None))
+    if not out:
+        return None, {}, []
+    return (fy.tax, fy.tag), D, out
 
 
-def quarters(sub, cd, fallback=None):
+def quarters(sub, cd):
     """[(quarter end, sales, growth on a year earlier, operating margin, margin a year earlier)], oldest first
     (sales_table's rows)."""
-    return sales_table(sub, cd, fallback)[2]
+    return sales_table(sub, cd)[2]

@@ -251,19 +251,19 @@ def t_drivers():
 
 def t_sales_reading(raw, scan, r):
     """21.1 (merge): the drivers read quarter sales by the pack's own reader (desks/secfacts.py sales_table), on the
-    same cut; the pilot's 2% fallback (secfacts.SALES_FALLBACK, for the lead) gives the same line to both either way"""
+    same cut; the sales line is the latest fiscal year's only (22.3; round 2: no 2% fallback); one reader of lines"""
     from qs.extract import CompanyData, facts_subset
     from qs.pit import facts_as_of
     from desks import secfacts as SF
 
-    def pack_q(rw, fb=None):
+    def pack_q(rw):
         sub = facts_as_of(facts_subset(rw, quarterly_since=SF.QUARTERLY_SINCE), scan)
-        return {q[0]: q[1] for q in SF.quarters(sub, CompanyData(sub), fallback=fb)}
+        return {q[0]: q[1] for q in SF.quarters(sub, CompanyData(sub))}
 
     rd = DR.sales_reading(raw, scan)
     ok(rd is not None and rd[2] == pack_q(raw) and rd[0] == ("us-gaap", "Revenues"),
        "21.1 (merge) the drivers' quarter sales = the pack's quarterly table")
-    # a second sales tag whose 2025 total agrees within 2% and whose table reaches a newer quarter-end
+    # a second sales tag whose 2025 total agrees within 2% and whose table reaches a newer quarter-end: NOT read
     alt = copy.deepcopy(raw)
     g = alt["facts"]["us-gaap"]
     g["Revenues"]["units"]["USD"] = [e for e in g["Revenues"]["units"]["USD"] if e["end"] != "2026-09-30"]
@@ -274,23 +274,38 @@ def t_sales_reading(raw, scan, r):
             rows.append(ent("%d-%s" % (yy, s_), "%d-%s" % (yy, e_), v, "%d-%s" % (yy, "11-09" if i == 2 else "08-09"),
                             "10-Q", yy, "Q%d" % (i + 1)))
     g["RevenueFromContractWithCustomerExcludingAssessedTax"] = {"units": {"USD": rows}}
-    keep = SF.SALES_FALLBACK
-    try:
-        for fb in (True, False):
-            SF.SALES_FALLBACK = fb
-            rd2 = DR.sales_reading(alt, scan)
-            want = ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax") if fb else ("us-gaap", "Revenues")
-            ok(rd2 is not None and rd2[0] == want and rd2[2] == pack_q(alt, fb),
-               "21.1 / 22.3 (merge) SALES_FALLBACK=%s: the pack and the drivers read the same line (%s)" % (fb, want[1]))
-            r2 = DR.company(alt, scan)
-            ok(r2["S1"] is not None and not close(r2["S1"], r["S1"]),
-               "21.2 (merge) SALES_FALLBACK=%s: q and its sales follow the line read" % fb)
-    finally:
-        SF.SALES_FALLBACK = keep
+    rd2 = DR.sales_reading(alt, scan)
+    ok(rd2 is not None and rd2[0] == ("us-gaap", "Revenues") and rd2[2] == pack_q(alt) and "2026-09-30" not in rd2[2],
+       "22.3 (round 2) only the latest fiscal year's line: another tag that agrees within 2% is not read")
+    r2 = DR.company(alt, scan)
+    ok(r2["S1"] is not None and not close(r2["S1"], r["S1"]), "21.2 q follows the line read (the quarter before)")
     # a quarter filed on the scan day is not read for sales either (strict)
     late = copy.deepcopy(raw)
     late["facts"]["us-gaap"]["Revenues"]["units"]["USD"].append(ent("2026-10-01", "2026-12-31", 9e9, scan, "10-Q", 2026, "Q4"))
     ok(DR.sales_reading(late, scan)[2] == rd[2], "21.1 (merge) a quarter of sales filed on the scan day is not read")
+    # a sales figure on a form the pack's cut does not keep (8-K) changes nothing: the drivers read the pack's line
+    k8 = copy.deepcopy(raw)
+    k8["facts"]["us-gaap"]["Revenues"]["units"]["USD"].append(ent("2026-07-01", "2026-09-30", 5e5, "2026-12-01", "8-K", 2026, "Q3"))
+    ok(close(DR.company(k8, scan)["S4"], r["S4"]) and DR.sales_reading(k8, scan)[2] == rd[2],
+       "21.1 the drivers' four quarters of sales come from the pack's line (an 8-K figure is not in it)")
+    # the one reader (round 2, the lead's answer 2)
+    L = SF.line_from([{"start": "2026-07-01", "end": "2026-09-30", "val": 10.0, "filed": "2026-11-01"},
+                      {"start": "2026-07-01", "end": "2026-09-30", "val": 12.0, "filed": "2026-11-20"},
+                      {"start": "2026-07-03", "end": "2026-10-02", "val": 99.0, "filed": "2026-12-01"}])
+    ok(SF.qval(L, date(2026, 9, 30)) == 12.0, "21.1 the same line and date filed twice: the entry filed last; "
+                                                    "of two dated within 6 days, the nearest")
+    L2 = SF.line_from([{"start": "2026-07-01", "end": "2026-09-28", "val": 1.0, "filed": "2026-11-01"},
+                       {"start": "2026-07-01", "end": "2026-10-02", "val": 2.0, "filed": "2026-11-02"}])
+    ok(SF.qval(L2, date(2026, 9, 30)) == 2.0, "21.2 (lead's choice) two entries equally near: the one filed last")
+    I = SF.line_from([{"end": "2026-09-27", "val": 5.0, "filed": "2026-11-01"},
+                      {"end": "2026-10-03", "val": 7.0, "filed": "2026-11-05"},
+                      {"end": "2026-09-29", "val": 3.0, "filed": "2026-10-01"}], instant=True)
+    ok(SF.at(I, date(2026, 9, 30)) == 3.0, "21.2 a balance-sheet value at q: the nearest date")
+    I2 = SF.line_from([{"end": "2026-09-27", "val": 5.0, "filed": "2026-11-01"},
+                       {"end": "2026-10-03", "val": 7.0, "filed": "2026-11-05"}], instant=True)
+    ok(SF.at(I2, date(2026, 9, 30)) == 7.0, "21.2 (lead's choice) equally near: filed last (was: the earlier date)")
+    ok(DR.at is not SF.at and DR.at(I2, date(2026, 9, 30)) == 7.0 and DR.qval(L, date(2026, 9, 30)) == 12.0,
+       "round 2: the drivers' readers are the one reader")
 
 
 def t_feed_reader():
@@ -1149,11 +1164,17 @@ MUTANTS = [
     ("desks/figures.py", "F1 needs every form", "AT_LEAST = {\"F1\": 2,", "AT_LEAST = {\"F1\": 4,"),
     ("desks/figures.py", "low-is-good sign not turned", "    return {c: (v * sign if v else 0.0) for c, v in x.items()}", "    return {c: (v if v else 0.0) for c, v in x.items()}"),
     ("desks/drivers.py", "filed on the scan day counts", "                        and (e.get(\"filed\") or \"9999\") < scan]", "                        and (e.get(\"filed\") or \"9999\") <= scan]"),
-    ("desks/drivers.py", "first filed counts", "        if cur is None or (e.get(\"filed\") or \"\") > (cur.get(\"filed\") or \"\"):\n            best[k] = e\n    return {k: float(v[\"val\"]) for k, v in best.items()}\n\n\ndef at(", "        if cur is None:\n            best[k] = e\n    return {k: float(v[\"val\"]) for k, v in best.items()}\n\n\ndef at("),
+    ("desks/secfacts.py", "first filed counts", "        if cur is None or (e.get(\"filed\") or \"\") > (cur.get(\"filed\") or \"\"):\n            best[k] = e\n    out = Line()", "        if cur is None:\n            best[k] = e\n    out = Line()"),
     ("desks/drivers.py", "S2 non-current part required", "    return a + (b or 0.0)", "    return None if b is None else a + b"),
     ("desks/drivers.py", "90% read rule dropped", "        if n_desk == 0 or n_read < READ_SHARE * n_desk:", "        if n_desk == 0:"),
     ("desks/drivers.py", "sales line apart from the pack's (merge)", "        line, D, rows = SF.sales_table(sub, cd)",
-     "        line, D, rows = SF.sales_table(sub, cd, fallback=not SF.SALES_FALLBACK)"),
+     "        line, D, rows = SF.sales_table(sub, cd)\n        D = durations(flat(raw, scan), *line) if line else D"),
+    ("desks/secfacts.py", "equally near: the earlier date (round 2)", "    return max(keys, key=lambda k: (-near_of(k), F.get(k, \"\"), k))",
+     "    return max(keys, key=lambda k: (-near_of(k), [-ord(x) for x in str(k)]))"),
+    ("desks/secfacts.py", "three-month: the first found, not the nearest (round 2)",
+     "        return D[_best(three, D, lambda k: abs((_d(k[1]) - e).days))]", "        return D[three[0]]"),
+    ("desks/secfacts.py", "another sales tag read (round 2)", "    D = durations(sub, fy.tax, fy.tag)\n",
+     "    D = max((durations(sub, t, g) for t, g in cd._tags(\"revenue\")), key=lambda x: max([k[1] for k in x] or [\"\"]))\n"),
     ("desks/engine_cli.py", "feed status not read (merge)",
      "            if (st.get(\"info\") or {}).get(\"scan\") == fscan and not st.get(\"complete\"):", "            if False:"),
     ("desks/engine_cli.py", "feed day inside the files not compared (merge)",
