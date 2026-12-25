@@ -1452,3 +1452,19 @@ concentrated 13F filers, 2010-2025, with investors chosen by rules that look onl
    (f) Order of the run: `eq_wf_pull_v1`, then `v1b` and `v1c` (resumable, 6,000 seconds each, about four hours in
        all); the pull's row counts are read; then `eq_wf_v1` (the report, one run).
    (g) Not queued on 2026-12-24: the user's PC was off the bridge. The result is added as item 7.
+6a. Run record, part 2 (2026-12-25 UTC; times in UTC, the PC's clock is seven hours behind).
+   (a) Deployed and queued on 2026-12-24 06:43: eq_wf.py on the runner's lib folder, read back identical (sha256
+       6f974c79...ec8a); that folder holds no folder, second copy or compiled file named eq_wf or eq_rev;
+       `eq_wf_pull_v1`, `v1b`, `v1c` queued.
+   (b) The pull ran on WRDS on 2026-12-24 from 06:46 to 07:01 and took 783 seconds, not hours: 61 sets `wf_m`
+       (2,786 to 7,998 manager rows a quarter-end, 2009-12 to 2024-12) and 60 sets `wf_h` (148,763 to 427,488 holding
+       rows, 2009-12 to 2024-09), "ALL PULLS COMPLETE"; `v1b` and `v1c` each confirmed it. The lead read the pull's
+       result only on 2026-12-25 01:52, after the PC had been off the bridge for 18 hours. The estimate of "about
+       four hours" in (f) was wrong, and so was the lead's message of 24 December that the pull had been stopped one
+       hour into four.
+   (c) Before the report the two lib files were read back again: identical (eq_wf 6f974c79..., eq_rev 8dcf46f3...).
+       The job file passes the seal check (lock 1a2b8ff8...).
+   (d) `eq_wf_v1` queued 2026-12-25 01:54, read back identical; the runner started it at 02:01. Its result file is
+       not read before OPEN-W and OPEN-R of the system registration are registered (its 16.10); the proposal for
+       both (newsys/PROPOSAL_OPEN_W_R_2026-12-25.md, section 0) says so, and so does the referee's brief.
+
