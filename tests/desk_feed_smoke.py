@@ -1695,7 +1695,10 @@ def ic_131d_final(B):
            {"k": ioz, "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "final": True, "bad": "first letter"},
            {"k": "AB-12", "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "final": True, "bad": "form"},
            {"k": good_l, "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "final": True,
-            "bad": "something else"}])
+            "bad": "something else"},
+           {"k": W("700069A10"), "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "final": True,
+            "bad": "refused"},
+           {"k": W("700070A10"), "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None, "final": True}])
     ok(c.due(old3, "2025-01-31") and not c.due(old3, "2025-01-30") and not B.I.figi_final(c.get(old3)),
        "13.11d an old 'final' line without a reason (three refusals) is not final: asked again after 30 days")
     ok(c.due(nores, "2025-01-31") and not B.I.figi_final(c.get(nores)), "13.11d a refusal marked final is not final")
@@ -1703,6 +1706,8 @@ def ic_131d_final(B):
        "13.11d a form reason the identifier does not fail is not honoured")
     ok(not B.I.figi_final(c.get(liar2)), "13.11d a 'form' reason on a well-formed identifier is not honoured")
     ok(not B.I.figi_final(c.get(good_l)) and c.due(good_l, "2025-01-01"), "13.11d an unlisted reason is not honoured")
+    ok(not B.I.figi_final(c.get(W("700069A10"))) and not B.I.figi_final(c.get(W("700070A10"))),
+       "13.11d on a malformed identifier too, a 'final' line needs a listed reason of form")
     ok(all(B.I.figi_final(c.get(x)) and not c.due(x, "2030-01-01") for x in (wrong, ioz, "AB-12")),
        "13.11d a reason of form that the identifier fails is final")
     c.add([{"k": old3, "d": "2025-02-01", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77", "ng": 1,
@@ -1744,7 +1749,7 @@ def ic_131e_guard(B):
 
     def post(body):
         return [ans.get(j["idValue"]) or CONTROL_OK.get(j["idValue"]) or {"warning": "No identifier found."} for j in body]
-    issuer = {a: {"ACME ROBOTICS"}, b: {"DELTA DRILLING CORP"}, cc: {"OTHER CO", "CYAN MINING CORP"}, d: {"NONE"}}
+    issuer = {a: {"ACME ROBOTICS"}, b: {"DELTA DRILLING CORP"}, cc: {"AARDVARK OTHER", "CYAN MINING CORP"}, d: {"NONE"}}
     c = B.I.Cache(os.path.join(SCR, "ng_%d.jsonl" % next(_NB)), B.I.figi_final)
     left = B.I.resolve_figi([a, b, cc, d], c, post, tick, "2025-01-01", time.time() + 60, batch=(100, 0.0), issuer=issuer)
     ea, eb, ec, ed = (c.get(x) for x in (a, b, cc, d))
@@ -1816,7 +1821,7 @@ def e2e_131_faults(B):
     ok(not st["complete"] and any("unreachable reason or a read error: 26 of" in m for m in st["info"]["missing"])
        and st["info"]["edgar_faults"] == 26, "13.11a e2e 26 faults of the scan's EDGAR days: incomplete (%s)" % (
            st["info"].get("missing"),))
-    ok("left out for an unreachable reason or a read error: 26" in B.R.status_text(st), "13.11a e2e the status line")
+    ok("left out for an unreachable reason or a read error: 26 (limit" in B.R.status_text(st), "13.11a e2e the status line")
     st = run_with(25)
     ok(st["complete"] and st["info"]["edgar_faults"] == 25, "13.11a e2e 25 faults: complete")
     st = run_with(26, filed="2025-08-01")
@@ -2057,6 +2062,22 @@ SEC_MUT = [
      '        if not F.share_row(r.get("SSHPRNAMTTYPE"), r.get("PUTCALL")):\n            continue'),
     ("S10 a break between data set windows not seen", "            n += 1\n        last = b", "            n += 0\n        last = b"),
     ("S11 notices dropped from the store", 'if not form.startswith("13F"):', 'if not form.startswith("13F-HR"):'),
+    ("S24 13.11a limit at 26", "FAULT_MAX, FAULT_SHARE = 25, 0.02", "FAULT_MAX, FAULT_SHARE = 26, 0.02"),
+    ("S25 13.11a share 3%", "FAULT_MAX, FAULT_SHARE = 25, 0.02", "FAULT_MAX, FAULT_SHARE = 25, 0.03"),
+    ("S26 13.11a either bound enough", "return n > FAULT_MAX and n > FAULT_SHARE * listed",
+     "return n > FAULT_MAX or n > FAULT_SHARE * listed"),
+    ("S27 13.11a count bound inclusive", "return n > FAULT_MAX and n > FAULT_SHARE * listed",
+     "return n >= FAULT_MAX and n > FAULT_SHARE * listed"),
+    ("S28 13.11a share bound inclusive", "return n > FAULT_MAX and n > FAULT_SHARE * listed",
+     "return n > FAULT_MAX and n >= FAULT_SHARE * listed"),
+    ("S29 13.11a share bound ignored", "return n > FAULT_MAX and n > FAULT_SHARE * listed", "return n > FAULT_MAX"),
+    ("S30 13.11a read errors not counted", 'why.endswith("unreachable") or why == "read error")', 'why.endswith("unreachable"))'),
+    ("S31 13.11a every reason counted", 'why.endswith("unreachable") or why == "read error")', 'bool(why))'),
+    ("S32 13.11a a readable record counted", 'return bool((st or {}).get("unreadable")) and (', 'return ('),
+    ("S33 13.11b pruned to listed filings (as 1.3.0)",
+     "fails = {a: v for a, v in fails.items() if a not in have}",
+     "fails = {a: v for a, v in fails.items() if a in {x for _, x, _ in todo}}"),
+    ("S34 13.11b never pruned", "fails = {a: v for a, v in fails.items() if a not in have}", "fails = dict(fails)"),
 ]
 IDS_MUT = [
     ("I01 a later match replaces the first", "if e.get(\"err\") or (cur is not None and self.final(cur)):",
@@ -2133,6 +2154,37 @@ IDS_MUT = [
      'return bool(e.get("k10"))'),
     ("I13 cut line not ended", 'lead = "" if f.read(1) == b"\\n" else "\\n"', 'lead = ""'),
     ("I14 type counts lose unknowns", 't = e.get("ty") or "(none)"', 't = e.get("ty") or "Common Stock"'),
+    ("I45 13.11d any final line honoured", "    return bool(e.get(\"final\")) and e.get(\"bad\") in FORM_REASONS and not is_identifier(",
+     "    return bool(e.get(\"final\")) or e.get(\"bad\") in FORM_REASONS and not is_identifier("),
+    ("I46 13.11d any reason word honoured", 'e.get("bad") in FORM_REASONS and not', 'bool(e.get("bad")) and not'),
+    ("I47 13.11d reason not checked against the identifier", 'and not is_identifier(str(e.get("k") or ""))', ''),
+    ("I48 13.12 a company without the guard is a match", 'return bool(e.get("cik")) and bool(e.get("ng"))',
+     'return bool(e.get("cik"))'),
+    ("I49 13.12 old matches not asked again", '    if e.get("cik") and not e.get("ng"):\n        return False\n', ''),
+    ("I50 13.12 guard never refuses", "    return any(w & b for w in others)", "    return True"),
+    ("I51 13.12 OpenFIGI's name not used", "[words(n) for n in issuer_names or ()] + [words(figi_name)]",
+     "[words(n) for n in issuer_names or ()]"),
+    ("I52 13.12 issuer names not used", "[words(n) for n in issuer_names or ()] + [words(figi_name)]",
+     "[words(figi_name)]"),
+    ("I53 13.12 only the first issuer name used", "[words(n) for n in issuer_names or ()]",
+     "[words(n) for n in sorted(issuer_names or ())[:1]]"),
+    ("I54 13.12 the company kept when the guard refuses", '"cik": hit[0] if good else None', '"cik": hit[0] if hit else None'),
+    ("I55 13.12 guard refusal made final", '                e["nf"] = True', '                e["nf"] = e["final"] = True; e["bad"] = "form"'),
+    ("I56 13.12 guard refusal not marked", '                e["nf"] = True', '                pass'),
+    ("I57 13.12 guard refusal counted 'not a stock'", '        elif e.get("nf"):\n            d["unknown"] += 1',
+     '        elif False:\n            d["unknown"] += 1'),
+    ("I58 13.12 letter counts: guard refusal 'not a stock'", '4 if (e is None or cache.due(c, today)) else 3 if e.get("nf")',
+     '4 if (e is None or cache.due(c, today)) else 2 if e.get("nf")'),
+    ("I59 13.12 info gives the company of an unguarded entry", 'k = e.get("cik") if matched(e) else None', 'k = e.get("cik")'),
+    ("I60 13.12 profiles read for unguarded entries", 'if e and matched(e) and e.get("ty") in F.STOCK_TYPES:',
+     'if e and e.get("cik") and e.get("ty") in F.STOCK_TYPES:'),
+    ("I61 13.12 guard count off", 'return sum(1 for c in cusips if (figi.get(c) or {}).get("nf"))', 'return 0'),
+    ("I62 13.11c one control enough", "isinstance(r, dict) and not r.get(\"error\") and pick(r)[0] for r in res)",
+     "isinstance(r, dict) and not r.get(\"error\") and pick(r)[0] for r in res[:1])"),
+    ("I63 13.11c any control enough", "            if isinstance(res, list) and len(res) == len(CONTROL) and all(",
+     "            if isinstance(res, list) and len(res) == len(CONTROL) and any("),
+    ("I64 13.11c answer count not checked", "            if isinstance(res, list) and len(res) == len(CONTROL) and all(",
+     "            if isinstance(res, list) and len(res) >= 1 and all("),
 ]
 RUN_MUT = [
     ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
@@ -2177,6 +2229,24 @@ RUN_MUT = [
     ("R28 budget not capped", '    return min(b, float(BUDGET_MAX))', '    return b'),
     ("R15 a data set not read does not stop", '        missing.append("data sets not read yet: %d of %d" % (len(sets) - len(have), len(sets)))',
      '        pass'),
+    ("R31 13.11a fault limit not applied", '            if r is not None and S.fault_over(faults, r[0]):', '            if False:'),
+    ("R32 13.11a faults counted outside the scan's EDGAR days",
+     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))',
+     'faults += bool(S.fault_record(st))'),
+    ("R33 13.11a faults = every not readable record",
+     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))',
+     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan)'),
+    ("R34 13.11a status line without the faults", '                     i.get("edgar_faults", "-"), S.FAULT_MAX,',
+     '                     "-", S.FAULT_MAX,'),
+    ("R35 13.12 issuer names not passed to the guard", "                                  issuer=issuer)",
+     "                                  issuer=None)"),
+    ("R36 13.12 guard count not in the status", 'I.RETRY_DAYS, i.get("name_guard", "-")))', 'I.RETRY_DAYS, "-"))'),
+    ("R37 panel of the month before the scan (as 1.3.0)", "    yms = [m for m in months() if m <= scan]",
+     "    yms = [m for m in months() if m <= scan[:7]]"),
+    ("R38 panel: oldest scan day taken", "    return (load(yms[-1]) or {}).get(\"companies\") if yms else None",
+     "    return (load(yms[0]) or {}).get(\"companies\") if yms else None"),
+    ("R39 panel: scan day itself left out", "    yms = [m for m in months() if m <= scan]",
+     "    yms = [m for m in months() if m < scan]"),
 ]
 
 
