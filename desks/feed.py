@@ -37,7 +37,7 @@ from functools import lru_cache
 from qs.holders import _norm_name
 from screens.ver import broad_sector
 
-VERSION = "feed-1.3.1"
+VERSION = "feed-1.3.2"
 NMIN, NMAX = 5, 150
 VMIN = 1e8
 NEARLIER = 8

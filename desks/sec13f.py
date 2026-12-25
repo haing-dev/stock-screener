@@ -31,7 +31,7 @@ from . import feed as F
 
 FULL_INDEX = "https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"
 FOLDER = "https://www.sec.gov/Archives/edgar/data/{cik}/{nodash}/"
-UNREADABLE = {"subs": [], "rows": {}, "unreadable": True}     # folder read, no information table (spec 10.7)
+UNREADABLE = {"subs": [], "rows": {}, "unreadable": True}     # folder read, no information table (spec 10.7, 13.13 (a))
 
 
 # ------------------------------------------------------------------------------------------------- files
@@ -243,22 +243,37 @@ def parse_infotable(b):
              _find(t, "putCall")) for t in rows]
 
 
+def folder_names(idx):
+    """spec 13.13 (a): the file names of a folder index, or None when the answer is no folder index (a folder index is
+    a JSON object whose directory.item is a list with at least one entry, every entry an object with a name)"""
+    try:
+        j = json.loads(idx)
+    except (ValueError, TypeError):
+        return None
+    d = j.get("directory") if isinstance(j, dict) else None
+    items = d.get("item") if isinstance(d, dict) else None
+    if not isinstance(items, list) or not items:
+        return None
+    if not all(isinstance(i, dict) and isinstance(i.get("name"), str) and i["name"] for i in items):
+        return None
+    return [i["name"] for i in items]
+
+
 def edgar_filing(net, cik, accn, filed):
-    """store dict of one EDGAR 13F-HR filing; UNREADABLE when the folder index was read and holds no information
-    table, or the table has no row while the cover page reports rows; for any other failure the reason (a string),
-    tried again at the next run (update_edgar stores it as not readable after FAIL_RUNS runs, spec 11.5)"""
+    """store dict of one EDGAR 13F-HR filing; UNREADABLE ("folder read, no table", no reason word) only after a folder
+    index and a cover page that gives a period of report were read (spec 13.13 (a)), when the folder holds no file that
+    could be the table, no file of it is an information table, or the table has no row while the cover page reports
+    rows; for any other failure the reason (a string), tried again at the next run (update_edgar stores it as not
+    readable after FAIL_RUNS days, spec 13.5)"""
     base = FOLDER.format(cik=int(cik), nodash=accn.replace("-", ""))
     idx = net.get(base + "index.json")
     if not idx:
         return "index unreachable"
-    try:
-        names = [i.get("name", "") for i in (json.loads(idx).get("directory") or {}).get("item", [])]
-    except (ValueError, AttributeError):
-        return "index not readable"
+    names = folder_names(idx)
+    if names is None:
+        return "index not readable"                      # any answer that is no folder index (13.13 (a))
     xmls = [n for n in names if n.lower().endswith(".xml")]
     prim = next((n for n in xmls if n.lower() == "primary_doc.xml"), None)
-    if not [n for n in xmls if n != prim]:
-        return UNREADABLE                                # the folder holds no file that could be the table
     if not prim:
         return "no cover page"
     pb = net.get(base + prim)
@@ -268,6 +283,10 @@ def edgar_filing(net, cik, accn, filed):
         per, rtype, total = parse_primary(pb)
     except ET.ParseError:
         return "cover page not readable"
+    if not per:
+        return "cover page not readable"                 # a cover page that gives no period of report (13.13 (a))
+    if not [n for n in xmls if n != prim]:
+        return UNREADABLE                                # the folder holds no file that could be the table
     table = None
     for n in xmls:
         if n == prim:
@@ -290,19 +309,18 @@ def edgar_filing(net, cik, accn, filed):
 
 FAIL_RUNS = 3                        # a failed read on three days: stored as not readable (spec 13.5)
 OUTAGE_MIN = 4                       # outage rule: at least 4 first-time tries, more than half unreachable
-FAULT_MAX, FAULT_SHARE = 25, 0.02    # limit for filings left out for a fault of the source (spec 13.11 (a))
+FAULT_MAX, FAULT_SHARE = 25, 0.02    # limit for stored records without a table (spec 13.11 (a), 13.13 (b))
 
 
 def fault_record(st):
-    """a filing stored as not readable for an unreachable reason or a read error (spec 13.11 (a)); a filing whose
-    folder holds no table (no reason word) is not a fault of the source"""
-    why = str((st or {}).get("why") or "")
-    return bool((st or {}).get("unreadable")) and (why.endswith("unreachable") or why == "read error")
+    """a stored record without a table, with or without a reason word (spec 13.13 (b)): counted by the limit of
+    13.11 (a) and tried again at each later run (13.13 (c))"""
+    return bool((st or {}).get("unreadable"))
 
 
 def fault_over(n, listed):
-    """True when more than FAULT_MAX filings AND more than FAULT_SHARE of those listed are left out for a fault of the
-    source: the scan is incomplete (spec 13.11 (a))"""
+    """True when more than FAULT_MAX filings AND more than FAULT_SHARE of those listed are stored without a table: the
+    scan is incomplete (spec 13.11 (a), 13.13 (b))"""
     return n > FAULT_MAX and n > FAULT_SHARE * listed
 
 
@@ -313,14 +331,17 @@ def _read(net, cik, accn, fd):
         return "read error"
 
 
-def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
+def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today, stats=None):
     """read the 13F-HR filings of managers in ciks filed in (d0, d1] that are not in a data set (have = accession
     numbers already known); returns (listed, read now, still to read). Spec 13.5: (a) a failed read counts once a day,
     whatever its reason; on the FAIL_RUNS-th day with a failure the filing is stored as not readable with the latest
     reason; (b) outage rule on filings tried for the first time in this run only: at least OUTAGE_MIN first-time tries
     and more than half of them unreachable = no unreachable failure of the run is counted; (c) any error while one
-    filing is read = 'read error'; (d) a filing stored as not readable for an unreachable reason is tried again once
-    at each later run and replaced when it reads."""
+    filing is read = 'read error'. Spec 13.13 (c), in place of 13.5 (d): every stored record without a table of a
+    listed filing, with or without a reason word, is tried again once at each later run inside the budget, after every
+    first-time read of the run (so retries cannot use the budget ahead of new filings); a try that
+    gives a table replaces the record; a try that fails or finds no table leaves the record as it is and counts
+    nothing. stats (a dict, optional) gets "retried" and "retry_table" of this run."""
     todo = []
     for y, q in index_quarters(d0, d1):
         b = net.get(FULL_INDEX.format(y=y, q=q))
@@ -331,17 +352,13 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
     fails = read_gz(fpath) or {}
     listed, done, left = len(todo), 0, 0
     failed, first_tried, first_unreach = [], 0, 0
+    retried, retry_table, tried, retry = 0, 0, set(), []
     for cik, accn, fd in todo:
         if accn in have:
             continue
         path = os.path.join(edgar_dir, accn + ".json.gz")
         if os.path.exists(path):
-            old = read_gz(path) or {}
-            if old.get("unreadable") and str(old.get("why") or "").endswith("unreachable") and time.time() <= deadline:
-                st = _read(net, cik, accn, fd)           # (d) one more try at each later run
-                if not isinstance(st, str) and not st.get("unreadable"):
-                    write_gz(path, st)
-                    done += 1
+            retry.append((cik, accn, fd, path))          # tried again after the first-time reads (re-read S5)
             continue
         if time.time() > deadline:
             left += 1
@@ -357,8 +374,19 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
         if st.get("unreadable"):
             st = dict(st, filed=fd)
         write_gz(path, st)
+        tried.add(accn)                                  # stored in this run: tried again only at a later run
         fails.pop(accn, None)
         done += 1
+    for cik, accn, fd, path in retry:                    # 13.13 (c), after every first-time read of the run
+        old = read_gz(path) or {}
+        if fault_record(old) and accn not in tried and time.time() <= deadline:
+            tried.add(accn)                              # 13.13 (c): one try a record a run
+            retried += 1
+            st = _read(net, cik, accn, fd)
+            if not isinstance(st, str) and not st.get("unreadable"):
+                write_gz(path, st)                       # it gives a table: the filing replaces the record
+                retry_table += 1
+                done += 1
     outage = first_tried >= OUTAGE_MIN and first_unreach * 2 > first_tried
     for accn, fd, why in failed:
         old = fails.get(accn)
@@ -381,5 +409,8 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
     fails = {a: v for a, v in fails.items() if a not in have}          # pruned only of filings a data set holds (13.11 (b))
     if fails or os.path.exists(fpath):
         write_gz(fpath, fails)
-    log("  EDGAR: %d filings listed, %d read now, %d still to read" % (listed, done, left))
+    if stats is not None:
+        stats["retried"], stats["retry_table"] = retried, retry_table
+    log("  EDGAR: %d filings listed, %d read now, %d still to read; records without a table tried again %d, gave a "
+        "table %d" % (listed, done, left, retried, retry_table))
     return listed, done, left

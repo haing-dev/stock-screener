@@ -319,12 +319,52 @@ class LookupRun:
         self.refused = {}                # identifier -> mapped word, in the order refused
         self.why = None                  # stop or budget word of any pass
         self.result = None               # set by finish_run
-        self.old = {}                    # identifier -> company of its match made before feed-1.3.1, when asked again
+        self.old = {}                    # identifier -> company of its match made before the guard, when asked again
+        self.guarded = set()             # old matches guarded from their own cache line without a request (13.14)
         self.back = {}                   # identifier -> company found now for such an identifier (None = none)
 
     def stopped(self, word):
         if self.why is None:
             self.why = word
+
+
+def _cik(x):
+    return str(x or "").lstrip("0")
+
+
+def guard_old(due, cache, tickers, today, run, issuer=None):
+    """spec 13.14: a cache line with a company and without the guard's mark (a match made before the name guard) is
+    put through the guard of 13.12 without a request: ticker, security type and OpenFIGI's name from its own line, the
+    company's name as the day's SEC ticker file gives it for the line's company number, the names as filed of this
+    pass. Passed: a guarded line with the same ticker, type, name and company is appended under the day (final).
+    Failed, or the ticker file does not hold the line's company: the identifier stays due and is asked again like
+    one never asked (noted in run.old for the status); the check is decided once in a run (15 (d)): an identifier in
+    run.old is never checked again at a later pass, whatever names that pass holds. Identifiers that fail the form test
+    are not guarded (they are unknown for good by their form, 13.1 (b))."""
+    cname = {}
+    for k_, nm_ in (tickers or {}).values():
+        cname.setdefault(_cik(k_), nm_)
+    lines = []
+    for c in due:
+        if not is_identifier(c) or c in run.refused:
+            continue
+        if c in run.old:
+            continue                                     # decided once (15 (d)): failed earlier in this run, asked again
+        e0 = cache.get(c) or {}
+        if not e0.get("cik") or e0.get("ng"):
+            continue
+        k = _cik(e0["cik"])
+        if k in cname and name_guard(cname[k], (issuer or {}).get(c, ()), e0.get("nm") or ""):
+            e = {"k": c, "d": today, "t": e0.get("t") or "", "ty": e0.get("ty") or "", "nm": e0.get("nm") or "",
+                 "cik": e0["cik"], "ng": 1}
+            if e0.get("it"):
+                e["it"] = e0["it"]
+            lines.append(e)
+            run.guarded.add(c)
+        else:
+            run.old[c] = e0["cik"]                      # failed the guard or cannot be checked: asked again
+    cache.add(lines)
+    return len(lines)
 
 
 def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None,
@@ -344,11 +384,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
     cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "final": True,
                 "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit" if not check_digit_ok(c)
                 else "first letter"} for c in bad])
-    todo = [c for c in due if is_identifier(c) and c not in run.refused]
-    for c in todo:                                       # old matches asked again (spec 13.12), counted for the status
-        e0 = cache.get(c) or {}
-        if e0.get("cik") and not e0.get("ng") and c not in run.old:
-            run.old[c] = e0["cik"]
+    guard_old(due, cache, tickers, today, run, issuer)    # spec 13.14: old matches, without a request
+    todo = [c for c in due if is_identifier(c) and c not in run.refused and cache.due(c, today)]
     size, pause = batch
 
     def refuse(c, w):
@@ -563,10 +600,12 @@ def guard_count(cusips, figi, stock=False):
 
 
 def old_counts(run):
-    """counts only (status, spec 13.12 transition): old matches asked again in this run and what came back"""
+    """counts only (status, spec 13.14, 13.16): old matches guarded without a request, old matches asked again in this
+    run and what came back"""
     b = run.back
-    return {"asked": len(run.old), "same": sum(1 for c in b if b[c] == run.old[c]),
-            "other company": sum(1 for c in b if b[c] and b[c] != run.old[c]),
+    return {"guarded": len(run.guarded), "asked": len(run.old),
+            "same": sum(1 for c in b if b[c] and _cik(b[c]) == _cik(run.old[c])),
+            "other company": sum(1 for c in b if b[c] and _cik(b[c]) != _cik(run.old[c])),
             "no company": sum(1 for c in b if not b[c]), "refused": sum(1 for c in run.old if c in run.refused),
             "no answer yet": sum(1 for c in run.old if c not in b and c not in run.refused)}
 
