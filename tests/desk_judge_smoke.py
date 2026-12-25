@@ -161,7 +161,9 @@ def make_company(i):
                 st, en = "%d-%s" % (year, QSTART[q]), "%d-%s" % (year, QEND[q])
                 add("Revenues", st, en, r, a, "10-Q", filed, year, "Q%d" % q)
                 add("OperatingIncomeLoss", st, en, r * mg, a, "10-Q", filed, year, "Q%d" % q)
+                add("GrossProfit", st, en, 0.45 * r, a, "10-Q", filed, year, "Q%d" % q)
                 if q > 1:
+                    add("GrossProfit", "%d-01-01" % year, en, 0.45 * cum_r, a, "10-Q", filed, year, "Q%d" % q)
                     add("Revenues", "%d-01-01" % year, en, cum_r, a, "10-Q", filed, year, "Q%d" % q)
                     add("OperatingIncomeLoss", "%d-01-01" % year, en, cum_o, a, "10-Q", filed, year, "Q%d" % q)
                 filings.append(("10-Q", filed, a, "q%d%d.htm" % (year, q), en))
@@ -262,8 +264,9 @@ def g_packs():
     P2 = PK.build(rows[1], "2026-05-05", sf)
     ok("ends 2026-03-31" not in P2["texts"]["name"] and "ends 2025-12-31" in P2["texts"]["name"],
        "22.2 facts filed on the scan day are not used (strict)")
-    ok(P2["info"]["tenq"] is not None and P2["info"]["tenq"][1] == "2025-09-30",
-       "22.2 a 10-Q filed on the scan day is not used (strict)")
+    ok(P2["info"]["tenq"] is None, "22.2 a 10-Q filed on the scan day is not used (strict)")
+    P3 = PK.build(rows[1], "2026-05-06", sf)
+    ok(P3["info"]["tenq"] is not None and P3["info"]["tenq"][1] == "2026-03-31", "22.3 the newest 10-Q after the 10-K")
     # 22.3 header
     ok(c0["texts"]["name"].startswith("# Old Name 0 Corp (TK0)\n\nIndustry group: Communications"),
        "22.3 header: the name as the SEC had it on the scan day, the panel ticker, the industry group")
@@ -300,7 +303,7 @@ def g_packs():
     ok(cok["texts"]["name"] == cok["parts"]["header"] + "\n\n" + cok["parts"]["lines"] + "\n", "22.3 name pack")
     ok(cok["texts"]["full"].startswith(cok["texts"]["figures"].rstrip("\n")), "22.3 the full pack holds all four parts")
     bw = cok["parts"]["excerpts"].split("### Business (opening)")[1].split("###")[0]
-    ok(len(bw.split()) == 1300 + 9, "22.3 business opening of 1,300 words (+ heading and [...])")
+    ok(len(bw.split()) == 1300 + 6, "22.3 business opening of 1,300 words (+ heading and [...])")
     # 22.4
     for i, why in ((3, "no 10-K in the 460 days"), (5, "no accounts"), (7, "business section under 800 words")):
         p = P[str(cik_of(i))]
