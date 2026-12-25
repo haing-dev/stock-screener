@@ -440,13 +440,15 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     ok, why = t008_allowed(ledger, today, rf, rows)
     if not ok:
         raise SystemExit("T008 is not scored yet: " + why)
+    pk = store.read("%s/t008/%s/packs.bin" % (desk, J.T008_STAND))
+    if sorted(str(r["cik"]) for r in rows) != sorted(str(x["cik"]) for x in pk["rows"]):
+        raise SystemExit("T008 is not scored: the desk formed now differs from the desk sealed with the packs (S9)")
     runs = [n for n in store.listdir("%s/t008/score" % desk) if n.endswith(".bin")]
     if runs and not repeat:
         raise SystemExit("T008 has been scored once; a repeat after a fault needs --repeat REASON (it is logged)")
     store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1),
                 {"started": J.iso(J.utc_now()), "repeat_reason": repeat, "code_sha": code_sha()})
     stand = J.T008_STAND
-    pk = store.read("%s/t008/%s/packs.bin" % (desk, stand))
     packs = pk["packs"]
     full = {c for c, p in packs.items() if p["sha"]["full"]}
     seats = ("judge", "second", "figures", "name", "name_judge")

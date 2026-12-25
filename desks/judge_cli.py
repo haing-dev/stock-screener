@@ -105,7 +105,7 @@ def main(argv=None):
     elif a.cmd == "score-t008":
         from triage import paths as TP
         rf = a.returns or TP.RETURNS
-        rows = PK.desk(J.T008_STAND)
+        rows = J.desk_rows(J.T008_STAND)
         lines = JS.t008_report(store, _sf(a.cache, today), rows, rf, today, ledger=a.ledger,
                                pilot_ciks=JS.pilot_ciks(a.pilot, rows), repeat=a.repeat)
         _emit(head + lines, a.out)

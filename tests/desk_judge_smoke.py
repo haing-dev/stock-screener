@@ -1190,6 +1190,12 @@ def g_t008():
         ok(False, "23.4 the report is refused before part 1 or 2027-01-29")
     except SystemExit:
         ok(True, "23.4 the report is refused before part 1 or 2027-01-29")
+    try:
+        JS.t008_report(st, new_sf(), rows[:-1], rf, TODAY)
+        ok(False, "23.4 the desk formed again must be the desk sealed with the packs (check S9)")
+    except SystemExit:
+        ok(st.listdir("%s/t008/score" % J.DESK) == [],
+           "23.4 the desk formed again must be the desk sealed with the packs: refused, nothing written (check S9)")
     old = JS.MEM_N
     JS.MEM_N = 30
     lines = JS.t008_report(st, new_sf(), rows, rf, TODAY, pilot_ciks={r["cik"] for r in rows[:20]})
@@ -1447,6 +1453,7 @@ MUT = {
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
         ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-28"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
+        ("desk not compared with the packs (check S9)", '    if sorted(str(r["cik"]) for r in rows) != sorted(', '    if False and sorted('),
         ("scoring code never compared (check S4)", '"same as at the calls" if then == code_sha()', '"same as at the calls" if True'),
         ("periods do not need the end in the grid (check M3, S3d)", '    if end not in g:', '    if False:'),
         ("period files by the calendar (check M3)", '    return [d for d in J.scan_days() if start <= d < end]',
