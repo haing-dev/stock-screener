@@ -44,7 +44,7 @@ with open(SALT, "w") as _f:
     json.dump({"salt": base64.b64encode(b"invented-salt-16").decode()}, _f)
 PW = "invented-password"
 REG_PIN_N = 118
-REG_PIN = "ad6741b2c002f883a5c540e36ce4965549c14a452e65e0bde45518bd8fa5d5a0"   # python3 tests/desk_engine_smoke.py --pin
+REG_PIN = "a259dfe6f1f8962a5ead517af33dab0dc9f7767e8e79bd7cb1ee7aa50580cda1"   # python3 tests/desk_engine_smoke.py --pin
 
 
 def ok(cond, what):
@@ -742,6 +742,14 @@ def t_end_to_end():
     prev = [list(w_) for w_ in B.parse_text(rtext)]
     ok(t2 == B.books_text(B.random_books("hardtech", DESK, g2, cb2, mc2, vv2, 8, prev)),
        "24.16 the random books' holdings are read from the sealed text of the scan before")
+    # a doctored text: every book holds the 8 smallest companies; part 1 must follow it, not a fresh start
+    doc = B.books_text([{c: 0.125 for c in DESK[-8:]} for _k in range(B.K)])
+    pr = {"lists": lists, "random": doc, "n_companies": 30}
+    got = attempt(E.build_part1, "hardtech", S2, fk, regf, prev=pr, dry=True)
+    want = B.books_text(B.random_books("hardtech", DESK, g2, cb2, mc2, vv2, 8, [list(DESK[-8:])] * B.K))
+    fresh = B.books_text(B.random_books("hardtech", DESK, g2, cb2, mc2, vv2, 8, None))
+    ok(got[0] and want != fresh and got[1][0]["random_books"] == want,
+       "24.16 the random books' holdings come from the sealed text (a doctored text is followed)")
     ok(close(l2["traded"]["book"], B.traded(lists["book"], l2["book"])), "24.17 traded value from the scan before")
     jc = L.manifest(S2)["j_cover"]
     ok("J1" in L.manifest(S2)["cannot_be_computed"] and "J7" not in L.manifest(S2)["cannot_be_computed"],
