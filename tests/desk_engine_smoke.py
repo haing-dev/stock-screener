@@ -1040,6 +1040,7 @@ def t_end_to_end():
     d8 = attempt(E.build_part1, "hardtech", S1, nf, regf, dry=True)
     ok(not d8[0] and "check (d)" in d8[1], "24.21 (d) without the feed's output no run seals, dry or not")
     t_checks(regf)
+    t_reread(regf)
 
 
 def failed_check(fn, *a, **k):
@@ -1150,8 +1151,106 @@ def t_checks(regf):
        and L.manifest(S2, "part2")["earlier_failed_checks"][0]["check"] == "part 2", "24.21 part 2 tries again at the next run")
 
 
+def t_reread(regf):
+    """round 2: the boundary cases of REREAD_ENGINE_1.0.2 (SHOULD 3-6; its uncaught faults F4, F5, F7, F8, F9, F12,
+    F13, F14, F15, F22, S3-returns, S12-tool)"""
+    good = Fake(os.path.join(TMP, "rr_g"))
+    # F4: half of the last scan rounded up (odd count)
+    ok(failed_check(E.build_part1, "hardtech", S1, good, regf, prev={"n_companies": 61}) == "a"
+       and failed_check(E.build_part1, "hardtech", S1, good, regf, prev={"n_companies": 60}) is None,
+       "24.21 (a) half of the last scan, rounded up: 30 of 61 fail, 30 of 60 pass")
+    # F5: entry day equal to the feed day fails (g)
+    base = {"a": {"panel read": True, "companies": 30, "last scan made": 30, "at least": 15},
+            "b": {"accounts read with a form": 30, "companies": 30}, "c": {"company-facts files read": 30, "companies": 30},
+            "d": {"feed output": True}, "e": {"missing": 0, "own volatility": 30, "companies": 30},
+            "f": {"judgment counts": False, "store holds": "not given", "read": 0},
+            "g": {"scan day": "2029-03-29", "feed day": "2029-03-31", "entry day": "2029-03-31"}}
+    ok(failed_check(E.part1_checks, base) == "g", "24.20 / 24.21 (g) the entry day must be AFTER the feed's date")
+    # F7, F8: t later than D: the manifest line counts filings dated after D (not on D)
+    gk = Fake(os.path.join(TMP, "rr_t"))
+    for g in gk._grid:
+        if g["ym"] == "2026-10-31":
+            g.update(ym="2026-10-30", d="2026-10-30", e="2026-11-02")
+        elif g["ym"] == "2026-11-15":
+            pass
+    gk.write()
+    gk.events = [["m1", "2026-06-30", DESK[0], 0.02, "new1", "2026-10-31"],
+                 ["m2", "2026-06-30", DESK[1], 0.02, "new1", "2026-10-30"]]
+    got = attempt(E.build_part1, "hardtech", "2026-10-30", gk, regf)
+    ok(got[0] and got[1][1].get("filings_after_scan_day") == 1 and got[1][1].get("feed_day") == "2026-10-31",
+       "24.20 t after D: the manifest counts the filing dated after D, not the one dated on D (%s)" % (
+           got[1][1].get("filings_after_scan_day") if got[0] else got[1]))
+    # F9: a try line is never overwritten
+    L9 = LG.Ledger(os.path.join(TMP, "rr_l9"), "hardtech", PW, salt=SALT)
+    L9.write_try(S1, "part1", "b", {"x": 1}, "2026-10-02T10:00:00Z", "77")
+    ok(not attempt(L9.write_try, S1, "part1", "c", {"x": 2}, "2026-10-02T10:00:00Z", "77")[0]
+       and L9.tries(S1)[0]["check"] == "b", "24.21 a try line of the same second and run is not overwritten")
+    # F13: own volatility from six months
+    m6 = [{"c": 0.01 * k} for k in range(6)]
+    ok(B.volatility(["c", "d"], m6 + [{}] * 6)[0]["c"][2] == "own"
+       and B.volatility(["c", "d"], m6[:5] + [{}] * 7)[0]["c"][2] != "own", "24.4 six months of its own make an own volatility")
+    # S12: the tool version in its fixed form only
+    ok(E.fixed("2.1.353 (Claude Code)", "tool") == "2.1.353 (Claude Code)" and E.fixed("a;b", "tool") == "not in a fixed form"
+       and E.fixed("x" * 41, "tool") == "not in a fixed form", "S12 a tool version in its fixed form only")
+    # F22, F12, S3-returns, SHOULD 5 on one fresh ledger
+    L = LG.Ledger(os.path.join(TMP, "rr_led"), "hardtech", PW, salt=SALT)
+    ok(attempt(E.scan_cmd, "hardtech", S1, good, L, regf, now="2026-10-02T10:00:00Z", first=True)[0], "rr: S1 sealed")
+    ok(not attempt(E.scan_cmd, "hardtech", S2, good, L, regf, now="2026-11-02T10:00:00Z", first=True)[0]
+       and not L.has(S2), "S3 --first on a ledger that holds folders is refused")
+    ok(attempt(E.scan_cmd, "hardtech", S2, good, L, regf, now="2026-11-02T10:00:00Z")[0], "rr: S2 sealed")
+    nofile = Fake(os.path.join(TMP, "rr_nf"))
+    os.remove(nofile.ret_path("2026-10-15"))
+    ok(failed_check(E.returns_cmd, "hardtech", S2, nofile, L, now="2026-11-04T00:00:00Z") == "part 2"
+       and not L.has(S2, "part2"), "24.21 part 2: a period file of the month not there: the check fails")
+    # SHOULD 5: a 'no scan' record for S3, then S4 is not refused by the gap check
+    ok(not attempt(E.no_scan_cmd, "hardtech", S3, L, good, now="2026-12-30T23:59:00Z")[0], "24.9 no 'no scan' record in time")
+    ok(attempt(E.no_scan_cmd, "hardtech", S3, L, good, now="2026-12-31T00:00:00Z")[0], "24.19 the 'no scan' record after the limit")
+    ok(attempt(E.scan_cmd, "hardtech", S4, good, L, regf, now="2027-01-02T10:00:00Z")[0],
+       "24.9 / 24.19 after a 'no scan' record the next scan is NOT refused by the gap check")
+    # S3-returns: a month without part 2 although a later month has one
+    Lr = LG.Ledger(os.path.join(TMP, "rr_ret"), "hardtech", PW, salt=SALT)
+    for sc, nw, fi in ((S1, "2026-10-02T10:00:00Z", True), (S2, "2026-11-02T10:00:00Z", False),
+                       (S3, "2026-12-02T10:00:00Z", False), (S4, "2027-01-02T10:00:00Z", False)):
+        attempt(E.scan_cmd, "hardtech", sc, good, Lr, regf, now=nw, first=fi)
+    ok(attempt(E.returns_cmd, "hardtech", S3, good, Lr, now="2027-01-03T00:00:00Z")[0], "rr: part 2 of S3")
+    ok(not attempt(E.returns_cmd, "hardtech", S4, good, Lr, now="2027-01-04T00:00:00Z")[0] and not Lr.has(S4, "part2"),
+       "S3 returns refused while an earlier month has no part 2 and a later one has")
+    # S10 (F14, F15): the clock advances while the scan is computed
+    keep = LG.now_utc
+    try:
+        for seq, want in ((["2026-10-29T23:59:00Z", "2026-10-30T00:00:01Z"], "refused"),
+                          (["2026-10-09T23:00:00Z", "2026-10-11T01:00:00Z"], "late")):
+            it = {"n": 0}
+
+            def clock(seq=seq, it=it):
+                it["n"] += 1
+                return seq[0] if it["n"] == 1 else seq[1]
+            LG.now_utc = clock
+            Lc = LG.Ledger(os.path.join(TMP, "rr_clk_%s" % want), "hardtech", PW, salt=SALT)
+            w = attempt(E.scan_cmd, "hardtech", S1, good, Lc, regf, first=True)
+            if want == "refused":
+                ok(not w[0] and not Lc.has(S1), "S10 the limit passed while the scan was computed: nothing written")
+            else:
+                ok(w[0] and Lc.manifest(S1)["sealed_late"] is True and Lc.manifest(S1)["sealed_at"] == seq[1],
+                   "S10 'sealed late' and the stamp from the time of writing, not of the start")
+    finally:
+        LG.now_utc = keep
+
+
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ('desks/engine_cli.py', 'F7 the manifest never gives the filings after D (round 2)', '"filings_after_scan_day": after_d if fday > scan', '"filings_after_scan_day": None if fday > scan'),
+    ('desks/engine_cli.py', 'F4 half of the last scan rounded down (round 2)', '(prev_n + 1) // 2 if prev_n', 'prev_n // 2 if prev_n'),
+    ('desks/engine_cli.py', 'F5 entry day equal to the feed day passes (round 2)', 'g["entry day"] <= g["feed day"]', 'g["entry day"] < g["feed day"]'),
+    ('desks/engine_cli.py', 'F8 a filing dated on D counted (round 2)', 'e[5] > scan\n', 'e[5] >= scan\n'),
+    ('desks/ledger.py', 'F9 a try line overwritten (round 2)', '        if os.path.exists(p):\n            raise LedgerError("refused: the try line exists already")', '        if False:\n            raise LedgerError("refused: the try line exists already")'),
+    ('desks/engine_cli.py', 'F12 part 2 files-there test flipped (round 2)', 'if ck2["files there"] < len(yms)', 'if ck2["files there"] > len(yms)'),
+    ('desks/book.py', 'F13 own volatility needs 7 months (round 2)', 'VOL_MONTHS, VOL_MIN = 12, 6', 'VOL_MONTHS, VOL_MIN = 12, 7'),
+    ('desks/engine_cli.py', 'F14 second time check dropped (round 2)', '    if not LG.in_time(scan, stamp):\n        raise Refused("the time limit passed while', '    if False:\n        raise Refused("the time limit passed while'),
+    ('desks/engine_cli.py', 'F15 sealed late from the start time (round 2)', '    lines["sealed_late"] = LG.late(scan, stamp)', '    lines["sealed_late"] = LG.late(scan, t0)'),
+    ('desks/engine_cli.py', 'F22 --first accepted on a ledger with folders (round 2)', '        if ledger.scans() and first:', '        if False:'),
+    ('desks/engine_cli.py', 'S3 returns ignore the gaps (round 2)', '    if no1 or no2:\n        raise Refused("earlier month-end', '    if False:\n        raise Refused("earlier month-end'),
+    ('desks/engine_cli.py', 'S12 tool version in any form (round 2)', '"tool": r"[A-Za-z0-9 ._()+-]{1,40}"', '"tool": r".*"'),
     ("desks/engine_cli.py", "a check moved after the scores are computed", ("    part1_checks(checks)\n", "    comb = C.combine(desk, mc, entries, values, cannot)\n"), ("", "    comb = C.combine(desk, mc, entries, values, cannot)\n    part1_checks(checks)\n")),
     ("desks/engine_cli.py", "four fifths turned into more than none", "FIFTHS = 0.8 ", "FIFTHS = 1e-9 "),
     ("desks/engine_cli.py", "a 'no scan' manifest accepted a day early", "    if LG.in_time(scan, now):", "    if LG.in_time(scan, (__import__(\"datetime\").date.fromisoformat(now[:10]) + __import__(\"datetime\").timedelta(days=1)).isoformat()):"),
