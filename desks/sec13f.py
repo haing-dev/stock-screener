@@ -290,6 +290,20 @@ def edgar_filing(net, cik, accn, filed):
 
 FAIL_RUNS = 3                        # a failed read on three days: stored as not readable (spec 13.5)
 OUTAGE_MIN = 4                       # outage rule: at least 4 first-time tries, more than half unreachable
+FAULT_MAX, FAULT_SHARE = 25, 0.02    # limit for filings left out for a fault of the source (spec 13.11 (a))
+
+
+def fault_record(st):
+    """a filing stored as not readable for an unreachable reason or a read error (spec 13.11 (a)); a filing whose
+    folder holds no table (no reason word) is not a fault of the source"""
+    why = str((st or {}).get("why") or "")
+    return bool((st or {}).get("unreadable")) and (why.endswith("unreachable") or why == "read error")
+
+
+def fault_over(n, listed):
+    """True when more than FAULT_MAX filings AND more than FAULT_SHARE of those listed are left out for a fault of the
+    source: the scan is incomplete (spec 13.11 (a))"""
+    return n > FAULT_MAX and n > FAULT_SHARE * listed
 
 
 def _read(net, cik, accn, fd):
@@ -364,8 +378,7 @@ def update_edgar(net, d0, d1, ciks, have, edgar_dir, deadline, log, today):
         else:
             fails[accn] = [why, n, today]
             left += 1
-    listed_accns = {a for _, a, _ in todo}
-    fails = {a: v for a, v in fails.items() if a in listed_accns}      # pruned: only filings still listed
+    fails = {a: v for a, v in fails.items() if a not in have}          # pruned only of filings a data set holds (13.11 (b))
     if fails or os.path.exists(fpath):
         write_gz(fpath, fails)
     log("  EDGAR: %d filings listed, %d read now, %d still to read" % (listed, done, left))

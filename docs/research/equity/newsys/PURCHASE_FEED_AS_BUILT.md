@@ -1,4 +1,4 @@
-# Live purchase feed: as built (feed-1.1.0, 2026-12-24)
+# Live purchase feed: as built (feed-1.1.0, 2026-12-24; changes up to feed-1.3.1 in the numbered items at the end)
 
 ## 0. Version 1.1.0 (after the independent check CHECK_FEED and spec section 10 = amendment 1)
 What changed from feed-1.0.0 (each item is the lead's ruling in spec section 10; the brief's letters in brackets):
@@ -292,3 +292,86 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
    refusals, the same counts as on the side branch (4,150 identifiers matched to a stock; 18,291 picker rows;
    55,935 events; 2,648 companies with a running signal).
 
+11. feed-1.3.1 (builder, 2026-12-25; spec 13.11 (a)-(d) and 13.12, written before the forward study's report was
+   read; nothing else about what counts as a purchase changed; desks/diag.py untouched).
+   - 13.11 (a) `sec13f.fault_record(st)`: a stored "not readable" record whose reason ends in "unreachable" or is
+     "read error" (a folder without a table, or "... not readable" / "no cover page", is not a fault of the source).
+     `sec13f.fault_over(n, listed)`: n > FAULT_MAX (25) AND n > FAULT_SHARE (0.02) x listed. run.py counts such
+     records filed in the scan's EDGAR days (d_end, scan] (the same window as the "not readable" count) against the
+     number of filings the form index listed for the candidates (update_edgar's first return value); over the limit
+     = incomplete ("EDGAR filings left out for an unreachable reason or a read error: n of m listed"). The status has
+     a separate line with the count and the limit (the old not-readable line is unchanged).
+   - 13.11 (b) `_fails` is pruned only of filings a data set now holds (`have`, the accession numbers of the data-set
+     filings); a filing no longer listed keeps its record. A filing read or stored is still taken out of the record
+     as before (that is the record moving to its file, not pruning).
+   - 13.11 (c) tests `ic_131c_control`: both controls needed (each control in turn unanswered or refused: nothing
+     recorded, the identifiers stay due), and seven answers of another shape (one answer for two, three for two, an
+     object, a list of lists, a text, nothing, an empty list): nothing recorded.
+   - 13.11 (d) `ids.figi_final(e)` = `matched(e)` or `form_final(e)`; `form_final` honours "final" only with "bad" in
+     FORM_REASONS ("form", "check digit", "first letter") AND an identifier that really fails `is_identifier`. Old
+     "final" lines without a reason (three refusals under feed-1.1.0) or with any other word are not final: asked
+     again after 30 days (a letter-first one at once, by 12.9).
+   - 13.12 `ids.name_guard(company, issuer_names, figi_name)` with `ids.words` = qs.holders._norm_name, the feed's
+     name test. `resolve_figi(..., issuer=)` gets {identifier: issuer names as filed in kept filings} from run.py
+     (both look-up passes); a ticker leads to its company only when the guard passes; otherwise the entry has no
+     company and "nf": true (unknown, due after RETRY_DAYS, never final). Every entry written by 1.3.1 carries "ng": 1;
+     `matched(e)` = a company AND "ng". `info()` and `stock_ciks()` give a company only for a matched entry; status
+     counts put "nf" entries under "unknown" (not "known but not a stock"); `guard_count` and a status line count them.
+   - TRANSITION (13.12): an entry with a company written before 1.3.1 (no "ng") is no answer (`figi_answer`), so the
+     first run of 1.3.1 asks OpenFIGI again for every identifier the cache had matched to any company (not only
+     stocks), and writes guarded entries. One-off cost: about one rebuild of those look-ups (the empty-cache rehearsal
+     took 29 minutes in all); until they are done the run is incomplete, as for any identifier still to look up.
+     No workflow or cache-key change was needed.
+   - Status code fault: `run.panel_companies(scan, months, load)` takes the newest panel scan day on or before the scan
+     day (panel files are named by scan day, two a month); 1.3.0 compared full dates with the month text and took the
+     panel of the month before. It feeds only the status counts of signals on the panel and the desk.
+   - Version feed-1.3.1 (feed.py changes only in VERSION).
+   - Cases of the old tests that change, and why: none of the hand cases or end-to-end signals change. Three fixtures
+     were adapted to 1.3.1: `ic_cache` and `ic_profile` cache entries with a company now carry "ng": 1 (an entry
+     without it is a pre-1.3.1 match, asked again by 13.12); in `ic_figi` OpenFIGI's invented name was "X" against the
+     SEC name "Berk" with no issuer name, which 13.12 now refuses: the name became "BERK HATHAWAY" so the case still
+     tests ticker cleaning (the refusal is tested in `ic_131e_guard`). Mutant anchors I33 and R22 follow the changed
+     lines. On real data the 7 identifiers of 13.12 (and any later such case) become unknown; their running signals,
+     if any, switch off.
+   - Choices: (1) any one of the issuer names as filed (all kept filings) may share the word, not only the first;
+     (2) a name that gives no word after normalisation is left out of the comparison, and when the company's name or
+     every other name gives no word the guard does not refuse (the feed's name test counts a mismatch only when both
+     sides have words; the rule's count of 7 was made that way); (3) a form reason is honoured only when the
+     identifier really fails the form test; (4) old matches are re-asked from OpenFIGI rather than re-checked from the
+     cache; (5) the fault limit counts records in the scan's EDGAR days against the filings listed for candidates;
+     (6) the status keeps its old lines and adds new ones.
+   - Tests: checks 19,020 (was 12,108), new cases sc_131a_faults, sc_131b_prune, ic_131c_control, ic_131d_final,
+     ic_131e_guard, r_131_panel, e2e_131_guard, e2e_131_faults. Planted-fault copies: feed.py 70 of 70, sec13f.py 49 of
+     49 (S24-S34 new), ids.py 68 of 68 (I45-I64 new), run.py 38 of 38 (R31-R39 new); a copy counts only when a check
+     fails.
+   - sha256 at the check (1a03601): desks/ids.py 70afb29c...0d81, desks/run.py 299eea9c...2c7a (superseded below).
+   - Corrections after the independent check (CHECK_FEED_1.3.1.md; still feed-1.3.1; its MUST findings M1-M3 were
+     the three planted defects of the checker's copy, not in this build; nothing changed for S1, S2, S4, which go to a
+     referee):
+     - S6 `ids.shape_ok`: an answer for one identifier must be an object whose "data", when present, is a list of
+       objects with text (or missing) fields. Any other shape is a refusal of that identifier ("not an object"),
+       under the control rule of 13.2 like every refusal: never a crash, never final. `pick` returns no security for
+       such an answer, so a control answered that way is not "answered with a security".
+     - S3 (no rule change; status only): the status prints "identifiers matched to a stock now", the guard's refusals
+       in all and among stock security types (S4 c), the refusals of the run (already there) and, when the run asked
+       old matches again, how many and what came back (same company, another company, no company, refused, no
+       answer yet: `ids.old_counts`, from `LookupRun.old` / `.back`). The first real run is read against these.
+     - `run.fault_limit(faults, r)`: the limit decision as a function (the same rule), so the 2% bound can be tested
+       where it is applied.
+     - S5 / S7 tests: words of one and two characters and whole words (ic_131f_words; G8 OpenFIGI without a name);
+       a refused company whose SEC name shares a word with ANOTHER row of the same filings, a name as filed that only
+       the last EDGAR file gives, and a 1.3.0 cache asked again with all matches the same (e2e_131_guard); the
+       default path of panel_and_desk (r_131c_panel_default); an old match refused / answered without a company /
+       answered the same at the first run, also after a reload (ic_131g_old); the 2% bound against those listed
+       (r_131b_limit); both ends of the window and the upper end of "not readable by scan", no limit line without the
+       EDGAR step (e2e_131_faults); the limit on the real update_edgar path (three days of read errors, sc_131c_reader);
+       the fourth pass's gaps N12, N08 (ic_131h_p4), N21, N28, E08, E11 (sc_131c_reader); S6 shapes for controls and
+       identifiers (ic_131c_control). The checker's copy T2 ("an old match refused keeps its company if the entry is
+       a refusal") is equivalent in this build (a refusal line never carries a company) and has no planted copy.
+     - Checks 27,300. Planted-fault copies: feed.py 70 of 70, sec13f.py 54 of 54 (S35-S39 new), ids.py 83 of 83
+       (I65-I79 new), run.py 51 of 51 (R40-R52 new); the checker's three planted defects are I65, R40, R41.
+   - sha256 now: desks/feed.py 782310f2a6c3892ac9248f50014098a28d5fa4f69445221ccdc3b6d140559b05, desks/ids.py
+     f7c017f94fd80cea0e6d34627139d6cdb168dea901f2be51624303749b93d93a, desks/sec13f.py
+     a72ea4555cd3fad83f6c3ff7e23f003d5a1899ea8d1651f760de9e0059e1e717, desks/run.py
+     f849bfc3b0c989ac63b2b93cb185155a8360122f9e50c50014f48e8547674926, desks/diag.py (unchanged)
+     be8e6c19f3d14e7ca9f3c7133bb8b164e4615dcd7df0b71a27d6a1a6f7745836.
