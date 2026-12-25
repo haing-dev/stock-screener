@@ -236,9 +236,26 @@ def figi_batch():
 
 
 # ------------------------------------------------------------------------------------------------- lookups
+def shape_ok(res):
+    """an answer for one identifier of the expected shape: an object whose "data", when present, is a list of objects
+    with text fields. Any other shape is a refusal of that identifier (spec 13.2, 13.11 (c)): never a crash, never
+    final"""
+    if not isinstance(res, dict):
+        return False
+    if "data" not in res:
+        return True
+    data = res["data"]
+    return isinstance(data, list) and all(
+        isinstance(d, dict) and all(isinstance(d.get(f), str) or d.get(f) is None
+                                    for f in ("ticker", "securityType", "name", "marketSector")) for d in data)
+
+
 def pick(res):
-    """(ticker, security type, name) of one OpenFIGI result; ('', '', '') when it knows the CUSIP not"""
-    for d in (res or {}).get("data") or []:
+    """(ticker, security type, name) of one OpenFIGI result; ('', '', '') when it knows the CUSIP not, or when the
+    answer is not of the expected shape"""
+    if not shape_ok(res):
+        return "", "", ""
+    for d in res.get("data") or []:
         if (d.get("marketSector") or "Equity") == "Equity" and d.get("ticker"):
             return d.get("ticker") or "", d.get("securityType") or "", d.get("name") or ""
     return "", "", ""
@@ -302,6 +319,8 @@ class LookupRun:
         self.refused = {}                # identifier -> mapped word, in the order refused
         self.why = None                  # stop or budget word of any pass
         self.result = None               # set by finish_run
+        self.old = {}                    # identifier -> company of its match made before feed-1.3.1, when asked again
+        self.back = {}                   # identifier -> company found now for such an identifier (None = none)
 
     def stopped(self, word):
         if self.why is None:
@@ -326,6 +345,10 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
                 "bad": "form" if not CUSIP_RE.fullmatch(c) else "check digit" if not check_digit_ok(c)
                 else "first letter"} for c in bad])
     todo = [c for c in due if is_identifier(c) and c not in run.refused]
+    for c in todo:                                       # old matches asked again (spec 13.12), counted for the status
+        e0 = cache.get(c) or {}
+        if e0.get("cik") and not e0.get("ng") and c not in run.old:
+            run.old[c] = e0["cik"]
     size, pause = batch
 
     def refuse(c, w):
@@ -354,6 +377,9 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
             if not isinstance(r, dict) or r.get("error"):
                 refuse(c, refusal_word(r))
                 continue
+            if not shape_ok(r):
+                refuse(c, "not an object")               # an answer of another shape (spec 13.11 (c))
+                continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
             good = bool(hit) and name_guard(hit[1], (issuer or {}).get(c, ()), nm)
@@ -361,6 +387,8 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
                  "it": id_type(c), "ng": 1}
             if hit and not good:
                 e["nf"] = True
+            if c in run.old:
+                run.back[c] = e["cik"]
             ent.append(e)
         cache.add(ent)
 
@@ -527,9 +555,20 @@ def info(cusips, figi, prof):
     return out
 
 
-def guard_count(cusips, figi):
-    """counts only: identifiers whose ticker led to a company the name guard refused (spec 13.12)"""
-    return sum(1 for c in cusips if (figi.get(c) or {}).get("nf"))
+def guard_count(cusips, figi, stock=False):
+    """counts only: identifiers whose ticker led to a company the name guard refused (spec 13.12); stock=True: only
+    those with a stock security type"""
+    return sum(1 for c in cusips if (figi.get(c) or {}).get("nf")
+               and (not stock or (figi.get(c) or {}).get("ty") in F.STOCK_TYPES))
+
+
+def old_counts(run):
+    """counts only (status, spec 13.12 transition): old matches asked again in this run and what came back"""
+    b = run.back
+    return {"asked": len(run.old), "same": sum(1 for c in b if b[c] == run.old[c]),
+            "other company": sum(1 for c in b if b[c] and b[c] != run.old[c]),
+            "no company": sum(1 for c in b if not b[c]), "refused": sum(1 for c in run.old if c in run.refused),
+            "no answer yet": sum(1 for c in run.old if c not in b and c not in run.refused)}
 
 
 def name_mismatch(ids, issuer_names, figi, company_names):

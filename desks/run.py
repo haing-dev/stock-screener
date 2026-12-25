@@ -280,6 +280,9 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["letters"] = I.letter_counts(cus, figi, stocks, today)
     info["refusal_words"] = I.refusal_words(cus, figi)
     info["name_guard"] = I.guard_count(cus, figi.d)
+    info["name_guard_stock"] = I.guard_count(cus, figi.d, stock=True)
+    info["stock_matched"] = len(stocks)
+    info["old_matches"] = I.old_counts(lrun)
 
     os.makedirs(OUT, exist_ok=True)
     if missing:
@@ -359,7 +362,14 @@ def status_text(st):
                  "than %d and more than %.0f%% of those listed = incomplete)" % (
                      i.get("edgar_faults", "-"), S.FAULT_MAX, 100 * S.FAULT_SHARE))
     L.append("identifiers whose ticker led to a company whose name shares no word with the security's names (unknown, "
-             "asked again after %d days): %s" % (I.RETRY_DAYS, i.get("name_guard", "-")))
+             "asked again after %d days): %s, of them with a stock security type: %s" % (
+                 I.RETRY_DAYS, i.get("name_guard", "-"), i.get("name_guard_stock", "-")))
+    L.append("identifiers matched to a stock now: %s" % i.get("stock_matched", "-"))
+    o = i.get("old_matches") or {}
+    if o.get("asked"):
+        L.append("matches made before feed-1.3.1 asked again in this run: %d; same company %d, another company %d, "
+                 "no company %d, refused %d, no answer yet %d" % (o["asked"], o["same"], o["other company"],
+                                                                  o["no company"], o["refused"], o["no answer yet"]))
     for k, d in (i.get("prefix") or {}).items():
         L.append("identifiers starting with a %s: %d; matched to a stock %d, known but not a stock %d, unknown %d, "
                  "not looked up %d, refused so far %d" % (k, d["all"], d["stock"], d["not a stock"], d["unknown"],
