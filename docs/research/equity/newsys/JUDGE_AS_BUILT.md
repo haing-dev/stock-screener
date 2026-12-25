@@ -104,3 +104,112 @@ run against real data or a real model. The sha256 of each file is in the hand-ba
 - The yearly note (22.17 records per seat) beyond the functions; the sceptic's quarterly audit; the engine's use of
   the outputs (signals J1-J7, 22.15 counts in the manifest) belongs to engine-1.0.0.
 - No run on real data; the reader's share of business sections found on the real desk is not measured.
+
+## 1.0.1 (2026-12-25): corrections after the independent check (CHECK_JUDGE_1.0.0_2026-12-25.md)
+
+Builder: a fresh Opus builder (did not write 1.0.0). No rule, number, form or date changed; the three texts in
+desks/briefs/ are untouched. Branch agents/judge-1.0.1 (from aac37e7 with main merged in = registration v1.7).
+
+### The three planted lines of the check (not in the code; the test now catches each)
+- 22.5 through `build` (check M1): `tests/desk_judge_smoke.py` g_packs, "22.5 a 10-Q newer than the table: the chances
+  are not asked (the 10-Q's period end, not the 10-K's)": an extra invented company (LAG_I = 60, helper lag_company)
+  whose company-facts file lacks the quarter of 2026-06-30 while its 10-Q of that quarter is filed; scan 2026-08-31.
+  Planted fault "10-Q period end not compared (check M1)" (desks/packs.py `ends.append(tenq[4] ...)`).
+- 22.19 rounded up (check M2): g_round, "22.19 decoys = 5% of 87 / 146 judged afresh, rounded up = 5 / 8": real
+  rounds through the stub on a store prefilled (helpers fake_pack, prefill_round) so that only the decoys are left.
+  Planted fault "decoys rounded to the nearest (check M2)".
+- 23.4 sealed = manifest (check S3b): g_score, "23.4 a part1 folder without its manifest is not sealed: refused".
+  Planted fault "a part1 folder counts as sealed (check S3b)".
+
+### MUST
+- M3 scan days by the panel. desks/judge.py, section "scan days by the panel": GRID_FILE / PANEL_DIR (defaults
+  triage.paths.TRI/grid.json.gz and triage.paths.PANEL), grid(), scan_days(), month_end_days() (= the engine's
+  month_end_scans: grid days after the 15th), month_end(i) (the panel's day of calendar month i, None if the grid
+  holds none), grid_last_month(), is_month_end(scan) (a day of month_end_days()); carry_window(t) = t + the panel's
+  month-end days of the five calendar months before; drift_line likewise; run_round refuses any other day.
+  desks/judge_score.py: nominal_days replaced by period_days(start, end) (the grid's days) and periods_join(start, end)
+  (24.2: start and end must be grid days; the grid's entry days make the periods join, as the engine's Returns reads
+  them); window_returns and t008_allowed use them; resolve_chances counts calendar months and reads the panel's day.
+  The command line's `packs` uses is_month_end. Tests: an invented grid made by triage/panel.py's own scan_grid from a
+  fake price source (tests make_grid, HOLIDAYS); checks "24.1 a month-end scan day is the panel's last trading day of
+  the month (weekend, Memorial Day)", "22.13 the carrying window by the panel's month-end scan days", "24.1 no round
+  for 2027-01-31", "22.13 the outputs of the round of 2027-01-29 are in use at 2027-02-26 (line 1)", "22.13 the round
+  of 2027-02-26 calls no seat whose output is carried", "23.5 the twelve periods, named as the panel names them",
+  "23.5 the period files are those the panel names ...", "24.2 the last period must end on the entry day after
+  2026-12-31". Planted faults: four "(check M3)".
+- M4 no empty or early packs. desks/judge.py: scan_over(scan, now) (from 00:00 UTC of the day after the scan day);
+  desk_rows(scan) (the desk from the panel's own file of that day; refused when it is not there or unreadable);
+  round_packs refuses, writing nothing, before the scan day is over or for an empty desk; run_round refuses a scan
+  day that is not over (also when its packs exist) and reads desk_rows only when no packs exist; run_rehearsal and
+  run_t008_calls read desk_rows likewise; the rehearsal's order comes from the rows sealed with its packs; the command
+  line's `packs` and `score-t008` read desk_rows. Tests "M4 ..." in g_round (empty desk; no panel file; started too
+  early, then again when the panel file is there: the packs are built then; a scan day not over at 2027-06-01 and
+  23:59 refused, 00:00 UTC of the next day allowed; round_packs early; rehearsal and T008 with an empty desk; each
+  refusal leaves the store empty). Planted faults: four "(check M4)".
+
+### SHOULD
+- S1 desks/judge_score.py resolve_chances: each chance resolves on its own; adds state_accel / state_margin. Test
+  "22.17 the sales chance is scored though the margin chance cannot be" (invented company 61). Fault "(check S1)".
+- S2 judge_score.memory_line: under 20 companies no correlation, the check fails. Tests "23.8 a memory check of 14
+  companies prints no correlation and fails", "... of 25 prints its correlation". Fault "(check S2)".
+- S3 (a) judge_cli: no --today; the clock (UTC) names the day; test "23.4 cli: the caller cannot name the day"; fault
+  "(check S3a)" (the judge_cli fault runner now also counts a help text that shows --today). (b) above. (c) LATE_DAY
+  = 2027-01-29 (24.8 / 24.19 as corrected in v1.7); tests "23.4 with 24.8 / 24.19 (v1.7): allowed from 2027-01-29",
+  "24.19 the limit ...: the last Monday-to-Friday day of January 2027". (d) "join" = periods_join on the grid (M3); the
+  report says "periods 12 (joined on the panel's grid, 24.2)".
+- S4 run_t008_calls keeps `<desk>/t008/<stand>/scoring_code.bin` (judge_score's sha256) at the first call; the report's
+  head says "same as at the calls", "CHANGED since the calls (then ...)" or "not recorded at the calls". Tests "23.4
+  the scoring code's sha256 is kept ...", "a scoring code changed after the calls is said so". Fault "(check S4)".
+- S5 .github/workflows/desk_judge_dry.yml: the run's output is not cut; the published status holds the whole
+  judge_out/status.md, then the last 40 lines of the log. Test "workflow publishes the whole status text".
+- S7 desks/packs.py quote_found + excerpt_bodies: inside one excerpt's body, on word edges where the quote starts or
+  ends with a letter or digit (packs-1.0.1; the pack builder's sha256 changes; no pack has been built for real).
+  Tests "22.10 a quote that starts or ends inside a word ...", "... across two excerpts ...", "an excerpt's heading
+  is not report text". Faults "(check S7)" x2; the old "quote case folded" fault moved to the new line.
+- S9 t008_report refuses, before anything is written, when the desk formed from the panel differs from the rows sealed
+  with the T008 packs. Test "(check S9)"; fault "(check S9)".
+- S8, S10: unchanged (For the lead). S6, S11: for the merge (below).
+
+### Choices made in 1.0.1 that the text does not settle
+1. The panel's scan days are read from the grid file (cache/tri/grid.json.gz) as the engine reads them, not from a
+   listing of the panel folder; a month-end scan day = a grid day after the 15th. A day enters the grid once settled
+   (3 days) and its entry day has bars, so a round can start only then.
+2. 22.17's seven scans count calendar months (22.11); a month inside the grid without a month-end day (24.9) counts
+   and has nothing to read; a month after the grid's last month makes the chance "pending".
+3. Choice 25 of 1.0.0 is replaced: "join" = start and end are grid days (the grid's entry days end each period where
+   the next begins); the files must exist.
+4. Choice 21 of 1.0.0: the six rounds of the drift line are the scan and the panel's month-end days of the five
+   calendar months before.
+5. M4's floor: only an empty desk is refused (plus no panel file, or the scan day not over). No floor of half the last
+   count is applied to packs: the registered floor (24.21 a) is the engine's check of part 1.
+6. "After the scan day" = from 00:00 UTC of the next day; the round refuses then even when its packs exist.
+7. S3c: T008's scoring is allowed from 2027-01-29 (UTC date) without a sealed part 1.
+8. S7: a word edge is required only where the quote's first / last character is a letter or digit (\w); a body = the
+   lines after a '### ' heading under 'Report excerpts' up to the next heading.
+9. S9 compares SEC numbers only (not tickers, sizes or groups).
+
+### For the lead
+- No difference found between the engine's rule (engine_cli.month_end_scans on grid.json.gz) and triage/panel.py
+  scan_grid; M3 rests on the code, not on a listing of the real cache's file names (not opened).
+- 23.4's text still says "2027-01-31"; the code follows 24.8 / 24.19 (2027-01-29), as the brief asked. A referee's
+  word may be wanted to align the wording of 23.4.
+- S8 (T008 decoys exactly 20; one invalid decoy leaves no reading): unchanged; calling more than 20 would change the
+  registered number. For the referee.
+- S10 (a model id with a suffix or a missing modelUsage stops the round): unchanged, the safe side; decide the
+  comparison at the technical rehearsal's first call and log it.
+- S7 changes the pack builder's sha256 (packs-1.0.1); log it in CHANGES.md with the other 1.0.1 choices before freeze.
+- Choices 1-9 above to be logged in CHANGES.md (24.6) before the first scan is sealed.
+- The engine's `Inputs.judge` calls outputs_in_use without the grid path; both read triage.paths, so they agree as
+  long as the Triage cache is restored in the same place.
+
+### For the merge (S6, S11: the judge side needs from the engine)
+- S11 / 24.21 (f): outputs_in_use gives no `round_companies`. The engine's check needs the SEC numbers the judge's
+  store holds outputs for in that round. The judge side can add `round_companies` = sorted SEC numbers with any
+  output in `<desk>/round/<scan>/out` (or the packs' companies, if the engine means those); the engine must say
+  which, then one line in outputs_in_use.
+- S11 / 22.11: outputs_in_use(close=True) writes close.bin into the local store checkout; the engine's sealing workflow
+  must push the judge's store right after that call, also when the run fails later (an `if: always()` step before
+  part 1's push or straight after the call), or a later try reads outputs made after the close.
+- S6: desk_judge_dry.yml and the engine's desk_scan.yml both push branch desk-judge-store: put both in one concurrency
+  group (e.g. `desk-judge`, which desk_judge_dry.yml already uses), or fetch and rebase before each push (files are
+  written once, so a rebase cannot collide). The store folder setting must be the same: DESK_JUDGE_STORE.
