@@ -1,5 +1,5 @@
 name: Desk scan (sealing, by hand)
-# The sealing run of a desk scan (desks/engine_cli.py engine-1.0.1; SYSTEM_REGISTRATION_v1.md 24.5-24.14).
+# The sealing run of a desk scan (desks/engine_cli.py engine-1.0.2; SYSTEM_REGISTRATION_v1.md 24.5-24.14).
 # By hand only, NO schedule yet. Order:
 #   1. check out branch desk-record as it stands on origin (an empty ledger only with input first=yes);
 #   2. ledger-check (hash chain, files, gaps of 24.9), snapshot of the checkout;
@@ -39,10 +39,15 @@ jobs:
   seal:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    # one writer of branch desk-judge-store at a time: the judgment workflow (desk_judge_dry.yml) holds the same group
+    concurrency:
+      group: desk-judge-store
+      cancel-in-progress: false
     env:
       PYTHONUNBUFFERED: "1"
       DESK_LEDGER_DIR: ${{ github.workspace }}/ledger
-      # the judge's store: ONE named setting (the judgment module's folder; reconciled at the merge)
+      # the judge's store: ONE named setting, the same name in desks/judge.py (STORE_ENV), desks/engine_cli.py
+      # (JUDGE_STORE_ENV) and desk_judge_dry.yml; the engine opens it with DESK_PASSWORD (the same site password)
       DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -128,6 +133,13 @@ jobs:
           SCAN_IN: ${{ github.event.inputs.scan }}
         run: |
           set -euo pipefail
+          # 22.11: the round's close time, written into the judge's store by the first part-1 run, must survive a
+          # failed try, so a later try reads the same outputs: the store is pushed (no force) whatever happened
+          if [ -d "$DESK_JUDGE_STORE/.git" ] && [ -n "$(git -C "$DESK_JUDGE_STORE" status --porcelain)" ]; then
+            git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+            git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (failed try, run ${{ github.run_id }})"
+            git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
+          fi
           cd ledger
           [ -d "hardtech/tries/$SCAN_IN" ] || { echo "no try line written"; exit 0; }
           [ ! -e "hardtech/$SCAN_IN" ] || { echo "the scan's folder exists: not pushed"; exit 1; }

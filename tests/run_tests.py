@@ -1254,9 +1254,11 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "de
 check("desk feed smoke", _r.returncode == 0 and "DESK FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 # Judgment round of the desks (desks/secfacts, packs, ai, judge, judge_score, judge_cli; registration 22-23): invented
-# companies and a stub command line tool; planted-fault copies of each module must fail
-print("\nDesk judgment round (judge-1.0.0, invented data)")
-_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_judge_smoke.py")], capture_output=True, text=True)
+# companies and a stub command line tool. Here WITHOUT the planted-fault copies (--no-mutants, about 1 minute): the
+# planted-fault run takes about 15 minutes and stays a by-hand run: python3 tests/desk_judge_smoke.py
+print("\nDesk judgment round (judge-1.0.0, invented data, no planted faults)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_judge_smoke.py"), "--no-mutants"],
+                    capture_output=True, text=True)
 check("desk judge smoke", _r.returncode == 0 and "DESK JUDGE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 # Desk engine and ledger (desks/engine_cli.py engine-1.0.0; SYSTEM_REGISTRATION_v1.md sections 2-7, 16-24): invented

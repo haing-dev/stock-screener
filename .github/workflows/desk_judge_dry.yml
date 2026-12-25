@@ -23,7 +23,7 @@ on:
         required: false
         default: "200"
 concurrency:
-  group: desk-judge
+  group: desk-judge-store          # the same group as the sealing run's job (desk_scan.yml): one writer of the store
   cancel-in-progress: false
 permissions:
   contents: write
@@ -91,7 +91,9 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD || secrets.PORTAL_PASSWORD }}
+          # the site password: the same secret the sealing run gives the engine (desk_scan.yml DESK_PASSWORD), so the
+          # store is sealed and opened with one password
+          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
         run: |
           set -o pipefail
           if [ -z "$DESK_SITE_PASSWORD" ]; then echo "::error::no site password secret"; exit 1; fi
