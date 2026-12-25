@@ -44,7 +44,7 @@ with open(SALT, "w") as _f:
     json.dump({"salt": base64.b64encode(b"invented-salt-16").decode()}, _f)
 PW = "invented-password"
 REG_PIN_N = 118
-REG_PIN = "a259dfe6f1f8962a5ead517af33dab0dc9f7767e8e79bd7cb1ee7aa50580cda1"   # python3 tests/desk_engine_smoke.py --pin
+REG_PIN = "32996e398b8c8fdcde463df15bdd5d577ac22e54246cd47c14ced8c7a104eb4b"   # python3 tests/desk_engine_smoke.py --pin
 
 
 def ok(cond, what):

@@ -20,7 +20,7 @@ from . import figures as FG
 from . import judge as J
 from . import packs as PK
 
-VERSION = "judge-1.0.0"
+VERSION = "judge-1.0.1"
 MIN_LINE = 20
 BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7

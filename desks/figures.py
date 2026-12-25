@@ -13,7 +13,7 @@ from screens import ver
 
 from . import combine as C
 
-VERSION = "figures-1.0.0"
+VERSION = "figures-1.0.1"
 ENGINE_EXPECTED = "ver-live-1.1.0"
 # id -> [(form, +1 high is good / -1 low is good)], at least so many forms (20.2-20.4, 20.6, 20.8)
 COMPOSITES = {

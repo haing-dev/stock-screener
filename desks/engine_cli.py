@@ -33,13 +33,14 @@ from . import drivers as DR
 from . import figures as FG
 from . import ledger as LG
 
-VERSION = "engine-1.0.2"
+VERSION = "engine-1.0.3"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "desks", "registry.json")
 CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md")
 ZLA_FILE = os.path.join(ROOT, "tools", "equity", "verified", "sectors.py")
 CODE = ["desks/engine_cli.py", "desks/combine.py", "desks/book.py", "desks/figures.py", "desks/drivers.py",
-        "desks/ledger.py", "desks/feed.py", "desks/registry.json", "screens/ver.py", "screens/base.py",
+        "desks/ledger.py", "desks/feed.py", "desks/registry.json",
+        "desks/secfacts.py", "desks/judge.py", "desks/packs.py", "desks/ai.py",     # merge: part 1 reads through them "screens/ver.py", "screens/base.py",
         "screens/kan.py", "screens/run.py", "qs/extract.py", "qs/pit.py", "qs/metrics.py", "qs/portal.py",
         "tools/equity/verified/sectors.py"]
 DESKS = {"hardtech": "ZLA"}
@@ -141,7 +142,9 @@ class Inputs:
         if self._client is None:
             from qs.config import load_config
             from qs.sec import SECClient
-            self._client = SECClient(load_config()["user_agent"], per_sec=8)
+            # SCREENER_FIXTURES: a folder of saved SEC answers instead of the network (tests only; as screener.py)
+            self._client = SECClient(load_config()["user_agent"], per_sec=8,
+                                     fixtures_dir=os.environ.get("SCREENER_FIXTURES") or None)
         return DR.fetch(cik, self._client)
 
     def feed(self, fscan):

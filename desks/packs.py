@@ -20,7 +20,7 @@ import re
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "packs-1.0.0"
+VERSION = "packs-1.0.1"
 WORDS = {"business": 1300, "competition": 500, "risk": 300, "mda": 1000, "mda_q": 900}
 MIN_BUSINESS = 800
 TENK_DAYS = 460
@@ -50,8 +50,13 @@ def sha(text):
 
 
 def code_sha():
-    with open(os.path.abspath(__file__), "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    """the pack builder's identity: sha256 over packs.py and secfacts.py (the quarterly table and its sales line,
+    secfacts.SALES_FALLBACK, live there; merge)"""
+    h = hashlib.sha256()
+    for f in (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), "secfacts.py")):
+        with open(f, "rb") as fh:
+            h.update(hashlib.sha256(fh.read()).hexdigest().encode())
+    return h.hexdigest()
 
 
 def _d(s):

@@ -43,7 +43,9 @@ class SecFacts:
         if self._client is None:
             from qs.config import load_config
             from qs.sec import SECClient
-            self._client = SECClient(load_config()["user_agent"], per_sec=4)
+            # SCREENER_FIXTURES: a folder of saved SEC answers instead of the network (tests only; as screener.py)
+            self._client = SECClient(load_config()["user_agent"], per_sec=4,
+                                     fixtures_dir=os.environ.get("SCREENER_FIXTURES") or None)
         return self._client
 
     def _cached(self, kind, cik, url):

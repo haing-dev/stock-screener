@@ -32,7 +32,7 @@ from . import ai
 from . import packs as PK
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "judge-1.0.0"
+VERSION = "judge-1.0.1"
 DESK = "hardtech"
 OPUS, SONNET = "claude-opus-5-5", "claude-sonnet-5-5"
 BRIEFS = os.path.join(ROOT, "desks", "briefs")

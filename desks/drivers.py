@@ -15,7 +15,7 @@ filed more than once before the scan day, the entry filed last counts; only valu
 """
 from datetime import date
 
-VERSION = "drivers-1.0.0"
+VERSION = "drivers-1.0.1"
 IN_DAYS = 200                # q no more than 200 days before the scan day (21.2)
 YEAR_TOL = 10                # y within 10 days of 365 days before q
 AT_TOL = 6                   # a balance-sheet value "at q" is dated within 6 days
