@@ -43,6 +43,8 @@ CODE = ["desks/engine_cli.py", "desks/combine.py", "desks/book.py", "desks/figur
         "screens/kan.py", "screens/run.py", "qs/extract.py", "qs/pit.py", "qs/metrics.py", "qs/portal.py",
         "tools/equity/verified/sectors.py"]
 DESKS = {"hardtech": "ZLA"}
+JUDGE_STORE_ENV = "DESK_JUDGE_STORE"   # the judge's store folder (a checkout of branch desk-judge-store): one name for
+#                                        the judgment module (judge.open_store), this engine and the three workflows
 SEATS = {"judge": "judge", "second": "second_judge", "fig": "shadow_figures", "name": "shadow_name"}
 SCORES = ("dominance", "pricing", "management", "cycle")
 J_TAKE = {  # signal id -> (seat, what)
@@ -81,6 +83,17 @@ def code_shas():
 def load_registry(path=REGISTRY):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def texts_frozen(registry):
+    """22.21: the judge's three texts are frozen when the registry's frozen_texts holds the sha256 of each text as it
+    is now and CHANGES.md holds the three sha256: desks.judge.frozen, the same test the round and T008 use.
+    -> (True/False, reason)"""
+    try:
+        from desks import judge as J
+    except ImportError:
+        return False, "no judgment module"
+    return J.frozen(registry, CHANGES)
 
 
 class LookAhead(Exception):
@@ -163,7 +176,14 @@ class Inputs:
             from desks import judge as J
         except ImportError:
             return None
-        return J.outputs_in_use(desk, scan, close=close)
+        root = os.environ.get(JUDGE_STORE_ENV) or ""
+        pw = os.environ.get("DESK_PASSWORD") or ""
+        if not close and not (root and os.path.isdir(root) and pw):
+            return None                           # a dry run without the store or the password reads no outputs
+        if not root or not os.path.isdir(root):
+            raise Refused("the judge's store is not checked out (env %s): an input that exists would go unread "
+                          "(24.21)" % JUDGE_STORE_ENV)
+        return J.outputs_in_use(desk, scan, store=J.open_store(root, pw), close=close)
 
     def match(self, scan, companies):
         """{screen key: {company: match score}} of the live screens (recorded, section 4 and 20.8)"""
@@ -252,8 +272,8 @@ def part1_checks(ck):
     if e["missing"] or e["own volatility"] < FIFTHS * e["companies"]:
         raise CheckFailed("e", ck)
     f = ck["f"]
-    if f["judgment counts"] and isinstance(f["store holds"], int) and f["read"] < f["store holds"]:
-        raise CheckFailed("f", ck)
+    if f["judgment counts"] and (not isinstance(f["store holds"], int) or f["read"] < f["store holds"]):
+        raise CheckFailed("f", ck)             # outputs that count and no count of what the store holds: not shown read
     g = ck["g"]
     if g["scan day"][:7] != g["feed day"][:7] or not g["entry day"] or g["entry day"] <= g["feed day"]:
         raise CheckFailed("g", ck)
@@ -412,9 +432,12 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     fday = feed_day(scan)
     sig, feed_files = inputs.feed(fday)
     res = inputs.judge(desk_id, scan, close=not dry)
-    j_live = res is not None and bool(registry.get("frozen_texts"))
+    j_frozen = texts_frozen(registry)[0]
+    j_live = res is not None and j_frozen
     held = set(str(c) for c in (res or {}).get("round_companies") or []) & set(desk)
-    j_read = set(str(c) for c in ((res or {}).get("seats") or {}).get(SEATS["judge"], {}))
+    j_read = set()                                 # 24.21 (f): companies with an output read, any of the four seats
+    for _seat in SEATS.values():
+        j_read |= set(str(c) for c in (((res or {}).get("seats") or {}).get(_seat) or {}))
     prev_n = (prev or {}).get("n_companies")
     checks = {
         "a": {"panel read": True, "companies": n, "last scan made": prev_n,
@@ -458,7 +481,7 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     if res is None:
         for sid in j_ids:
             cannot[sid] = "no judgment outputs"
-    elif not registry.get("frozen_texts"):
+    elif not j_frozen:
         for sid in j_ids:
             cannot[sid] = "the texts are not frozen (22.21)"
     else:

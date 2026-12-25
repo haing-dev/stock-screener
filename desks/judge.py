@@ -132,16 +132,20 @@ def stdin_for(seat, today, pack_text):
 
 def frozen(registry=None, changes=None):
     """22.21: the three texts are frozen by sha256 in the registry (key 'frozen_texts': {file name: sha256}) and in
-    CHANGES.md. -> (True/False, reason)."""
+    CHANGES.md. registry: a path (default desks/registry.json) or the registry already read (a dict, as the engine
+    holds it). The one test of 'frozen' for the round, T008 and the engine. -> (True/False, reason)."""
     registry = registry or os.path.join(ROOT, "desks", "registry.json")
     changes = changes or os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md")
-    if not os.path.exists(registry):
-        return False, "desks/registry.json does not exist"
-    try:
-        with open(registry, encoding="utf-8") as f:
-            reg = json.load(f)
-    except ValueError:
-        return False, "desks/registry.json does not parse"
+    if isinstance(registry, dict):
+        reg = registry
+    else:
+        if not os.path.exists(registry):
+            return False, "desks/registry.json does not exist"
+        try:
+            with open(registry, encoding="utf-8") as f:
+                reg = json.load(f)
+        except ValueError:
+            return False, "desks/registry.json does not parse"
     ft = reg.get("frozen_texts") if isinstance(reg, dict) else None
     if not isinstance(ft, dict):
         return False, "the registry holds no frozen_texts"
@@ -218,8 +222,12 @@ class Store:
         return h.hexdigest(), n
 
 
+STORE_ENV = "DESK_JUDGE_STORE"     # the store folder, a checkout of branch desk-judge-store (the same name in the
+#                                    engine, desks/engine_cli.py JUDGE_STORE_ENV, and in desk_judge_dry.yml, desk_scan.yml)
+
+
 def open_store(root=None, password=None):
-    root = root or os.environ.get("DESK_JUDGE_STORE") or os.path.join(ROOT, "desk_judge_store")
+    root = root or os.environ.get(STORE_ENV) or os.path.join(ROOT, "desk_judge_store")
     password = password if password is not None else os.environ.get("DESK_SITE_PASSWORD")
     return Store(root, password)
 
@@ -561,7 +569,10 @@ def output_view(rec, line, full_at_t, seat):
 
 
 def outputs_in_use(desk, scan, store=None, now=None, close=True):
-    """{"closed": time or None, "seats": {seat: {SEC number: output}}, "hashes": {...}}. Called by the run that makes
+    """{"closed", "seats": {seat: {SEC number: output}}, "hashes", "full_packs", "decoy_label", "round_companies"}.
+    "round_companies" (24.21 (f)): the SEC numbers of the round's packs for which the store holds an output in use at
+    the scan for at least one of the four seats (22.13; carried outputs included, decoys never), counted from the
+    store apart from the shape the engine reads, so the engine can show it read every one. Called by the run that makes
     part 1 of the scan: by default it closes the round (22.11) at `now` if it is not closed yet. With close=False an
     open round is read as it stands, and "closed" is None. Without the round's packs nothing is in use."""
     store = store or open_store()
@@ -578,7 +589,7 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
     if not store.exists(rel):
         hashes["note"] = "no packs for this scan"
         return {"closed": iso(c) if c else None, "seats": engine_shape(seats), "hashes": hashes, "full_packs": [],
-                "decoy_label": None}
+                "decoy_label": None, "round_companies": []}
     pk = store.read(rel)
     hashes["pack_builder"] = pk.get("builder_sha")
     win = carry_window(scan)
@@ -586,6 +597,7 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
     closes = closes_for(store, desk, win, now)
     closes[scan] = c
     tv, outside = set(), 0
+    held = set()                                   # 24.21 (f): the companies the store holds an output in use for
     for seat in IN_USE_SEATS:
         kind = SEATS[seat]["pack"]
         for cik, p in pk["packs"].items():
@@ -596,6 +608,7 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
             if o is None:
                 continue
             seats[seat][cik] = output_view(o, line, bool(p["sha"]["full"]), seat)
+            held.add(cik)
             tv.add(o.get("tool_version") or "unknown")
             outside += (str(o["reply"].get("outside")).strip().lower() != "none")
     hashes["tool_versions"] = sorted(tv)
@@ -604,7 +617,7 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
     hashes["decoy_label"] = LABEL if lab else None
     full = sorted(c for c, p in pk["packs"].items() if p["sha"]["full"])
     return {"closed": iso(c) if c else None, "seats": engine_shape(seats), "hashes": hashes,
-            "full_packs": full, "decoy_label": LABEL if lab else None}
+            "full_packs": full, "decoy_label": LABEL if lab else None, "round_companies": sorted(held)}
 
 
 ENGINE_SEATS = {"judge": "judge", "second": "second_judge", "figures": "shadow_figures", "name": "shadow_name"}

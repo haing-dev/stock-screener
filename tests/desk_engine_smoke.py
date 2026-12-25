@@ -542,6 +542,18 @@ class Fake:
         return {"v_zla": {c: h01("m", c) for c in DESK[:20]}}
 
 
+def frozen_registry(reg):
+    """22.21 (merge): the registry with the judge's three texts frozen as they are now; the engine's CHANGES.md is an
+    invented copy that holds the three sha256 (desks.judge.frozen is the one test of 'frozen')"""
+    from desks import judge as JM
+    h = JM.text_hashes()
+    chg = os.path.join(TMP, "CHANGES_invented.md")
+    with open(chg, "w") as f:
+        f.write("frozen (invented): " + " ".join(h.values()) + "\n")
+    E.CHANGES = chg
+    return dict(reg, frozen_texts=h)
+
+
 def judge_res(scan, nfull=30):
     seats = {s: {} for s in ("judge", "second_judge", "shadow_figures", "shadow_name")}
     for i, c in enumerate(DESK):
@@ -554,7 +566,8 @@ def judge_res(scan, nfull=30):
             seats["shadow_figures"][c] = dict(o, pack="figures", p_beat=0.5)
         seats["shadow_name"][c] = dict(o, pack="name", p_beat=0.2 + 0.6 * h01("nb", c))
     seats["judge"][DESK[0]]["void"] = ["dominance"]
-    return {"closed": scan + "T23:00:00Z", "seats": seats, "full_packs": DESK[:nfull],
+    held = sorted(set().union(*[set(v) for v in seats.values()]))
+    return {"closed": scan + "T23:00:00Z", "seats": seats, "full_packs": DESK[:nfull], "round_companies": held,
             "hashes": {"pack_builder": "a" * 64, "tool_version": "invented 1.0", "store_commit": "b" * 40}}
 
 
@@ -622,7 +635,7 @@ def t_end_to_end():
     reg = copy.deepcopy(E.load_registry())
     for e in reg["entries"]:             # the invented scans lie before the registration's real dates
         e["defined"] = "2020-01-01"
-    regf = dict(reg, frozen_texts={"desks/briefs/judge_v1.md": "c" * 64})
+    regf = frozen_registry(reg)
     fk = Fake(os.path.join(TMP, "tri_a"))
     root = os.path.join(TMP, "ledger")
     L = LG.Ledger(root, "hardtech", PW, salt=SALT)
@@ -655,10 +668,24 @@ def t_end_to_end():
        "22.21 until the texts are frozen no J signal can be computed")
     ok(a[0] and a[1][1]["weights_in_force"] == {"P": 40, "F": 50, "J": 0, "S": 10}, "5 J's 10 points pass to figures")
     # a missing judge module
+    import desks as _pkg
+    _keep_mod, _keep_attr = sys.modules.get("desks.judge"), getattr(_pkg, "judge", None)
     sys.modules["desks.judge"] = None
+    if hasattr(_pkg, "judge"):
+        delattr(_pkg, "judge")
     real = E.Inputs.__new__(E.Inputs)
     ok(real.judge("hardtech", S1, close=False) is None, "brief: a missing desks.judge module = no judgment outputs")
     del sys.modules["desks.judge"]
+    if _keep_mod is not None:
+        sys.modules["desks.judge"], _pkg.judge = _keep_mod, _keep_attr
+    # the store's one setting (merge): a dry run without the store reads nothing; a sealing run refuses
+    _env = {k: os.environ.pop(k, None) for k in ("DESK_JUDGE_STORE", "DESK_PASSWORD")}
+    ok(real.judge("hardtech", S1, close=False) is None, "merge: a dry run without DESK_JUDGE_STORE reads no outputs")
+    ok(not attempt(real.judge, "hardtech", S1, True)[0],
+       "merge: a sealing run without DESK_JUDGE_STORE refuses (an input that exists would go unread, 24.21)")
+    for k, v in _env.items():
+        if v is not None:
+            os.environ[k] = v
 
     # first scan, written (24.7, 24.11, 24.13)
     ok(not attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, now="2026-10-02T10:00:00Z")[0],
@@ -951,9 +978,29 @@ def t_checks(regf):
     ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "c", "24.21 (c) company-facts files for 23 of 30 fail")
     fk.no_facts = set()
     fk.judge_res = dict(judge_res(S1), round_companies=DESK + ["999999"])
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) is None,
+       "24.21 (f) a company the store holds that is not on the desk is not asked for")
     fk.judge_res["round_companies"] = DESK
-    del fk.judge_res["seats"]["judge"][DESK[5]]
+    for _sv in fk.judge_res["seats"].values():
+        _sv.pop(DESK[5], None)
     ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "f", "24.21 (f) an output the store holds and the run did not read")
+    fk.judge_res = judge_res(S1, nfull=24)
+    ok(all(c not in fk.judge_res["seats"]["judge"] for c in DESK[24:]) and
+       failed_check(E.build_part1, "hardtech", S1, fk, regf) is None,
+       "24.21 (f) companies held only through the name-only shadow (no full pack) count as read")
+    fk.judge_res = judge_res(S1)
+    del fk.judge_res["round_companies"]
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "f",
+       "24.21 (f) outputs that count and no count of what the store holds: not shown read (merge)")
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, dict(regf, frozen_texts={})) is None,
+       "24.21 (f) with the texts not frozen the outputs do not count: nothing to show")
+    chg_keep = E.CHANGES
+    E.CHANGES = os.path.join(TMP, "no_such_changes.md")
+    ok(not E.texts_frozen(regf)[0], "22.21 the registry alone does not freeze (CHANGES.md must hold the sha256)")
+    E.CHANGES = chg_keep
+    ok(E.texts_frozen(regf)[0] and not E.texts_frozen(dict(regf, frozen_texts=dict(regf["frozen_texts"],
+                                                                                  **{"judge_v1.md": "0" * 64})))[0],
+       "22.21 the engine's test of frozen is the judge's: a changed text is not frozen")
     fk.judge_res = None
     fe = Fake(os.path.join(TMP, "chk_e"))
     os.remove(fe.ret_path("2026-03-15"))
@@ -1051,7 +1098,7 @@ MUTANTS = [
     ("desks/engine_cli.py", "random book returns from recomputed weights", "    rand = [B.plain_return(w, R) for w in B.parse_text(rtext)]", "    rand = [B.plain_return({c: round(v, 4) for c, v in w.items()}, R) for w in B.parse_text(rtext)]"),
     ("desks/engine_cli.py", "a scan not made counts a trade", "    sealed, counts = month_part(desk, groups, pers, lists, rtext, lists.get(\"traded\") if made else None,", "    sealed, counts = month_part(desk, groups, pers, lists, rtext, lists.get(\"traded\"),"),
     ("desks/engine_cli.py", "the next scan starts from the scan not made", "    s = ledger.last_made(scan)\n    if s is None:\n        return None\n    return {\"scan\": s,", "    s = ledger.scans()[-1] if ledger.scans() else None\n    if s is None or not ledger.made(s):\n        return None\n    return {\"scan\": s,"),
-    ("desks/engine_cli.py", "frozen texts not required", "    elif not registry.get(\"frozen_texts\"):", "    elif False:"),
+    ("desks/engine_cli.py", "frozen texts not required", "    elif not j_frozen:", "    elif False:"),
     ("desks/engine_cli.py", "22.16 name-shadow scores without a full pack", "            if sid in J_FULL_ONLY and c not in full:", "            if False:"),
     ("desks/engine_cli.py", "22.15 halves not tested", "        if h and len(have & set(h)) < 0.5 * len(h):", "        if False:"),
     ("desks/engine_cli.py", "24.6 definition dates ignored", "        if e.get(\"defined\", \"9999\") >= scan:", "        if False:"),
