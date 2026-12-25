@@ -111,10 +111,9 @@ def grid():
         return []
     key = (p, st.st_mtime_ns, st.st_size)
     if key not in _GRID_CACHE:
-        from qs.backtest_support import read_json
-        raw = read_json(p) or []
+        from . import days as DY
         _GRID_CACHE.clear()
-        _GRID_CACHE[key] = sorted(({k: g[k] for k in ("ym", "d", "e")} for g in raw), key=lambda g: g["d"])
+        _GRID_CACHE[key] = DY.read_grid(p)
     return _GRID_CACHE[key]
 
 
@@ -124,8 +123,9 @@ def scan_days():
 
 
 def month_end_days():
-    """The panel's month-end scan days (24.1): the grid's days after the 15th of their month."""
-    return [d for d in scan_days() if int(d[8:10]) > 15]
+    """The panel's month-end scan days (24.1): desks/days.py month_end_scans, the engine's own function."""
+    from . import days as DY
+    return DY.month_end_scans(grid())
 
 
 def midx(scan):
@@ -147,8 +147,9 @@ def grid_last_month():
 
 
 def is_month_end(scan):
+    from . import days as DY
     try:
-        return isinstance(scan, str) and scan in month_end_days()
+        return DY.is_month_end(scan, grid())
     except ValueError:
         return False
 

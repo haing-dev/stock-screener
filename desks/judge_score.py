@@ -26,9 +26,10 @@ BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7
 N_BOOK, N_RANDOM = 40, 1000
 MEM_N, MEM_BOUND = 150, 0.30
-# 23.4 with 24.8 and 24.19 as corrected in v1.7: part 1 of the scan of 2026-12-31 is in time before Friday 2027-01-29,
-# 00:00 UTC; from that day on the scan can no longer be made (check S3c; 23.4's "2027-01-31" is the calendar's day)
-FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"
+# 23.4 in its own words (the lead's addendum to merge round 2): the scoring waits until part 1 of the scan of 2026-12-31
+# is sealed "or the day 2027-01-31 has come without it". 24.8 / 24.19 (the scan's own time limit, 2027-01-29) are not
+# touched: between the two days the scan can no longer be made and the scoring still waits.
+FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"
 OPENING = ("This is a description, not a test. It covers one half-year, in which the sector fell. The companies' "
            "returns moved together, so the intervals are too narrow as a guide to other periods. The briefs grew out "
            "of a pilot on 40 of these companies and on five of these six months; those 40 are shown apart. The report "

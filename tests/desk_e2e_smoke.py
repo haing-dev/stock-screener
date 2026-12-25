@@ -218,9 +218,53 @@ def engine(args, e, now):
     return run(["-c", code] + args, e)
 
 
+def judge(args, e, now):
+    """the real desks.judge_cli main() with the arguments, desks.judge's clock set to now (the scan day must be over:
+    judge-1.0.1, check M4)"""
+    code = ("import sys; from datetime import datetime, timezone; import desks.judge as J; "
+            "J.utc_now = lambda: datetime.strptime(%r, '%%Y-%%m-%%dT%%H:%%M:%%SZ').replace(tzinfo=timezone.utc); "
+            "import desks.judge_cli as C; C.main(sys.argv[1:])" % now)
+    return run(["-c", code] + args, e)
+
+
 def manifest(ledger, scan, part="part1"):
     p = os.path.join(ledger, "hardtech", scan, part, "manifest.json")
     return json.load(open(p)) if os.path.exists(p) else None
+
+
+def t_scan_days():
+    from datetime import date as _date
+    from qs.btprices import BTPrices
+    from triage import panel as PN
+    from desks import days as DY
+    from desks import engine_cli as EC
+    from desks import judge as JJ
+
+    class _M:
+        def day(self, d, folder=None, adjusted=None):
+            return {} if d.weekday() >= 5 else {"X": 1}
+    btp = object.__new__(BTPrices)
+    btp.m, btp.log = _M(), (lambda *a: None)
+    g = PN.scan_grid(btp, (2026, 6), _date(2027, 3, 31))
+    path = os.path.join(TMP, "days_grid.json.gz")
+    gzw(path, [{k: x[k] for k in ("ym", "d", "e")} for x in g])
+    grid = DY.read_grid(path)
+    keep = JJ.GRID_FILE
+    JJ.GRID_FILE = path
+    try:
+        for day, me in (("2026-12-31", True), ("2027-01-29", True), ("2026-10-30", True), ("2026-08-14", False),
+                        ("2026-11-13", False)):
+            eng = day in EC.month_end_scans(grid)
+            jud = JJ.is_month_end(day)
+            ok(day in JJ.scan_days() and eng == jud == me,
+               "24.1 (round 2) %s: a %s scan day for the engine and the judge alike" % (day, "month-end" if me else "mid-month"))
+        ok(EC.month_end_scans(grid) == JJ.month_end_days() and not JJ.is_month_end("2027-01-31")
+           and "2027-01-31" not in EC.month_end_scans(grid), "24.1 (round 2) one list of month-end scan days")
+    finally:
+        JJ.GRID_FILE = keep
+    from desks import engine_cli as E2
+    ok("screens/ver.py" in E2.CODE and "desks/days.py" in E2.CODE and "desks/members.py" in E2.CODE,
+       "24.13 (round 2) the manifest's code list holds the screens' files and the shared modules")
 
 
 def main():
@@ -256,8 +300,11 @@ def main():
         for k in [k for k in sys.modules if k == "desks" or k.startswith("desks.")]:
             del sys.modules[k]
 
+    # one function for scan days (round 2, item 10): a grid made by triage/panel.py scan_grid, read by both sides
+    t_scan_days()
+
     # 1. the judgment round through its command line (texts frozen in the copy)
-    rc, out, err = run(["-m", "desks.judge_cli", "round", "--scan", D1, "--budget", "30"], e)
+    rc, out, err = judge(["round", "--scan", D1, "--budget", "30"], e, "2027-07-01T06:00:00Z")
     ok(rc == 0 and "round closed: not yet" in out, "22.11 the round runs through desks.judge_cli (%s)" % (
         out[-300:] + err[-300:] if rc else ""))
     n_out = len([x for _d, _s, fs in os.walk(os.path.join(TMP, "store", "hardtech", "round", D1, "out")) for x in fs])

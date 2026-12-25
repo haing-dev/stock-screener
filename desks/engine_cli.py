@@ -42,7 +42,8 @@ CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md
 ZLA_FILE = os.path.join(ROOT, "tools", "equity", "verified", "sectors.py")
 CODE = ["desks/engine_cli.py", "desks/combine.py", "desks/book.py", "desks/figures.py", "desks/drivers.py",
         "desks/ledger.py", "desks/feed.py", "desks/registry.json",
-        "desks/secfacts.py", "desks/judge.py", "desks/packs.py", "desks/ai.py", "desks/members.py",     # merge: part 1 reads through them "screens/ver.py", "screens/base.py",
+        "desks/secfacts.py", "desks/judge.py", "desks/packs.py", "desks/ai.py", "desks/members.py", "desks/days.py",
+        "screens/ver.py", "screens/base.py",
         "screens/kan.py", "screens/run.py", "qs/extract.py", "qs/pit.py", "qs/metrics.py", "qs/portal.py",
         "tools/equity/verified/sectors.py"]
 DESKS = {"hardtech": "ZLA"}
@@ -132,10 +133,13 @@ class Inputs:
         from qs.backtest_support import read_json
         return read_json(self.panel_path(scan))
 
+    def grid_path(self):
+        return os.path.join(self.P.TRI, "grid.json.gz")
+
     def grid(self):
         if self._grid is None:
-            from qs.backtest_support import read_json
-            self._grid = [{k: g[k] for k in ("ym", "d", "e")} for g in read_json(os.path.join(self.P.TRI, "grid.json.gz")) or []]
+            from . import days as DY
+            self._grid = DY.read_grid(self.grid_path())
         return self._grid
 
     def ret_path(self, ym):
@@ -216,6 +220,8 @@ class Inputs:
         if not root or not os.path.isdir(root):
             raise Refused("the judge's store is not checked out (env %s): an input that exists would go unread "
                           "(24.21)" % JUDGE_STORE_ENV)
+        # the judge reads its scan days from the same grid file and panel folder as this engine (desks/days.py)
+        J.GRID_FILE, J.PANEL_DIR = self.grid_path(), self.P.PANEL
         return J.outputs_in_use(desk, scan, store=J.open_store(root, pw), close=close)
 
     def match(self, scan, companies):
@@ -321,8 +327,10 @@ def after_scan_day(events, desk, scan, fday):
 
 
 def month_end_scans(grid):
-    """the panel's month-end scan days (24.1); the scan on the 15th is not a desk scan"""
-    return [g["d"] for g in grid if int(g["d"][8:10]) > 15]
+    """the panel's month-end scan days (24.1); the scan on the 15th is not a desk scan (desks/days.py, the one
+    function the judgment round uses too)"""
+    from . import days as DY
+    return DY.month_end_scans(grid)
 
 
 def periods_of(rr, s0, s1):

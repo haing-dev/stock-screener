@@ -1127,11 +1127,11 @@ def g_score():
     ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
        "24.2 the last period must end on the entry day after 2026-12-31: refused while the grid does not hold it")
     J.GRID_FILE = gfull
-    ok(not JS.t008_allowed(None, "2027-01-28", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-29")
-    ok(JS.t008_allowed(None, "2027-01-29", rf, rows)[0], "23.4 with 24.8 / 24.19 (v1.7): allowed from 2027-01-29")
-    ld = date.fromisoformat(JS.LATE_DAY)
-    ok(ld.weekday() == 4 and ld.month == 1 and (ld + timedelta(days=3)).month == 2,
-       "24.19 the limit of the scan of 2026-12-31: the last Monday-to-Friday day of January 2027")
+    ok(not JS.t008_allowed(None, "2027-01-30", rf, rows)[0] and not JS.t008_allowed(None, "2027-01-29", rf, rows)[0],
+       "23.4 refused before part 1 is sealed or 2027-01-31 (also on 29 and 30 January)")
+    ok(JS.t008_allowed(None, "2027-01-31", rf, rows)[0], "23.4 in its own words: allowed from 2027-01-31 (lead's addendum)")
+    from desks import ledger as LGm
+    ok(LGm.next_month_end("2026-12-31") == "2027-01-29", "24.19 untouched: the first scan's own limit stays 2027-01-29")
     led = os.path.join(TMP, "ledger")
     os.makedirs(os.path.join(led, "hardtech", "2026-12-31", "part1"))
     write(os.path.join(led, "hardtech", "2026-12-31", "part1", "scores.bin"), b"x")
@@ -1489,7 +1489,8 @@ MUT = {
         ("fill with zero", '            acc[c] *= 1 + (sum(mates) / len(mates) if mates else allm)', '            acc[c] *= 1.0'),
         ("fill includes itself", 'if groups[x] == groups[c] and x != c and x in own]', 'if groups[x] == groups[c] and x in own] + [0.0]'),
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
-        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-28"'),
+        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
+        ("allowed from the scan's limit day (addendum)", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
         ("desk not compared with the packs (check S9)", '    if sorted(str(r["cik"]) for r in rows) != sorted(', '    if False and sorted('),
         ("scoring code never compared (check S4)", '"same as at the calls" if then == code_sha()', '"same as at the calls" if True'),
