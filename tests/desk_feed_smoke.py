@@ -2485,6 +2485,20 @@ def ic_132c_second_pass(B):
         ok(sent == [y] and not run.guarded and B.I.matched(c.get(y)) and c.get(y)["cik"] == "602"
            and o["guarded"] == 0 and o["asked"] == 1 and o["same"] == 1,
            "15d (%s) pass 2 with names that would pass: asked, not passed without a request (%s, %s)" % (how, sent, o))
+    # P06 / P11 of the re-read: refused in pass 1, names that would pass in pass 2: not guarded, not sent again, counted once
+    c = B.I.Cache(os.path.join(SCR, "sp_%d.jsonl" % next(_NB)), B.I.figi_final)
+    c.add([{"k": y, "d": "2025-01-01", "t": "BBB", "ty": "Common Stock", "nm": "DELTA DRILLING", "cik": "602"}])
+    run, sent = B.I.LookupRun(), []
+
+    def refuse(body):
+        sent.extend(j["idValue"] for j in body if j["idValue"] not in CONTROL_OK)
+        return [CONTROL_OK.get(j["idValue"]) or {"error": "Invalid idValue format"} for j in body]
+    for names in ({"DELTA DRILLING CORP"}, {"BOLT FOODS CORP"}):
+        B.I.resolve_figi([y], c, refuse, tick, "2025-02-01", time.time() + 60, batch=(100, 0.0), run=run,
+                         issuer={y: names})
+    o = B.I.old_counts(run)
+    ok(sent == [y] and not run.guarded and not B.I.matched(c.get(y)) and o["asked"] == 1 and o["refused"] == 1
+       and o["guarded"] == 0, "15d (P06/P11) refused in pass 1: pass 2 neither guards nor sends it; counted once (%s)" % o)
 
 
 def ic_132d_first_row(B):
