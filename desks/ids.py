@@ -338,8 +338,9 @@ def guard_old(due, cache, tickers, today, run, issuer=None):
     company's name as the day's SEC ticker file gives it for the line's company number, the names as filed of this
     pass. Passed: a guarded line with the same ticker, type, name and company is appended under the day (final).
     Failed, or the ticker file does not hold the line's company: the identifier stays due and is asked again like
-    one never asked (noted in run.old for the status). Identifiers that fail the form test are not guarded (they are
-    unknown for good by their form, 13.1 (b))."""
+    one never asked (noted in run.old for the status); the check is decided once in a run (15 (d)): an identifier in
+    run.old is never checked again at a later pass, whatever names that pass holds. Identifiers that fail the form test
+    are not guarded (they are unknown for good by their form, 13.1 (b))."""
     cname = {}
     for k_, nm_ in (tickers or {}).values():
         cname.setdefault(_cik(k_), nm_)
@@ -347,6 +348,8 @@ def guard_old(due, cache, tickers, today, run, issuer=None):
     for c in due:
         if not is_identifier(c) or c in run.refused:
             continue
+        if c in run.old:
+            continue                                     # decided once (15 (d)): failed earlier in this run, asked again
         e0 = cache.get(c) or {}
         if not e0.get("cik") or e0.get("ng"):
             continue
@@ -358,8 +361,7 @@ def guard_old(due, cache, tickers, today, run, issuer=None):
                 e["it"] = e0["it"]
             lines.append(e)
             run.guarded.add(c)
-            run.old.pop(c, None)
-        elif c not in run.old:
+        else:
             run.old[c] = e0["cik"]                      # failed the guard or cannot be checked: asked again
     cache.add(lines)
     return len(lines)

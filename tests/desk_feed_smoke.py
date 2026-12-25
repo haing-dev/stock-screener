@@ -2459,9 +2459,37 @@ def e2e_132_transition(B):
        "13.14 e2e the ticker file not reachable: incomplete, no old match checked (%s)" % st["info"].get("missing"))
 
 
+def ic_132c_second_pass(B):
+    """15 (d) with 13.14: the own-line check is decided once in a run. An old match that failed it in pass 1 and was
+    not sent (a stop, or the budget) is asked in pass 2 even though pass 2 holds names that would pass it"""
+    y = V("700097A10")
+    tick = {"BBB": ("602", "Bolt Foods")}
+    for how in ("stop", "budget"):
+        c = B.I.Cache(os.path.join(SCR, "sp_%d.jsonl" % next(_NB)), B.I.figi_final)
+        c.add([{"k": y, "d": "2025-01-01", "t": "BBB", "ty": "Common Stock", "nm": "DELTA DRILLING", "cik": "602"}])
+        run = B.I.LookupRun()
+        sent = []
+
+        def post(body):
+            sent.extend(j["idValue"] for j in body if j["idValue"] not in CONTROL_OK)
+            return [CONTROL_OK.get(j["idValue"]) or {"data": [{"ticker": "BBB", "securityType": "Common Stock",
+                                                               "name": "BOLT FOODS INC"}]} for j in body]
+        B.I.resolve_figi([y], c, (lambda body: "rate-limit") if how == "stop" else post, tick, "2025-02-01",
+                         time.time() + (60 if how == "stop" else -1), batch=(100, 0.0), run=run,
+                         issuer={y: {"DELTA DRILLING CORP"}})
+        ok(not sent and y in run.old and not run.guarded and not B.I.matched(c.get(y)),
+           "15d (%s) pass 1: the own-line check fails, nothing answered" % how)
+        B.I.resolve_figi([y], c, post, tick, "2025-02-01", time.time() + 60, batch=(100, 0.0), run=run,
+                         issuer={y: {"BOLT FOODS CORP"}})
+        o = B.I.old_counts(run)
+        ok(sent == [y] and not run.guarded and B.I.matched(c.get(y)) and c.get(y)["cik"] == "602"
+           and o["guarded"] == 0 and o["asked"] == 1 and o["same"] == 1,
+           "15d (%s) pass 2 with names that would pass: asked, not passed without a request (%s, %s)" % (how, sent, o))
+
+
 SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it, ic_131c_control,
-      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4]
+      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
       e2e_131_faults, e2e_132_transition, e2e_132_bounds, e2e_132_modes]
 REAL = Bundle(S, I, RUN)
@@ -2880,8 +2908,8 @@ IDS_MUT = [
      '                cache.add([{"k": c, "d": (cache.get(c) or {}).get("d") or today, "t": "", "ty": "", "nm": "", "cik": None, "it": id_type(c),'),
     ("I75 N08 a later stop word replaces the first", "        if self.why is None:\n            self.why = word",
      "        self.why = word"),
-    ("I76 S3 old matches asked again not noted", '        elif c not in run.old:\n            run.old[c] = e0["cik"]',
-     '        elif False:\n            run.old[c] = e0["cik"]'),
+    ("I76 S3 old matches asked again not noted", '        else:\n            run.old[c] = e0["cik"]',
+     '        else:\n            pass'),
     ("I77 S3 same company not compared", '"same": sum(1 for c in b if b[c] == run.old[c])', '"same": len(b)'),
     ("I78 S3 refused old matches not counted", '"refused": sum(1 for c in run.old if c in run.refused)', '"refused": 0'),
     ("I79 S3 guard count among stocks = all", '               and (not stock or (figi.get(c) or {}).get("ty") in F.STOCK_TYPES))',
@@ -2912,6 +2940,9 @@ IDS_MUT = [
      '    return all(w & b for w in others)'),
     ('I92 G6 choice 2: a name without words refuses', '    if not b or not others:\n        return True',
      '    if not b or not others:\n        return False'),
+    ("I93 15d an old match that failed in pass 1 checked again in pass 2",
+     '        if c in run.old:\n            continue                                     # decided once',
+     '        if False:\n            continue                                     # decided once'),
 ]
 RUN_MUT = [
     ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
