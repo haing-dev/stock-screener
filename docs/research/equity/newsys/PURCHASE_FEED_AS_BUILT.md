@@ -375,3 +375,96 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      a72ea4555cd3fad83f6c3ff7e23f003d5a1899ea8d1651f760de9e0059e1e717, desks/run.py
      f849bfc3b0c989ac63b2b93cb185155a8360122f9e50c50014f48e8547674926, desks/diag.py (unchanged)
      be8e6c19f3d14e7ca9f3c7133bb8b164e4615dcd7df0b71a27d6a1a6f7745836.
+
+12. feed-1.3.2 (fresh builder, 2026-12-25; spec section 13 items 13-17 = the referee's ruling REFEREE_FEED_S1_S4.md,
+   task list of its section 5, items 1-5; branch agents/feed-1.3.2 from 4f311a9 with main merged in).
+   - desks/feed.py: ONLY the version string changes (`VERSION = "feed-1.3.1"` -> `"feed-1.3.2"`, line 40; `git diff
+     2e8d872 -- desks/feed.py` is that one line). No rule of the signals changes.
+   - 13.13 (a) `sec13f.folder_names(idx)` (sec13f.py 246): a folder index only when the answer is a JSON object whose
+     directory.item is a non-empty list of objects each with a name; else None -> `edgar_filing` (262) returns "index
+     not readable". The cover page is read BEFORE the folder is judged to hold no table: no primary_doc.xml = "no cover
+     page"; a cover page that parses but gives no period of report (`parse_primary` returns no date) = "cover page not
+     readable". UNREADABLE ("folder read, no table", no reason word) only after a folder index and such a cover page.
+   - 13.13 (b) `sec13f.fault_record(st)` (315) = any stored record without a table (`unreadable`), with or without a
+     reason word. run.py (~245-252) counts them for filings filed in (d_end, scan], and of them those with a reason
+     word; over the limit = incomplete, message "EDGAR filings stored without a table: n of m listed". The numbers 25
+     and 2% and the denominator (filings listed) are unchanged.
+   - 13.13 (c) `sec13f.update_edgar(..., stats=None)` (334): every stored record without a table of a listed filing is
+     tried again once a run inside the budget (the 1.3.1 test "reason ends in unreachable" is gone); a table replaces
+     it; a failure or no table leaves the record byte for byte and adds nothing to `_fails` or to the outage rule's
+     first-time tries. A `tried` set gives one try per filing per run, also when the form index lists it twice, and a
+     record stored in this run is not tried again in the same run. `stats` gets "retried" and "retry_table"; the
+     return tuple (listed, read now, still to read) is unchanged.
+   - 13.14 `ids.guard_old(due, cache, tickers, today, run, issuer)` (ids.py 335), called in `resolve_figi` before any
+     request: a due line with a company and without "ng" goes through `name_guard` with the company's name from the
+     day's ticker file BY THE LINE'S COMPANY NUMBER (not by its ticker, M3), the pass's names as filed and the line's
+     own OpenFIGI name. Pass -> a line with the same ticker, type, name and company (+ its "it" if it had one), "ng": 1,
+     under the day: final, never asked. Fail, or the number not in the ticker file -> left due and asked again like a
+     new identifier (noted in `LookupRun.old`); `todo` re-checks `cache.due` so a guarded line is never sent. With the
+     ticker file unreachable `resolve_figi` is not called (unchanged): the run is incomplete, no old match checked.
+   - 13.16 status (run.py `status_text`): "stored records without a table (the limit's count): n; with a reason word
+     a, without b"; "records without a table tried again in this run: r; of them gave a table: t"; "matches made
+     before the name guard, in this run: guarded from their own cache line without a request g; asked again k (same
+     company, another company, no company, refused, no answer yet)", printed at every run; the guard's refusals in
+     all and among stocks (unchanged line). The words "for an unreachable reason or a read error" are gone.
+     New status keys: edgar_faults_reason, edgar_faults_noreason, edgar_retried, edgar_retry_table,
+     old_matches.guarded. No key was renamed or removed; edgar_faults now counts every record without a table.
+   - Choices the text did not settle (other reading in brackets):
+     1. A folder index entry "with a name" = a non-empty text [any "name" key].
+     2. "Gives a period of report" = `parse_primary` yields a date (periodOfReport MM-DD-YYYY, or reportCalendarOrQuarter
+        in a form `_iso` reads) [any non-empty period text].
+     3. A folder index with no XML file at all, or without primary_doc.xml, is now the failure "no cover page" (three
+        days, then stored with that reason) [1.3.1 stored a folder without XML at once as no table; 13.13 (a) needs a
+        cover page for that record].
+     4. Real folder and cover page with a page (or any non-table XML) in place of the table = a no-table record, stored
+        at once, counted and tried again [the failure "table not readable"].
+     5. "Once at each later run" = once per filing per run, a duplicate listing included; a record stored in this run
+        is first tried at the next run [one try per listed line].
+     6. A retry past the budget is skipped and not counted as "still to read" (as 1.3.1) [counting it would make every
+        run that ends on the budget incomplete].
+     7. Retry counts come back through an optional `stats` dict; the return tuple stays [a longer tuple].
+     8. The form test runs before the own-line guard: an old match on an identifier that fails the form test is
+        unknown for good by its form (as 1.3.1), never guarded [guard first].
+     9. Company numbers are compared without leading zeros [as text].
+     10. A company number with several rows in the ticker file takes the name of its first row [any row].
+     11. The guarded line carries only "ng": 1 as its mark (the run's status counts lines guarded from their own line)
+        [a separate mark in the cache].
+     12. An old match still due is checked in each look-up pass of the run (the EDGAR pass may add names as filed);
+        once guarded it leaves the "asked again" count [checked in the first pass only; see 15 (d), For the lead c].
+     13. The old-match status line is printed at every run, zeros included [only when an old match was asked].
+   - For the lead:
+     a. The ruling's item 4 lists t_transition case (f) ("X's ticker has left the SEC's ticker file"; the checker's
+        script removes every row of X's company number) among the cases that "leave X its company and its signals".
+        13.14 and the same item's next clause say an old match whose company left the ticker file is asked again.
+        Built and tested per 13.14 (e2e_132_transition): in (f) X is asked again; its ticker then leads to no company,
+        so X has none and its signals switch off. Cases (c), (d), (e) keep X's company and signals with 0 requests.
+     b. The engine branch (agents/engine-1.0.0) is not in this clone, so its reads could not be checked. Nothing it
+        can read was renamed: "complete", the signal, pickers, events and manifest files are unchanged; only the text of
+        the incomplete-run message for the limit changed, and edgar_faults counts more records.
+     c. Choice 12 against 15 (d) ("the guard is decided once, at the look-up, with the names of that pass"): the
+        own-line check of an old match that is still due in the second pass is made again with that pass's names. A
+        referee may prefer "first pass only"; it changes only which pass guards a line, never a request count of a
+        passing line.
+     d. Choice 3 changes timing: a folder without any XML waits three days before it is stored and counted.
+   - Tests (tests/desk_feed_smoke.py): new sc_132a_index (15 index shapes incl. the six of t_index.py; t_table.py's page
+     in place of cover page and table; cover page without or with a wrong period), sc_132b_retry (nine reason words and
+     none; five ways a retry fails; one try a run; duplicate listing; no-table record stored at once, tried next run,
+     replaced when a table appears; none after the budget; only listed filings), e2e_132_transition (through run.feed:
+     cases c, d, e with 0 requests; f and a guard failure asked again; ticker file unreachable = incomplete),
+     e2e_132_bounds (1,340+ filings listed, mixed kinds: the 2% bound 27 decides), e2e_132_modes (30 managers through
+     run.feed: html, jsonobj, nocover, raise, a page as cover page and table, a broken table, a real folder without a
+     table: incomplete over the limit, then healthy = complete at the next run with every filing and the healthy
+     signals). Changed: sc_edgar (two index shapes are now "index not readable", a raise case added, a "not readable"
+     record is now tried again and replaced), sc_131a_faults (every record counts), ic_131g_old (rewritten for 13.14),
+     e2e_131_guard (old matches guarded with 0 requests, second run 0 requests), e2e_131_faults (the world's own
+     no-table filing now counts, so 25 + 1 = incomplete; every reason counts). Reworded mutant anchors: S22, S23, S30,
+     S31, S32, S36, I11, I18, I76, R25, R32, R33, R34, R49, R52.
+   - Checks 49,355 (was 27,300). Planted-fault copies, each failing a check: feed.py 70 of 70, sec13f.py 78 of 78
+     (S40-S55 new, S41 = nine kinds of record), ids.py 96 of 96 (I80-I92 new; I91 / I92 pin choices 1 and 2 of 1.3.1
+     as the checker's G5 / G6; I53 kept), run.py 56 of 56 (R53-R57 new).
+   - sha256: desks/feed.py 630b96c6dfe538c5beef75100198f87e9f965af9c6faffad993632bc0933e9df, desks/ids.py
+     ac65d4e783fda115fa09885c02326718592cb09ab4ccafd595004f1f25d85d24, desks/sec13f.py
+     85c8b4cb651323cb594adfa1bcf89a5027f63c30263b7c9b9c91fc3baa200452, desks/run.py
+     e2093fd4d4e95dca4da655a7ed9cc896c2a06c0fa306f7a4eec341632e314abc, desks/diag.py unchanged.
+   - Not done: the checker's re-read of 1a03601..head and a person's read of the first real run against 13.16 (ruling
+     item 6); no workflow or cache-key change was needed.
