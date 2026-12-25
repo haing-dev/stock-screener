@@ -344,8 +344,34 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      ic_131e_guard, r_131_panel, e2e_131_guard, e2e_131_faults. Planted-fault copies: feed.py 70 of 70, sec13f.py 49 of
      49 (S24-S34 new), ids.py 68 of 68 (I45-I64 new), run.py 38 of 38 (R31-R39 new); a copy counts only when a check
      fails.
-   - sha256: desks/feed.py 782310f2a6c3892ac9248f50014098a28d5fa4f69445221ccdc3b6d140559b05, desks/ids.py
-     70afb29cbef418f15fadc890d64d986d6ccf7d14d278816d15cf0f8029f90d81, desks/sec13f.py
+   - sha256 at the check (1a03601): desks/ids.py 70afb29c...0d81, desks/run.py 299eea9c...2c7a (superseded below).
+   - Corrections after the independent check (CHECK_FEED_1.3.1.md; still feed-1.3.1; its MUST findings M1-M3 were
+     the three planted defects of the checker's copy, not in this build; nothing changed for S1, S2, S4, which go to a
+     referee):
+     - S6 `ids.shape_ok`: an answer for one identifier must be an object whose "data", when present, is a list of
+       objects with text (or missing) fields. Any other shape is a refusal of that identifier ("not an object"),
+       under the control rule of 13.2 like every refusal: never a crash, never final. `pick` returns no security for
+       such an answer, so a control answered that way is not "answered with a security".
+     - S3 (no rule change; status only): the status prints "identifiers matched to a stock now", the guard's refusals
+       in all and among stock security types (S4 c), the refusals of the run (already there) and, when the run asked
+       old matches again, how many and what came back (same company, another company, no company, refused, no
+       answer yet: `ids.old_counts`, from `LookupRun.old` / `.back`). The first real run is read against these.
+     - `run.fault_limit(faults, r)`: the limit decision as a function (the same rule), so the 2% bound can be tested
+       where it is applied.
+     - S5 / S7 tests: words of one and two characters and whole words (ic_131f_words; G8 OpenFIGI without a name);
+       a refused company whose SEC name shares a word with ANOTHER row of the same filings, a name as filed that only
+       the last EDGAR file gives, and a 1.3.0 cache asked again with all matches the same (e2e_131_guard); the
+       default path of panel_and_desk (r_131c_panel_default); an old match refused / answered without a company /
+       answered the same at the first run, also after a reload (ic_131g_old); the 2% bound against those listed
+       (r_131b_limit); both ends of the window and the upper end of "not readable by scan", no limit line without the
+       EDGAR step (e2e_131_faults); the limit on the real update_edgar path (three days of read errors, sc_131c_reader);
+       the fourth pass's gaps N12, N08 (ic_131h_p4), N21, N28, E08, E11 (sc_131c_reader); S6 shapes for controls and
+       identifiers (ic_131c_control). The checker's copy T2 ("an old match refused keeps its company if the entry is
+       a refusal") is equivalent in this build (a refusal line never carries a company) and has no planted copy.
+     - Checks 27,300. Planted-fault copies: feed.py 70 of 70, sec13f.py 54 of 54 (S35-S39 new), ids.py 83 of 83
+       (I65-I79 new), run.py 51 of 51 (R40-R52 new); the checker's three planted defects are I65, R40, R41.
+   - sha256 now: desks/feed.py 782310f2a6c3892ac9248f50014098a28d5fa4f69445221ccdc3b6d140559b05, desks/ids.py
+     f7c017f94fd80cea0e6d34627139d6cdb168dea901f2be51624303749b93d93a, desks/sec13f.py
      a72ea4555cd3fad83f6c3ff7e23f003d5a1899ea8d1651f760de9e0059e1e717, desks/run.py
-     299eea9c2293154ec2058c027c23ede15f26c8c7579ec40011104dc4a18a2c7a, desks/diag.py (unchanged)
+     f849bfc3b0c989ac63b2b93cb185155a8360122f9e50c50014f48e8547674926, desks/diag.py (unchanged)
      be8e6c19f3d14e7ca9f3c7133bb8b164e4615dcd7df0b71a27d6a1a6f7745836.
