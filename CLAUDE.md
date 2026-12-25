@@ -1538,8 +1538,11 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   NO SCAN WITHOUT THE FEED'S COMPLETE OUTPUT OR WITHOUT THE FIGURES FAMILY (no passing on of the figures' weight).
   BUILDS (code on branches of origin, NOT merged into main, none has run on real data):
   (a) ENGINE + LEDGER, branch agents/engine-1.0.0: engine-1.0.0 1ff8f80 -> 1.0.1 89c54d9 (answers the check) ->
-      1.0.2 IN PROGRESS (builder agent ab740f5a907eadeef, Opus; clone /tmp/engine_build/repo with main merged in:
-      the limit day of 24.19, the checks of 24.21, the manifest lines of 24.20, four more planted-fault copies).
+      1.0.2 e0ee169 DONE AND PUSHED (builder agent ab740f5a907eadeef, Opus; main merged in: the limit day of 24.19,
+      the checks (a)-(g) of 24.21 run before anything is computed, a failed try leaves one clear line under
+      <desk>/tries/<scan>/, the manifest lines of 24.20; 307 checks, 63 of 63 planted faults, full suite as on main).
+      TO RECONCILE AT THE MERGE: check (f) reads the key `round_companies` from the judge module's result (the judge
+      module does not give it yet); DESK_JUDGE_STORE (one setting in desk_scan.yml) against the judge's store folder.
       Files desks/registry.json (118 entries, 13 weighted), figures.py, drivers.py, combine.py, book.py, ledger.py,
       engine_cli.py (`python -m desks.engine_cli scan|seal|returns|ledger-check|snapshot|verify|in-time|restate`),
       workflows desk_scan_dry.yml and desk_scan.yml (by hand; seal -> verify -> push part 1 without force -> push the
@@ -1564,8 +1567,17 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
       (must end by 2027-01-10 to count at the first scan).
   (c) PURCHASE FEED 1.3.1, branch agents/feed-1.3.1, 1a03601: spec 13.11 (a)-(d), 13.12 name guard, and the status
       fault below; tests 19,020 checks, planted faults 225 of 225. Its FIRST RUN re-asks OpenFIGI for every matched
-      identifier (about 29 minutes, incomplete until done). CHECK RUNNING: Fable-high checker aa11070ab8bfe9ae2 on a
-      planted copy (/tmp/feed131_check; key sha256 f5bd313660a2...0083; output CHECK_FEED_1.3.1.md).
+      identifier (about 29 minutes, incomplete until done). INDEPENDENT CHECK DONE (Fable-high checker
+      aa11070ab8bfe9ae2 on a planted copy; newsys/CHECK_FEED_1.3.1_2026-12-25.md + _KEY.md): 3 OF 3 planted defects
+      found; the builder's own build APPROVED TO MERGE AND REHEARSE WITH CORRECTIONS, no MUST. Corrections by the
+      builder (agent abdab9da6830afa5b; tests for the three planted faults, a malformed answer is a refusal, the
+      status prints the counts to read the first run against): on the branch from d3e5926 on (see its last commit).
+      FOR A REFEREE BEFORE THE FEED RUNS ALONE (each touches which filings or matches count): S1 the limit of 13.11
+      (a) does not count "index not readable" / "no cover page" filings (30 such filings give a 'complete' scan with
+      4 companies in place of 34); S2 over the limit through "read error" a scan never becomes complete again by
+      itself; S3 the first run re-asks every old match (READ THE FIRST REAL RUN AGAINST: matched to a stock = 4,150
+      minus about 7, refused 0); S4 the builder's choices 1 (any issuer name as filed may share the word) and 2 (a
+      name without words does not refuse) are not in 13.12's text.
   FEED STATUS FAULT (found by the engine's builder, confirmed in the code): desks/run.py panel_and_desk took the
   panel of the month BEFORE the scan, so the rehearsal's panel and desk counts (desk 169, P0 143, P1 96, quoted in
   section 16) are of 2026-10-30, not 2026-11-30 (desk 164). Status code only; rules and signal files untouched; row in
