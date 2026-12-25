@@ -2115,11 +2115,355 @@ def r_131c_panel_default(B):
     ok(seen == ["2025-11-30"] and pan and desk is not None, "panel_and_desk loads the scan day's panel: %s" % seen)
 
 
-SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader]
+# ------------------------------------------------------------------------------------------------- 3c. feed-1.3.2
+def sc_132a_index(B):
+    """spec 13.13 (a): what counts as read. A folder index is a JSON object whose directory.item is a list with at least
+    one entry, every entry an object with a name; any other answer is "index not readable". A cover page without a
+    period of report is "cover page not readable". "Folder read, no table" only after both (referee's t_index.py and
+    t_table.py)"""
+    s = dict(SPEC_ONE, accn="0009990000-25-000970")
+
+    def read(index=None, cover=None, table=None, names=("primary_doc.xml", "infotable_x.xml")):
+        pg = edgar_pages(s, names=names)
+        if index is not None:
+            pg[folder(s) + "index.json"] = index
+        if cover is not None:
+            pg[folder(s) + "primary_doc.xml"] = cover
+        if table is not None:
+            pg[folder(s) + "infotable_x.xml"] = table
+        return B.S._read(FakeNet(pg), s["mgr"], s["accn"], s["filed"])
+    shapes = {"object without directory": b'{"message": "try later"}', "empty object": b'{}',
+              "directory without items": b'{"directory": {"name": "x"}}', "empty item list": b'{"directory": {"item": []}}',
+              "a list": b'[1, 2]', "html": b'<html>busy</html>', "null": b'null', "a text": b'"busy"',
+              "items an object": b'{"directory": {"item": {"name": "primary_doc.xml"}}}',
+              "an entry not an object": b'{"directory": {"item": [{"name": "primary_doc.xml"}, "infotable_x.xml"]}}',
+              "an entry without a name": b'{"directory": {"item": [{"name": "primary_doc.xml"}, {"size": 3}]}}',
+              "an entry with an empty name": b'{"directory": {"item": [{"name": "primary_doc.xml"}, {"name": ""}]}}',
+              "a name not a text": b'{"directory": {"item": [{"name": "primary_doc.xml"}, {"name": 7}]}}',
+              "directory a list": b'{"directory": [{"name": "primary_doc.xml"}]}', "not utf-8": b'\xff\xfe{'}
+    for what, b in shapes.items():
+        ok(read(index=b) == "index not readable", "13.13a %s: index not readable, never a no-table record" % what)
+        ok(B.S.folder_names(b) is None, "13.13a folder_names: %s is no folder index" % what)
+    ok(B.S.folder_names(json.dumps({"directory": {"item": [{"name": "a.txt"}]}}).encode()) == ["a.txt"],
+       "13.13a a listing with one named entry is a folder index")
+    ok(read(names=("infotable_x.xml",)) == "no cover page", "13.13a listing without a cover page: no cover page")
+    ok(read(index=json.dumps({"directory": {"item": [{"name": "a.txt"}]}}).encode()) == "no cover page",
+       "13.13a listing without any XML: no cover page (was stored at once as no table in 1.3.1)")
+    ok(read(names=("primary_doc.xml",)) == B.S.UNREADABLE, "13.13a folder index + cover page with a period, no table "
+                                                           "file: folder read, no table")
+    page = b"<html><body>Request Rate Threshold Exceeded</body></html>"
+    ok(read(cover=page, table=page) == "cover page not readable",
+       "13.13a a well-formed page in place of the cover page and the table: cover page not readable (t_table.py)")
+    ok(read(cover=b"<html><body>busy<br></body></html>", table=page) == "cover page not readable",
+       "13.13a a cover page that is not XML: cover page not readable")
+    noper = xml_primary(s).replace(b"<periodOfReport>", b"<x>").replace(b"</periodOfReport>", b"</x>").replace(
+        b"<reportCalendarOrQuarter>", b"<y>").replace(b"</reportCalendarOrQuarter>", b"</y>")
+    ok(read(cover=noper) == "cover page not readable", "13.13a an edgarSubmission without a period: not readable")
+    badper = xml_primary(s).replace((s["q"][5:7] + "-" + s["q"][8:10] + "-" + s["q"][:4]).encode(), b"soon")
+    ok(read(cover=badper) == "cover page not readable", "13.13a a period that is no date: cover page not readable")
+    ok(read(table=page) == B.S.UNREADABLE, "13.13a real folder and cover page, a page in place of the table: no-table "
+                                           "record (counted and tried again by 13.13 b, c)")
+    st = read()
+    ok(isinstance(st, dict) and not st.get("unreadable") and st["rows"][s["accn"]], "13.13a the healthy folder reads")
+
+
+def _listed(specs, filed="2025-11-14", dup=1):
+    return "\n".join("13F-HR  X  %s  %s  edgar/data/%s/%s.txt" % (x["mgr"], filed, x["mgr"], x["accn"])
+                     for x in specs for _ in range(dup)).encode()
+
+
+RETRY_KINDS = ["", "index unreachable", "cover page unreachable", "table unreachable", "index not readable",
+               "cover page not readable", "table not readable", "no cover page", "read error"]
+
+
+def sc_132b_retry(B):
+    """spec 13.13 (c): every stored record without a table of a listed filing, with or without a reason word, is tried
+    again once at each later run inside the budget; a table replaces it; a try that fails or finds no table leaves
+    the record as it is and counts nothing"""
+    base = dict(SPEC_ONE)
+    specs = [dict(base, accn="0009990000-25-0010%02d" % k) for k in range(len(RETRY_KINDS))]
+
+    def setup():
+        d = os.path.join(SCR, "rt_%d" % next(_NB))
+        for x, why in zip(specs, RETRY_KINDS):
+            rec = dict(B.S.UNREADABLE, filed="2025-11-14")
+            if why:
+                rec["why"] = why
+            B.S.write_gz(os.path.join(d, x["accn"] + ".json.gz"), rec)
+        return d
+
+    def run(d, pg, day="2025-12-05", deadline=None, mgrs=None):
+        net = FakeNet(pg)
+        stt = {}
+        r = B.S.update_edgar(net, "2025-10-01", "2025-11-30", mgrs or {base["mgr"]}, set(), d,
+                             time.time() + 60 if deadline is None else deadline, lambda *a: 0, day, stats=stt)
+        return r, stt, net
+
+    def rec(d, x):
+        return B.S.read_gz(os.path.join(d, x["accn"] + ".json.gz")) or {}
+
+    def idx_calls(net, x):
+        return sum(1 for u in net.calls if u == folder(x) + "index.json")
+    healthy = {S.FULL_INDEX.format(y=2025, q=4): _listed(specs)}
+    for x in specs:
+        healthy.update(edgar_pages(x))
+    d = setup()
+    r, stt, net = run(d, healthy)
+    for x, why in zip(specs, RETRY_KINDS):
+        ok(not rec(d, x).get("unreadable") and rec(d, x).get("subs"),
+           "13.13c a record with the reason '%s' is tried again and replaced when it gives a table" % why)
+    ok(stt == {"retried": len(specs), "retry_table": len(specs)} and r[1] == len(specs) and r[2] == 0,
+       "13.13c retried and gave a table counted: %s %s" % (stt, r))
+    ok(not os.path.exists(os.path.join(d, "_fails.json.gz")), "13.13c a retry counts nothing in the failure record")
+    # failures: unreachable, unreadable index, a raise, no table: the record stays as it is, nothing counted
+    for label, mk in (("unreachable", lambda x: {}),
+                      ("index not readable", lambda x: {folder(x) + "index.json": b'{"message": "busy"}'}),
+                      ("a raise", lambda x: dict(edgar_pages(x), **{folder(x) + "infotable_x.xml": _raise})),
+                      ("no table", lambda x: edgar_pages(x, names=("primary_doc.xml",))),
+                      ("page for the table", lambda x: dict(edgar_pages(x), **{
+                          folder(x) + "infotable_x.xml": b"<html><body>x</body></html>"}))):
+        d = setup()
+        before = [rec(d, x) for x in specs]
+        pg = {S.FULL_INDEX.format(y=2025, q=4): _listed(specs)}
+        for x in specs:
+            pg.update(mk(x))
+        r, stt, net = run(d, pg)
+        ok([rec(d, x) for x in specs] == before and stt == {"retried": len(specs), "retry_table": 0} and r == (
+            len(specs), 0, 0), "13.13c a retry that fails (%s) leaves every record as it is: %s %s" % (label, stt, r))
+        ok(not os.path.exists(os.path.join(d, "_fails.json.gz")),
+           "13.13c a failed retry (%s) counts nothing in the failure record" % label)
+        ok(all(idx_calls(net, x) == 1 for x in specs), "13.13c one try a record a run (%s)" % label)
+        r2, stt2, net2 = run(d, pg, day="2025-12-06")
+        ok(all(idx_calls(net2, x) == 1 for x in specs) and stt2["retried"] == len(specs),
+           "13.13c tried again at the next run (%s)" % label)
+    # listed twice: still one try; a filing stored in this run is not tried again in the same run
+    d = setup()
+    pg = {S.FULL_INDEX.format(y=2025, q=4): _listed(specs, dup=2)}
+    r, stt, net = run(d, pg)
+    ok(all(idx_calls(net, x) == 1 for x in specs) and stt["retried"] == len(specs),
+       "13.13c a filing listed twice is tried once: %s" % stt)
+    d = os.path.join(SCR, "rt_%d" % next(_NB))
+    nt = dict(base, accn="0009990000-25-001099")
+    pg = dict(edgar_pages(nt, names=("primary_doc.xml",)))
+    pg[S.FULL_INDEX.format(y=2025, q=4)] = _listed([nt], dup=2)
+    r, stt, net = run(d, pg)
+    ok(idx_calls(net, nt) == 1 and rec(d, nt).get("unreadable") and not rec(d, nt).get("why") and stt["retried"] == 0,
+       "13.13a/c a real folder without a table is stored at once, not tried again in the same run: %s" % stt)
+    r, stt, net = run(d, pg, day="2025-12-06")
+    ok(idx_calls(net, nt) == 1 and stt["retried"] == 1, "13.13c the no-table record is tried at the next run")
+    pg.update(edgar_pages(nt))
+    r, stt, net = run(d, pg, day="2025-12-07")
+    ok(not rec(d, nt).get("unreadable") and stt == {"retried": 1, "retry_table": 1},
+       "13.13c the no-table record is replaced when a table appears")
+    # no try after the budget's end; a filing with a table and a filing not listed are not tried
+    d = setup()
+    r, stt, net = run(d, healthy, deadline=time.time() - 1)
+    ok(not net.calls[1:] and all(rec(d, x).get("unreadable") for x in specs) and stt["retried"] == 0,
+       "13.13c none after the budget: %s" % stt)
+    d = setup()
+    r, stt, net = run(d, {S.FULL_INDEX.format(y=2025, q=4): _listed(specs[:3])})
+    ok(stt["retried"] == 3 and all(idx_calls(net, x) == 0 for x in specs[3:]), "13.13c only listed filings are tried")
+    run(d, dict(healthy, **{S.FULL_INDEX.format(y=2025, q=4): _listed(specs[:3])}), day="2025-12-06")
+    r, stt, net = run(d, dict(healthy, **{S.FULL_INDEX.format(y=2025, q=4): _listed(specs[:3])}), day="2025-12-07")
+    ok(stt["retried"] == 0 and idx_calls(net, specs[0]) == 0, "13.13c a stored filing with a table is not tried again")
+    r = B.S.update_edgar(FakeNet(healthy), "2025-10-01", "2025-11-30", {base["mgr"]}, set(), setup(), time.time() + 60,
+                         lambda *a: 0, "2025-12-05")
+    ok(r == (len(specs), len(specs), 0), "update_edgar without stats: same return")
+
+
+def _raise():
+    raise RuntimeError("layout")
+
+
+# a world of 30 more managers, each with one filing in the scan's EDGAR days (the referee's g2.py world)
+_N30 = len(SPECS)
+for _k in range(30):
+    _m = "95%05d" % (_k + 1)
+    MGR_NAMES[_m] = "GAMMA%02d HOLDINGS" % _k
+    history(F, _m, QS[:-1], lambda q: mix())
+    fil(F, _m, Q, dict(mix(), **{"it%d" % (50 + _k): 5e6}))
+_ADD30 = SPECS[_N30:]
+ED30 = [s for s in _ADD30 if s["filed"] > DS_END]
+ZPATH30 = make_zip(DS_SPECS + [s for s in _ADD30 if s["filed"] <= DS_END], os.path.join(SCR, "w30_" + ZIPNAME))
+IDX30 = list(IDX) + ["%-10s  %s  %s  %s  edgar/data/%s/%s.txt" % (s["form"], "X", s["mgr"], s["filed"], s["mgr"],
+                                                                  s["accn"]) for s in ED30]
+
+
+def pages30(mode):
+    """modes of the 30 new managers' EDGAR folders: healthy | html | jsonobj | nocover | raise | coverpage (a page in
+    place of the cover page and the table) | tablebad | notable (real folder and cover page, no table file)"""
+    p = dict(PAGES)
+    p[ZBASE + ZIPNAME] = lambda: open(ZPATH30, "rb").read()
+    p[S.FULL_INDEX.format(y=2025, q=4)] = "\n".join(IDX30).encode()
+    page = b"<html><body>Request Rate Threshold Exceeded</body></html>"
+    for s in ED30:
+        if mode == "notable":
+            p.update(edgar_pages(s, names=("primary_doc.xml",)))
+            continue
+        p.update(edgar_pages(s))
+        b = folder(s)
+        if mode == "html":
+            p[b + "index.json"] = page
+        elif mode == "jsonobj":
+            p[b + "index.json"] = b'{"message": "busy, try later"}'
+        elif mode == "nocover":
+            p[b + "index.json"] = json.dumps({"directory": {"item": [{"name": "infotable_x.xml"}]}}).encode()
+        elif mode == "raise":
+            p[b + "index.json"] = _raise
+        elif mode == "coverpage":
+            p[b + "primary_doc.xml"] = page
+            p[b + "infotable_x.xml"] = page
+        elif mode == "tablebad":
+            p[b + "infotable_x.xml"] = b"<not xml"
+    return p
+
+
+def _signals(B):
+    st = B.S.read_gz(os.path.join(B.R.OUT, "signals_%s.json.gz" % SCAN))
+    return st["signals"] if st else None
+
+
+def e2e_132_modes(B):
+    """13.13 end to end through run.feed (30 managers with a filing in the scan's EDGAR days): each way of not reading
+    them gives no complete scan once more than 25 records without a table are stored; the source healthy again gives a
+    complete scan at the next run with every filing and the healthy world's signals"""
+    set_root(B.R, os.path.join(SCR, "m132_%d" % next(_NB)))
+    ref, _, _ = run_feed(B, pages30("healthy"))
+    ok(ref["complete"] and ref["info"]["filings_edgar"] >= 30, "13.13 e2e the healthy 30-manager world is complete")
+    ref_sig, ref_n = _signals(B), ref["info"]["filings_edgar"]
+    for mode, settle in (("html", 3), ("jsonobj", 3), ("nocover", 3), ("raise", 3), ("coverpage", 3), ("tablebad", 3),
+                         ("notable", 1)):
+        set_root(B.R, os.path.join(SCR, "m132_%d" % next(_NB)))
+        days_ = ["2025-12-0%d" % (k + 2) for k in range(settle)]
+        for k, day in enumerate(days_):
+            st, log_, _ = run_feed(B, pages30(mode), today=day)
+            ok(not st["complete"], "13.13 e2e %s day %d: incomplete (%s)" % (mode, k + 1, st["info"].get("missing")))
+        i = st["info"]
+        ok(any("stored without a table: 31 of" in m for m in i["missing"]) and i["edgar_faults"] == 31,
+           "13.13b e2e %s: 30 records + the world's own no-table filing stored = over the limit (%s)" % (
+               mode, i.get("missing")))
+        nr = 1 + (30 if mode == "notable" else 0)
+        ok(i["edgar_faults_noreason"] == nr and i["edgar_faults_reason"] == 31 - nr,
+           "13.16 e2e %s: records by reason word (%s / %s)" % (mode, i["edgar_faults_reason"], i["edgar_faults_noreason"]))
+        st, log_, _ = run_feed(B, pages30("healthy"), today="2025-12-09")
+        ok(st["complete"] and st["info"]["filings_edgar"] == ref_n and _signals(B) == ref_sig,
+           "13.13c e2e %s then healthy: complete at the next run with every filing and the healthy signals" % mode)
+        ok(st["info"]["edgar_retried"] == 31 and st["info"]["edgar_retry_table"] == 30 and st["info"]["edgar_faults"] == 1,
+           "13.16 e2e %s: 31 tried again, 30 gave a table (%s, %s)" % (mode, st["info"]["edgar_retried"],
+                                                                     st["info"]["edgar_retry_table"]))
+        txt = B.R.status_text(st)
+        ok("records without a table tried again in this run: 31; of them gave a table: 30" in txt and clean_text(txt)
+           and clean_text(log_), "13.16 e2e %s: the retry line, no name" % mode)
+
+
+def e2e_132_bounds(B):
+    """13.11 (a) with 13.13 (b), more than 1,300 filings listed and mixed kinds of record: the 2% bound decides"""
+    pg = dict(PAGES)
+    both = [x for x in IDX if BOTH["accn"] in x][0]
+    pg[S.FULL_INDEX.format(y=2025, q=4)] = "\n".join(IDX + [both] * 1340).encode()
+
+    def run_with(n):
+        set_root(B.R, os.path.join(SCR, "b132_%d" % next(_NB)))
+        for k in range(n):
+            rec = dict(B.S.UNREADABLE, filed="2025-10-0%d" % (1 + k % 9))
+            w = RETRY_KINDS[k % len(RETRY_KINDS)]
+            if w:
+                rec["why"] = w
+            B.S.write_gz(os.path.join(B.R.EDGAR, "0009990002-25-%06d.json.gz" % k), rec)
+        st, _, _ = run_feed(B, pg)
+        return st
+    st = run_with(40)
+    m = [x for x in st["info"]["missing"] if "stored without a table" in x]
+    listed = int(m[0].split(" of ")[1].split()[0])
+    t = max(25, int(0.02 * listed))
+    ok(listed > 1300 and t > 25, "13.13b e2e bounds: %d listed, the 2%% bound is %d" % (listed, t))
+    st = run_with(t - 1)
+    ok(st["complete"] and st["info"]["edgar_faults"] == t, "13.13b e2e %d records of mixed kinds with %d listed: "
+                                                           "complete" % (t, listed))
+    st = run_with(t)
+    ok(not st["complete"] and st["info"]["edgar_faults"] == t + 1, "13.13b e2e %d records with %d listed: incomplete" % (
+        t + 1, listed))
+
+
+def e2e_132_transition(B):
+    """13.14 end to end: a cache whose matches were all made before the name guard. Old matches that pass are guarded
+    without a request and keep their companies and signals whatever OpenFIGI would say now (the checker's
+    t_transition cases c, d, e); an old match that fails the guard, or whose company left the ticker file, is asked
+    again; the ticker file not reachable = incomplete and no old match checked"""
+    X = CO["it_new"]
+    xk = X["cus"][0]
+    base_root = os.path.join(SCR, "t132_%d" % next(_NB))
+    set_root(B.R, base_root)
+    st0, _, _ = run_feed(B, PAGES)
+    sig0 = _signals(B)
+    ok(st0["complete"] and X["cik"] in sig0, "13.14 e2e X has a running signal in the healthy world")
+    path0 = os.path.join(base_root, "ids", "figi.jsonl")
+    lines = [json.loads(x) for x in open(path0)]
+    with open(path0, "w") as f:
+        for e in lines:
+            e.pop("ng", None)
+            f.write(json.dumps(e) + "\n")
+    n_old = len({e["k"] for e in lines if e.get("cik")})
+
+    def case(table=None, refuse=(), pages=None):
+        root = os.path.join(SCR, "t132_%d" % next(_NB))
+        shutil.copytree(base_root, root)
+        set_root(B.R, root)
+        sent = []
+        inner = poisoned_post([], poison=(), table=table)
+
+        def post(body):
+            sent.extend(j["idValue"] for j in body if j["idValue"] not in CONTROL_OK)
+            res = inner(body)
+            if isinstance(res, list) and refuse:
+                res = [{"error": "Invalid idValue format"} if j["idValue"] in refuse else r for j, r in zip(body, res)]
+            return res
+        st, _, _ = run_feed(B, pages or PAGES, post=post, today="2025-12-03")
+        fc = B.I.Cache(os.path.join(root, "ids", "figi.jsonl"), B.I.figi_final)
+        return st, sent, fc
+    t_d = dict(FIGI)
+    t_d[xk] = {"warning": "No identifier found."}
+    t_e = dict(FIGI)
+    t_e[xk] = {"data": [dict(FIGI[CO["hc_new"]["cus"][0]]["data"][0])]}
+    for label, kw in (("c: OpenFIGI would refuse X", {"refuse": (xk,)}), ("d: OpenFIGI no longer knows X",
+                                                                         {"table": t_d}),
+                      ("e: OpenFIGI gives X another company's ticker", {"table": t_e})):
+        st, sent, fc = case(**kw)
+        ok(st["complete"] and not sent and fc.get(xk)["cik"] == X["cik"] and B.I.matched(fc.get(xk))
+           and _signals(B) == sig0 and st["info"]["old_matches"]["guarded"] == n_old,
+           "13.14 e2e (%s): 0 requests, X keeps its company and its signals" % label)
+    rows = [list(r) for r in json.loads(PAGES[TICKERS_URL])["data"]]
+    gone = dict(PAGES)
+    gone[TICKERS_URL] = json.dumps({"fields": ["cik", "name", "ticker", "exchange"],
+                                    "data": [r for r in rows if str(r[0]) != X["cik"]]}).encode()
+    st, sent, fc = case(pages=gone)
+    o = st["info"]["old_matches"]
+    ok(sorted(set(sent)) == sorted(X["cus"]) and o["asked"] == len(X["cus"]) and o["guarded"] == n_old - len(X["cus"])
+       and o["no company"] == len(X["cus"]) and not B.I.matched(fc.get(xk)),
+       "13.14 e2e f: X's company left the ticker file: X asked again; its answer stands (no company): %s %s" % (sent, o))
+    ok(st["complete"] and X["cik"] not in (_signals(B) or {}), "13.14 e2e f: complete, X gives no company to the rules")
+    ren = dict(PAGES)
+    ren[TICKERS_URL] = json.dumps({"fields": ["cik", "name", "ticker", "exchange"],
+                                   "data": [r if str(r[0]) != X["cik"] else [r[0], "Quokka Unrelated", r[2], r[3]]
+                                            for r in rows]}).encode()
+    st, sent, fc = case(pages=ren)
+    o = st["info"]["old_matches"]
+    ok(sorted(set(sent)) == sorted(X["cus"]) and o["asked"] == len(X["cus"]) and o["no company"] == len(X["cus"])
+       and fc.get(xk).get("nf") and not B.I.matched(fc.get(xk)) and st["info"]["name_guard"] >= len(X["cus"]),
+       "13.14 e2e an old match that fails the guard is asked again; the guard refuses again: %s" % o)
+    noti = dict(PAGES)
+    noti[TICKERS_URL] = None
+    st, sent, fc = case(pages=noti)
+    ok(not st["complete"] and "SEC ticker file not reachable" in st["info"]["missing"] and not sent
+       and st["info"]["old_matches"]["guarded"] == 0 and not B.I.matched(fc.get(xk)),
+       "13.14 e2e the ticker file not reachable: incomplete, no old match checked (%s)" % st["info"].get("missing"))
+
+
+SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it, ic_131c_control,
       ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
-      e2e_131_faults]
+      e2e_131_faults, e2e_132_transition, e2e_132_bounds, e2e_132_modes]
 REAL = Bundle(S, I, RUN)
 for g in SC + IC + EC:
     g(REAL)
