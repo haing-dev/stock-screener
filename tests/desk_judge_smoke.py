@@ -619,7 +619,7 @@ def g_round():
     sf = new_sf()
     rows = rows_at(RSCAN)
     J.PARALLEL = 1
-    res = J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    res = J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     J.PARALLEL = 3
     pk = st.read("%s/round/%s/packs.bin" % (J.DESK, RSCAN))["packs"]
     full = [c for c, p in pk.items() if p["sha"]["full"]]
@@ -670,7 +670,7 @@ def g_round():
        "22.23 each output kept with the hashes of its pack, brief and system text, model, tool version, end time")
     # a resumed round calls nothing more (a finished (seat, pack) is never called twice)
     n0 = len(calls(sd))
-    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     ok(len(calls(sd)) == n0, "22.22 a round that goes on calls no finished (seat, pack) again")
     # sealing
     names = []
@@ -741,18 +741,18 @@ def g_round():
     st6 = new_store("round_closed")
     J.close_round(st6, RSCAN, at=datetime(2027, 7, 1, tzinfo=timezone.utc))
     n1 = len(calls(sd))
-    J.run_round(st6, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st6, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     ok(len(calls(sd)) == n1, "22.11 after the close the round makes no more calls")
     J.run_round(st6, "2027-05-28", sf, rows=rows, require_frozen=False, log=lambda *a: None,
                 now=lambda: datetime(2027, 6, 9, tzinfo=timezone.utc))
     ok(len(calls(sd)) == n1, "22.11 at the end of the tenth day the round is closed")
     try:
-        J.run_round(st6, "2027-06-15", sf, rows=rows, require_frozen=False)
+        J.run_round(st6, "2027-06-15", sf, rows=rows, require_frozen=False, **CLOCK)
         ok(False, "22.11 rounds for month-end scan days only")
     except SystemExit:
         ok(True, "22.11 rounds for month-end scan days only")
     try:
-        J.run_round(new_store("unfrozen"), RSCAN, sf, rows=rows)
+        J.run_round(new_store("unfrozen"), RSCAN, sf, rows=rows, **CLOCK)
         ok(False, "22.21 no live round before the texts are frozen")
     except SystemExit:
         ok(True, "22.21 no live round before the texts are frozen")
@@ -785,6 +785,56 @@ def g_round():
     r26 = stw.outputs(J.DESK, "round", "2027-02-26")
     ok(not [r for r in r26 if r["seat"] in ("judge", "name", "figures")],
        "22.13 the round of 2027-02-26 calls no seat whose output is carried from 2027-01-29")
+    # check M4: packs are never sealed for an empty desk, before the panel file is there, or before the scan day is over
+    def files_of(stx):
+        return [f for _dp, _dn, fn in os.walk(stx.root) for f in fn] if os.path.isdir(stx.root) else []
+    after = lambda: datetime(2027, 1, 30, 1, tzinfo=timezone.utc)                                   # noqa: E731
+    ste = new_store("m4_empty")
+    try:
+        J.run_round(ste, "2027-01-29", sf, rows=[], require_frozen=False, log=lambda *a: None, now=after)
+        ok(False, "M4 an empty desk: refused")
+    except SystemExit:
+        ok(files_of(ste) == [], "M4 an empty desk: refused, nothing written")
+    stp = new_store("m4_panel")
+    try:
+        J.run_round(stp, "2027-01-29", sf, require_frozen=False, log=lambda *a: None, now=after)
+        ok(False, "M4 no panel file of the scan: refused")
+    except SystemExit:
+        ok(files_of(stp) == [], "M4 no panel file of the scan: refused, nothing written")
+    comp = {r["cik"]: {"tk": r["tk"], "nm": r["nm"], "sic": r["sic"], "mc": r["mc"], "px": 20.0, "adv": 5e6,
+                       "dd": r["dd"]} for r in rows}
+    write(J.panel_file("2027-01-29"), b"")
+    with gzip.open(J.panel_file("2027-01-29"), "wt") as f:
+        json.dump({"companies": comp}, f)
+    J.run_round(stp, "2027-01-29", sf, require_frozen=False, log=lambda *a: None, now=after, guard=J.Guard(cap=0, path=""))
+    pkp = stp.read("%s/round/%s/packs.bin" % (J.DESK, "2027-01-29"))
+    ok(len(pkp["packs"]) == N_CO and sorted(pkp["packs"]) == sorted(r["cik"] for r in rows),
+       "M4 started too early, then again when the panel file is there: the packs are built then")
+    stf = new_store("m4_future")
+    for t, allowed in ((datetime(2027, 7, 1, 0, 0, tzinfo=timezone.utc), True),       # packs are built here
+                       (datetime(2027, 6, 1, tzinfo=timezone.utc), False),            # refused even with packs
+                       (datetime(2027, 6, 30, 23, 59, tzinfo=timezone.utc), False)):
+        try:
+            J.run_round(stf, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, now=lambda: t,
+                        guard=J.Guard(cap=0, path=""))
+            ok(allowed, "M4 a round for a scan day that is not over is refused (%s)" % t)
+        except SystemExit:
+            ok(not allowed, "M4 a round from 00:00 UTC of the day after the scan day (%s)" % t)
+    ok(files_of(new_store("m4_none")) == [], "M4 (setup) a new store is empty")
+    stq = new_store("m4_packs")
+    try:
+        J.round_packs(stq, J.DESK, "round", RSCAN, rows, sf, now=datetime(2027, 6, 30, 12, tzinfo=timezone.utc))
+        ok(False, "M4 packs before the scan day is over: refused")
+    except SystemExit:
+        ok(files_of(stq) == [], "M4 packs before the scan day is over: refused, nothing written")
+    for fn in (J.run_t008_calls, J.run_rehearsal):
+        stz = new_store("m4_" + fn.__name__)
+        try:
+            kw = {"require_frozen": False} if fn is J.run_t008_calls else {}
+            fn(stz, sf, rows=[], log=lambda *a: None, **kw)
+            ok(False, "M4 %s with an empty desk: refused" % fn.__name__)
+        except SystemExit:
+            ok(files_of(stz) == [], "M4 %s with an empty desk: refused, nothing written" % fn.__name__)
     # 22.19: count of decoys, fewer when fewer than twice that many are eligible
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(100)], 6)) == 6, "22.19 k decoys")
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(9)], 6)) == 4, "22.19 fewer only when fewer than 2k eligible")
@@ -797,7 +847,7 @@ def g_inuse():
     st = new_store("inuse")
     sf = new_sf()
     rows = rows_at(RSCAN)
-    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
+    J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None, **CLOCK)
     pk = st.read("%s/round/%s/packs.bin" % (J.DESK, RSCAN))["packs"]
     u = J.outputs_in_use(J.DESK, RSCAN, store=st, close=False)
     ok(u["closed"] is None and set(u["seats"]) == {"judge", "second_judge", "shadow_figures", "shadow_name"}, "in use: shape, open round")
@@ -1305,6 +1355,12 @@ MUT = {
          '    env = dict(os.environ, HOME=home)'),
     ]),
     "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN"], [
+        ("packs sealed for an empty desk (check M4)", '    if not rows:\n        raise SystemExit("the desk at',
+         '    if False:\n        raise SystemExit("the desk at'),
+        ("round before the scan day is over (check M4)", '    if not scan_over(scan, nowf()):', '    if False:'),
+        ("packs before the scan day is over (check M4)", '    if not scan_over(scan, now or utc_now()):', '    if False:'),
+        ("scan day over one day early (check M4)", 'date.fromisoformat(scan) + timedelta(days=1), datetime.min.time()',
+         'date.fromisoformat(scan), datetime.min.time()'),
         ("month-end by the calendar (check M3)", '        return isinstance(scan, str) and scan in month_end_days()',
          '        return (date.fromisoformat(scan) + timedelta(days=1)).day == 1'),
         ("carrying window by the calendar (check M3)", '        d = month_end(midx(t) - k)\n',

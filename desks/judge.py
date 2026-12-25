@@ -153,6 +153,25 @@ def is_month_end(scan):
         return False
 
 
+def scan_over(scan, now):
+    """22.2: packs hold only what was filed before the scan day, and that is known once the scan day is over: from
+    00:00 UTC of the day after it (check M4)."""
+    return now >= datetime.combine(date.fromisoformat(scan) + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
+
+
+def desk_rows(scan):
+    """The desk at a scan from the panel's own file of that day (refused, writing nothing, when it is not there:
+    the Triage cache not restored, the scan not settled yet, or a day the panel does not name; check M4)."""
+    p = panel_file(scan)
+    if not os.path.exists(p):
+        raise SystemExit("the panel has no file of %s: no packs are built (22.2)" % scan)
+    from qs.backtest_support import read_json
+    panel = read_json(p)
+    if not panel:
+        raise SystemExit("the panel's file of %s cannot be read: no packs are built" % scan)
+    return PK.desk(scan, panel)
+
+
 def deadline(scan):
     """The end of the tenth day after the scan day (UTC): the latest close of a round (22.11)."""
     return datetime.combine(date.fromisoformat(scan) + timedelta(days=CLOSE_DAYS + 1), datetime.min.time(),
@@ -286,12 +305,17 @@ def out_id(purpose, scan, seat, cik, pack_sha, k):
 
 
 # ----------------------------------------------------------------------------------------- packs of a round
-def round_packs(store, desk, purpose, scan, rows, sf, want_full=None, order=None, log=print):
+def round_packs(store, desk, purpose, scan, rows, sf, want_full=None, order=None, log=print, now=None):
     """The packs of a round, built once from the SEC's files and kept in the store (a later start reads them).
-    want_full: stop once that many companies have a full pack (rehearsal), taking companies in `order`."""
+    want_full: stop once that many companies have a full pack (rehearsal), taking companies in `order`.
+    Never sealed for an empty desk or before the scan day is over (check M4): refused, nothing written."""
     rel = "%s/%s/%s/packs.bin" % (desk, purpose, scan)
     if store.exists(rel):
         return store.read(rel)
+    if not scan_over(scan, now or utc_now()):
+        raise SystemExit("the scan day %s is not over (UTC): no packs are built (22.2)" % scan)
+    if not rows:
+        raise SystemExit("the desk at %s has no company: no packs are sealed" % scan)
     from qs.sec import NotFound
     out, nfull = {}, 0
     for r in (order or rows):
@@ -555,14 +579,16 @@ def run_round(store, scan, sf=None, rows=None, desk=DESK, guard=None, now=None, 
         if not ok:
             raise SystemExit("the texts are not frozen (22.21): " + why)
     guard = guard or Guard()
-    closed, dl = close_time(store, desk, scan)
     nowf = now or utc_now
+    if not scan_over(scan, nowf()):
+        raise SystemExit("a round for %s cannot start before the scan day is over (UTC)" % scan)
+    closed, dl = close_time(store, desk, scan)
     if closed is not None or nowf() >= dl:
         log("the round of %s is closed: no more calls" % scan)
         return round_status(store, desk, scan, nowf())
-    if rows is None:
-        rows = PK.desk(scan)
-    pk = round_packs(store, desk, "round", scan, rows, sf, log=log)
+    if rows is None and not store.exists("%s/round/%s/packs.bin" % (desk, scan)):
+        rows = desk_rows(scan)
+    pk = round_packs(store, desk, "round", scan, rows, sf, log=log, now=nowf())
     packs = pk["packs"]
 
     def stop_at():
@@ -933,10 +959,12 @@ def run_rehearsal(store, sf=None, rows=None, desk=DESK, guard=None, log=print):
     judge and second judge on their full packs, both shadows on the same 12, 2 decoys among the 12 by 22.19 (50
     calls, each made once), and the date probe. -> counts-only status."""
     scan = REHEARSAL_STAND
-    rows = rows if rows is not None else PK.desk(scan)
-    order = rehearsal_set(rows)
-    pk = round_packs(store, desk, "rehearsal", scan, rows, sf, want_full=REHEARSAL_N, order=order, log=log)
+    if rows is None and not store.exists("%s/rehearsal/%s/packs.bin" % (desk, scan)):
+        rows = desk_rows(scan)
+    pk = round_packs(store, desk, "rehearsal", scan, rows, sf, want_full=REHEARSAL_N,
+                     order=rehearsal_set(rows) if rows else None, log=log)
     packs = pk["packs"]
+    order = rehearsal_set(pk["rows"])                  # the desk as sealed with the packs (a later start reads it)
     twelve = [r["cik"] for r in order if r["cik"] in packs and packs[r["cik"]]["sha"]["full"]][:REHEARSAL_N]
     sub = {c: packs[c] for c in twelve}
     guard = guard or Guard()
@@ -998,7 +1026,8 @@ def run_t008_calls(store, sf=None, rows=None, desk=DESK, guard=None, log=print, 
         if not ok:
             raise SystemExit("the texts are not frozen (22.21, 23.3): " + why)
     scan = T008_STAND
-    rows = rows if rows is not None else PK.desk(scan)
+    if rows is None and not store.exists("%s/t008/%s/packs.bin" % (desk, scan)):
+        rows = desk_rows(scan)
     pk = round_packs(store, desk, "t008", scan, rows, sf, log=log)
     packs = pk["packs"]
     guard = guard or Guard()

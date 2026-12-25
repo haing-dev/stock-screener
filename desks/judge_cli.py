@@ -61,8 +61,8 @@ def main(argv=None):
 
     if a.cmd == "packs":
         if not a.scan or not J.is_month_end(a.scan):
-            raise SystemExit("--scan must be a month-end scan day")
-        rows = PK.desk(a.scan)
+            raise SystemExit("--scan must be a month-end scan day of the panel (24.1)")
+        rows = J.desk_rows(a.scan)
         pk = J.round_packs(store, J.DESK, "round", a.scan, rows, _sf(a.cache, _day_after(a.scan)))
         n_full = sum(1 for p in pk["packs"].values() if p["sha"]["full"])
         reasons = {}
