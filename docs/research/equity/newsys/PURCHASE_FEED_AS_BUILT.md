@@ -441,10 +441,7 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      b. The engine branch (agents/engine-1.0.0) is not in this clone, so its reads could not be checked. Nothing it
         can read was renamed: "complete", the signal, pickers, events and manifest files are unchanged; only the text of
         the incomplete-run message for the limit changed, and edgar_faults counts more records.
-     c. Choice 12 against 15 (d) ("the guard is decided once, at the look-up, with the names of that pass"): the
-        own-line check of an old match that is still due in the second pass is made again with that pass's names. A
-        referee may prefer "first pass only"; it changes only which pass guards a line, never a request count of a
-        passing line.
+     c. Choice 12 against 15 (d): settled in round 2 below (decided once in a run, on the text's side).
      d. Choice 3 changes timing: a folder without any XML waits three days before it is stored and counted.
    - Tests (tests/desk_feed_smoke.py): new sc_132a_index (15 index shapes incl. the six of t_index.py; t_table.py's page
      in place of cover page and table; cover page without or with a wrong period), sc_132b_retry (nine reason words and
@@ -468,3 +465,33 @@ refused lookups -> incomplete; cached lookups not repeated; error text cleaned).
      e2093fd4d4e95dca4da655a7ed9cc896c2a06c0fa306f7a4eec341632e314abc, desks/diag.py unchanged.
    - Not done: the checker's re-read of 1a03601..head and a person's read of the first real run against 13.16 (ruling
      item 6); no workflow or cache-key change was needed.
+   - Round 2, after the independent re-read REREAD_FEED_1.3.2.md (approved with corrections, no MUST; still
+     feed-1.3.2; desks/feed.py and desks/run.py unchanged in this round):
+     - S1 / S3: choice 12 is REPLACED, on the text's side (15 (d), "decided once, at the look-up"). ids.py 351
+       (`guard_old`): an identifier already in `run.old` (it failed the own-line check, or its company was not in the
+       ticker file, earlier in this run) is never checked again at a later pass, whatever names that pass holds; it
+       is asked. The `run.old.pop` after a pass is gone (it could no longer run). Choice 12 now reads: an old match is
+       checked once per run, at the first pass that sees it due; a failure means it is asked. Test ic_132c_second_pass
+       (failed in pass 1, unsent by a stop or by the budget; pass 2 holds names that would pass: it is asked, not
+       guarded); planted copy I93.
+     - S2 / S4: choice 10 stays (first row's name of a company number, ids.py 346). Test ic_132d_first_row (two rows,
+       different names, both orders); planted copy I94 = the re-reader's P18 (the last row wins).
+     - S5: sec13f.py 361 and 380 (`update_edgar`): the retries of stored records run after every first-time read of
+       the run, so they cannot use the budget ahead of new filings; nothing changes in what is counted or stored. Test
+       sc_132e_order (20 stored records, a slow source, a small budget: the new filing is read first); planted copy S56.
+     - S6: ids.py 602 (`old_counts`): "same" and "another company" compare company numbers through `_cik` on both
+       sides. Test ic_132f_counts; planted copy I95.
+     - Re-read faults P06 (`run.old.pop` removed) and P11 (refused identifiers not skipped in `guard_old`): after the
+       S1 change both are equivalent (the pop line is gone; an old match refused in this run was sent, so it is in
+       `run.old` and skipped before the refusal test). The behaviour they guarded is pinned by ic_132c_second_pass
+       (counts after two passes, also with a refusal in pass 1) and by I93. P05 (the skip of guarded lines dropped) is
+       equivalent: a guarded line is never due. No planted copy for P05, P06, P11.
+     - Checks 51,617. Planted-fault copies, each failing a check: feed.py 70 of 70, sec13f.py 79 of 79 (S56 new; the
+       anchors of S35, S48-S50, S53-S55 follow the moved retry block), ids.py 99 of 99 (I93-I95 new; I76, I77 follow
+       their lines), run.py 56 of 56.
+     - sha256 now: desks/feed.py 630b96c6dfe538c5beef75100198f87e9f965af9c6faffad993632bc0933e9df, desks/ids.py
+       76477af9be992dab3c3d7a24d6b4afbcf549ed8fe3486c314de092e224bf90fe, desks/sec13f.py
+       16f32a263679d7d4c17e16e26a1d17e754dd8753323d4f4480340af15a9aa5e9, desks/run.py
+       e2093fd4d4e95dca4da655a7ed9cc896c2a06c0fa306f7a4eec341632e314abc, desks/diag.py unchanged.
+     - For the lead (added): the ruling's task list (section 5 item 4) names transition case (f) among the cases that
+       keep the match; the registered text (item 14) says it is asked again. The text holds, and that is what is built.
