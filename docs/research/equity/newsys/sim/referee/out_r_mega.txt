@@ -1,0 +1,21 @@
+/tmp/wr_referee/scratch/ref_r.py:185: RuntimeWarning: invalid value encountered in log1p
+  cum = np.cumsum(np.log1p(ret), axis=0)
+
+WORLD mega  {'unequal': True, 'fat': True, 'sd_s': 0.01, 'mega': 0.008, 'lean': 0.6, 'skew': True}  | 400 runs, 200 random books a kind
+  traded value a month (share of the book, one way x2): book 0.26, figures book 0.17, random re-dealt 1.27, random fixed deal 0.26
+  mean a year: book excess +0.84%, figures-book excess +0.07%, book minus figures after costs +0.67% (sd 5.2%), book minus mean random book +0.74%; book's size lean over the random books +0.20
+  A place >= 0.95 (re-dealt every scan, as proposed)         reading 1:   7.5% | 5:   9.5% | 10:  14.2% | at one or more of ten:  30.0%
+  A place <= 0.05 (re-dealt)                                 reading 1:   4.8% | 5:   3.8% | 10:   1.0% | at one or more of ten:  10.5%
+  A place >= 0.95 (one fixed deal for the record)            reading 1:   8.2% | 5:   9.5% | 10:  13.5% | at one or more of ten:  29.2%
+  A place <= 0.05 (fixed deal)                               reading 1:   4.0% | 5:   2.2% | 10:   0.8% | at one or more of ten:   9.0%
+  figures book: place >= 0.95 (re-dealt)                     reading 1:   6.5% | 5:   5.5% | 10:   6.0% | at one or more of ten:  23.0%
+  B t >= 2.0 (after costs, one lag)                          reading 1:   8.5% | 5:   4.5% | 10:   5.2% | at one or more of ten:  20.5%
+  B t <= -2.0                                                reading 1:   2.5% | 5:   0.5% | 10:   0.2% | at one or more of ten:   5.5%
+  B t >= 2.0 before costs                                    reading 1:   8.8% | 5:   5.8% | 10:   5.5% | at one or more of ten:  21.2%
+  B t >= 2.0 without the size-matched line                   reading 1:   9.0% | 5:   6.8% | 10:   8.2% | at one or more of ten:  23.8%
+  label AHEAD (as proposed)                                  reading 1:   2.0% | 5:   1.5% | 10:   2.0% | at one or more of ten:   7.5%
+  label AHEAD with the fixed deal                            reading 1:   2.8% | 5:   1.5% | 10:   1.2% | at one or more of ten:   7.2%
+  label 'ahead of chance; figures did as well'               reading 1:   5.5% | 5:   8.0% | 10:  12.2% | at one or more of ten:  27.0%
+  label BEHIND (as proposed)                                 reading 1:   0.2% | 5:   0.2% | 10:   0.0% | at one or more of ten:   1.2%
+  place <= 0.05 and t > -2.0 (no label of its own)           reading 1:   4.5% | 5:   3.5% | 10:   1.0% | at one or more of ten:  10.5%
+  BEHIND at two readings in a row, within ten                  0.5%

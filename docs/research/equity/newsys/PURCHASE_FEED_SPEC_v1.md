@@ -325,5 +325,13 @@ feed, with all its look-up passes. "Day" means the runner's date in UTC.
    (c) the tests the fourth pass lists (two in the control rule: both controls needed, an answer of another shape
    refused); (d) a "final" line is honoured only with a match or a form reason. Done by the lead after the pass:
    the reading aid's printer can no longer hide the status.
+12. Name guard (2026-12-25, written before the forward study's report was read; it rests on the rehearsal's
+   counts only). An identifier is matched to a company only when the company's name in the SEC's files shares a
+   word with the issuer name as filed or with OpenFIGI's name of the security (words as the feed's name test
+   makes them). Otherwise the identifier is unknown at this scan and is asked again after 30 days, like any
+   unknown one; it is never final. Reason: a ticker can lead to another company than the one that was held. At
+   the rehearsal 7 of 4,150 matched identifiers fail this test (269 others differ from the name as filed only
+   because the company was renamed). The 7 are therefore not read one by one. Built in feed-1.3.1 with the items
+   of 13.11, which are rules of this specification from the day they were written (2026-12-24).
 Changes after a result: 0.
 

@@ -1,0 +1,68 @@
+```
+## 18. Reading the live record (v1.4, 2026-12-25; closes OPEN-R)
+
+18.1 When. Each January, for every desk whose ledger holds at least 12 monthly returns that end at or before the
+December month-end scan. No label before that (section 11). A reading covers the desk's whole live record to the
+December scan. A desk's readings are numbered from 1.
+
+18.2 Comparison A: against chance. This completes "1,000 books built by the same rule from random scores" of
+section 7.
+- Random book k (k = 1 to 1,000) gives every company of the desk one random number between 0 and 1. It is drawn
+  once, when the company first appears on the desk, and kept for good, also if the company leaves and comes back.
+  The seed is fixed by rule from the desk's id, k and the company's SEC number (exact form with OPEN-L). A number
+  is never drawn again.
+- At each scan, inside each size group (17.1), book k hands the group's real combined scores out again: the
+  highest score of the group to the group's company with the highest number in book k, the second highest to the
+  second, and so on (equal scores are handed out in any order; they are equal).
+- On these scores book k follows the portfolio rule of section 7 from the desk's first scan: its own holdings,
+  the keep-and-fill rule, the companies' own volatility, the cap, section 6's tie rule.
+- The manifest of every scan carries the sha256 of the 1,000 random books' weights at that scan.
+- Place = the share of the 1,000 random books whose total return over the record is lower than the book's. Total
+  return is the product of (1 + monthly return). Returns before costs, for the book and the random books alike:
+  the random books do not trade as the book does.
+- Reason for fixed numbers and not a fresh deal at every scan: freshly dealt books trade four to five times as
+  much as the book and, through the keep rule, pile up the companies of the best-scored size groups; a no-skill
+  book then stands low among them too often (referee's simulation).
+
+18.3 Comparison B: against the figures book. The figures book is section 7's "shadow built by the same rule from
+figures only": the portfolio rule of section 7 run on the standardised figures family score alone, from the
+desk's first scan. It is not the figures-only shadow judge of section 9.
+- For each month t of the record: d_t = (the book's excess minus the book's cost) minus (the figures book's
+  excess minus the figures book's cost). Excess by 17.2. Cost: 0.10% of traded value each way, as in section 7's
+  net line, for both.
+- T = the number of months. m = the mean of d. e_t = d_t - m. g0 = the sum of e_t squared, divided by T. g1 =
+  the sum of e_t times e_(t-1) over months 2 to T, divided by T. v = the larger of g0 times T / (T - 1) and
+  g0 + g1. t = m divided by the square root of (v / T).
+- If v is zero (the book was the figures book in every month), B has no reading and counts as t = 0. A month in
+  which there is no figures book has no d.
+
+18.4 Labels.
+| Place (A) | t (B) | Label |
+|---|---|---|
+| 0.95 or higher | 2.0 or higher | ahead |
+| 0.95 or higher | below 2.0 | ahead of chance, not ahead of figures alone |
+| 0.05 or lower | -2.0 or lower | behind |
+| 0.05 or lower | above -2.0 | behind chance, not behind figures alone |
+| anything else | | undecided |
+When the two comparisons disagree, a desk is never called ahead and never called behind. Beating chance without
+beating the figures book says that purchases, judgment and sector drivers added nothing that can be shown. The
+place, the t and the number of the reading are printed at every reading, whatever the label.
+
+18.5 What a label does. Nothing by itself: it changes no weight and stops nothing. Only the rule of section 17
+moves weights. A desk whose place is 0.05 or lower at two readings in a row gets a written review by the sceptic
+seat, whatever its t. Any change that follows is a registered change (section 12).
+
+18.6 The lean to large companies (16.6). It is kept apart from skill in three places: the random books hand
+scores out inside size groups of 8, so every random book has the book's own spread over sizes; comparison B and
+section 17 work on excess over the size-matched line (17.2); and the manifest prints the rank correlation of P1n
+with market value at every scan (OPEN-M). What is left: a lean inside a group of 8. What is given up: a book
+that is right to lean to large companies gets no credit for it.
+
+18.7 On no-skill data (simulations on invented data; the lead's sim/open_wr_sim.py and the referee's ref_r2.py,
+ref_r3.py, ref_r.py, ref_r_e.py).
+@@R187@@
+
+18.8 After the forward purchase study's report has been read, a change to section 17 or 18 is a counted change:
+a referee's note first, and the user's yes where it changes a reading (section 12). If a label is ever to move a
+weight or a decision, the bars of 18.4 are set again by a stated rate on no-skill data first.
+```

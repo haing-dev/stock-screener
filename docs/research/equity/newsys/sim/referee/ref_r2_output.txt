@@ -1,0 +1,40 @@
+PART 1. Comparison B alone on a monthly difference with a true mean of zero (40,000 runs).
+Share of runs with t at or above 2.0, with one lag as the text says [and with the plain t the lead's code uses]
+  data            | reading 1 (12 months) | 2 | 3 | 5 | 10 | at one or more of the first ten | of the first five
+  normal          |  5.3% [ 3.5%] |  3.7% |  3.2% |  2.9% |  2.6% [ 2.4%] |  13.1% [ 10.7%] |  10.6%
+  t3              |  4.8% [ 3.1%] |  3.5% |  2.8% |  2.6% |  2.4% [ 2.2%] |  12.2% [  9.9%] |   9.9%
+  ar0.1           |  6.3% [ 5.0%] |  4.4% |  3.9% |  3.6% |  3.2% [ 3.7%] |  15.3% [ 14.8%] |  12.4%
+  ar0.2           |  7.5% [ 6.5%] |  5.5% |  4.9% |  4.5% |  4.1% [ 5.3%] |  18.2% [ 19.4%] |  14.7%
+  ar0.4           | 10.8% [11.2%] |  8.5% |  7.7% |  7.0% |  6.7% [ 9.9%] |  25.5% [ 30.5%] |  21.0%
+  ar-0.2          |  3.7% [ 1.6%] |  2.5% |  2.1% |  1.8% |  1.6% [ 0.8%] |   9.3% [  4.7%] |   7.4%
+  volwander       |  5.2% [ 3.6%] |  3.3% |  3.0% |  2.6% |  2.5% [ 2.4%] |  12.7% [ 10.7%] |  10.1%
+  t3ar0.2vol      |  7.0% [ 6.3%] |  5.1% |  4.4% |  4.0% |  3.6% [ 5.0%] |  17.4% [ 19.2%] |  14.0%
+  bars other than 2.0, normal data, one lag: share at one or more of the first ten readings
+    t bar 1.65: reading 1  8.5%, at one or more of ten  21.3%
+    t bar 2.00: reading 1  5.3%, at one or more of ten  13.1%
+    t bar 2.30: reading 1  3.4%, at one or more of ten   8.1%
+    t bar 2.50: reading 1  2.6%, at one or more of ten   5.8%
+    t bar 2.80: reading 1  1.7%, at one or more of ten   3.5%
+    t bar 3.00: reading 1  1.2%, at one or more of ten   2.4%
+
+PART 2. The lead's simulation of the labels, re-run. No skill unless said. 4,000 runs, 1,000 random books.
+  case | AHEAD at reading 1 | by 5 | by 10 | place>=0.95 by 10 | t>=2 by 10 | BEHIND by 10 | behind twice in a row by 10
+  lead's case, plain t (as the lead's code), corr 0.6            |  0.6% |  2.0% |  2.9% |  16.0% |  10.3% |  3.2% |  1.3%
+  one-lag t (as the text), corr 0.00                             |  1.6% |  4.2% |  5.8% |  16.0% |  12.4% |  6.7% |  2.5%
+  one-lag t (as the text), corr 0.30                             |  1.2% |  3.4% |  4.8% |  16.0% |  12.8% |  5.0% |  1.9%
+  one-lag t (as the text), corr 0.60                             |  0.9% |  2.3% |  3.4% |  16.0% |  12.6% |  3.7% |  1.4%
+  one-lag t (as the text), corr 0.80                             |  0.5% |  1.7% |  2.3% |  16.0% |  12.6% |  2.8% |  0.9%
+  one-lag t (as the text), corr 0.95                             |  0.3% |  1.1% |  1.5% |  16.0% |  12.7% |  1.8% |  0.5%
+  fat tails, corr 0.6                                            |  0.7% |  2.0% |  2.8% |  14.2% |  10.8% |  2.7% |  1.0%
+  autocorrelated 0.2, corr 0.6                                   |  1.8% |  4.6% |  6.6% |  26.4% |  17.9% |  6.9% |  2.7%
+  fat tails + autocorrelation + wandering volatility             |  0.0% |  0.2% |  0.9% |   2.9% |  18.7% |  0.7% |  0.4%
+  book leans where the random books do not (20% common), corr 0.6 |  1.4% |  3.3% |  4.6% |  26.3% |  12.6% |  4.8% |  1.8%
+    same, corr 0.3                                               |  1.8% |  4.5% |  6.0% |  26.3% |  12.8% |  6.3% |  2.4%
+  book leans where the random books do not (50% common), corr 0.6 |  2.1% |  4.8% |  6.4% |  43.2% |  12.6% |  6.7% |  2.6%
+    same, corr 0.3                                               |  2.5% |  6.0% |  7.8% |  43.2% |  12.8% |  7.9% |  3.3%
+  book leans where the random books do not (80% common), corr 0.6 |  3.0% |  6.5% |  8.3% |  61.0% |  12.6% |  8.7% |  3.3%
+    same, corr 0.3                                               |  3.4% |  7.4% |  9.4% |  61.0% |  12.8% |  9.7% |  4.0%
+  figures truly good (1.0 against chance), nothing added, corr 0.6 |  2.9% |  8.0% | 10.5% |  96.2% |  12.6% |  0.2% |  0.0%
+  figures truly good (1.5 against chance), nothing added, corr 0.3 |  4.3% |  9.8% | 12.3% |  99.9% |  12.8% |  0.1% |  0.0%
+  skill 0.5 against chance, 0.3 against the figures book         |  2.5% | 11.4% | 21.6% |  63.4% |  31.3% |  0.4% |  0.0%
+  skill 1.0 / 0.7                                                |  7.7% | 40.5% | 68.4% |  96.2% |  71.7% |  0.1% |  0.0%

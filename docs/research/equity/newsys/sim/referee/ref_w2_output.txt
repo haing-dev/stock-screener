@@ -1,0 +1,19 @@
+balanced data: largest difference between the lead's function (whole points) and the registered text: 0 points
+all families 60 months | start (40, 40, 10, 10) | months of figures (60, 60, 60, 60)
+   mean  41.1  38.3  10.1  10.5 | 5th-95th P 34-48, F 32-45, J 8-12, S 8-13 | P outside a quarter of its start 1.8% | lowest weight seen 5
+judgment only 12 months | start (40, 40, 10, 10) | months of figures (60, 60, 12, 60)
+   mean  41.0  38.3  10.2  10.5 | 5th-95th P 34-48, F 32-45, J 7-14, S 8-13 | P outside a quarter of its start 1.7% | lowest weight seen 5
+judgment only 12 months, long record | start (40, 40, 10, 10) | months of figures (120, 120, 12, 120)
+   mean  41.2  38.0  10.3  10.5 | 5th-95th P 34-48, F 31-44, J 7-14, S 8-13 | P outside a quarter of its start 1.5% | lowest weight seen 5
+judgment 11 months: outside | start (40, 40, 10, 10) | months of figures (60, 60, 11, 60)
+   mean  40.4  39.2  10.0  10.4 | 5th-95th P 34-47, F 32-46, J 10-10, S 8-13 | P outside a quarter of its start 0.9% | lowest weight seen 5
+purchases and judgment outside | start (40, 40, 10, 10) | months of figures (0, 60, 5, 60)
+   mean  40.0  39.6  10.0  10.4 | 5th-95th P 40-40, F 37-42, J 10-10, S 8-13 | P outside a quarter of its start 0.0% | lowest weight seen 5
+only figures inside | start (10, 70, 10, 10) | months of figures (0, 60, 0, 0)
+   mean  10.0  70.0  10.0  10.0 | 5th-95th P 10-10, F 70-70, J 10-10, S 10-10 | P outside a quarter of its start 0.0% | lowest weight seen 10
+two families 12 months | start (10, 70, 10, 10) | months of figures (12, 12, 0, 0)
+   mean  10.3  69.7  10.0  10.0 | 5th-95th P 7-14, F 66-73, J 10-10, S 10-10 | P outside a quarter of its start 17.3% | lowest weight seen 5
+purchases 24 of 60 months | start (10, 70, 10, 10) | months of figures (24, 60, 60, 60)
+   mean  10.7  68.3  10.3  10.8 | 5th-95th P 8-14, F 62-73, J 8-13, S 8-14 | P outside a quarter of its start 20.3% | lowest weight seen 5
+all 12 months | start (10, 70, 10, 10) | months of figures (12, 12, 12, 12)
+   mean  10.5  68.7  10.2  10.6 | 5th-95th P 8-14, F 63-74, J 8-13, S 7-14 | P outside a quarter of its start 18.9% | lowest weight seen 5

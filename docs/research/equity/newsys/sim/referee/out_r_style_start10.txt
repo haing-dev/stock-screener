@@ -1,0 +1,19 @@
+
+WORLD style_start10  {'unequal': True, 'fat': True, 'sd_c': 0.015, 'wts': (10, 70, 10, 10)}  | 400 runs, 200 random books a kind
+  traded value a month (share of the book, one way x2): book 0.19, figures book 0.17, random re-dealt 1.39, random fixed deal 0.19
+  mean a year: book excess +0.01%, figures-book excess +0.03%, book minus figures after costs -0.04% (sd 2.8%), book minus mean random book +0.03%; book's size lean over the random books +0.00
+  A place >= 0.95 (re-dealt every scan, as proposed)         reading 1:  10.5% | 5:  12.0% | 10:  13.8% | at one or more of ten:  34.0%
+  A place <= 0.05 (re-dealt)                                 reading 1:  11.8% | 5:  14.5% | 10:  14.2% | at one or more of ten:  37.5%
+  A place >= 0.95 (one fixed deal for the record)            reading 1:   9.8% | 5:  12.5% | 10:  12.2% | at one or more of ten:  33.2%
+  A place <= 0.05 (fixed deal)                               reading 1:  13.8% | 5:  15.0% | 10:  14.8% | at one or more of ten:  37.2%
+  figures book: place >= 0.95 (re-dealt)                     reading 1:  13.0% | 5:  13.0% | 10:  12.2% | at one or more of ten:  32.8%
+  B t >= 2.0 (after costs, one lag)                          reading 1:   7.0% | 5:   2.2% | 10:   1.2% | at one or more of ten:  13.8%
+  B t <= -2.0                                                reading 1:   5.2% | 5:   3.0% | 10:   2.8% | at one or more of ten:  14.2%
+  B t >= 2.0 before costs                                    reading 1:   7.0% | 5:   2.2% | 10:   1.8% | at one or more of ten:  14.8%
+  B t >= 2.0 without the size-matched line                   reading 1:   7.0% | 5:   2.5% | 10:   1.5% | at one or more of ten:  14.0%
+  label AHEAD (as proposed)                                  reading 1:   0.5% | 5:   1.0% | 10:   0.2% | at one or more of ten:   2.5%
+  label AHEAD with the fixed deal                            reading 1:   0.2% | 5:   1.0% | 10:   0.2% | at one or more of ten:   2.5%
+  label 'ahead of chance; figures did as well'               reading 1:  10.0% | 5:  11.0% | 10:  13.5% | at one or more of ten:  33.5%
+  label BEHIND (as proposed)                                 reading 1:   0.5% | 5:   0.5% | 10:   1.2% | at one or more of ten:   5.0%
+  place <= 0.05 and t > -2.0 (no label of its own)           reading 1:  11.2% | 5:  14.0% | 10:  13.0% | at one or more of ten:  36.2%
+  BEHIND at two readings in a row, within ten                  1.8%

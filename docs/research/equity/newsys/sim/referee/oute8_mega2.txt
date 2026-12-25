@@ -1,0 +1,16 @@
+
+WORLD mega2 {'unequal': True, 'fat': True, 'walk': 0.05, 'sd_s': 0.01, 'mega': 0.02, 'lean': 0.8, 'skew': True} | 250 runs, 200 random books a kind | size groups: groups of 8
+  traded a month: book 0.23, figures book 0.17, random dealt again 1.04, random fixed numbers 0.32
+  a year: book excess -0.07%, figures-book excess -0.17%, book minus figures book after costs +0.03% (sd 4.5%); book minus mean random book: dealt again -0.47%, fixed numbers -0.11%; spread of random books: 3.8% / 3.9%
+  A place >= 0.95, dealt again every scan              reading 1:   5.6% | 5:   2.8% | 10:   2.4% | one or more of ten:  15.2%
+  A place <= 0.05, dealt again every scan              reading 1:   6.4% | 5:  10.4% | 10:  10.0% | one or more of ten:  24.4%
+  A place >= 0.95, fixed numbers                       reading 1:   7.2% | 5:   5.2% | 10:   4.0% | one or more of ten:  17.6%
+  A place <= 0.05, fixed numbers                       reading 1:   2.4% | 5:   5.2% | 10:   4.4% | one or more of ten:  12.0%
+  B t >= 2.0                                           reading 1:   3.2% | 5:   2.4% | 10:   2.4% | one or more of ten:   9.2%
+  B t <= -2.0                                          reading 1:   2.4% | 5:   0.8% | 10:   2.4% | one or more of ten:   8.0%
+  AHEAD, dealt again                                   reading 1:   0.0% | 5:   0.8% | 10:   0.0% | one or more of ten:   0.8%
+  AHEAD, fixed numbers                                 reading 1:   0.0% | 5:   1.2% | 10:   0.0% | one or more of ten:   1.2%
+  BEHIND, fixed numbers                                reading 1:   0.0% | 5:   0.4% | 10:   0.4% | one or more of ten:   1.6%
+  ahead of chance only, fixed numbers                  reading 1:   7.2% | 5:   4.0% | 10:   4.0% | one or more of ten:  17.6%
+  behind chance only, fixed numbers                    reading 1:   2.4% | 5:   4.8% | 10:   4.0% | one or more of ten:  12.0%
+  place <= 0.05 at two readings in a row, within ten     8.0%

@@ -1,4 +1,4 @@
-# Desks: system registration v1.3 (2026-12-24)
+# Desks: system registration v1.4 (2026-12-25)
 
 Step 1 of NEW_SYSTEM_PLAN_v0.1 (user's go 2026-12-24). It fixes the rules of the new system before anything is
 built on them. v1 was written first and then read by the independent checker of the forward purchase study
@@ -175,11 +175,11 @@ logged in CHANGES.md, and after the study's report has been read it is counted.
 ## 13. Open items
 | Id | What | Closed by |
 |---|---|---|
-| OPEN-L | ledger file layout and sealing code | plan step 5, before the first live month |
+| OPEN-L | ledger file layout and sealing code; the size group of every company at every scan (17.1), the seed rule and the hash of the random books (18.2) | plan step 5, before the first live month |
 | OPEN-F | the three figure composites from existing forms | before the first live month |
 | OPEN-S | sector-driver signals of the hard-technology desk | plan step 4, before the first live month |
-| OPEN-W | yearly weight rule | before the first live month, and before the study's report is read (16.10) |
-| OPEN-R | rule for reading the live record, with what holds when the two deciding comparisons of section 7 disagree, and how the lean of P1n to large companies is kept apart from skill (16.6) | before the first live month, and before the study's report is read (16.10) |
+| OPEN-W | yearly weight rule | closed in v1.4: section 17 |
+| OPEN-R | rule for reading the live record, with what holds when the two deciding comparisons of section 7 disagree, and how the lean of P1n to large companies is kept apart from skill (16.6) | closed in v1.4: section 18 |
 | OPEN-P | closed in v1.2: the live form of P1 and P2 is section 4a; no list leaves WRDS | closed |
 | OPEN-B | banks desk: universe, data, signals | plan step 6 |
 | OPEN-V | check that 12 monthly returns exist for the desk's companies in the Triage files | plan step 5 |
@@ -298,3 +298,212 @@ weight rule) and OPEN-R (reading rule) touch purchases in the sense of section 1
 forward purchase study's report is read. If the report is read first, closing them is a counted change and needs a
 referee's note. New open item OPEN-M: the manifest line of 16.6 (rank correlation of P1n with market value across
 the desk at every scan), built with the combiner in plan step 5.
+
+## 17. Size groups, and the yearly weight rule (v1.4, 2026-12-25; closes OPEN-W)
+
+Referee's note: REFEREE_OPEN_W_R.md (approved with corrections M1 to M11). Running count of changes after a
+result: 1, unchanged.
+
+17.0 Timing, said plainly. Sections 17 and 18 close OPEN-W and OPEN-R before any live month exists and before the
+forward purchase study's report was read (16.10). The report job was queued on the user's PC on 2026-12-25 01:54
+UTC, before these sections were written, because the PC was awake then. So the result file may already have
+existed when this text was committed. Between the queuing and the commit the lead staged one file of the runner,
+twice: its one-line status file, runner_status.txt. At about 02:02 UTC it read "running eq_wf_v1 since 2026-12-24
+19:01" and at about 02:20 UTC it read "idle, last check 2026-12-24 19:20" (the PC's own clock). That was its
+whole content. It says that the job had started and that the runner was idle again. It does not say whether the
+job succeeded, and it holds no line and no figure of the report. No other file of the runner was staged between
+the queuing and the commit: not the result file, not the log, not a listing of the results folder. From the
+referee's ruling on this point to the commit, no file of the runner was staged at all, the status file included.
+Neither the lead nor any agent had opened or read the result file, and no figure of the study was known to the
+lead or to the referee. That rests on the lead's word. What can be checked are times: the time of the commit that
+first holds this text, the result file's own time, and the time and sha256 of the file at its first staging. They
+are written into the study's result note. Closed this way, the two items are not a change after a result. Had any
+line of the report been read first, the closing would count and would need the user's yes.
+
+17.1 Size groups. At each scan the desk's companies are put in order of market value, largest first (equal
+values: the lower SEC company number first). The market value is the one the desk rule of section 2 reads at that
+scan. They are cut into groups of 8 from the top: the 8 largest, the next 8, and so on. If 1 to 3 companies are
+left at the end, they join the last group of 8. If 4 to 7 are left, they are a group. A desk with fewer than 8
+companies is one group. A group holds from its scan to the next. The ledger keeps every company's group at every
+scan (OPEN-L).
+
+17.2 Size-matched line and excess. A list is a set of desk companies with weights that add to 1 at a scan (the
+book, a plain book, the figures book, a random book). Its size-matched line for the month after the scan: for
+each size group, the share of the list's weight in that group times the equal-weight mean return of all the
+desk's companies of that group (the list's own companies included); these are added over the groups. Excess =
+the list's return minus its size-matched line. Returns are those of section 7. A company without a return for
+the month in those files is treated, in a list and in its group, as the book of section 7 treats it (OPEN-L).
+This is how the lean of the count signals to large companies (16.6) is kept apart from skill, in this section and
+in section 18: a list is never rewarded for holding larger or smaller companies than the desk. Limit: a lean
+inside a group of 8 is not taken out. Reason for groups of 8 and not thirds: on a desk where the ten largest
+companies stand far above the rest, a third still mixes them with companies a hundredth of their size (referee's
+simulation: thirds read the giants' return as skill, groups of 8 do not).
+
+17.3 When. Once a year, in January, first in January 2028 (section 8). The update reads every monthly return in
+the ledger that ends at or before the December month-end scan. Its weights hold from the January month-end scan
+to the December month-end scan of that year, for every desk, also for a desk that starts in that time. Every
+update starts again from the starting weights of section 5 and the whole record. It never starts from last
+year's weights. What it gives are family weights. Section 5's rules for a signal that cannot be computed, or is
+empty at a scan, then apply to them scan by scan, as they did to the starting weights.
+
+17.4 Plain book. For a family on a desk at a scan: the N companies with the highest family score (the
+standardised score of section 6; N as in section 7), at equal weight, held to the next scan. Equal scores: the
+larger company first, then the lower SEC company number. A family that has no spread on the desk at that scan, or
+cannot be computed there, has no plain book for that month. The family's figure for the desk and month is its
+plain book's excess (17.2), before costs. Its cost for the month is 0.10% of the value traded, buys and sells
+both counted: 0.001 times the sum over companies of the absolute change in weight from the plain book set at the
+scan before to the one set at this scan. A first plain book, or one after a month without one, trades its whole
+value once.
+
+17.5 Judgment against its shadow judges. The shadow judges are the two seats of section 9: figures only, and name
+only. They are not the figures book of 18.3. A shadow judge's plain book is built by 17.4 from that shadow's own
+outputs for the judge's four scores and two business chances, put through section 6 as the judge's are.
+- Measure. The judgment family's figure for a desk and month is the excess of its own plain book minus the excess
+  of the yardstick's plain book. Its cost is its plain book's cost minus the yardstick's plain book's cost. A
+  desk and month count only when the judgment family and both shadow judges have a plain book.
+- Yardstick. The shadow judge whose pooled monthly excess (17.6) has the higher mean over those months. Equal
+  means: figures only. It is chosen again at every update, over the whole record.
+- Margin. Zero. A judge that only matches its better shadow judge has a figure of zero.
+- Said plainly. Choosing the better shadow judge after the fact leans against the judge. On no-skill data it
+  costs a judgment family that starts at 10 points about half a point on average. That is meant: the judge has
+  to beat what either cheap reading gives. A judge that copies a truly good shadow judge earns nothing.
+
+17.6 Pooling across desks. For each family and month, the pooled figure is the mean of the desks' figures over
+the desks that have one. The pooled cost and the pooled excess of a plain book are formed the same way. A month
+in which no desk has a figure for a family is a month without a figure for it. With one desk the pooled figure
+is that desk's. A desk that starts in the middle of a year adds its months from its first one.
+
+17.7 The numbers. n_f is the number of months for which family f has a pooled figure. A family with n_f of 12 or
+more is in the calculation. A family with fewer stands outside it and keeps its starting weight. For each family
+in the calculation, over its own months:
+- s_f = the standard deviation of its monthly figures (divisor n_f - 1) times the square root of 12.
+- q_f = 12 times the mean of its monthly figures, divided by s_f.
+- Shrunk by half toward the pooled value: q'_f = (q_f + Q) / 2. Q is the mean of q over the families in the
+  calculation.
+- Costs off after shrinking: u_f = q'_f - (12 times the mean of its monthly costs) / s_f.
+- Correlations. For two families in the calculation, c_fg is the correlation of their plain books' pooled
+  monthly excesses over the months in which both have one (for judgment: its own plain book's excess, not the
+  difference of 17.5). A pair with fewer than 12 such months has no estimate. C is the mean of the estimated
+  pairs. Shrunk by three quarters toward the pooled value: c'_fg = c_fg / 4 + 3 C / 4; a pair with no estimate
+  takes C. D_f = 1 - the mean of c'_fg over the other families in the calculation. If no pair has an estimate,
+  every D_f is 1.
+- z_f = (u_f - U) times the square root of (n_f / 12). U is the mean of u over the families in the calculation.
+- G_f = 1 + 0.3 z_f, but not below 0.6 and not above 1.4.
+- Raw weight = starting weight times D_f times G_f.
+The families in the calculation share the points that the families outside it leave (100 minus the starting
+weights of those outside), in proportion to their raw weights. Floor: a family in the calculation that is below 5
+points is set to 5 and stays at 5; the other families in the calculation are scaled so that all four weights add
+to 100 again; this is repeated until none is below 5. Whole points: every weight is rounded down, and the points
+then missing from 100 are given, one each, to the largest remainders (equal remainders: in the order P, F, J, S).
+With one family in the calculation, or none, every weight is its starting weight.
+The constants of this rule: half, three quarters (section 8); slope 0.3; limits 0.6 and 1.4; floor 5 points; at
+least 12 months; groups of 8; cost 0.10% each way.
+
+17.8 What the rule never does. It moves the four family weights and nothing else. Inside a family the weighted
+signals keep equal shares (section 5). It deletes no signal and changes no signal's status. No family goes below
+5 points. The yearly note prints, as a record only, the plain-book figure of every signal, weighted or recorded.
+A change of status is a registered change (section 12). Nothing is demoted or promoted by any rule outside this
+one (section 8).
+
+17.9 On no-skill data (simulations on invented data; the lead's sim/open_wr_sim.py and the referee's ref_w.py and
+ref_w2.py; 4,000 runs each).
+- A family that starts at 40 points stays between 33 and 49 in 90% of years, at every length of record from 1 to
+  15 years. It stands 5 points or more from 40 in about a third of years. It leaves the band from 30 to 50 in 2
+  to 3% of years. Chance moves the weights as much after fifteen years as after one: the rule measures a
+  difference in standard errors, on purpose.
+- A family that starts at 10 points stays between 7 and 14. It moves by 5 points or more in 2 to 3% of years.
+- These hold with fat tails, with volatility that wanders, and whatever the correlation between families. They
+  do not hold when a family's monthly figures run in streaks: with an autocorrelation of 0.2 the 40-point family
+  leaves the band from 30 to 50 in 5 to 8% of years, with 0.4 in 11 to 15%.
+- Costs are known, not estimated, and count every year. A no-skill family whose plain book costs 0.45 a year more
+  than the others, in the units of q, goes from 40 points to 37, 35, 33, 30, 28 after 1, 3, 5, 10, 15 years.
+- A no-skill judgment family ends about half a point below where it would otherwise stand (17.5).
+- A family truly better by 0.5 a year in the units of q goes from 40 to 43, 44, 45, 47, 48 points after 1, 3, 5,
+  10, 15 years; truly worse by 0.5: 39, 38, 37, 35, 34. The rule is slow on purpose.
+- The slope 0.3 was chosen as the largest of 0.2, 0.3 and 0.4 that keeps the 40-point family between 30 and 50
+  in 95% of no-skill years with independent months.
+
+## 18. Reading the live record (v1.4, 2026-12-25; closes OPEN-R)
+
+18.1 When. Each January, for every desk whose ledger holds at least 12 monthly returns that end at or before the
+December month-end scan. No label before that (section 11). A reading covers the desk's whole live record to the
+December scan. A desk's readings are numbered from 1.
+
+18.2 Comparison A: against chance. This completes "1,000 books built by the same rule from random scores" of
+section 7.
+- Random book k (k = 1 to 1,000) gives every company of the desk one random number between 0 and 1. It is drawn
+  once, when the company first appears on the desk, and kept for good, also if the company leaves and comes back.
+  The seed is fixed by rule from the desk's id, k and the company's SEC number (exact form with OPEN-L). A number
+  is never drawn again.
+- At each scan, inside each size group (17.1), book k hands the group's real combined scores out again: the
+  highest score of the group to the group's company with the highest number in book k, the second highest to the
+  second, and so on (equal scores are handed out in any order; they are equal).
+- On these scores book k follows the portfolio rule of section 7 from the desk's first scan: its own holdings,
+  the keep-and-fill rule, the companies' own volatility, the cap, section 6's tie rule.
+- The manifest of every scan carries the sha256 of the 1,000 random books' weights at that scan.
+- Place = the share of the 1,000 random books whose total return over the record is lower than the book's. Total
+  return is the product of (1 + monthly return). Returns before costs, for the book and the random books alike:
+  the random books do not trade as the book does.
+- Reason for fixed numbers and not a fresh deal at every scan: freshly dealt books trade four to five times as
+  much as the book and, through the keep rule, pile up the companies of the best-scored size groups; a no-skill
+  book then stands low among them too often (referee's simulation).
+
+18.3 Comparison B: against the figures book. The figures book is section 7's "shadow built by the same rule from
+figures only": the portfolio rule of section 7 run on the standardised figures family score alone, from the
+desk's first scan. It is not the figures-only shadow judge of section 9.
+- For each month t of the record: d_t = (the book's excess minus the book's cost) minus (the figures book's
+  excess minus the figures book's cost). Excess by 17.2. Cost: 0.10% of traded value each way, as in section 7's
+  net line, for both.
+- T = the number of months. m = the mean of d. e_t = d_t - m. g0 = the sum of e_t squared, divided by T. g1 =
+  the sum of e_t times e_(t-1) over months 2 to T, divided by T. v = the larger of g0 times T / (T - 1) and
+  g0 + g1. t = m divided by the square root of (v / T).
+- If v is zero (the book was the figures book in every month), B has no reading and counts as t = 0. A month in
+  which there is no figures book has no d.
+
+18.4 Labels.
+| Place (A) | t (B) | Label |
+|---|---|---|
+| 0.95 or higher | 2.0 or higher | ahead |
+| 0.95 or higher | below 2.0 | ahead of chance, not ahead of figures alone |
+| 0.05 or lower | -2.0 or lower | behind |
+| 0.05 or lower | above -2.0 | behind chance, not behind figures alone |
+| anything else | | undecided |
+When the two comparisons disagree, a desk is never called ahead and never called behind. Beating chance without
+beating the figures book says that purchases, judgment and sector drivers added nothing that can be shown. The
+place, the t and the number of the reading are printed at every reading, whatever the label.
+
+18.5 What a label does. Nothing by itself: it changes no weight and stops nothing. Only the rule of section 17
+moves weights. A desk whose place is 0.05 or lower at two readings in a row gets a written review by the sceptic
+seat, whatever its t. Any change that follows is a registered change (section 12).
+
+18.6 The lean to large companies (16.6). It is kept apart from skill in three places: the random books hand
+scores out inside size groups of 8, so every random book has the book's own spread over sizes; comparison B and
+section 17 work on excess over the size-matched line (17.2); and the manifest prints the rank correlation of P1n
+with market value at every scan (OPEN-M). What is left: a lean inside a group of 8. What is given up: a book
+that is right to lean to large companies gets no credit for it.
+
+18.7 On no-skill data (simulations on invented data; the lead's sim/open_wr_sim.py and the referee's ref_r2.py,
+ref_r3.py, ref_r.py, ref_r_e.py).
+- Where the scores lean on nothing that moved prices, a no-skill book is called ahead at one or more of its
+  first ten yearly readings in 1 to 5% of records (fewer, the more alike the book and its figures book are), and
+  at its first reading in 0 to 2%. It is called behind as often.
+- Comparison B alone, read once a year for ten years, passes about 1 no-skill record in 10 (about 3% at the
+  first reading). That is the ceiling for "ahead" where comparison A does not bind: when the figures are truly
+  good and the other families add nothing, a book is called ahead in 7 to 10% of records.
+- When the monthly differences run in streaks (autocorrelation 0.2): ahead in about 6%; B alone in 17%.
+- Comparison A alone is weaker than "one in twenty" sounds. Where the scores lean on nothing, a no-skill book
+  stands at 0.95 or higher at one or more of ten readings in 14 to 18% of records. Where the figures lean on a
+  style that moved prices, in about 26%, and as often at 0.05 or lower. The two labels that rest on A alone say
+  no more than that.
+- The sceptic's review (18.5) comes within ten years for 7 to 19% of no-skill desks.
+- When the ten largest companies run and the purchase count leans to them, a no-skill book is called ahead in 1
+  to 3% of records. With size thirds in place of groups of 8 it was 14 to 28%.
+- Power. A book truly better by 0.5 a year against chance and by 0.3 against its figures book (each in units of
+  its yearly standard deviation) is called ahead at one or more of ten readings in about 20% of records; 0.7 and
+  0.5: 40%; 1.0 and 0.7: 66%. One desk's record is a weak instrument.
+- With three desks, the chance that at least one is called ahead by luck within ten years is about three times
+  the single figure.
+
+18.8 After the forward purchase study's report has been read, a change to section 17 or 18 is a counted change:
+a referee's note first, and the user's yes where it changes a reading (section 12). If a label is ever to move a
+weight or a decision, the bars of 18.4 are set again by a stated rate on no-skill data first.

@@ -1,0 +1,22 @@
+
+WORLD megaonly  {'unequal': True, 'fat': True, 'mega': 0.02, 'lean': 0.8, 'skew': True}  | 250 runs, 200 random books a kind
+  traded value a month (share of the book, one way x2): book 0.21, figures book 0.17, random re-dealt 1.15, random fixed deal 0.22
+  mean a year: book excess +2.35%, figures-book excess +0.14%, book minus figures after costs +2.15% (sd 4.8%), book minus mean random book +1.81%; book's size lean over the random books +0.22
+  A place >= 0.95 (re-dealt every scan, as proposed)         reading 1:  11.6% | 5:  25.6% | 10:  41.6% | at one or more of ten:  54.4%
+  A place <= 0.05 (re-dealt)                                 reading 1:   0.8% | 5:   0.0% | 10:   0.0% | at one or more of ten:   2.4%
+  A place >= 0.95 (one fixed deal for the record)            reading 1:  13.2% | 5:  22.0% | 10:  36.4% | at one or more of ten:  51.2%
+  A place <= 0.05 (fixed deal)                               reading 1:   1.2% | 5:   0.0% | 10:   0.0% | at one or more of ten:   2.4%
+  figures book: place >= 0.95 (re-dealt)                     reading 1:   6.4% | 5:   3.2% | 10:   2.4% | at one or more of ten:  14.4%
+  B t >= 2.0 (after costs, one lag)                          reading 1:  10.8% | 5:  17.6% | 10:  28.0% | at one or more of ten:  45.2%
+  B t <= -2.0                                                reading 1:   0.8% | 5:   0.8% | 10:   0.0% | at one or more of ten:   2.4%
+  B t >= 2.0 before costs                                    reading 1:  11.2% | 5:  17.6% | 10:  28.8% | at one or more of ten:  46.4%
+  B t >= 2.0 without the size-matched line                   reading 1:  14.4% | 5:  34.0% | 10:  60.8% | at one or more of ten:  71.2%
+  label AHEAD (as proposed)                                  reading 1:   4.0% | 5:   6.0% | 10:  18.0% | at one or more of ten:  28.0%
+  label AHEAD with the fixed deal                            reading 1:   4.4% | 5:   5.2% | 10:  16.0% | at one or more of ten:  26.8%
+  label 'ahead of chance; figures did as well'               reading 1:   7.6% | 5:  19.6% | 10:  23.6% | at one or more of ten:  44.0%
+  label BEHIND (as proposed)                                 reading 1:   0.0% | 5:   0.0% | 10:   0.0% | at one or more of ten:   0.0%
+  place <= 0.05 and t > -2.0 (no label of its own)           reading 1:   0.8% | 5:   0.0% | 10:   0.0% | at one or more of ten:   2.4%
+  words 'leans to the largest companies' printed             reading 1:  98.8% | 5: 100.0% | 10: 100.0% | at one or more of ten: 100.0%
+  label AHEAD without those words                            reading 1:   0.0% | 5:   0.0% | 10:   0.0% | at one or more of ten:   0.0%
+  label AHEAD with those words                               reading 1:   4.0% | 5:   6.0% | 10:  18.0% | at one or more of ten:  28.0%
+  BEHIND at two readings in a row, within ten                  0.0%
