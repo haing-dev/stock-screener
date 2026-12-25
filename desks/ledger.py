@@ -17,7 +17,7 @@ import json
 import os
 from datetime import date, datetime, timedelta, timezone
 
-VERSION = "ledger-1.0.0"
+VERSION = "ledger-1.0.1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALT = os.path.join(ROOT, "screens", "data", "site_salt.json")
 LATE_DAYS = 10
@@ -160,16 +160,20 @@ class Ledger:
 
     def read(self, scan, part, name):
         """a sealed file of a part; the newest copy written under a later password is preferred (24.10)"""
+        return self.read_with_path(scan, part, name)[0]
+
+    def read_with_path(self, scan, part, name):
+        """(content, path relative to the desk folder of the copy that was read): newest password copy first"""
         rel = os.path.join(scan, part, name + ".seal")
-        cands = [os.path.join(self.root, self.desk, rel)]
         base = self.dpath()
-        for r in sorted((x for x in os.listdir(base) if x.startswith("rekey-")), reverse=True):
-            cands.insert(0, os.path.join(base, r, rel))
-        for p in cands:
+        cands = [os.path.join(r, rel) for r in sorted((x for x in os.listdir(base) if x.startswith("rekey-")),
+                                                       reverse=True)] + [rel]
+        for r in cands:
+            p = os.path.join(base, r)
             if os.path.exists(p):
                 try:
                     with open(p, "rb") as f:
-                        return self.open_bytes(f.read())
+                        return self.open_bytes(f.read()), r
                 except LedgerError:
                     continue
         raise LedgerError("cannot read %s" % rel)
@@ -200,7 +204,7 @@ class Ledger:
         return max(ps, key=lambda x: self.manifest(scan, x)["seq"])
 
     # -- the password change (24.10)
-    def rekey(self, new_password, day, run=None):
+    def rekey(self, new_password, day, run=None, code=None, registry_sha=None, changes_sha=None):
         """every sealed file written again under the new password beside the old one; contents checked equal; the
         manifest pairs each old file with its new one"""
         rel_root = "rekey-%s" % day
@@ -217,18 +221,19 @@ class Ledger:
             for n in fn:
                 if not n.endswith(".seal"):
                     continue
-                with open(os.path.join(dp, n), "rb") as f:
-                    obj = self.open_bytes(f.read())
+                scan_, part_ = rel.split(os.sep, 1)
+                obj, src = self.read_with_path(scan_, part_, n[:-len(".seal")])   # the newest copy that opens
                 b = new.seal(obj)
                 if new.open_bytes(b) != obj:
                     raise LedgerError("a content changed when sealed again")
                 r = os.path.join(rel, n)
                 blobs[r] = b
-                pairs[r] = os.path.join(rel_root, r)
+                pairs[src] = os.path.join(rel_root, r)
         seq, prev = self.head()
-        man = {"seq": seq + 1, "prev": prev, "desk": self.desk, "part": rel_root, "kind": "rekey",
+        man = {"seq": seq + 1, "prev": prev, "desk": self.desk, "part": rel_root, "kind": "rekey", "scan": day,
                "sealed_at": now_utc(), "run": run, "ledger": VERSION, "pairs": pairs,
-               "files": {r: sha_bytes(b) for r, b in sorted(blobs.items())}}
+               "files": {r: sha_bytes(b) for r, b in sorted(blobs.items())}, "code": code,
+               "registry_sha256": registry_sha, "changes_sha256": changes_sha}
         for r, b in blobs.items():
             p = os.path.join(top, r)
             os.makedirs(os.path.dirname(p), exist_ok=True)

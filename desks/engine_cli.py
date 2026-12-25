@@ -4,8 +4,13 @@
   python -m desks.engine_cli scan --scan YYYY-MM-DD [--desk hardtech] [--dry] [--ledger DIR] [--earlier-try TEXT]
         part 1 of the scan (24.11) into the ledger checkout DIR (env DESK_LEDGER_DIR); --dry writes nothing and
         prints a counts-only status
+  python -m desks.engine_cli seal scan --scan YYYY-MM-DD --ledger DIR [--first] [--earlier-try RUNID:cause]
+        the sealing run (the same as scan without --dry): refuses an empty ledger without --first, --first on a
+        ledger that has folders, a gap of 24.9, and a scan past its time limit
   python -m desks.engine_cli returns --scan YYYY-MM-DD [--ledger DIR]
         part 2 of the folder (the month that ended at the scan day, 24.12) and the restatements of 24.14
+  python -m desks.engine_cli restate [--ledger DIR]                            24.14 alone (every run)
+  python -m desks.engine_cli snapshot --out F / verify --snapshot F / in-time --scan D   for the pushing workflow
   python -m desks.engine_cli seal no-scan --scan YYYY-MM-DD [--ledger DIR]     24.9: the record of a scan not made
   python -m desks.engine_cli seal rekey [--ledger DIR]                          24.10: the site password changed
         (env DESK_PASSWORD = the new one, DESK_PASSWORD_OLD = the old one)
@@ -28,7 +33,7 @@ from . import drivers as DR
 from . import figures as FG
 from . import ledger as LG
 
-VERSION = "engine-1.0.0"
+VERSION = "engine-1.0.1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "desks", "registry.json")
 CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md")
@@ -126,12 +131,10 @@ class Inputs:
             self._client = SECClient(load_config()["user_agent"], per_sec=8)
         return DR.fetch(cik, self._client)
 
-    def feed(self, scan):
-        """(signals {company: {signal: [1, events, pickers]}}, {file: sha256}) of the feed for the scan's month, or
-        (None, reason). The feed counts by calendar month-ends."""
-        from desks import feed as F
+    def feed(self, fscan):
+        """(signals {company: {signal: [1, events, pickers]}}, {file: sha256}) of the feed's output for the day fscan
+        (feed_day of the scan), or (None, reason)."""
         from desks import run as FR
-        fscan = F.month_end(F.mi(scan))
         sp = os.path.join(FR.OUT, "signals_%s.json.gz" % fscan)
         mp = os.path.join(FR.OUT, "manifest_%s.json" % fscan)
         if not (os.path.exists(sp) and os.path.exists(mp)):
@@ -144,12 +147,14 @@ class Inputs:
             sig = json.load(f)
         return sig.get("signals") or {}, {os.path.basename(sp): sha_file(sp), os.path.basename(mp): sha_file(mp)}
 
-    def judge(self, desk, scan):
+    def judge(self, desk, scan, close=True):
+        """the judgment outputs in use; close=False for a dry run (the first call with close=True closes the round
+        and writes the close time into the judge's store, which the sealing workflow then pushes)"""
         try:
             from desks import judge as J
         except ImportError:
             return None
-        return J.outputs_in_use(desk, scan)
+        return J.outputs_in_use(desk, scan, close=close)
 
     def match(self, scan, companies):
         """{screen key: {company: match score}} of the live screens (recorded, section 4 and 20.8)"""
@@ -188,6 +193,27 @@ class Returns:
         self.read[os.path.basename(p)] = sha_file(p)
         with gzip.open(p, "rt") as f:
             return json.load(f)
+
+
+def feed_day(scan):
+    """the day for which the feed's output is read at a desk scan (S9, open for a referee): today the calendar
+    month-end of the scan day's month; the feed counts filings made on or before that day"""
+    from desks import feed as F
+    return F.month_end(F.mi(scan))
+
+
+FIXED = {  # fixed forms of what the clear manifest takes from outside the engine (S12)
+    "sha": r"[0-9a-f]{64}", "commit": r"[0-9a-f]{7,40}", "time": r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?)?",
+    "tool": r"[A-Za-z0-9 ._()+-]{1,40}", "decoy": r"follows the name on decoys",
+    "try": r"\d{1,20}(:\d{1,3})?:(run failed|registered check failed)"}
+
+
+def fixed(v, kind):
+    """v when it is in its fixed form, None when absent, else the words 'not in a fixed form'"""
+    import re
+    if v is None:
+        return None
+    return v if isinstance(v, str) and re.fullmatch(FIXED[kind], v) else "not in a fixed form"
 
 
 def month_end_scans(grid):
@@ -325,7 +351,8 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     values.update(comp)
 
     # purchases (4a, 16)
-    sig, feed_files = inputs.feed(scan)
+    fday = feed_day(scan)
+    sig, feed_files = inputs.feed(fday)
     if sig is None:
         if not dry:
             raise Refused(feed_files)
@@ -350,7 +377,7 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     cannot.update(DR.cannot(sv, len(desk), n_read))
 
     # judgment (22.13-22.16)
-    res = inputs.judge(desk_id, scan)
+    res = inputs.judge(desk_id, scan, close=not dry)
     jv, full = judge_values(res, desk)
     values.update(jv)
     j_ids = set(J_TAKE)
@@ -468,9 +495,10 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
         "cannot_be_computed": dict(sorted(cannot.items())), "empty": empty, "spread": comb["spread"],
         "random_books_sha256": B.text_sha(rtext), "p1n_market_value_rank_corr": "none" if rc is None else round(rc, 4),
         "j_cover": j_counts, "outside_not_none": outside,
-        "pack_builder_sha256": hashes.get("pack_builder"), "tool_version": hashes.get("tool_version"),
-        "store_commit": hashes.get("store_commit"), "round_closed": (res or {}).get("closed"),
-        "decoy_label": (res or {}).get("decoy_label"), "registry_code_mismatch": reg_code, "N": N}
+        "pack_builder_sha256": fixed(hashes.get("pack_builder"), "sha"),
+        "tool_version": fixed(hashes.get("tool_version"), "tool"), "store_commit": fixed(hashes.get("store_commit"), "commit"),
+        "round_closed": fixed((res or {}).get("closed"), "time"), "decoy_label": fixed((res or {}).get("decoy_label"), "decoy"),
+        "registry_code_mismatch": reg_code, "N": N, "scan_day": scan, "feed_day": fday}
     return sealed, lines
 
 
@@ -514,21 +542,57 @@ def status_lines(scan, lines):
     return L
 
 
-def scan_cmd(desk_id, scan, inputs, ledger, registry, dry=False, run=None, tries=(), now=None):
-    now = now or LG.now_utc()
+def gaps(ledger, grid, before):
+    """S3 / 24.9: (month-end scan days from the desk's first folder on, before `before`, with no part 1;
+    folders after the desk's first scan made whose month has no part 2 although a later folder has one)"""
+    have = ledger.scans()
+    if not have:
+        return [], []
+    me = month_end_scans(grid)
+    no1 = [d for d in me if have[0] <= d < before and not ledger.has(d)]
+    made = [s for s in have if ledger.made(s)]
+    later2 = [s for s in have if ledger.part2_latest(s)]
+    no2 = [s for s in have if made and s > made[0] and s < before and not ledger.part2_latest(s)
+           and any(x > s for x in later2)]
+    return no1, no2
+
+
+def scan_cmd(desk_id, scan, inputs, ledger, registry, dry=False, run=None, tries=(), now=None, first=False):
+    """part 1 of a scan. now: a fixed clock (tests); else the time is read at the start (limit) and again when the
+    manifest is written (the stamp, and the limit once more)"""
+    clock = (lambda: now) if now else LG.now_utc                                    # noqa: E731
+    t0 = clock()
+    if scan > t0[:10]:
+        raise Refused("the scan day is after today")
     if ledger is not None and ledger.has(scan):
         raise Refused("part 1 of %s exists already (a part is written once)" % scan)
-    if not dry and not LG.in_time(scan, now):
-        raise Refused("the time limit has passed: the scan is not made (24.7, 24.9)")
+    if not dry:
+        if not LG.in_time(scan, t0):
+            raise Refused("the time limit has passed: the scan is not made (24.7, 24.9)")
+        if not ledger.scans() and not first:
+            raise Refused("the ledger holds no folder of this desk: a first scan needs --first (an empty or stale "
+                          "checkout must never be read as a first scan)")
+        if ledger.scans() and first:
+            raise Refused("--first given, but the ledger already holds folders of this desk")
+        no1, _no2 = gaps(ledger, inputs.grid(), scan)
+        if no1:
+            raise Refused("month-end scan days with no folder before this scan (24.9): %d" % len(no1))
+    tries = [fixed(t, "try") for t in tries]
+    if "not in a fixed form" in tries:
+        raise Refused("--earlier-try must read RUNID[:ATTEMPT]:run failed|registered check failed")
     prev = prev_state(ledger, scan) if (ledger is not None and ledger.password) else None
     sealed, lines = build_part1(desk_id, scan, inputs, registry, prev=prev, dry=dry)
-    lines["earlier_tries"] = list(tries)
-    lines["sealed_late"] = LG.late(scan, now)
+    lines["earlier_tries"] = tries
     lines["prev_scan_made"] = (prev or {}).get("scan")
     if dry:
+        lines["sealed_late"] = LG.late(scan, t0)
         return sealed, lines
+    stamp = clock()
+    if not LG.in_time(scan, stamp):
+        raise Refused("the time limit passed while the scan was computed: nothing written")
+    lines["sealed_late"] = LG.late(scan, stamp)
     man = ledger.write_part(os.path.join(scan, "part1"), sealed, {}, lines, code_shas(), sha_file(REGISTRY),
-                            _sha_or_none(CHANGES), scan, run=run, sealed_at=now)
+                            _sha_or_none(CHANGES), scan, run=run, sealed_at=stamp)
     return sealed, man
 
 
@@ -605,6 +669,10 @@ def returns_cmd(desk_id, s_end, inputs, ledger, run=None, now=None):
     before = [s for s in me if s < s_end]
     if not before or not any(ledger.made(s) for s in ledger.scans() if s < s_end):
         raise Refused("the desk's first scan has no part 2")
+    no1, no2 = gaps(ledger, grid, s_end)
+    if no1 or no2:
+        raise Refused("earlier month-end scan days without part 1 (%d) or months without part 2 (%d) (24.9)" % (
+            len(no1), len(no2)))
     s0 = before[-1]
     src, made = _source(ledger, s0)
     rr = Returns(inputs, limit=None)
@@ -625,9 +693,23 @@ def returns_cmd(desk_id, s_end, inputs, ledger, run=None, now=None):
     sealed, counts = month_part(desk, groups, pers, lists, rtext, lists.get("traded") if made else None,
                                 [idx.get(y) for y in yms])
     sealed["source_scan"], sealed["month"] = src, [s0, s_end]
+    differs, _restate = look_again(ledger, inputs)
+    lines = {"kind": "month", "engine": VERSION, "periods": [[y, rr.start(y), rr.end(y)] for y in yms],
+             "return_files": dict(sorted(rr.read.items())), "counts": counts, "source_scan": src,
+             "source_made": made, "own_returns_now_different": differs}
+    sealed_m = dict(sealed, periods=yms)
+    stamp = now or LG.now_utc()
+    out = [ledger.write_part(os.path.join(s_end, "part2"), {"month": sealed_m}, {}, lines, code_shas(),
+                             sha_file(REGISTRY), _sha_or_none(CHANGES), s_end, run=run, sealed_at=stamp)]
+    return out + restate_cmd(desk_id, inputs, ledger, run=run, now=now, before=s_end)
+
+
+def look_again(ledger, inputs, before="9999"):
+    """24.14: every sealed month (its part 2 written last) read again against the Triage files as they are now.
+    Returns (own returns that differ now, [(scan, part, sealed month, periods now, Returns reader)] to restate)"""
     differs, restate = 0, []
     for s in ledger.scans():
-        if s >= s_end:
+        if s >= before:
             continue
         part = ledger.part2_latest(s)
         if part is None:
@@ -654,41 +736,52 @@ def returns_cmd(desk_id, s_end, inputs, ledger, run=None, now=None):
                     per[c] = [p[0], p[1]]
             new_pers.append(per)
         if changed:
-            restate.append((s, part, old, new_pers))
-    lines = {"kind": "month", "engine": VERSION, "periods": [[y, rr.start(y), rr.end(y)] for y in yms],
-             "return_files": dict(sorted(rr.read.items())), "counts": counts, "source_scan": src,
-             "source_made": made, "own_returns_now_different": differs}
-    sealed_m = dict(sealed, periods=yms)
-    sealed_m["companies"] = sealed["companies"]
-    out = [ledger.write_part(os.path.join(s_end, "part2"), {"month": sealed_m}, {}, lines, code_shas(),
-                             sha_file(REGISTRY), _sha_or_none(CHANGES), s_end, run=run, sealed_at=now)]
-    for s, part, old, new_pers in restate:
+            restate.append((s, part, old, new_pers, r2))
+    return differs, restate
+
+
+def restate_cmd(desk_id, inputs, ledger, run=None, now=None, before="9999"):
+    """24.14 at every run: a month whose filled period now has a return of its own gets a new part 2 marked
+    'restated' beside the old one"""
+    from qs.backtest_support import read_json
+    idx = read_json(inputs.index_path()) or {}
+    _d, restate = look_again(ledger, inputs, before)
+    out = []
+    for s, part, old, new_pers, r2 in restate:
         o_desk = sorted(old["companies"], key=int)
         o_src = old["source_scan"]
         o_lists = ledger.read(o_src, "part1", "lists")
         o_text = ledger.read(o_src, "part1", "random_books")
-        o_groups = {c: ledger.read(o_src, "part1", "companies")[c]["group"] for c in o_desk}
+        o_comp = ledger.read(o_src, "part1", "companies")
+        o_groups = {c: o_comp[c]["group"] for c in o_desk}
         o_made = old["source_scan"] == old["month"][0]
         sm, cnt = month_part(o_desk, o_groups, new_pers, o_lists, o_text, o_lists.get("traded") if o_made else None,
                              [idx.get(y) for y in old["periods"]])
         sm.update(source_scan=o_src, month=old["month"], periods=old["periods"])
-        name = "part2-restated-%s" % now[:10]
+        stamp = now or LG.now_utc()
+        name = "part2-restated-%s" % stamp[:10]
         n = 2
         while os.path.exists(ledger.part_dir(s, name)):
-            name = "part2-restated-%s-%d" % (now[:10], n)
+            name = "part2-restated-%s-%d" % (stamp[:10], n)
             n += 1
-        out.append(ledger.write_part(os.path.join(s, name), {"month": sm}, {},
-                                     {"kind": "restated", "engine": VERSION, "stands_for": os.path.join(s, part),
-                                      "counts": cnt, "restated": True}, code_shas(), sha_file(REGISTRY),
-                                     _sha_or_none(CHANGES), s, run=run, sealed_at=now))
+        lines = {"kind": "restated", "engine": VERSION, "stands_for": os.path.join(s, part), "counts": cnt,
+                 "restated": True, "periods": [[y, r2.start(y), r2.end(y)] for y in old["periods"]],
+                 "return_files": dict(sorted(r2.read.items()))}
+        out.append(ledger.write_part(os.path.join(s, name), {"month": sm}, {}, lines, code_shas(), sha_file(REGISTRY),
+                                     _sha_or_none(CHANGES), s, run=run, sealed_at=stamp))
     return out
 
 
-def no_scan_cmd(desk_id, scan, ledger, run=None, now=None):
-    """24.9: a scan whose part 1 was not sealed in time is never made; its folder says so"""
+def no_scan_cmd(desk_id, scan, ledger, inputs, run=None, now=None):
+    """24.9: a scan whose part 1 was not sealed in time is never made; its folder says so. Only for a month-end scan
+    day of the panel after the desk's first scan"""
     now = now or LG.now_utc()
     if ledger.has(scan):
         raise Refused("part 1 of %s exists already" % scan)
+    if scan not in month_end_scans(inputs.grid()):
+        raise Refused("not a month-end scan day of the panel")
+    if ledger.last_made(scan) is None:
+        raise Refused("the desk has not started before this day")
     if LG.in_time(scan, now):
         raise Refused("the time limit has not passed yet")
     return ledger.write_part(os.path.join(scan, "part1"), {}, {}, {"kind": "no scan", "engine": VERSION},
@@ -705,6 +798,7 @@ def main(argv):
         print(__doc__)
         return 2
     cmd = argv[1]
+    sub = argv[2] if len(argv) > 2 and not argv[2].startswith("--") else None
     desk_id = _arg(argv, "--desk", "hardtech")
     if desk_id not in DESKS:
         print("unknown desk")
@@ -712,24 +806,46 @@ def main(argv):
     root = _arg(argv, "--ledger", os.environ.get("DESK_LEDGER_DIR") or "")
     pw = os.environ.get("DESK_PASSWORD") or ""
     run = os.environ.get("GITHUB_RUN_ID")
+    run = run if run and run.isdigit() else None
     try:
         if cmd == "ledger-check":
             probs, n = LG.ledger_check(root, desk_id)
+            try:                                       # gaps against the panel's month-end scan days (S3)
+                no1, no2 = gaps(LG.Ledger(root, desk_id, ""), Inputs().grid(), "9999")
+                probs += ["month-end scan day without part 1: %s" % d for d in no1]
+                probs += ["month without part 2: %s" % d for d in no2]
+            except Exception as ex:  # noqa: BLE001 - no panel grid on this machine
+                print("gaps not checked (%s)" % type(ex).__name__)
             print("manifests %d, problems %d" % (n, len(probs)))
             for p in probs:
                 print("- " + p)
             return 1 if probs else 0
+        if cmd == "snapshot":
+            with open(_arg(argv, "--out"), "w") as f:
+                json.dump(LG.snapshot(root), f)
+            return 0
+        if cmd == "verify":
+            with open(_arg(argv, "--snapshot")) as f:
+                gone = LG.verify_append(json.load(f), root)
+            print("paths that changed or went away: %d" % len(gone))
+            return 1 if gone else 0
         scan = _arg(argv, "--scan")
-        if cmd == "scan":
-            dry = "--dry" in argv
+        if cmd == "in-time":
+            ok = LG.in_time(scan, LG.now_utc())
+            print("in time" if ok else "the time limit has passed")
+            return 0 if ok else 1
+        if cmd == "scan" or (cmd == "seal" and sub == "scan"):
+            dry = "--dry" in argv and cmd == "scan"
             tries = [argv[i + 1] for i, a in enumerate(argv) if a == "--earlier-try" and i + 1 < len(argv)]
             ledger = LG.Ledger(root, desk_id, pw) if root else None
             if not dry and (ledger is None or not pw):
                 print("a scan needs --ledger and DESK_PASSWORD")
                 return 2
-            _s, lines = scan_cmd(desk_id, scan, Inputs(), ledger, load_registry(), dry=dry, run=run, tries=tries)
-            print("\n".join(status_lines(scan, lines)))
-            if not dry:
+            _s, lines = scan_cmd(desk_id, scan, Inputs(), ledger, load_registry(), dry=dry, run=run, tries=tries,
+                                 first="--first" in argv)
+            if dry:
+                print("\n".join(status_lines(scan, lines)))
+            else:
                 print("part 1 written (seq %s)" % lines.get("seq"))
             return 0
         ledger = LG.Ledger(root, desk_id, pw, old=[os.environ.get("DESK_PASSWORD_OLD") or ""])
@@ -737,13 +853,19 @@ def main(argv):
             ms = returns_cmd(desk_id, scan, Inputs(), ledger, run=run)
             print("parts written: %d (restated %d)" % (len(ms), len(ms) - 1))
             return 0
-        if cmd == "seal" and len(argv) > 2 and argv[2] == "no-scan":
-            no_scan_cmd(desk_id, scan, ledger, run=run)
+        if cmd == "restate":
+            ms = restate_cmd(desk_id, Inputs(), ledger, run=run)
+            print("restated parts written: %d" % len(ms))
+            return 0
+        if cmd == "seal" and sub == "no-scan":
+            no_scan_cmd(desk_id, scan, ledger, Inputs(), run=run)
             print("no-scan record written")
             return 0
-        if cmd == "seal" and len(argv) > 2 and argv[2] == "rekey":
-            old = LG.Ledger(root, desk_id, os.environ.get("DESK_PASSWORD_OLD") or "")
-            m = old.rekey(pw, datetime.now(timezone.utc).date().isoformat(), run=run)
+        if cmd == "seal" and sub == "rekey":
+            old = LG.Ledger(root, desk_id, os.environ.get("DESK_PASSWORD_OLD") or "",
+                            old=[x for x in (os.environ.get("DESK_PASSWORD_OLDER") or "").split("\n") if x])
+            m = old.rekey(pw, datetime.now(timezone.utc).date().isoformat(), run=run, code=code_shas(),
+                          registry_sha=sha_file(REGISTRY), changes_sha=_sha_or_none(CHANGES))
             print("files sealed again: %d" % len(m["pairs"]))
             return 0
     except (Refused, LookAhead, LG.LedgerError, C.NoScan) as e:

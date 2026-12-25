@@ -430,6 +430,7 @@ class Fake:
     def __init__(self, base, late=0, after="9999", changes=None, accounts=False, extra=None):
         self.base, self.late, self.after = base, late, after
         self.accounts, self.extra = accounts, extra or {}
+        self.feed_days, self.closes = [], []
         self.changes = changes or {}
         self.judge_res = None
         self.no_facts = set()
@@ -515,6 +516,7 @@ class Fake:
         return raw_facts(int(cik) - 900100, rpo=(int(cik) % 3 == 0))
 
     def feed(self, scan):
+        self.feed_days.append(scan)
         sig = {}
         for i, c in enumerate(DESK):
             n = int(h01("feed", scan, c) * 4) if i % 3 else 0
@@ -524,7 +526,8 @@ class Fake:
                 sig.setdefault(c, {})["X1"] = [1, 1, 1]
         return sig, {"signals_invented.json.gz": "0" * 64}
 
-    def judge(self, desk, scan):
+    def judge(self, desk, scan, close=True):
+        self.closes.append(close)
         return self.judge_res
 
     def match(self, scan, companies):
@@ -619,15 +622,28 @@ def t_end_to_end():
     # a missing judge module
     sys.modules["desks.judge"] = None
     real = E.Inputs.__new__(E.Inputs)
-    ok(real.judge("hardtech", S1) is None, "brief: a missing desks.judge module = no judgment outputs")
+    ok(real.judge("hardtech", S1, close=False) is None, "brief: a missing desks.judge module = no judgment outputs")
     del sys.modules["desks.judge"]
 
     # first scan, written (24.7, 24.11, 24.13)
-    w = attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, run="r1", now="2026-10-02T10:00:00Z")
+    ok(not attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, now="2026-10-02T10:00:00Z")[0],
+       "S2 an empty ledger is never read as a first scan without --first")
+    ok(not attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, now="2026-09-29T10:00:00Z", first=True)[0],
+       "S3 a scan day after today is refused")
+    ok(not attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, now="2026-10-02T10:00:00Z", first=True,
+                   tries=["typed by hand"])[0], "S12 an earlier try in a form that is not fixed is refused")
+    fk.closes[:] = []
+    w = attempt(E.scan_cmd, "hardtech", S1, fk, L, regf, run="r1", now="2026-10-02T10:00:00Z", first=True,
+                tries=["123:1:run failed"])
     ok(w[0], "24.7 the first scan is sealed (%s)" % ("" if w[0] else w[1]))
     if not w[0]:
         return
     man = L.manifest(S1)
+    ok(fk.closes == [True], "22.11 the sealing run closes the round (close=True), once")
+    ok(man["earlier_tries"] == ["123:1:run failed"], "24.7 earlier tries in the manifest (fixed form)")
+    ok(man["scan_day"] == S1 and man["feed_day"] == E.feed_day(S1) and fk.feed_days[-1] == E.feed_day(S1),
+       "S9 the manifest prints the scan day and the day the feed's output is read for")
+    ok(man["accounts_read"] == 0, "S8 the count of companies with accounts read is a line of the manifest")
     ok(man["kind"] == "scan" and man["seq"] == 1 and not man["sealed_late"], "24.13 manifest of part 1")
     comp = L.read(S1, "part1", "companies")
     lists = L.read(S1, "part1", "lists")
@@ -722,10 +738,16 @@ def t_end_to_end():
     ok(not attempt(E.returns_cmd, "hardtech", S1, fk, L)[0], "24.10 the folder of the desk's first scan has no part 2")
 
     # a scan not made (24.9): S3 is never sealed; its record says so; the month from S3 keeps S2's lists, no trade
-    ok(not attempt(E.no_scan_cmd, "hardtech", S3, L, now="2026-12-20T00:00:00Z")[0], "24.9 no record before the limit")
+    ok(not attempt(E.no_scan_cmd, "hardtech", S3, L, fk, now="2026-12-20T00:00:00Z")[0], "24.9 no record before the limit")
+    ok(not attempt(E.no_scan_cmd, "hardtech", "2026-12-30", L, fk, now="2027-02-20T00:00:00Z")[0] and
+       not os.path.exists(L.dpath("2026-12-30")), "S12 no 'no scan' record for a day that is not a month-end scan day")
+    ok(not attempt(E.no_scan_cmd, "hardtech", "2026-08-31", L, fk, now="2026-12-31T12:00:00Z")[0],
+       "S12 no 'no scan' record before the desk's first scan")
+    ok(not attempt(E.scan_cmd, "hardtech", S4, fk, L, regf, now="2027-01-05T00:00:00Z")[0],
+       "S3 a scan is refused while an earlier month-end scan day has no folder (24.9)")
     ok(not attempt(E.scan_cmd, "hardtech", S3, fk, L, regf, now="2026-12-31T12:00:00Z")[0],
        "24.7 after the time limit the scan is not made")
-    ns = attempt(E.no_scan_cmd, "hardtech", S3, L, now="2026-12-31T12:00:00Z")
+    ns = attempt(E.no_scan_cmd, "hardtech", S3, L, fk, now="2026-12-31T12:00:00Z")
     ok(ns[0] and L.manifest(S3)["kind"] == "no scan", "24.9 a manifest in the folder of the scan not made")
     p3 = attempt(E.returns_cmd, "hardtech", S3, fk, L, now="2026-12-31T13:00:00Z")
     ok(p3[0], "24.9 the month that ended at the scan not made is sealed as any month")
@@ -765,6 +787,8 @@ def t_end_to_end():
         if rs:
             mr = L.manifest(S5, rs[0])
             ok(mr["stands_for"] == os.path.join(S5, "part2") and mr["restated"], "24.14 the restated part names the part it stands for")
+            ok([p_[0] for p_ in mr.get("periods", [])] == ["2026-12-31", "2027-01-15"] and len(mr.get("return_files", {})) == 2,
+               "S6 / 24.13 a restated part's manifest: the days of each period and the return files read")
             ok(L.part2_latest(S5) == rs[0], "24.14 the part 2 written last is the one used")
             new = L.read(S5, rs[0], "month")["companies"][DESK[3]]["p"][0]
             ok(not new[2] and close(new[3], 0.04), "24.14 the restated month holds the return of its own")
@@ -783,6 +807,32 @@ def t_end_to_end():
     ok(r2[0] and r2[1] == rtext, "24.10 every content is the same under the new password")
     ok(rk[0] and len(rk[1]["pairs"]) >= 10, "24.10 the manifest pairs each old file with its new one")
     ok(not LG.ledger_check(root, "hardtech")[0], "24.13 the chain still checks after the password change")
+    ok(rk[0] and rk[1]["scan"] == "2027-03-05" and all(k in rk[1] for k in ("code", "registry_sha256", "changes_sha256")),
+       "S5 / 24.13 the password change's manifest has every line of a manifest")
+    L2b = LG.Ledger(root, "hardtech", "new-invented-password", old=[PW], salt=SALT)
+    rk2 = attempt(L2b.rekey, "third-invented-password", "2027-04-02")
+    ok(rk2[0], "S5 a second password change works (%s)" % ("" if rk2[0] else rk2[1]))
+    L3 = LG.Ledger(root, "hardtech", "third-invented-password", old=["new-invented-password", PW], salt=SALT)
+    r3 = attempt(L3.read_with_path, S1, "part1", "random_books")
+    ok(r3[0] and r3[1][0] == rtext and r3[1][1].startswith("rekey-2027-04-02"), "S5 the newest copy is read first")
+    ok(rk2[0] and all(k.startswith("rekey-2027-03-05") for k in rk2[1]["pairs"]),
+       "S5 the second change reads the copies under the first new password")
+    ok(not LG.ledger_check(root, "hardtech")[0], "24.13 the chain checks after two password changes")
+    # the gaps of 24.9 (S3) and the dry run's close flag
+    fk.closes[:] = []
+    ok(attempt(E.build_part1, "hardtech", S1, fk, regf, dry=True)[0] and fk.closes == [False],
+       "22.11 a dry run never closes the round (close=False)")
+    ok(E.feed_day("2027-01-29") == "2027-01-31", "S9 the feed is read for the calendar month-end of the scan's month")
+    ok(E.fixed("ab" * 32, "sha") == "ab" * 32 and E.fixed("Acme Corp\n", "tool") == "not in a fixed form"
+       and E.fixed("x", "decoy") == "not in a fixed form", "S12 the clear manifest takes only fixed forms")
+    Lg = LG.Ledger(os.path.join(TMP, "gaps"), "hardtech", PW, salt=SALT)
+    Lg.write_part(S1 + "/part1", {}, {}, {"kind": "scan"}, {}, "r", "c", S1)
+    Lg.write_part(S3 + "/part1", {}, {}, {"kind": "scan"}, {}, "r", "c", S3)
+    Lg.write_part(S3 + "/part2", {}, {}, {"kind": "month"}, {}, "r", "c", S3)
+    no1, no2 = E.gaps(Lg, fk.grid(), S5)
+    ok(no1 == [S2, S4] and no2 == [], "S3 month-end scan days with no folder are found")
+    Lg.write_part(S2 + "/part1", {}, {}, {"kind": "scan"}, {}, "r", "c", S2)
+    ok(E.gaps(Lg, fk.grid(), S4) == ([], [S2]), "S3 a month with no part 2 is found once a later one has one")
     # dry status: counts only
     st = "\n".join(E.status_lines(S1, got1[1][1])) if got1[0] else ""
     ok(st and not any(c in st for c in DESK) and "TK0" not in st, "brief: scan --dry prints counts only")
@@ -811,6 +861,15 @@ def t_end_to_end():
 
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ("desks/engine_cli.py", "gaps not checked before a scan", "        if no1:\n            raise Refused(\"month-end scan days with no folder", "        if False:\n            raise Refused(\"month-end scan days with no folder"),
+    ("desks/engine_cli.py", "an empty ledger read as a first scan", "        if not ledger.scans() and not first:", "        if False:"),
+    ("desks/engine_cli.py", "a dry run closes the round", "    res = inputs.judge(desk_id, scan, close=not dry)", "    res = inputs.judge(desk_id, scan, close=True)"),
+    ("desks/engine_cli.py", "the feed read for the scan day", "    return F.month_end(F.mi(scan))\n\n\nFIXED", "    return scan\n\n\nFIXED"),
+    ("desks/engine_cli.py", "outside text passed into the clear manifest", "    return v if isinstance(v, str) and re.fullmatch(FIXED[kind], v) else \"not in a fixed form\"", "    return v"),
+    ("desks/engine_cli.py", "restated manifest without the periods", "                 \"restated\": True, \"periods\": [[y, r2.start(y), r2.end(y)] for y in old[\"periods\"]],", "                 \"restated\": True,"),
+    ("desks/engine_cli.py", "no-scan on any day", "    if scan not in month_end_scans(inputs.grid()):\n        raise Refused(\"not a month-end scan day of the panel\")\n    if ledger.last_made", "    if False:\n        raise Refused(\"x\")\n    if ledger.last_made"),
+    ("desks/ledger.py", "the oldest copy read first", "                                                       reverse=True)] + [rel]", "                                                       reverse=False)] + [rel]"),
+    ("desks/ledger.py", "rekey reads the original files", "                obj, src = self.read_with_path(scan_, part_, n[:-len(\".seal\")])   # the newest copy that opens", "                obj, src = self.open_bytes(open(os.path.join(dp, n), \"rb\").read()), os.path.join(rel, n)"),
     ("desks/engine_cli.py", "accounts cut at the panel's entry day", "    forms, n_acc = FG.measures(rows, scan, inputs.facts)", "    forms, n_acc = FG.measures(rows, panel.get(\"e\") or scan, inputs.facts)"),
     ("desks/book.py", "the odd company to the smaller half", "    h = (len(o) + 1) // 2", "    h = len(o) // 2"),
     ("desks/ledger.py", "a path that went away treated as unchanged", "    return sorted(p for p, h in before.items() if now.get(p) != h)", "    return sorted(p for p, h in before.items() if now.get(p, h) != h)"),
@@ -859,7 +918,7 @@ MUTANTS = [
     ("desks/engine_cli.py", "22.16 name-shadow scores without a full pack", "            if sid in J_FULL_ONLY and c not in full:", "            if False:"),
     ("desks/engine_cli.py", "22.15 halves not tested", "        if h and len(have & set(h)) < 0.5 * len(h):", "        if False:"),
     ("desks/engine_cli.py", "24.6 definition dates ignored", "        if e.get(\"defined\", \"9999\") >= scan:", "        if False:"),
-    ("desks/engine_cli.py", "time limit not checked", "    if not dry and not LG.in_time(scan, now):", "    if False:"),
+    ("desks/engine_cli.py", "time limit not checked", ("        if not LG.in_time(scan, t0):", "    if not LG.in_time(scan, stamp):"), ("        if False:", "    if False:")),
     ("desks/engine_cli.py", "a filled period not restated", "                elif cur is not None and B.is_own(now_e):\n                    per[c] = [now_e[0], now_e[1]]\n                    changed = True", "                elif cur is not None and B.is_own(now_e):\n                    per[c] = [now_e[0], now_e[1]]"),
     ("desks/engine_cli.py", "a company number in the clear manifest", "\"empty\": empty, \"spread\"", "\"empty\": empty + desk[:1], \"spread\""),
 ]
