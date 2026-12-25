@@ -107,6 +107,12 @@ jobs:
           python -m desks.engine_cli ledger-check --ledger ledger
           python -m desks.engine_cli snapshot --ledger ledger --out "$RUNNER_TEMP/snap1.json"
 
+      - name: Registry check (the sealing run starts only on registered code)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m desks.engine_cli registry-check
+
       - name: Seal part 1 (counts only)
         shell: bash
         env:

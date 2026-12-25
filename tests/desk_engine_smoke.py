@@ -44,7 +44,7 @@ with open(SALT, "w") as _f:
     json.dump({"salt": base64.b64encode(b"invented-salt-16").decode()}, _f)
 PW = "invented-password"
 REG_PIN_N = 118
-REG_PIN = "32996e398b8c8fdcde463df15bdd5d577ac22e54246cd47c14ced8c7a104eb4b"   # python3 tests/desk_engine_smoke.py --pin
+REG_PIN = "0370c11b2203d1bd119c5753bfae21bc12b84158aa1495a44a8950d6b930ded2"   # python3 tests/desk_engine_smoke.py --pin
 
 
 def ok(cond, what):
@@ -726,6 +726,19 @@ def t_cli_and_workflow():
        and i_v < wf.index("engine_cli in-time --scan") < i_p1, "S2 check, seal, verify, time limit, push part 1, then part 2")
     dry = open(os.path.join(ROOT, ".github", "workflows", "desk_scan_dry.yml")).read()
     ok("scan --dry" in dry and "DESK_PASSWORD" not in dry and "--ledger" not in dry, "brief: the dry workflow writes no ledger")
+    i_rc = wf.index("engine_cli registry-check")
+    ok(i_rc < wf.index("args=(seal scan"), "round 2: desk_scan.yml runs registry-check BEFORE the sealing command")
+    ok("engine_cli registry-check" in dry and "|| echo" in dry.split("engine_cli registry-check")[1][:120]
+       and "DESK_JUDGE_STORE" in dry and "secrets.SCREENER_PASSWORD" in dry,
+       "round 2: the dry workflow runs registry-check without stopping and reads the judge's store")
+    reg0 = E.load_registry()
+    ok(E.registry_mismatch(reg0) == [], "round 2: registry-check passes on the registered code")
+    reg1 = copy.deepcopy(reg0)
+    reg1["entries"][0]["code"]["sha256"] = "0" * 64
+    ok(E.registry_mismatch(reg1) == [reg1["entries"][0]["id"]], "round 2: registry-check names an entry whose code differs")
+    rc_ = subprocess.run([sys.executable, "-m", "desks.engine_cli", "registry-check"], cwd=ROOT, capture_output=True, text=True)
+    ok(rc_.returncode == (1 if E.registry_mismatch(reg0) else 0) and "registry entries whose code differs" in rc_.stdout,
+       "round 2: registry-check through the command line (exit 1 on a difference)")
 
 
 def t_end_to_end():

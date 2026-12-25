@@ -60,14 +60,24 @@ jobs:
           restore-keys: |
             desk-feed-v2-
 
+      # the judge's store, read only (a token-less clone; the round stays open: the dry run reads with close=False)
+      - name: The judge's store (branch desk-judge-store), read only
+        run: |
+          git clone -q --single-branch --branch desk-judge-store "https://github.com/${{ github.repository }}.git" judge_store 2>/dev/null \
+            && echo "judge store: $(git -C judge_store rev-list --count HEAD) commits" || echo "judge store: none on origin"
+
       - name: Dry scan (counts only)
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
+          # the site password, ONLY to open the judge's store; a dry scan writes nothing anywhere
+          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
         run: |
           set -o pipefail
           echo "scan $SCAN_IN; panel files: $(ls cache/tri/panel 2>/dev/null | wc -l); feed outputs: $(ls cache/desks/feed/out 2>/dev/null | wc -l)" | tee scan.log
+          python -m desks.engine_cli registry-check 2>&1 | tee -a scan.log || echo "registry-check: code differs from the registry (the dry run goes on)" | tee -a scan.log
           python -m desks.engine_cli scan --dry --scan "$SCAN_IN" 2> "$RUNNER_TEMP/scan_err.log" | tee -a scan.log
           echo "error stream lines (not published): $(wc -l < "$RUNNER_TEMP/scan_err.log")" | tee -a scan.log
 

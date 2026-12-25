@@ -15,6 +15,7 @@
   python -m desks.engine_cli seal rekey [--ledger DIR]                          24.10: the site password changed
         (env DESK_PASSWORD = the new one, DESK_PASSWORD_OLD = the old one)
   python -m desks.engine_cli ledger-check [--ledger DIR] [--desk hardtech]     the hash chain, without the password
+  python -m desks.engine_cli registry-check     exit 1 when a code hash of desks/registry.json differs from its file
 
 Password: env DESK_PASSWORD (the site password; never printed). Everything printed holds counts only.
 The judgment outputs come from desks.judge.outputs_in_use(desk, scan) when that module exists; without it no J
@@ -33,7 +34,7 @@ from . import drivers as DR
 from . import figures as FG
 from . import ledger as LG
 
-VERSION = "engine-1.0.3"
+VERSION = "engine-1.0.4"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "desks", "registry.json")
 CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md")
@@ -95,6 +96,14 @@ def texts_frozen(registry):
     except ImportError:
         return False, "no judgment module"
     return J.frozen(registry, CHANGES)
+
+
+def registry_mismatch(registry, root=ROOT):
+    """ids of registry entries whose code file's sha256 differs from the file on disk now (or whose file is gone);
+    `registry-check` exits non-zero on any (round 2, the lead's answer 4: a sealing run starts only on registered
+    code; the engine itself refuses nothing, the manifest line registry_code_mismatch stays)"""
+    return [e["id"] for e in registry.get("entries") or [] if e.get("code")
+            and _sha_or_none(os.path.join(root, e["code"]["file"])) != e["code"]["sha256"]]
 
 
 class LookAhead(Exception):
@@ -200,7 +209,7 @@ class Inputs:
         except ImportError:
             return None
         root = os.environ.get(JUDGE_STORE_ENV) or ""
-        pw = os.environ.get("DESK_PASSWORD") or ""
+        pw = os.environ.get("DESK_SITE_PASSWORD") or os.environ.get("DESK_PASSWORD") or ""   # the same site password
         if not close and not (root and os.path.isdir(root) and pw):
             return None                           # a dry run without the store or the password reads no outputs
         if not root or not os.path.isdir(root):
@@ -947,6 +956,12 @@ def main(argv):
             for p in probs:
                 print("- " + p)
             return 1 if probs else 0
+        if cmd == "registry-check":
+            bad = registry_mismatch(load_registry())
+            files = sorted({e["code"]["file"] for e in load_registry()["entries"] if e["id"] in set(bad)})
+            print("registry entries whose code differs from the file on disk: %d%s" % (
+                len(bad), (" (files: %s)" % ", ".join(files)) if files else ""))
+            return 1 if bad else 0
         if cmd == "snapshot":
             with open(_arg(argv, "--out"), "w") as f:
                 json.dump(LG.snapshot(root), f)
