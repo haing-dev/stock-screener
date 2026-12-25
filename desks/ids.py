@@ -603,8 +603,9 @@ def old_counts(run):
     """counts only (status, spec 13.14, 13.16): old matches guarded without a request, old matches asked again in this
     run and what came back"""
     b = run.back
-    return {"guarded": len(run.guarded), "asked": len(run.old), "same": sum(1 for c in b if b[c] == run.old[c]),
-            "other company": sum(1 for c in b if b[c] and b[c] != run.old[c]),
+    return {"guarded": len(run.guarded), "asked": len(run.old),
+            "same": sum(1 for c in b if b[c] and _cik(b[c]) == _cik(run.old[c])),
+            "other company": sum(1 for c in b if b[c] and _cik(b[c]) != _cik(run.old[c])),
             "no company": sum(1 for c in b if not b[c]), "refused": sum(1 for c in run.old if c in run.refused),
             "no answer yet": sum(1 for c in run.old if c not in b and c not in run.refused)}
 

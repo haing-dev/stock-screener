@@ -2539,9 +2539,19 @@ def sc_132e_order(B):
             ok(stt["retried"] < 20, "re-read S5: the small budget ends inside the retries (%s)" % stt)
 
 
+def ic_132f_counts(B):
+    """re-read S6: old_counts compares company numbers through _cik() on both sides"""
+    run = B.I.LookupRun()
+    run.old = {"a": "0601", "b": "602", "c": "603", "d": "604"}
+    run.back = {"a": "601", "b": "00602", "c": "699", "d": None}
+    o = B.I.old_counts(run)
+    ok(o["same"] == 2 and o["other company"] == 1 and o["no company"] == 1,
+       "re-read S6: leading zeros do not make another company: %s" % o)
+
+
 SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry, sc_132e_order]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it, ic_131c_control,
-      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass, ic_132d_first_row]
+      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass, ic_132d_first_row, ic_132f_counts]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
       e2e_131_faults, e2e_132_transition, e2e_132_bounds, e2e_132_modes]
 REAL = Bundle(S, I, RUN)
@@ -2815,11 +2825,11 @@ SEC_MUT = [
     ('S47 13.13a no table checked before the cover page (as 1.3.1)', '    if not prim:\n        return "no cover page"',
      '    if not [n for n in xmls if n != prim]:\n        return UNREADABLE\n    if not prim:\n        return "no cover page"'),
     ('S48 13.13c a failed retry replaces the record', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
-     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str):\n                    write_gz(path, dict(old, why=st))\n                if not isinstance(st, str) and not st.get("unreadable"):'),
+     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str):\n                write_gz(path, dict(old, why=st))\n            if not isinstance(st, str) and not st.get("unreadable"):'),
     ('S49 13.13c a retry that finds no table replaces the record', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
      '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str):'),
     ('S50 13.13c two tries a run', '            st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):',
-     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str) or st.get("unreadable"):\n                    st = _read(net, cik, accn, fd)\n                if not isinstance(st, str) and not st.get("unreadable"):'),
+     '            st = _read(net, cik, accn, fd)\n            if isinstance(st, str) or st.get("unreadable"):\n                st = _read(net, cik, accn, fd)\n            if not isinstance(st, str) and not st.get("unreadable"):'),
     ('S51 13.13c a filing listed twice tried twice', 'if fault_record(old) and accn not in tried and time.time() <= deadline:',
      'if fault_record(old) and time.time() <= deadline:'),
     ('S52 13.13c a record stored in this run tried again in the same run', '        tried.add(accn)                                  # stored in this run: tried again only at a later run\n',
@@ -2965,7 +2975,7 @@ IDS_MUT = [
      "        self.why = word"),
     ("I76 S3 old matches asked again not noted", '        else:\n            run.old[c] = e0["cik"]',
      '        else:\n            pass'),
-    ("I77 S3 same company not compared", '"same": sum(1 for c in b if b[c] == run.old[c])', '"same": len(b)'),
+    ("I77 S3 same company not compared", '"same": sum(1 for c in b if b[c] and _cik(b[c]) == _cik(run.old[c]))', '"same": len(b)'),
     ("I78 S3 refused old matches not counted", '"refused": sum(1 for c in run.old if c in run.refused)', '"refused": 0'),
     ("I79 S3 guard count among stocks = all", '               and (not stock or (figi.get(c) or {}).get("ty") in F.STOCK_TYPES))',
      '               and True)'),
@@ -2999,6 +3009,8 @@ IDS_MUT = [
      '        if c in run.old:\n            continue                                     # decided once',
      '        if False:\n            continue                                     # decided once'),
     ("I94 P18 choice 10: the last row's name wins", "        cname.setdefault(_cik(k_), nm_)", "        cname[_cik(k_)] = nm_"),
+    ("I95 re-read S6 company numbers compared as text in old_counts",
+     '"same": sum(1 for c in b if b[c] and _cik(b[c]) == _cik(run.old[c]))', '"same": sum(1 for c in b if b[c] and b[c] == run.old[c])'),
 ]
 RUN_MUT = [
     ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
