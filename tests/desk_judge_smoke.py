@@ -737,6 +737,23 @@ def g_inuse():
     ok(u5["full_packs"] == [c0] and u5["decoy_label"] is None, "in use: full_packs and decoy_label for the engine")
     ok(J.outputs_in_use(J.DESK, "2027-08-31", store=st2, close=False)["seats"]["judge"] == {},
        "in use: without the round's packs nothing is in use")
+    # 24.21 (f) (merge): round_companies = companies with an output in use for any of the four seats, decoys never
+    held = set().union(*[set(v) for v in u["seats"].values()])
+    ok(u["round_companies"] == sorted(held) and len(held) == N_CO, "24.21 (f) round_companies: every company held")
+    ok(u5["round_companies"] == [c0], "24.21 (f) round_companies: one company held")
+    ok(J.outputs_in_use(J.DESK, "2027-08-31", store=st2, close=False)["round_companies"] == [],
+       "24.21 (f) round_companies: none without the round's packs")
+    st3 = new_store("inuse_decoy_only")
+    st3.write("%s/round/%s/packs.bin" % (J.DESK, RSCAN), {"packs": {c0: pk[c0]}, "builder_sha": "x"})
+    st3.write("%s/round/%s/out/d.bin" % (J.DESK, RSCAN), dict(rec("judge", c0, p0, RSCAN, J.iso(now)), seat="decoy"))
+    ok(J.outputs_in_use(J.DESK, RSCAN, store=st3, close=False)["round_companies"] == [],
+       "24.21 (f) a decoy output is never a company held for the round")
+    # the engine reads this result as it is (desks/engine_cli.py part 1, check (f))
+    from desks import engine_cli as EC
+    rd = set()
+    for sv in EC.SEATS.values():
+        rd |= set(u["seats"].get(sv) or {})
+    ok(rd == set(u["round_companies"]), "24.21 (f) the engine's read over its four seat names = the store's companies")
 
 
 # ----------------------------------------------------------------------------------------- G_DECOY: 22.19 reading
@@ -1179,6 +1196,9 @@ MUT = {
         ("rehearsal order by number", 'return sorted(rows, key=lambda r: PK.rehearsal_key(r["cik"]))', 'return sorted(rows, key=lambda r: int(r["cik"]))'),
         ("guard cap ignored", '            if total >= self.cap or self.n >= self.cap:', '            if False:'),
         ("no void for decoys", 'QUOTED = ("judge", "second", "decoy")', 'QUOTED = ("judge", "second")'),
+        ("round_companies left empty (merge)", '            held.add(cik)\n', ''),
+        ("frozen ignores a registry given as read (merge)", '    if isinstance(registry, dict):\n        reg = registry',
+         '    if isinstance(registry, dict):\n        reg = {}'),
     ]),
     "desks/judge_score.py": (["G_SCORE", "G_T008"], [
         ("stand-in kept as a return", 'and (len(v) < 2 or v[1] != "haircut")', ''),
