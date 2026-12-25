@@ -2487,9 +2487,25 @@ def ic_132c_second_pass(B):
            "15d (%s) pass 2 with names that would pass: asked, not passed without a request (%s, %s)" % (how, sent, o))
 
 
+def ic_132d_first_row(B):
+    """choice 10 (re-read S2/S4): a company number with several rows in the ticker file takes its FIRST row's name"""
+    x = V("700098A10")
+    for rows, passes in (((("XXX", ("605", "Zeta Widgets")), ("AAA", ("605", "Acme Holdings Inc"))), False),
+                         ((("AAA", ("605", "Acme Holdings Inc")), ("XXX", ("605", "Zeta Widgets"))), True)):
+        tick = dict(rows)
+        c = B.I.Cache(os.path.join(SCR, "fr_%d.jsonl" % next(_NB)), B.I.figi_final)
+        c.add([{"k": x, "d": "2025-01-01", "t": "AAA", "ty": "Common Stock", "nm": "ACME HOLDINGS", "cik": "605"}])
+        run = B.I.LookupRun()
+        B.I.resolve_figi([x], c, lambda body: [CONTROL_OK.get(j["idValue"]) or {"warning": "No identifier found."}
+                                               for j in body], tick, "2025-02-01", time.time() + 60, batch=(100, 0.0),
+                         run=run)
+        ok((x in run.guarded) == passes and (x in run.old) != passes,
+           "choice 10: the first row's name decides (%s first): guarded %s" % (rows[0][1][1], x in run.guarded))
+
+
 SC = [sc_sources, sc_index, sc_edgar, sc_131a_faults, sc_131b_prune, sc_131c_reader, sc_132a_index, sc_132b_retry]
 IC = [ic_cache, ic_figi, ic_profile, ic_split, ic_post_reasons, ic_check, ic_guard, ic_it, ic_131c_control,
-      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass]
+      ic_131d_final, ic_131e_guard, ic_131f_words, ic_131g_old, ic_131h_p4, ic_132c_second_pass, ic_132d_first_row]
 EC = [e2e_main, e2e_missing, e2e_poison, e2e_twopass, r_misc, r_131_panel, r_131b_limit, r_131c_panel_default, e2e_131_guard,
       e2e_131_faults, e2e_132_transition, e2e_132_bounds, e2e_132_modes]
 REAL = Bundle(S, I, RUN)
@@ -2943,6 +2959,7 @@ IDS_MUT = [
     ("I93 15d an old match that failed in pass 1 checked again in pass 2",
      '        if c in run.old:\n            continue                                     # decided once',
      '        if False:\n            continue                                     # decided once'),
+    ("I94 P18 choice 10: the last row's name wins", "        cname.setdefault(_cik(k_), nm_)", "        cname[_cik(k_)] = nm_"),
 ]
 RUN_MUT = [
     ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
