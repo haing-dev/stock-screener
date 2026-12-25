@@ -160,3 +160,10 @@ ruling at that time, not a person's choice). All in items 15 (d) and 17.
 - She does not need to approve it; she needs to be told.
 - Price of the safer rule: if the SEC's site, or our reader, misbehaves for weeks, there is no list rather
   than a short one that looks whole.
+
+## Lead's note, 2026-12-25 (not the referee's words)
+
+Section 5, item 4 of this note lists the transition case (f) (the company has left the SEC's ticker file) among the
+cases that keep the match. Item 14 of the registered text (section 2 above) says such a match is asked again and the
+answer stands as for a new identifier. The registered text holds and is what feed-1.3.2 builds; the independent
+re-read (REREAD_FEED_1.3.2_2026-12-25.md, part D) confirms it. In that case the match is lost and its signals stop.
