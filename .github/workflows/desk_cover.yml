@@ -14,6 +14,10 @@ on:
         description: "1 = also read the filings' text (SEC fetches), 0 = accounts only"
         required: false
         default: "1"
+      sec:
+        description: "1 = also count lines in the SEC's own company-facts files (one fetch per company)"
+        required: false
+        default: "0"
 
 concurrency:
   group: desk-cover
@@ -32,6 +36,7 @@ jobs:
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
       SCANS: ${{ github.event.inputs.scans }}
       DESK_COVER_TEXT: ${{ github.event.inputs.text }}
+      DESK_COVER_SEC: ${{ github.event.inputs.sec }}
     steps:
       - uses: actions/checkout@v4
 

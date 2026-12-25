@@ -106,6 +106,61 @@ def pair_duration(PL, sub, tags, scan):
     return False, False
 
 
+SEC_INST = dict(INST, **{"deferred revenue, all of it": [(G, "ContractWithCustomerLiability"), (G, "DeferredRevenue")]})
+SEC_DUR = {"research spending": DUR["research spending"], "gross profit": DUR["gross profit"]}
+
+
+def sec_sub(raw, scan):
+    """the SEC's company-facts file in the shape of the stored subset, keeping what was filed before the scan"""
+    out = {}
+    for tax, tags in ((raw or {}).get("facts") or {}).items():
+        for tag, body in tags.items():
+            for unit, ents in (body.get("units") or {}).items():
+                keep = [e for e in ents if e.get("val") is not None and (e.get("filed") or "9999") < scan]
+                if keep:
+                    out.setdefault(tax, {}).setdefault(tag, {})[unit] = keep
+    return {"facts": out}
+
+
+def sec_part(PL, say, rows, scan, sd, raw_of, growth_ok):
+    ic = {k: [0, 0] for k in SEC_INST}
+    dc = {k: [0, 0] for k in SEC_DUR}
+    n, book, inv_sg, either = 0, {"RPO": 0, "deferred revenue": 0}, 0, 0
+    for r in rows:
+        raw = raw_of(r["cik"])
+        if raw is None:
+            continue
+        n += 1
+        sub = sec_sub(raw, scan)
+        res = {}
+        for k, tags in SEC_INST.items():
+            a, b = pair_instant(instants(sub, tags), sd)
+            ic[k][0] += int(a)
+            ic[k][1] += int(b)
+            res[k] = b
+        for k, tags in SEC_DUR.items():
+            a, b = pair_duration(PL, sub, tags, sd)
+            dc[k][0] += int(a)
+            dc[k][1] += int(b)
+        if res["orders still to deliver (RPO)"]:
+            book["RPO"] += 1
+        elif res["deferred revenue"] or res["deferred revenue, all of it"]:
+            book["deferred revenue"] += 1
+        has_inv = bool(res["inventory"] and growth_ok.get(r["cik"]))
+        has_book = bool(res["orders still to deliver (RPO)"] or res["deferred revenue"] or res["deferred revenue, all of it"])
+        inv_sg += int(has_inv)
+        either += int(has_inv or (has_book and bool(growth_ok.get(r["cik"]))))
+    say("FROM THE SEC'S OWN COMPANY-FACTS FILES (every line a company files, quarterly reports included; filed before "
+        "the scan): read %d of %d" % (n, len(rows)))
+    say("balance-sheet lines (fresh newest value / also a year earlier): " + "; ".join(
+        "%s %d / %d" % (k, v[0], v[1]) for k, v in ic.items()))
+    say("quarterly lines (fresh newest quarter / also a year earlier): " + "; ".join(
+        "%s %d / %d" % (k, v[0], v[1]) for k, v in dc.items()))
+    say("order book as it could be formed (RPO at both dates, else deferred revenue at both dates): RPO %d, deferred "
+        "revenue %d; inventory at both dates and fresh sales growth %d; at least one of the two signals %d" % (
+            book["RPO"], book["deferred revenue"], inv_sg, either))
+
+
 def run(out_dir, scans):
     from triage import panel as PN
     from triage import paths as TP
@@ -123,6 +178,20 @@ def run(out_dir, scans):
     say("days between neighbouring scans: " + quart(gaps))
     scans = scans or ["2026-06-30", months[-1]]
     want_text = os.environ.get("DESK_COVER_TEXT", "1") != "0"
+    want_sec = os.environ.get("DESK_COVER_SEC", "0") == "1"
+    raws = {}
+
+    def raw_of(cik):
+        if cik not in raws:
+            from qs.config import load_config
+            from qs.sec import SECClient, FACTS_URL
+            if "client" not in raws:
+                raws["client"] = SECClient(load_config()["user_agent"], per_sec=4)
+            try:
+                raws[cik] = raws["client"].get_json(FACTS_URL.format(cik=int(cik)))
+            except Exception:  # noqa: BLE001
+                raws[cik] = None
+        return raws[cik]
     for day in scans:
         scan = PL.scan_at(day)
         if not scan:
@@ -155,7 +224,7 @@ def run(out_dir, scans):
         dc = {k: [0, 0] for k in DUR}
         age, qn, stale = [], 0, 0
         both = {"inventory and sales growth": 0, "deferred revenue or RPO, with a year earlier": 0}
-        subs = {}
+        subs, growth_ok = {}, {}
         for r in rows:
             try:
                 sub, cd = PL.company_data(r["cik"], scan)
@@ -181,6 +250,7 @@ def run(out_dir, scans):
                 if q:
                     age.append((sd - _d(q[-1][0])).days)
                 sg = fresh_q and q[-1][2] is not None
+                growth_ok[r["cik"]] = bool(sg)
                 qn += int(bool(sg))
                 res = {}
                 for k, tags in INST.items():
@@ -210,6 +280,8 @@ def run(out_dir, scans):
         say("quarterly lines (fresh newest quarter / also a year earlier): " + "; ".join(
             "%s %d / %d" % (k, v[0], v[1]) for k, v in dc.items()))
         say("pairs: " + "; ".join("%s %d" % kv for kv in both.items()))
+        if want_sec:
+            sec_part(PL, say, rows, scan, sd, raw_of, growth_ok)
         # ---- filing text
         if not want_text:
             continue
