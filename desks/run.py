@@ -138,6 +138,11 @@ def panel_and_desk(scan, loader=None):
 
 
 # ------------------------------------------------------------------------------------------------- the run
+def fault_limit(faults, r):
+    """spec 13.11 (a): over the limit, judged against the filings the form index listed (update_edgar's first value)"""
+    return r is not None and S.fault_over(faults, r[0])
+
+
 def load_store(paths, lo, Q, src):
     out = []
     for p in paths:
@@ -240,7 +245,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
                     unreadable_all += 1
                     unreadable += bool(st.get("filed") and d_end < st["filed"] <= scan)
                     faults += bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))
-            if r is not None and S.fault_over(faults, r[0]):
+            if fault_limit(faults, r):
                 missing.append("EDGAR filings left out for an unreachable reason or a read error: %d of %d listed" % (
                     faults, r[0]))
             for f in load_store(paths, lo, Q, "edgar"):
