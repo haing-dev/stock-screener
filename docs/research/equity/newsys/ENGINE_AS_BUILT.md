@@ -1,23 +1,24 @@
-# Desk engine and ledger: as built (engine-1.0.1, 2026-12-25)
+# Desk engine and ledger: as built (engine-1.0.2, 2026-12-25)
 
 engine-1.0.0 was built by the builder seat (Opus) from SYSTEM_REGISTRATION_v1.md (v1.6) sections 2-7, 16, 17.1, 17.2,
 17.4, 17.5, 18.2, 18.3, 19, 20, 21, 22.13-22.16 and 24. It was checked on a copy with three planted defects
-(/tmp/engine_check/CHECK_ENGINE_1.0.0.md: approved with corrections). engine-1.0.1 answers that check (section 6).
+(/tmp/engine_check/CHECK_ENGINE_1.0.0.md: approved with corrections). engine-1.0.1 answers that check (section 6);
+engine-1.0.2 carries out registration v1.7 (24.8 corrected, 24.19, 24.20, 24.21; section 7).
 Not run on real data: tests use invented data only; no return file of a real company was read.
 
 ## 1. Files (sha256, first 16 hex digits, at the commit that adds this text)
 | File | Lines | sha256 | What |
 |---|---|---|---|
-| desks/registry.json | 2,331 | bf7bd7dede65df98 | 118 starting entries (13 weighted), `frozen_texts` empty |
+| desks/registry.json | 2,331 | 436704979f3807ee | 118 starting entries (13 weighted), `frozen_texts` empty |
 | desks/combine.py | 148 | 47cb74954fb83b16 | section 6 with 16.4 and 20.7; section 5's passing-on |
-| desks/figures.py | 83 | d22a2b70bfd15e26 | section 20 from screens/ver.py (imported, unchanged) |
+| desks/figures.py | 84 | a0cbe7ddf51331e2 | section 20 from screens/ver.py (imported, unchanged) |
 | desks/drivers.py | 275 | ba9d425a4792dc1a | section 21 from the SEC company-facts file |
 | desks/book.py | 304 | 0f4123c4a51e8a14 | section 7, 17.1, 17.2, 17.4, 18.2, 22.15 halves, 24.2-24.4, 24.15-24.17 |
-| desks/ledger.py | 290 | 8af35cddeb440372 | ledger-1.0.1: layout, hash chain, verify_append, password change |
-| desks/engine_cli.py | 884 | cdcc2772cdccc87a | engine-1.0.1: inputs, part 1, part 2, restatements, gaps, scan not made, CLI |
-| .github/workflows/desk_scan.yml | 157 | fcc5bc26477c8908 | the sealing run, by hand, no schedule |
+| desks/ledger.py | 335 | 5b0c6eb4a8b31a44 | ledger-1.0.2: layout, limit day of 24.19, failed-try lines, hash chain, verify_append, password change |
+| desks/engine_cli.py | 969 | c3f7f63ad82402e9 | engine-1.0.2: inputs, checks of 24.21, part 1, part 2, restatements, gaps, scan not made, CLI |
+| .github/workflows/desk_scan.yml | 172 | 5991733a970c8b3f | the sealing run, by hand, no schedule |
 | .github/workflows/desk_scan_dry.yml | 92 | 68a53439cd56d0e0 | by hand, `scan --dry`, counts-only status to branch desk-scan-dry |
-| tests/desk_engine_smoke.py | 1,019 | 3911a35cadf454a0 | 212 checks before the planted faults, 278 in all; 60 planted-fault copies |
+| tests/desk_engine_smoke.py | 1,129 | 2623c719759946a1 | 238 checks before the planted faults, 307 in all; 63 planted-fault copies |
 Run `sha256sum` for the full hashes; the manifest of every scan carries them (24.13).
 
 ## 2. How to run
@@ -84,8 +85,8 @@ with the site password) or protected-branch settings on GitHub would close that;
 10. Feed: the panel's month-end scan day D reads the feed's output for `feed_day(D)` = the calendar month-end of
     D's month (`signals_<month-end>.json.gz`, checked against its manifest). The feed counts filings made on or before
     that day, so a 13F filed between a panel scan day that falls before the calendar month-end and that month-end is
-    counted (S9: OPEN, for the lead and a referee; the day is one named function, and the manifest prints
-    `scan_day` and `feed_day`). P1n = distinct pickers of `P1`; missing = 0. A real
+    counted (S9; the day is one named function, and the manifest prints
+    `scan_day` and `feed_day`). Settled by 24.20: the feed is read for t and stays so. P1n = distinct pickers of `P1`; missing = 0. A real
     scan refuses without the feed's output; a dry run reports purchases as not computed (weight to figures).
 11. Match scores of the live screens are computed with screens/run.py compute over the panel with the yield fixed at
     0.04: the recorded score (kan's quality place, ver's match) does not depend on the yield.
@@ -107,11 +108,9 @@ with the site password) or protected-branch settings on GitHub would close that;
 19. Part 1 holds no clear file besides the manifest; sealed files companies, lists, random_books, seats, feed.
 20. Restatement (24.14): the whole month is recomputed by 24.3 from the sealed own returns plus the newly own ones
     (fills of the group move with it); part name `part2-restated-<day>` (a second one the same day gets `-2`).
-21. Time limit of 24.7: "the next month-end scan day" is taken as the last weekday of the next month (holidays not
-    known at the run). OPEN (S1): for the first scan this refuses a seal on 2027-01-29 and 2027-01-30, while 24.8
-    names "sealed before 2027-01-31"; and `seal no-scan --scan 2026-12-31` would be accepted on 2027-01-29. A market
-    holiday on the last weekday makes the code's limit a day later than the panel's scan day. Left as built; a
-    referee rules before the first scan. The limit is checked when the run starts and again just before part 1 is
+21. WITHDRAWN in engine-1.0.2: the limit day is now registered (24.19) and built as written: the last day from
+    Monday to Friday of the calendar month after the scan day's month, moved back one such day when it is Good Friday
+    or the last Monday of May; in time before 00:00 UTC of that day; from then on only the 'no scan' manifest. The limit is checked when the run starts and again just before part 1 is
     written; 'sealed late' and the manifest's stamp use the time of writing (S10); the sealing workflow checks the
     limit once more right before the push. The stamp is still not the time the part reached origin (24.7): seconds
     to minutes earlier.
@@ -131,17 +130,14 @@ with the site password) or protected-branch settings on GitHub would close that;
 
 ### Choices that settle a number of a scan (S7: for the lead to log in CHANGES.md, with the scan day, before sealing)
 1 (divisor n), 4 (ties: larger company, then lower SEC number), 8 (22.15 applied also to the shadows' signals for
-their plain books), 10 (feed day = calendar month-end; S9 open), 12 (month-end scans = days after the 15th),
+their plain books), 10 (feed day = calendar month-end; now registered by 24.20), 12 (month-end scans = days after the 15th),
 13 (groups under 8; the half of larger companies takes the odd company), 14 (N rounded half up; at most N kept; no
 cap when N x 5% < 1), 15 (volatility 1.0 when no company has six months; median of an even count), 16 (a period
 with no own return refuses the month), 17 (drivers: sales line without the 2% fallback, nearest date within 6 days,
-S4's quarter-ends, positive sales for S3 and S4), 20 (a restated month recomputed whole by 24.3), 21 (time limit =
-last weekday of the next month; S1 open), and 11 (match scores at a fixed yield 0.04; recorded signals only).
+S4's quarter-ends, positive sales for S3 and S4), 20 (a restated month recomputed whole by 24.3), and 11 (match scores at a fixed yield 0.04; recorded signals only).
 
 ### Notes for the lead
-- S8 (open, for a referee): a scan is sealed even with no accounts read; the count of companies with accounts read
-  is now the clear manifest line `accounts_read` (and `counts.with a value` per figure composite), and the dry run's
-  status prints both. No refusal was added. At the rehearsal compare them with 20.11.
+- S8: settled by 24.21 (section 7).
 - S11: 24.2's "the periods join" test compares days that come from the Triage grid only (the return files carry no
   dates): it is a test of the grid, not of the files.
 - S12: desks/drivers.py has no guard around one company's file: one odd file stops the scan with an error (loud, so
@@ -177,3 +173,33 @@ later version.
   round; S5 password change; S6 restated manifest lines; S7 list above; S8 manifest line only; S9 feed day named and
   printed; S10 stamp at writing plus checks; S11 note; S12 fixed forms, no-scan checks, restatement at every run
   (`restate`, run by the workflow every time); S13 hashes and choices 13 and 21 corrected; S1 left open.
+
+## 7. Changes in engine-1.0.2 (registration v1.7)
+- 24.19: `ledger.next_month_end` = the last day from Monday to Friday of the month after the scan day's month, back
+  one such day on Good Friday (Gregorian Easter less two days) or the last Monday of May. Tested: 2026-12-31 ->
+  2027-01-29, 2027-04-30 -> 2027-05-28, 2029-02-28 -> 2029-03-29, 2024-02-29 -> 2024-03-28; in time up to 23:59:59
+  UTC of the day before; a 'no scan' record is refused on the eve and accepted from 00:00 UTC. The run reads its
+  clock at the start, again just before writing, and the workflow once more (`in-time`) just before it pushes.
+- 24.20: the manifest of part 1 carries `scan_day` (D), `feed_day` (t), `entry_day`, and `filings_after_scan_day`:
+  when t is later than D, the number of distinct filings (manager, quarter-end) dated after D behind the NEW1
+  purchases of the desk's companies that run at t (12-month form, read from the feed's events.json.gz); when t = D
+  the line says so. The guard is check (g).
+- 24.21: part 1 reads everything first (panel, the twelve months' return files and volatility, accounts and forms,
+  company-facts files, the feed's output, the judge's outputs), counts, and runs checks (a) to (g) before any
+  signal value, score, list or weight is computed (`part1_checks`; numbers: four fifths, first scan at least 82 =
+  `FIRST_MIN`, else half of the last scan made). Part 2: every period file there and joined, and four fifths with an
+  own return in each period. A failed check raises CheckFailed: nothing is written into the scan's folder; one
+  clear line is written at `<desk>/tries/<scan>/<part>_<time>_<run>.json` (the check, the counts of every check up
+  to it, the time, the run); the workflow pushes it (no force). The scan's manifest carries `checks` (the counts of
+  every check) and `earlier_failed_checks` (the lines of earlier tries) beside `earlier_tries`. The dry run reports
+  a failed check and writes nothing. Without the feed's output a run fails check (d), dry or not; without accounts
+  check (b). No weight is passed on because an input was not read.
+- Check (f) reads `round_companies` from the judgment module's result (the companies the judge's store holds for
+  the round); when the module does not give it, the count is "not given" and the check cannot fail. To reconcile
+  at the merge.
+- The judge's store: one named setting, env DESK_JUDGE_STORE in .github/workflows/desk_scan.yml.
+- Planted faults added: a check moved after the scores are computed; four fifths turned into "more than none"; a
+  'no scan' manifest accepted a day early (the feed read for the scan day was already planted).
+- Registry code hashes and the test's pin written once more at the end.
+- The test's invented cache writes gzip files with a fixed header time (a part-1 comparison failed once when two
+  copies were written in different seconds: the panel file's hash differed, not the engine).

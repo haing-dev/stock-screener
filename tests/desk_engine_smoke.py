@@ -420,6 +420,12 @@ DESK = [str(900101 + i) for i in range(30)]
 OTHER = {"900201": "2834", "900202": "3674", "900203": "3674"}
 
 
+def gzw(path, obj):
+    """gzip with a fixed time in its header, so that the same content has the same sha256 whenever it is written"""
+    with open(path, "wb") as f:
+        f.write(gzip.compress(json.dumps(obj).encode(), mtime=0))
+
+
 def h01(*a):
     return int(hashlib.sha256("|".join(map(str, a)).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
@@ -464,8 +470,7 @@ class Fake:
         for g in self._grid:
             pd = os.path.join(self.base, "panel")
             os.makedirs(pd, exist_ok=True)
-            with gzip.open(os.path.join(pd, g["ym"] + ".json.gz"), "wt") as f:
-                json.dump({"ym": g["ym"], "d": g["d"], "e": g["e"], "companies": self.companies(g["ym"])}, f)
+            gzw(os.path.join(pd, g["ym"] + ".json.gz"), {"ym": g["ym"], "d": g["d"], "e": g["e"], "companies": self.companies(g["ym"])})
         rd = os.path.join(self.base, "returns")
         os.makedirs(rd, exist_ok=True)
         idx = {}
@@ -483,11 +488,9 @@ class Fake:
                         r.pop(c, None)
                     else:
                         r[c] = val
-            with gzip.open(os.path.join(rd, g["ym"] + ".json.gz"), "wt") as f:
-                json.dump(r, f)
+            gzw(os.path.join(rd, g["ym"] + ".json.gz"), r)
             idx[g["ym"]] = {"SPY": 0.01, "IWM": 0.005}
-        with gzip.open(os.path.join(rd, "index.json.gz"), "wt") as f:
-            json.dump(idx, f)
+        gzw(os.path.join(rd, "index.json.gz"), idx)
 
     def panel_path(self, scan):
         return os.path.join(self.base, "panel", scan + ".json.gz")
