@@ -1653,7 +1653,10 @@ def ic_131c_control(B):
                 return control_answer(body)
             return [{"error": "Invalid idValue format"} for _ in body]
         st = {}
-        B.I.resolve_figi(r2, c, post, {}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+        try:
+            B.I.resolve_figi(r2, c, post, {}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+        except Exception as ex:                          # noqa: BLE001 - a crash is the failure this case looks for
+            ok(False, "S6 a control answer of another shape crashed the run: %s" % type(ex).__name__)
         return c, st
     c, st = run_with(lambda body: [CONTROL_OK[j["idValue"]] for j in body])
     ok(not st.get("why") and all(c.refusals(x) == 1 for x in r2), "13.11c both controls answered: recorded")
@@ -1684,8 +1687,11 @@ def ic_131c_control(B):
                       ("data an object", {"data": {"ticker": "X"}}), ("a ticker that is a number", {"data": [{"ticker": 5}]})):
         c = B.I.Cache(os.path.join(SCR, "cs_%d.jsonl" % next(_NB)), B.I.figi_final)
         st = {}
-        B.I.resolve_figi(r2, c, lambda body, bad=bad: [CONTROL_OK.get(j["idValue"]) or bad for j in body], {"X": ("1", "X")},
-                         "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+        try:
+            B.I.resolve_figi(r2, c, lambda body, bad=bad: [CONTROL_OK.get(j["idValue"]) or bad for j in body],
+                             {"X": ("1", "X")}, "2025-01-01", time.time() + 60, batch=(7, 0.0), stop=st)
+        except Exception as ex:                          # noqa: BLE001 - a crash is the failure this case looks for
+            ok(False, "S6 an answer of another shape (%s) crashed the look-ups: %s" % (what, type(ex).__name__))
         ok(not st.get("why") and all(c.refusals(x) == 1 and not c.get(x).get("final") and not c.get(x).get("cik")
                                      for x in r2) and st.get("words") == {"not an object": 2},
            "S6 an identifier answered in another shape (%s): a refusal, never a crash, never final (%s)" % (what, st))
@@ -1785,6 +1791,10 @@ def ic_131e_guard(B):
     c.add([{"k": V("Q00075A10"), "d": "2025-01-01", "t": "QQ", "ty": "Common Stock", "nm": "", "cik": None,
             "it": "ID_CINS", "ng": 1, "nf": True}])
     lc = B.I.letter_counts([V("Q00075A10")], c, set(), "2025-01-02")
+    c.add([{"k": V("700076A10"), "d": "2025-01-01", "t": "EE", "ty": "ETP", "nm": "", "cik": None, "it": "ID_CUSIP",
+            "ng": 1, "nf": True}])
+    ok(B.I.guard_count([b, V("700076A10")], c.d) == 2 and B.I.guard_count([b, V("700076A10")], c.d, stock=True) == 1,
+       "S3/S4c guard refusals counted in all and among stock security types")
     ok(lc == {"Q": [1, 0, 0, 1, 0]}, "13.12 letter counts: a guard refusal is unknown: %s" % lc)
     ans[b] = {"data": [{"ticker": "BBB", "securityType": "Common Stock", "name": "BOLT FOODS INC"}]}
     B.I.resolve_figi([b], c, post, tick, "2025-01-31", time.time() + 60, batch=(100, 0.0), issuer=issuer)
@@ -2276,6 +2286,14 @@ SEC_MUT = [
      "fails = {a: v for a, v in fails.items() if a not in have}",
      "fails = {a: v for a, v in fails.items() if a in {x for _, x, _ in todo}}"),
     ("S34 13.11b never pruned", "fails = {a: v for a, v in fails.items() if a not in have}", "fails = dict(fails)"),
+    ("S35 N21 a retry that finds no table replaces the record", '                if not isinstance(st, str) and not st.get("unreadable"):',
+     '                if not isinstance(st, str):'),
+    ("S36 N28 a stored record tried again after the budget's end",
+     'str(old.get("why") or "").endswith("unreachable") and time.time() <= deadline:',
+     'str(old.get("why") or "").endswith("unreachable"):'),
+    ("S37 E08 no cover page stored at once", '        return "no cover page"', '        return UNREADABLE'),
+    ("S38 E11 a malformed table stored at once", '            return "table not readable"', '            return UNREADABLE'),
+    ("S39 read error stored under another word", '        return "read error"', '        return "error while reading"'),
 ]
 IDS_MUT = [
     ("I01 a later match replaces the first", "if e.get(\"err\") or (cur is not None and self.final(cur)):",
@@ -2383,6 +2401,35 @@ IDS_MUT = [
      "            if isinstance(res, list) and len(res) == len(CONTROL) and any("),
     ("I64 13.11c answer count not checked", "            if isinstance(res, list) and len(res) == len(CONTROL) and all(",
      "            if isinstance(res, list) and len(res) >= 1 and all("),
+    ("I65 M1 words of one or two characters dropped", '    return set(_norm_name(s or "").split())',
+     '    return {w for w in _norm_name(s or "").split() if len(w) > 2}'),
+    ("I66 G2 words of one character dropped", '    return set(_norm_name(s or "").split())',
+     '    return {w for w in _norm_name(s or "").split() if len(w) > 1}'),
+    ("I67 G3 words cut to four characters", '    return set(_norm_name(s or "").split())',
+     '    return {w[:4] for w in _norm_name(s or "").split()}'),
+    ("I68 G8 OpenFIGI's empty name replaced by the company's", "name_guard(hit[1], (issuer or {}).get(c, ()), nm)",
+     "name_guard(hit[1], (issuer or {}).get(c, ()), nm or hit[1])"),
+    ("I69 T1 an answer without a company does not replace an old match",
+     '        if e.get("err") or (cur is not None and self.final(cur)):',
+     '        if e.get("err") or (cur is not None and (self.final(cur) or (cur.get("cik") and not cur.get("ng") and not e.get("cik")))):'),
+    ("I70 C1 a control with data but no ticker counts", 'isinstance(r, dict) and not r.get("error") and pick(r)[0] for r in res)',
+     'isinstance(r, dict) and not r.get("error") and r.get("data") for r in res)'),
+    ("I71 S6 shape not checked for an identifier", '            if not shape_ok(r):\n                refuse(c, "not an object")',
+     '            if False:\n                refuse(c, "not an object")'),
+    ("I72 S6 data elements not checked", "    return isinstance(data, list) and all(", "    return isinstance(data, list) or all("),
+    ("I73 S6 field types not checked", "        isinstance(d, dict) and all(isinstance(d.get(f), str) or d.get(f) is None",
+     "        isinstance(d, dict) and all(True"),
+    ("I74 N12 a recorded refusal dated with the old answer's day",
+     '                cache.add([{"k": c, "d": today, "t": "", "ty": "", "nm": "", "cik": None, "it": id_type(c),',
+     '                cache.add([{"k": c, "d": (cache.get(c) or {}).get("d") or today, "t": "", "ty": "", "nm": "", "cik": None, "it": id_type(c),'),
+    ("I75 N08 a later stop word replaces the first", "        if self.why is None:\n            self.why = word",
+     "        self.why = word"),
+    ("I76 S3 old matches not noted", '        if e0.get("cik") and not e0.get("ng") and c not in run.old:',
+     '        if False:'),
+    ("I77 S3 same company not compared", '"same": sum(1 for c in b if b[c] == run.old[c])', '"same": len(b)'),
+    ("I78 S3 refused old matches not counted", '"refused": sum(1 for c in run.old if c in run.refused)', '"refused": 0'),
+    ("I79 S3 guard count among stocks = all", '               and (not stock or (figi.get(c) or {}).get("ty") in F.STOCK_TYPES))',
+     '               and True)'),
 ]
 RUN_MUT = [
     ("R01 EDGAR candidates: 5 passes", "if n >= F.CAND_MIN}", "if n >= F.CAND_MIN - 1}"),
@@ -2446,6 +2493,31 @@ RUN_MUT = [
      "    return (load(yms[0]) or {}).get(\"companies\") if yms else None"),
     ("R39 panel: scan day itself left out", "    yms = [m for m in months() if m <= scan]",
      "    yms = [m for m in months() if m < scan]"),
+    ("R40 M2 every name of the filing given to each identifier",
+     "                for c, n in zip(f.cusips, f.names):\n                    issuer[c].add(n)",
+     "                for c in f.cusips:\n                    issuer[c].update(f.names)"),
+    ("R41 M3 the month text handed to panel_companies", "panel_companies(scan, PN.months, PN.load)",
+     "panel_companies(scan[:7], PN.months, PN.load)"),
+    ("R42 N1 names as filed from data-set filings only", "        for f in fs:\n            if f.kept:\n                for c, n in zip(",
+     "        for f in fs:\n            if f.kept and f.src == 'ds':\n                for c, n in zip("),
+    ("R43 N2 only the first name as filed kept", "                    issuer[c].add(n)", "                    issuer[c] = issuer[c] or {n}"),
+    ("R44 E6 share of the filings read now", "    return r is not None and S.fault_over(faults, r[0])",
+     "    return r is not None and S.fault_over(faults, r[1])"),
+    ("R45 E7 share of the filings still to read", "    return r is not None and S.fault_over(faults, r[0])",
+     "    return r is not None and S.fault_over(faults, r[2])"),
+    ("R46 E12 share bound off where applied", "    return r is not None and S.fault_over(faults, r[0])",
+     "    return r is not None and S.fault_over(faults, 0)"),
+    ("R47 E8 a fault filed on the scan day not counted", 'd_end < st["filed"] <= scan and S.fault_record(st))',
+     'd_end < st["filed"] < scan and S.fault_record(st))'),
+    ("R48 E9 a fault filed on the data sets' last day counted", 'd_end < st["filed"] <= scan and S.fault_record(st))',
+     'd_end <= st["filed"] <= scan and S.fault_record(st))'),
+    ("R49 limit line without the EDGAR step", '        L.append("  of this scan\'s EDGAR days, left out for an unreachable reason or a read error: %s (limit: more "',
+     '    if True:\n        L.append("  of this scan\'s EDGAR days, left out for an unreachable reason or a read error: %s (limit: more "'),
+    ("R50 U02 not readable by scan without its upper end", 'unreadable += bool(st.get("filed") and d_end < st["filed"] <= scan)',
+     'unreadable += bool(st.get("filed") and d_end < st["filed"])'),
+    ("R51 S3 stocks matched not in the status", '    L.append("identifiers matched to a stock now: %s" % i.get("stock_matched", "-"))',
+     '    pass'),
+    ("R52 S3 old matches not in the status", '    if o.get("asked"):\n        L.append(', '    if False:\n        L.append('),
 ]
 
 
