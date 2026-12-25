@@ -205,6 +205,22 @@ def rows_at(scan=STAND):
     return rows
 
 
+LAG_I = 60                                    # an extra invented company (outside rows_at): its last 10-Q's facts lag
+
+
+def lag_company(i):
+    """Company i with the facts of the quarter that ends 2026-06-30 left out of its company-facts file (the facts
+    lag the filing); its 10-Q for that quarter and the 10-Q's text are filed as usual. -> its panel row."""
+    make_company(i)
+    p = os.path.join(FX, "data.sec.gov", "api", "xbrl", "companyfacts", "CIK%010d.json" % cik_of(i))
+    cf = json.load(open(p))
+    for t, u in cf["facts"]["us-gaap"].items():
+        u["units"]["USD"] = [e for e in u["units"]["USD"] if e["end"] != "2026-06-30"]
+    write(p, json.dumps(cf))
+    return {"cik": str(cik_of(i)), "tk": "TK%d" % i, "nm": "Invented Devices %d Inc" % i, "sic": "3674",
+            "grp": "Communications equipment, components and semiconductors", "mc": 1e9, "dd": 0.0}
+
+
 def new_sf(min_fetched="2000-01-01"):
     from qs.sec import SECClient
     return SF.SecFacts(os.path.join(TMP, "seccache_%d" % time.time_ns()), min_fetched=min_fetched,
@@ -338,6 +354,18 @@ def g_packs():
     t4 = [x if x[0] != "2025-06-30" else ("2025-06-21", 1, 0.1, 0.2, 0.1) for x in t]
     ok(PK.chance_info(t4, ["2025-12-31"])["margin"], "22.5 274 days within 10 (inside)")
     ok(P["7700001"]["info"]["accel"] == P["7700001"]["info"]["margin"] is True, "22.5 the three packs carry the same lines")
+    # 22.5 through build: a 10-Q newer than the table (its facts not yet in the company-facts file) is compared too
+    lag = lag_company(LAG_I)
+    pl = PK.build(lag, "2026-08-31", new_sf())
+    ok(pl["texts"]["full"] is not None and "10-Q, period ended 2026-06-30" in pl["texts"]["full"] and
+       "Newest quarter in the accounts: ends 2026-03-31." in pl["texts"]["full"],
+       "22.5 case: 10-Q of 2026-06-30 excerpted, table ends 2026-03-31")
+    ok(not pl["info"]["accel"] and not pl["info"]["margin"] and "Sales chance: not asked." in pl["texts"]["full"] and
+       "Margin chance: not asked." in pl["texts"]["full"],
+       "22.5 a 10-Q newer than the table: the chances are not asked (the 10-Q's period end, not the 10-K's)")
+    pq = PK.build(rows[1], "2026-08-31", sf)
+    ok(pq["info"]["accel"] and "10-Q, period ended 2026-06-30" in pq["texts"]["full"],
+       "22.5 the same 10-Q with its quarter in the table: asked")
     # 22.6
     again = PK.build(rows[1], STAND, new_sf())
     ok(again["sha"] == cok["sha"], "22.6 the same files give the same packs")
@@ -541,6 +569,40 @@ def g_carry():
     del cl2
 
 
+CLOCK = {}                                   # the clock a round is started with in the tests (set with the grid)
+
+
+def fake_pack(cik):
+    head = "# Fake Devices %s (FK%s)\n\nIndustry group: Invented" % (cik, cik)
+    ln = "Newest quarter in the accounts: ends 2027-03-31.\nSales chance: not asked.\nMargin chance: not asked."
+    fig = "## Figures as filed\n\n### Annual\n- FY2026: sales 1"
+    ex = "## Report excerpts\n\n### Business (opening), 10-K, period ended 2026-12-31\n" + " ".join(words(cik, 80))
+    parts = {"header": head, "lines": ln, "figures": fig, "excerpts": ex}
+    texts = {"name": head + "\n\n" + ln + "\n", "figures": head + "\n\n" + ln + "\n\n" + fig + "\n",
+             "full": head + "\n\n" + ln + "\n\n" + fig + "\n\n" + ex + "\n"}
+    return {"cik": cik, "parts": parts, "texts": texts, "sha": {k: PK.sha(v) for k, v in texts.items()},
+            "info": {"accel": False, "margin": False}}
+
+
+def prefill_round(st, scan, n):
+    """A store in which the round of `scan` has packs for n invented companies with a full pack and a valid output
+    of the judge, both shadows and the second judge (by 22.12) for each: only the decoys are left to call."""
+    ciks = [str(8800000 + k) for k in range(n)]
+    packs = {c: fake_pack(c) for c in ciks}
+    st.write("%s/round/%s/packs.bin" % (J.DESK, scan), {"scan": scan, "purpose": "round", "builder": PK.VERSION,
+                                                        "builder_sha": PK.code_sha(), "built": T(scan + "T23:00:00"),
+                                                        "rows": [{"cik": c} for c in ciks], "packs": packs})
+    ended = T(scan + "T23:30:00")
+    for c in ciks:
+        for seat, kind in (("judge", "full"), ("name", "name"), ("figures", "figures"), ("second", "full")):
+            if seat == "second" and not PK.second_pick(scan, c):
+                continue
+            sh = packs[c]["sha"][kind]
+            st.write("%s/round/%s/out/%s.bin" % (J.DESK, scan, J.out_id("round", scan, seat, c, sh, 1)),
+                     rec(seat, c, sh, scan, ended))
+    return packs
+
+
 # ----------------------------------------------------------------------------------------- G_ROUND: 22.11-22.13, 22.19, 22.22, 22.23
 def g_round():
     sd = stub_env("ok")
@@ -685,6 +747,16 @@ def g_round():
         ok(False, "22.21 no live round before the texts are frozen")
     except SystemExit:
         ok(True, "22.21 no live round before the texts are frozen")
+    # 22.19 "rounded up": rounds with 87 and 146 full packs judged afresh (nearest would give 4 and 7)
+    for n_af, want in ((87, 5), (146, 8)):
+        stn = new_store("round_dec%d" % n_af)
+        prefill_round(stn, RSCAN, n_af)
+        set_mode(sd, "ok")
+        J.run_round(stn, RSCAN, sf, rows=[], require_frozen=False, log=lambda *a: None, **CLOCK)
+        rr = stn.outputs(J.DESK, "round", RSCAN)
+        nd = len({r["cik"] for r in rr if r["seat"] == "decoy"})
+        ok(len({r["cik"] for r in rr if r["seat"] == "judge"}) == n_af and nd == want,
+           "22.19 decoys = 5%% of %d judged afresh, rounded up = %d (made %d)" % (n_af, want, nd))
     # 22.19: count of decoys, fewer when fewer than twice that many are eligible
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(100)], 6)) == 6, "22.19 k decoys")
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(9)], 6)) == 4, "22.19 fewer only when fewer than 2k eligible")
@@ -938,6 +1010,10 @@ def g_score():
     ok(not JS.t008_allowed(None, "2027-01-30", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-31")
     ok(JS.t008_allowed(None, "2027-01-31", rf, rows)[0], "23.4 allowed from 2027-01-31")
     led = os.path.join(TMP, "ledger")
+    os.makedirs(os.path.join(led, "hardtech", "2026-12-31", "part1"))
+    write(os.path.join(led, "hardtech", "2026-12-31", "part1", "scores.bin"), b"x")
+    ok(not JS.t008_allowed(led, "2027-01-05", rf, rows)[0],
+       "23.4 a part1 folder without its manifest is not sealed: refused (24.7, 24.13)")
     write(os.path.join(led, "hardtech", "2026-12-31", "part1", "manifest.json"), "{}")
     ok(JS.t008_allowed(led, "2027-01-05", rf, rows)[0], "23.4 allowed once part 1 of 2026-12-31 is sealed")
     # 22.17 chances
@@ -1136,6 +1212,8 @@ MUT = {
         ("second judge 1 in 4", 'int(order_key("second", scan, cik), 16) % 5 == 0', 'int(order_key("second", scan, cik), 16) % 4 == 0'),
         ("halves: smaller half takes the odd", 'k = (len(rows) + 1) // 2', 'k = len(rows) // 2'),
         ("desk price floor 4", 'r["px"] < 5', 'r["px"] < 4'),
+        ("10-Q period end not compared (check M1)", '                    ends.append(tenq[4] or None)',
+         '                    ends.append(tenk[4] or None)'),
         ("scan day in the header", 'head = plain(header(name, row.get("tk"), row.get("grp")))',
          'head = plain(header(name, row.get("tk"), row.get("grp")) + " " + scan)'),
     ]),
@@ -1165,6 +1243,8 @@ MUT = {
         ("seat identity ignores the brief", 'and r["model_seat"] == ident["model"] and r["brief_sha"] == ident["brief_sha"]',
          'and r["model_seat"] == ident["model"]'),
         ("decoy minimum 3", 'DECOY_SHARE, DECOY_MIN = 0.05, 4', 'DECOY_SHARE, DECOY_MIN = 0.05, 3'),
+        ("decoys rounded to the nearest (check M2)", 'k = max(int(math.ceil(DECOY_SHARE * len(af) - 1e-9)), DECOY_MIN)',
+         'k = max(int(DECOY_SHARE * len(af) + 0.5), DECOY_MIN)'),
         ("decoys paired in reverse", 'return [(el[i], el[k + i]) for i in range(k)]', 'return [(el[k + i], el[i]) for i in range(k)]'),
         ("reading points 20, 40, 60", 'READ_AT = (20, 40, 80)', 'READ_AT = (20, 40, 60)'),
         ("flag without the interval", 'and lo is not None and lo > 0', ''),
@@ -1187,6 +1267,8 @@ MUT = {
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
         ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
+        ("a part1 folder counts as sealed (check S3b)", 'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))',
+         'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1"))'),
         ("eight scans for chances", 'CHANCE_SCANS = 7', 'CHANCE_SCANS = 8'),
         ("chance outcome on or before the scan", '        if u > today:', '        if u > "9999":'),
         ("excess against the desk", '    return {c: v - sum(by[g[c]]) / len(by[g[c]]) for c, v in ret.items()}',
