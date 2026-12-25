@@ -209,12 +209,18 @@ def run(args, e, timeout=900):
     return r.returncode, r.stdout, r.stderr
 
 
-def engine(args, e, now):
-    """the real desks.engine_cli main() with the arguments, the clock of desks.ledger and desks.judge set to now"""
+def engine(args, e, now, fixtures_env=False):
+    """the real desks.engine_cli main() with the arguments, the clock of desks.ledger and desks.judge set to now. A
+    sealing run refuses SCREENER_FIXTURES (round 3): the wrapper takes it out of the environment and hands the saved
+    SEC answers to the engine's company-facts reader itself (fixtures_env=True keeps it, to test the refusal)"""
+    e = dict(e)
+    fx = e.get("SCREENER_FIXTURES") if fixtures_env else e.pop("SCREENER_FIXTURES", None)
     code = ("import sys; from datetime import datetime, timezone; import desks.ledger as L; import desks.judge as J; "
             "L.now_utc = lambda: %r; J.utc_now = lambda: datetime.strptime(%r, '%%Y-%%m-%%dT%%H:%%M:%%SZ')"
-            ".replace(tzinfo=timezone.utc); import desks.engine_cli as E; sys.exit(E.main(['desks.engine_cli'] + "
-            "sys.argv[1:]))" % (now, now))
+            ".replace(tzinfo=timezone.utc); import desks.engine_cli as E; import desks.drivers as DR; "
+            "from qs.sec import SECClient; _c = SECClient('e2e test@example.com', fixtures_dir=%r); "
+            "E.Inputs.company_facts = lambda self, cik: DR.fetch(cik, _c); "
+            "sys.exit(E.main(['desks.engine_cli'] + sys.argv[1:]))" % (now, now, fx))
     return run(["-c", code] + args, e)
 
 
@@ -316,6 +322,9 @@ def main():
     ok(rc == 0, "the engine's dry scan runs on the merged inputs (%s)" % (out[-400:] + err[-400:] if rc else ""))
     ok(not os.path.exists(os.path.join(TMP, "store", "hardtech", "round", D1, "close.bin")),
        "22.11 a dry run does not close the round")
+    rc, out, err = engine(["seal", "scan", "--scan", D1, "--ledger", ledger, "--first"], e, NOW1, fixtures_env=True)
+    ok(rc != 0 and "SCREENER_FIXTURES" in out and not os.path.exists(os.path.join(ledger, "hardtech")),
+       "round 3 (S7) a sealing run refuses when the test hook SCREENER_FIXTURES is set")
     rc, out, err = engine(["seal", "scan", "--scan", D1, "--ledger", ledger, "--first"], e, NOW1)
     ok(rc == 0 and "part 1 written" in out, "24.7 the first scan is sealed (%s)" % (out[-400:] + err[-400:] if rc else ""))
     ok(os.path.exists(os.path.join(TMP, "store", "hardtech", "round", D1, "close.bin")),

@@ -1,6 +1,27 @@
 {
  "registry": "desks signal registry (SYSTEM_REGISTRATION_v1.md section 4); append-only: no entry is edited or deleted",
  "frozen_texts": {},
+ "code_files_note": "round 3: every desks file a sealing run or a round uses to make a number or a record; `python -m desks.engine_cli registry-check` compares each sha256 with the file",
+ "code_files": {
+  "desks/ai.py": "b5c0d9337bdb27da3f5daff3e80e4b38c226ddd0e0329a1335e807b0dcbd3668",
+  "desks/book.py": "0f4123c4a51e8a144e78e9d5ea4c35aca67295e10e947ddb5138c2684ae915c1",
+  "desks/combine.py": "47cb74954fb83b165713ccb53a988fb0ce6e4d23ba40209f77b0e412333b084b",
+  "desks/days.py": "09c5944053378368e044fd141bdf521d5f565f535f2d7d1ea844a67d4aaa914c",
+  "desks/drivers.py": "23d52878e42a6ff4f846441e7ab5546ec92ffa2bfe73b8879cee8db9845309a5",
+  "desks/engine_cli.py": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f",
+  "desks/feed.py": "630b96c6dfe538c5beef75100198f87e9f965af9c6faffad993632bc0933e9df",
+  "desks/figures.py": "60149c1bd615952eda77fbef30255ac0bb6678bca3ec49276cc6c870dcbafce7",
+  "desks/ids.py": "76477af9be992dab3c3d7a24d6b4afbcf549ed8fe3486c314de092e224bf90fe",
+  "desks/judge.py": "b2c505d0cc5f8ea16dd5b40385721be6a4c15c8caa5bba7c3768e3fa008f5b2c",
+  "desks/judge_cli.py": "4450058e102208c808ec1203ff63a5c5066b995edb19dc5a37c38befb50a9616",
+  "desks/judge_score.py": "a338831ef80e75212ff4197010cc3f97c9e5c10d122616d142fb4672a131c8fd",
+  "desks/ledger.py": "5b0c6eb4a8b31a44ba327c87f76c58f6b885f00e1f99b225bf8ed30249c03bdf",
+  "desks/members.py": "05d755bddd268ddda900471392892ace4957c35c72f47febf963a776efd8487b",
+  "desks/packs.py": "3d63b9ac780703a5a61c5d74d924a449ddbe8cd523cb48bdfea279ffdfc5c184",
+  "desks/run.py": "e2093fd4d4e95dca4da655a7ed9cc896c2a06c0fa306f7a4eec341632e314abc",
+  "desks/sec13f.py": "16f32a263679d7d4c17e16e26a1d17e754dd8753323d4f4480340af15a9aa5e9",
+  "desks/secfacts.py": "34b447d22fda2aaa9b0f311e037eba5db7a4bb026d8de5d94af75867b8ec50c6"
+ },
  "entries": [
   {
    "id": "P1n",
@@ -261,7 +282,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -299,7 +320,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -337,7 +358,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -375,7 +396,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -413,7 +434,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -451,7 +472,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -470,7 +491,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -489,7 +510,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -508,7 +529,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -527,7 +548,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "build_part1",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -1000,7 +1021,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1019,7 +1040,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1038,7 +1059,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1057,7 +1078,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1076,7 +1097,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1095,7 +1116,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1114,7 +1135,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1133,7 +1154,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1152,7 +1173,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1171,7 +1192,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1190,7 +1211,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1209,7 +1230,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1228,7 +1249,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1247,7 +1268,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1266,7 +1287,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1285,7 +1306,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1304,7 +1325,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1323,7 +1344,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1342,7 +1363,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1361,7 +1382,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1380,7 +1401,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1399,7 +1420,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1418,7 +1439,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1437,7 +1458,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1456,7 +1477,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1475,7 +1496,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1494,7 +1515,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1513,7 +1534,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1532,7 +1553,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1551,7 +1572,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1570,7 +1591,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1589,7 +1610,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1608,7 +1629,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1627,7 +1648,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1646,7 +1667,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1665,7 +1686,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1684,7 +1705,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1703,7 +1724,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1722,7 +1743,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1741,7 +1762,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1760,7 +1781,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1779,7 +1800,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1798,7 +1819,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1817,7 +1838,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1836,7 +1857,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1855,7 +1876,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1874,7 +1895,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1893,7 +1914,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1912,7 +1933,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1931,7 +1952,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1950,7 +1971,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1969,7 +1990,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -1988,7 +2009,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -2007,7 +2028,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -2026,7 +2047,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -2045,7 +2066,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "judge_values",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-25",
@@ -2064,7 +2085,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2087,7 +2108,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2110,7 +2131,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2133,7 +2154,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2156,7 +2177,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2179,7 +2200,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2202,7 +2223,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2225,7 +2246,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2248,7 +2269,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2271,7 +2292,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2294,7 +2315,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",
@@ -2317,7 +2338,7 @@
    "code": {
     "file": "desks/engine_cli.py",
     "function": "Inputs.match",
-    "sha256": "72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a"
+    "sha256": "84e9fa7ba81096bc895c6ce898c11dd5ca32d737a9bf6ef1c8c136dc7913f33f"
    },
    "added": "2026-12-25",
    "defined": "2026-12-24",

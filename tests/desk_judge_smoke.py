@@ -1366,6 +1366,10 @@ def g_files():
     ok(all(c in h.stdout for c in ("packs", "rehearsal", "round", "status", "t008", "score-t008")),
        "cli: the commands of the brief")
     ok("--today" not in h.stdout, "23.4 cli: the caller cannot name the day (check S3a)")
+    ok("close" not in h.stdout.split("positional arguments")[0] and "{packs,rehearsal,round,status,t008,score-t008}" in h.stdout,
+       "22.11 (round 3) no command line closes a round")
+    jsrc = open(os.path.join(os.path.dirname(J.__file__), "judge_cli.py")).read()
+    ok("close_round" not in jsrc, "22.11 (round 3) judge_cli never calls close_round")
     rt = open(os.path.join(ROOT, "tests", "run_tests.py")).read()
     ok("desk_judge_smoke.py" in rt, "run_tests runs this smoke")
 
@@ -1612,8 +1616,10 @@ MUT = {
         ("random number read low digit first", 'hexdigest()[:16], 16)', 'hexdigest()[:16][::-1], 16)'),
     ]),
     "desks/judge_cli.py": (["G_FILES"], [
-        ("a command missing", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"]',
-         'choices=["packs", "rehearsal", "round", "status", "t008", "close"]'),
+        ("a command missing", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008"]',
+         'choices=["packs", "rehearsal", "round", "status", "t008"]'),
+        ("a close command (round 3)", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008"]',
+         'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"]'),
         ("the caller names the day (check S3a)", '    ap.add_argument("--repeat")\n', '    ap.add_argument("--repeat")\n    ap.add_argument("--today")\n'),
     ]),
 }
@@ -1658,7 +1664,7 @@ def mutants():
                 r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); sys.path.insert(1, %r); "
                                     "import desks.judge_cli as C; print(C.__doc__ is not None); "
                                     "C.main(['--help'])" % (pr, ROOT)], capture_output=True, text=True)
-                hit = "score-t008" not in r.stdout or "--today" in r.stdout
+                hit = "score-t008" not in r.stdout or "--today" in r.stdout or "close" in r.stdout
             else:
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), "--pkgroot", pr, "--groups",
                                     ",".join(groups)], capture_output=True, text=True, timeout=900)

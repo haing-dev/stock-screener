@@ -104,8 +104,12 @@ def registry_mismatch(registry, root=ROOT):
     """ids of registry entries whose code file's sha256 differs from the file on disk now (or whose file is gone);
     `registry-check` exits non-zero on any (round 2, the lead's answer 4: a sealing run starts only on registered
     code; the engine itself refuses nothing, the manifest line registry_code_mismatch stays)"""
-    return [e["id"] for e in registry.get("entries") or [] if e.get("code")
-            and _sha_or_none(os.path.join(root, e["code"]["file"])) != e["code"]["sha256"]]
+    bad = [e["id"] for e in registry.get("entries") or [] if e.get("code")
+           and _sha_or_none(os.path.join(root, e["code"]["file"])) != e["code"]["sha256"]]
+    # round 3 (re-read S6): every desks file a sealing run or a round uses to make a number or a record
+    bad += ["file " + f for f, h in sorted((registry.get("code_files") or {}).items())
+            if _sha_or_none(os.path.join(root, f)) != h]
+    return bad
 
 
 class LookAhead(Exception):
@@ -212,10 +216,14 @@ class Inputs:
         try:
             from desks import judge as J
         except ImportError:
+            if close:                             # a sealing run: an input that exists would go unread (24.21)
+                raise Refused("the judgment module cannot be imported: the judgment family would go unread (24.21)")
+            self.judge_note = "the judgment module cannot be imported (dry run)"
             return None
         root = os.environ.get(JUDGE_STORE_ENV) or ""
         pw = os.environ.get("DESK_SITE_PASSWORD") or os.environ.get("DESK_PASSWORD") or ""   # the same site password
         if not close and not (root and os.path.isdir(root) and pw):
+            self.judge_note = "no judgment outputs read (dry run without the judge's store or its password)"
             return None                           # a dry run without the store or the password reads no outputs
         if not root or not os.path.isdir(root):
             raise Refused("the judge's store is not checked out (env %s): an input that exists would go unread "
@@ -516,7 +524,7 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     j_counts = {}
     if res is None:
         for sid in j_ids:
-            cannot[sid] = "no judgment outputs"
+            cannot[sid] = getattr(inputs, "judge_note", None) or "no judgment outputs"
     elif not j_frozen:
         for sid in j_ids:
             cannot[sid] = "the texts are not frozen (22.21)"
@@ -716,7 +724,11 @@ def scan_cmd(desk_id, scan, inputs, ledger, registry, dry=False, run=None, tries
     tries = [fixed(t, "try") for t in tries]
     if "not in a fixed form" in tries:
         raise Refused("--earlier-try must read RUNID[:ATTEMPT]:run failed|registered check failed")
-    prev = prev_state(ledger, scan) if (ledger is not None and ledger.password) else None
+    if ledger is not None and ledger.password:
+        prev = prev_state(ledger, scan)
+    else:                                  # a dry run without the password: the count of the last scan made, from its
+        s_last = ledger.last_made(scan) if ledger is not None else None     # clear manifest (24.21 (a)'s minimum)
+        prev = {"scan": s_last, "n_companies": ledger.manifest(s_last)["counts"]["companies"]} if s_last else None
     try:
         sealed, lines = build_part1(desk_id, scan, inputs, registry, prev=prev, dry=dry)
     except CheckFailed as cf:
@@ -984,9 +996,11 @@ def main(argv):
             return 1 if probs else 0
         if cmd == "registry-check":
             bad = registry_mismatch(load_registry())
-            files = sorted({e["code"]["file"] for e in load_registry()["entries"] if e["id"] in set(bad)})
+            files = sorted({e["code"]["file"] for e in load_registry()["entries"] if e["id"] in set(bad)}
+                           | {b[5:] for b in bad if b.startswith("file ")})
             print("registry entries whose code differs from the file on disk: %d%s" % (
-                len(bad), (" (files: %s)" % ", ".join(files)) if files else ""))
+                len([b for b in bad if not b.startswith("file ")]), (" (files: %s)" % ", ".join(files)) if files else ""))
+            print("registered code files that differ: %d" % len([b for b in bad if b.startswith("file ")]))
             return 1 if bad else 0
         if cmd == "snapshot":
             with open(_arg(argv, "--out"), "w") as f:
@@ -1002,10 +1016,13 @@ def main(argv):
             ok = LG.in_time(scan, LG.now_utc())
             print("in time" if ok else "the time limit has passed")
             return 0 if ok else 1
+        if (cmd in ("seal", "returns", "restate")) and os.environ.get("SCREENER_FIXTURES"):
+            print("REFUSED: SCREENER_FIXTURES is set (a test hook): no sealing run reads saved answers")
+            return 1
         if cmd == "scan" or (cmd == "seal" and sub == "scan"):
             dry = "--dry" in argv and cmd == "scan"
             tries = [argv[i + 1] for i, a in enumerate(argv) if a == "--earlier-try" and i + 1 < len(argv)]
-            ledger = LG.Ledger(root, desk_id, pw) if root else None
+            ledger = LG.Ledger(root, desk_id, pw) if root and (os.path.isdir(root) or not dry) else None
             if not dry and (ledger is None or not pw):
                 print("a scan needs --ledger and DESK_PASSWORD")
                 return 2

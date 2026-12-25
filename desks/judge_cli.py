@@ -7,6 +7,7 @@
   python -m desks.judge_cli t008                           the calls of T008 (23.3, 23.4)
   python -m desks.judge_cli score-t008 [--ledger DIR]      the T008 report (refused before 23.4 allows it)
 
+No command closes a round: 22.11 closes it when the part-1 run reads the outputs, or by time (round 3).
 Common options: --store DIR (a checkout of branch desk-judge-store; default $DESK_JUDGE_STORE), --cache DIR (the SEC
 cache folder; default cache/desk_judge), --budget MINUTES, --out FILE (the counts-only status, also printed).
 The site password comes from $DESK_SITE_PASSWORD; without it nothing is read or written."""
@@ -42,7 +43,7 @@ def _emit(lines, out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="desks.judge_cli")
-    ap.add_argument("cmd", choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"])
+    ap.add_argument("cmd", choices=["packs", "rehearsal", "round", "status", "t008", "score-t008"])
     ap.add_argument("--scan")
     ap.add_argument("--store")
     ap.add_argument("--cache", default=os.path.join(ROOT, "cache", "desk_judge"))
@@ -90,9 +91,6 @@ def main(argv=None):
         st = J.round_status(store, J.DESK, a.scan, J.utc_now())
         st["readings"] = J.decoy_readings(store, J.DESK, "round")
         _emit(head + J.status_lines(st), a.out)
-    elif a.cmd == "close":
-        t = J.close_round(store, a.scan)
-        _emit(head + ["round %s closed at %s" % (a.scan, J.iso(t))], a.out)
     elif a.cmd == "t008":
         lines = head + ["scoring code sha256 %s (desks/judge_score.py, committed before the calls)" % JS.code_sha()]
         st = J.run_t008_calls(store, _sf(a.cache, _day_after(J.T008_STAND)), guard=guard)

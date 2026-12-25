@@ -44,7 +44,7 @@ with open(SALT, "w") as _f:
     json.dump({"salt": base64.b64encode(b"invented-salt-16").decode()}, _f)
 PW = "invented-password"
 REG_PIN_N = 118
-REG_PIN = "2a769618f3463e1d5fd1d90cd37249dc83901dea703e42abb1e0c18d9dfdd309"   # python3 tests/desk_engine_smoke.py --pin
+REG_PIN = "9511f277cb1255e9a585a515220150f309ec8afd4c2ca4f9a258cd933dbbd635"   # python3 tests/desk_engine_smoke.py --pin
 
 
 def ok(cond, what):
@@ -343,6 +343,98 @@ def t_feed_reader():
         ok(rd.feed(t)[0] is None, "24.21 (d) (merge) a manifest of another day: not the day's output")
     finally:
         FR.OUT = keep
+
+
+def t_round3(regf):
+    """round 3, the re-read of the merge (S2, S3, S6, S7, S8)"""
+    from desks import secfacts as SF
+    # S3: the 6-day windows of 21.2 and the 10-day tolerance of the year before
+    I = SF.line_from([{"end": "2026-10-06", "val": 1.0, "filed": "2026-11-01"}], instant=True)
+    I7 = SF.line_from([{"end": "2026-10-07", "val": 1.0, "filed": "2026-11-01"}], instant=True)
+    ok(SF.at(I, date(2026, 9, 30)) == 1.0 and SF.at(I7, date(2026, 9, 30)) is None, "21.2 at q: 6 days in, 7 days out")
+    Q6 = SF.line_from([{"start": "2026-07-06", "end": "2026-10-06", "val": 4.0, "filed": "2026-11-01"}])
+    Q7 = SF.line_from([{"start": "2026-07-07", "end": "2026-10-07", "val": 4.0, "filed": "2026-11-01"}])
+    ok(SF.qval(Q6, date(2026, 9, 30)) == 4.0 and SF.qval(Q7, date(2026, 9, 30)) is None,
+       "21.2 a quarter ending within 6 days (three-month figure): 6 in, 7 out")
+    C6 = SF.line_from([{"start": "2026-01-01", "end": "2026-10-06", "val": 9.0, "filed": "2026-11-01"},
+                       {"start": "2026-01-01", "end": "2026-06-30", "val": 5.0, "filed": "2026-08-01"}])
+    C7 = SF.line_from([{"start": "2026-01-01", "end": "2026-10-07", "val": 9.0, "filed": "2026-11-01"},
+                       {"start": "2026-01-01", "end": "2026-06-30", "val": 5.0, "filed": "2026-08-01"}])
+    ok(SF.qval(C6, date(2026, 9, 30)) == 4.0 and SF.qval(C7, date(2026, 9, 30)) is None,
+       "21.2 a quarter by difference of cumulative figures: 6 in, 7 out")
+    Y = SF.line_from([{"start": "2025-07-01", "end": "2025-09-20", "val": 1.0, "filed": "2025-11-01"}])
+    Y12 = SF.line_from([{"start": "2025-07-01", "end": "2025-09-18", "val": 1.0, "filed": "2025-11-01"}])
+    ok(SF.year_before(Y, date(2026, 9, 30)) == date(2025, 9, 20) and SF.year_before(Y12, date(2026, 9, 30)) is None,
+       "22.3 the same quarter a year earlier: 10 days off in, 12 days off out")
+    # S2: an unimportable judgment module stops a sealing run; a dry run goes on and says so
+    import desks as _pkg
+    km, ka = sys.modules.get("desks.judge"), getattr(_pkg, "judge", None)
+    sys.modules["desks.judge"] = None
+    if hasattr(_pkg, "judge"):
+        delattr(_pkg, "judge")
+    try:
+        real = E.Inputs.__new__(E.Inputs)
+        ok(not attempt(real.judge, "hardtech", S1, True)[0], "24.21 (round 3) a sealing run without the judgment module refuses")
+        ok(real.judge("hardtech", S1, close=False) is None and "cannot be imported" in getattr(real, "judge_note", ""),
+           "round 3: a dry run without the judgment module goes on and says so")
+    finally:
+        del sys.modules["desks.judge"]
+        if km is not None:
+            sys.modules["desks.judge"], _pkg.judge = km, ka
+    # S6: registry-check covers every desks file of a sealing run or a round
+    reg = E.load_registry()
+    need = {"desks/%s.py" % n for n in ("combine", "book", "ledger", "secfacts", "packs", "judge", "judge_score",
+                                       "members", "days", "ids", "sec13f", "run", "feed", "figures", "drivers",
+                                       "engine_cli")}
+    ok(need <= set(reg.get("code_files") or {}), "round 3 (S6) the registry lists every desks file that makes a number")
+    r2 = copy.deepcopy(reg)
+    r2["code_files"]["desks/book.py"] = "0" * 64
+    ok(E.registry_mismatch(r2) == ["file desks/book.py"], "round 3 (S6) registry-check names a changed file")
+    # S7: no sealing run with the test hook
+    keep = os.environ.get("SCREENER_FIXTURES")
+    os.environ["SCREENER_FIXTURES"] = "/nowhere"
+    quiet = io.StringIO()
+    old, sys.stdout = sys.stdout, quiet
+    try:
+        rs = [E.main(["x", c] + a) for c, a in (("seal", ["scan", "--scan", S1, "--ledger", os.path.join(TMP, "fx_l")]),
+                                                ("returns", ["--scan", S2, "--ledger", os.path.join(TMP, "fx_l")]),
+                                                ("restate", ["--ledger", os.path.join(TMP, "fx_l")]))]
+    finally:
+        sys.stdout = old
+        if keep is None:
+            os.environ.pop("SCREENER_FIXTURES", None)
+        else:
+            os.environ["SCREENER_FIXTURES"] = keep
+    ok(rs == [1, 1, 1] and quiet.getvalue().count("SCREENER_FIXTURES") == 3,
+       "round 3 (S7) seal, returns and restate refuse when SCREENER_FIXTURES is set")
+    # S8: a dry run without the password uses the minimum a sealing run would use (half the last scan made)
+    good = Fake(os.path.join(TMP, "r3_g"))
+    Lp = LG.Ledger(os.path.join(TMP, "r3_l"), "hardtech", PW, salt=SALT)
+    ok(attempt(E.scan_cmd, "hardtech", S1, good, Lp, regf, now="2026-10-02T10:00:00Z", first=True)[0], "r3: S1 sealed")
+    kf = E.FIRST_MIN["hardtech"]
+    E.FIRST_MIN["hardtech"] = 82
+    try:
+        Lnp = LG.Ledger(os.path.join(TMP, "r3_l"), "hardtech", "", salt=SALT)
+        d = attempt(E.scan_cmd, "hardtech", S2, good, Lnp, regf, dry=True, now="2026-11-02T10:00:00Z")
+        ok(d[0] and d[1][1]["checks"]["a"]["at least"] == 15,
+           "24.21 (a) (round 3, S8) a dry run reads the last scan's count without the password (%s)" % (
+               d[1][1]["checks"]["a"]["at least"] if d[0] else d[1]))
+    finally:
+        E.FIRST_MIN["hardtech"] = kf
+    # workflow (S1, S4, S7, S8)
+    wf = open(os.path.join(ROOT, ".github", "workflows", "desk_scan.yml")).read()
+    p2 = wf.split("- name: Part 2 and restatements")[1].split("- name:")[0]
+    ok("|| echo" not in p2 and 'if [ "$FIRST" = "yes" ]' in p2 and "mode=part2" in wf and "part2" in wf.split("mode:")[1][:300]
+       and "if:" not in p2.split("run:")[0], "round 3 (S1) part 2 fails the run except at the first scan; mode part2 runs it alone")
+    lc = wf.split("Ledger check and snapshot")[1].split("- name:")[0]
+    ok(lc.count("--empty-ok") == 1 and lc.index('if [ "$FIRST" = "yes" ]') < lc.index("--empty-ok") < lc.index("else"),
+       "round 3 (S4) --empty-ok only when first=yes")
+    job_env = wf.split("jobs:")[1].split("steps:")[0]
+    ok("REPO_URL" not in job_env and "secrets." not in job_env and wf.count("REPO_URL: https://x-access-token") >= 5,
+       "round 3 (S7) the token and the secrets only in the steps that use them")
+    ok("rebase --abort" in wf and "ONE SEALING RUN AT A TIME" in wf, "round 3 (S8) no push after a half rebase; one run at a time")
+    dry = open(os.path.join(ROOT, ".github", "workflows", "desk_scan_dry.yml")).read()
+    ok("DESK_LEDGER_DIR" in dry, "round 3 (S8) the dry run reads the ledger for the minimum")
 
 
 def own_deal(groups, score, k):
@@ -1066,6 +1158,7 @@ def t_end_to_end():
     ok(not d8[0] and "check (d)" in d8[1], "24.21 (d) without the feed's output no run seals, dry or not")
     t_checks(regf)
     t_reread(regf)
+    t_round3(regf)
 
 
 def failed_check(fn, *a, **k):
@@ -1264,6 +1357,13 @@ def t_reread(regf):
 
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ('desks/secfacts.py', 'G19 at() window 7 days (round 3)', '    ks = [k for k in I if abs((_d(k) - e).days) <= 6]', '    ks = [k for k in I if abs((_d(k) - e).days) <= 7]'),
+    ('desks/secfacts.py', 'H1 qval() window 7 days (round 3)', '    near = [k for k in D if abs((_d(k[1]) - e).days) <= 6]', '    near = [k for k in D if abs((_d(k[1]) - e).days) <= 7]'),
+    ('desks/secfacts.py', 'H2 year before within 12 days (round 3)', 'abs((e - _d(c[0])).days - 365) <= 10 else None', 'abs((e - _d(c[0])).days - 365) <= 12 else None'),
+    ('desks/engine_cli.py', 'S2 a sealing run without the judge module goes on (round 3)', '            if close:                             # a sealing run', '            if False:                             # a sealing run'),
+    ('desks/engine_cli.py', 'S6 code files not compared (round 3)', '    bad += ["file " + f for f, h in sorted((registry.get("code_files") or {}).items())', '    bad += ["file " + f for f, h in sorted(({}).items())'),
+    ('desks/engine_cli.py', 'S7 sealing with the test hook (round 3)', '        if (cmd in ("seal", "returns", "restate")) and os.environ.get("SCREENER_FIXTURES"):', '        if False:'),
+    ('desks/engine_cli.py', 'S8 dry run with the first-scan minimum (round 3)', '        prev = {"scan": s_last, "n_companies": ledger.manifest(s_last)["counts"]["companies"]} if s_last else None', '        prev = None'),
     ('desks/engine_cli.py', 'SHOULD 6 a missing desk folder passes (round 2)', '        if not os.path.isdir(os.path.join(root, desk_id)) and "--empty-ok" not in argv:', '        if False:'),
     ('desks/engine_cli.py', 'SHOULD 6 the grid error swallowed (round 2)', '                    if "--no-grid" not in argv:', '                    if False:'),
     ('desks/engine_cli.py', 'F7 the manifest never gives the filings after D (round 2)', '"filings_after_scan_day": after_d if fday > scan', '"filings_after_scan_day": None if fday > scan'),

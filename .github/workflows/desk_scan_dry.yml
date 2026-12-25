@@ -61,8 +61,12 @@ jobs:
             desk-feed-v2-
 
       # the judge's store, read only (a token-less clone; the round stays open: the dry run reads with close=False)
-      - name: The judge's store (branch desk-judge-store), read only
+      - name: The judge's store (branch desk-judge-store) and the ledger (branch desk-record), read only
         run: |
+          # the ledger only for the count of the last scan made (24.21 (a)'s minimum, as a sealing run would use it);
+          # a dry scan writes nothing into it
+          git clone -q --single-branch --branch desk-record "https://github.com/${{ github.repository }}.git" ledger_ro 2>/dev/null \
+            && echo "ledger: $(git -C ledger_ro rev-list --count HEAD) commits" || echo "ledger: none on origin"
           git clone -q --single-branch --branch desk-judge-store "https://github.com/${{ github.repository }}.git" judge_store 2>/dev/null \
             && echo "judge store: $(git -C judge_store rev-list --count HEAD) commits" || echo "judge store: none on origin"
 
@@ -72,6 +76,7 @@ jobs:
           SCAN_IN: ${{ github.event.inputs.scan }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
+          DESK_LEDGER_DIR: ${{ github.workspace }}/ledger_ro
           # the site password, ONLY to open the judge's store; a dry scan writes nothing anywhere
           DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
         run: |

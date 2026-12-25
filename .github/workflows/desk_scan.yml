@@ -1,5 +1,5 @@
 name: Desk scan (sealing, by hand)
-# The sealing run of a desk scan (desks/engine_cli.py engine-1.0.2; SYSTEM_REGISTRATION_v1.md 24.5-24.14).
+# The sealing run of a desk scan (desks/engine_cli.py engine-1.0.4; SYSTEM_REGISTRATION_v1.md 24.5-24.14).
 # By hand only, NO schedule yet. Order:
 #   1. check out branch desk-record as it stands on origin (an empty ledger only with input first=yes);
 #   2. ledger-check (hash chain, files, gaps of 24.9), snapshot of the checkout;
@@ -9,10 +9,16 @@ name: Desk scan (sealing, by hand)
 #      the time limit is checked again right before the push; part 1 is committed and pushed WITHOUT force;
 #      then the judge's store is pushed without force;
 #   5. `returns` (part 2 of the folder, the month that ended at the scan day) and `restate` (24.14), verified and
-#      pushed without force as a LATER commit. The first scan has no part 2 (that step then says so and goes on).
+#      pushed without force as a LATER commit. Only the first scan (first=yes) has no part 2; any other failure of
+#      part 2 fails the run (the month's files may not be there yet: run mode=part2 by hand later, 24.21 part 2).
+# ONE SEALING RUN AT A TIME: start the next only when the last has ended. GitHub keeps at most one run waiting per
+# concurrency group and drops an older waiting one; judgment runs share the group desk-judge-store, so do not dispatch
+# judgment runs while a sealing run waits near a time limit.
+# The token is given only to the steps that clone or push; the secrets only to the steps that use them.
 # Pushes are never forced: a push refused because origin moved stops the run. Only counts are printed.
 #   gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD [-f first=yes] [-f earlier_try=RUNID:1:run failed]
 #   after the time limit of a scan not made (24.19): gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD -f mode=no-scan
+#   part 2 alone, when the month's files have come: gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD -f mode=part2
 on:
   workflow_dispatch:
     inputs:
@@ -29,7 +35,7 @@ on:
         required: false
         default: ""
       mode:
-        description: "scan (part 1, then part 2) or no-scan (24.9 / 24.19: after the time limit, the record that the scan was not made, then part 2)"
+        description: "scan (part 1, then part 2), part2 (part 2 alone) or no-scan (24.9 / 24.19: after the time limit, the record that the scan was not made, then part 2)"
         required: false
         default: "scan"
 
@@ -54,7 +60,6 @@ jobs:
       # the judge's store: ONE named setting, the same name in desks/judge.py (STORE_ENV), desks/engine_cli.py
       # (JUDGE_STORE_ENV) and desk_judge_dry.yml; the engine opens it with DESK_PASSWORD (the same site password)
       DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
-      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
       - uses: actions/checkout@v4
 
@@ -90,6 +95,7 @@ jobs:
         shell: bash
         env:
           FIRST: ${{ github.event.inputs.first }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --heads "$REPO_URL" desk-record >/dev/null; then
@@ -126,7 +132,7 @@ jobs:
           python -m desks.engine_cli registry-check
 
       - name: Seal part 1 (counts only)
-        if: github.event.inputs.mode != 'no-scan'
+        if: github.event.inputs.mode == 'scan'
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
@@ -150,6 +156,7 @@ jobs:
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
           # 22.11: the round's close time, written into the judge's store by the first part-1 run, must survive a
@@ -158,22 +165,28 @@ jobs:
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (failed try, run ${{ github.run_id }})"
             # a store file is written once, so a rebase onto origin never collides (judge check S6); never forced
-            git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store || true
-            git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
+            if git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store; then
+              git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
+            else
+              git -C "$DESK_JUDGE_STORE" rebase --abort 2>/dev/null || true
+              echo "the store's rebase failed: not pushed (the close is not recorded on origin)"
+            fi
           fi
           cd ledger
           [ -d "hardtech/tries/$SCAN_IN" ] || { echo "no try line written"; exit 0; }
-          [ ! -e "hardtech/$SCAN_IN" ] || { echo "the scan's folder exists: not pushed"; exit 1; }
+          # only try lines are pushed: anything else changed in the checkout stops the push
+          if git status --porcelain | grep -v " hardtech/tries/" | grep -q .; then echo "other files changed: not pushed"; exit 1; fi
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add "hardtech/tries/$SCAN_IN"
           if git diff --cached --quiet; then echo "no new try line (an earlier one is there already)"; exit 0; fi
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN failed try (run ${{ github.run_id }})"
           git push -q "$REPO_URL" HEAD:desk-record
 
       - name: Push the judge's store (the round's close, 22.11), then part 1 (no force)
-        if: github.event.inputs.mode != 'no-scan'
+        if: github.event.inputs.mode == 'scan'
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
           # the store first: a later refusal of the ledger push leaves the close recorded (re-read SHOULD 8)
@@ -181,7 +194,10 @@ jobs:
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
             git -C "$DESK_JUDGE_STORE" -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (run ${{ github.run_id }})"
             # a store file is written once, so a rebase onto origin never collides (judge check S6); never forced
-            git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store || true
+            if ! git -C "$DESK_JUDGE_STORE" pull -q --rebase "$REPO_URL" desk-judge-store; then
+              git -C "$DESK_JUDGE_STORE" rebase --abort 2>/dev/null || true
+              echo "the store's rebase failed: not pushed"; exit 1
+            fi
             git -C "$DESK_JUDGE_STORE" push -q "$REPO_URL" HEAD:desk-judge-store
           fi
           cd ledger
@@ -194,6 +210,7 @@ jobs:
         shell: bash
         env:
           SCAN_IN: ${{ github.event.inputs.scan }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           DESK_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
         run: |
           set -euo pipefail
@@ -208,12 +225,18 @@ jobs:
       - name: Part 2 and restatements (a later commit, no force)
         shell: bash
         env:
+          FIRST: ${{ github.event.inputs.first }}
           SCAN_IN: ${{ github.event.inputs.scan }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           DESK_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
         run: |
           set -euo pipefail
           python -m desks.engine_cli snapshot --ledger ledger --out "$RUNNER_TEMP/snap2.json"
-          python -m desks.engine_cli returns --scan "$SCAN_IN" --ledger ledger || echo "no part 2 written by this run (see the line above)"
+          if [ "$FIRST" = "yes" ]; then
+            echo "the desk's first scan: no part 2"
+          else
+            python -m desks.engine_cli returns --scan "$SCAN_IN" --ledger ledger
+          fi
           python -m desks.engine_cli restate --ledger ledger
           python -m desks.engine_cli verify --ledger ledger --snapshot "$RUNNER_TEMP/snap2.json"
           python -m desks.engine_cli ledger-check --ledger ledger
