@@ -1084,6 +1084,13 @@ def g_frozen():
     ok(J.frozen(reg, chg)[0], "22.21 frozen by sha256 in the registry and in CHANGES.md")
     json.dump({"frozen_texts": dict(h, **{"judge_v1.md": "0" * 64})}, open(reg, "w"))
     ok(not J.frozen(reg, chg)[0], "22.21 a changed text is not frozen")
+    # merge: the registry as read (a dict, the engine's form) is tested the same way
+    ok(J.frozen({"frozen_texts": h}, chg)[0] and not J.frozen({"frozen_texts": {}}, chg)[0]
+       and not J.frozen({"frozen_texts": h}, os.path.join(TMP, "no_changes.md"))[0],
+       "22.21 (merge) a registry given as read: frozen only with the three sha256 there and in CHANGES.md")
+    reg_real = json.load(open(os.path.join(ROOT, "desks", "registry.json")))
+    ok("frozen_texts" in reg_real and not J.frozen(reg_real)[0],
+       "22.21 (merge) desks/registry.json carries frozen_texts and the texts are not frozen yet")
     ok(J.stdin_for("judge", "2026-06-30", "PACK").endswith("## Company file\nPACK") and "{TODAY}" not in
        J.stdin_for("judge", "2026-06-30", "PACK") and "today is 2026-06-30" in J.stdin_for("judge", "2026-06-30", "P"),
        "22.7 the brief with {TODAY} filled in, then the pack")
@@ -1249,6 +1256,8 @@ def mutants():
         src = open(os.path.join(ROOT, rel)).read()
         caught = 0
         for what, a, b in muts:
+            if os.environ.get("DESK_JUDGE_ONLY") and os.environ["DESK_JUDGE_ONLY"] not in what:
+                continue                          # while building: only the planted faults whose name holds the text
             if src.count(a) != 1:
                 print("  ANCHOR NOT FOUND ONCE (%s): %s" % (rel, what))
                 FAILS.append("anchor " + what)
@@ -1272,8 +1281,10 @@ def mutants():
             caught += hit
             if not hit:
                 print("   NOT CAUGHT (%s): %s" % (rel, what))
-        tot[rel] = (caught, len(muts))
-        ok(caught == len(muts), "planted faults in %s: %d of %d caught" % (rel, caught, len(muts)))
+        tot[rel] = (caught, sum(1 for m in muts if not os.environ.get("DESK_JUDGE_ONLY")
+                                or os.environ["DESK_JUDGE_ONLY"] in m[0]))
+        n_run = sum(1 for m in muts if not os.environ.get("DESK_JUDGE_ONLY") or os.environ["DESK_JUDGE_ONLY"] in m[0])
+        ok(caught == n_run, "planted faults in %s: %d of %d caught" % (rel, caught, n_run))
     return tot
 
 
