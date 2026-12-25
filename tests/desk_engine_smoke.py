@@ -117,8 +117,8 @@ def t_combine():
     ok(r["x"]["R"] is not None and r["x"]["Q2"] is None, "24.11 recorded signals have x; not computed have none")
     exp = {c: r["weights"]["F"] / 100.0 * r["z"]["F"][c] + 0.1 * r["z"]["S"][c] for c in d}
     ok(all(close(r["combined"][c], exp[c]) for c in d), "6 combined = sum of weight x standardised family score")
-    o = C.order(["3", "2", "1"], {"1": 0.0, "2": 1.0, "3": 1.0}, {"1": 9, "2": 5, "3": 5})
-    ok(o == ["2", "3", "1"], "6 ties: the larger company first, then the lower SEC number")
+    o = C.order(["3", "2", "1", "4"], {"1": 1.0, "2": 1.0, "3": 1.0, "4": 0.0}, {"1": 5, "2": 9, "3": 5, "4": 1})
+    ok(o == ["2", "1", "3", "4"], "6 ties: the larger company first, then the lower SEC number")
     ok(not attempt(C.combine, d, mc, reg, vals, {"A": "x"})[0], "24.6 without the figures family there is no scan")
     rr = C.combine(d, mc, [dict(reg[0], direction=-1)], {"A": vals["A"]}, {})
     ok(close(rr["x"]["A"]["5"], -1.0), "21.3 low is good: the sign of x is turned")
@@ -229,6 +229,17 @@ def t_drivers():
     ok("S1" in DR.cannot(vals, 10, 8), "21.7 files read for fewer than 90% of the desk: cannot be computed")
 
 
+def own_deal(groups, score, k):
+    """the test's own copy of 18.2 / 24.15"""
+    num = lambda c: int(hashlib.sha256(("desk-random-book|hardtech|%d|%d" % (k, int(c))).encode()).hexdigest()[:16], 16)  # noqa: E731
+    out = {}
+    for g in set(groups.values()):
+        cs = [c for c in groups if groups[c] == g]
+        for c, v in zip(sorted(cs, key=lambda c: (-num(c), int(c))), sorted((score[c] for c in cs), reverse=True)):
+            out[c] = v
+    return out
+
+
 def t_book():
     d30 = [str(900000 + i) for i in range(30)]
     mc = {c: 1000 - i for i, c in enumerate(d30)}
@@ -282,6 +293,16 @@ def t_book():
         ok([dl[c] for c in who] == sorted((sc[c] for c in cs), reverse=True),
            "18.2 inside group %d the highest score goes to the highest number" % grp)
     ok(B.deal(gp, sc, "hardtech", 5) == dl, "18.2 nothing is drawn again: the same deal every time")
+    d16 = d30[:16]
+    m16 = {c: mc[c] for c in d16}
+    vol16 = {c: 0.1 for c in d16}
+    first = B.random_books("hardtech", d16, gp, sc, m16, vol16, 4, None)
+    later = B.random_books("hardtech", d16, gp, sc, m16, vol16, 4, [list(w) for w in first])
+    for k in (1, 2, 500, 1000):
+        od = own_deal(gp, sc, k)
+        ok(first[k - 1] == B.written(B.rule(None, od, m16, vol16, 4, d16)) and
+           later[k - 1] == B.written(B.rule(list(first[k - 1]), od, m16, vol16, 4, d16)),
+           "18.2 book %d: the same numbers at the first and at a later scan (no second draw, no fresh deal)" % k)
     bt = B.books_text([{"1002": 0.025, "1001": 0.03125}, {"7": 1.0}])
     ok(bt == "1|1001:0.0312500000,1002:0.0250000000\n2|7:1.0000000000\n", "24.16 the text of the random books")
     ok(B.parse_text(bt) == [{"1001": 0.03125, "1002": 0.025}, {"7": 1.0}], "24.16 the text is read back as written")
@@ -299,9 +320,9 @@ def t_book():
     ok(close(m["a"]["R"], 1.10 * 1.01 - 1), "24.2 the month is the product of its periods")
     ok(B.own_month(per, "b") is None and close(B.own_month(per, "a"), 1.1 * 1.01 - 1),
        "24.4 a filled period makes no monthly return")
-    R = {"a": 0.1, "b": 0.0, "c": 0.2, "d": -0.1}
+    R = {"a": 0.1, "b": 0.0, "c": 0.5, "d": -0.1}
     ret, line, ex = B.matched({"a": 0.5, "d": 0.5}, R, gr)
-    ok(close(ret, 0.0) and close(line, 0.5 * 0.1 + 0.5 * -0.1) and close(ex, 0.0 - line),
+    ok(close(ret, 0.0) and close(line, 0.5 * 0.2 + 0.5 * -0.1) and close(ex, 0.0 - line),
        "17.2 size-matched line: group share x the group's equal-weight mean")
     ok(B.plain({"3": 1.0, "4": 1.0, "5": 0.5}, {"3": 5, "4": 9, "5": 1}, 1) == {"4": 1.0},
        "17.4 plain book: the N highest at equal weight, ties to the larger company")
@@ -314,8 +335,8 @@ def t_ledger():
     L = LG.Ledger(root, "hardtech", PW, salt=SALT)
     m1 = L.write_part("2026-09-30/part1", {"x": {"900001": 1.5}}, {}, {"kind": "scan"}, {}, "r", "c", "2026-09-30")
     ok(m1["seq"] == 1 and m1["prev"] is None, "24.13 the first manifest starts the chain")
-    ok(not attempt(L.write_part, "2026-09-30/part1", {}, {}, {}, {}, "r", "c", "2026-09-30")[0],
-       "24.10 a part is written once")
+    ok(not attempt(L.write_part, "2026-09-30/part1", {"x": {"900001": 9.9}}, {}, {}, {}, "r", "c", "2026-09-30")[0]
+       and L.read("2026-09-30", "part1", "x") == {"900001": 1.5}, "24.10 a part is written once")
     m2 = L.write_part("2026-10-31/part1", {"x": {"900001": 2.5}}, {}, {"kind": "scan"}, {}, "r", "c", "2026-10-31")
     ok(m2["prev"] == LG.sha_file(os.path.join(root, "hardtech/2026-09-30/part1/manifest.json")),
        "24.13 each manifest holds the sha256 of the one before it")
@@ -688,7 +709,8 @@ def t_end_to_end():
     rk = attempt(L.rekey, "new-invented-password", "2027-03-05")
     ok(rk[0] and LG.verify_append(snap, root) == [], "24.10 a password change writes beside the old files, changes none")
     L2 = LG.Ledger(root, "hardtech", "new-invented-password", salt=SALT)
-    ok(L2.read(S1, "part1", "random_books") == rtext, "24.10 every content is the same under the new password")
+    r2 = attempt(L2.read, S1, "part1", "random_books")
+    ok(r2[0] and r2[1] == rtext, "24.10 every content is the same under the new password")
     ok(rk[0] and len(rk[1]["pairs"]) >= 10, "24.10 the manifest pairs each old file with its new one")
     ok(not LG.ledger_check(root, "hardtech")[0], "24.13 the chain still checks after the password change")
     # dry status: counts only
@@ -748,13 +770,13 @@ MUTANTS = [
     ("desks/book.py", "no floor", "            out[c] = [own[c], n[c], \"own\"] if own[c] >= med / 2.0 else [med / 2.0, n[c], \"floor\"]", "            out[c] = [own[c], n[c], \"own\"]"),
     ("desks/book.py", "size-matched line over the list's own companies", "    gm = {g: sum(R[c] for c in cs) / len(cs) for g, cs in by.items()}", "    gm = {g: sum(R[c] for c in cs if c in w) / max(1, sum(1 for c in cs if c in w)) for g, cs in by.items()}"),
     ("desks/book.py", "a first set trades nothing", "        return sum(w.values())\n    return sum(abs(", "        return 0.0\n    return sum(abs("),
-    ("desks/ledger.py", "a part written twice", "        if os.path.exists(d):\n            raise LedgerError(\"refused: %s exists already in the ledger\" % os.path.relpath(d, self.root))", "        if False:\n            pass"),
+    ("desks/ledger.py", "a part written twice", ("        if os.path.exists(d):\n            raise LedgerError(\"refused: %s exists already in the ledger\" % os.path.relpath(d, self.root))", "        os.makedirs(d)\n"), ("        if False:\n            pass", "        os.makedirs(d, exist_ok=True)\n")),
     ("desks/ledger.py", "a changed file not found", "            elif sha_file(p) != h:", "            elif False:"),
     ("desks/ledger.py", "no hash chain", "        man = {\"seq\": seq + 1, \"prev\": prev, \"desk\": self.desk, \"part\": rel_dir,", "        man = {\"seq\": seq + 1, \"prev\": None, \"desk\": self.desk, \"part\": rel_dir,"),
     ("desks/ledger.py", "sealed late after 11 days", "LATE_DAYS = 10", "LATE_DAYS = 11"),
     ("desks/ledger.py", "rekey overwrites", "        rel_root = \"rekey-%s\" % day", "        rel_root = \".\""),
     ("desks/engine_cli.py", "the month that ends at the scan used for volatility", "    me = [s for s in month_end_scans(grid) if s < scan][-(B.VOL_MONTHS + 1):]", "    me = [s for s in month_end_scans(grid) if s <= scan][-(B.VOL_MONTHS + 1):]"),
-    ("desks/engine_cli.py", "a return that ended after the scan day read by part 1", "    rr = Returns(inputs, limit=scan)\n    me =", "    rr = Returns(inputs, limit=None)\n    me = [s for s in month_end_scans(grid) if s <= scan][-(B.VOL_MONTHS + 1):]\n    me ="),
+    ("desks/engine_cli.py", "a return that ended after the scan day read by part 1", "    rr = Returns(inputs, limit=scan)\n    me = [s for s in month_end_scans(grid) if s < scan]", "    rr = Returns(inputs, limit=None)\n    me = [s for s in month_end_scans(grid) if s <= scan]"),
     ("desks/engine_cli.py", "part 2 written before part 1", "    if not ledger.has(s_end):\n        raise Refused(\"part 1 of %s is not in the ledger: part 1 comes first (24.7)\" % s_end)", "    pass"),
     ("desks/engine_cli.py", "random weights computed again, not read from the text", "    prev_r = B.parse_text(prev[\"random\"]) if prev and prev.get(\"random\") else None", "    prev_r = None"),
     ("desks/engine_cli.py", "random book returns from recomputed weights", "    rand = [B.plain_return(w, R) for w in B.parse_text(rtext)]", "    rand = [B.plain_return({c: round(v, 4) for c, v in w.items()}, R) for w in B.parse_text(rtext)]"),
@@ -775,15 +797,20 @@ def run_mutants():
     caught_all = 0
     for rel, what, a, b in MUTANTS:
         src = open(os.path.join(ROOT, rel)).read()
-        ok(src.count(a) == 1, "fault anchor found once: %s (%s)" % (what, rel))
-        if src.count(a) != 1:
+        aa, bb = (a, b) if isinstance(a, tuple) else ((a,), (b,))
+        found = all(src.count(x) == 1 for x in aa)
+        ok(found, "fault anchor found once: %s (%s)" % (what, rel))
+        if not found:
             continue
+        mut = src
+        for x, y in zip(aa, bb):
+            mut = mut.replace(x, y)
         pkg = tempfile.mkdtemp(prefix="desk_mut_")
         shutil.copytree(os.path.join(ROOT, "desks"), os.path.join(pkg, "desks"))
         for d in ("tools", "docs", "screens", "qs", "triage"):        # the rest of the tree, unchanged
             os.symlink(os.path.join(ROOT, d), os.path.join(pkg, d))
         with open(os.path.join(pkg, rel), "w") as f:
-            f.write(src.replace(a, b))
+            f.write(mut)
         env = dict(os.environ, DESK_ENGINE_PKG=pkg, DESK_ENGINE_NO_MUTANTS="1")
         r = subprocess.run([sys.executable, os.path.abspath(__file__)], env=env, capture_output=True, text=True)
         caught = r.returncode == 1 and "CRASH" not in r.stdout
