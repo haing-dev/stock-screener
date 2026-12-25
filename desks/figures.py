@@ -26,6 +26,7 @@ COMPOSITES = {
 }
 AT_LEAST = {"F1": 2, "F2": 4, "F3": 1, "F4": 2, "F5": 1, "F6": 1}
 FORMS = [f for v in COMPOSITES.values() for f, _s in v]
+MARKET_FORMS = ("size", "p03")   # the two forms not built from accounts (24.21 (b))
 
 
 def check_engine():

@@ -33,7 +33,7 @@ from . import drivers as DR
 from . import figures as FG
 from . import ledger as LG
 
-VERSION = "engine-1.0.1"
+VERSION = "engine-1.0.2"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "desks", "registry.json")
 CHANGES = os.path.join(ROOT, "docs", "research", "equity", "newsys", "CHANGES.md")
@@ -147,6 +147,15 @@ class Inputs:
             sig = json.load(f)
         return sig.get("signals") or {}, {os.path.basename(sp): sha_file(sp), os.path.basename(mp): sha_file(mp)}
 
+    def feed_events(self, fscan):
+        """the feed's event rows (manager, q, company, weight, kind, filed, ...) of its last run, for 24.20's count"""
+        from desks import run as FR
+        p = os.path.join(FR.OUT, "events.json.gz")
+        if not os.path.exists(p):
+            return None
+        with gzip.open(p, "rt") as f:
+            return json.load(f)
+
     def judge(self, desk, scan, close=True):
         """the judgment outputs in use; close=False for a dry run (the first call with close=True closes the round
         and writes the close time into the judge's store, which the sealing workflow then pushes)"""
@@ -214,6 +223,48 @@ def fixed(v, kind):
     if v is None:
         return None
     return v if isinstance(v, str) and re.fullmatch(FIXED[kind], v) else "not in a fixed form"
+
+
+FIFTHS = 0.8                 # 24.21: four fifths
+FIRST_MIN = {"hardtech": 82}  # 24.21 (a): first scan, half of the 164 counted at 2026-11-30
+
+
+class CheckFailed(Exception):
+    """24.21: a registered check of what a run read failed; the run seals nothing"""
+
+    def __init__(self, check, counts):
+        Exception.__init__(self, "check (%s) failed" % check)
+        self.check, self.counts = check, counts
+
+
+def part1_checks(ck):
+    """24.21 (a) to (g) on counts of inputs only; raises CheckFailed at the first that fails"""
+    a = ck["a"]
+    if not a["panel read"] or a["companies"] < a["at least"]:
+        raise CheckFailed("a", ck)
+    if ck["b"]["accounts read with a form"] < FIFTHS * ck["b"]["companies"]:
+        raise CheckFailed("b", ck)
+    if ck["c"]["company-facts files read"] < FIFTHS * ck["c"]["companies"]:
+        raise CheckFailed("c", ck)
+    if not ck["d"]["feed output"]:
+        raise CheckFailed("d", ck)
+    e = ck["e"]
+    if e["missing"] or e["own volatility"] < FIFTHS * e["companies"]:
+        raise CheckFailed("e", ck)
+    f = ck["f"]
+    if f["judgment counts"] and isinstance(f["store holds"], int) and f["read"] < f["store holds"]:
+        raise CheckFailed("f", ck)
+    g = ck["g"]
+    if g["scan day"][:7] != g["feed day"][:7] or not g["entry day"] or g["entry day"] <= g["feed day"]:
+        raise CheckFailed("g", ck)
+
+
+def after_scan_day(events, desk, scan, fday):
+    """24.20: filings dated after the scan day behind the purchases that run for the desk's companies at t"""
+    from desks import feed as F
+    d = set(desk)
+    return len({(e[0], e[1]) for e in events if e[4] == "new1" and str(e[2]) in d and e[5] > scan
+                and F.runs(e[1], e[5], fday, F.RUN_M)})
 
 
 def month_end_scans(grid):
@@ -327,57 +378,79 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
     groups = B.size_groups(desk, mc)
     halves = B.halves(desk, mc)
     entries = registry["entries"]
-    ids = {e["id"] for e in entries}
     cannot, values = {}, {}
+    n = len(desk)
+    entry_day = panel.get("e")
 
-    # returns before the scan day only (24.5): volatility of the twelve months that ended at the scans before
+    # ---------------------------------------------------------------- reading (24.21: counted before computing)
+    # returns before the scan day only (24.5): the twelve months that ended at the scans before
     rr = Returns(inputs, limit=scan)
     me = [s for s in month_end_scans(grid) if s < scan][-(B.VOL_MONTHS + 1):]
-    months = []
+    months, ret_need, ret_missing = [], 0, 0
     for a, b in zip(me, me[1:]):
+        yms = [g["ym"] for g in grid if a <= g["ym"] < b]
+        pers = []
+        for y in yms:
+            ret_need += 1
+            got = rr.get(y)
+            ret_missing += got is None
+            pers.append(got or {})
         try:
-            yms = periods_of(rr, a, b)
+            periods_of(rr, a, b)
         except Refused:
             months.append({})
             continue
-        pers = [rr.get(y) or {} for y in yms]
         months.append({c: B.own_month(pers, c) for c in desk})
     vol, vol_counts = B.volatility(desk, months)
-
-    # figures (section 20)
+    own_vol = sum(1 for c in desk if vol[c][1] >= B.VOL_MIN)
     FG.check_engine()
     forms, n_acc = FG.measures(rows, scan, inputs.facts)
-    comp, _fx = FG.composites(forms, desk)
-    values.update(comp)
-
-    # purchases (4a, 16)
+    acc_forms = [f for f in FG.FORMS if f not in FG.MARKET_FORMS]
+    acc_ok = sum(1 for c in desk if any(forms[f].get(c) is not None for f in acc_forms))
+    raws = {c: inputs.company_facts(c) for c in desk}
+    n_read = sum(1 for c in desk if raws[c] and raws[c].get("facts"))
     fday = feed_day(scan)
     sig, feed_files = inputs.feed(fday)
-    if sig is None:
-        if not dry:
-            raise Refused(feed_files)
-        for sid in ids:
-            if any(e["id"] == sid and e["family"] == "P" for e in entries):
-                cannot[sid] = feed_files
-        feed_files = {}
-    else:
-        sig = {str(k): v for k, v in sig.items()}
-        for sid, s in FEED_COUNT.items():
-            values[sid] = {c: ((sig.get(c) or {}).get(s) or [0, 0, 0])[2] for c in desk}
-        for sid, s in FEED_EVENT.items():
-            values[sid] = {c: 1 if s in (sig.get(c) or {}) else 0 for c in desk}
-        values["N1"] = {c: values["P1n"][c] - values["X1n"][c] for c in desk}
-        values["N0"] = {c: values["P0n"][c] - values["X0n"][c] for c in desk}
-        for sid in P2_IDS:
-            cannot[sid] = "P2 cannot be computed (no picker record from public data yet)"
+    res = inputs.judge(desk_id, scan, close=not dry)
+    j_live = res is not None and bool(registry.get("frozen_texts"))
+    held = set(str(c) for c in (res or {}).get("round_companies") or []) & set(desk)
+    j_read = set(str(c) for c in ((res or {}).get("seats") or {}).get(SEATS["judge"], {}))
+    prev_n = (prev or {}).get("n_companies")
+    checks = {
+        "a": {"panel read": True, "companies": n, "last scan made": prev_n,
+              "at least": (prev_n + 1) // 2 if prev_n else FIRST_MIN[desk_id]},
+        "b": {"accounts read with a form": acc_ok, "accounts read": n_acc, "companies": n},
+        "c": {"company-facts files read": n_read, "companies": n},
+        "d": {"feed output": sig is not None, "feed day": fday},
+        "e": {"return files needed": ret_need, "missing": ret_missing, "own volatility": own_vol, "companies": n},
+        "f": {"judgment counts": j_live, "store holds": len(held) if res and "round_companies" in res else
+              "not given", "read": len(j_read & set(desk))},
+        "g": {"scan day": scan, "feed day": fday, "entry day": entry_day}}
+    part1_checks(checks)
+
+    # ---------------------------------------------------------------- computing
+    comp, _fx = FG.composites(forms, desk)
+    values.update(comp)
+    sig = {str(k): v for k, v in sig.items()}
+    for sid, sname in FEED_COUNT.items():
+        values[sid] = {c: ((sig.get(c) or {}).get(sname) or [0, 0, 0])[2] for c in desk}
+    for sid, sname in FEED_EVENT.items():
+        values[sid] = {c: 1 if sname in (sig.get(c) or {}) else 0 for c in desk}
+    values["N1"] = {c: values["P1n"][c] - values["X1n"][c] for c in desk}
+    values["N0"] = {c: values["P0n"][c] - values["X0n"][c] for c in desk}
+    for sid in P2_IDS:
+        cannot[sid] = "P2 cannot be computed (no picker record from public data yet)"
+    after_d = None
+    if fday > scan:
+        ev = inputs.feed_events(fday) or []
+        after_d = after_scan_day(ev, desk, scan, fday)
 
     # sector drivers (21)
-    sv, s2form, n_read = DR.desk(desk, scan, inputs.company_facts)
+    sv, s2form, _nr = DR.desk(desk, scan, lambda c: raws[c])
     values.update(sv)
     cannot.update(DR.cannot(sv, len(desk), n_read))
 
     # judgment (22.13-22.16)
-    res = inputs.judge(desk_id, scan, close=not dry)
     jv, full = judge_values(res, desk)
     values.update(jv)
     j_ids = set(J_TAKE)
@@ -498,7 +571,8 @@ def build_part1(desk_id, scan, inputs, registry, prev=None, dry=False):
         "pack_builder_sha256": fixed(hashes.get("pack_builder"), "sha"),
         "tool_version": fixed(hashes.get("tool_version"), "tool"), "store_commit": fixed(hashes.get("store_commit"), "commit"),
         "round_closed": fixed((res or {}).get("closed"), "time"), "decoy_label": fixed((res or {}).get("decoy_label"), "decoy"),
-        "registry_code_mismatch": reg_code, "N": N, "scan_day": scan, "feed_day": fday}
+        "registry_code_mismatch": reg_code, "N": N, "scan_day": scan, "feed_day": fday, "entry_day": entry_day,
+        "filings_after_scan_day": after_d if fday > scan else "feed day = scan day", "checks": checks}
     return sealed, lines
 
 
@@ -509,7 +583,8 @@ def prev_state(ledger, scan):
     s = ledger.last_made(scan)
     if s is None:
         return None
-    return {"scan": s, "lists": ledger.read(s, "part1", "lists"), "random": ledger.read(s, "part1", "random_books")}
+    return {"scan": s, "lists": ledger.read(s, "part1", "lists"), "random": ledger.read(s, "part1", "random_books"),
+            "n_companies": ledger.manifest(s)["counts"]["companies"]}
 
 
 def status_lines(scan, lines):
@@ -581,8 +656,14 @@ def scan_cmd(desk_id, scan, inputs, ledger, registry, dry=False, run=None, tries
     if "not in a fixed form" in tries:
         raise Refused("--earlier-try must read RUNID[:ATTEMPT]:run failed|registered check failed")
     prev = prev_state(ledger, scan) if (ledger is not None and ledger.password) else None
-    sealed, lines = build_part1(desk_id, scan, inputs, registry, prev=prev, dry=dry)
+    try:
+        sealed, lines = build_part1(desk_id, scan, inputs, registry, prev=prev, dry=dry)
+    except CheckFailed as cf:
+        if not dry:                                   # 24.21: nothing in the scan's folder, one clear line
+            ledger.write_try(scan, "part1", cf.check, cf.counts, clock(), run)
+        raise
     lines["earlier_tries"] = tries
+    lines["earlier_failed_checks"] = ledger.tries(scan, "part1") if ledger is not None else []
     lines["prev_scan_made"] = (prev or {}).get("scan")
     if dry:
         lines["sealed_late"] = LG.late(scan, t0)
@@ -677,16 +758,16 @@ def returns_cmd(desk_id, s_end, inputs, ledger, run=None, now=None):
     src, made = _source(ledger, s0)
     rr = Returns(inputs, limit=None)
     yms = periods_of(rr, s0, s_end)
-    pers = []
-    for y in yms:
-        p = rr.get(y)
-        if p is None:
-            raise Refused("the return file of period %s is missing (24.2)" % y)
-        pers.append(p)
-    from qs.backtest_support import read_json
-    idx = read_json(inputs.index_path()) or {}
+    pers = [rr.get(y) for y in yms]
     comp = ledger.read(src, "part1", "companies")
     desk = sorted(comp, key=int)
+    ck2 = {"periods": len(yms), "files there": sum(1 for p in pers if p is not None), "companies": len(desk),
+           "own return in each period": sum(1 for c in desk if all(B.is_own((p or {}).get(c)) for p in pers))}
+    if ck2["files there"] < len(yms) or ck2["own return in each period"] < FIFTHS * len(desk):
+        ledger.write_try(s_end, "part2", "part 2", ck2, now or LG.now_utc(), run)
+        raise CheckFailed("part 2", ck2)
+    from qs.backtest_support import read_json
+    idx = read_json(inputs.index_path()) or {}
     groups = {c: comp[c]["group"] for c in desk}
     lists = ledger.read(src, "part1", "lists")
     rtext = ledger.read(src, "part1", "random_books")
@@ -696,7 +777,8 @@ def returns_cmd(desk_id, s_end, inputs, ledger, run=None, now=None):
     differs, _restate = look_again(ledger, inputs)
     lines = {"kind": "month", "engine": VERSION, "periods": [[y, rr.start(y), rr.end(y)] for y in yms],
              "return_files": dict(sorted(rr.read.items())), "counts": counts, "source_scan": src,
-             "source_made": made, "own_returns_now_different": differs}
+             "source_made": made, "own_returns_now_different": differs, "check": ck2,
+             "earlier_failed_checks": ledger.tries(s_end, "part2")}
     sealed_m = dict(sealed, periods=yms)
     stamp = now or LG.now_utc()
     out = [ledger.write_part(os.path.join(s_end, "part2"), {"month": sealed_m}, {}, lines, code_shas(),
@@ -870,6 +952,9 @@ def main(argv):
                           registry_sha=sha_file(REGISTRY), changes_sha=_sha_or_none(CHANGES))
             print("files sealed again: %d" % len(m["pairs"]))
             return 0
+    except CheckFailed as e:
+        print("CHECK FAILED (%s): %s" % (e.check, json.dumps(e.counts, sort_keys=True)))
+        return 1
     except (Refused, LookAhead, LG.LedgerError, C.NoScan) as e:
         print("REFUSED: %s" % e)
         return 1

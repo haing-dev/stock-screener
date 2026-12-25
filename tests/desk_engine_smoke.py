@@ -32,6 +32,7 @@ from desks import book as B  # noqa: E402
 from desks import combine as C  # noqa: E402
 from desks import drivers as DR  # noqa: E402
 from desks import engine_cli as E  # noqa: E402
+E.FIRST_MIN["hardtech"] = 15          # the invented desk has 30 companies (24.21 (a) asks 82 at the first scan)
 from desks import figures as FG  # noqa: E402
 from desks import ledger as LG  # noqa: E402
 
@@ -427,13 +428,14 @@ class Fake:
     """invented Triage cache, feed, company facts and seat outputs. late: a number that changes only the returns of
     periods that end after `after`"""
 
-    def __init__(self, base, late=0, after="9999", changes=None, accounts=False, extra=None):
+    def __init__(self, base, late=0, after="9999", changes=None, accounts=True, extra=None):
         self.base, self.late, self.after = base, late, after
         self.accounts, self.extra = accounts, extra or {}
-        self.feed_days, self.closes = [], []
+        self.feed_days, self.closes, self.events = [], [], []
         self.changes = changes or {}
         self.judge_res = None
         self.no_facts = set()
+        self.no_accounts = set()
         os.makedirs(base, exist_ok=True)
         g, y, m = [], 2025, 1
         while (y, m) <= (2027, 3):
@@ -504,7 +506,7 @@ class Fake:
         return os.path.join(self.base, "returns", "index.json.gz")
 
     def facts(self, cik):
-        if not self.accounts:
+        if not self.accounts or str(cik) in self.no_accounts:
             return None
         from qs.extract import facts_subset
         raw = raw_facts(int(cik) - 900100, accounts=True, extra=self.extra.get(str(cik)))
@@ -525,6 +527,9 @@ class Fake:
             if i % 5 == 0:
                 sig.setdefault(c, {})["X1"] = [1, 1, 1]
         return sig, {"signals_invented.json.gz": "0" * 64}
+
+    def feed_events(self, fscan):
+        return list(self.events)
 
     def judge(self, desk, scan, close=True):
         self.closes.append(close)
@@ -670,7 +675,7 @@ def t_end_to_end():
     ok(man["earlier_tries"] == ["123:1:run failed"], "24.7 earlier tries in the manifest (fixed form)")
     ok(man["scan_day"] == S1 and man["feed_day"] == E.feed_day(S1) and fk.feed_days[-1] == E.feed_day(S1),
        "S9 the manifest prints the scan day and the day the feed's output is read for")
-    ok(man["accounts_read"] == 0, "S8 the count of companies with accounts read is a line of the manifest")
+    ok(man["accounts_read"] == 30, "S8 the count of companies with accounts read is a line of the manifest")
     ok(man["kind"] == "scan" and man["seq"] == 1 and not man["sealed_late"], "24.13 manifest of part 1")
     comp = L.read(S1, "part1", "companies")
     lists = L.read(S1, "part1", "lists")
@@ -774,7 +779,9 @@ def t_end_to_end():
        "S3 a scan is refused while an earlier month-end scan day has no folder (24.9)")
     ok(not attempt(E.scan_cmd, "hardtech", S3, fk, L, regf, now="2026-12-31T12:00:00Z")[0],
        "24.7 after the time limit the scan is not made")
-    ns = attempt(E.no_scan_cmd, "hardtech", S3, L, fk, now="2026-12-31T12:00:00Z")
+    ok(not attempt(E.no_scan_cmd, "hardtech", S3, L, fk, now="2026-12-30T23:59:59Z")[0],
+       "24.19 no 'no scan' record on the eve of the limit day")
+    ns = attempt(E.no_scan_cmd, "hardtech", S3, L, fk, now="2026-12-31T00:00:00Z")
     ok(ns[0] and L.manifest(S3)["kind"] == "no scan", "24.9 a manifest in the folder of the scan not made")
     p3 = attempt(E.returns_cmd, "hardtech", S3, fk, L, now="2026-12-31T13:00:00Z")
     ok(p3[0], "24.9 the month that ended at the scan not made is sealed as any month")
@@ -883,11 +890,103 @@ def t_end_to_end():
     nf = NoFeed(os.path.join(TMP, "tri_f"))
     ok(not attempt(E.build_part1, "hardtech", S1, nf, regf)[0], "4a a real scan refuses without the feed's output")
     d8 = attempt(E.build_part1, "hardtech", S1, nf, regf, dry=True)
-    ok(d8[0] and d8[1][1]["weights_in_force"]["P"] == 0, "5 dry run without the feed: purchases not computed, to figures")
+    ok(not d8[0] and "check (d)" in d8[1], "24.21 (d) without the feed's output no run seals, dry or not")
+    t_checks(regf)
+
+
+def failed_check(fn, *a, **k):
+    try:
+        fn(*a, **k)
+    except E.CheckFailed as cf:
+        return cf.check
+    except Exception as ex:  # noqa: BLE001
+        return "other: %s" % type(ex).__name__
+    return None
+
+
+def t_checks(regf):
+    """24.21: the registered checks of what a run read, and what a failed try leaves"""
+    root = os.path.join(TMP, "lg_checks")
+    L = LG.Ledger(root, "hardtech", PW, salt=SALT)
+    noacc = Fake(os.path.join(TMP, "chk_a"), accounts=False)
+    spy = {"n": 0}
+    real_c, real_k = FG.composites, C.combine
+
+    def count(f):
+        def g(*a, **k):
+            spy["n"] += 1
+            return f(*a, **k)
+        return g
+    FG.composites, C.combine = count(real_c), count(real_k)
+    try:
+        r = failed_check(E.scan_cmd, "hardtech", S1, noacc, L, regf, now="2026-10-02T10:00:00Z", first=True)
+    finally:
+        FG.composites, C.combine = real_c, real_k
+    ok(r == "b", "24.21 (b) the run without accounts ends in a refusal by check (b) (%s)" % r)
+    ok(spy["n"] == 0, "24.21 the checks are counted before any signal value, score, list or weight is computed")
+    ok(not os.path.exists(L.dpath(S1)), "24.21 a failed try writes nothing into the scan's folder")
+    tl = L.tries(S1)
+    ok(len(tl) == 1 and tl[0]["check"] == "b" and tl[0]["time"] == "2026-10-02T10:00:00Z"
+       and tl[0]["counts"]["b"]["accounts read with a form"] == 0, "24.21 one clear line: the check, its counts, the time")
+    txt = json.dumps(tl)
+    ok(not any(c in txt for c in DESK), "24.21 the clear line names no company")
+    fk = Fake(os.path.join(TMP, "chk_b"))
+    fk.no_accounts = set(DESK[:7])
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "b", "24.21 (b) accounts for 23 of 30: under four fifths")
+    fk.no_accounts = set(DESK[:6])
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) is None, "24.21 (b) accounts for 24 of 30: four fifths pass")
+    fk.no_accounts = set()
+    fk.no_facts = set(DESK[:7])
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "c", "24.21 (c) company-facts files for 23 of 30 fail")
+    fk.no_facts = set()
+    fk.judge_res = dict(judge_res(S1), round_companies=DESK + ["999999"])
+    fk.judge_res["round_companies"] = DESK
+    del fk.judge_res["seats"]["judge"][DESK[5]]
+    ok(failed_check(E.build_part1, "hardtech", S1, fk, regf) == "f", "24.21 (f) an output the store holds and the run did not read")
+    fk.judge_res = None
+    fe = Fake(os.path.join(TMP, "chk_e"))
+    os.remove(fe.ret_path("2026-03-15"))
+    ok(failed_check(E.build_part1, "hardtech", S1, fe, regf) == "e", "24.21 (e) a return file of the twelve months not read")
+    base = {"a": {"panel read": True, "companies": 30, "last scan made": 30, "at least": 15},
+            "b": {"accounts read with a form": 30, "companies": 30}, "c": {"company-facts files read": 30, "companies": 30},
+            "d": {"feed output": True}, "e": {"missing": 0, "own volatility": 30, "companies": 30},
+            "f": {"judgment counts": False, "store holds": "not given", "read": 0},
+            "g": {"scan day": "2029-03-29", "feed day": "2029-03-31", "entry day": "2029-04-02"}}
+    ok(failed_check(E.part1_checks, base) is None, "24.21 all checks pass on good counts (D before t, entry day after t)")
+    for k, path, v in (("a", ("a", "companies"), 14), ("g", ("g", "entry day"), "2029-03-30"),
+                       ("g", ("g", "scan day"), "2029-02-28")):
+        bad = copy.deepcopy(base)
+        bad[path[0]][path[1]] = v
+        ok(failed_check(E.part1_checks, bad) == k, "24.21 (%s) fails on %s = %s" % (k, path[1], v))
+    ev = [["m1", "2028-12-31", DESK[0], 0.02, "new1", "2029-03-30"], ["m1", "2028-12-31", DESK[1], 0.02, "new1", "2029-03-30"],
+          ["m2", "2028-12-31", DESK[0], 0.02, "new1", "2029-03-28"], ["m3", "2028-12-31", DESK[0], 0.02, "exit", "2029-03-30"],
+          ["m4", "2028-12-31", "777", 0.02, "new1", "2029-03-30"]]
+    ok(E.after_scan_day(ev, DESK, "2029-03-29", "2029-03-31") == 1, "24.20 filings dated after D behind running purchases")
+    # the limit day of 24.19 and the 'no scan' record
+    for sc, day in (("2026-12-31", "2027-01-29"), ("2027-04-30", "2027-05-28"), ("2029-02-28", "2029-03-29"),
+                    ("2024-02-29", "2024-03-28")):
+        ok(LG.next_month_end(sc) == day, "24.19 limit day of the scan %s is %s" % (sc, day))
+    ok(LG.in_time("2026-12-31", "2027-01-28T23:59:59Z") and not LG.in_time("2026-12-31", "2027-01-29T00:00:00Z"),
+       "24.19 in time before 00:00 UTC of the limit day")
+    # a later try that passes: its manifest carries the earlier try's line and the counts of every check
+    good = Fake(os.path.join(TMP, "chk_g"))
+    w = attempt(E.scan_cmd, "hardtech", S1, good, L, regf, now="2026-10-03T10:00:00Z", first=True)
+    ok(w[0] and [t["check"] for t in L.manifest(S1)["earlier_failed_checks"]] == ["b"]
+       and set(L.manifest(S1)["checks"]) == set("abcdefg"), "24.21 the scan's manifest carries earlier tries and every check")
+    ok(attempt(E.scan_cmd, "hardtech", S2, good, L, regf, now="2026-11-03T10:00:00Z")[0], "scan S2 for the part-2 check")
+    short = Fake(os.path.join(TMP, "chk_h"), changes={("2026-10-15", c): None for c in DESK[:7]})
+    r2 = failed_check(E.returns_cmd, "hardtech", S2, short, L, now="2026-11-04T00:00:00Z")
+    ok(r2 == "part 2" and not L.has(S2, "part2") and L.tries(S2, "part2")[0]["check"] == "part 2",
+       "24.21 part 2: under four fifths with an own return in each period: nothing written, one clear line")
+    ok(attempt(E.returns_cmd, "hardtech", S2, good, L, now="2026-11-05T00:00:00Z")[0]
+       and L.manifest(S2, "part2")["earlier_failed_checks"][0]["check"] == "part 2", "24.21 part 2 tries again at the next run")
 
 
 # ================================================================================================= 3. faults
 MUTANTS = [
+    ("desks/engine_cli.py", "a check moved after the scores are computed", ("    part1_checks(checks)\n", "    comb = C.combine(desk, mc, entries, values, cannot)\n"), ("", "    comb = C.combine(desk, mc, entries, values, cannot)\n    part1_checks(checks)\n")),
+    ("desks/engine_cli.py", "four fifths turned into more than none", "FIFTHS = 0.8 ", "FIFTHS = 1e-9 "),
+    ("desks/engine_cli.py", "a 'no scan' manifest accepted a day early", "    if LG.in_time(scan, now):", "    if LG.in_time(scan, (__import__(\"datetime\").date.fromisoformat(now[:10]) + __import__(\"datetime\").timedelta(days=1)).isoformat()):"),
     ("desks/engine_cli.py", "gaps not checked before a scan", "        if no1:\n            raise Refused(\"month-end scan days with no folder", "        if False:\n            raise Refused(\"month-end scan days with no folder"),
     ("desks/engine_cli.py", "an empty ledger read as a first scan", "        if not ledger.scans() and not first:", "        if False:"),
     ("desks/engine_cli.py", "a dry run closes the round", "    res = inputs.judge(desk_id, scan, close=not dry)", "    res = inputs.judge(desk_id, scan, close=True)"),

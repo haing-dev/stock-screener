@@ -17,7 +17,7 @@ import json
 import os
 from datetime import date, datetime, timedelta, timezone
 
-VERSION = "ledger-1.0.1"
+VERSION = "ledger-1.0.2"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALT = os.path.join(ROOT, "screens", "data", "site_salt.json")
 LATE_DAYS = 10
@@ -38,18 +38,38 @@ def now_utc():
 
 
 # ------------------------------------------------------------------------------------------------- times (24.7)
-def _last_weekday(d):
+def easter(y):
+    """Gregorian Easter Sunday (anonymous algorithm)"""
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    month = (h + l_ - 7 * m + 114) // 31
+    return date(y, month, (h + l_ - 7 * m + 114) % 31 + 1)
+
+
+def _weekday_back(d):
     while d.weekday() >= 5:
         d -= timedelta(days=1)
     return d
 
 
 def next_month_end(scan):
-    """the next month-end scan day as far as it can be known at the run: the last weekday of the following month"""
+    """24.19: the last day from Monday to Friday of the calendar month after the scan day's month; when that day is
+    Good Friday or the last Monday of May (Memorial Day), the day from Monday to Friday before it"""
     d = date.fromisoformat(scan)
     y, m = (d.year + (d.month == 12), d.month % 12 + 1)
     y2, m2 = (y + (m == 12), m % 12 + 1)
-    return _last_weekday(date(y2, m2, 1) - timedelta(days=1)).isoformat()
+    day = _weekday_back(date(y2, m2, 1) - timedelta(days=1))
+    good_friday = easter(y) - timedelta(days=2)
+    memorial = day if (m == 5 and day.weekday() == 0) else None
+    if day == good_friday or day == memorial:
+        day = _weekday_back(day - timedelta(days=1))
+    return day.isoformat()
 
 
 def in_time(scan, sealed_at):
@@ -177,6 +197,31 @@ class Ledger:
                 except LedgerError:
                     continue
         raise LedgerError("cannot read %s" % rel)
+
+    def write_try(self, scan, part, check, counts, at, run=None):
+        """24.21: a failed try leaves one clear line, outside the scan's folder: the check, its counts, the time, the
+        workflow run (one file per try; nothing is ever appended to an existing file)"""
+        d = self.dpath("tries", scan)
+        os.makedirs(d, exist_ok=True)
+        name = "%s_%s_%s.json" % (part, at.replace(":", "").replace("-", ""), run or "local")
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            raise LedgerError("refused: the try line exists already")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"part": part, "check": check, "counts": counts, "time": at, "run": run}, f, sort_keys=True)
+        return p
+
+    def tries(self, scan, part=None):
+        """the clear lines of the earlier failed tries of a scan, oldest first"""
+        d = self.dpath("tries", scan)
+        if not os.path.isdir(d):
+            return []
+        out = []
+        for n in sorted(os.listdir(d)):
+            if part is None or n.startswith(part + "_"):
+                with open(os.path.join(d, n), encoding="utf-8") as f:
+                    out.append(json.load(f))
+        return out
 
     def scans(self):
         """scan days of the desk that have a part 1 (made or not made)"""

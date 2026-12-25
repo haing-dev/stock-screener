@@ -42,6 +42,7 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       DESK_LEDGER_DIR: ${{ github.workspace }}/ledger
+      # the judge's store: ONE named setting (the judgment module's folder; reconciled at the merge)
       DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -88,9 +89,9 @@ jobs:
             mkdir ledger && git -C ledger init -q -b desk-record
           fi
           if git ls-remote --exit-code --heads "$REPO_URL" desk-judge-store >/dev/null; then
-            git clone -q --single-branch -b desk-judge-store "$REPO_URL" judge_store
+            git clone -q --single-branch -b desk-judge-store "$REPO_URL" "$DESK_JUDGE_STORE"
           else
-            mkdir judge_store && git -C judge_store init -q -b desk-judge-store
+            mkdir -p "$DESK_JUDGE_STORE" && git -C "$DESK_JUDGE_STORE" init -q -b desk-judge-store
           fi
           echo "ledger files: $(find ledger -type f -not -path '*/.git/*' | wc -l)"
 
@@ -120,6 +121,20 @@ jobs:
           python -m desks.engine_cli ledger-check --ledger ledger
           python -m desks.engine_cli in-time --scan "$SCAN_IN"
 
+      - name: A failed try leaves its one clear line (24.21), pushed without force
+        if: failure()
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+        run: |
+          set -euo pipefail
+          cd ledger
+          [ -d "hardtech/tries/$SCAN_IN" ] || { echo "no try line written"; exit 0; }
+          [ ! -e "hardtech/$SCAN_IN" ] || { echo "the scan's folder exists: not pushed"; exit 1; }
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add "hardtech/tries/$SCAN_IN"
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN failed try (run ${{ github.run_id }})"
+          git push -q "$REPO_URL" HEAD:desk-record
+
       - name: Push part 1 (no force), then the judge's store (no force)
         shell: bash
         env:
@@ -130,7 +145,7 @@ jobs:
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
           git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN part 1 (run ${{ github.run_id }})"
           git push -q "$REPO_URL" HEAD:desk-record
-          cd ../judge_store
+          cd "$DESK_JUDGE_STORE"
           if [ -n "$(git status --porcelain)" ]; then
             git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
             git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (run ${{ github.run_id }})"
