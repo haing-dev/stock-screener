@@ -51,22 +51,32 @@ def _d(s):
 # ----------------------------------------------------------------------------------------- 22.17 business chances
 def resolve_chances(sf, cik, info, scan, today):
     """info: the pack's chance lines (q_end, q_growth, accel, margin). The quarter after the pack's newest quarter
-    (its end 77 to 105 days later) in accounts filed before a later month-end scan day, at most seven scans on.
-    -> {"accel": 1/0/None, "margin": 1/0/None, "state": "resolved" | "pending" | "unresolved" | "not asked"}."""
+    (its end 77 to 105 days later) in accounts filed before a later month-end scan day, at most seven scans on. Each
+    chance resolves on its own (check S1): the sales chance when that quarter's growth is on file, the margin chance
+    when its operating margin and that of the same quarter a year earlier are.
+    -> {"accel": 1/0/None, "margin": 1/0/None, "state": overall, "state_accel": ..., "state_margin": ...}; a state is
+    "resolved", "pending", "unresolved" or "not asked"; overall: "not asked" when neither is asked, "pending" when
+    an asked one is pending, "resolved" when every asked one is, else "unresolved"."""
     from .secfacts import quarters
-    if not info.get("accel") and not info.get("margin"):
-        return {"accel": None, "margin": None, "state": "not asked"}
+    want = [k for k in ("accel", "margin") if info.get(k)]
+    got, state = {"accel": None, "margin": None}, {"accel": "not asked", "margin": "not asked"}
+    if not want:
+        return dict(got, state="not asked", state_accel="not asked", state_margin="not asked")
     e = _d(info["q_end"])
+    todo = list(want)
+    pending = False
     for k in range(1, CHANCE_SCANS + 1):
         i = J.midx(scan) + k
         u = J.month_end(i)
         last = J.grid_last_month()
         if u is None and (last is None or i > last):
-            return {"accel": None, "margin": None, "state": "pending"}      # that month's scan day is not on file yet
+            pending = True                                                   # that month's scan day is not on file yet
+            break
         if u is None:
             continue                                                         # 24.9: no scan day in that month
         if u > today:
-            return {"accel": None, "margin": None, "state": "pending"}
+            pending = True
+            break
         sub, cd = sf.company_data(cik, u)
         if cd is None:
             continue
@@ -74,17 +84,19 @@ def resolve_chances(sf, cik, info, scan, today):
         if not nxt:
             continue
         en, _v, g, om, om0 = nxt[0]
-        a = m = None
-        if info.get("accel"):
-            if g is None or info.get("q_growth") is None:
-                continue
-            a = 1 if g > info["q_growth"] else 0
-        if info.get("margin"):
-            if om is None or om0 is None:
-                continue
-            m = 1 if om > om0 else 0
-        return {"accel": a, "margin": m, "state": "resolved"}
-    return {"accel": None, "margin": None, "state": "unresolved"}
+        if "accel" in todo and g is not None and info.get("q_growth") is not None:
+            got["accel"] = 1 if g > info["q_growth"] else 0
+            todo.remove("accel")
+        if "margin" in todo and om is not None and om0 is not None:
+            got["margin"] = 1 if om > om0 else 0
+            todo.remove("margin")
+        if not todo:
+            break
+    for x in want:
+        state[x] = "resolved" if x not in todo else ("pending" if pending else "unresolved")
+    sts = [state[x] for x in want]
+    overall = "pending" if "pending" in sts else "resolved" if all(v == "resolved" for v in sts) else "unresolved"
+    return dict(got, state=overall, state_accel=state["accel"], state_margin=state["margin"])
 
 
 # ----------------------------------------------------------------------------------------- returns (22.17, 24.2, 24.3)

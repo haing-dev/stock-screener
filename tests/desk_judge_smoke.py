@@ -1130,6 +1130,18 @@ def g_score():
        "22.17 on file at the seventh scan after: resolved; only at the eighth: unresolved")
     ok(JS.resolve_chances(sf, "7700001", {"accel": False, "margin": False}, STAND, TODAY)["state"] == "not asked",
        "22.17 a chance not asked is not scored")
+    # check S1: each chance resolves on its own (the year-earlier margin of the next quarter is not on file)
+    make_company(61)
+    p61 = os.path.join(FX, "data.sec.gov", "api", "xbrl", "companyfacts", "CIK%010d.json" % cik_of(61))
+    cf = json.load(open(p61))
+    oi = cf["facts"]["us-gaap"]["OperatingIncomeLoss"]["units"]["USD"]
+    cf["facts"]["us-gaap"]["OperatingIncomeLoss"]["units"]["USD"] = [x for x in oi if x["end"] != "2025-06-30"]
+    write(p61, json.dumps(cf))
+    r61 = JS.resolve_chances(new_sf(), str(cik_of(61)), info, STAND, "2030-01-01")
+    q61 = quarter_rev(61, 2026, 2) / quarter_rev(61, 2025, 2) - 1
+    ok(r61["accel"] == (1 if q61 > 0 else 0) and r61["state_accel"] == "resolved" and r61["margin"] is None and
+       r61["state_margin"] == "unresolved", "22.17 the sales chance is scored though the margin chance cannot be")
+    ok(r["state_accel"] == r["state_margin"] == "resolved", "22.17 both resolved: each state says so")
 
 
 # ----------------------------------------------------------------------------------------- G_T008: 23.3 to 23.9
@@ -1405,6 +1417,8 @@ MUT = {
         ("a part1 folder counts as sealed (check S3b)", 'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))',
          'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1"))'),
         ("eight scans for chances", 'CHANCE_SCANS = 7', 'CHANCE_SCANS = 8'),
+        ("chances resolve together (check S1)", '        if "accel" in todo and g is not None and info.get("q_growth") is not None:',
+         '        if "accel" in todo and g is not None and info.get("q_growth") is not None and (om0 is not None or "margin" not in want):'),
         ("chance outcome on or before the scan", '        if u > today:', '        if u > "9999":'),
         ("excess against the desk", '    return {c: v - sum(by[g[c]]) / len(by[g[c]]) for c, v in ret.items()}',
          '    return {c: v - sum(ret.values()) / len(ret) for c, v in ret.items()}'),
