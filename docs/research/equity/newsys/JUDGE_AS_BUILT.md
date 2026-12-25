@@ -213,3 +213,13 @@ desks/briefs/ are untouched. Branch agents/judge-1.0.1 (from aac37e7 with main m
 - S6: desk_judge_dry.yml and the engine's desk_scan.yml both push branch desk-judge-store: put both in one concurrency
   group (e.g. `desk-judge`, which desk_judge_dry.yml already uses), or fetch and rebase before each push (files are
   written once, so a rebase cannot collide). The store folder setting must be the same: DESK_JUDGE_STORE.
+
+### Counts and hashes (1.0.1)
+- tests/desk_judge_smoke.py: 328 checks pass on the real package (290 at 1.0.0); planted-fault copies 88 of 88 caught
+  (secfacts 5/5, packs 19/19, ai 11/11, judge 30/30, judge_score 21/21, judge_cli 2/2; 70 at 1.0.0); whole run
+  1,917 s ("DESK JUDGE SMOKE OK"). `--no-mutants` about 40 s.
+- sha256 of the changed desks files: desks/judge.py d167a6ac68406ec49e3a48590184d44231a64757aba5b592bc085f4feed83eeb;
+  desks/judge_cli.py 4cac60d218569e1c498e2d94b88d44ae8a275424c8590a0a11c44da2f608a965; desks/judge_score.py
+  623a3483534d67aa5d1a2cb96eabd78be16aa8d0e4826156b66c5fc47a683d7b; desks/packs.py (pack builder, packs-1.0.1)
+  b8281f4bf65272f55602bf9ec0a7289a81ed1d2f4cd16259a670c0f1c01feffe. Unchanged: desks/ai.py, desks/secfacts.py,
+  desks/briefs/*.
