@@ -18,7 +18,7 @@ from datetime import date
 from . import judge as J
 from . import packs as PK
 
-VERSION = "judge-1.0.0"
+VERSION = "judge-1.0.1"
 MIN_LINE = 20
 BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7
@@ -58,7 +58,13 @@ def resolve_chances(sf, cik, info, scan, today):
         return {"accel": None, "margin": None, "state": "not asked"}
     e = _d(info["q_end"])
     for k in range(1, CHANCE_SCANS + 1):
-        u = J.month_end(J.midx(scan) + k)
+        i = J.midx(scan) + k
+        u = J.month_end(i)
+        last = J.grid_last_month()
+        if u is None and (last is None or i > last):
+            return {"accel": None, "margin": None, "state": "pending"}      # that month's scan day is not on file yet
+        if u is None:
+            continue                                                         # 24.9: no scan day in that month
         if u > today:
             return {"accel": None, "margin": None, "state": "pending"}
         sub, cd = sf.company_data(cik, u)
@@ -82,19 +88,22 @@ def resolve_chances(sf, cik, info, scan, today):
 
 
 # ----------------------------------------------------------------------------------------- returns (22.17, 24.2, 24.3)
-def nominal_days(start, end):
-    """The panel's scan days (the 15th and the month's last day) from start (included) to end (excluded)."""
-    out = []
-    i = J.midx(start)
-    while True:
-        y, m = divmod(i, 12)
-        for d in (date(y, m + 1, 15).isoformat(), J.month_end(i)):
-            if start <= d < end:
-                out.append(d)
-        if J.month_end(i) >= end:
-            break
-        i += 1
-    return out
+def period_days(start, end):
+    """The panel's scan days (the 15th's included, as the panel names them) from start (included) to end (excluded):
+    the days whose return files make the periods (24.2)."""
+    return [d for d in J.scan_days() if start <= d < end]
+
+
+def periods_join(start, end):
+    """24.2: the periods from start up to end join when start and end are scan days of the panel's grid; the periods
+    are then the grid's days between them, each running from its entry day to the next one's, the last to the entry
+    day after `end` (the grid's 'e'). -> (days or None, reason)."""
+    g = J.scan_days()
+    if start not in g:
+        return None, "%s is not a scan day of the panel's grid" % start
+    if end not in g:
+        return None, "%s is not a scan day of the panel's grid yet" % end
+    return period_days(start, end), ""
 
 
 def read_period(rf, day):
@@ -128,7 +137,11 @@ def window_returns(rows, start, rf, months=6):
     other companies of its size group at `start`, else of all the desk's companies (24.3).
     -> (returns {cik: r} or None when the periods are not all on file, counts)."""
     end = J.month_end(J.midx(start) + months)
-    days = nominal_days(start, end)
+    if end is None:
+        return None, {"periods": 0, "missing": "the month-end scan day %d months on" % months}
+    days, why = periods_join(start, end)
+    if days is None:
+        return None, {"periods": 0, "missing": why}
     groups = size_groups(rows)
     ciks = [r["cik"] for r in rows]
     per = []
@@ -178,7 +191,9 @@ def t008_allowed(ledger, today, rf, rows):
     sealed = bool(ledger) and os.path.exists(os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))
     if not sealed and today < LATE_DAY:
         return False, "part 1 of the scan of %s is not sealed and %s has not come" % (FIRST_SCAN, LATE_DAY)
-    days = nominal_days(J.T008_STAND, FIRST_SCAN)
+    days, why = periods_join(J.T008_STAND, FIRST_SCAN)
+    if days is None:
+        return False, "the return periods of the window do not join (24.2): " + why
     miss = [d for d in days if not os.path.exists(os.path.join(rf, "%s.json.gz" % d))]
     if len(days) != 12 or miss:
         return False, "the return periods of the window are not all on file (%d of %d)" % (len(days) - len(miss), len(days))
@@ -429,7 +444,8 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     above = {c: 1 if v > med else 0 for c, v in ret.items()}
     pilot = set(pilot_ciks)
     L = [OPENING, "", "# T008, the clean-window test (%s; scoring code sha256 %s)" % (VERSION, code_sha()), "",
-         "stand %s; desk %d companies, %d with a full pack; periods %d, companies with a filled period %d" % (
+         "stand %s; desk %d companies, %d with a full pack; periods %d (joined on the panel's grid, 24.2), companies with a "
+         "filled period %d" % (
              stand, len(rows), len(full), rc["periods"], rc["filled"])]
     tagged = []                               # (models, line)
 

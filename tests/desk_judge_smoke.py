@@ -563,8 +563,15 @@ def g_carry():
     ok(f("9")[0]["reply"]["scores"]["cycle"] == 5, "22.13 the newest output")
     ok(f("10", "A")[0] is None, "22.13 line 2 needs a scan before t")
     ok(f("11", seat="judge")[0] is None and f("11", seat="second")[1] == 1, "22.13 per seat")
-    ok(J.month_end(J.midx("2027-02-28") + 1) == "2027-03-31" and J.is_month_end("2028-02-29") and
-       not J.is_month_end("2027-06-15"), "22.11 month-end scan days by the calendar")
+    ok(J.month_end(J.midx("2027-02-26") + 1) == "2027-03-31" and J.is_month_end("2028-02-29") and
+       not J.is_month_end("2027-06-15"), "24.1 month-end scan days of the panel")
+    ok(J.is_month_end("2027-01-29") and not J.is_month_end("2027-01-31") and J.is_month_end("2026-10-30") and
+       not J.is_month_end("2026-10-31") and J.month_end(J.midx("2027-05-03")) == "2027-05-28" and
+       J.month_end(J.midx("2027-04-01")) == "2027-04-30",
+       "24.1 a month-end scan day is the panel's last trading day of the month (weekend, Memorial Day)")
+    ok(J.carry_window("2027-02-26") == ["2027-02-26", "2027-01-29", "2026-12-31", "2026-11-30", "2026-10-30",
+                                        "2026-09-30"], "22.13 the carrying window by the panel's month-end scan days")
+    ok(J.month_end(J.midx("2031-06-30")) is None, "a month the grid does not hold has no scan day")
     ok(J.deadline("2027-06-30") == datetime(2027, 7, 11, tzinfo=timezone.utc), "22.11 the end of the tenth day (UTC)")
     del cl2
 
@@ -584,14 +591,16 @@ def fake_pack(cik):
             "info": {"accel": False, "margin": False}}
 
 
-def prefill_round(st, scan, n):
-    """A store in which the round of `scan` has packs for n invented companies with a full pack and a valid output
-    of the judge, both shadows and the second judge (by 22.12) for each: only the decoys are left to call."""
+def prefill_round(st, scan, n, outputs=True):
+    """A store in which the round of `scan` has packs for n invented companies with a full pack and (outputs=True) a
+    valid output of the judge, both shadows and the second judge (by 22.12) for each: only the decoys are left."""
     ciks = [str(8800000 + k) for k in range(n)]
     packs = {c: fake_pack(c) for c in ciks}
     st.write("%s/round/%s/packs.bin" % (J.DESK, scan), {"scan": scan, "purpose": "round", "builder": PK.VERSION,
                                                         "builder_sha": PK.code_sha(), "built": T(scan + "T23:00:00"),
                                                         "rows": [{"cik": c} for c in ciks], "packs": packs})
+    if not outputs:
+        return packs
     ended = T(scan + "T23:30:00")
     for c in ciks:
         for seat, kind in (("judge", "full"), ("name", "name"), ("figures", "figures"), ("second", "full")):
@@ -734,8 +743,8 @@ def g_round():
     n1 = len(calls(sd))
     J.run_round(st6, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
     ok(len(calls(sd)) == n1, "22.11 after the close the round makes no more calls")
-    J.run_round(st6, "2027-05-31", sf, rows=rows, require_frozen=False, log=lambda *a: None,
-                now=lambda: datetime(2027, 6, 11, tzinfo=timezone.utc))
+    J.run_round(st6, "2027-05-28", sf, rows=rows, require_frozen=False, log=lambda *a: None,
+                now=lambda: datetime(2027, 6, 9, tzinfo=timezone.utc))
     ok(len(calls(sd)) == n1, "22.11 at the end of the tenth day the round is closed")
     try:
         J.run_round(st6, "2027-06-15", sf, rows=rows, require_frozen=False)
@@ -757,6 +766,25 @@ def g_round():
         nd = len({r["cik"] for r in rr if r["seat"] == "decoy"})
         ok(len({r["cik"] for r in rr if r["seat"] == "judge"}) == n_af and nd == want,
            "22.19 decoys = 5%% of %d judged afresh, rounded up = %d (made %d)" % (n_af, want, nd))
+    # 24.1 / 22.13 (check M3): rounds are named by the panel's day; from the second scan on carrying finds them
+    try:
+        J.run_round(new_store("calday"), "2027-01-31", sf, rows=[], require_frozen=False, log=lambda *a: None,
+                    now=lambda: datetime(2027, 2, 2, tzinfo=timezone.utc))
+        ok(False, "24.1 no round for 2027-01-31 (a Sunday; the panel's day is 2027-01-29)")
+    except SystemExit:
+        ok(True, "24.1 no round for 2027-01-31 (a Sunday; the panel's day is 2027-01-29)")
+    stw = new_store("weekend")
+    prefill_round(stw, "2027-01-29", 30)
+    prefill_round(stw, "2027-02-26", 30, outputs=False)
+    view = J.outputs_in_use(J.DESK, "2027-02-26", store=stw, now=datetime(2027, 3, 1, tzinfo=timezone.utc), close=False)
+    js = view["seats"]["judge"]
+    ok(len(js) == 30 and all(v["line"] == 1 and v["scan"] == "2027-01-29" for v in js.values()),
+       "22.13 the outputs of the round of 2027-01-29 are in use at 2027-02-26 (line 1)")
+    J.run_round(stw, "2027-02-26", sf, rows=[], require_frozen=False, log=lambda *a: None,
+                now=lambda: datetime(2027, 2, 27, tzinfo=timezone.utc))
+    r26 = stw.outputs(J.DESK, "round", "2027-02-26")
+    ok(not [r for r in r26 if r["seat"] in ("judge", "name", "figures")],
+       "22.13 the round of 2027-02-26 calls no seat whose output is carried from 2027-01-29")
     # 22.19: count of decoys, fewer when fewer than twice that many are eligible
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(100)], 6)) == 6, "22.19 k decoys")
     ok(len(J.decoy_pairs(RSCAN, {}, [str(x) for x in range(9)], 6)) == 4, "22.19 fewer only when fewer than 2k eligible")
@@ -945,7 +973,7 @@ def g_rehearsal():
 
 # ----------------------------------------------------------------------------------------- G_SCORE: 22.17, 23.4, 23.5
 def make_returns(rf, rows, start=STAND, end="2026-12-31", missing=(), haircut=()):
-    for d in JS.nominal_days(start, end):
+    for d in JS.period_days(start, end):
         data = {}
         for i, r in enumerate(rows):
             if r["cik"] in missing and d == "2026-09-15":
@@ -960,9 +988,10 @@ def make_returns(rf, rows, start=STAND, end="2026-12-31", missing=(), haircut=()
 def g_score():
     sf = new_sf("2000-01-01")
     rows = rows_at()
-    ok(JS.nominal_days(STAND, "2026-12-31") == ["2026-06-30", "2026-07-15", "2026-07-31", "2026-08-15", "2026-08-31",
-                                                "2026-09-15", "2026-09-30", "2026-10-15", "2026-10-31", "2026-11-15",
-                                                "2026-11-30", "2026-12-15"], "23.5 the twelve periods")
+    ok(JS.period_days(STAND, "2026-12-31") == ["2026-06-30", "2026-07-15", "2026-07-31", "2026-08-14", "2026-08-31",
+                                               "2026-09-15", "2026-09-30", "2026-10-15", "2026-10-30", "2026-11-13",
+                                               "2026-11-30", "2026-12-15"],
+       "23.5 the twelve periods, named as the panel names them (last trading day on or before the nominal date)")
     g = JS.size_groups([{"cik": str(k)} for k in range(19)])
     ok(g["15"] == 1 and g["16"] == 1 and g["18"] == 1 and g["7"] == 0, "17.1 19 = 8 + 11: 3 left join the last group of 8")
     g2 = JS.size_groups([{"cik": str(k)} for k in range(20)])
@@ -975,7 +1004,7 @@ def g_score():
     ret, rc = JS.window_returns(rows, STAND, rf)
     ok(rc["periods"] == 12 and rc["filled"] == 2, "22.17 / 24.3 twelve periods, two companies filled")
     # by hand: company 1010 (group 1) in 2026-09-15 gets the mean of its group's own returns
-    per = {d: json.load(gzip.open(os.path.join(rf, "%s.json.gz" % d), "rt")) for d in JS.nominal_days(STAND, "2026-12-31")}
+    per = {d: json.load(gzip.open(os.path.join(rf, "%s.json.gz" % d), "rt")) for d in JS.period_days(STAND, "2026-12-31")}
     gr = JS.size_groups(rows)
     acc = 1.0
     for d in sorted(per):
@@ -1003,10 +1032,24 @@ def g_score():
     grp0 = [c for c in ret if gr[c] == 0]
     ok(abs(exc["7700001"] - (ret["7700001"] - sum(ret[c] for c in grp0) / len(grp0))) < 1e-12,
        "23.5 excess = return minus the mean of its size group")
-    os.remove(os.path.join(rf, "2026-11-15.json.gz"))
+    os.remove(os.path.join(rf, "%s.json.gz" % JS.period_days(STAND, "2026-12-31")[9]))
     ok(JS.window_returns(rows, STAND, rf)[0] is None, "24.2 periods that do not join: nothing is scored")
     ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0], "23.4 the periods must be on file")
     make_returns(rf, rows)
+    rfc = os.path.join(TMP, "returns_calendar")
+    for d in JS.period_days(STAND, "2026-12-31"):
+        nd = {"2026-08-14": "2026-08-15", "2026-10-30": "2026-10-31", "2026-11-13": "2026-11-15"}.get(d, d)
+        write(os.path.join(rfc, "%s.json.gz" % nd), open(os.path.join(rf, "%s.json.gz" % d), "rb").read())
+    ok(not JS.t008_allowed(None, "2027-02-15", rfc, rows)[0] and JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
+       "23.5 the period files are those the panel names (2026-08-14, 2026-10-30, 2026-11-13), not the calendar's")
+    gfull = J.GRID_FILE
+    gcut = os.path.join(TMP, "grid_cut.json.gz")
+    with gzip.open(gcut, "wt") as f:
+        json.dump([x for x in json.load(gzip.open(gfull, "rt")) if x["d"] < "2026-12-31"], f)
+    J.GRID_FILE = gcut
+    ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
+       "24.2 the last period must end on the entry day after 2026-12-31: refused while the grid does not hold it")
+    J.GRID_FILE = gfull
     ok(not JS.t008_allowed(None, "2027-01-30", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-31")
     ok(JS.t008_allowed(None, "2027-01-31", rf, rows)[0], "23.4 allowed from 2027-01-31")
     led = os.path.join(TMP, "ledger")
@@ -1088,7 +1131,7 @@ def g_t008():
                 "memory check claude-opus-5-5", "memory check claude-sonnet-5-5", "c. [pilot 40]", "c. [others]",
                 "d. [pilot 40]", "d. [others]"):
         ok(tag in txt, "23.7 line %s" % tag)
-    ok("periods 12, companies with a filled period 1" in txt, "23.5 the report prints how many have a filled period")
+    ok("periods 12 (joined on the panel's grid, 24.2), companies with a filled period 1" in txt, "23.5 the report prints how many have a filled period")
     ok(re.search(r"c\. \[all\] judge p_accel: asked and resolved \d+, happened", txt) is not None,
        "23.7 c: asked and resolved, rate, rank correlation, Brier")
     ok(re.search(r"\[(\+|-)\d\.\d\d, (\+|-)\d\.\d\d\]", txt) is not None, "23.7 intervals")
@@ -1180,9 +1223,38 @@ GROUPS = {"G_PACKS": g_packs, "G_AI": g_ai, "G_QUOTES": g_quotes, "G_CARRY": g_c
           "G_T008": g_t008, "G_FROZEN": g_frozen, "G_FILES": g_files}
 
 
+# an invented trading calendar: weekends and these days have no bars (the grid is built by triage/panel.py's own code)
+HOLIDAYS = {"2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15",
+            "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+
+
+def make_grid():
+    """The panel's grid as triage/panel.py scan_grid makes it (last trading day on or before each nominal date, the
+    next trading day as entry), from a fake price source; written as save_grid writes it, under TMP."""
+    from triage import panel as PN
+
+    class _M:
+        def day(self, d, folder=None, adjusted=None):
+            return {} if d.isoformat() in HOLIDAYS else {"X": 1}
+
+    from qs.btprices import BTPrices
+    btp = object.__new__(BTPrices)
+    btp.m, btp.log = _M(), (lambda *a: None)
+    g = PN.scan_grid(btp, (2024, 11), date(2031, 1, 10))
+    path = os.path.join(TMP, "tri", "grid.json.gz")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump([{k: x[k] for k in ("ym", "d", "e")} for x in g], f)
+    J.GRID_FILE = path
+    J.PANEL_DIR = os.path.join(TMP, "tri", "panel")
+    CLOCK["now"] = lambda: datetime(2027, 7, 1, 6, tzinfo=timezone.utc)
+    return g
+
+
 def setup():
     for i in range(N_CO):
         make_company(i)
+    make_grid()
 
 
 # ----------------------------------------------------------------------------------------- planted faults
@@ -1233,6 +1305,10 @@ MUT = {
          '    env = dict(os.environ, HOME=home)'),
     ]),
     "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN"], [
+        ("month-end by the calendar (check M3)", '        return isinstance(scan, str) and scan in month_end_days()',
+         '        return (date.fromisoformat(scan) + timedelta(days=1)).day == 1'),
+        ("carrying window by the calendar (check M3)", '        d = month_end(midx(t) - k)\n',
+         '        d = (date((midx(t) - k + 1) // 12, (midx(t) - k + 1) % 12 + 1, 1) - timedelta(days=1)).isoformat()\n'),
         ("order of seats", 'ORDER = ("judge", "name", "figures", "second", "decoy")', 'ORDER = ("judge", "figures", "name", "second", "decoy")'),
         ("company order by number", 'rows = sorted(packs, key=lambda c: PK.order_key("order", scan, c))', 'rows = sorted(packs, key=int)'),
         ("three tries -> four", 'PARALLEL, CAP_RUN, TRIES = 3, 400, 3', 'PARALLEL, CAP_RUN, TRIES = 3, 400, 4'),
@@ -1267,6 +1343,9 @@ MUT = {
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
         ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
+        ("periods do not need the end in the grid (check M3, S3d)", '    if end not in g:', '    if False:'),
+        ("period files by the calendar (check M3)", '    return [d for d in J.scan_days() if start <= d < end]',
+         '    return [x for x in sorted({__import__("datetime").date(int(start[:4]) + (m // 12), m % 12 + 1, 15).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)} | {(__import__("datetime").date(int(start[:4]) + ((m + 1) // 12), (m + 1) % 12 + 1, 1) - __import__("datetime").timedelta(days=1)).isoformat() for m in range(int(start[5:7]) - 1, int(start[5:7]) + 30)}) if start <= x < end]'),
         ("a part1 folder counts as sealed (check S3b)", 'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))',
          'os.path.join(ledger, J.DESK, FIRST_SCAN, "part1"))'),
         ("eight scans for chances", 'CHANCE_SCANS = 7', 'CHANCE_SCANS = 8'),

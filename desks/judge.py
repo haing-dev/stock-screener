@@ -32,7 +32,7 @@ from . import ai
 from . import packs as PK
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "judge-1.0.0"
+VERSION = "judge-1.0.1"
 DESK = "hardtech"
 OPUS, SONNET = "claude-opus-5-5", "claude-sonnet-5-5"
 BRIEFS = os.path.join(ROOT, "desks", "briefs")
@@ -78,20 +78,77 @@ def parse_t(s):
     return datetime.strptime(s, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
 
 
-# ----------------------------------------------------------------------------------------- scans by the calendar
+# ----------------------------------------------------------------------------------------- scan days by the panel
+# The panel names its scan days by the last trading day on or before the 15th and the month's last day (triage/panel.py
+# scan_grid; the grid is kept in cache/tri/grid.json.gz as [{"ym", "d", "e"}], ym = d, e = the entry day). A desk's
+# scans are the panel's month-end scan days (24.1): the grid's days after the 15th, as the engine reads them
+# (desks/engine_cli.py month_end_scans). Months are counted by the calendar (midx). judge-1.0.1 (check M3).
+GRID_FILE = None                       # default: triage.paths.TRI/grid.json.gz (tests point it at an invented grid)
+PANEL_DIR = None                       # default: triage.paths.PANEL (the panel's files <scan day>.json.gz)
+_GRID_CACHE = {}
+
+
+def grid_file():
+    if GRID_FILE:
+        return GRID_FILE
+    from triage import paths as TP
+    return os.path.join(TP.TRI, "grid.json.gz")
+
+
+def panel_file(scan):
+    if PANEL_DIR:
+        return os.path.join(PANEL_DIR, "%s.json.gz" % scan)
+    from triage import paths as TP
+    return os.path.join(TP.PANEL, "%s.json.gz" % scan)
+
+
+def grid():
+    """The panel's grid as [{"ym", "d", "e"}] in order ([] when the file is not there)."""
+    p = grid_file()
+    try:
+        st = os.stat(p)
+    except OSError:
+        return []
+    key = (p, st.st_mtime_ns, st.st_size)
+    if key not in _GRID_CACHE:
+        from qs.backtest_support import read_json
+        raw = read_json(p) or []
+        _GRID_CACHE.clear()
+        _GRID_CACHE[key] = sorted(({k: g[k] for k in ("ym", "d", "e")} for g in raw), key=lambda g: g["d"])
+    return _GRID_CACHE[key]
+
+
+def scan_days():
+    """Every scan day of the panel (the 15th's included), in order."""
+    return [g["d"] for g in grid()]
+
+
+def month_end_days():
+    """The panel's month-end scan days (24.1): the grid's days after the 15th of their month."""
+    return [d for d in scan_days() if int(d[8:10]) > 15]
+
+
 def midx(scan):
     return int(scan[:4]) * 12 + int(scan[5:7]) - 1
 
 
 def month_end(i):
-    y, m = divmod(i, 12)
-    nxt = date(y + (m == 11), (m + 1) % 12 + 1, 1)
-    return (nxt - timedelta(days=1)).isoformat()
+    """The panel's month-end scan day of calendar month i (midx), or None when the grid holds none for that month
+    (not settled yet, or no scan: 24.9)."""
+    for d in month_end_days():
+        if midx(d) == i:
+            return d
+    return None
+
+
+def grid_last_month():
+    me = month_end_days()
+    return midx(me[-1]) if me else None
 
 
 def is_month_end(scan):
     try:
-        return month_end(midx(scan)) == scan
+        return isinstance(scan, str) and scan in month_end_days()
     except ValueError:
         return False
 
@@ -418,7 +475,14 @@ def in_use(recs, seat, cik, pack_sha, t, closes):
 
 
 def carry_window(t):
-    return [month_end(midx(t) - k) for k in range(0, LINE1_SCANS + 1)]
+    """The folders of the scans that line 1 and line 2 of 22.13 can reach from t: t and the panel's month-end scan
+    days of the five calendar months before it (a month without a scan day in the grid has no folder)."""
+    out = [t]
+    for k in range(1, LINE1_SCANS + 1):
+        d = month_end(midx(t) - k)
+        if d is not None:
+            out.append(d)
+    return out
 
 
 def closes_for(store, desk, scans, now=None):
@@ -485,7 +549,7 @@ def judged_afresh(store, desk, purpose, scan):
 def run_round(store, scan, sf=None, rows=None, desk=DESK, guard=None, now=None, log=print, require_frozen=True):
     """A round of a month-end scan day (22.11 to 22.19, 22.22). Returns a counts-only status dict."""
     if not is_month_end(scan):
-        raise SystemExit("a round is made for a month-end scan day only")
+        raise SystemExit("a round is made for a month-end scan day of the panel only (24.1): %s is not one" % scan)
     if require_frozen:
         ok, why = frozen()
         if not ok:
@@ -778,7 +842,7 @@ def reading_line(rd):
 
 # ----------------------------------------------------------------------------------------- drift (22.18)
 def drift_line(store, desk, scan, now=None):
-    win = [month_end(midx(scan) - k) for k in range(DRIFT_ROUNDS)]
+    win = [scan] + [d for d in (month_end(midx(scan) - k) for k in range(1, DRIFT_ROUNDS)) if d is not None]
     recs = valid_outputs(store, desk, "round", win)
     sec = {}
     jud = {}
