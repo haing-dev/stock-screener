@@ -6,11 +6,14 @@
 
 Append-only cache (cache/desks/feed/ids/*.jsonl, one JSON line per entry, each with the day it was made; amendment
 1 of the spec, section 10.3):
-  figi.jsonl      {"k": cusip, "d": day, "t": ticker, "ty": security type, "nm": name, "cik": company or null}
-                  (+ "final": true for a CUSIP that is not 9 letters or digits, or one OpenFIGI refused three times;
-                  {"k", "d", "err": true} records one refusal and is never an answer)
+  figi.jsonl      {"k": cusip, "d": day, "t": ticker, "ty": security type, "nm": name, "cik": company or null,
+                   "it": type asked under, "ng": 1 = the name guard was applied (feed-1.3.1), "nf": true = the ticker
+                   led to a company whose name shares no word with the names of the security (spec 13.12)}
+                  (+ "final": true and "bad": form reason for an identifier that is no security identifier by its
+                  form; {"k", "d", "ref": true, "w": phrase} records one refusal, never final, spec 13.1-13.4)
   profiles.jsonl  {"k": cik, "d": day, "sic": SIC, "k10": bool}
-Only a match is final. figi: an entry with a company (or marked final) is final; the effective entry is the first
+Only a match is final. figi (spec 13.1 and 13.11 (d)): an entry with a company that passed the name guard, or one
+marked final with a reason of form that the identifier really fails, is final; the effective entry is the first
 final one, else the newest; a non-final entry is looked up again once it is RETRY_DAYS old and the newer entry is
 appended. profiles: final once k10 is true and the SIC has a sector (that day's SIC stays); otherwise read again
 after RETRY_DAYS. A lookup that failed on the network is never written. Every appended line starts on a new line.
@@ -45,14 +48,47 @@ KNOWN_WORDS = ("Invalid idValue format", "request refused", "not an object")   #
 CUSIP_RE = re.compile(r"[0-9A-Z]{9}")
 
 
+FORM_REASONS = ("form", "check digit", "first letter")          # reasons of form (spec 13.1 (b))
+
+
+def matched(e):
+    """a match to a company: a company, found under the name guard (spec 13.12; "ng" marks entries of feed-1.3.1)"""
+    return bool(e.get("cik")) and bool(e.get("ng"))
+
+
+def form_final(e):
+    """a "final" line honoured only with a reason of form that the identifier really fails (spec 13.11 (d))"""
+    return bool(e.get("final")) and e.get("bad") in FORM_REASONS and not is_identifier(str(e.get("k") or ""))
+
+
 def figi_final(e):
-    return bool(e.get("cik")) or bool(e.get("final"))
+    return matched(e) or form_final(e)
 
 
 def figi_answer(k, e):
     """does the entry count as an answer? A letter-first identifier not asked as a CINS number does not, unless the
-    entry is final (spec 12.9)"""
+    entry is final (spec 12.9); an entry with a company but without the name guard (made before feed-1.3.1) does not
+    (spec 13.12)"""
+    if e.get("cik") and not e.get("ng"):
+        return False
     return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"
+
+
+def words(s):
+    """the words of a name as the feed's name test makes them (qs.holders._norm_name)"""
+    from qs.holders import _norm_name
+    return set(_norm_name(s or "").split())
+
+
+def name_guard(company, issuer_names, figi_name):
+    """spec 13.12: True when the company's name in the SEC's files shares a word with an issuer name as filed or with
+    OpenFIGI's name of the security. A name that gives no word cannot be compared and is left out; when the company's
+    name or every other name gives no word, the test cannot be made and does not refuse the match."""
+    b = words(company)
+    others = [w for w in [words(n) for n in issuer_names or ()] + [words(figi_name)] if w]
+    if not b or not others:
+        return True
+    return any(w & b for w in others)
 
 
 def profile_final(e):
@@ -273,14 +309,15 @@ class LookupRun:
 
 
 def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0), sleep=time.sleep, stop=None,
-                 run=None):
+                 run=None, issuer=None):
     """look up every identifier that is due, until the deadline; returns the number still due, not counting
     identifiers refused in this run (they wait for finish_run). One that is not an identifier by its form (not 9
     letters or digits, a wrong check digit, a first letter I, O or Z) is unknown for good at once and never sent. A
     request refused as a whole (BAD) is split in two down to single identifiers; a single identifier refused is a
     refusal of it. Refusals are kept in `run` (all passes of a run together); more than REFUSE_STOP stop the look-ups
     with 'refused'. Any other refusal or the budget ends the look-ups with its word. Without `run` the call is a run
-    of its own and finish_run is called at its end."""
+    of its own and finish_run is called at its end. A ticker leads to its company only under the name guard (spec
+    13.12; issuer = {identifier: issuer names as filed}); otherwise the entry has no company and is marked "nf"."""
     own = run is None
     run = run or LookupRun()
     due = sorted(c for c in set(cusips) if cache.due(c, today))
@@ -319,8 +356,12 @@ def resolve_figi(cusips, cache, post, tickers, today, deadline, batch=(100, 0.0)
                 continue
             t, ty, nm = pick(r)
             hit = tickers.get(norm_ticker(t)) if t else None
-            ent.append({"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if hit else None,
-                        "it": id_type(c)})
+            good = bool(hit) and name_guard(hit[1], (issuer or {}).get(c, ()), nm)
+            e = {"k": c, "d": today, "t": t, "ty": ty, "nm": nm, "cik": hit[0] if good else None,
+                 "it": id_type(c), "ng": 1}
+            if hit and not good:
+                e["nf"] = True
+            ent.append(e)
         cache.add(ent)
 
     try:
@@ -379,7 +420,7 @@ def stock_ciks(cusips, figi):
     out = set()
     for c in cusips:
         e = figi.get(c)
-        if e and e.get("cik") and e.get("ty") in F.STOCK_TYPES:
+        if e and matched(e) and e.get("ty") in F.STOCK_TYPES:
             out.add(e["cik"])
     return out
 
@@ -408,6 +449,8 @@ def prefix_counts(cusips, cache, ids, today):
             d["stock"] += 1
         elif e is None or cache.due(c, today):
             d["not looked up"] += 1
+        elif e.get("nf"):
+            d["unknown"] += 1                            # the name guard refused the match (spec 13.12)
         elif e.get("ty") or e.get("t"):
             d["not a stock"] += 1
         else:
@@ -455,7 +498,8 @@ def letter_counts(cusips, cache, ids, today):
         d = out.setdefault(c[0], [0, 0, 0, 0, 0])
         e = cache.get(c)
         d[0] += 1
-        d[1 if c in ids else 4 if (e is None or cache.due(c, today)) else 2 if (e.get("ty") or e.get("t")) else 3] += 1
+        d[1 if c in ids else 4 if (e is None or cache.due(c, today)) else 3 if e.get("nf")
+          else 2 if (e.get("ty") or e.get("t")) else 3] += 1
     return dict(sorted(out.items()))
 
 
@@ -477,9 +521,15 @@ def info(cusips, figi, prof):
         e = figi.get(c)
         if not e:
             continue
-        p = prof.get(e.get("cik")) if e.get("cik") else None
-        out[c] = {"ty": e.get("ty"), "cik": e.get("cik"), "sic": (p or {}).get("sic"), "k10": (p or {}).get("k10")}
+        k = e.get("cik") if matched(e) else None
+        p = prof.get(k) if k else None
+        out[c] = {"ty": e.get("ty"), "cik": k, "sic": (p or {}).get("sic"), "k10": (p or {}).get("k10")}
     return out
+
+
+def guard_count(cusips, figi):
+    """counts only: identifiers whose ticker led to a company the name guard refused (spec 13.12)"""
+    return sum(1 for c in cusips if (figi.get(c) or {}).get("nf"))
 
 
 def name_mismatch(ids, issuer_names, figi, company_names):

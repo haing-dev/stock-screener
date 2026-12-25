@@ -72,7 +72,7 @@ def W(s9):
 
 
 # ------------------------------------------------------------------------------------------------- 1. constants
-ok(F.VERSION == "feed-1.3.0", "version")
+ok(F.VERSION == "feed-1.3.1", "version")
 ok((F.NMIN, F.NMAX, F.VMIN, F.NEARLIER, F.W1, F.SPEC) == (5, 150, 1e8, 8, 0.01, 0.50), "picker constants")
 ok((F.HISTORY_Q, F.UNIT_FLAG, F.DOLLARS_FROM, F.MAX_CUSIPS) == (24, 300, "2023-01-03", 400), "data constants")
 ok((F.READ_Q, F.EVENT_Q, F.CAND_MIN, F.REF_N, F.REF_MIN) == (32, 8, F.NEARLIER - 2, 5, 3), "amendment 1 constants")
@@ -976,8 +976,8 @@ def ic_cache(B):
     c = B.I.Cache(path, B.I.figi_final)
     c.add([{"k": "900000110", "d": "2025-01-01", "t": "", "ty": "", "nm": "", "cik": None}])
     ok(not c.due("900000110", "2025-01-30") and c.due("900000110", "2025-01-31"), "unknown looked up after 30 days")
-    c.add([{"k": "900000110", "d": "2025-01-31", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77"}])
-    c.add([{"k": "900000110", "d": "2025-03-31", "t": "CD", "ty": "Common Stock", "nm": "", "cik": "88"}])
+    c.add([{"k": "900000110", "d": "2025-01-31", "t": "AB", "ty": "Common Stock", "nm": "", "cik": "77", "ng": 1}])
+    c.add([{"k": "900000110", "d": "2025-03-31", "t": "CD", "ty": "Common Stock", "nm": "", "cik": "88", "ng": 1}])
     ok(c.get("900000110")["cik"] == "77" and not c.due("900000110", "2030-01-01"), "a match is final")
     with open(path, "a") as f:
         f.write('{"k": "900000210", "d": "2025-0')            # a line cut by a stopped run
@@ -987,8 +987,8 @@ def ic_cache(B):
     ok(c3.get("900000110")["cik"] == "77" and "900000310" in c3 and "900000210" not in c3,
        "reload: the match stays, an entry after a cut line is kept")
     with open(path, "a") as f:                             # two matches in the file (an older writer): first wins
-        f.write(json.dumps({"k": "900000410", "d": "2025-01-01", "cik": "1"}) + "\n" +
-                json.dumps({"k": "900000410", "d": "2025-02-01", "cik": "2"}) + "\n")
+        f.write(json.dumps({"k": "900000410", "d": "2025-01-01", "cik": "1", "ng": 1}) + "\n" +
+                json.dumps({"k": "900000410", "d": "2025-02-01", "cik": "2", "ng": 1}) + "\n")
     ok(B.I.Cache(path, B.I.figi_final).get("900000410")["cik"] == "1", "the first match in the file stays")
     c3.add([{"k": "900000310", "d": "2025-03-05", "t": "", "ty": "ETP", "nm": "", "cik": None}])
     ok(B.I.Cache(path, B.I.figi_final).get("900000310")["ty"] == "ETP", "without a match the newest entry counts")
@@ -1009,7 +1009,7 @@ def ic_figi(B):
     sent = []
     ans = {V("Q00001A10"): {"data": [{"marketSector": "Govt", "ticker": "T9", "securityType": "Bond"},
                                   {"marketSector": "Equity", "ticker": "BRK/B", "securityType": "Common Stock",
-                                   "name": "X"}]},
+                                   "name": "BERK HATHAWAY"}]},
            V("Q00002A10"): {"error": "Invalid idValue"},
            V("Q00003A10"): {"warning": "No identifier found."}}
 
@@ -1068,7 +1068,8 @@ def ic_profile(B):
     c = B.I.Cache(os.path.join(SCR, "pr_%d.jsonl" % next(_NB)), B.I.profile_final)
     left = B.I.resolve_profiles({"3", "5"}, c, net, "2025-01-01", time.time() + 60)
     ok(left == 1 and "5" not in c and c.get("3")["k10"], "a profile that could not be read is not cached")
-    figi = {"Q1": {"ty": "Common Stock", "cik": "5"}, "Q3": {"ty": "Common Stock", "cik": "3"}, "Q4": {"ty": "ETP"}}
+    figi = {"Q1": {"ty": "Common Stock", "cik": "5", "ng": 1}, "Q3": {"ty": "Common Stock", "cik": "3", "ng": 1},
+            "Q4": {"ty": "ETP"}}
     inf = B.I.info(["Q1", "Q3", "Q4"], figi, c.d)
     ok(F.classify(inf) == {"Q3": ("3", "Information technology")}, "a company without a profile is not a stock")
     ok(B.I.type_counts(["Q1", "Q3", "Q4", "Q9"], figi) == {"(none)": 1, "Common Stock": 2, "ETP": 1}, "type counts")
@@ -1849,7 +1850,7 @@ IDS_MUT = [
     ("I29 check-digit rule dropped from the look-up", "    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)",
      "    return bool(CUSIP_RE.fullmatch(c))"),
     ("I30 guard at 26", "REFUSE_STOP = 25 ", "REFUSE_STOP = 26 "),
-    ("I33 the type asked under not recorded", '                        "it": id_type(c)})', '                        })'),
+    ("I33 the type asked under not recorded", '"it": id_type(c), "ng": 1}', '"ng": 1}'),
     ("I34 old letter-first entries count as answers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
      '    return True'),
     ("I35 the type rule applied to digit-first identifiers", '    return figi_final(e) or not k[:1].isalpha() or e.get("it") == "ID_CINS"',
@@ -1929,7 +1930,7 @@ RUN_MUT = [
     ("R21 the refusal line missing when nothing was recorded",
      '        L.append("identifiers refused by OpenFIGI in this run: %d, look-ups stopped (%s), none recorded" % (',
      '        (lambda *a: 0)("%d %s" % ('),
-    ("R22 one refusal list per pass", "sleep=sleep, run=lrun)", "sleep=sleep, run=None)"),
+    ("R22 one refusal list per pass", "sleep=sleep, run=lrun,", "sleep=sleep, run=None,"),
     ("R23 not-readable line without the EDGAR step", '    if i.get("edgar_ran"):', '    if True:'),
     ("R24 the scan date as the run's day (look-ups)", 'I.resolve_figi(cus, figi, post, tick["m"], today, deadline,',
      'I.resolve_figi(cus, figi, post, tick["m"], scan, deadline,'),
