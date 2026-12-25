@@ -72,7 +72,7 @@ def W(s9):
 
 
 # ------------------------------------------------------------------------------------------------- 1. constants
-ok(F.VERSION == "feed-1.3.1", "version")
+ok(F.VERSION == "feed-1.3.2", "version")
 ok((F.NMIN, F.NMAX, F.VMIN, F.NEARLIER, F.W1, F.SPEC) == (5, 150, 1e8, 8, 0.01, 0.50), "picker constants")
 ok((F.HISTORY_Q, F.UNIT_FLAG, F.DOLLARS_FROM, F.MAX_CUSIPS) == (24, 300, "2023-01-03", 400), "data constants")
 ok((F.READ_Q, F.EVENT_Q, F.CAND_MIN, F.REF_N, F.REF_MIN) == (32, 8, F.NEARLIER - 2, 5, 3), "amendment 1 constants")
@@ -920,7 +920,14 @@ def sc_edgar(B):
     for bad in (b'{"directory": {"item": null}}', b'{"directory": {"item": [{"name": null}, {"name": "x.xml"}]}}'):
         net = FakeNet(edgar_pages(s))
         net.pages[folder(s) + "index.json"] = bad
-        ok(safe_read(net) == "read error", "a crash input is a read error: %s" % bad)
+        ok(safe_read(net) == "index not readable", "13.13a an index that is no folder listing (was a crash input in "
+                                                   "1.3.1): index not readable: %s" % bad)
+
+    def boom():
+        raise RuntimeError("layout")
+    net = FakeNet(edgar_pages(s))
+    net.pages[folder(s) + "infotable_x.xml"] = boom
+    ok(safe_read(net) == "read error", "a crash while one filing is read is a read error")
     pg = edgar_pages(s)
     pg[folder(s) + "primary_doc.xml"] = xml_primary(s).replace(b"<tableEntryTotal>12", b"<tableEntryTotal>inf")
     pg[folder(s) + "infotable_x.xml"] = b'<?xml version="1.0"?><informationTable xmlns="x"></informationTable>'
@@ -968,7 +975,8 @@ def sc_edgar(B):
     pg2 = dict(pages)
     pg2[folder(s4) + "primary_doc.xml"] = xml_primary(s4)
     run_day("2025-12-06", pg=pg2)
-    ok(stored().get("unreadable"), "a record stored for a not-readable reason is not tried again")
+    ok(not stored().get("unreadable") and stored().get("subs"),
+       "13.13c a record stored for a not-readable reason is tried again too, and replaced when it reads")
 
 
 def ic_cache(B):
@@ -1608,15 +1616,15 @@ def r_misc(B):
 
 # ------------------------------------------------------------------------------------------------- 3b. feed-1.3.1
 def sc_131a_faults(B):
-    """spec 13.11 (a): a filing left out for an unreachable reason or a read error is a fault of the source; more than
-    25 such filings AND more than 2% of those listed = incomplete; both bounds exclusive"""
+    """spec 13.11 (a) as replaced by 13.13 (b): every stored record without a table counts, with or without a reason
+    word; more than 25 such filings AND more than 2% of those listed = incomplete; both bounds exclusive"""
     U = B.S.UNREADABLE
-    ok(B.S.fault_record(dict(U, why="index unreachable")) and B.S.fault_record(dict(U, why="table unreachable"))
-       and B.S.fault_record(dict(U, why="cover page unreachable")) and B.S.fault_record(dict(U, why="read error")),
-       "13.11a unreachable reasons and a read error are faults of the source")
-    ok(not B.S.fault_record(dict(U, why="table not readable")) and not B.S.fault_record(dict(U, why="no cover page"))
-       and not B.S.fault_record(dict(U)) and not B.S.fault_record({"why": "index unreachable"})
-       and not B.S.fault_record(None), "13.11a other reasons, no reason, or a readable record: no fault")
+    kinds = ["index unreachable", "cover page unreachable", "table unreachable", "index not readable",
+             "cover page not readable", "table not readable", "no cover page", "read error", "some new word"]
+    ok(all(B.S.fault_record(dict(U, why=w)) for w in kinds) and B.S.fault_record(dict(U))
+       and B.S.fault_record(dict(U, why="")), "13.13b every stored record without a table counts, any reason or none")
+    ok(not B.S.fault_record({"why": "index unreachable"}) and not B.S.fault_record(None)
+       and not B.S.fault_record({"subs": [["a"]], "rows": {}}), "13.13b a readable record or nothing: not counted")
     ok(not B.S.fault_over(25, 0) and B.S.fault_over(26, 0) and B.S.fault_over(26, 1000) and not B.S.fault_over(26, 1300)
        and B.S.fault_over(27, 1300) and not B.S.fault_over(30, 1500) and B.S.fault_over(31, 1500),
        "13.11a limit: more than 25 and more than 2% of those listed")
@@ -1845,7 +1853,7 @@ def e2e_131_guard(B):
         len(cb["cus"]), len(cb["cus"]))) in txt and clean_text(txt) and clean_text(log_),
        "13.12 e2e the status counts the guard's refusals (all, stocks) and holds no name")
     ok(("identifiers matched to a stock now: %d" % st["info"]["stock_cusips"]) in txt
-       and "matches made before feed-1.3.1" not in txt, "S3 status: stocks matched; no old match asked")
+       and "request 0; asked again 0 (" in txt, "S3 status: stocks matched; no old match guarded or asked")
     # S3: the same cache as feed-1.3.0 wrote it (no guard mark): every old match is asked again, all come back the same
     path = os.path.join(B.R.IDS, "figi.jsonl")
     lines = [json.loads(x) for x in open(path)]
@@ -1854,18 +1862,29 @@ def e2e_131_guard(B):
         for e in lines:
             e.pop("ng", None)
             f.write(json.dumps(e) + "\n")
-    st2, _, _ = run_feed(B, pages, post=poisoned_post([], poison=(), table=table))
+    sent = []
+    inner = poisoned_post([], poison=(), table=table)
+
+    def counting(body):
+        sent.extend(j["idValue"] for j in body if j["idValue"] not in CONTROL_OK)
+        return inner(body)
+    st2, _, _ = run_feed(B, pages, post=counting)
     o = st2["info"]["old_matches"]
-    ok(st2["complete"] and o == {"asked": n_old, "same": n_old, "other company": 0, "no company": 0, "refused": 0,
-                                 "no answer yet": 0} and st2["counts"] == st["counts"],
-       "S3 old matches asked again at the first run: all the same, the same signals (%s)" % o)
-    ok(("matches made before feed-1.3.1 asked again in this run: %d; same company %d" % (n_old, n_old))
-       in B.R.status_text(st2), "S3 the status prints the old matches asked again")
+    ok(st2["complete"] and o == {"guarded": n_old, "asked": 0, "same": 0, "other company": 0, "no company": 0,
+                                 "refused": 0, "no answer yet": 0} and st2["counts"] == st["counts"] and not sent,
+       "13.14 old matches guarded from their own line at the first run: 0 requests, the same signals (%s, %d sent)" % (
+           o, len(sent)))
+    ok(("guarded from their own cache line without a request %d; asked again 0" % n_old) in B.R.status_text(st2),
+       "13.16 the status prints the old matches guarded and asked again")
+    st3, _, _ = run_feed(B, pages, post=counting)
+    ok(st3["complete"] and not sent and st3["info"]["old_matches"]["guarded"] == 0 and st3["counts"] == st["counts"],
+       "13.14 the second run: 0 requests, nothing to guard")
 
 
 def e2e_131_faults(B):
-    """spec 13.11 (a) end to end: 26 filings of the scan's EDGAR days left out for an unreachable reason or a read error
-    make the run incomplete; 25, or 26 outside those days, or 26 with other reasons do not"""
+    """spec 13.11 (a) with 13.13 (b) end to end: every stored record without a table of the scan's EDGAR days counts,
+    whatever its reason or none; the world's own filing without a table (NOTAB, stored at once) is one of them; 26 =
+    incomplete, 25 complete; records outside those days never count"""
     def run_with(n, filed="2025-10-01", why="index unreachable"):
         set_root(B.R, os.path.join(SCR, "f131_%d" % next(_NB)))
         for k in range(n):
@@ -1874,21 +1893,27 @@ def e2e_131_faults(B):
                                                                                   "index unreachable" else why)))
         st, _, _ = run_feed(B, PAGES)
         return st
-    st = run_with(26)
-    ok(not st["complete"] and any("unreachable reason or a read error: 26 of" in m for m in st["info"]["missing"])
-       and st["info"]["edgar_faults"] == 26, "13.11a e2e 26 faults of the scan's EDGAR days: incomplete (%s)" % (
-           st["info"].get("missing"),))
-    ok("left out for an unreachable reason or a read error: 26 (limit" in B.R.status_text(st), "13.11a e2e the status line")
     st = run_with(25)
-    ok(st["complete"] and st["info"]["edgar_faults"] == 25, "13.11a e2e 25 faults: complete")
+    ok(not st["complete"] and any("stored without a table: 26 of" in m for m in st["info"]["missing"])
+       and st["info"]["edgar_faults"] == 26 and st["info"]["edgar_faults_reason"] == 25
+       and st["info"]["edgar_faults_noreason"] == 1,
+       "13.13b e2e 25 records + the world's no-table filing = 26 of the scan's EDGAR days: incomplete (%s)" % (
+           st["info"].get("missing"),))
+    txt = B.R.status_text(st)
+    ok("stored records without a table (the limit's count): 26; with a reason word 25, without 1 (limit" in txt
+       and "unreachable reason" not in txt, "13.16 e2e the limit line, by reason word, without the old words")
+    st = run_with(24)
+    ok(st["complete"] and st["info"]["edgar_faults"] == 25, "13.13b e2e 25 records: complete")
     st = run_with(26, filed="2025-08-01")
-    ok(st["complete"] and st["info"]["edgar_faults"] == 0, "13.11a e2e faults outside the scan's EDGAR days: complete")
-    st = run_with(26, why="table not readable")
-    ok(st["complete"] and st["info"]["edgar_faults"] == 0, "13.11a e2e other reasons: complete")
-    st = run_with(26, filed=SCAN)
-    ok(not st["complete"] and st["info"]["edgar_faults"] == 26, "13.11a e2e a fault filed on the scan day counts")
+    ok(st["complete"] and st["info"]["edgar_faults"] == 1, "13.13b e2e records outside the scan's EDGAR days: not counted")
+    for why in ("table not readable", "no cover page", "cover page not readable", "index not readable", ""):
+        st = run_with(25, why=why)
+        ok(not st["complete"] and st["info"]["edgar_faults"] == 26,
+           "13.13b e2e records with the reason '%s' count like any other" % why)
+    st = run_with(25, filed=SCAN)
+    ok(not st["complete"] and st["info"]["edgar_faults"] == 26, "13.11a e2e a record filed on the scan day counts")
     st = run_with(26, filed=DS_END)
-    ok(st["complete"] and st["info"]["edgar_faults"] == 0, "13.11a e2e a fault filed on the data sets' last day does not")
+    ok(st["complete"] and st["info"]["edgar_faults"] == 1, "13.11a e2e a record filed on the data sets' last day does not")
     st = run_with(1, filed="2025-12-15", why="no cover page")
     ok(st["info"]["edgar_unreadable"] == 1 and st["info"]["edgar_unreadable_all"] == 2,
        "not readable by scan has an upper end (U02): %s" % st["info"].get("edgar_unreadable"))
@@ -1933,45 +1958,82 @@ def ic_131f_words(B):
 
 
 def ic_131g_old(B):
-    """13.12 transition: an old match (no guard mark) refused, or answered without a company, at the first run of
-    feed-1.3.1 loses its company, also after a reload; the run counts it"""
-    x, y, z = V("700091A10"), V("700092A10"), V("700093A10")
-    tick = {"AAA": ("601", "Acme Robotics")}
-    for mode in ("refused", "unknown", "same"):
+    """13.14: an old match (company, no guard mark) is put through the guard from its own cache line without a request:
+    the company's name by the line's company number in the day's ticker file, the names as filed of the pass, the
+    line's OpenFIGI name. Passed: a guarded line, final, no request. Failed or not in the ticker file: asked again like
+    an identifier never asked, the answer stands as for a new one; meanwhile no company for the rules"""
+    x, y, z, w, u = V("700091A10"), V("700092A10"), V("700093A10"), V("700094A10"), V("700096A10")
+    tick = {"AAA": ("601", "Acme Robotics"), "BBB": ("602", "Bolt Foods"), "CCC": ("603", "Cyan Mining")}
+    issuer = {u: {"ACME ROBOTICS"}, y: {"DELTA DRILLING CORP"}}
+    old = [{"k": x, "d": "2025-01-01", "t": "AAA", "ty": "Common Stock", "nm": "ACME", "cik": "601", "it": "ID_CUSIP"},
+           {"k": y, "d": "2025-01-01", "t": "BBB", "ty": "Common Stock", "nm": "DELTA DRILLING", "cik": "602"},
+           {"k": z, "d": "2025-01-01", "t": "ZZZ", "ty": "Common Stock", "nm": "ZED", "cik": "999"},
+           {"k": w, "d": "2025-01-01", "t": "CCC", "ty": "Common Stock", "nm": "BOLT", "cik": "602"},
+           {"k": u, "d": "2025-01-01", "t": "AAA", "ty": "REIT", "nm": "ZED FOODS", "cik": "0601"}]
+    answers = {"refused": {"error": "Invalid idValue format"}, "unknown": {"warning": "No identifier found."},
+               "fails again": {"data": [{"ticker": "BBB", "securityType": "Common Stock", "name": "DELTA DRILLING"}]},
+               "same": {"data": [{"ticker": "BBB", "securityType": "Common Stock", "name": "BOLT FOODS INC"}]},
+               "other": {"data": [{"ticker": "AAA", "securityType": "Common Stock", "name": "ACME INC"}]}}
+    for mode, ans in answers.items():
         path = os.path.join(SCR, "o_%d.jsonl" % next(_NB))
         c = B.I.Cache(path, B.I.figi_final)
-        c.add([{"k": k, "d": "2025-01-01", "t": "AAA", "ty": "Common Stock", "nm": "ACME", "cik": "601",
-                "it": "ID_CUSIP"} for k in (x, y, z)])
+        c.add([dict(e) for e in old])
+        sent = []
 
-        def post(body, mode=mode):
-            out = []
-            for j in body:
-                v = j["idValue"]
-                if v in CONTROL_OK:
-                    out.append(CONTROL_OK[v])
-                elif v != x or mode == "same":
-                    out.append({"data": [{"ticker": "AAA", "securityType": "Common Stock", "name": "ACME INC"}]})
-                else:
-                    out.append({"error": "Invalid idValue format"} if mode == "refused" else
-                               {"warning": "No identifier found."})
-            return out
+        def post(body, ans=ans):
+            sent.extend(j["idValue"] for j in body if j["idValue"] not in CONTROL_OK)
+            return [CONTROL_OK.get(j["idValue"]) or (ans if j["idValue"] == y else {"warning": "No identifier found."})
+                    for j in body]
         run = B.I.LookupRun()
-        B.I.resolve_figi([x, y, z], c, post, tick, "2025-02-01", time.time() + 60, batch=(100, 0.0), run=run)
+        left = B.I.resolve_figi([x, y, z, w, u], c, post, tick, "2025-02-01", time.time() + 60, batch=(100, 0.0),
+                                run=run, issuer=issuer)
         B.I.finish_run(run, c, post, "2025-02-01")
         o = B.I.old_counts(run)
+        ok(sorted(sent) == sorted([y, z]), "13.14 (%s) only the old matches that fail the guard or cannot be checked "
+                                           "are asked: %s" % (mode, sent))
         for cc in (c, B.I.Cache(path, B.I.figi_final)):
-            ex = cc.get(x)
-            if mode == "same":
-                ok(ex["cik"] == "601" and B.I.matched(ex), "13.12 old match answered the same: matched")
+            for k_, ck_ in ((x, "601"), (w, "602"), (u, "0601")):
+                e = cc.get(k_)
+                ok(B.I.matched(e) and e["cik"] == ck_ and not cc.due(k_, "2030-01-01")
+                   and B.I.info([k_], cc.d, {})[k_]["cik"] == ck_,
+                   "13.14 (%s) old match that passes the guard: guarded line, final, company kept: %s" % (mode, e))
+            ok(cc.get(x).get("it") == "ID_CUSIP" and cc.get(u)["ty"] == "REIT" and cc.get(u)["nm"] == "ZED FOODS"
+               and cc.get(w)["t"] == "CCC" and cc.get(x)["d"] == "2025-02-01",
+               "13.14 the guarded line keeps ticker, type, name and company, under the day")
+            ey, ez = cc.get(y), cc.get(z)
+            ok(not B.I.matched(ez) and B.I.info([z], cc.d, {})[z]["cik"] is None,
+               "13.14 (%s) the company not in the ticker file: asked again, no company now: %s" % (mode, ez))
+            if mode in ("same", "other"):
+                want = "602" if mode == "same" else "601"
+                ok(B.I.matched(ey) and ey["cik"] == want, "13.14 (%s) the new answer stands: %s" % (mode, ey))
             else:
-                ok(not ex.get("cik") and not B.I.matched(ex) and B.I.info([x], cc.d, {})[x]["cik"] is None
-                   and not B.I.stock_ciks([x], cc.d) and not B.I.figi_final(ex),
-                   "13.12 old match %s at the first run: no company, also after a reload: %s" % (mode, ex))
-            ok(B.I.matched(cc.get(y)) and B.I.matched(cc.get(z)), "13.12 the other old matches come back")
-        want = {"asked": 3, "same": 3 if mode == "same" else 2, "other company": 0,
-                "no company": 1 if mode == "unknown" else 0, "refused": 1 if mode == "refused" else 0,
-                "no answer yet": 0}
-        ok(o == want, "S3 old-match counts (%s): %s" % (mode, o))
+                ok(not B.I.matched(ey) and B.I.info([y], cc.d, {})[y]["cik"] is None and not B.I.stock_ciks([y], cc.d)
+                   and not B.I.figi_final(ey),
+                   "13.14 (%s) a failing old match gives the rules no company, also after a reload: %s" % (mode, ey))
+        want = {"guarded": 3, "asked": 2, "same": 1 if mode == "same" else 0,
+                "other company": 1 if mode == "other" else 0,
+                "no company": {"refused": 1, "unknown": 2, "fails again": 2, "same": 1, "other": 1}[mode],
+                "refused": 1 if mode == "refused" else 0, "no answer yet": 0}
+        ok(o == want, "13.16 old-match counts (%s): %s" % (mode, o))
+        ok(left == 0, "13.14 (%s) nothing still due (a refusal waits for finish_run): %s" % (mode, left))
+        sent2 = []
+        run2 = B.I.LookupRun()
+        B.I.resolve_figi([x, w, u], c, lambda body: (sent2.extend(j["idValue"] for j in body), post(body))[1], tick,
+                         "2025-02-02", time.time() + 60, batch=(100, 0.0), run=run2, issuer=issuer)
+        ok(not sent2 and not run2.guarded, "13.14 (%s) second run: no request, nothing to guard again" % mode)
+    # without the ticker file holding the company and without names as filed, nothing passes by accident
+    c = B.I.Cache(os.path.join(SCR, "o_%d.jsonl" % next(_NB)), B.I.figi_final)
+    c.add([dict(e) for e in old])
+    run = B.I.LookupRun()
+    B.I.resolve_figi([u], c, lambda body: [CONTROL_OK.get(j["idValue"]) or {"warning": "No identifier found."}
+                                           for j in body], tick, "2025-02-01", time.time() + 60, batch=(100, 0.0), run=run)
+    ok(not run.guarded and u in run.old, "13.14 without the names as filed the line's own name decides (fails here)")
+    c = B.I.Cache(os.path.join(SCR, "o_%d.jsonl" % next(_NB)), B.I.figi_final)
+    c.add([dict(e) for e in old])
+    run = B.I.LookupRun()
+    B.I.resolve_figi([x, w], c, lambda body: [CONTROL_OK.get(j["idValue"]) or {"warning": "No identifier found."}
+                                              for j in body], {}, "2025-02-01", time.time() + 60, batch=(100, 0.0), run=run)
+    ok(not run.guarded and set(run.old) == {x, w}, "13.14 an empty ticker file checks no old match")
 
 
 def ic_131h_p4(B):
@@ -2257,8 +2319,8 @@ SEC_MUT = [
     ("S20 the stored reason word dropped", "dict(UNREADABLE, filed=fd, why=why)", "dict(UNREADABLE, filed=fd)"),
     ("S21 a crash of one filing not caught", "        return edgar_filing(net, cik, accn, fd)\n    except Exception:",
      "        return edgar_filing(net, cik, accn, fd)\n    except KeyError:"),
-    ("S22 no retry of a stored unreachable record", 'str(old.get("why") or "").endswith("unreachable")', "False"),
-    ("S23 every stored record retried", 'str(old.get("why") or "").endswith("unreachable")', "True"),
+    ("S22 no retry of a stored record (13.13c)", 'if fault_record(old) and accn not in tried and time.time() <= deadline:', "if False:"),
+    ("S23 a stored filing with a table tried again", 'if fault_record(old) and accn not in tried and time.time() <= deadline:', "if accn not in tried and time.time() <= deadline:"),
     ("S16 not-readable record without its filing date", "            st = dict(st, filed=fd)", "            st = dict(st)"),
     ("S17 report type dropped in the cover-page reader", 'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), _find(x, "reportType").upper(), tot',
      'return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)) if m else _iso(per)), "", tot'),
@@ -2279,9 +2341,11 @@ SEC_MUT = [
     ("S28 13.11a share bound inclusive", "return n > FAULT_MAX and n > FAULT_SHARE * listed",
      "return n > FAULT_MAX and n >= FAULT_SHARE * listed"),
     ("S29 13.11a share bound ignored", "return n > FAULT_MAX and n > FAULT_SHARE * listed", "return n > FAULT_MAX"),
-    ("S30 13.11a read errors not counted", 'why.endswith("unreachable") or why == "read error")', 'why.endswith("unreachable"))'),
-    ("S31 13.11a every reason counted", 'why.endswith("unreachable") or why == "read error")', 'bool(why))'),
-    ("S32 13.11a a readable record counted", 'return bool((st or {}).get("unreadable")) and (', 'return ('),
+    ("S30 13.13b the limit counts only unreachable and read error (as 1.3.1)", '    return bool((st or {}).get("unreadable"))\n',
+     '    why = str((st or {}).get("why") or "")\n    return bool((st or {}).get("unreadable")) and (why.endswith("unreachable") or why == "read error")\n'),
+    ("S31 13.13b only records with a reason word counted", '    return bool((st or {}).get("unreadable"))\n',
+     '    return bool((st or {}).get("unreadable")) and bool((st or {}).get("why"))\n'),
+    ("S32 13.13b a readable record counted", '    return bool((st or {}).get("unreadable"))\n', '    return bool(st)\n'),
     ("S33 13.11b pruned to listed filings (as 1.3.0)",
      "fails = {a: v for a, v in fails.items() if a not in have}",
      "fails = {a: v for a, v in fails.items() if a in {x for _, x, _ in todo}}"),
@@ -2289,8 +2353,8 @@ SEC_MUT = [
     ("S35 N21 a retry that finds no table replaces the record", '                if not isinstance(st, str) and not st.get("unreadable"):',
      '                if not isinstance(st, str):'),
     ("S36 N28 a stored record tried again after the budget's end",
-     'str(old.get("why") or "").endswith("unreachable") and time.time() <= deadline:',
-     'str(old.get("why") or "").endswith("unreachable"):'),
+     'if fault_record(old) and accn not in tried and time.time() <= deadline:',
+     'if fault_record(old) and accn not in tried:'),
     ("S37 E08 no cover page stored at once", '        return "no cover page"', '        return UNREADABLE'),
     ("S38 E11 a malformed table stored at once", '            return "table not readable"', '            return UNREADABLE'),
     ("S39 read error stored under another word", '        return "read error"', '        return "error while reading"'),
@@ -2318,7 +2382,7 @@ IDS_MUT = [
      "return e is None or not self.answer(k, e) or (False and"),
     ("I29 first letters I, O, Z sent as CINS numbers", "check_digit_ok(c) and c[0] not in NOT_CINS", "check_digit_ok(c)"),
     ("I30 Z taken for a CINS letter", 'NOT_CINS = "IOZ" ', 'NOT_CINS = "IO"  '),
-    ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and c not in run.refused]',
+    ("I11 a bad CUSIP sent", 'todo = [c for c in due if is_identifier(c) and c not in run.refused and cache.due(c, today)]',
      'todo = [c for c in due if c not in run.refused]'),
     ("I29 check-digit rule dropped from the look-up", "    return bool(CUSIP_RE.fullmatch(c)) and check_digit_ok(c)",
      "    return bool(CUSIP_RE.fullmatch(c))"),
@@ -2341,7 +2405,7 @@ IDS_MUT = [
     ("I28 not 9 characters counted as a wrong check digit", "        bad = (not form) and not check_digit_ok(c)",
      "        bad = form or not check_digit_ok(c)"),
     ("I40 not 9 characters not counted", '        d["form"] += form', '        d["form"] += 0'),
-    ("I18 pass 2 sends pass 1's refusals again", "and c not in run.refused]", "]"),
+    ("I18 pass 2 sends pass 1's refusals again", "and c not in run.refused and cache.due(c, today)]", "and cache.due(c, today)]"),
     ("I22 the stop word not kept", "        run.stopped(str(e))", "        pass"),
     ("I23 prefix counts: letter and digit swapped", 'k = "digit" if c[:1].isdigit() else "letter"\n        d = out.setdefault(k, {"all": 0',
      'k = "letter" if c[:1].isdigit() else "digit"\n        d = out.setdefault(k, {"all": 0'),
@@ -2424,8 +2488,8 @@ IDS_MUT = [
      '                cache.add([{"k": c, "d": (cache.get(c) or {}).get("d") or today, "t": "", "ty": "", "nm": "", "cik": None, "it": id_type(c),'),
     ("I75 N08 a later stop word replaces the first", "        if self.why is None:\n            self.why = word",
      "        self.why = word"),
-    ("I76 S3 old matches not noted", '        if e0.get("cik") and not e0.get("ng") and c not in run.old:',
-     '        if False:'),
+    ("I76 S3 old matches asked again not noted", '        elif c not in run.old:\n            run.old[c] = e0["cik"]',
+     '        elif False:\n            run.old[c] = e0["cik"]'),
     ("I77 S3 same company not compared", '"same": sum(1 for c in b if b[c] == run.old[c])', '"same": len(b)'),
     ("I78 S3 refused old matches not counted", '"refused": sum(1 for c in run.old if c in run.refused)', '"refused": 0'),
     ("I79 S3 guard count among stocks = all", '               and (not stock or (figi.get(c) or {}).get("ty") in F.STOCK_TYPES))',
@@ -2467,8 +2531,8 @@ RUN_MUT = [
     ("R23 not-readable line without the EDGAR step", '    if i.get("edgar_ran"):', '    if True:'),
     ("R24 the scan date as the run's day (look-ups)", 'I.resolve_figi(cus, figi, post, tick["m"], today, deadline,',
      'I.resolve_figi(cus, figi, post, tick["m"], scan, deadline,'),
-    ("R25 the scan date as the run's day (EDGAR)", "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today)",
-     "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, scan)"),
+    ("R25 the scan date as the run's day (EDGAR)", "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today, stats=ed_stats)",
+     "S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, scan, stats=ed_stats)"),
     ("R26 refusals not recorded do not stop", '    if fin["refused"] and not fin["recorded"]:', '    if False:'),
     ("R27 budget not checked", '    if b != b or b < 0 or b == float("inf"):', '    if False:'),
     ("R28 budget not capped", '    return min(b, float(BUDGET_MAX))', '    return b'),
@@ -2476,13 +2540,13 @@ RUN_MUT = [
      '        pass'),
     ("R31 13.11a fault limit not applied", '            if fault_limit(faults, r):', '            if False:'),
     ("R32 13.11a faults counted outside the scan's EDGAR days",
-     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))',
-     'faults += bool(S.fault_record(st))'),
-    ("R33 13.11a faults = every not readable record",
-     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))',
-     'faults += bool(st.get("filed") and d_end < st["filed"] <= scan)'),
-    ("R34 13.11a status line without the faults", '                     i.get("edgar_faults", "-"), S.FAULT_MAX,',
-     '                     "-", S.FAULT_MAX,'),
+     'inday = bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))',
+     'inday = bool(S.fault_record(st))'),
+    ("R33 13.13b faults = records with a reason word only",
+     '                    faults += inday                      # 13.13 (b)',
+     '                    faults += inday and bool(st.get("why"))  #'),
+    ("R34 13.11a status line without the faults", 'i.get("edgar_faults", "-"), i.get("edgar_faults_reason", "-")',
+     '"-", i.get("edgar_faults_reason", "-")'),
     ("R35 13.12 issuer names not passed to the guard", "                                  issuer=issuer)",
      "                                  issuer=None)"),
     ("R36 13.12 guard count not in the status", 'I.RETRY_DAYS, i.get("name_guard", "-"), i.get("name_guard_stock", "-")))',
@@ -2511,13 +2575,13 @@ RUN_MUT = [
      'd_end < st["filed"] < scan and S.fault_record(st))'),
     ("R48 E9 a fault filed on the data sets' last day counted", 'd_end < st["filed"] <= scan and S.fault_record(st))',
      'd_end <= st["filed"] <= scan and S.fault_record(st))'),
-    ("R49 limit line without the EDGAR step", '        L.append("  of this scan\'s EDGAR days, left out for an unreachable reason or a read error: %s (limit: more "',
-     '    if True:\n        L.append("  of this scan\'s EDGAR days, left out for an unreachable reason or a read error: %s (limit: more "'),
+    ("R49 limit line without the EDGAR step", '        L.append("  of this scan\'s EDGAR days, stored records without a table',
+     '    if True:\n        L.append("  of this scan\'s EDGAR days, stored records without a table'),
     ("R50 U02 not readable by scan without its upper end", 'unreadable += bool(st.get("filed") and d_end < st["filed"] <= scan)',
      'unreadable += bool(st.get("filed") and d_end < st["filed"])'),
     ("R51 S3 stocks matched not in the status", '    L.append("identifiers matched to a stock now: %s" % i.get("stock_matched", "-"))',
      '    pass'),
-    ("R52 S3 old matches not in the status", '    if o.get("asked"):\n        L.append(', '    if False:\n        L.append('),
+    ("R52 S3 old matches not in the status", '    if o:\n        L.append(', '    if False:\n        L.append('),
 ]
 
 
