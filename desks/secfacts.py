@@ -185,19 +185,28 @@ def year_before(D, e):
     return _d(c[0]) if c and abs((e - _d(c[0])).days - 365) <= 10 else None
 
 
-def quarters(sub, cd):
-    """[(quarter end, sales, growth on a year earlier, operating margin, margin a year earlier)], oldest first. Sales
-    tag: the one of the latest fiscal year, else any sales tag whose year total agrees with it within 2%."""
+SALES_FALLBACK = True     # FOR THE LEAD (MERGE_AS_BUILT): the pilot's 2% fallback to another sales tag; see sales_table
+
+
+def sales_table(sub, cd, fallback=None):
+    """The pack's reading of quarter sales (22.3), which the sector drivers read too (21.1): the one implementation.
+    -> ((tax, tag) of the line read, {(start, end): value} of that line, [(quarter end, sales, growth on a year
+    earlier, operating margin, margin a year earlier)] oldest first), or (None, {}, []).
+    Sales line: the one the accounts use for the latest fiscal year. With fallback (default SALES_FALLBACK, the pilot's
+    reading as the judge build has it) also any other sales tag whose year total agrees with it within 2%, and of all
+    candidates the one whose table reaches the newest quarter-end; without it only the latest fiscal year's line."""
+    fallback = SALES_FALLBACK if fallback is None else fallback
     lab = cd.latest_fy()
     if lab is None:
-        return []
+        return None, {}, []
     fy = cd.fact("revenue", lab)
     if fy is None or fy.tax == "derived":
-        return []
+        return None, {}, []
     oi = cd.fact("operating_income", lab)
     DO = durations(sub, oi.tax, oi.tag) if oi is not None and oi.tax != "derived" else {}
-    best = []
-    for tax, tag in [(fy.tax, fy.tag)] + [t for t in cd._tags("revenue") if t[1] != fy.tag]:
+    best, best_line, best_D = [], None, {}
+    tags = [(fy.tax, fy.tag)] + ([t for t in cd._tags("revenue") if t[1] != fy.tag] if fallback else [])
+    for tax, tag in tags:
         D = durations(sub, tax, tag)
         if not D:
             continue
@@ -220,5 +229,11 @@ def quarters(sub, cd):
             out.append((en, v, g, (o / v) if o is not None else None,
                         (o0 / v0) if o0 is not None and v0 and v0 > 0 else None))
         if out and (not best or out[-1][0] > best[-1][0]):
-            best = out
-    return best
+            best, best_line, best_D = out, (tax, tag), D
+    return best_line, best_D, best
+
+
+def quarters(sub, cd, fallback=None):
+    """[(quarter end, sales, growth on a year earlier, operating margin, margin a year earlier)], oldest first
+    (sales_table's rows)."""
+    return sales_table(sub, cd, fallback)[2]

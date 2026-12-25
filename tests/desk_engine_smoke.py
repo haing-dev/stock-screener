@@ -241,11 +241,56 @@ def t_drivers():
     raw5["facts"]["us-gaap"]["InventoryNet"]["units"]["EUR"] = [ent(None, "2026-09-30", 1.0, "2026-12-01")]
     ok(close(DR.company(raw5, scan)["S1"], r["S1"]), "21.1 only values in US dollars")
     ok(DR.company(raw, "2027-12-31")["S1"] is None, "21.2 no quarter within 200 days: no value")
+    t_sales_reading(raw, scan, r)
     vals = {"S1": {str(i): 1.0 for i in range(10)}, "S2": {str(i): (1.0 if i < 2 else None) for i in range(10)},
             "S3": {}, "S4": {}, "S5": {}}
     cn = DR.cannot(vals, 10, 9)
     ok("S1" not in cn and "S2" in cn, "21.7 fewer than a quarter with a value: cannot be computed")
     ok("S1" in DR.cannot(vals, 10, 8), "21.7 files read for fewer than 90% of the desk: cannot be computed")
+
+
+def t_sales_reading(raw, scan, r):
+    """21.1 (merge): the drivers read quarter sales by the pack's own reader (desks/secfacts.py sales_table), on the
+    same cut; the pilot's 2% fallback (secfacts.SALES_FALLBACK, for the lead) gives the same line to both either way"""
+    from qs.extract import CompanyData, facts_subset
+    from qs.pit import facts_as_of
+    from desks import secfacts as SF
+
+    def pack_q(rw, fb=None):
+        sub = facts_as_of(facts_subset(rw, quarterly_since=SF.QUARTERLY_SINCE), scan)
+        return {q[0]: q[1] for q in SF.quarters(sub, CompanyData(sub), fallback=fb)}
+
+    rd = DR.sales_reading(raw, scan)
+    ok(rd is not None and rd[2] == pack_q(raw) and rd[0] == ("us-gaap", "Revenues"),
+       "21.1 (merge) the drivers' quarter sales = the pack's quarterly table")
+    # a second sales tag whose 2025 total agrees within 2% and whose table reaches a newer quarter-end
+    alt = copy.deepcopy(raw)
+    g = alt["facts"]["us-gaap"]
+    g["Revenues"]["units"]["USD"] = [e for e in g["Revenues"]["units"]["USD"] if e["end"] != "2026-09-30"]
+    rows = [ent("2025-01-01", "2025-12-31", (4000.0 + 100 + 2025) * 1.01, "2026-02-20", "10-K", 2025, "FY")]
+    for yy in (2025, 2026):
+        for i, (s_, e_) in enumerate(QE[:3] if yy == 2026 else QE):
+            v = (1000.0 + 25 + 10 * (yy - 2023) + i) * (1.5 if (yy, i) == (2026, 2) else 1.0)
+            rows.append(ent("%d-%s" % (yy, s_), "%d-%s" % (yy, e_), v, "%d-%s" % (yy, "11-09" if i == 2 else "08-09"),
+                            "10-Q", yy, "Q%d" % (i + 1)))
+    g["RevenueFromContractWithCustomerExcludingAssessedTax"] = {"units": {"USD": rows}}
+    keep = SF.SALES_FALLBACK
+    try:
+        for fb in (True, False):
+            SF.SALES_FALLBACK = fb
+            rd2 = DR.sales_reading(alt, scan)
+            want = ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax") if fb else ("us-gaap", "Revenues")
+            ok(rd2 is not None and rd2[0] == want and rd2[2] == pack_q(alt, fb),
+               "21.1 / 22.3 (merge) SALES_FALLBACK=%s: the pack and the drivers read the same line (%s)" % (fb, want[1]))
+            r2 = DR.company(alt, scan)
+            ok(r2["S1"] is not None and not close(r2["S1"], r["S1"]),
+               "21.2 (merge) SALES_FALLBACK=%s: q and its sales follow the line read" % fb)
+    finally:
+        SF.SALES_FALLBACK = keep
+    # a quarter filed on the scan day is not read for sales either (strict)
+    late = copy.deepcopy(raw)
+    late["facts"]["us-gaap"]["Revenues"]["units"]["USD"].append(ent("2026-10-01", "2026-12-31", 9e9, scan, "10-Q", 2026, "Q4"))
+    ok(DR.sales_reading(late, scan)[2] == rd[2], "21.1 (merge) a quarter of sales filed on the scan day is not read")
 
 
 def own_deal(groups, score, k):
@@ -1070,6 +1115,8 @@ MUTANTS = [
     ("desks/drivers.py", "first filed counts", "        if cur is None or (e.get(\"filed\") or \"\") > (cur.get(\"filed\") or \"\"):\n            best[k] = e\n    return {k: float(v[\"val\"]) for k, v in best.items()}\n\n\ndef at(", "        if cur is None:\n            best[k] = e\n    return {k: float(v[\"val\"]) for k, v in best.items()}\n\n\ndef at("),
     ("desks/drivers.py", "S2 non-current part required", "    return a + (b or 0.0)", "    return None if b is None else a + b"),
     ("desks/drivers.py", "90% read rule dropped", "        if n_desk == 0 or n_read < READ_SHARE * n_desk:", "        if n_desk == 0:"),
+    ("desks/drivers.py", "sales line apart from the pack's (merge)", "        line, D, rows = SF.sales_table(sub, cd)",
+     "        line, D, rows = SF.sales_table(sub, cd, fallback=not SF.SALES_FALLBACK)"),
     ("desks/drivers.py", "200 days ignored", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days <= IN_DAYS]", "    qs = [en for en in Q if 0 <= (sd - _d(en)).days]"),
     ("desks/book.py", "size thirds in place of groups of 8", "        g = i // GROUP + 1\n        if full and rest and rest <= 3 and g > full:\n            g = full\n        out[c] = g", "        out[c] = 3 * i // n + 1"),
     ("desks/book.py", "16 hex digits read in another order", "    return int(hashlib.sha256(t.encode(\"ascii\")).hexdigest()[:16], 16)", "    return int.from_bytes(hashlib.sha256(t.encode(\"ascii\")).digest()[:8], \"little\")"),

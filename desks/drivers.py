@@ -3,7 +3,9 @@ file of each desk company, fetched at the run (qs.sec FACTS_URL through qs.sec.S
 qs.config.load_config). Only entries filed before the scan day count; where the same line for the same date was
 filed more than once before the scan day, the entry filed last counts; only values in US dollars are read.
 
-  flat(raw, scan)            {(taxonomy, tag): [entries in USD filed before the scan day]}
+  sales_reading(raw, scan)   quarter sales as the pack's table reads them (21.1): desks/secfacts.py sales_table
+  flat(raw, scan)            {(taxonomy, tag): [entries in USD filed before the scan day]} (balance-sheet lines,
+                             gross profit, capital spending)
   durations(F, tax, tag)     {(start, end): value}, the entry filed last for each (start, end)
   qval(D, e)                 the quarter ending on e (within 6 days): a three-month figure, else a cumulative figure
                              minus the cumulative figure with the same start that ends a quarter earlier
@@ -116,23 +118,31 @@ def qval(D, e):
     return None
 
 
-def sales_line(raw, scan):
-    """(tax, tag) of the sales line the accounts use for the latest fiscal year (22.3), as the engine reads it
-    (qs.extract.CompanyData on the facts filed before the scan day), or None"""
+def sales_reading(raw, scan):
+    """21.1: quarter sales read as the pack's quarterly table reads them (22.3), by the pack's own reader
+    (desks/secfacts.py sales_table) on the same cut: the company-facts file in the shape the pack builder stores
+    (qs.extract.facts_subset, 10-Q facts since secfacts.QUARTERLY_SINCE), entries filed before the scan day.
+    -> ((tax, tag), {(start, end): value} of that line, {quarter end: quarter sales > 0}) or None"""
     from qs.extract import CompanyData, facts_subset
     from qs.pit import facts_as_of
+    from . import secfacts as SF
     try:
-        sub = facts_subset(raw, today=_d(scan), quarterly_since="1990-01-01")
-        cd = CompanyData(facts_as_of(sub, scan))
-        lab = cd.latest_fy()
-        if lab is None:
+        sub = facts_as_of(facts_subset(raw, quarterly_since=SF.QUARTERLY_SINCE), scan)
+        cd = CompanyData(sub)
+        if not cd.currency:
             return None
-        fy = cd.fact("revenue", lab)
-        if fy is None or fy.tax == "derived":
-            return None
-        return (fy.tax, fy.tag)
-    except Exception:  # noqa: BLE001
+        line, D, rows = SF.sales_table(sub, cd)
+    except Exception:  # noqa: BLE001 - a file that cannot be read gives no value
         return None
+    if line is None:
+        return None
+    return line, D, {r[0]: r[1] for r in rows}
+
+
+def sales_line(raw, scan):
+    """(tax, tag) of the sales line read (sales_reading), or None"""
+    r = sales_reading(raw, scan)
+    return r[0] if r else None
 
 
 def quarter_ends(D):
@@ -184,34 +194,40 @@ def _form_value(F, form, e):
     return a + (b or 0.0)
 
 
-def four(D, Qends, e):
+def four(D, Qends, e, qv=None):
     """sum of the four quarters ending at e (e and the quarter-ends of the sales table nearest 91, 182, 273 days
-    before it, each within 10 days), or None"""
+    before it, each within 10 days), or None. qv: the quarter reader (sales: the pack's, secfacts.qval)"""
+    qv = qv or qval
     te = _d(e)
-    tot = qval(D, te)
+    tot = qv(D, te)
     if tot is None:
         return None
     for k in (1, 2, 3):
         c = sorted((abs((te - _d(en)).days - 91 * k), en) for en in Qends if abs((te - _d(en)).days - 91 * k) <= 10)
         if not c:
             return None
-        v = qval(D, _d(c[0][1]))
+        v = qv(D, _d(c[0][1]))
         if v is None:
             return None
         tot += v
     return tot
 
 
+def SALES_QVAL(D, e):
+    """the quarter reader of the sales line: the pack's (21.1, 22.3)"""
+    from . import secfacts as SF
+    return SF.qval(D, e)
+
+
 def company(raw, scan):
     """{S1..S5: value or None, 'S2_form': 1..5 or None}"""
     out = {s: None for s in SIGNALS}
     out["S2_form"] = None
-    line = sales_line(raw, scan)
-    if line is None:
+    rd = sales_reading(raw, scan)
+    if rd is None:
         return out
+    _line, D, Q = rd
     F = flat(raw, scan)
-    D = durations(F, *line)
-    Q = quarter_ends(D)
     qy = dates(Q, scan)
     if qy is None:
         return out
@@ -237,7 +253,7 @@ def company(raw, scan):
         cq, cy = four(X, list(Q), q), four(X, list(Q), y)
         if cq is None:
             continue
-        rq, ry = four(D, list(Q), q), four(D, list(Q), y)
+        rq, ry = four(D, list(Q), q, qv=SALES_QVAL), four(D, list(Q), y, qv=SALES_QVAL)
         if None not in (cy, rq, ry) and rq > 0 and ry > 0 and cy > 0:
             out["S4"] = (cq / rq) / (cy / ry)
         break
