@@ -160,3 +160,110 @@ bumped. M9 `DESK_JUDGE_ONLY` (env) runs only the judge planted faults whose name
 | desks/sec13f.py | a72ea4555cd3fad83f6c3ff7e23f003d5a1899ea8d1651f760de9e0059e1e717 |
 | desks/secfacts.py | 0e16fb8e25473234fabc037c1c55ef2d24bb16db3ab4389d8e5228dcda6eff30 |
 | desks/registry.json | 9c71b1eee409e7b64a64dd1c6b924b0a6d25a6cd3536968ae77ed76061c6e31e |
+
+## Round 2 (2026-12-25, after the lead's answers /tmp/merge_build/ROUND2.md and ROUND2_ADDENDUM.md)
+Head of round 1: 91f605d. Merged in this round: main 43380f8 (re-read of engine-1.0.2, check of judge-1.0.0, feed
+spec 13.13-13.17), agents/judge-1.0.1 0cbc647 (merge 39f8e36; conflicts desks/packs.py version line and the judge
+smoke's planted-fault list, both sides kept), agents/feed-1.3.2 513f9a8 (merge commit after 39f8e36; conflict the
+feed smoke's case lists, both sides kept). Versions: engine-1.0.4, judge-1.0.2 (judge.py, judge_score.py), packs-1.0.3,
+drivers-1.0.2, feed-1.3.2; new modules members-1.0.0, days-1.0.0; figures, book, combine, ledger unchanged.
+
+### A. The lead's answers, as built
+1. Sales line = the latest fiscal year's line only (desks/secfacts.py:234 `sales_table`; the switch and the 2% fallback
+   are gone). The drivers read it (desks/drivers.py:98 `sales_reading`).
+2. One reader of lines (desks/secfacts.py:166 `line_from`, :203 `at`, :209 `qval`; desks/drivers.py:74-96 call them):
+   filed last for the same key (21.1); of entries within 6 days, nearest, then filed last (lead's choice). Builder's
+   completion for a quarter made by difference: cumulative figures from the shortest, then nearest, then filed last;
+   the figure taken off: start nearest, then a quarter (91 days) nearest, then filed last.
+   NUMBERS THAT CHANGE against the earlier builds, every case in the tests: (i) tests/desk_engine_smoke.py
+   t_sales_reading, a second tag agreeing within 2% that reaches a newer quarter: the judge build read it (q =
+   2026-09-30), now q = 2026-06-30 on Revenues (the engine build agreed with now); (ii) two quarter entries equally
+   near (09-28 and 10-02): both builds 1.0, now 2.0 (filed last); (iii) two balance-sheet values equally near: the
+   engine build 5.0 (the earlier date), now 7.0 (filed last); (iv) an 8-K sales figure: the engine build's four
+   quarters of sales read it from the raw file (S4 moves), now the pack's line (S4 as without it). No other test's
+   number changed (engine, judge, feed and e2e smokes passed with their earlier expected values).
+3. Section 2 membership in one module, desks/members.py `rows` (used by desks/packs.py:73 desk and
+   desks/engine_cli.py:356 desk_rows); it finds tools/ through qs, so the planted-fault copies of desks/ need no other
+   setup. The judge's planted fault "desk price floor 4" moved to members.py (two faults there; one in the engine).
+4. `python -m desks.engine_cli registry-check` (desks/engine_cli.py:103 `registry_mismatch`, :985): exit 1 when any
+   code hash differs; desk_scan.yml runs it before sealing, desk_scan_dry.yml prints it without stopping. The manifest
+   line `feed_code_registered` stays; the engine refuses nothing.
+5. M3, M4 confirmed (no change).
+6. Registry hashes and the pin written at the end (bee91d9, pin 2a769618...); `registry-check` prints 0.
+7. desk_scan_dry.yml clones desk-judge-store read only and gives DESK_SITE_PASSWORD; the engine opens the store with
+   DESK_SITE_PASSWORD or DESK_PASSWORD (desks/engine_cli.py:205), close=False.
+
+### B. Findings closed
+8. Re-read of engine-1.0.2: SHOULD 1-2 were closed in round 1; SHOULD 3-4: tests/desk_engine_smoke.py t_reread (odd
+   last count, entry day = feed day, t after D with filings on and after D, a try line not overwritten, six own
+   months, the tool form, --first on folders, a period file missing in part 2, returns with a month gap, a clock that
+   moves past the limit or past day 10 while the scan is computed); a planted-fault copy for each of its 12 uncaught
+   faults (F4, F5, F7, F8, F9, F12, F13, F14, F15, F22, S3-returns, S12-tool), all caught. SHOULD 5: desk_scan.yml
+   input mode=no-scan (`seal no-scan`, verify, ledger-check, push); test: after the record of a scan not made, the
+   next scan is not refused by the gap check. SHOULD 6: ledger-check exits 1 on a missing folder, a ledger without the
+   desk (unless --empty-ok, given by the workflow for a first scan only) and an unreadable grid (unless --no-grid)
+   (desks/engine_cli.py:954); two planted faults. SHOULD 8: the failed-try step commits no empty try; the store is
+   pushed before part 1. SHOULD 7 is the lead's (CHANGES rows, draft).
+9. Judge check S6: both workflows rebase the store onto origin before pushing (a store file is written once), plus
+   the shared concurrency group of round 1. S11: round_companies (round 1) and the store's close pushed also on a
+   failed try (round 1), now before part 1 in a successful run.
+10. Scan days: desks/days.py (read_grid, month_end_scans, is_month_end) is the one function: desks/engine_cli.py:329
+   and Inputs.grid, desks/judge.py:116, :125, :149. The engine sets the judge's GRID_FILE / PANEL_DIR to its own before
+   reading the outputs in use (:224). tests/desk_e2e_smoke.py t_scan_days: a grid made by triage/panel.py scan_grid;
+   2026-12-31, 2027-01-29, 2026-10-30 month-end and 2026-08-14, 2026-11-13 mid-month for the engine and the judge alike;
+   2027-01-31 a scan day for neither.
+Addendum: desks/judge_score.py:32 LATE_DAY = "2027-01-31" (23.4's words; the branch had 2027-01-29); tests on 29, 30
+   and 31 January and a check that 24.19's limit of the first scan stays 2027-01-29; two planted faults.
+Also found and fixed: the engine's CODE list (manifest of every part) had lost screens/ver.py and screens/base.py in
+   round 1 (my comment swallowed them); now listed, with desks/members.py and desks/days.py; tested in the e2e smoke.
+
+### C. Merges
+judge-1.0.1's "For the merge" items are closed by 9 and 10. feed-1.3.2's real output re-read by the engine
+   (tests/desk_feed_smoke.py e2e_engine_reads, on feed-1.3.2's run): passes; the engine reads the status's `complete`
+   flag, not the message wording.
+
+### Choices made in round 2
+M10 members order and SEC numbers without leading zeros; M11 ledger-check problems (missing folder, desk, grid);
+M12 the engine hands the judge its grid file and panel folder; M13 the store pushed first and rebased; mode no-scan;
+the completion of answer 2 for quarters made by difference (above); test clocks for the judge CLI in the e2e smoke.
+
+### For the lead
+1. desks/run.py keeps its own desk count for the feed's STATUS (panel_and_desk); it touches no signal. Not moved to
+   desks/members.py (feed code under its own registered spec).
+2. feed-1.3.2's "For the lead" (a: the ruling's item 4 case (f) vs 13.14) and judge-1.0.1's S8 and S10 stand as
+   their builders wrote them.
+3. The CHANGES draft (/tmp/merge_build/CHANGES_ROWS_DRAFT.md) has no row marked [OPEN]; CHANGES.md's running count is
+   2 on main: paste with the count in force.
+4. Re-pin the registry once more if any desks/ code changes before the first scan (registry-check will say so).
+
+### Counts (round 2)
+- tests/desk_engine_smoke.py: 387 checks, planted faults 89 of 89 (one anchor fixed and that fault re-run alone).
+- tests/desk_feed_smoke.py: 51,625 checks; planted faults feed 70/70, sec13f 79/79, ids 99/99, run 56/56.
+- tests/desk_judge_smoke.py: 337 group checks; planted-fault run: see the hand-back.
+- tests/desk_e2e_smoke.py: 45 checks.
+- tests/run_tests.py (full): see the hand-back.
+
+### sha256 at the end of round 2
+| File | sha256 |
+|---|---|
+| desks/__init__.py | 2c1f2b0b4aca4e329cfcf55404c3d74d1cc9a6fef5888e2821fe8b5428958c19 |
+| desks/ai.py | b5c0d9337bdb27da3f5daff3e80e4b38c226ddd0e0329a1335e807b0dcbd3668 |
+| desks/book.py | 0f4123c4a51e8a144e78e9d5ea4c35aca67295e10e947ddb5138c2684ae915c1 |
+| desks/combine.py | 47cb74954fb83b165713ccb53a988fb0ce6e4d23ba40209f77b0e412333b084b |
+| desks/days.py | 09c5944053378368e044fd141bdf521d5f565f535f2d7d1ea844a67d4aaa914c |
+| desks/diag.py | be8e6c19f3d14e7ca9f3c7133bb8b164e4615dcd7df0b71a27d6a1a6f7745836 |
+| desks/drivers.py | 23d52878e42a6ff4f846441e7ab5546ec92ffa2bfe73b8879cee8db9845309a5 |
+| desks/engine_cli.py | 72c8bd09cf5d0d0185e8113c330dd049a9787f64a53eccf5722ef9e84632fe8a |
+| desks/feed.py | 630b96c6dfe538c5beef75100198f87e9f965af9c6faffad993632bc0933e9df |
+| desks/figures.py | 60149c1bd615952eda77fbef30255ac0bb6678bca3ec49276cc6c870dcbafce7 |
+| desks/ids.py | 76477af9be992dab3c3d7a24d6b4afbcf549ed8fe3486c314de092e224bf90fe |
+| desks/judge.py | e6730d4fbc9a74ce4b6bc2139ce398ceee2e3f86b5af16f6289b346f6a5a9d85 |
+| desks/judge_cli.py | 4cac60d218569e1c498e2d94b88d44ae8a275424c8590a0a11c44da2f608a965 |
+| desks/judge_score.py | 16a07cd2f613fc502122b8c528b9f5d65fd39151cd9ef8a475d52546e847afef |
+| desks/ledger.py | 5b0c6eb4a8b31a44ba327c87f76c58f6b885f00e1f99b225bf8ed30249c03bdf |
+| desks/members.py | 830edb790fbef42be09cc64f3e3e8c94bb040df551b2dba52317c9bf62d7fc3f |
+| desks/packs.py | 3d63b9ac780703a5a61c5d74d924a449ddbe8cd523cb48bdfea279ffdfc5c184 |
+| desks/run.py | e2093fd4d4e95dca4da655a7ed9cc896c2a06c0fa306f7a4eec341632e314abc |
+| desks/sec13f.py | 16f32a263679d7d4c17e16e26a1d17e754dd8753323d4f4480340af15a9aa5e9 |
+| desks/secfacts.py | 34b447d22fda2aaa9b0f311e037eba5db7a4bb026d8de5d94af75867b8ec50c6 |
+| desks/registry.json | 6854c7729ae28b0216dd712f48e2eb626cc206132f5306ad540638ab5dc98405 |
