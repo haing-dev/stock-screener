@@ -1,4 +1,4 @@
-"""Packs of the judgment round (registration sections 22.2 to 22.6; judge-1.0.0).
+"""Packs of the judgment round (registration sections 22.2 to 22.6; judge-1.0.1).
 
 For each desk company and scan, up to three packs from the SEC's files: full (header, three lines, figures, report
 excerpts), figures (header, three lines, figures) and name (header, three lines). Only filings and facts filed before
@@ -20,7 +20,7 @@ import re
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "packs-1.0.0"
+VERSION = "packs-1.0.1"                      # 1.0.1: quotes on word edges inside one excerpt (check S7)
 WORDS = {"business": 1300, "competition": 500, "risk": 300, "mda": 1000, "mda_q": 900}
 MIN_BUSINESS = 800
 TENK_DAYS = 460

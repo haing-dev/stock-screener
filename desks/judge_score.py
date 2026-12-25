@@ -1,4 +1,4 @@
-"""Outcomes of the judgment seats by script (registration 22.17) and the T008 report (23.4 to 23.9); judge-1.0.0.
+"""Outcomes of the judgment seats by script (registration 22.17) and the T008 report (23.4 to 23.9); judge-1.0.1.
 
   resolve_chances(sf, cik, info, scan, today)    p_accel / p_margin outcomes (22.17), with 'pending' / 'unresolved'
   window_returns(rows, start, rf)                six months of returns from a scan day, filled as 24.3 says

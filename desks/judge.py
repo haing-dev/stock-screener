@@ -1,4 +1,4 @@
-"""The judgment round of the equity desks (registration 22.7 to 22.23; judge-1.0.0).
+"""The judgment round of the equity desks (registration 22.7 to 22.23; judge-1.0.1).
 
 A round makes seat outputs for one month-end scan day and puts them into the store (22.11, 22.23). It is not the run
 that makes part 1 of a scan (24.7); that run reads the outputs in use through `outputs_in_use(desk, scan)`.
