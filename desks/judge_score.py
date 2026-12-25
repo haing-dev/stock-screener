@@ -552,13 +552,9 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     L.append("## Memory check (23.6)")
     for model, seat in ((J.OPUS, "name_judge"), (J.SONNET, "name")):
         ks = sorted(c for c in outs[seat] if c in ret and outs[seat][c].get("p_beat") is not None)
-        a, b = [outs[seat][c]["p_beat"] for c in ks], [ret[c] for c in ks]
-        v = J.spear(a, b) if len(ks) >= 3 else None
-        lo, hi = boot(lambda ix: J.spear([a[i] for i in ix], [b[i] for i in ix]), len(ks)) if ks else (None, None)
-        ok_m = (len(ks) >= MEM_N and lo is not None and lo <= 0 <= hi and lo >= -MEM_BOUND and hi <= MEM_BOUND)
+        line, ok_m = memory_line(model, [outs[seat][c]["p_beat"] for c in ks], [ret[c] for c in ks])
         passed[model] = ok_m
-        L.append("memory check %s (name-only p_beat against the return): n %d, rank correlation %s [%s, %s]: %s" % (
-            model, len(ks), f2(v), f2(lo), f2(hi), "passes" if ok_m else "FAILS"))
+        L.append(line)
     L.append("")
     L.append("## Lines")
     L += [ln for m, ln in tagged if all(passed.get(x) for x in m)]
@@ -566,6 +562,20 @@ def t008_report(store, sf, rows, rf, today, ledger=None, pilot_ciks=(), desk=J.D
     if aside:
         L += ["", "## set aside"] + aside
     return L
+
+
+def memory_line(model, a, b):
+    """23.6 for one model: name-only p_beat (a) against the return (b). No correlation is printed for fewer than 20
+    companies (23.8, check S2); the check then fails (it needs 150). -> (line, passes)."""
+    n = len(a)
+    if n < MIN_LINE:
+        return ("memory check %s (name-only p_beat against the return): fewer than %d companies: FAILS" % (
+            model, MIN_LINE), False)
+    v = J.spear(a, b)
+    lo, hi = boot(lambda ix: J.spear([a[i] for i in ix], [b[i] for i in ix]), n)
+    ok_m = (n >= MEM_N and lo is not None and lo <= 0 <= hi and lo >= -MEM_BOUND and hi <= MEM_BOUND)
+    return ("memory check %s (name-only p_beat against the return): n %d, rank correlation %s [%s, %s]: %s" % (
+        model, n, f2(v), f2(lo), f2(hi), "passes" if ok_m else "FAILS"), ok_m)
 
 
 def _in(c, sel, pilot):

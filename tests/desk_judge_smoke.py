@@ -1209,6 +1209,12 @@ def g_t008():
     ok(len(runs) == 2 and st.read("%s/t008/score/%s" % (J.DESK, runs[1]))["repeat_reason"] == "a fault",
        "23.4 a repeat after a fault is logged")
     ok("## set aside" in "\n".join(lines2), "23.6 a model whose check fails: its lines under 'set aside'")
+    # check S2: no memory-check correlation for fewer than 20 companies (23.8)
+    ml, mok = JS.memory_line(J.OPUS, [0.1 * k for k in range(14)], [0.01 * ((k * 7) % 5) for k in range(14)])
+    ok("fewer than 20" in ml and "rank correlation" not in ml and not re.search(r"[+-]\d\.\d\d", ml) and not mok,
+       "23.8 a memory check of 14 companies prints no correlation and fails")
+    ml2, _ = JS.memory_line(J.OPUS, [0.01 * k for k in range(25)], [0.02 * ((k * 7) % 11) for k in range(25)])
+    ok("n 25, rank correlation" in ml2, "23.6 a memory check of 25 companies prints its correlation")
     # 23.6 the memory rule
     ok(JS.MEM_N == 150 and JS.MEM_BOUND == 0.30, "23.6 150 companies, -0.30 to +0.30")
     # 22.15 computability
@@ -1426,6 +1432,7 @@ MUT = {
         ("no half test", '        if half and sum(1 for c in half if vals.get(c) is not None) < 0.5 * len(half):', '        if False:'),
         ("opening changed", 'returns moved together, so the intervals', 'returns moved together; the intervals'),
         ("lines under 20 printed", 'MIN_LINE = 20', 'MIN_LINE = 2'),
+        ("memory line under 20 printed (check S2)", '    if n < MIN_LINE:\n        return ("memory check', '    if n < 3:\n        return ("memory check'),
         ("random number read low digit first", 'hexdigest()[:16], 16)', 'hexdigest()[:16][::-1], 16)'),
     ]),
     "desks/judge_cli.py": (["G_FILES"], [
