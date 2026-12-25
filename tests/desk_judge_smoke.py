@@ -700,15 +700,15 @@ def g_inuse():
     J.run_round(st, RSCAN, sf, rows=rows, require_frozen=False, log=lambda *a: None)
     pk = st.read("%s/round/%s/packs.bin" % (J.DESK, RSCAN))["packs"]
     u = J.outputs_in_use(J.DESK, RSCAN, store=st, close=False)
-    ok(u["closed"] is None and set(u["seats"]) == {"judge", "second", "figures", "name"}, "in use: shape, open round")
+    ok(u["closed"] is None and set(u["seats"]) == {"judge", "second_judge", "shadow_figures", "shadow_name"}, "in use: shape, open round")
     nfull = sum(1 for p in pk.values() if p["sha"]["full"])
-    ok(len(u["seats"]["judge"]) == nfull and len(u["seats"]["name"]) == N_CO, "in use: judge on full packs, name on all")
+    ok(len(u["seats"]["judge"]) == nfull and len(u["seats"]["shadow_name"]) == N_CO, "in use: judge on full packs, name on all")
     noful = [c for c, p in pk.items() if not p["sha"]["full"]]
-    ok(all(u["seats"]["name"][c]["scores"]["dominance"] is None and u["seats"]["name"][c]["p_accel"] is None and
-           u["seats"]["name"][c]["p_beat"] is not None for c in noful),
+    ok(all(u["seats"]["shadow_name"][c]["scores"]["dominance"] is None and u["seats"]["shadow_name"][c]["p_accel"] is None
+           and u["seats"]["shadow_name"][c]["p_beat"] is not None for c in noful),
        "22.16 the name-only shadow's scores count only with a full pack; its p_beat for every company")
     fullc = [c for c in pk if pk[c]["sha"]["full"]][0]
-    ok(u["seats"]["name"][fullc]["scores"]["dominance"] is not None, "22.16 with a full pack the scores count")
+    ok(u["seats"]["shadow_name"][fullc]["scores"]["dominance"] is not None, "22.16 with a full pack the scores count")
     ok(u["hashes"]["pack_builder"] == PK.code_sha() and u["hashes"]["tool_versions"] == ["2.1.353"] and
        u["hashes"]["outside_not_none"] == 0 and u["hashes"]["texts"] == J.text_hashes(), "22.23 the manifest's lines")
     now = datetime.now(timezone.utc)
@@ -732,8 +732,9 @@ def g_inuse():
               rec("judge", c0, p0, RSCAN, J.iso(now), scores=(1, 2, 3, 4), void=["pricing"]))
     u5 = J.outputs_in_use(J.DESK, RSCAN, store=st2, close=False)
     o = u5["seats"]["judge"][c0]
-    ok(o["scores"]["pricing"] is None and o["scores_replied"]["pricing"] == 2 and o["scores"]["cycle"] == 4,
-       "22.14 a void score has no value; the run's other scores stand")
+    ok(o["void"] == ["pricing"] and o["scores"]["pricing"] == 2 and o["scores"]["cycle"] == 4 and o["pack"] == "full"
+       and o["valid"] is True and "outside" in o, "22.14 a void score is listed in 'void'; the run's other scores stand")
+    ok(u5["full_packs"] == [c0] and u5["decoy_label"] is None, "in use: full_packs and decoy_label for the engine")
     ok(J.outputs_in_use(J.DESK, "2027-08-31", store=st2, close=False)["seats"]["judge"] == {},
        "in use: without the round's packs nothing is in use")
 

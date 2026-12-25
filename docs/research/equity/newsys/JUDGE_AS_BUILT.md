@@ -66,7 +66,15 @@ run against real data or a real model. The sha256 of each file is in the hand-ba
 20. outputs_in_use closes the round at `now` if it is not closed (close record written once in the store; the caller's
     workflow must push the store); with close=False an open round is read as it stands. Without the round's packs
     nothing is in use. The name-only seat's scores and chances are set to None for companies without a full pack at the
-    scan (22.16 applied here); void scores are None, `scores_replied` keeps them.
+    scan (22.16 applied here).
+20a. SHAPE FOR THE ENGINE (fitted to engine-1.0.0, its choice 9, on the coordinator's word; store and rules
+    unchanged): `seats` keyed "judge", "second_judge", "shadow_figures", "shadow_name", each {SEC number (str): output};
+    an output = {"scores": the four scores as replied, "void": [scores void by 22.10], "p_accel", "p_margin" (None when
+    not asked), "p_beat", "pack": "full" | "figures" | "name", "valid": True, "outside"} plus extra keys (pack_sha,
+    brief_sha, system_sha, model, tool_version, ended, scan, line). Top level: "closed", "hashes", "full_packs" (SEC
+    numbers with a full pack at the scan), "decoy_label" (the 22.19 label or None). One difference to note: for the
+    name-only seat without a full pack at the scan, "scores", "p_accel" and "p_margin" are None (22.16), so the
+    engine never counts them; its p_beat stays. Decoy outputs are never in the result (22.14).
 21. Drift: pairs = (company, pack) with a valid judge and a valid second-judge output, both made in the last six rounds
     (calendar month-ends t-5..t), newest of each.
 22. Store file names = sha256 of (purpose, scan, seat, company, pack, try); store layout as in desks/judge.py's header.

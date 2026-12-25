@@ -577,7 +577,8 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
     seats = {s: {} for s in IN_USE_SEATS}
     if not store.exists(rel):
         hashes["note"] = "no packs for this scan"
-        return {"closed": iso(c) if c else None, "seats": seats, "hashes": hashes}
+        return {"closed": iso(c) if c else None, "seats": engine_shape(seats), "hashes": hashes, "full_packs": [],
+                "decoy_label": None}
     pk = store.read(rel)
     hashes["pack_builder"] = pk.get("builder_sha")
     win = carry_window(scan)
@@ -601,7 +602,30 @@ def outputs_in_use(desk, scan, store=None, now=None, close=True):
     hashes["outside_not_none"] = outside
     lab = label_state(store, desk, scan)
     hashes["decoy_label"] = LABEL if lab else None
-    return {"closed": iso(c) if c else None, "seats": seats, "hashes": hashes}
+    full = sorted(c for c, p in pk["packs"].items() if p["sha"]["full"])
+    return {"closed": iso(c) if c else None, "seats": engine_shape(seats), "hashes": hashes,
+            "full_packs": full, "decoy_label": LABEL if lab else None}
+
+
+ENGINE_SEATS = {"judge": "judge", "second": "second_judge", "figures": "shadow_figures", "name": "shadow_name"}
+
+
+def engine_shape(seats):
+    """The shape the desk engine reads (engine-1.0.0, its choice 9): seats keyed judge, second_judge, shadow_figures,
+    shadow_name; each output with scores as replied, 'void' (scores void by the quote rule), the chances, 'pack',
+    'valid' and 'outside'. 22.16: the name-only seat's scores and chances are None without a full pack (never counted).
+    The keys of output_view stay beside them (hashes of pack, brief and system text, model, tool version, end time)."""
+    out = {}
+    for seat, by in seats.items():
+        o2 = {}
+        for cik, v in by.items():
+            void = [k for k in ai.SCORES if v["scores"][k] is None and v["scores_replied"][k] is not None]
+            w = dict(v)
+            w.update(scores=dict(v["scores_replied"]), void=void, pack=SEATS[seat]["pack"], valid=True)
+            w.pop("scores_replied")
+            o2[cik] = w
+        out[ENGINE_SEATS[seat]] = o2
+    return out
 
 
 # ----------------------------------------------------------------------------------------- statistics
