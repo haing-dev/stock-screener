@@ -1571,7 +1571,12 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
       aa11070ab8bfe9ae2 on a planted copy; newsys/CHECK_FEED_1.3.1_2026-12-25.md + _KEY.md): 3 OF 3 planted defects
       found; the builder's own build APPROVED TO MERGE AND REHEARSE WITH CORRECTIONS, no MUST. Corrections by the
       builder (agent abdab9da6830afa5b; tests for the three planted faults, a malformed answer is a refusal, the
-      status prints the counts to read the first run against): on the branch from d3e5926 on (see its last commit).
+      status prints the counts to read the first run against): branch head 4f311a9, PUSHED (27,300 checks; planted-
+      fault copies feed 70/70, sec13f 54/54, ids 83/83, run 51/51; re-run by the lead 2026-12-25: OK in 21 s;
+      desks/ids.py sha256 f7c017f94fd8..., run.py f849bfc3b0c9..., feed.py unchanged). THE CORRECTIONS ARE NOT YET
+      RE-READ: resume checker aa11070ab8bfe9ae2 with the diff 1a03601..4f311a9 (with the other re-reads, from 30 Dec).
+      Not done by the builder: no full `run.feed` case with 26 managers filing on EDGAR (the limit is tested on the
+      real update_edgar path and with stored records).
       FOR A REFEREE BEFORE THE FEED RUNS ALONE (each touches which filings or matches count): S1 the limit of 13.11
       (a) does not count "index not readable" / "no cover page" filings (30 such filings give a 'complete' scan with
       4 companies in place of 34); S2 over the limit through "read error" a scan never becomes complete again by
