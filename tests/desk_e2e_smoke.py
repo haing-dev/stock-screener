@@ -391,6 +391,10 @@ def main():
     reg = json.load(open(os.path.join(ROOT, "desks", "registry.json")))
     bad = [x["id"] for x in reg["entries"] if x.get("code") and sha(os.path.join(ROOT, x["code"]["file"])) != x["code"]["sha256"]]
     ok(not bad, "4 the registry's code hashes are those of the merged files (differ: %s)" % bad[:6])
+    sys.path.insert(0, ROOT)
+    from desks import engine_cli as ER
+    ok(ER.registry_mismatch(reg) == [] and len(reg.get("code_files") or {}) >= 16,
+       "round 3 (S6) registry-check: entries and every registered desks file match")
     ok(reg.get("frozen_texts") == {}, "22.21 frozen_texts is empty until the rehearsal (registry of the repository)")
     ok(len(hashes) == 3, "22.21 the three texts hashed")
 
