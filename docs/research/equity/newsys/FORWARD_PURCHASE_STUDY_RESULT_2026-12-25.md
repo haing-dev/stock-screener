@@ -86,8 +86,8 @@ finding about it (registration section 4).
   from SIC codes): 27% of pickers.
 - They differ most in technology. In the study technology specialists make 22% of the specialist purchases; in the
   live feed 42% of the running ones. Technology is also where the study's line is weak (+1.8% a year, t 0.9,
-  nothing in the first half). So on the hard-technology desk the live signal leans on the part of the result with
-  the least support. The sector map stays as registered (16.7); a change would be a counted change with a
+  nothing in the first half). So on the hard-technology desk the live signal leans on a weak part of the result
+  (financials and utilities are weaker still). The sector map stays as registered (16.7); a change would be a counted change with a
   referee's note and the user's yes.
 
 ## 7. Limits (from the report)
@@ -101,4 +101,8 @@ Following every stock picker's new purchases earns almost nothing. Following the
 make inside their own sector earned about 2.8% a year more than similar stocks, in both halves of the period, so
 that signal gets a real weight at the start. A manager's good past record added nothing, and the hand-picked roster
 looked far better than any rule that could have been applied at the time. The gain comes from a minority of big
-winners, and it is weakest in technology, which is where the first desk sits.
+winners, and it is weak in technology (the third weakest of the eight sectors printed), which is where the first desk sits.
+
+Corrected on 2026-12-25, some hours after the first version: that version said "weakest in technology" and "the part of the result with
+the least support". Financials (+0.82% a year) and utilities (-1.20%) are weaker than technology (+1.84%). Found by the
+referee of registration v1.5. No figure changes.

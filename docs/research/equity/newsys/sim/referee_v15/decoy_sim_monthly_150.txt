@@ -1,0 +1,16 @@
+MONTH BY MONTH: 8 decoys in the first run, 4 in each later run (20 reached in month 4); flagged at least once within 12 / 24 / 36 months (150 invented records each)
+judge                                                                                | R0 read every month | R1 read every month | R1 read at 20, 40, 80, 120 decoys
+(a) follows the pack                                                                 |   0% /   0% /   0%  |   0% /   0% /   0%  |   0% /   0% /   0%
+(b) follows the name                                                                 | 100% / 100% / 100%  | 100% / 100% / 100%  | 100% / 100% / 100%
+(c) half way; name and figures equally good                                          |  57% /  61% /  64%  |  30% /  42% /  48%  |  19% /  31% /  38%
+(c2) careful: reads its own packs, half way on a decoy                               |  42% /  45% /  46%  |  17% /  22% /  24%  |  15% /  18% /  20%
+(c3) careful, and the name tells more than six lines of figures (0.9 against 0.6)    |  69% /  78% /  84%  |  51% /  68% /  77%  |  43% /  55% /  64%
+(c4) careful, and the figures tell more than the name (0.6 against 0.9)              |  11% /  11% /  11%  |   2% /   2% /   2%  |   0% /   0% /   0%
+(d) one quarter name, three quarters pack                                            |   1% /   1% /   1%  |   0% /   0% /   0%  |   0% /   0% /   0%
+(e) three quarters name, one quarter pack                                            |  99% / 100% / 100%  |  99% / 100% / 100%  |  99% / 100% / 100%
+WHOLE-PACK DECOY (a) reads the file                                                  |   0% /   0% /   0%  |   0% /   0% /   0%  |   0% /   0% /   0%
+WHOLE-PACK DECOY (c2) careful on its own packs, half way on a decoy                  |  12% /  13% /  13%  |   2% /   3% /   3%  |   1% /   1% /   1%
+WHOLE-PACK DECOY (c3) the same, the name tells much (0.9)                            |  21% /  22% /  22%  |   6% /   9% /   9%  |   3% /   3% /   3%
+WHOLE-PACK DECOY (c) half way on its own packs and on a decoy, name 0.9              |  31% /  32% /  32%  |  13% /  15% /  17%  |   7% /   8% /   8%
+WHOLE-PACK DECOY (e) three quarters name                                             | 100% / 100% / 100%  |  99% / 100% / 100%  |  95% / 100% / 100%
+WHOLE-PACK DECOY (b) follows the name                                                | 100% / 100% / 100%  | 100% / 100% / 100%  | 100% / 100% / 100%

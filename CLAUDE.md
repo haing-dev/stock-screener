@@ -1451,7 +1451,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   STUDY BESIDE THE LIVE FEED: scale agrees (about 3,050 purchases and 2,050 pickers a quarter against the feed's
   2,800-3,900 and 2,183); specialists are 17% of picker quarters in the study (GICS) and 27% in the feed (SIC);
   technology specialists make 22% of the study's specialist purchases and 42% of the feed's running ones. So on the
-  hard-technology desk the live signal leans on the part of the result with the least support. The sector map stays
+  hard-technology desk the live signal leans on a weak part of the result (technology is the third weakest of the eight
+  sectors printed, NOT the weakest as first written: financials and utilities are weaker). The sector map stays
   as registered (16.7).
   FROM NOW ON every change that touches purchases is a COUNTED change: a referee's note first, and her yes where it
   changes a reading (registration 12, 16.9, 18.8). Logged before the report was read (count unchanged): feed spec 13.11

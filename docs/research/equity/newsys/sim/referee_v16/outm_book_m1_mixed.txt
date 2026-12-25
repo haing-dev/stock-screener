@@ -1,0 +1,14 @@
+
+CASE book_m1_mixed {'mu': 0.01, 'm': 1, 'tie': 'comb'} | 250 runs of 120 months, 200 random books
+  weight that sits in the companies without a return, mean over months: book 1.77%, figures book 1.24%, mean random book 0.87%; the desk rose in 56% of the missing periods
+     | book minus mean random book, a year | book's excess, a year | book minus figures book after costs, a year | mean place at reading 10 | place >=0.95 / <=0.05 at reading 10 | at one or more of ten | mean t at reading 10 | t>=2 / t<=-2 at one or more of ten | AHEAD / BEHIND at one or more of ten
+  zero        | +0.108% (se 0.104) | +0.133% (se 0.104) | +0.004% (se 0.100) | 0.513 (se 0.020) |  7.6% /  8.8% | 28.8% / 28.0% | +0.002 (se 0.060) | 11.2% /  9.2% |  2.8% /  0.0%
+  group mean  | +0.162% (se 0.104) | +0.187% (se 0.104) | +0.028% (se 0.100) | 0.519 (se 0.020) |  8.4% /  8.4% | 29.6% / 28.0% | +0.016 (se 0.060) | 10.4% /  8.8% |  2.4% /  0.0%
+  true return | +0.168% (se 0.105) | +0.193% (se 0.105) | +0.029% (se 0.100) | 0.519 (se 0.020) |  8.8% /  8.4% | 29.2% / 28.0% | +0.017 (se 0.060) | 10.0% /  8.8% |  2.0% /  0.4%
+  paired, same runs (what the choice itself does):
+    zero       minus group mean  | place at reading 10: -0.0062 (se 0.0013), largest 0.075 | t at reading 10: -0.014 (se 0.003), largest 0.16 | book minus mean random book: -0.054% a year (se 0.006) | book minus figures book: -0.024% a year (se 0.005) | some label differs at some reading in 15.2% of runs; 'ahead' or 'behind' given by one and not the other in 0.4%
+       by month: book minus mean random book, when the desk rose in the missing period -0.0274%, when it fell +0.0244% | book minus figures book: -0.0107% / +0.0091%
+    zero       minus true return | place at reading 10: -0.0062 (se 0.0021), largest 0.115 | t at reading 10: -0.015 (se 0.005), largest 0.20 | book minus mean random book: -0.060% a year (se 0.010) | book minus figures book: -0.025% a year (se 0.008) | some label differs at some reading in 17.6% of runs; 'ahead' or 'behind' given by one and not the other in 2.0%
+       by month: book minus mean random book, when the desk rose in the missing period -0.0280%, when it fell +0.0241% | book minus figures book: -0.0116% / +0.0099%
+    group mean minus true return | place at reading 10: +0.0000 (se 0.0021), largest 0.160 | t at reading 10: -0.001 (se 0.005), largest 0.22 | book minus mean random book: -0.006% a year (se 0.009) | book minus figures book: -0.002% a year (se 0.007) | some label differs at some reading in 17.2% of runs; 'ahead' or 'behind' given by one and not the other in 1.6%
+       by month: book minus mean random book, when the desk rose in the missing period -0.0006%, when it fell -0.0003% | book minus figures book: -0.0009% / +0.0008%

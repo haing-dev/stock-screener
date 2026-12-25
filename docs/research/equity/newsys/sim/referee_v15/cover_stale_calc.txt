@@ -1,0 +1,16 @@
+A. Who has no pack
+  the 42 largest: 2 without a pack (5%); the other 133: 27 without a pack (20%)
+  packs in the larger half of the desk about 77 of 88, in the smaller half about 69 of 87
+
+B. The 80% rule as proposed: a J signal 'can be computed' with outputs for 80% of the packs
+  80% of 146 packs = 117 companies = 67% of the desk
+  calls in order of size, largest first     : larger half covered 87%, smaller half covered 46%
+  calls in an order that does not know size : larger half covered 70%, smaller half covered 64%
+  a first live round has about 504 calls (146 judge, 29 second judge, 146 figures only, 175 name only, 8 decoys); the cap is 400 a workflow run, so the first run stops part way
+  T008 has about 691 calls (the same, a second name-only seat, 20 decoys)
+
+C. How old can an output in use be (in monthly scans)
+  proposal, same pack hash, judge / second judge / figures only: no limit but the 10-K rule of 460 days = 15 scans
+  proposal, name only: 12 scans; proposal, output of an earlier pack while the new pack has none: 6 scans
+  referee: same pack hash 6 scans for every seat (the output's own scan and 5 more); output of an earlier pack 3 scans
+  a pack changes with every 10-Q or 10-K, about every 3 scans; so the cap of 6 binds only for a company that misses a report

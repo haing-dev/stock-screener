@@ -1,0 +1,10 @@
+Pair test on 2,000 invented company numbers (250 groups of 8, 7,000 pairs), 1,000 books
+  hashed numbers, set 1                  pairs  7000 | mean -0.002 | sd 0.988 | beyond 1.96:  5.1% (5.0) | beyond 2.58: 0.99% (1.0) | beyond 3.29: 0.10% (0.10) | largest 3.98
+  numpy generator, same shape            pairs  7000 | mean -0.047 | sd 1.011 | beyond 1.96:  6.0% (5.0) | beyond 2.58: 1.21% (1.0) | beyond 3.29: 0.13% (0.10) | largest 3.79
+  hashed numbers, set 2                  pairs  7000 | mean +0.005 | sd 1.009 | beyond 1.96:  5.5% (5.0) | beyond 2.58: 0.93% (1.0) | beyond 3.29: 0.04% (0.10) | largest 3.67
+  numpy generator, same shape            pairs  7000 | mean +0.015 | sd 0.992 | beyond 1.96:  5.2% (5.0) | beyond 2.58: 0.87% (1.0) | beyond 3.29: 0.09% (0.10) | largest 4.11
+  hashed numbers, set 3                  pairs  7000 | mean +0.015 | sd 0.999 | beyond 1.96:  5.4% (5.0) | beyond 2.58: 1.16% (1.0) | beyond 3.29: 0.11% (0.10) | largest 3.79
+  numpy generator, same shape            pairs  7000 | mean +0.006 | sd 0.991 | beyond 1.96:  5.2% (5.0) | beyond 2.58: 0.91% (1.0) | beyond 3.29: 0.07% (0.10) | largest 4.17
+
+Note: the pairs of one group share companies, so the z values are not independent of each other;
+the generator's lines show what that does to the tails.

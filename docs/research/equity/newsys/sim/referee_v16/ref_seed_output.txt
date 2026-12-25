@@ -1,0 +1,56 @@
+REFEREE, v1.6: the seed of proposal 4.1. Invented company numbers; desk id 'hardtech'; books 1 to 1000.
+
+=== A. spread over 1,000 to 2,100,000: 176 company numbers (smallest 7470, largest 2099519), 1000 books ===
+0. distinct whole numbers: 176000 of 176000; float order equals whole-number order in every book: True
+1. all 176000 numbers against the uniform: KS distance 0.00124 (p 0.95); chi-square on 100 equal bins 84.3 on 99 df (p 0.85); mean 0.49988 (0.5), variance 0.08342 (0.08333)
+   KS test book by book: share of the 1000 books with p below 0.05: 4.6% (expected 5); below 0.01: 1.0% (1). Company by company (176): 5.1% and 0.6%
+2. correlation between two books, all 499500 pairs: mean +0.00003, sd 0.0755 (theory 0.0756), largest 0.385, smallest -0.332 | a numpy generator on the same shape: sd 0.0756, largest 0.334, smallest -0.339
+   neighbouring books k and k+1 (999 pairs): mean +0.0013, sd 0.0749; share beyond 2 sd: 3.5% (expected 4.6)
+   the same on ranks: mean +0.00004, sd 0.0755, largest 0.384, smallest -0.330
+3. correlation between two companies across the books, 15400 pairs: mean -0.00005, sd 0.0314 (theory 0.0316), largest 0.130, smallest -0.128
+   companies next to each other in SEC number (175 pairs): mean +0.0012, sd 0.0291
+4. one company's numbers along k = 1..1000: lag-1 autocorrelation mean +0.0001, sd 0.0288 (theory 0, 0.0316); lag-2 mean -0.0028
+5. correlation of the number with the size of the SEC number, by book: mean +0.0045, sd 0.0752 (theory 0.0756); with k, by company: mean -0.0041, sd 0.0310 (theory 0.0316)
+6. inside 22 groups of 8: a company's place in its group over the books, chi-square on 7 df: mean 6.79 (7), share above 14.07: 4.5% (5), above 18.48: 1.7% (1)
+   which of two companies of a group is higher, 616 pairs: z mean +0.026, sd 1.011 (1), share beyond 1.96: 5.7% (5), largest |z| 3.98
+   first group: 989 different orders of its 8 companies in 1000 books (of 40,320 possible); its 336 possible top-three: 322 seen, counts chi-square 314 on 335 df (p 0.78)
+
+=== B. 176 numbers in a row from 1,045,800: 176 company numbers (smallest 1045800, largest 1045975), 1000 books ===
+0. distinct whole numbers: 176000 of 176000; float order equals whole-number order in every book: True
+1. all 176000 numbers against the uniform: KS distance 0.00221 (p 0.36); chi-square on 100 equal bins 84.9 on 99 df (p 0.84); mean 0.49945 (0.5), variance 0.08312 (0.08333)
+   KS test book by book: share of the 1000 books with p below 0.05: 4.0% (expected 5); below 0.01: 0.6% (1). Company by company (176): 2.8% and 1.1%
+2. correlation between two books, all 499500 pairs: mean -0.00024, sd 0.0757 (theory 0.0756), largest 0.338, smallest -0.361 | a numpy generator on the same shape: sd 0.0756, largest 0.348, smallest -0.342
+   neighbouring books k and k+1 (999 pairs): mean -0.0013, sd 0.0753; share beyond 2 sd: 4.2% (expected 4.6)
+   the same on ranks: mean -0.00023, sd 0.0757, largest 0.345, smallest -0.369
+3. correlation between two companies across the books, 15400 pairs: mean -0.00016, sd 0.0319 (theory 0.0316), largest 0.114, smallest -0.127
+   companies next to each other in SEC number (175 pairs): mean +0.0043, sd 0.0349
+4. one company's numbers along k = 1..1000: lag-1 autocorrelation mean -0.0019, sd 0.0308 (theory 0, 0.0316); lag-2 mean +0.0003
+5. correlation of the number with the size of the SEC number, by book: mean -0.0013, sd 0.0769 (theory 0.0756); with k, by company: mean +0.0044, sd 0.0313 (theory 0.0316)
+6. inside 22 groups of 8: a company's place in its group over the books, chi-square on 7 df: mean 6.17 (7), share above 14.07: 2.8% (5), above 18.48: 0.0% (1)
+   which of two companies of a group is higher, 616 pairs: z mean +0.025, sd 0.937 (1), share beyond 1.96: 3.4% (5), largest |z| 3.42
+   first group: 990 different orders of its 8 companies in 1000 books (of 40,320 possible); its 336 possible top-three: 320 seen, counts chi-square 288 on 335 df (p 0.97)
+
+=== C. the numbers 1 to 176: 176 company numbers (smallest 1, largest 176), 1000 books ===
+0. distinct whole numbers: 176000 of 176000; float order equals whole-number order in every book: True
+1. all 176000 numbers against the uniform: KS distance 0.00172 (p 0.68); chi-square on 100 equal bins 107.8 on 99 df (p 0.26); mean 0.49981 (0.5), variance 0.08350 (0.08333)
+   KS test book by book: share of the 1000 books with p below 0.05: 6.4% (expected 5); below 0.01: 1.3% (1). Company by company (176): 3.4% and 0.6%
+2. correlation between two books, all 499500 pairs: mean +0.00011, sd 0.0756 (theory 0.0756), largest 0.345, smallest -0.358 | a numpy generator on the same shape: sd 0.0758, largest 0.336, smallest -0.359
+   neighbouring books k and k+1 (999 pairs): mean +0.0000, sd 0.0766; share beyond 2 sd: 4.4% (expected 4.6)
+   the same on ranks: mean +0.00011, sd 0.0756, largest 0.345, smallest -0.344
+3. correlation between two companies across the books, 15400 pairs: mean +0.00051, sd 0.0316 (theory 0.0316), largest 0.131, smallest -0.115
+   companies next to each other in SEC number (175 pairs): mean +0.0033, sd 0.0321
+4. one company's numbers along k = 1..1000: lag-1 autocorrelation mean -0.0010, sd 0.0329 (theory 0, 0.0316); lag-2 mean +0.0015
+5. correlation of the number with the size of the SEC number, by book: mean -0.0044, sd 0.0725 (theory 0.0756); with k, by company: mean -0.0014, sd 0.0301 (theory 0.0316)
+6. inside 22 groups of 8: a company's place in its group over the books, chi-square on 7 df: mean 6.77 (7), share above 14.07: 4.0% (5), above 18.48: 1.1% (1)
+   which of two companies of a group is higher, 616 pairs: z mean +0.123, sd 1.038 (1), share beyond 1.96: 6.8% (5), largest |z| 3.92
+   first group: 995 different orders of its 8 companies in 1000 books (of 40,320 possible); its 336 possible top-three: 318 seen, counts chi-square 303 on 335 df (p 0.89)
+
+7. what the text has to pin (example: desk 'hardtech', k 7, SEC number 320193)
+   text hashed: 'desk-random-book|hardtech|7|320193'
+   sha256: 6714414319a6462489265975427e281a90c999b069f72a58278af403bd7ea39f
+   first 8 bytes read high byte first (= the first 16 hex digits as one number): 7427633441889732132 -> 0.402652815706142
+   the same 8 bytes read low byte first: 2613959261167883367 -> 0.141703015487341
+   with the SEC number written with leading zeros (0000320193): 0.027536407682202
+   two companies keep the same order under the two byte orders in 50.0% of cases (50% = unrelated)
+8. the same book number and companies under desk id 'banks': correlation with 'hardtech' by book: mean +0.0027, sd 0.0773 (theory 0.0756)
+9. the division by 2**64 keeps 53 of the 64 bits; ties after the division among 176000 numbers: 0
