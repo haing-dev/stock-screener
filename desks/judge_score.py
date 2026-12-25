@@ -24,7 +24,9 @@ BOOT_N, BOOT_SEED = 2000, 20260630
 CHANCE_SCANS = 7
 N_BOOK, N_RANDOM = 40, 1000
 MEM_N, MEM_BOUND = 150, 0.30
-FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"
+# 23.4 with 24.8 and 24.19 as corrected in v1.7: part 1 of the scan of 2026-12-31 is in time before Friday 2027-01-29,
+# 00:00 UTC; from that day on the scan can no longer be made (check S3c; 23.4's "2027-01-31" is the calendar's day)
+FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"
 OPENING = ("This is a description, not a test. It covers one half-year, in which the sector fell. The companies' "
            "returns moved together, so the intervals are too narrow as a guide to other periods. The briefs grew out "
            "of a pilot on 40 of these companies and on five of these six months; those 40 are shown apart. The report "
@@ -199,7 +201,8 @@ def excess(rows, ret):
 # ----------------------------------------------------------------------------------------- refusal (23.4)
 def t008_allowed(ledger, today, rf, rows):
     """Scores only when part 1 of the desk's 2026-12-31 scan is sealed (on branch desk-record: a checkout of it at
-    `ledger`) or 2027-01-31 has come, and the twelve return periods of the window are on file and join."""
+    `ledger`; sealed = its manifest is there) or LATE_DAY has come, and the twelve return periods of the window are
+    on file and join on the panel's grid (24.2)."""
     sealed = bool(ledger) and os.path.exists(os.path.join(ledger, J.DESK, FIRST_SCAN, "part1", "manifest.json"))
     if not sealed and today < LATE_DAY:
         return False, "part 1 of the scan of %s is not sealed and %s has not come" % (FIRST_SCAN, LATE_DAY)

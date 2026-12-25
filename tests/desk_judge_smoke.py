@@ -1100,8 +1100,11 @@ def g_score():
     ok(not JS.t008_allowed(None, "2027-02-15", rf, rows)[0],
        "24.2 the last period must end on the entry day after 2026-12-31: refused while the grid does not hold it")
     J.GRID_FILE = gfull
-    ok(not JS.t008_allowed(None, "2027-01-30", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-31")
-    ok(JS.t008_allowed(None, "2027-01-31", rf, rows)[0], "23.4 allowed from 2027-01-31")
+    ok(not JS.t008_allowed(None, "2027-01-28", rf, rows)[0], "23.4 refused before part 1 is sealed or 2027-01-29")
+    ok(JS.t008_allowed(None, "2027-01-29", rf, rows)[0], "23.4 with 24.8 / 24.19 (v1.7): allowed from 2027-01-29")
+    ld = date.fromisoformat(JS.LATE_DAY)
+    ok(ld.weekday() == 4 and ld.month == 1 and (ld + timedelta(days=3)).month == 2,
+       "24.19 the limit of the scan of 2026-12-31: the last Monday-to-Friday day of January 2027")
     led = os.path.join(TMP, "ledger")
     os.makedirs(os.path.join(led, "hardtech", "2026-12-31", "part1"))
     write(os.path.join(led, "hardtech", "2026-12-31", "part1", "scores.bin"), b"x")
@@ -1174,9 +1177,9 @@ def g_t008():
     make_returns(rf, rows, missing={"7700010"})
     try:
         JS.t008_report(st, new_sf(), rows, rf, "2027-01-20")
-        ok(False, "23.4 the report is refused before part 1 or 2027-01-31")
+        ok(False, "23.4 the report is refused before part 1 or 2027-01-29")
     except SystemExit:
-        ok(True, "23.4 the report is refused before part 1 or 2027-01-31")
+        ok(True, "23.4 the report is refused before part 1 or 2027-01-29")
     old = JS.MEM_N
     JS.MEM_N = 30
     lines = JS.t008_report(st, new_sf(), rows, rf, TODAY, pilot_ciks={r["cik"] for r in rows[:20]})
@@ -1282,6 +1285,7 @@ def g_files():
                        cwd=sys.path[0])
     ok(all(c in h.stdout for c in ("packs", "rehearsal", "round", "status", "t008", "score-t008")),
        "cli: the commands of the brief")
+    ok("--today" not in h.stdout, "23.4 cli: the caller cannot name the day (check S3a)")
     rt = open(os.path.join(ROOT, "tests", "run_tests.py")).read()
     ok("desk_judge_smoke.py" in rt, "run_tests runs this smoke")
 
@@ -1415,7 +1419,7 @@ MUT = {
         ("fill with zero", '            acc[c] *= 1 + (sum(mates) / len(mates) if mates else allm)', '            acc[c] *= 1.0'),
         ("fill includes itself", 'if groups[x] == groups[c] and x != c and x in own]', 'if groups[x] == groups[c] and x in own] + [0.0]'),
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
-        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-31"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-30"'),
+        ("allowed one day earlier", 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-29"', 'FIRST_SCAN, LATE_DAY = "2026-12-31", "2027-01-28"'),
         ("scored twice", '    if runs and not repeat:', '    if False:'),
         ("periods do not need the end in the grid (check M3, S3d)", '    if end not in g:', '    if False:'),
         ("period files by the calendar (check M3)", '    return [d for d in J.scan_days() if start <= d < end]',
@@ -1438,6 +1442,7 @@ MUT = {
     "desks/judge_cli.py": (["G_FILES"], [
         ("a command missing", 'choices=["packs", "rehearsal", "round", "status", "t008", "score-t008", "close"]',
          'choices=["packs", "rehearsal", "round", "status", "t008", "close"]'),
+        ("the caller names the day (check S3a)", '    ap.add_argument("--repeat")\n', '    ap.add_argument("--repeat")\n    ap.add_argument("--today")\n'),
     ]),
 }
 
@@ -1479,7 +1484,7 @@ def mutants():
                 r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); sys.path.insert(1, %r); "
                                     "import desks.judge_cli as C; print(C.__doc__ is not None); "
                                     "C.main(['--help'])" % (pr, ROOT)], capture_output=True, text=True)
-                hit = "score-t008" not in r.stdout
+                hit = "score-t008" not in r.stdout or "--today" in r.stdout
             else:
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), "--pkgroot", pr, "--groups",
                                     ",".join(groups)], capture_output=True, text=True, timeout=900)

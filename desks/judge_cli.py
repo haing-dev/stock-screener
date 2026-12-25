@@ -1,4 +1,4 @@
-"""Command line of the judgment round (judge-1.0.0). Every printed line holds counts, hashes, times or fixed texts.
+"""Command line of the judgment round (judge-1.0.1). Every printed line holds counts, hashes, times or fixed texts.
 
   python -m desks.judge_cli packs --scan YYYY-MM-DD        build the round's packs once and keep them in the store
   python -m desks.judge_cli rehearsal                      the technical rehearsal of 22.21 (stand 2026-06-30)
@@ -52,11 +52,10 @@ def main(argv=None):
     ap.add_argument("--returns")
     ap.add_argument("--pilot", default=os.path.join(ROOT, "docs", "research", "equity", "newsys", "pilot", "set.json"))
     ap.add_argument("--repeat")
-    ap.add_argument("--today")
     a = ap.parse_args(argv)
     store = J.open_store(a.store)
     guard = J.Guard(budget_min=a.budget)
-    today = a.today or J.utc_now().date().isoformat()
+    today = J.utc_now().date().isoformat()            # the clock (UTC); the caller cannot name the day (check S3a)
     head = ["version %s; pack builder sha256 %s; tool %s" % (J.VERSION, PK.code_sha()[:16], J.ai.cli_version())]
 
     if a.cmd == "packs":
