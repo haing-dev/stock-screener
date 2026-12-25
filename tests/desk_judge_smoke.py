@@ -1448,6 +1448,37 @@ def g_floor():
 GROUPS["G_FLOOR"] = g_floor
 
 
+def g_gapmonth():
+    """round 3 (re-read F11, F23): a month without a scan day (24.9) and the month just after the grid's last"""
+    full = J.grid()
+    gl = [g for g in full if g["d"] <= "2027-06-30" and not g["d"].startswith("2027-03")]
+    path = os.path.join(TMP, "tri", "grid_gap.json.gz")
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump(gl, f)
+    keep = J.GRID_FILE
+    J.GRID_FILE = path
+    try:
+        ok(J.month_end(J.midx("2027-03-31")) is None and J.month_end(J.midx("2027-04-30")) not in (None,)
+           and J.month_end(J.midx("2027-04-30")).startswith("2027-04"),
+           "24.9 a month without a scan day has no month-end day (never the next month's)")
+
+        class _NoAcc:
+            def company_data(self, cik, day):
+                return None, None
+        info = {"q_end": "2026-09-30", "q_growth": 0.1, "accel": True, "margin": False}
+        r = JS.resolve_chances(_NoAcc(), "1", info, "2026-12-31", "2028-01-01")
+        ok(r["state_accel"] == "pending", "22.17 the seventh scan lies in the month after the grid's last: pending (%s)"
+           % r["state_accel"])
+        r2 = JS.resolve_chances(_NoAcc(), "1", info, "2026-11-30", "2028-01-01")
+        ok(r2["state_accel"] == "unresolved", "22.17 all seven months on file, nothing found: unresolved (%s)"
+           % r2["state_accel"])
+    finally:
+        J.GRID_FILE = keep
+
+
+GROUPS["G_GAPMONTH"] = g_gapmonth
+
+
 # ----------------------------------------------------------------------------------------- planted faults
 MUT = {
     "desks/secfacts.py": (["G_PACKS", "G_SCORE"], [
@@ -1503,7 +1534,7 @@ MUT = {
         ("environment passed on", '    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": home}',
          '    env = dict(os.environ, HOME=home)'),
     ]),
-    "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN", "G_FLOOR"], [
+    "desks/judge.py": (["G_ROUND", "G_CARRY", "G_INUSE", "G_DECOY", "G_DRIFT", "G_REHEARSAL", "G_FROZEN", "G_FLOOR", "G_GAPMONTH"], [
         ("packs sealed for an empty desk (check M4)", '    if not rows:\n        raise SystemExit("the desk at',
          '    if False:\n        raise SystemExit("the desk at'),
         ("round before the scan day is over (check M4)", '    if not scan_over(scan, nowf()):', '    if False:'),
@@ -1540,17 +1571,20 @@ MUT = {
         ("rehearsal order by number", 'return sorted(rows, key=lambda r: PK.rehearsal_key(r["cik"]))', 'return sorted(rows, key=lambda r: int(r["cik"]))'),
         ("guard cap ignored", '            if total >= self.cap or self.n >= self.cap:', '            if False:'),
         ("no void for decoys", 'QUOTED = ("judge", "second", "decoy")', 'QUOTED = ("judge", "second")'),
+        ("month_end returns the next month's day (round 3, F23)", '        if midx(d) == i:\n            return d',
+         '        if midx(d) >= i:\n            return d'),
         ("packs without a floor (round 3)", '        if len(rows) < need:', '        if False:'),
         ("later floor from the first round's number (round 3)", '    return (n + 1) // 2\n', '    return MB.FIRST_MIN.get(desk, 1)\n'),
         ("round_companies left empty (merge)", '            held.add(cik)\n', ''),
         ("frozen ignores a registry given as read (merge)", '    if isinstance(registry, dict):\n        reg = registry',
          '    if isinstance(registry, dict):\n        reg = {}'),
     ]),
-    "desks/judge_score.py": (["G_SCORE", "G_T008"], [
+    "desks/judge_score.py": (["G_SCORE", "G_T008", "G_GAPMONTH"], [
         ("stand-in kept as a return", 'and (len(v) < 2 or v[1] != "haircut")', ''),
         ("fill with zero", '            acc[c] *= 1 + (sum(mates) / len(mates) if mates else allm)', '            acc[c] *= 1.0'),
         ("fill includes itself", 'if groups[x] == groups[c] and x != c and x in own]', 'if groups[x] == groups[c] and x in own] + [0.0]'),
         ("size groups: 1-3 left are a group", '        if rest and rest <= 3 and g >= full:', '        if False:'),
+        ("pending one month late (round 3, F11)", '(last is None or i > last)', '(last is None or i > last + 1)'),
         ("scored-once record written before the computing (round 3)", '    started = J.iso(J.utc_now())\n',
          '    started = J.iso(J.utc_now())\n    store.write("%s/t008/score/run_%02d.bin" % (desk, len(runs) + 1), {"started": started})\n'),
         ("scoring code hash over judge_score.py only (round 3)", '    for n in SCORING_FILES:\n', '    for n in SCORING_FILES[:1]:\n'),
