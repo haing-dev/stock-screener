@@ -583,6 +583,33 @@ def t_accounts():
     ok(bef[0] and jd(bef[1][0]) != jd(base[1][0]), "20.1 control: accounts filed the day before the scan day do change part 1")
 
 
+def t_cli_and_workflow():
+    """S2: the commands the pushing workflow uses, and the workflow's order (read as text)"""
+    root = os.path.join(TMP, "lg_cli")
+    L = LG.Ledger(root, "hardtech", PW, salt=SALT)
+    L.write_part(S1 + "/part1", {"x": {"1": 1}}, {}, {"kind": "scan"}, {}, "r", "c", S1)
+    sn = os.path.join(TMP, "snap.json")
+    quiet = io.StringIO()
+    old, sys.stdout = sys.stdout, quiet
+    try:
+        r1 = E.main(["x", "snapshot", "--ledger", root, "--out", sn])
+        r2 = E.main(["x", "verify", "--ledger", root, "--snapshot", sn])
+        os.remove(os.path.join(root, "hardtech", S1, "part1", "x.seal"))
+        r3 = E.main(["x", "verify", "--ledger", root, "--snapshot", sn])
+        r4 = E.main(["x", "ledger-check", "--ledger", root])
+    finally:
+        sys.stdout = old
+    ok((r1, r2, r3, r4) == (0, 0, 1, 1), "S2 snapshot / verify / ledger-check refuse a removed file (%s)" % [r1, r2, r3, r4])
+    wf = open(os.path.join(ROOT, ".github", "workflows", "desk_scan.yml")).read()
+    ok("push -f" not in wf and "--force" not in wf and "schedule:" not in wf, "S2 the sealing workflow never forces a push; no schedule")
+    i_v, i_p1 = wf.index("verify --ledger ledger --snapshot \"$RUNNER_TEMP/snap1.json\""), wf.index("HEAD:desk-record")
+    i_r = wf.index("engine_cli returns --scan")
+    ok(wf.index("engine_cli ledger-check --ledger ledger\n") < wf.index("args=(seal scan") < i_v < i_p1 < i_r
+       and i_v < wf.index("engine_cli in-time --scan") < i_p1, "S2 check, seal, verify, time limit, push part 1, then part 2")
+    dry = open(os.path.join(ROOT, ".github", "workflows", "desk_scan_dry.yml")).read()
+    ok("scan --dry" in dry and "DESK_PASSWORD" not in dry and "--ledger" not in dry, "brief: the dry workflow writes no ledger")
+
+
 def t_end_to_end():
     reg = copy.deepcopy(E.load_registry())
     for e in reg["entries"]:             # the invented scans lie before the registration's real dates
@@ -968,7 +995,7 @@ def main():
         print(len(es), hashlib.sha256(jd(es).encode()).hexdigest())
         return 0
     try:
-        for t in (t_combine, t_figures, t_drivers, t_book, t_ledger, t_registry, t_accounts, t_end_to_end):
+        for t in (t_combine, t_figures, t_drivers, t_book, t_ledger, t_registry, t_accounts, t_cli_and_workflow, t_end_to_end):
             t()
     except Exception as ex:  # noqa: BLE001
         import traceback

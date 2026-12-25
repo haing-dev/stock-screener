@@ -811,7 +811,9 @@ def main(argv):
         if cmd == "ledger-check":
             probs, n = LG.ledger_check(root, desk_id)
             try:                                       # gaps against the panel's month-end scan days (S3)
-                no1, no2 = gaps(LG.Ledger(root, desk_id, ""), Inputs().grid(), "9999")
+                lg = LG.Ledger(root, desk_id, "")
+                newest = (lg.scans() or ["0000"])[-1]      # days after the newest folder are not yet due
+                no1, no2 = gaps(lg, Inputs().grid(), newest)
                 probs += ["month-end scan day without part 1: %s" % d for d in no1]
                 probs += ["month without part 2: %s" % d for d in no2]
             except Exception as ex:  # noqa: BLE001 - no panel grid on this machine

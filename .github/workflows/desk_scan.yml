@@ -1,0 +1,157 @@
+name: Desk scan (sealing, by hand)
+# The sealing run of a desk scan (desks/engine_cli.py engine-1.0.1; SYSTEM_REGISTRATION_v1.md 24.5-24.14).
+# By hand only, NO schedule yet. Order:
+#   1. check out branch desk-record as it stands on origin (an empty ledger only with input first=yes);
+#   2. ledger-check (hash chain, files, gaps of 24.9), snapshot of the checkout;
+#   3. the judgment round's outputs are read with close=True (desks.judge), which closes the round and writes the
+#      close time into the judge's store (branch desk-judge-store, checked out at $DESK_JUDGE_STORE);
+#   4. `seal scan` writes part 1; verify_append against the snapshot (nothing earlier may change or go away);
+#      the time limit is checked again right before the push; part 1 is committed and pushed WITHOUT force;
+#      then the judge's store is pushed without force;
+#   5. `returns` (part 2 of the folder, the month that ended at the scan day) and `restate` (24.14), verified and
+#      pushed without force as a LATER commit. The first scan has no part 2 (that step then says so and goes on).
+# Pushes are never forced: a push refused because origin moved stops the run. Only counts are printed.
+#   gh workflow run desk_scan.yml --ref main -f scan=YYYY-MM-DD [-f first=yes] [-f earlier_try=RUNID:1:run failed]
+on:
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: "month-end scan day of the panel, YYYY-MM-DD"
+        required: true
+        default: ""
+      first:
+        description: "yes only for the desk's very first scan (an empty ledger)"
+        required: false
+        default: "no"
+      earlier_try:
+        description: "earlier try, fixed form RUNID[:ATTEMPT]:run failed|registered check failed (empty = none)"
+        required: false
+        default: ""
+
+concurrency:
+  group: desk-record
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  seal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: "1"
+      DESK_LEDGER_DIR: ${{ github.workspace }}/ledger
+      DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-scan-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Restore the feed's cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/desks
+          key: desk-feed-v2-desk-scan-${{ github.run_id }}
+          restore-keys: |
+            desk-feed-v2-
+
+      - name: Check out desk-record and desk-judge-store as they stand on origin
+        shell: bash
+        env:
+          FIRST: ${{ github.event.inputs.first }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "$REPO_URL" desk-record >/dev/null; then
+            git clone -q --single-branch -b desk-record "$REPO_URL" ledger
+          else
+            [ "$FIRST" = "yes" ] || { echo "REFUSED: origin has no desk-record and first is not yes"; exit 1; }
+            mkdir ledger && git -C ledger init -q -b desk-record
+          fi
+          if git ls-remote --exit-code --heads "$REPO_URL" desk-judge-store >/dev/null; then
+            git clone -q --single-branch -b desk-judge-store "$REPO_URL" judge_store
+          else
+            mkdir judge_store && git -C judge_store init -q -b desk-judge-store
+          fi
+          echo "ledger files: $(find ledger -type f -not -path '*/.git/*' | wc -l)"
+
+      - name: Ledger check and snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m desks.engine_cli ledger-check --ledger ledger
+          python -m desks.engine_cli snapshot --ledger ledger --out "$RUNNER_TEMP/snap1.json"
+
+      - name: Seal part 1 (counts only)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          FIRST: ${{ github.event.inputs.first }}
+          TRY_IN: ${{ github.event.inputs.earlier_try }}
+          DESK_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          set -euo pipefail
+          args=(seal scan --scan "$SCAN_IN" --ledger ledger)
+          [ "$FIRST" = "yes" ] && args+=(--first)
+          [ -n "$TRY_IN" ] && args+=(--earlier-try "$TRY_IN")
+          python -m desks.engine_cli "${args[@]}" 2> "$RUNNER_TEMP/seal_err.log"
+          echo "error stream lines (not published): $(wc -l < "$RUNNER_TEMP/seal_err.log")"
+          python -m desks.engine_cli verify --ledger ledger --snapshot "$RUNNER_TEMP/snap1.json"
+          python -m desks.engine_cli ledger-check --ledger ledger
+          python -m desks.engine_cli in-time --scan "$SCAN_IN"
+
+      - name: Push part 1 (no force), then the judge's store (no force)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+        run: |
+          set -euo pipefail
+          cd ledger
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech $SCAN_IN part 1 (run ${{ github.run_id }})"
+          git push -q "$REPO_URL" HEAD:desk-record
+          cd ../judge_store
+          if [ -n "$(git status --porcelain)" ]; then
+            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "round closed for $SCAN_IN (run ${{ github.run_id }})"
+            git push -q "$REPO_URL" HEAD:desk-judge-store
+          fi
+
+      - name: Part 2 and restatements (a later commit, no force)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          DESK_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python -m desks.engine_cli snapshot --ledger ledger --out "$RUNNER_TEMP/snap2.json"
+          python -m desks.engine_cli returns --scan "$SCAN_IN" --ledger ledger || echo "no part 2 written by this run (see the line above)"
+          python -m desks.engine_cli restate --ledger ledger
+          python -m desks.engine_cli verify --ledger ledger --snapshot "$RUNNER_TEMP/snap2.json"
+          python -m desks.engine_cli ledger-check --ledger ledger
+          cd ledger
+          if [ -n "$(git status --porcelain)" ]; then
+            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+            git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "hardtech months to $SCAN_IN (run ${{ github.run_id }})"
+            git push -q "$REPO_URL" HEAD:desk-record
+          fi
