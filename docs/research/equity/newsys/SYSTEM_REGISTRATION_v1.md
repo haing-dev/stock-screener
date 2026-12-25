@@ -1,4 +1,4 @@
-# Desks: system registration v1.6 (2026-12-25)
+# Desks: system registration v1.7 (2026-12-25)
 
 Step 1 of NEW_SYSTEM_PLAN_v0.1 (user's go 2026-12-24). It fixes the rules of the new system before anything is
 built on them. v1 was written first and then read by the independent checker of the forward purchase study
@@ -1113,12 +1113,15 @@ sealed. Tests use invented data.
   the place and the t once more without those months. That line is a record only.
 
 24.8 The first scan. The hard-technology desk's first scan is 2026-12-31 and its first month is January 2027,
-if 24.6 holds for that scan day and part 1 is sealed before 2027-01-31. If not, the desk starts with the first
-month-end scan for which both hold. Said plainly: the code for the first scan is finished in January, so that
-scan is sealed late, when part of January's prices are public. What keeps it honest is 24.5 to 24.7: every
-definition was registered before the scan day; the scan reads nothing later than the scan day; it is made by one
-run; those who finish the code do not look at the desk's January returns; the scan is marked, and every reading
-shows the record with and without it.
+if 24.6 holds for that scan day and part 1 is sealed within the time limit of 24.7: before Friday 2027-01-29,
+00:00 UTC, the next month-end scan day (24.19). If not, the desk starts with the first month-end scan for which
+both hold. Corrected on 2026-12-25, before any scan: this paragraph first said "before 2027-01-31". That is the
+last day of the calendar month, a Sunday, and not a scan day; the rule of 24.7 was meant and holds. Said
+plainly: the code for the first scan is finished in January, so that scan is sealed late, when part of
+January's prices are public. What keeps it honest is 24.5 to 24.7: every definition was registered before the
+scan day; the scan reads nothing later than the scan day; it is made by one run; those who finish the code do
+not look at the desk's January returns; the scan is marked, and every reading shows the record with and without
+it.
 
 24.9 A scan that is not made. A scan whose part 1 is not sealed in time (24.7) is never made later. For the
 month that starts at that scan day the desk stays as the last scan that was made left it: the same companies,
@@ -1233,6 +1236,69 @@ cost out, alike on both sides of comparison B.
   fill, the mean place stayed within 0.013 and the mean t within 0.02 of what the true returns give, in all 16
   cases.
 ```
+
+24.19 The time limit, to the day (completes 24.7). The limit of 24.7 is the next month-end scan day. The panel
+does not hold that day yet when the limit has to be applied, so the day is taken from the calendar: the last
+day from Monday to Friday of the calendar month after the scan day's month; when that day is Good Friday or the
+last Monday of May (Memorial Day), the day from Monday to Friday before it. Part 1 is in time when the run
+reads its clock before 00:00 UTC of that day, just before it pushes. From 00:00 UTC of that day a run writes no
+part 1; it writes the manifest of 24.9 that says there is no scan. For the scan of 2026-12-31 the day is Friday
+2027-01-29. For the scan of 2027-04-30 it is Friday 2027-05-28, because Monday 31 May is Memorial Day. If the
+exchange closes without notice on the calendar's day, the limit does not move. If the panel later holds its
+month-end scan of that month on another day, the next manifest says so, and what was done stands.
+
+24.20 Purchases and the scan day (how 24.5 is read; nothing changes). The feed's scan date t is the last day of
+the calendar month. The desk's scan day D is the panel's month-end scan day of that month, a trading day, so t
+is D or a later day. "Purchases by the feed's rules for that scan" (24.5) means the feed's output for t, and
+the feed's run for t uses the filings with a filing date on or before t (PURCHASE_FEED_SPEC_v1.md). So a filing
+dated after D and on or before t counts at the scan of D. It is the one input of part 1 that may be dated after
+the scan day. It is registered so and stays so. The study's holding months are calendar months (4a). Every such
+filing is public before the book's entry day, which is after t. And to run the feed for D instead would change
+which purchases count. It matters only where a day on which the SEC takes filings lies between D and t. The
+known case is a Good Friday at a month's end: the next two are 2029-03-30 and 2040-03-30. The manifest of part
+1 gives D, t and the entry day and, when t is later than D, the number of filings dated after D behind the
+purchases that run for the desk's companies at that scan. If a trading day ever lies between D and t, so that
+the entry day is not after t, the run does not seal (24.21) and the case goes to a referee.
+
+24.21 What a run must have read (completes 24.7: these are its registered checks). A scan is not sealed on
+inputs that were there and were not read. Before a run computes a signal value, a score, a list or a weight, it
+counts what it has read. If a check fails, the run seals nothing and is a failed try (24.7). The checks count
+inputs only: none looks at a score, a list, a weight or the size of a return. They are the only checks of what
+was read; an error of the code and the other rules of this section stop a run as before (24.2, 24.6, 24.7).
+Part 1, counted over the desk's companies at the scan:
+(a) Panel. The panel's file of the scan day was read, and the desk has at least half as many companies as at
+    the last scan that was made (first scan: at least 82, half of the 164 counted at 2026-11-30).
+(b) Accounts. For at least four fifths of the companies the company's accounts were read and at least one form
+    built from accounts has a value.
+(c) Company-facts files. The SEC's company-facts file, which the sector drivers read, was read for at least
+    four fifths of the companies.
+(d) Purchases. The feed's output for the scan's month-end (24.20) is there and is complete by the feed's own
+    rule.
+(e) Returns. Every return file of the twelve months of 24.4 that the panel holds was read, and at least four
+    fifths of the companies have a volatility of their own.
+(f) Judgment. Where section 22 lets the judge's outputs count at the scan, the run read the outputs of every
+    company the judge's store holds for that round.
+(g) Days. The scan day lies in the calendar month of the feed's scan date, and the entry day is after that
+    date (24.20).
+Part 2: every period file of the month is there and the periods join (24.2), and at least four fifths of the
+desk's companies at the month's first scan have a return of their own in each period.
+The numbers. On 2026-06-30 and 2026-11-30 the cover check found accounts and a company-facts file for every
+company of the desk, and all 24 return periods of the year before for 97% and 98% of them. A store that was not
+read leaves far less than four fifths; the desk's own changes do not come near it. A later desk's addendum may
+set other numbers before its first scan.
+A failed try seals nothing and shows nothing of the scan. It leaves one clear line: the check, its counts, the
+time, the workflow run. The scan's manifest carries the lines of all earlier tries and the counts of every
+check. The cause goes into CHANGES.md and the run is made again when the fault is put right (24.7). The time
+limit does not move: if no run passes before it, the scan is not made (24.9). Part 2 has no limit: a run that
+fails its check tries again at the next run.
+The checks are not loosened, switched off or added to for a scan whose scan day has come (24.6). If a check
+fails and there is no fault, because the desk has really changed, the scan is still not made; the check is
+changed by registration, for later scans.
+How section 5 is read with this. "Cannot be computed" is the state of a signal whose inputs do not exist yet
+(P2 until 30 pickers have a record; a judgment score before the judge's first run). An input that exists and
+was not read is a failed try, not that state, and no weight is passed on because of it. P1n can be computed
+from the first live month (4a), so a scan is not sealed without the feed's output. The figures family has
+nowhere to pass its weight: without it there is no scan (24.6).
 
 ## 25. A correction of the record (2026-12-25; written by the lead; a record, not a change)
 
