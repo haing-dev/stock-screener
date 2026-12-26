@@ -1707,6 +1707,69 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-12-25.md' (or the project doc's text) to G:\My Drive\Screener project\New system 2026-12 and read it back.
   TOKENS after the split (agents): Fable 0.65M; Sonnet 1.12M (re-reads 0.29 + 0.25 + 0.25 + 0.32); Opus about 1.4M
   (merge 0.67M in three rounds, feed-1.3.2 0.37M, judge-1.0.1 0.38M). The day's agents in all: about 8M.
+- STATUS 2026-12-26 (FIRST RUNS OF THE MERGED CODE ON REAL DATA, NO FAULT FOUND; read after the fourth 2026-12-25
+  status; this one holds where they differ). USER 2026-12-26 about 06:30 UTC: "continue" = read as: do now what needs
+  no Fable (rehearsals on real data), keep the one Fable read for the reminder of 2 January.
+  NOTE: docs/research/equity/newsys/REHEARSALS_2026-12-26.md (public, counts only) + copies of every status in
+  newsys/rehearsal_2026-12-26/; two rows in newsys/CHANGES.md (a mark in time; what the lead has SEEN). Count stays 2.
+  No agent was used. Nothing is sealed: no scan, no round, no part 1; no return read.
+  (1) FEED, real run on main for scan 2026-11-30 (feed-1.3.2, run 51910229273): complete in 0.7 min on the cache.
+  Read against spec 13.16: refused 0; old matches guarded from their own cache line 6,848; asked again 38 (all "no
+  company"); the name guard refused 38 identifiers (11 with a stock security type); matched stocks 4,150 -> 4,147; 4
+  more stay matched by the two readings of 13.15 (3 + 4 = the 7 the referee expected). Desk 164: P0 141, P1 96.
+  (2) JUDGE'S TECHNICAL REHEARSAL (22.21; run 51910231786; store branch desk-judge-store 9d7774d): 50 of 50 calls
+  valid at the first try; quotes found judge 48/48, second judge 45/48, decoys 8/8; tokens per call in / out: judge
+  10,488 / 1,102, second 10,491 / 374, figures 2,306 / 220, name 1,670 / 267, decoy 10,612 / 1,108; date probe reply
+  {"date": "2026-12-26"} (the tool tells the model the real date); no stop by the model-name comparison; no fault of
+  form, no text corrected. THE THREE TEXTS ARE NOT FROZEN YET (desks/registry.json frozen_texts is {}; judge.frozen()
+  needs the three sha256 in the registry AND in CHANGES.md). LEAD'S CHOICE: the freeze is made in the correction
+  round after the Fable read (one registry rewrite; tests that assume "not frozen" on the repository's registry must
+  change: tests/desk_e2e_smoke.py line 398, tests/desk_judge_smoke.py line 765, tests/desk_engine_smoke.py near 894).
+  Registered order kept: rehearsal -> freeze -> first round and T008's calls (22.21, 23.4).
+  (3) THE FEED'S EDGAR READER ON REAL FILINGS (lead's probe, run 51910845234): 127 13F-HR filings of 1-23 December,
+  42 filers; a fixed sample of 80: 80 tables read, 0 without a table, 0 failed, 0.4 s each.
+  (4) ENGINE: `desk_scan_dry.yml -f scan=2026-11-30` (run 51910923017) passed the checks of 24.21 and REFUSED "no
+  figure signal can be computed": every registry entry is defined on 2026-12-24/25, so by 24.6 no earlier day can be
+  scanned. RIGHT, NOT A FAULT; the engine cannot run on real data before the panel of 2026-12-31 is on file. So:
+  reading aid tools/equity/desk_cover/engine_rehearsal.py (sets the definition dates aside in a COPY of the registry
+  in memory, calls the engine's own scan_cmd with dry=True, prints counts; NOT A SCAN) + workflow
+  desk_scan_rehearsal.yml: `gh workflow run desk_scan_rehearsal.yml --ref main -f scan=YYYY-MM-DD`, read
+  `git fetch origin desk-scan-rehearsal && git show origin/desk-scan-rehearsal:status.md`. Run 51912262233 for
+  2026-11-30: ran to its end in 65 s; checks: 164 companies (minimum 82), accounts 164, company-facts files 164, feed
+  output complete, 24 return files none missing, own volatility 164; with a value: P1n 164, F1 164, F2 159, F3 164,
+  S1 153, S2 118; forms of the weighted composites 135-164; no weighted signal empty; weights in force P 40, F 50,
+  S 10 (no judgment); 20 size groups of 8 + one of 4; book 40 names, none above the cap; 1,000 random books.
+  FINDING (OPEN-M): RANK CORRELATION OF P1n WITH MARKET VALUE 0.75; P1n = 0 for 68 companies, 1 for 29, 2 for 11,
+  3+ for 56: the purchase count mostly orders the desk by size. Expected by 16 and 18 (size groups of 8, size-matched
+  line, random books inside size groups); NOTHING CHANGED; a change now = after these counts = referee first.
+  (5) PACKS (lead's aid tools/equity/desk_cover/pack_cover.py + desk_pack_cover.yml, the registered pack builder in
+  memory, no round, no model call; `gh workflow run desk_pack_cover.yml --ref main -f scan=YYYY-MM-DD`, status
+  branch desk-pack-cover; run 51912982530, 290 s): 147 of 164 companies get a full pack at 2026-11-30 (larger half
+  79/82, smaller half 68/82: room under 22.15); the other 17 are ALL "business section under 800 words" with fewer
+  than 200 words found = the section is not found (a fault of the reader in desks/packs.py section(), not of the
+  rule). FOR THE CORRECTION ROUND: diagnose by counts on the runner (how many heading matches, the length of each
+  candidate), correct how the section is found, never what a full pack is; log it; pack builder sha changes.
+  JANUARY'S JUDGMENT RUNS (measured tokens per call x calls; TOLD TO THE USER 26 Dec): first live round about 495
+  calls = 2.8M (Opus 1.8M, Sonnet 1.0M); clean-window test T008 about 715 calls = 3.5M (Opus 2.4M incl. the judge
+  model's name-only probe of 23.3 and 20 decoys; Sonnet 1.1M); a later monthly round roughly 0.9M. DEFAULT ORDER told
+  to her: first round 5-6 January, T008's calls after 10 January (T008 describes only and has no deadline; its
+  scoring waits for part 1 anyway). The rehearsal itself used about 0.35M.
+  ORDER FROM HERE: (a) 2 Jan (reminder trig_013dxZwHmt2Gn4LGXQyGyG9Q; from 30 Dec on her word): ONE Fable-high read
+  of main on a copy with three planted defects + a referee's word on the open points of the fourth status;
+  (b) correction round (Opus builder, Sonnet re-read): the read's items + THE FREEZE + the business-section reader;
+  registry hashes and pins rewritten; merge; (c) from about 5 Jan (Triage puts the panel of 2026-12-31 on file about
+  3 days after the scan day): `desk_feed_dry.yml -f scan=2026-12-31` (first EDGAR reads inside the feed: read its
+  status against 13.16), `desk_pack_cover.yml` and `desk_judge_dry.yml -f step=round -f scan=2026-12-31` (two
+  workflow runs; finished by 2027-01-10 to count), `desk_scan_dry.yml -f scan=2026-12-31` (now it must NOT refuse);
+  (d) ONE sealing run (desk_scan.yml, first=yes) before Friday 2027-01-29 00:00 UTC; (e) T008's calls, then its
+  scoring only after part 1 is sealed.
+  THE FEED'S ACTIONS CACHE on main (desk-feed-v2-, 272M) was last used 26 Dec 07:00 UTC and is deleted after 7 days
+  without use: the run for 2026-12-31 may start from an empty cache (29 minutes, same result).
+  LESSONS: when a registered rule (rightly) blocks a rehearsal, do not put a switch into the sealed code: write a
+  reading aid OUTSIDE it that patches in memory and prints counts (no registry rewrite, no check round, 20 minutes);
+  right after pushing a new workflow file `gh workflow run` can answer 404 or can work: look at `gh run list` before
+  starting it again (a duplicate run was started and cancelled); try a reading aid offline on the invented world of
+  tests/desk_e2e_smoke.py before the runner (harness kept in /tmp/reh_try: make_copy, write_cache, write_feed, env).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
