@@ -1766,14 +1766,58 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   THE FEED'S ACTIONS CACHE on main (desk-feed-v2-, 272M) was last used 26 Dec 07:00 UTC and is deleted after 7 days
   without use: the run for 2026-12-31 may start from an empty cache (29 minutes, same result).
   USER'S FILES: project doc claude/new_system_status_2026-12-26.md (= /mnt/user-data/outputs/'New system status
-  2026-12-26.md'). DRIVE COPIES STILL PENDING for both notes (25 Dec evening version and 26 Dec): the PC was off the
-  bridge at every try (last 07:20 UTC 26 Dec); when it is back write both to G:\My Drive\Screener project\New system
-  2026-12 under fresh outputs names and read them back.
+  2026-12-26.md'). Drive copies of both notes: DONE 26 Dec 17:07 UTC (see the second 2026-12-26 status).
   LESSONS: when a registered rule (rightly) blocks a rehearsal, do not put a switch into the sealed code: write a
   reading aid OUTSIDE it that patches in memory and prints counts (no registry rewrite, no check round, 20 minutes);
   right after pushing a new workflow file `gh workflow run` can answer 404 or can work: look at `gh run list` before
   starting it again (a duplicate run was started and cancelled); try a reading aid offline on the invented world of
   tests/desk_e2e_smoke.py before the runner (harness kept in /tmp/reh_try: make_copy, write_cache, write_feed, env).
+- STATUS 2026-12-26, SECOND (PERFORMANCE QUESTION ANSWERED; SHORTER-HORIZON EXPLORATION, NOTHING BUILT; read after the
+  first 2026-12-26 status). USER 2026-12-26 (later): "yes but what are the actual performance result" -> ANSWERED: none
+  for the new system (no list formed); the parts' real results were listed (specialists' purchases pooled +2.8% a year
+  = the only test that passed; technology alone +1.8%, t 0.9; record-picked funds +0.8%; plain figures book 13.3% vs
+  12.2%, t 1.2; AI stock calls wrong-way in the pilot; screens: no proven edge; macro book live -2.36% Oct, +1.08%
+  Nov); first monthly return early February 2027, first reading January 2028. THEN: "ok so the only result i can know
+  reliably is after 1 year or more - which is fine / explore if there's any shorter term strategy to set up as well /
+  considering the world today, being able to foresee what's happening esp in tech/biotech/infra in 3-6 months is
+  already alpha generating".
+  EXPLORATION ONLY, AWAITING HER GO: docs/research/equity/newsys/SHORT_HORIZON_EXPLORATION_2026-12-26.md (project doc
+  claude/short_horizon_exploration_2026-12-26.md; drive copy in New system 2026-12). CORE: what can be judged in
+  months is FORESIGHT OF EVENTS (hundreds of dated yes/no questions a quarter, scored by script), not a faster stock
+  list; score every forecast against the usual rate, a plain rule AND THE MARKET'S OWN ODDS where a prediction market
+  exists; a paper book acts only on the gap. THREE TRACKS, each with its own registration before its first forecast,
+  none touching the registered desk system: (1) RESULTS BOARD: a quarterly scoreboard of the next-quarter sales and
+  margin chances the judge and its two shadows already give (settled by 22.17, today printed only in the yearly
+  note; about 280 company-quarter outcomes a quarter; first scores end of March 2027, a reading end of June; no new
+  AI call; the return-based p_beat stays out); second step = a "beats the estimate" question against Polymarket's
+  price for companies that have a market, and the same board for an infrastructure list (backlog); (2) BIOTECH
+  CATALYST LEDGER on the crash-triage universe: trial results and FDA decisions with dates, odds against base rates
+  and Kalshi's prices, a run-up book and an odds book (= the odds ledger of BIOTECH_DESK_DESIGN_v0.1); largest build;
+  (3) CHAIN BOARD: dated questions on monthly public figures (Taiwan monthly sales, ERCOT large users, EIA 860M,
+  data-centre construction, buyers' capital spending), reusing the Part 4 forecast machine with a second questions
+  file (a build, not a switch). DEFAULT ORDER told to her: 1 now, 2 after the first judgment round (10 January), 3
+  after that; the first scan keeps priority; nothing starts without her word.
+  EVIDENCE LOOKED UP 26 Dec (sources in the note): drift after earnings is gone in large stocks since about 2006
+  (Martineau 2022) and customer momentum earned nothing significant after 2005 -> no plain "react to news" strategy;
+  ForecastBench: the best AI systems are now about level with superforecasters on general 7-180 day questions;
+  THE KIM-MUHN-NIKOLAEV PAPER (LLM beats analysts on earnings direction) WAS WITHDRAWN (inconsistencies found by a
+  co-author): do not cite it as evidence; Polymarket has earnings-beat markets since September 2025 (a 2026 paper:
+  more accurate than analysts; thin volume), Kalshi has trial-outcome and FDA-decision markets since July 2026 = a
+  free measure of what is priced in (to verify: readable by script from a runner, coverage of our companies);
+  biotech shares rose 27% before successful Phase III results and fell 4% before failures (1990s sample);
+  ClinicalTrials.gov (queried through the connector): 412 Phase 3 and 756 Phase 2 industry trials worldwide, still
+  running, primary completion January-June 2027 (the US-listed small and mid-cap share is not counted yet).
+  NOT TO SET UP (told to her): plain post-result drift or customer momentum in liquid stocks, AI calls on share
+  prices (wrong-way in the pilot), sector-fund timing from macro views (replay undecided).
+  IF SHE SAYS GO: Track 1 = one Opus builder for a quarterly print of the 22.17 records (code outside the sealed
+  path or a `judge_cli` report step; a row in newsys/CHANGES.md: an earlier printing of a record that moves nothing;
+  check the registered text first) -> first run after the March scans. Track 2 first step = count datable events of
+  US-listed companies for February-July, then a registration.
+  DRIVE: the PC came back at 17:07 UTC; written and read back identical (sha256 compared): New system status
+  2026-12-25.md (evening version), New system status 2026-12-26.md, Shorter-horizon strategies exploration
+  2026-12-26.md. NO DRIVE COPY IS PENDING.
+  LESSON: Projects project_write with local_path needs ONE whole-file Read (no offset or limit) after the file's last
+  change; reads in parts do not count.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
