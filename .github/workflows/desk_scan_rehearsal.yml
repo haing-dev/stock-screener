@@ -1,0 +1,103 @@
+name: Desk engine rehearsal (not a scan, by hand)
+# REHEARSAL of the desk engine on real data for a day on which no scan can exist (reading aid, counts only):
+# tools/equity/desk_cover/engine_rehearsal.py sets the definition dates of registration 24.6 aside IN MEMORY and
+# calls the engine's own dry scan (desks/engine_cli.py scan_cmd, dry=True). NOT A SCAN: nothing is written to the
+# ledger (branch desk-record), no ledger password is given to the run, and no sealing run uses this file.
+# The same read-only inputs as desk_scan_dry.yml. Counts-only status on branch 'desk-scan-rehearsal' (one
+# force-pushed commit). The error stream stays on the runner (only its line count is published).
+#   gh workflow run desk_scan_rehearsal.yml --ref main -f scan=YYYY-MM-DD
+#   git fetch origin desk-scan-rehearsal && git show origin/desk-scan-rehearsal:status.md
+on:
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: "month-end scan day of the panel, YYYY-MM-DD"
+        required: true
+        default: ""
+
+concurrency:
+  group: desk-scan-rehearsal
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-scan-rehearsal-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Restore the feed's cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/desks
+          key: desk-feed-v2-desk-scan-rehearsal-${{ github.run_id }}
+          restore-keys: |
+            desk-feed-v2-
+
+      - name: The judge's store (branch desk-judge-store) and the ledger (branch desk-record), read only
+        run: |
+          git clone -q --single-branch --branch desk-record "https://github.com/${{ github.repository }}.git" ledger_ro 2>/dev/null \
+            && echo "ledger: $(git -C ledger_ro rev-list --count HEAD) commits" || echo "ledger: none on origin"
+          git clone -q --single-branch --branch desk-judge-store "https://github.com/${{ github.repository }}.git" judge_store 2>/dev/null \
+            && echo "judge store: $(git -C judge_store rev-list --count HEAD) commits" || echo "judge store: none on origin"
+
+      - name: Rehearsal (counts only; not a scan)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DESK_JUDGE_STORE: ${{ github.workspace }}/judge_store
+          DESK_LEDGER_DIR: ${{ github.workspace }}/ledger_ro
+          # the site password, ONLY to open the judge's store; the rehearsal writes nothing anywhere
+          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+        run: |
+          [[ "$SCAN_IN" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "scan must be YYYY-MM-DD" | tee head.log; exit 1; }
+          echo "scan $SCAN_IN; panel files: $(ls cache/tri/panel 2>/dev/null | wc -l); feed outputs: $(ls cache/desks/feed/out 2>/dev/null | wc -l)" | tee head.log
+          rc=0
+          python tools/equity/desk_cover/engine_rehearsal.py "$SCAN_IN" reh_out > /dev/null 2> "$RUNNER_TEMP/reh_err.log" || rc=$?
+          echo "rehearsal exit code: $rc; error stream lines (not published): $(wc -l < "$RUNNER_TEMP/reh_err.log")" | tee -a head.log
+          exit $rc
+
+      - name: Status (branch 'desk-scan-rehearsal', counts only, one commit, force-pushed)
+        if: always()
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          mkdir -p pub
+          {
+            echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), job status: ${{ job.status }}"
+            cat head.log 2>/dev/null || echo "no head log"
+            echo
+            cat reh_out/status.md 2>/dev/null || echo "no status was written (the rehearsal stopped before its report)"
+          } > pub/status.md
+          cd pub
+          git init -q -b desk-scan-rehearsal
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "engine rehearsal ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" desk-scan-rehearsal
