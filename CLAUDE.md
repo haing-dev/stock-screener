@@ -1765,6 +1765,10 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   scoring only after part 1 is sealed.
   THE FEED'S ACTIONS CACHE on main (desk-feed-v2-, 272M) was last used 26 Dec 07:00 UTC and is deleted after 7 days
   without use: the run for 2026-12-31 may start from an empty cache (29 minutes, same result).
+  USER'S FILES: project doc claude/new_system_status_2026-12-26.md (= /mnt/user-data/outputs/'New system status
+  2026-12-26.md'). DRIVE COPIES STILL PENDING for both notes (25 Dec evening version and 26 Dec): the PC was off the
+  bridge at every try (last 07:20 UTC 26 Dec); when it is back write both to G:\My Drive\Screener project\New system
+  2026-12 under fresh outputs names and read them back.
   LESSONS: when a registered rule (rightly) blocks a rehearsal, do not put a switch into the sealed code: write a
   reading aid OUTSIDE it that patches in memory and prints counts (no registry rewrite, no check round, 20 minutes);
   right after pushing a new workflow file `gh workflow run` can answer 404 or can work: look at `gh run list` before
