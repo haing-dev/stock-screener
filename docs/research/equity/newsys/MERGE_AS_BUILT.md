@@ -241,7 +241,7 @@ the completion of answer 2 for quarters made by difference (above); test clocks 
 - tests/desk_feed_smoke.py: 51,625 checks; planted faults feed 70/70, sec13f 79/79, ids 99/99, run 56/56.
 - tests/desk_judge_smoke.py: 337 group checks; planted-fault run: see the hand-back.
 - tests/desk_e2e_smoke.py: 45 checks.
-- tests/run_tests.py (full): see the hand-back.
+- tests/run_tests.py (full): every block passes except the known gm_sources_smoke T6 (1 FAILED); the four desk blocks pass.
 
 ### sha256 at the end of round 2
 | File | sha256 |
@@ -328,7 +328,7 @@ round named no new number: say so if one is wanted); feed-1.3.2 unchanged.
 - tests/desk_judge_smoke.py: 352 group checks; planted faults 99 of 99 (secfacts 5, packs 18, members 2, ai 11,
   judge 35, judge_score 25, judge_cli 3).
 - tests/desk_e2e_smoke.py: 47 checks.
-- tests/run_tests.py (full): see the hand-back.
+- tests/run_tests.py (full): every block passes except the known gm_sources_smoke T6 (1 FAILED); the four desk blocks pass.
 
 ### sha256 at the end of round 3
 | File | sha256 |
