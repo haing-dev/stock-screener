@@ -1698,6 +1698,13 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   on 25 Dec: agents resumed themselves and commit-after-every-step lost nothing; a message to a running agent is
   queued for its next tool round; keep the answer keys out of the sandbox while a checker runs (they were locked in
   an archive; the drive holds the copies).
+  REMINDER SET (own follow-up): trig_013dxZwHmt2Gn4LGXQyGyG9Q fires 2027-01-02 16:00 UTC and does item (1), the held
+  Fable read, unless the user has said to wait or it is done; she was told (reply of 26 Dec 00:55 UTC). Before any
+  January run: tell her what the judge's rehearsal, the clean-window test's calls (the v1.5 referee's estimate:
+  2.3-3.0M tokens) and the first live round will use of her Opus / Sonnet allowance. USER'S FILES: project doc
+  claude/new_system_status_2026-12-25.md = the evening update; THE DRIVE COPY IS STILL THE 19:45 UTC VERSION (the PC
+  was off the bridge at 00:50 UTC on 26 Dec): when the PC is back write /mnt/user-data/outputs/'New system status
+  2026-12-25.md' (or the project doc's text) to G:\My Drive\Screener project\New system 2026-12 and read it back.
   TOKENS after the split (agents): Fable 0.65M; Sonnet 1.12M (re-reads 0.29 + 0.25 + 0.25 + 0.32); Opus about 1.4M
   (merge 0.67M in three rounds, feed-1.3.2 0.37M, judge-1.0.1 0.38M). The day's agents in all: about 8M.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
