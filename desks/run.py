@@ -114,13 +114,19 @@ def zla_ranges():
     return [tuple(r) for r in m.RULES["ZLA"]["ranges"]]
 
 
+def panel_companies(scan, months, load):
+    """the companies of the newest panel scan day on or before the scan day (the panel's files are named by their
+    scan day, two a month), or None"""
+    yms = [m for m in months() if m <= scan]
+    return (load(yms[-1]) or {}).get("companies") if yms else None
+
+
 def panel_and_desk(scan, loader=None):
     """(every company of the panel file for the scan, the hard-technology desk) as CIK sets, or (None, None)"""
     from qs.industry import in_ranges
     if loader is None:
         from triage import panel as PN
-        yms = [m for m in PN.months() if m <= scan[:7]]
-        companies = (PN.load(yms[-1]) or {}).get("companies") if yms else None
+        companies = panel_companies(scan, PN.months, PN.load)
     else:
         companies = loader(scan)
     if not companies:
@@ -132,6 +138,11 @@ def panel_and_desk(scan, loader=None):
 
 
 # ------------------------------------------------------------------------------------------------- the run
+def fault_limit(faults, r):
+    """spec 13.11 (a): over the limit, judged against the filings the form index listed (update_edgar's first value)"""
+    return r is not None and S.fault_over(faults, r[0])
+
+
 def load_store(paths, lo, Q, src):
     out = []
     for p in paths:
@@ -187,11 +198,17 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
 
     def lookups(fs):
         cus = {c for f in fs if f.kept for c in f.cusips}
+        issuer = defaultdict(set)                        # issuer names as filed, for the name guard (spec 13.12)
+        for f in fs:
+            if f.kept:
+                for c, n in zip(f.cusips, f.names):
+                    issuer[c].add(n)
         if any(figi.due(c, today) for c in cus) and tick["m"] is None:
             tick["m"] = I.ticker_map(net)
         left = len([c for c in cus if figi.due(c, today)])
         if left and tick["m"] is not None:
-            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, run=lrun)
+            left = I.resolve_figi(cus, figi, post, tick["m"], today, deadline, batch=batch, sleep=sleep, run=lrun,
+                                  issuer=issuer)
         pleft = I.resolve_profiles(I.stock_ciks(cus, figi.d), prof, net, today, deadline)
         return cus, left, pleft
 
@@ -205,7 +222,8 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
 
     # (3) EDGAR after the newest data set
     STEP[0] = "EDGAR"
-    n_edgar, unreadable, unreadable_all = 0, 0, 0
+    n_edgar, unreadable, unreadable_all, faults, faults_why = 0, 0, 0, 0, 0
+    ed_stats = {}
     info["edgar_ran"] = False
     if d_end and d_end < scan and (date.fromisoformat(scan) - date.fromisoformat(d_end)).days > EDGAR_MAX_DAYS:
         missing.append("days after the newest data set: more than %d" % EDGAR_MAX_DAYS)
@@ -214,7 +232,7 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
         cands = {m for m, n in F.pass_counts(filings, ids, scan).items() if n >= F.CAND_MIN}
         info["edgar_candidates"] = len(cands)
         info["edgar_ran"] = True
-        r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today)
+        r = S.update_edgar(net, d_end, scan, cands, seen, EDGAR, deadline, log, today, stats=ed_stats)
         if r is None:
             missing.append("EDGAR form index not reachable")
         elif r[2]:
@@ -227,6 +245,11 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
                 if st.get("unreadable"):
                     unreadable_all += 1
                     unreadable += bool(st.get("filed") and d_end < st["filed"] <= scan)
+                    inday = bool(st.get("filed") and d_end < st["filed"] <= scan and S.fault_record(st))
+                    faults += inday                      # 13.13 (b): every stored record without a table
+                    faults_why += inday and bool(st.get("why"))
+            if fault_limit(faults, r):
+                missing.append("EDGAR filings stored without a table: %d of %d listed" % (faults, r[0]))
             for f in load_store(paths, lo, Q, "edgar"):
                 if f.accn not in seen and d_end < f.filed <= scan:
                     seen.add(f.accn)
@@ -241,6 +264,11 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["filings_edgar"] = n_edgar
     info["edgar_unreadable"] = unreadable
     info["edgar_unreadable_all"] = unreadable_all
+    info["edgar_faults"] = faults
+    info["edgar_faults_reason"] = faults_why
+    info["edgar_faults_noreason"] = faults - faults_why
+    info["edgar_retried"] = ed_stats.get("retried", 0)
+    info["edgar_retry_table"] = ed_stats.get("retry_table", 0)
     fin = I.finish_run(lrun, figi, post, today)          # one end for the run: control, then record or not
     if fin["refused"] and not fin["recorded"]:
         missing.append("refusals not recorded (%s): %d" % (fin["why"], fin["refused"]))
@@ -262,6 +290,10 @@ def feed(scan, net=None, post=None, budget_min=None, today=None, panel_loader=No
     info["check"] = I.check_counts(cus, figi, stocks, today)
     info["letters"] = I.letter_counts(cus, figi, stocks, today)
     info["refusal_words"] = I.refusal_words(cus, figi)
+    info["name_guard"] = I.guard_count(cus, figi.d)
+    info["name_guard_stock"] = I.guard_count(cus, figi.d, stock=True)
+    info["stock_matched"] = len(stocks)
+    info["old_matches"] = I.old_counts(lrun)
 
     os.makedirs(OUT, exist_ok=True)
     if missing:
@@ -337,6 +369,22 @@ def status_text(st):
     if i.get("edgar_ran"):
         L.append("EDGAR filings left out as not readable: %s of this scan's EDGAR days, %s stored in all" % (
             i.get("edgar_unreadable"), i.get("edgar_unreadable_all")))
+        L.append("  of this scan's EDGAR days, stored records without a table (the limit's count): %s; with a reason "
+                 "word %s, without %s (limit: more than %d and more than %.0f%% of those listed = incomplete)" % (
+                     i.get("edgar_faults", "-"), i.get("edgar_faults_reason", "-"), i.get("edgar_faults_noreason", "-"),
+                     S.FAULT_MAX, 100 * S.FAULT_SHARE))
+        L.append("  records without a table tried again in this run: %s; of them gave a table: %s" % (
+            i.get("edgar_retried", "-"), i.get("edgar_retry_table", "-")))
+    L.append("identifiers whose ticker led to a company whose name shares no word with the security's names (unknown, "
+             "asked again after %d days): %s, of them with a stock security type: %s" % (
+                 I.RETRY_DAYS, i.get("name_guard", "-"), i.get("name_guard_stock", "-")))
+    L.append("identifiers matched to a stock now: %s" % i.get("stock_matched", "-"))
+    o = i.get("old_matches") or {}
+    if o:
+        L.append("matches made before the name guard, in this run: guarded from their own cache line without a "
+                 "request %d; asked again %d (same company %d, another company %d, no company %d, refused %d, no "
+                 "answer yet %d)" % (o.get("guarded", 0), o["asked"], o["same"], o["other company"], o["no company"],
+                                     o["refused"], o["no answer yet"]))
     for k, d in (i.get("prefix") or {}).items():
         L.append("identifiers starting with a %s: %d; matched to a stock %d, known but not a stock %d, unknown %d, "
                  "not looked up %d, refused so far %d" % (k, d["all"], d["stock"], d["not a stock"], d["unknown"],

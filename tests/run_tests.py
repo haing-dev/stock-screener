@@ -1253,6 +1253,28 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "de
                     capture_output=True, text=True)
 check("desk feed smoke", _r.returncode == 0 and "DESK FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Judgment round of the desks (desks/secfacts, packs, ai, judge, judge_score, judge_cli; registration 22-23): invented
+# companies and a stub command line tool. Here WITHOUT the planted-fault copies (--no-mutants, about 1 minute): the
+# planted-fault run takes about 15 minutes and stays a by-hand run: python3 tests/desk_judge_smoke.py
+print("\nDesk judgment round (judge-1.0.0, invented data, no planted faults)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_judge_smoke.py"), "--no-mutants"],
+                    capture_output=True, text=True)
+check("desk judge smoke", _r.returncode == 0 and "DESK JUDGE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
+# Desk engine and ledger (desks/engine_cli.py engine-1.0.0; SYSTEM_REGISTRATION_v1.md sections 2-7, 16-24): invented
+# companies, returns, purchases and seat outputs; planted-fault copies of every module must fail
+print("\nDesk engine (engine-1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_engine_smoke.py")],
+                    capture_output=True, text=True)
+check("desk engine smoke", _r.returncode == 0 and "DESK ENGINE SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
+# The three desk modules together (merge): invented feed output -> judgment round (stub tool) -> engine scan -> part 1
+# -> part 2 -> ledger-check, through the modules' command lines in a temporary copy; cross-module checks
+print("\nDesk modules end to end (merge, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "desk_e2e_smoke.py")],
+                    capture_output=True, text=True)
+check("desk e2e smoke", _r.returncode == 0 and "DESK E2E SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # B3 stage 1 data check (tools/bbgq/jobs/b3_datacheck_v2.py; docs/research/b3/STAGE1_DATA_CHECK.md): invented
 # workbooks / catalogs; counts and dates, planted states, planted values refused, seal and held-back tables never opened,
 # fail-closed inputs, the corrections M1-M4 / S1-S9 of CHECK_B3_DATACHECK_V1.md
