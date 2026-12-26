@@ -1,0 +1,83 @@
+name: Desk pack cover (counts only, by hand)
+# How many desk companies get a full judgment pack at a scan day, and why the others do not (reading aid, counts
+# only): tools/equity/desk_cover/pack_cover.py calls the registered pack builder (desks/packs.py build) in memory.
+# No round, no call of a model, nothing put into the judge's store or the ledger. It reads the SEC's public files.
+# Counts-only status on branch 'desk-pack-cover' (one force-pushed commit); the error stream stays on the runner.
+#   gh workflow run desk_pack_cover.yml --ref main -f scan=YYYY-MM-DD
+#   git fetch origin desk-pack-cover && git show origin/desk-pack-cover:status.md
+on:
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: "month-end scan day of the panel, YYYY-MM-DD"
+        required: true
+        default: ""
+
+concurrency:
+  group: desk-pack-cover
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-desk-pack-cover-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Pack cover (counts only)
+        shell: bash
+        env:
+          SCAN_IN: ${{ github.event.inputs.scan }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DESK_PACK_COVER_CACHE: ${{ runner.temp }}/pack_cover_cache
+        run: |
+          [[ "$SCAN_IN" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "scan must be YYYY-MM-DD" | tee head.log; exit 1; }
+          echo "scan $SCAN_IN; panel files: $(ls cache/tri/panel 2>/dev/null | wc -l)" | tee head.log
+          rc=0
+          python tools/equity/desk_cover/pack_cover.py "$SCAN_IN" cover_out > /dev/null 2> "$RUNNER_TEMP/cover_err.log" || rc=$?
+          echo "exit code: $rc; error stream lines (not published): $(wc -l < "$RUNNER_TEMP/cover_err.log")" | tee -a head.log
+          exit $rc
+
+      - name: Status (branch 'desk-pack-cover', counts only, one commit, force-pushed)
+        if: always()
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          mkdir -p pub
+          {
+            echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), job status: ${{ job.status }}"
+            cat head.log 2>/dev/null || echo "no head log"
+            echo
+            cat cover_out/status.md 2>/dev/null || echo "no status was written"
+          } | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' > pub/status.md
+          cd pub
+          git init -q -b desk-pack-cover
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add -A
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "pack cover ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" desk-pack-cover
