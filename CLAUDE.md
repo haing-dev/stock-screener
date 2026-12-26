@@ -1602,6 +1602,104 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   fails at random in about 3% of runs; passes alone.
   TOKENS 25 Dec: referees 0.47M + 0.62M + 0.38M + note 2; builders engine ~1.0M (three rounds so far), judge ~0.56M,
   feed ~0.30M; planters 0.26M + 0.29M + 0.26M; engine checker 0.49M.
+- STATUS 2026-12-25, FOURTH (ALL THREE PIECES CHECKED, CORRECTED, RE-READ AND MERGED INTO MAIN; COUNT OF CHANGES 2; read
+  after the third 2026-12-25 status; this one holds where they differ). USER 2026-12-25 about 19:50 UTC: "ok continue,
+  split the task a bit to use Fable with certain control (but still use it where nescessary) ... give me a summary of
+  the result soon" = the "no Fable agent before 30 Dec" default is lifted, with economy.
+  THE SPLIT (keep it): Fable high ONLY for (1) the first independent check of code nobody independent has read and
+  (2) a referee's ruling on registered text; SONNET re-reads corrections (another model than the Opus builder; brief =
+  the check's items + "plant at least 12 faults of your own": 250-330k tokens, 7-27 minutes, finds the test gaps);
+  OPUS builds, corrects and merges; the lead decides by the registered text and pastes. Fable after the split: 0.65M
+  (referee 0.27M in 8 minutes with a reading list and a 30-call budget; checker 0.39M). HELD ON PURPOSE: ONE Fable-high
+  read of the sealing path and of the judge's round on main, on or after 2026-12-30 (her allowance resets 01:00 UTC),
+  before the January rehearsals; with it a referee's word on the open points listed under (b).
+  (a) PURCHASE FEED. Referee on S1-S4 of the check (newsys/REFEREE_FEED_S1_S4.md, PROPOSAL_FEED_S1_S4_2026-12-25.md,
+  sim/referee_feed): APPROVED WITH CORRECTIONS M1-M6. PURCHASE_FEED_SPEC_v1 section 13 ITEMS 13-17 (on main 7c2a114 at
+  2026-12-25T20:06:39Z, before the builder's first commit and before any EDGAR read of a real filing): the limit of
+  13.11 (a) counts EVERY stored record without a table (also "folder read, no table"); an answer that is no folder
+  index is "index not readable", a cover page without a period "cover page not readable" (the referee's own find: an
+  error page was stored at the first read as "no table", uncounted, never retried = "complete" on day 1 with 4
+  companies in place of 34); every such record is tried again once a run (replaces 13.5 (d)); a match made before the
+  name guard is checked from its own cache line by company number without a request and stays final (back to 13.1
+  (a)); two readings of 13.12 written down (any name as filed; a name without words cannot refuse; the 7 were counted
+  on the first name only); status lines (13.16); limits kept (13.17). RUNNING COUNT OF CHANGES AFTER A RESULT: 2 (one
+  counted change for the set; the user's yes not needed; she was told at 20:07 UTC). Price: a lasting fault of EDGAR
+  or of our reader = no scan that month (24.21), not a short list that looks whole.
+  feed-1.3.2 (Opus, two rounds; branch agents/feed-1.3.2 513f9a8, merged): 51,625 checks; planted-fault copies feed
+  70/70, sec13f 79/79, ids 99/99, run 56/56; desks/feed.py changed in its version string only. Builder's choices 1-13
+  logged in CHANGES under count 2 (LEAD'S READING: same counted change, nothing seen in between). Re-read (Sonnet)
+  REREAD_FEED_1.3.2_2026-12-25.md: approved with corrections, no MUST; after it: an old match that failed the own-line
+  check is asked again and never checked twice (15 (d)), first-time reads come before retries, the first row's name
+  for a company number is pinned. The ruling's task list says transition case (f) keeps the match; the registered
+  item 14 says it is asked again: the text holds (lead's note under the referee's note). STILL OPEN before the feed
+  runs alone (ruling item 6): a person reads the first real run against 13.16 (records without a reason word near 0,
+  identifiers refused 0, guard refusals among stocks about 7).
+  (b) JUDGMENT ROUND. Independent check (Fable high; newsys/CHECK_JUDGE_1.0.0_2026-12-25.md, CHECK_JUDGE_1.0.0_KEY.md
+  with the lead's scoring): planted defects 2 of 3 found as MUST, the third seen under S3 at SHOULD: the check counts.
+  TWO REAL MUSTs: M3 the judge named scan days by the calendar while the panel names files by the last trading day
+  (the clean-window test could never be scored, the round of 2027-01-29 was refused, carrying looked in wrong folders);
+  M4 a start before the panel file existed sealed 0 packs for good. judge-1.0.1 (Opus; branch agents/judge-1.0.1
+  9bb13ea, merged): tests for the three planted lines, M3, M4, S1-S5, S7, S9. Re-read (Sonnet)
+  REREAD_JUDGE_1.0.1_2026-12-25.md: approved with corrections, no MUST; closed on the merge branch (a floor before packs
+  are sealed: 82 at the first round, later half of the round before; the scoring code's sha256 over every file it runs
+  through; the scored-once record written at the end; tests for a month without a scan day and the month after the
+  grid). MY ERROR: I told the builder to use 2027-01-29 as the day from which T008 may be scored without a sealed first
+  scan; registration 23.4 (line 933) says 2027-01-31; corrected before the merge (LATE_DAY). OPEN FOR A REFEREE (with
+  the January read): the wording of 23.4 beside 24.8; carrying and the drift window count calendar months where 22.13
+  says scans (they differ only after a month without a scan, 24.9); T008's exactly 20 decoys (one invalid = no reading);
+  the model-id comparison (settle at the rehearsal's first call and log it).
+  (c) ENGINE AND LEDGER. Re-read of 1.0.2 (Sonnet) REREAD_ENGINE_1.0.2_2026-12-25.md: approved with corrections, no
+  MUST; the limit day of 24.19 agrees by hand on six dates; SHOULD 1-8 and 12 uncaught planted faults: closed on the
+  merge branch (the merge's re-reader put the 12 back: 12 of 12 caught).
+  (d) THE MERGE (Opus, three rounds; branch agents/desks-merge; newsys/MERGE_AS_BUILT.md). Judge, engine, feed-1.3.1,
+  then judge-1.0.1 and feed-1.3.2 merged; seams a-g closed. THREE FAULTS AT THE JOINS that no piece alone showed:
+  desk_scan.yml never gave the sealing run the password of the judge's store (every sealing run would have stopped);
+  check (f) of 24.21 counted the judge's seat only (a company held through a shadow seat failed it); the engine took
+  any non-empty frozen_texts as frozen. LEAD'S ANSWERS built: the sales line without the pilot's 2% fallback (22.3);
+  ONE reader for quarter values (same line and date filed twice = the entry filed last, 21.1; two entries within 6
+  days = the nearest, then the one filed last: lead's choice, logged); ONE implementation of the desk's membership
+  (desks/members.py) and of "which days are scan days" (desks/days.py, from the panel's grid); `registry-check` runs
+  before the sealing command and compares every desks file with desks/registry.json (code_files, 18 files); the dry
+  workflow reads the judge's store without closing the round; a sealing run refuses without the judgment module and
+  when SCREENER_FIXTURES is set; part 2's failure fails the run (mode part2 writes it alone); judge_cli `close` removed
+  (22.11); a no-scan manifest path for 24.19. Re-read of the merge (Sonnet) REREAD_MERGE_2026-12-25.md: approved with
+  corrections, no MUST (64 faults of its own, 60 caught); its points were closed in round 3, which is NOT re-read (the
+  January Fable read covers it).
+  ON MAIN: merge commit c6e6143 (2026-12-26 UTC; nothing has run on real data). Versions: engine-1.0.4 (the label was
+  not moved in round 3; the registry pins the file's hash), ledger-1.0.2, judge-1.0.3, packs-1.0.3, drivers-1.0.2,
+  figures-1.0.1, members-1.0.1, days-1.0.0, feed-1.3.2. Tests on the merged code: desk_engine_smoke 410 checks,
+  planted-fault copies 96 of 96; desk_feed_smoke 51,625, planted 304 of 304 (70 / 79 / 99 / 56); desk_judge_smoke 352,
+  planted 99 of 99 (by hand, about 20 minutes; run_tests uses --no-mutants); desk_e2e_smoke 47 (judge round -> dry
+  scan -> first seal -> second scan -> part 2 -> ledger-check through the real command lines; the feed's output, the
+  model, the SEC and the clock are invented); `python3 -m desks.engine_cli registry-check`: 0 differences (118
+  entries + code_files of 18 desks files). Full suite: only the known gm_sources_smoke T6 fails. Branches kept on
+  origin as records: agents/engine-1.0.0, judge-1.0.0, judge-1.0.1, feed-1.3.1, feed-1.3.2, desks-merge.
+  CHANGES.md: running count 2; 52 rows of the builders' code-level choices pasted 2026-12-26 (drafted by the builders,
+  pasted by the lead: subjects checked, not every word) + the row of the feed-1.3.2 choices (lead's reading: under
+  count 2).
+  NOT DONE, IN ORDER: (1) on or after 2026-12-30: ONE Fable-high read of main on a copy with three planted defects:
+  everything a sealing run does from start to push (desk_scan.yml, engine_cli scan / seal / returns / ledger-check /
+  registry-check, ledger.py), a round from packs to close (judge.py, packs.py, ai.py), the clean-window test's refusal
+  and scoring, and round 3 of the merge (not re-read). Then a referee's word on: the four open points of (b), the
+  lead's choices in CHANGES (rows marked "LEAD'S CHOICE" / "the lead's answer"), the lead's reading that the
+  feed-1.3.2 choices stay under count 2. (2) After any correction: rewrite desks/registry.json hashes and the tests'
+  pins; from the first sealed part 1 on the registry is append-only. (3) The feed's durable store (OPEN-L; the
+  Actions cache dies after 7 days without use) and a live name for desk_feed_dry.yml. (4) From about 2027-01-04
+  (panel of 2026-12-31 on file): `gh workflow run desk_feed_dry.yml --ref main -f scan=2026-12-31` (the EDGAR
+  reader's first real use: READ ITS STATUS AGAINST 13.16), the `desk_scan_dry.yml` rehearsal, the judge's technical
+  rehearsal (22.21) -> freeze the three texts (registry frozen_texts + CHANGES) -> the clean-window test's calls and
+  the first live round (finished by 2027-01-10 to count) -> ONE sealing run (desk_scan.yml, first=yes) before Friday
+  2027-01-29 00:00 UTC -> the clean-window test's scoring only after part 1 is sealed (or from 2027-01-31).
+  LESSONS: join the pieces early: the merge found three faults no piece alone could show; a Sonnet re-read that must
+  plant its own faults is the cheap way to find test gaps (each found 4 to 12 uncaught); a referee with a reading
+  list and a call budget costs a quarter of an open-ended one; NEVER put a date or number into a builder's brief from
+  memory: quote the registered line (the 23.4 slip); three builders running full suites at once on two cores take
+  30 to 50 minutes each: stagger them and let the merge builder own the final full run; the worker restarted twice
+  on 25 Dec: agents resumed themselves and commit-after-every-step lost nothing; a message to a running agent is
+  queued for its next tool round; keep the answer keys out of the sandbox while a checker runs (they were locked in
+  an archive; the drive holds the copies).
+  TOKENS after the split (agents): Fable 0.65M; Sonnet 1.12M (re-reads 0.29 + 0.25 + 0.25 + 0.32); Opus about 1.4M
+  (merge 0.67M in three rounds, feed-1.3.2 0.37M, judge-1.0.1 0.38M). The day's agents in all: about 8M.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
