@@ -92,6 +92,57 @@ number or registered result changes.
 REGISTERED 2026-12-22 (this commit), after the entry "data: D6" below, which was registered earlier the same day and
 brought the running count to 14. This entry is not counted (item 11): the running count is 14, unchanged; the "13" in
 item 11 was written by the referee before D6 was registered.
+RESULT (a) the part B question (2026-12-22). Asked in a paragraph of its own, after the explanation that the check had
+found London cocoa futures (Bloomberg QC1-QC12) without the held-back mark, that cocoa is one of the 45 set-aside
+markets and that London cocoa is already held back in the LSEG data: "shall I add the London cocoa futures to the
+Bloomberg set-aside list in the same rebuild?" Her answer on 2026-12-22 (her local date), word for word: "ok". Part B
+built ("with part B" counts).
+RESULT (b) build (8bf1e88, note docs/research/b3/BUILD_SEAL.md). tools/bbgq/untouched_markets.csv sha256
+95bce64e...92395454 -> c2b9d0a08a6a13511b68371c8629c3ccb9f6d812b0fb07624754da94d1886cdb, 360 rows / 269 tickers -> 374
+/ 283 (KE1, KAA1, QC1-QC12 Comdty); tools/lseg/lseg_untouched.csv 17ec5fb3...ef705185 ->
+57c828a621b65e558a3fbb126f34405f348ae93db1706b73c1ee24b8ed1e039b, four patterns -> eight; both = the old bytes plus
+exactly the lines of the ruling's section 4. Frozen old lists tests/data/untouched_markets_lockv2.csv and
+tests/data/lseg_untouched_lockv5.csv (old hashes). Tests: tests/seal_lists_smoke.py, seal_rebuild_smoke.py (49 checks),
+seal_coverage_smoke.py, the changed b1_curve / b2_batch / postb2 / b3_datacheck smokes all OK; tests/run_tests.py ends
+with the one known failure (gm_sources_smoke T6, no local data cache). No STOP condition of item 10 met.
+RESULT (c) code check. docs/research/b3/CHECK_SEAL_CODE.md (76a830c): APPROVED WITH CORRECTIONS; the job may be queued
+as it is. MUST before the run, P1 (a names-only listing of the three workbook folders against the locks): done by the
+lead on 2026-12-27 before queuing: 'pulled results' 12 of 12 names and sizes equal; the two LSEG folders 34 of 34 names
+and sizes equal plus P2_probe_futures_indexes_econ.xlsx (present at the v5 build and named in its warnings, not an L
+pull file); local\work2 absent. MUST later, open: M1 (tools/bbgq/build_engine.py would deploy the NEW lists into
+local\lib: no engine deploy before it is fixed), M2 (tools/bbgq/seal_coverage.py does not yet recognise Bloomberg
+local swap / OIS / money-market tickers of the 19 bond markets, Datastream EC<ccy>3M deposit codes and lower-case
+tickers: fix, and where needed a registered list change, before the script is used on a real request file). SHOULD:
+five test additions to seal_rebuild_smoke. Planted defects: 28, 22 caught (the six misses are test gaps; the job's own
+logic for each is correct). Rulings: the old LSEG manifest holds 34 workbooks (the entry's 35 is a slip); the count
+printed is 14.
+RESULT (d) PC run (2026-12-27, once). Job seal_rebuild_v1, sha256
+5bd1ee2dd2d21a275e5316903b2f4b4df0d934d5aecbebecec54255e789e8725 (read back identical before the run), 186 s; report
+tools/bbgq/results/seal_rebuild_v1.txt. PIN lines all OK (both readers, both old lib lists, both new lists). Bloomberg
+(v3 against v2): G1 PASS; G2 PASS (12 / 12, 0 differ); G3 PASS (2010-12-31); G4 PASS (list 95bce64e... -> c2b9d0a0...);
+G5 PASS (5 / 5 tables, 0 differ); G6 PASS (4,210 / 4,210 rows, 0 keys differ); G7 PASS (rows 0 -> 1: 18, 1 -> 0: 0,
+other columns changed 0); G8 PASS (untouched_series 152 -> 169, untouched_tickers and untouched_listed 269 -> 283);
+G9 PASS (warnings 1 / 1); G10 PASS (lock id with the list hash and catalog sha256 set back = d85a46cb...ea41fc9);
+G11 PASS; RO PASS (local\work\bbg unchanged, guard refusals 0). LSEG (v6 against v5): G1 PASS; G2 PASS (34 / 34, 0
+differ; NOTE the entry's figure is 35); G3 PASS; G4 PASS (17ec5fb3... -> 57c828a6...); G5 PASS (4 / 4); G6 PASS
+(5,104 / 5,104); G7 PASS (0 -> 1: 3, 1 -> 0: 0); G8 PASS (untouched_series 269 -> 271); G9 PASS (35 / 35); G10 PASS
+(= 90322681...09c4074c); G11 PASS (lock.json series 4,608 identical to LOCK_LSEG_v5.json, tables identical,
+sealed_access.log unchanged); RO PASS. Changed rows (keys and status words), all "expected": Bloomberg
+3|RatesFutExtra|KE1 Comdty|PX_LAST|ok, 3|RatesFutExtra|KAA1 Comdty|PX_LAST|ok, 5|ComFront|QC1 Comdty| PX_LAST,
+OPEN_INT, PX_VOLUME, FUT_AGGTE_OPEN_INT, FUT_AGGTE_VOL (ok), 5|ComCurve|QC2 .. QC11 Comdty|PX_LAST|ok,
+5|ComCurve|QC12 Comdty|PX_LAST|empty; LSEG L8|HP|KTBc1|CLOSE|M|ok, L8|HP|LKTBc1|CLOSE|M|empty,
+L10|HP|10TBc1|CLOSE|M|ok. VERDICT Bloomberg ALL GATES PASS: lock v3
+72e17ccd3a6df6cb9cb20f06469a6d284e9717f6f71c05f94c823cd849e5c627 (lock v2 d85a46cb...ea41fc9); LSEG ALL GATES PASS:
+lock v6 6dd796ae36832ff71327dc0ac2b98490467c0b53a5df14ea8b975efbd6c46e4d (lock v5 90322681...09c4074c). IN FORCE for
+both stores from this run. Running count 14, unchanged (this entry is not counted). In plain words: 18 Bloomberg rows
+(the Korean bond futures and the London cocoa futures) and 3 LSEG rows (the Korean bond futures) are now marked as
+held back in new copies of the two data stores; rouble and emerging-market yield codes are held back by pattern for
+any future file; nothing else differs from the old stores, which stay untouched for re-running old jobs.
+RESULT (e) files. docs/research/bbg/LOCK_v3.json and docs/research/lseg/LOCK_LSEG_v6.json written from the report's
+LOCKMETA lines (metadata only; the LSEG series block is v5's, proven identical by G11, canonical sha256
+32baa430...3d2c8869); CLAUDE.md updated (the stores of record for every new job are local\work2 with lock v3 / v6;
+local\work with v2 / v5 and the lists in local\lib are for reproduction only; no engine deploy before M1 is fixed).
+Open: (f) b3_datacheck_v3 (item 7) and the code check's M1, M2.
 
 ## data: D6, UK 3-month rate from the Bank of England's 3-month OIS (SONIA swap) rate, fifth attempt for D2 (proposed 2026-12-22 by the session lead, docs/research/weakness_check/checks/PROPOSAL_D6_UK_OIS_RATE.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D6_UK_OIS_RATE.md; registered BEFORE this data is read again; NOT IN FORCE until item 11 is done)
 Why. IR3TIB01GBM156N, the registered UK 3-month rate, ends 2026-01 and gm/panel.py carries it to 2027-01. Four attempts
