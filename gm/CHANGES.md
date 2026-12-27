@@ -476,6 +476,65 @@ entry or its addendum says gm_risk2_gate_a_v1 / gm_risk2_v1, the jobs queued are
 (sha256 2f628e64...6474eac5) and tools/bbgq/jobs/gm_risk2_v2.py (ecabee5e...b9900d56); the v1 files stay in the
 repository unchanged and are never queued. Recheck c38754b: APPROVED, no MUST (the 22 reproduction figures, RETURN, the
 risk checks, consequences 8d-8g, config hash 3c0890a465, risk.py and run.py unchanged). The GATE R path is unchanged.
+RESULT (a) build (2026-12-21 to 2026-12-27). Commits a8703bd, bb28ee7 (first build with the addendum's C1-C3) and,
+after the code check, 248a5ab, 84ba644 (note risk2_run/BUILD_RISK2_CORRECTIONS.md). New files: tools/gm_risk/risk2.py
+(risk2 1.0.0), inputs2.py (1.0.1), build_risk2_job.py, PC jobs tools/bbgq/jobs/gm_risk2_gate_a_v2.py (sha256
+2f628e64...6474eac5) and gm_risk2_v2.py (ecabee5e...b9900d56), tests/gm_risk2_smoke.py. risk.py 5b99b67f...e0b5 and
+run.py 51ca76ce...f5c0 unchanged; RISK2 config hash 3c0890a465. Gates of item 2: (a) by PC job gm_risk2_gate_a_v2
+(report tools/bbgq/results/gm_risk2_gate_a_v2.txt, fb67749, committed before the deciding job was queued): 24 of 24
+reference items at difference 0 with the wrappers installed and the keys off, wrapped = unwrapped in 24 of 24, input
+check exact 222 / converted by record 17, trial-log preflight PASS -> GATE (a) PASS; (b) truncation on the restored
+cache 8 of 8 cut dates, 0 differing stages; (c) tests/gm_risk2_smoke.py 139 passed, 0 failed (--full 152 passed), the
+full suite with no failure except the named cache-dependent ones (gm_sources_smoke T6 without a cache; T9 and
+gm_store_smoke T2 on the restored cache).
+RESULT (b) code check. checks/CHECK_RISK2_CODE.md (537b1d3): APPROVED WITH CORRECTIONS; MUST M1 (gate (a) passes only
+at difference 0 and nothing missing), M2 (lib\gm\trials.csv present with the freeze digest before any input is built),
+SHOULD S1-S9; all applied in 248a5ab, none declined. Planted defects: 19 code defects, 16 caught by the builder's
+smoke and 3 by the checker's recomputation (hence S4). RECHECK (c38754b): APPROVED, no MUST, 7 of 7 new plants caught.
+RESULT (c) PC run (2026-12-27; one run). Job gm_risk2_v2, started 2026-12-27 18:55:55 UTC, 398 s; report
+tools/bbgq/results/gm_risk2_v2.txt (ceaa958). Platform: python 3.15.0, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1; first
+risk run (2026-12-10): not recorded; engine_ref.json's versions as printed in the report. Input check (addendum form):
+(a)-(g) PASS, zip sha256 95a201dd...bc518343, 239 files = exact 222 + converted by record 17, not listed 0, missing 0;
+store copies equal 239 of 239; input record digest 90a5a44f...5bd3e4e9 equal in both reports. gm code (21 files) vs
+freeze record: IDENTICAL; vs engine_ref.json: IDENTICAL. REPRODUCTION GATE PASS, 23 of 23 (the report's table prints
+each 2026-12-10 figure beside the reproduced one, all PASS: era Sharpes incumbent 1.219 / 1.578, gm-3.0.0-risk 1.113 /
+1.401, F1 alone 1.211 / 1.510, F3 alone 1.256 / 1.567; (i) -0.09893 / -0.04490; (ii) 0.2000 / 0.2619 and 0.0778 /
+0.0079; (iii) 0.10946 / 0.09541; RETURN n 432, dSR -0.1457, lb95 -0.2634, p 0.9574; 1975-2010 Sharpe 1.429 / 1.284;
+the 2011-2026 csv 189 months, largest difference 5.0e-11). DESIGN BLOCK, incumbent beside RISK2: (i) largest
+single-market loss -0.09893 / -0.04508: HOLDS; (ii) share of months cut by the 5x limit 1975-1989 0.2000 (36 of 180) /
+0.0333 (6 of 180), 1990-2010 0.2619 (66 of 252) / 0.0198 (5 of 252): HOLDS; (iii) cost per unit of risk 0.10946 /
+0.10340: HOLDS; RETURN n 432, dSR -0.0440, lb95 -0.1184, p 0.8144: DOES NOT HOLD (the rule: identical, or lb95 above
+-0.10). DECISION: RISK HOLDS, RETURN FAILS -> CONSEQUENCE 8e. Reported, no gate, old beside new (net, 1975-1989 /
+1990-2010 Sharpe): incumbent 1.219 / 1.578; gm-3.0.0-risk 1.113 / 1.401; F1 alone 1.211 / 1.510; F3 alone 1.256 /
+1.567; RISK2 1.228 / 1.494 (return 12.89% / 16.12% a year, volatility 10.50% / 10.79%, worst month -17.85% / -6.19%,
+worst fall -17.9% / -12.7%). 2011-01..2026-09, described only (the holdout is spent): incumbent 2.70%/yr at 7.22%,
+Sharpe 0.373, worst month -5.96%, worst fall -16.1%, limit binding 123 of 189 months, cost 1.244%/yr; gm-3.0.0-risk
+0.315; F1 alone 0.381; F3 alone 0.346; RISK2 3.51%/yr at 10.38%, Sharpe 0.338, worst month -8.21%, worst fall -20.4%,
+limit binding 24 of 189, cost 1.675%/yr. GATE R reference:
+docs/research/global_macro/review_2026-12-10/risk2_run/risk2_net_2011-01_2026-09.csv, sha256
+40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 (189 months). Trial rows: the two printed lines
+(risk:risk2:design and risk:risk2:2011-2026, family 'risk', config 3c0890a465) appended verbatim to gm/trials.csv
+(ceaa958); the second row holds 1990-2010 statistics of the seal=None run, which differs from the sealed run only in
+December 2010 (1.495 beside 1.494: the registered row form); book / pod digest 6c3d104ee2c7e3a2 (103 rows) before and
+after: UNCHANGED. Running count of rule changes made after a result: 13 at this entry (the repository's count is 14
+since D6; this result adds none). IN PLAIN WORDS: the second version of the risk rules does what it was built to do
+(the single largest loss from one market is about half, and the borrowing limit cuts positions in 2-3% of months
+instead of 20-26%; these two are checks that the rules work as built, not evidence of an edge), but on 1975-2010 it
+earned a little less per unit of risk than the main book: the measured difference is -0.044 (Sharpe 1.429 against
+about 1.385), and only the cautious lower bound of that difference, -0.118, is past the -0.10 we allow. By the rule
+fixed beforehand it therefore becomes a shadow line, shown beside the main book, never called tested. It does not
+show better risk in 2011-2026: its worst month, worst fall and costs were all larger there, at a higher volatility.
+RESULT (d) run check. checks/CHECK_RISK2_RUN.md (46aaf55; job review aac5f03): THE RUN STANDS, WITH CORRECTIONS. MUST 1
+(the deciding numbers recomputed with independent measure code on the PC): PC job gm_risk2_recheck_v1 (sha256
+18bc4521...8760cf028; built by an agent that neither built nor ran gm_risk2_v2; reviewed by the run checker: may be
+queued as it is), ran 2026-12-27, 213 s, report tools/bbgq/results/gm_risk2_recheck_v1.txt: figures PASS 38 of 38
+(MUST 1's own 26 of 26: (i) with its five largest, (ii) both eras, (iii), the plain Sharpe difference, n / dSR / lb95
+/ p for incumbent and RISK2), GATE R csv PASS (189 months, largest difference 5.0e-11), method checks PASS 6 of 6,
+nothing written, last line AGREES -> MUST 1 met, 8e applies. MUST 2 (wording: the point estimate is -0.044 and only
+the bound passes the margin; (i) and (ii) are implementation checks; no claim of better risk): kept in the plain
+words above and in the message to the user. The checker also recomputed the 2011-2026 lines from the committed csv
+(3.51%, 10.38%, 0.338, -8.21%, -20.4%) and re-derived the decision from the printed measures: 8e. Next: (e) the label
+on the site and (f) the live line, built after this paragraph (item 9).
 
 ## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
 Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily

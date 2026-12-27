@@ -1,0 +1,124 @@
+=== gm_risk2_recheck_v1 === gm_risk2_recheck_v1 1.0.0 (CHECK_RISK2_RUN.md MUST 1, commit 46aaf554) | started 2026-12-27 20:35:54 UTC | checks gm_risk2_v2 (its figures as printed in tools/bbgq/results/gm_risk2_v2.txt, sha256 af9501673a231e4dd6b303d4aad8907a661b0ed67ebaafc65f5767873af5a6f1) | writes nothing but this report | RUNNING COUNT of rule changes made after a result: 13 (unchanged by this check)
+JOB FILE ref/risk2_net_2011-01_2026-09.csv | sha256 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | registered 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | PASS
+JOB FILE tools/__init__.py | sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | registered e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | PASS
+JOB FILE tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt | sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | registered ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+JOB FILE tools/gm_risk/__init__.py | sha256 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | registered 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | PASS
+JOB FILE tools/gm_risk/inputs2.py | sha256 b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | registered b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | PASS
+JOB FILE tools/gm_risk/risk.py | sha256 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | registered 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | PASS
+JOB FILE tools/gm_risk/risk2.py | sha256 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | registered 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | PASS
+JOB FILE tools/gm_risk/run.py | sha256 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | registered 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | PASS
+IMPORTED tools/gm_risk/__init__.py | sha256 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | PASS | from the job's copy
+IMPORTED tools/gm_risk/risk.py | sha256 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | PASS | from the job's copy
+IMPORTED tools/gm_risk/run.py | sha256 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | PASS | from the job's copy
+IMPORTED tools/gm_risk/risk2.py | sha256 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | PASS | from the job's copy
+IMPORTED tools/gm_risk/inputs2.py | sha256 b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | PASS | from the job's copy
+IMPORTED tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt | sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS | from the job's copy
+risk.py gm-3.0.0-risk, code 1.0.0 | run.py gm_risk run 1.0.0 (gm-3.0.0-risk, code 1.0.0) | risk2.py gm-3.1.0-risk2, code 1.0.0 | byte-identical to the repository files (sha256 above)
+PLATFORM now (this PC): python 3.15.0, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1 | gm_risk2_v2 on 2026-12-27: python 3.15.0, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1
+FREEZE lib\FREEZE_2026-11-28.json sha256 e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e | registered e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e | PASS
+GM CODE (21 files, C:\Users\admin\Documents\WRDS results\local\lib\gm) vs freeze record FREEZE_2026-11-28.json: IDENTICAL | vs engine_ref.json: IDENTICAL | gm\data (1 files) vs engine_ref.json: IDENTICAL | engine_ref.json sha256 cebd4932e8643f14 vs freeze: IDENTICAL
+ENGINE gm-2.2.1 (freeze gm-2.2.1) | A1_INCUMBENT gm-2.0.4-candidate-x1 hash 77374d7bef (freeze 77374d7bef; this job requires 77374d7bef)
+LIB gm_engine.py (imported from C:\Users\admin\Documents\WRDS results\local\lib) sha256 ac43a33cd8943719 | freeze ac43a33cd8943719 | PASS
+LIB diag_a2.py (imported from C:\Users\admin\Documents\WRDS results\local\lib) sha256 3264a5381c13b124 | freeze 3264a5381c13b124 | PASS
+TRIAL LOG PREFLIGHT C:\Users\admin\Documents\WRDS results\local\lib\gm\trials.csv book / pod digest 6c3d104ee2c7e3a2 (103 rows) | freeze 6c3d104ee2c7e3a2 (103 rows) | PASS (read only; this job appends no row)
+INPUT CHECK (a) manifest INPUT_MANIFEST_2026-12-10.txt sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | registered ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+INPUT CHECK (b) gm_free_inputs.zip sha256 95a201dd2cb602f2e27848881d249e68813f69f9dd22e30492ddacc6bc518343 | inputs_manifest.json read (239 files, 17 listed as converted) | PASS
+INPUT CHECK (c) original digest of the zip's manifest 378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414 | freeze record 378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414 | PASS
+INPUT CHECK (d) zip file set = the manifest's 239 paths: yes | original_sha256 = manifest sha256: 0 differ | PASS
+INPUT CHECK (e) files on disk under raw\ and research\ 239 | not listed 0 | missing 0 | PASS
+INPUT research/cb_au_f2_hist.xls converted by record (on disk sha256 a797906aedc1bed0736b325cabdbcfae58c753bd6ca54290700ad972d197f899 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl1.xls converted by record (on disk sha256 07dc9588fde3d0b78f4eb12926bb57aa44a61bf4694f1130204656613b8dc403 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl2.xls converted by record (on disk sha256 b1008f109a22d81b46490fcf3c7f0471cfbef2893184a499a936179b344d3b24 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl3.xls converted by record (on disk sha256 35fbe6528fef7a27afcbc8ac13deb140837c72de9124fb927e5dff9510075ed7 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl4.xls converted by record (on disk sha256 b28233c62577b4ec09d3fee537a145b5e8cf3125ff15d8bd809e6838691df2e5 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho1.xls converted by record (on disk sha256 14ca18244aa60092ccee11501206f156c5a3e21f6605e40a4f421780ee00559b = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho2.xls converted by record (on disk sha256 9fa338608d608794a6bf8b34649bb1cf4ec59d46f1d12517603f914786c38d92 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho3.xls converted by record (on disk sha256 e275edded797e31c45b0a0b919e4b1232325bb360a073c4a6859e6bb765bcf1e = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho4.xls converted by record (on disk sha256 a3d3ad6167e6a2d3b4764b05497360ec1dd51c5cd73567e69113945367a87c01 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng1.xls converted by record (on disk sha256 6bcb0b710f604e954039615f8d63ca65dbc020ed99ecc42076420d8fcbdde4fd = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng2.xls converted by record (on disk sha256 cd15e8ffb3437c6d46160e6b83b51f15e4b4026eee1e4a820101895825eed71e = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng3.xls converted by record (on disk sha256 2805ea16219da8f50159368c5ba5948c703a1db236e06378b50f6ee65880b5d2 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng4.xls converted by record (on disk sha256 d5f3e99e7eebd6ec888aace93fb7b3334f762de6163fc6295fd3301a090057e6 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb1.xls converted by record (on disk sha256 090a9d5a7a6a08760583d228bcbaade02411d4d8cb4e21d4421426e53f0f9f64 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb2.xls converted by record (on disk sha256 eb705cf63ef96e087e3ea06b97457c6d29ac370f974cd2a6f359560545bf8ee1 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb3.xls converted by record (on disk sha256 b4fadb5cf84624beccfbe5fc7d1633a1a9dfc8bc8aa57346d5ba0d6c4511ae98 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb4.xls converted by record (on disk sha256 2391f4667c10469d4831f865a398a5569782a9ad46a0daccaf61209d66ab3514 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT CHECK (f) every file exact or converted by record: PASS
+INPUT CHECK (g) exact 222, converted by record 17 (222 / 17 expected) | PASS
+INPUT RECORD DIGEST 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9 (sha256 over the zip's sha256 and the 17 files converted by record; the run check compares this line between the gate (a) job's report and the deciding job's report)
+INPUTS exact 222, converted by record 17 | gm_free_inputs.zip sha256 95a201dd2cb602f2e27848881d249e68813f69f9dd22e30492ddacc6bc518343 | input record digest 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9
+STORE the 239 checked files copied byte for byte into the first run's layout (raw/, raw/research/) in the temporary folder: copies equal to the sha256 accepted by input step (f) 239 of 239
+CONFIG incumbent  gm-2.0.4-candidate-x1        hash 77374d7bef | vol_floor no | cost_ceiling no | gross_weights no
+CONFIG RISK2      gm-3.1.0-risk2               hash 3c0890a465 | vol_floor yes | cost_ceiling no | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+RISK2 DEFINITION (item 1) gm-3.1.0-risk2 | config hash 3c0890a465 | PASS: A1_INCUMBENT + deep copies of risk.VOL_FLOOR and risk.GROSS_WEIGHTS, no cost_ceiling key
+RISK2 config hash 3c0890a465 | required 3c0890a465 | PASS
+INPUTS built by run.py build_inputs (free-data form, no A1 panel cells) (206s): design inputs cut at the seal vs uncut inputs on design months, cells that differ (expected 0): R 0, D 0, S.E 0, S.C 0, S.V 0, days 0
+NAMES incumbent  vs 65 panel columns: PASS
+NAMES RISK2      vs 65 panel columns: PASS
+RISK2 RECHECK right before the books run: definition, hash 3c0890a465, config to run | PASS
+RUNS done: incumbent and RISK2, sealed (seal='design') and seal=None, k = 1, costs x1, wrappers installed; nothing else (212s). The incumbent's seal=None run is made as MUST 1 lists it; no figure is read from it
+
+====================================================================================================
+RECOMPUTATION (CHECK_RISK2_RUN.md MUST 1): own code on the sealed design runs (k = 1, costs x1, earning months 1975-01..2010-12); gm_risk2_v2.txt's figure beside the recomputed figure, to its printed digits
+====================================================================================================
+MUST 1 input record digest                              | gm_risk2_v2 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9 | recomputed 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9 | PASS
+MUST 1 input exact                                      | gm_risk2_v2 222                                                          | recomputed 222                                                          | PASS
+MUST 1 input converted by record                        | gm_risk2_v2 17                                                           | recomputed 17                                                           | PASS
+MUST 1 i incumbent                                      | gm_risk2_v2 fx_brl 1999-01 -0.09893                                      | recomputed fx_brl 1999-01 -0.09893                                      | PASS
+MUST 1 i RISK2                                          | gm_risk2_v2 eq_au_asx 1987-10 -0.04508                                   | recomputed eq_au_asx 1987-10 -0.04508                                   | PASS
+MUST 1 i5 incumbent 1                                   | gm_risk2_v2 fx_brl 1999-01 -0.09893                                      | recomputed fx_brl 1999-01 -0.09893                                      | PASS
+MUST 1 i5 incumbent 2                                   | gm_risk2_v2 eq_au_asx 1987-10 -0.04527                                   | recomputed eq_au_asx 1987-10 -0.04527                                   | PASS
+MUST 1 i5 incumbent 3                                   | gm_risk2_v2 eq_gb_ftse 1987-10 -0.03525                                  | recomputed eq_gb_ftse 1987-10 -0.03525                                  | PASS
+MUST 1 i5 incumbent 4                                   | gm_risk2_v2 cm_wti 1990-08 -0.02507                                      | recomputed cm_wti 1990-08 -0.02507                                      | PASS
+MUST 1 i5 incumbent 5                                   | gm_risk2_v2 fx_cad 1980-03 -0.02490                                      | recomputed fx_cad 1980-03 -0.02490                                      | PASS
+MUST 1 i5 RISK2 1                                       | gm_risk2_v2 eq_au_asx 1987-10 -0.04508                                   | recomputed eq_au_asx 1987-10 -0.04508                                   | PASS
+MUST 1 i5 RISK2 2                                       | gm_risk2_v2 fx_brl 1999-01 -0.04033                                      | recomputed fx_brl 1999-01 -0.04033                                      | PASS
+MUST 1 i5 RISK2 3                                       | gm_risk2_v2 eq_gb_ftse 1987-10 -0.03511                                  | recomputed eq_gb_ftse 1987-10 -0.03511                                  | PASS
+MUST 1 i5 RISK2 4                                       | gm_risk2_v2 fx_cad 1976-11 -0.03453                                      | recomputed fx_cad 1976-11 -0.03453                                      | PASS
+MUST 1 i5 RISK2 5                                       | gm_risk2_v2 fx_aud 1976-11 -0.03157                                      | recomputed fx_aud 1976-11 -0.03157                                      | PASS
+MUST 1 ii incumbent 1975-1989                           | gm_risk2_v2 0.2000 (36 of 180)                                           | recomputed 0.2000 (36 of 180)                                           | PASS
+MUST 1 ii RISK2 1975-1989                               | gm_risk2_v2 0.0333 (6 of 180)                                            | recomputed 0.0333 (6 of 180)                                            | PASS
+MUST 1 ii incumbent 1990-2010                           | gm_risk2_v2 0.2619 (66 of 252)                                           | recomputed 0.2619 (66 of 252)                                           | PASS
+MUST 1 ii RISK2 1990-2010                               | gm_risk2_v2 0.0198 (5 of 252)                                            | recomputed 0.0198 (5 of 252)                                            | PASS
+MUST 1 iii incumbent                                    | gm_risk2_v2 0.10946                                                      | recomputed 0.10946                                                      | PASS
+MUST 1 iii RISK2                                        | gm_risk2_v2 0.10340                                                      | recomputed 0.10340                                                      | PASS
+also   iii cost %/yr incumbent                          | gm_risk2_v2 1.130                                                        | recomputed 1.130                                                        | PASS
+also   iii cost %/yr RISK2                              | gm_risk2_v2 1.105                                                        | recomputed 1.105                                                        | PASS
+MUST 1 ret n                                            | gm_risk2_v2 432                                                          | recomputed 432                                                          | PASS
+MUST 1 ret dsr                                          | gm_risk2_v2 -0.0440                                                      | recomputed -0.0440                                                      | PASS
+MUST 1 ret lb95                                         | gm_risk2_v2 -0.1184                                                      | recomputed -0.1184                                                      | PASS
+MUST 1 ret p                                            | gm_risk2_v2 0.8144                                                       | recomputed 0.8144                                                       | PASS
+also   own paired n                                     | gm_risk2_v2 432                                                          | recomputed 432                                                          | PASS
+also   own paired dsr                                   | gm_risk2_v2 -0.0440                                                      | recomputed -0.0440                                                      | PASS
+also   own paired lb95                                  | gm_risk2_v2 -0.1184                                                      | recomputed -0.1184                                                      | PASS
+also   own paired p                                     | gm_risk2_v2 0.8144                                                       | recomputed 0.8144                                                       | PASS
+MUST 1 plain sharpe difference 1975-2010                | gm_risk2_v2 -0.0440                                                      | recomputed -0.0440                                                      | PASS
+also   plain sharpe difference 2x costs (H2)            | gm_risk2_v2 -0.0384                                                      | recomputed -0.0384                                                      | PASS
+also   sharpe 1975-2010 incumbent                       | gm_risk2_v2 1.429                                                        | recomputed 1.429                                                        | PASS
+also   era incumbent 1975-1989                          | gm_risk2_v2 months 180 | return 12.48% | volatility 10.24% | Sharpe 1.219 | worst month -17.90% | worst fall -17.9% | recomputed months 180 | return 12.48% | volatility 10.24% | Sharpe 1.219 | worst month -17.90% | worst fall -17.9% | PASS
+also   era incumbent 1990-2010                          | gm_risk2_v2 months 252 | return 16.34% | volatility 10.35% | Sharpe 1.578 | worst month -9.56% | worst fall -16.9% | recomputed months 252 | return 16.34% | volatility 10.35% | Sharpe 1.578 | worst month -9.56% | worst fall -16.9% | PASS
+also   era RISK2 1975-1989                              | gm_risk2_v2 months 180 | return 12.89% | volatility 10.50% | Sharpe 1.228 | worst month -17.85% | worst fall -17.9% | recomputed months 180 | return 12.89% | volatility 10.50% | Sharpe 1.228 | worst month -17.85% | worst fall -17.9% | PASS
+also   era RISK2 1990-2010                              | gm_risk2_v2 months 252 | return 16.12% | volatility 10.79% | Sharpe 1.494 | worst month -6.19% | worst fall -12.7% | recomputed months 252 | return 16.12% | volatility 10.79% | Sharpe 1.494 | worst month -6.19% | worst fall -12.7% | PASS
+INFO  ii incumbent 1975-1989                           | largest uncut final own-weighted gross 4.9362, smallest cut 5.0000
+INFO  ii incumbent 1990-2010                           | largest uncut final own-weighted gross 4.9673, smallest cut 5.0000
+INFO  ii RISK2 1975-1989                               | largest uncut final own-weighted gross 4.9572, smallest cut 5.0000
+INFO  ii RISK2 1990-2010                               | largest uncut final own-weighted gross 4.9727, smallest cut 5.0000
+INFO  sharpe 1975-2010 incumbent                       | 1.4292
+INFO  sharpe 1975-2010 RISK2                           | 1.3852 (not printed by gm_risk2_v2)
+INFO  common earning months 1975-2010                  | 432 (incumbent 432, RISK2 432)
+INFO  gross limit of the config incumbent              | 5.0 (the measure counts a month cut at a final own-weighted gross of 5.0; a config limit other than 5.0 would make (ii) not the registered measure)
+INFO  gross limit of the config RISK2                  | 5.0 (the measure counts a month cut at a final own-weighted gross of 5.0; a config limit other than 5.0 would make (ii) not the registered measure)
+INFO  RISK2's design net identical to the incumbent's: no | paired test 'identical': no
+METHOD cut months, final positions vs after-cap gross > 5.0 incumbent 1975-1989 | 0 of 180 decision months disagree | PASS
+METHOD cut months, final positions vs after-cap gross > 5.0 incumbent 1990-2010 | 0 of 252 decision months disagree | PASS
+METHOD sum of contributions = engine gross, earning months incumbent | 432 months, largest difference 0.0e+00 | PASS
+METHOD cut months, final positions vs after-cap gross > 5.0 RISK2 1975-1989 | 0 of 180 decision months disagree | PASS
+METHOD cut months, final positions vs after-cap gross > 5.0 RISK2 1990-2010 | 0 of 252 decision months disagree | PASS
+METHOD sum of contributions = engine gross, earning months RISK2    | 432 months, largest difference 0.0e+00 | PASS
+GATE R csv risk2_net_2011-01_2026-09.csv sha256 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | committed file's sha256 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | PASS
+GATE R RISK2 seal=None net 2011-01..2026-09 vs the committed csv: months 189 | months differing (> 1e-10, or set on one side only) 0 | largest abs difference 5.0e-11 | PASS
+
+COUNTS figures PASS 38 of 38 (MUST 1's own 26 of 26) | GATE R csv PASS | method checks PASS 6 of 6
+NOTHING WRITTEN: no trial row, no GATE R file, no change to local\lib or local\work (temporary folder removed)
+gm_risk2_recheck_v1 DONE 213s
+AGREES
