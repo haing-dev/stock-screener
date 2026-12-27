@@ -442,6 +442,13 @@ are read as follows.
    - a planted mismatch of each of the two figures of item 6.
    risk.py and run.py stay byte-identical; the jobs do not call run.check_manifest on the PC store.
 Running count of rule changes made after a result: 13.
+NOTE 2026-12-27 (session lead; names only, no definition changes, not counted): the independent code check
+(checks/CHECK_RISK2_CODE.md, 537b1d3: APPROVED WITH CORRECTIONS, M1 gate (a) must demand difference 0, M2 the trial log
+is checked before any input is built) was applied under NEW job names because the job content changed: wherever this
+entry or its addendum says gm_risk2_gate_a_v1 / gm_risk2_v1, the jobs queued are tools/bbgq/jobs/gm_risk2_gate_a_v2.py
+(sha256 2f628e64...6474eac5) and tools/bbgq/jobs/gm_risk2_v2.py (ecabee5e...b9900d56); the v1 files stay in the
+repository unchanged and are never queued. Recheck c38754b: APPROVED, no MUST (the 22 reproduction figures, RETURN, the
+risk checks, consequences 8d-8g, config hash 3c0890a465, risk.py and run.py unchanged). The GATE R path is unchanged.
 
 ## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
 Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily
