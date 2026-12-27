@@ -15,6 +15,8 @@ exactly rates.boe_ois's on the same bytes (a difference = a code fault, never si
   candidate(arch, latest)                the month values of rates.boe_ois with the observation date and workbook
   read_fetch(raw_dir) -> Fetch           the two zips the live workflows download into RAW/research/boe_yc/ (item 9 (d))
   m_rule(decision_month), resolve_m()    item 9 (b): M = latest published decision month + 1, never before 2026-12
+  live_guard(latest_json, dry_run)       check M3 / S5: a real run needs SPLICE_M; no published decision >= SPLICE_M
+                                         that a D6 run did not write
   load_store / plan_store / append / verify   item 9 (c): rates/boe_ois3m_GB.csv on branch gm-price-store
   guard(store, fetch)                    item 9 (c) / 7 (g): more than half of the stored months differ -> unreadable
   prepare(...) -> state                  everything a run with --d6 needs (values, M, settled months, guard, dates)
@@ -44,7 +46,7 @@ if REPO not in sys.path:
 
 from tools.gm_live import rates as RT  # noqa: E402
 
-VERSION = "gm_d6-1.0.0"
+VERSION = "gm_d6-1.0.1"   # 1.0.1: code check CHECK_D6_CODE.md S5 (live_guard), S6 (append before STORE_FROM)
 SOURCE = "Bank of England, yield curve data (OIS / SONIA spot curve, short end, 3 months)"   # referee S3
 M_FLOOR = "2026-12"             # item 9 (b): never earlier than 2026-12
 SPLICE_M = None                 # item 9 (b): set ONLY by the commit that switches D6 on (item 11 (f)), to
@@ -66,6 +68,9 @@ SOURCE_ERRORS = ("URLError", "HTTPError", "TimeoutError", "timeout", "Connection
 
 class D6Error(RuntimeError):
     """The D6 store cannot be read, or an append-only check failed."""
+
+
+D6_TOOL_RE = r"gm_live-2\.6\.\d+-d4"   # check S5: the tool string a record.py --d6 run writes into latest.json
 
 
 def ym(d):
@@ -262,6 +267,29 @@ def resolve_m(latest_json=None, fixed=_UNSET):
     return m_rule(dm), "provisional: SPLICE_M unset, by the rule from latest.json", dm
 
 
+def live_guard(latest_json=None, dry_run=False, fixed=_UNSET):
+    """Code check CHECK_D6_CODE.md M3 and S5, before anything is read. M3: a run that is not a dry run needs SPLICE_M
+    (set only by the switch-on commit, item 11 (f)); before it only the dry run may take M from --d6-latest. S5: with
+    SPLICE_M set, a --d6-latest whose decision_month is SPLICE_M or later must have been written by a D6 run (tool
+    gm_live-2.6.x-d4): otherwise a decision was published between the switch-on's reading of latest.json and the commit
+    (M would equal a published decision month). Raises D6Error; returns the M it checked against (or None)."""
+    fixed = SPLICE_M if fixed is _UNSET else fixed
+    if fixed is None:
+        if not dry_run:
+            raise D6Error("--d6 without --dry-run needs SPLICE_M, set only by the switch-on commit (data entry D6 item "
+                          "11 (f)); before it only the dry run may take M from --d6-latest")
+        return None
+    if latest_json and os.path.exists(latest_json):
+        with open(latest_json, encoding="utf-8") as f:
+            js = json.load(f)
+        dm, tool = js.get("decision_month"), js.get("tool")
+        if dm and str(dm)[:7] >= str(fixed) and not re.fullmatch(D6_TOOL_RE, str(tool or "")):
+            raise D6Error("--d6-latest names decision month %s (on or after SPLICE_M %s) written by %r, not by a D6 run: "
+                          "a decision was published between the switch-on's reading of latest.json and its commit "
+                          "(check S5); M must be set again before any --d6 run" % (dm, fixed, tool))
+    return str(fixed)
+
+
 # =====================================================================================================================
 # item 9 (c): the store
 # =====================================================================================================================
@@ -309,7 +337,12 @@ def write_store(store_dir, rows):
 
 
 def append(store_dir, rows):
-    """Adds the rows (never a month already stored), checks append-only against the state before. -> rows in total."""
+    """Adds the rows (never a month already stored, never a month before STORE_FROM: item 9 (c), check S6), checks
+    append-only against the state before. -> rows in total."""
+    for r in rows:
+        if not re.fullmatch(r"\d{4}-\d{2}", str(r[0])) or str(r[0]) < STORE_FROM:
+            raise D6Error("append: %r is not a month from %s on (item 9 (c): settled months from %s)" % (
+                r[0], STORE_FROM, STORE_FROM))
     before = load_store(store_dir)
     for r in rows:
         if r[0] in before:

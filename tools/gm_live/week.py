@@ -23,7 +23,8 @@ the same store and other inputs. The weekly run NEVER appends to the store. With
 Data entry D6 (gm/CHANGES.md, registered 2026-12-22; NOT IN FORCE until its item 11 is done): with --d6 (needs --store;
 week.py has no --d5, the weekly estimate is outside D5) the engine reads the UK 3-month rate as the monthly run does
 (tools/gm_live/d6.py: stored months, then a readable fetch; splice from M; fallback per month). Read only: the weekly
-run never appends to rates/boe_ois3m_GB.csv. Without --d6 nothing changes.
+run never appends to rates/boe_ois3m_GB.csv. With --d6 it refuses to run while SPLICE_M is unset (code check M3) and
+when --d6-latest names a decision on or after SPLICE_M that no D6 run wrote (S5). Without --d6 nothing changes.
 """
 import argparse
 import datetime as dt
@@ -40,7 +41,7 @@ import pandas as pd  # noqa: E402
 
 VERSION = "gm_live-week-1.1.0"   # 1.1.0: amendment A4 (decision month, last complete week, coverage per window)
 D4_VERSION = "gm_live-week-1.2.0-d4"   # used ONLY with --store (data entry D4 item 9)
-D6_VERSION = "gm_live-week-1.3.0-d4"   # used ONLY with --d6 (data entry D6 item 9; needs --store)
+D6_VERSION = "gm_live-week-1.3.1-d4"   # 1.3.1: code check M3 / S5 refusals; used ONLY with --d6 (data entry D6 item 9; needs --store)
 LEFT_OUT = "carry income, interest on cash and trading costs (card 4 R1 includes its costs)"
 
 
@@ -142,6 +143,12 @@ def c4r1_window(view, gspc, upto):
 
 
 def run(args):
+    if args.d6:                                                  # D6 code check M3 / S5 (week.py is never a dry run)
+        from . import d6 as D6
+        if D6.SPLICE_M is None:
+            raise ValueError("--d6 needs SPLICE_M, set only by the switch-on commit (data entry D6 item 11 (f)); the "
+                             "weekly estimate is never a dry run, so it never takes M from --d6-latest")
+        D6.live_guard(args.d6_latest, dry_run=False)
     os.makedirs(args.out, exist_ok=True)
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
     today = pd.Timestamp(args.today) if args.today else pd.Timestamp(dt.datetime.now(dt.timezone.utc).date())
@@ -273,8 +280,8 @@ def parse_args(argv):
     ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
     ap.add_argument("--d6", action="store_true", help="data entry D6 (needs --store): UK 3-month rate from the Bank of "
                                                      "England's 3-month OIS rate from month M on (read only)")
-    ap.add_argument("--d6-latest", default=None, help="D6: the previous latest.json of gm-live-record (M by the rule "
-                                                      "while SPLICE_M is unset)")
+    ap.add_argument("--d6-latest", default=None, help="D6: the previous latest.json of gm-live-record (checked by "
+                                                      "the S5 guard only; M is SPLICE_M)")
     return ap.parse_args(argv)
 
 

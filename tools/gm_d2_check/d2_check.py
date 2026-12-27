@@ -21,6 +21,10 @@ v5.0.0 (data entry D6, gm/CHANGES.md first entry, registered 2026-12-22 in 6cd2b
 mode.txt "d6" (or --mode d6) runs tools/gm_d2_check/d6_check.py: candidate (c) read by the third attempt's code
 unchanged, reference IR3TIB01GBM156N from branch macro-data-pin-264d0a2, the new check of item 4. Modes "check" and
 "probe" are unchanged. --ref-branch / --ref-commit are printed (mode d6). Exit 1 in mode d6 = a code fault (item 5).
+v5.1.0 (code check docs/research/weakness_check/checks/CHECK_D6_CODE.md M2, S2; mode d6 only): --prior DIR (the d6/
+folder of branch gm-d2-check, read only) and --run-attempt N (GitHub's run attempt; else GITHUB_RUN_ATTEMPT) are passed
+to d6_check.run, which REFUSES (exit 1, nothing downloaded) a re-run, a spent run, a third run or an unchanged commit;
+--today is refused on GitHub Actions (GITHUB_ACTIONS = "true").
 """
 import argparse
 import datetime as dt
@@ -32,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 from tools.gm_live import rates as RT  # noqa: E402
 
-VERSION = "gm_d2_check-5.0.0"   # 5.0.0: mode "d6" (data entry D6); 4.0.0: mode.txt "probe" = D2 fourth attempt step 1
+VERSION = "gm_d2_check-5.1.0"   # 5.1.0: mode d6 --prior / --run-attempt, --today refused on Actions (code check M2, S2); 5.0.0: mode "d6" (data entry D6); 4.0.0: mode.txt "probe" = D2 fourth attempt step 1
 
 
 def run_candidate(label, fetch, ref, today_m, out_dir, fname):
@@ -57,6 +61,8 @@ def main(argv=None):
     ap.add_argument("--mode", default=None, help="check | probe | d6 (default: mode.txt when run as a script, else check)")
     ap.add_argument("--ref-branch", default="macro-data-pin-264d0a2", help="mode d6: printed")
     ap.add_argument("--ref-commit", default=None, help="mode d6: printed")
+    ap.add_argument("--prior", default=None, help="mode d6: d6/ folder of branch gm-d2-check (earlier runs, read only)")
+    ap.add_argument("--run-attempt", default=None, help="mode d6: GitHub's run attempt (refused unless 1)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     mode_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mode.txt")
@@ -65,8 +71,11 @@ def main(argv=None):
         mode = a.mode
     if mode == "d6":                                             # data entry D6 (6cd2b93): the one check run
         from tools.gm_d2_check import d6_check
-        today6 = dt.date.fromisoformat(a.today) if a.today else None
-        return d6_check.run(a.out, a.ref_gb, today6, ref_branch=a.ref_branch, ref_commit=a.ref_commit)
+        in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+        today6 = dt.date.fromisoformat(a.today) if a.today and not in_actions else None   # S2: refused below on Actions
+        attempt = a.run_attempt if a.run_attempt is not None else os.environ.get("GITHUB_RUN_ATTEMPT")
+        return d6_check.run(a.out, a.ref_gb, today6, ref_branch=a.ref_branch, ref_commit=a.ref_commit,
+                            prior_dir=a.prior, run_attempt=attempt, in_actions=in_actions, today_flag=bool(a.today))
     if mode == "probe":                                          # fourth attempt, step 1: names only
         from tools.gm_d2_check import d2_probe
         return d2_probe.probe(a.out)

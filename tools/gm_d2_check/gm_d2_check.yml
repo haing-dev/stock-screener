@@ -1,12 +1,16 @@
 name: D2 check (UK 3-month rate replacement, one-off)
 # gm/CHANGES.md "Strategy record ...", amendment A9 (registered 2026-12-06 in 648a70c, before any data is read).
 # + "data: UK and euro-area 3-month rates from the OECD's own data service" (21872fd). A CHECK, not a live switch-on: it
-# downloads the registered candidates, compares each with the series it replaces (branch macro-data) on months up to 2010-12, and force-pushes status.md + result.json to branch gm-d2-check. It
+# downloads the registered candidates, compares each with the series it replaces (branch macro-data) on months up to 2010-12, and pushes status.md + result.json to branch gm-d2-check (runs 1-4 force-pushed; see below). It
 # never touches a ledger, the site or any other branch.
 # Data entry D6 (gm/CHANGES.md first entry, registered 2026-12-22 in 6cd2b93): mode.txt "d6" = the ONE check run of item
 # 5, started BY HAND ONLY after the independent code check (item 11 (b)); the reference is read from the pin branch
 # macro-data-pin-264d0a2, which no workflow writes (referee M3). The push trigger was removed by the D6 build so that no
 # commit can start the check; the one run is a workflow_dispatch.
+# Code check CHECK_D6_CODE.md (M2, S3): the earlier runs on gm-d2-check are read first (d6_check refuses a GitHub re-run,
+# a spent run, a third run or an unchanged commit); the result is APPENDED to gm-d2-check (no force-push; every run in
+# d6/<run id>_<attempt>/, top-level files = the latest run); the reference commit must be the pin 264d0a2.
+# NEVER use "Re-run jobs" (it is refused); a second run only after a CODE FAULT, by a new dispatch of the fixed code.
 on:
   workflow_dispatch:
 
@@ -35,20 +39,34 @@ jobs:
           git clone -q --depth 1 --branch macro-data-pin-264d0a2 "$REPO_URL" md
           git -C md rev-parse HEAD > ref_commit.txt
           echo "reference commit: $(cat ref_commit.txt)"
+          [ "$(cat ref_commit.txt)" = 264d0a2cc2f74d02264b30a52d5e8f0950db9cca ]
           for s in IR3TIB01GBM156N IR3TIB01EZM156N; do f=md/$s.csv; [ -f "$f" ] || f=md/research/$s.csv; [ -f "$f" ] && cp "$f" $s.csv; done
           rm -rf md
           [ -f IR3TIB01GBM156N.csv ]
 
-      - name: Check
-        run: python tools/gm_d2_check/d2_check.py d2_out --ref-gb IR3TIB01GBM156N.csv --ref-ez IR3TIB01EZM156N.csv --ref-branch macro-data-pin-264d0a2 --ref-commit "$(cat ref_commit.txt)"
+      - name: Earlier runs (branch gm-d2-check, read only; D6 item 5, code check M2)
+        shell: bash
+        run: |
+          rc=0; git ls-remote --exit-code --heads "$REPO_URL" gm-d2-check > /dev/null || rc=$?
+          if [ "$rc" -eq 0 ]; then git clone -q --branch gm-d2-check "$REPO_URL" prior
+          elif [ "$rc" -eq 2 ]; then mkdir -p prior
+          else echo "branch gm-d2-check cannot be read (git exit $rc): no run"; exit 1; fi
+          mkdir -p prior/d6
+          echo "earlier d6 runs: $(ls prior/d6 | tr '\n' ' ')"
 
-      - name: Result (branch gm-d2-check, force-pushed)
+      - name: Check
+        id: check
+        run: python tools/gm_d2_check/d2_check.py d2_out --ref-gb IR3TIB01GBM156N.csv --ref-ez IR3TIB01EZM156N.csv --ref-branch macro-data-pin-264d0a2 --ref-commit "$(cat ref_commit.txt)" --prior prior/d6 --run-attempt "${{ github.run_attempt }}"
+
+      - name: Result (branch gm-d2-check, appended, never force-pushed)
         if: always()
         shell: bash
         run: |
-          mkdir -p d2_out && cd d2_out
-          [ -f status.md ] || printf '# D2 check\n\nThe check did not finish (see the run log).\n' > status.md
-          git init -q -b gm-d2-check
-          git -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com add -A
-          git -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com commit -q -m "D2 check ${{ github.run_id }}"
-          git push -q -f "$REPO_URL" gm-d2-check
+          mkdir -p d2_out && [ -f d2_out/status.md ] || printf '# D2 check\n\nThe check did not finish (see the run log).\n' > d2_out/status.md
+          if [ -d prior/.git ]; then mv prior res; else rm -rf res; mkdir res; git -C res init -q -b gm-d2-check; fi
+          D="res/d6/${{ github.run_id }}_${{ github.run_attempt }}"; mkdir -p "$D"; cp -r d2_out/. "$D/"; cp d2_out/* res/
+          echo "${{ github.sha }}" > "$D/commit.txt"
+          echo "${{ steps.check.outcome }}" > "$D/check_outcome.txt"
+          git -C res -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com add -A
+          git -C res -c user.name=gm-d2-bot -c user.email=gm-d2-bot@users.noreply.github.com commit -q -m "D6 check ${{ github.run_id }} attempt ${{ github.run_attempt }}"
+          git -C res push -q "$REPO_URL" HEAD:gm-d2-check

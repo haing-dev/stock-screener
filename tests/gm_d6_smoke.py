@@ -33,6 +33,13 @@ Cheap (seconds):
       ledgers); gm_live_d4_dry.yml unchanged and writes only gm-live-dry
   K10 health flag gb_rate (item 9 (h)) and the run report
   K11 record.py --d6 refuses without --store and --d5; both scripts parse as before without --d6
+  K12 code check CHECK_D6_CODE.md (each test fails on the code before the corrections): M1 a broken workbook inside the
+      zip (ParseError, KeyError) = source failure, a TypeError / other KeyError of the repo's code = CODE FAULT; M2 (c)
+      the verdict stays in status.md after a later fault; M2 (b) / S2 refusals before any download (re-run, attempt
+      unknown, --prior missing, spent run, two runs, same commit, folder without result.json, unreadable result,
+      --today on Actions), an allowed second run with the first run's table beside; M2 (a) / S3 the workflow (pin
+      commit, append-only push) and its scripts run on a local bare repository; S1 classification wording; M3 a
+      non-dry --d6 run and week.py --d6 refuse while SPLICE_M is unset; S5 latest.json guard; S6 append before 2026-02
 Record runs (frozen inputs + invented later months; SKIP without them; about 25 minutes):
   R1  --d6 OFF = byte-identical: record.py --store --d5 with the code BEFORE this build (a git worktree at bc8e8af) and
       with this build, same world: every output file identical apart from the run time
@@ -42,6 +49,8 @@ Record runs (frozen inputs + invented later months; SKIP without them; about 25 
       --store --d6 reads the same M and months and never writes the store
   R3  the splice reaches the engine (test-only state with M = 2026-10): fx_gbp and eq_gb_ftse returns of 2026-11 move,
       every month before is identical, the US line is identical
+  R4  (code check S4 / P14) a positions-gate FAIL with --d6: neither d4_append.csv nor d6_append.csv, store untouched
+  (R2's non-dry record run and the week run set SPLICE_M = 2026-12 in-process: code check M3; the dry run keeps it unset)
 python3 tests/gm_d6_smoke.py      (also run from tests/run_tests.py)
 """
 import contextlib
@@ -286,6 +295,11 @@ def k3(check, tmp):
           os.path.exists(os.path.join(out, C.CAND_FILE)) and "| 2022-01..2026-01 | GATE | 49 of 49 |" in st and
           "| 2016-01..2019-12 | reported | 48 of 48 |" in st and "| 2020-01..2021-12 | reported | 24 of 24 |" in st and
           js["candidate"]["last_observation_date"] == "2026-12-11" and js["latest_read"] == "read", st[:600])
+    want_rows = ["| %s | %.6f | %.6f |" % (m, cand[m] if m in cand else 3.45, ref["2026-01"]) for m in
+                 D6.month_range("2026-02", "2026-12")]
+    check("K3 (code check S4 / P20) status.md prints the candidate for every month after 2026-01 beside the carried "
+          "2026-01 value (11 rows, 2026-02..2026-12)", all(w in st for w in want_rows), [w for w in want_rows
+                                                                                       if w not in st][:3])
     rc, st, js, _o = _run_check(tmp, "http", getter_for(arch, latest, fail=("archive", "latest")), ref)
     check("K3 source failure: both downloads HTTP errors -> NOT AVAILABLE, classified as a source failure (not a code "
           "fault), exit 0, only the error type and status code printed",
@@ -570,7 +584,7 @@ def k8(check):
     check("K8 D5 (g): out of scope for t - 1 < M (t = 2026-10, 2026-11 with M = 2026-11); 2026-12 EARLY (data to "
           "2026-12-31, needs f(2027-01) = 2027-01-04); markets fx_gbp, bd_gb_10y, st_gb_5y, eq_gb_ftse; not on the dead "
           "list", states == {"2026-10": "out of scope", "2026-11": "out of scope", "2026-12": "early"} and
-          s.markets == tuple(sorted(D6.D5_MARKETS)) and s.dead is None and s.group == "boe", states)
+          s.markets == ("bd_gb_10y", "eq_gb_ftse", "fx_gbp", "st_gb_5y") and s.dead is None and s.group == "boe", states)
     st2 = dict(st, dates=st["dates"] + [dt.date(2027, 1, 4)])
     ev2 = SRC.evaluate([D6.d5_series(st2)], days, "2027-01-05", months)
     check("K8 D5 (g): COMPLETE once an observation on or after f(t + 1) is held",
@@ -696,11 +710,15 @@ def _tree(d):
     return out
 
 
-def _sub(cwd, argv, log):
+def _sub(cwd, argv, log, splice="keep"):
+    """record.py in a subprocess; splice (unless "keep") = a test value of d6.SPLICE_M set in-process, None included
+    (code check M3: a non-dry --d6 run needs it; the repo's constant is not changed by the tests)."""
     env = dict(os.environ)
     env["PYTHONHASHSEED"] = "0"
-    r = subprocess.run([sys.executable, "-m", "tools.gm_live.record"] + argv, cwd=cwd, capture_output=True, text=True,
-                       env=env)
+    cmd = [sys.executable, "-m", "tools.gm_live.record"] if splice == "keep" else [
+        sys.executable, "-c", "import sys; import tools.gm_live.d6 as D; D.SPLICE_M = %r; "
+        "from tools.gm_live import record as R; raise SystemExit(R.main(sys.argv[1:]))" % splice]
+    r = subprocess.run(cmd + argv, cwd=cwd, capture_output=True, text=True, env=env)
     open(log, "w").write(r.stdout + "\n" + r.stderr)
     return r.returncode, r.stdout
 
@@ -724,7 +742,7 @@ def record_runs(check, tmp):
     card = GS._card_files() if GS._have_cache() else None
     have_base = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", BASE_COMMIT + "^{commit}"]).returncode == 0
     if card is None or not have_base:
-        for k in ("R1", "R2", "R3"):
+        for k in ("R1", "R2", "R3", "R4"):
             check("%s SKIP (frozen inputs, card files of 264d0a2 or the base commit not available)" % k, True)
         return
     import time
@@ -766,7 +784,7 @@ def record_runs(check, tmp):
         os.makedirs(out)
         rc, txt = _sub(ROOT, [out, "--raw", raw, "--store", st, "--ledger", os.path.join(led, "ledger.csv.gz"),
                               "--returns", os.path.join(led, "returns.csv"), "--lines", os.path.join(led, "lines.json"),
-                              "--d6", "--d6-latest", lj] + common, os.path.join(tmp, "d6.log"))
+                              "--d6", "--d6-latest", lj] + common, os.path.join(tmp, "d6.log"), splice="2026-12")
         rows_old = open(os.path.join(led, "returns.csv")).read()
         rows_new = open(os.path.join(out, "returns.csv")).read() if os.path.exists(os.path.join(out, "returns.csv")) \
             else ""
@@ -781,9 +799,10 @@ def record_runs(check, tmp):
         gb = [f for f in hl.get("flags", []) if f["id"] == "gb_rate"]
         print("    R2: %.0f s | exit %s | %s" % (time.time() - t0, rc, [ln for ln in txt.splitlines() if
                                                                     ln.startswith("D6 UK")][:1]))
-        check("R2 --d6 ON with M by the rule (published decision 2026-11 -> M = 2026-12, provisional): no returns row "
-              "added or restated, the positions ledger unchanged (no published row restated)",
-              rc == 0 and rows_new == rows_old and led_same and "M = 2026-12 (provisional" in rep,
+        check("R2 --d6 ON, M = 2026-12 fixed in-process (SPLICE_M as the switch-on commit would set it from the "
+              "published decision 2026-11; code check M3): no returns row added or restated, the positions ledger "
+              "unchanged (no published row restated)",
+              rc == 0 and rows_new == rows_old and led_same and "M = 2026-12 (fixed at switch-on" in rep,
               (rc, len(rows_old), len(rows_new), led_same))
         check("R2 D6 report and store list: settled months 2026-02..2026-11 to store (2026-12 unsettled: daily data to "
               "2026-12-10), the D5 table holds series (g) out of scope for 2026-10 and 2026-11, gb_rate flag from D6",
@@ -796,9 +815,13 @@ def record_runs(check, tmp):
         outd = os.path.join(tmp, "out_dry")
         rc, txt = _sub(ROOT, [outd, "--raw", raw, "--store", st, "--ledger", os.path.join(led, "ledger.csv.gz"),
                               "--returns", os.path.join(led, "returns.csv"), "--d6", "--d6-latest", lj, "--dry-run"] +
-                       common, os.path.join(tmp, "dry.log"))
+                       common, os.path.join(tmp, "dry.log"), splice=None)
         would = open(os.path.join(outd, "d6_would_store.csv")).read().splitlines() if os.path.exists(
             os.path.join(outd, "d6_would_store.csv")) else []
+        repd = open(os.path.join(outd, "d6_report.txt")).read() if os.path.exists(os.path.join(outd, "d6_report.txt")) \
+            else ""
+        check("R2 --d6 --dry-run with SPLICE_M unset (the dry run of item 11 (e)): still runs, M = 2026-12 provisional "
+              "from --d6-latest (code check M3)", rc == 0 and "M = 2026-12 (provisional" in repd, (rc, repd[:200]))
         check("R2 --d6 --dry-run: writes no ledger, no returns file, no d6_append.csv, the store untouched; lists the "
               "months it would store", rc == 0 and not os.path.exists(os.path.join(outd, "returns.csv")) and
               not os.path.exists(os.path.join(outd, "ledger.csv.gz")) and
@@ -810,9 +833,13 @@ def record_runs(check, tmp):
         st = GS._copy(st0, os.path.join(tmp, "st_wk"))
         sb = GS.tree_sha(st)
         wo = os.path.join(tmp, "out_wk")
-        with contextlib.redirect_stdout(io.StringIO()):
-            rcw = WK.main([wo, "--raw", raw, "--store", st, "--fresh-dir", os.path.join(tmp, "wk_fresh"), "--d6",
-                           "--d6-latest", lj, "--today", "2026-12-11"])
+        sm0, D6.SPLICE_M = D6.SPLICE_M, "2026-12"                # code check M3: week.py --d6 needs SPLICE_M
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rcw = WK.main([wo, "--raw", raw, "--store", st, "--fresh-dir", os.path.join(tmp, "wk_fresh"), "--d6",
+                               "--d6-latest", lj, "--today", "2026-12-11"])
+        finally:
+            D6.SPLICE_M = sm0
         wj = json.load(open(os.path.join(wo, "week.json"))) if os.path.exists(os.path.join(wo, "week.json")) else {}
         check("R2 week.py --store --d6: runs (tool %s), reads M = 2026-12 and the months spliced, never writes the store"
               % WK.D6_VERSION, rcw == 0 and wj.get("tool") == WK.D6_VERSION and wj.get("d6", {}).get("M") == "2026-12"
@@ -841,6 +868,24 @@ def record_runs(check, tmp):
               "markets move, every earlier month of every market is identical, the US stock market identical",
               set(moved) == {"fx_gbp", "eq_gb_ftse", "bd_gb_10y", "st_gb_5y"} and before and us and
               b_run["d6_used"][:2] == ["2026-10", "2026-11"], moved)
+        # R4 (code check S4 / P14): a positions-gate FAIL with --d6 stores nothing (neither append list written)
+        rawf = GS.real_world(os.path.join(tmp, "raw_gfail"), card, fail=True)
+        boe_world(rawf)
+        stf = GS._copy(st0, os.path.join(tmp, "st_gfail"))
+        sbf = GS.tree_sha(stf)
+        outf = os.path.join(tmp, "out_gfail")
+        rc, txt = _sub(ROOT, [outf, "--raw", rawf, "--store", stf, "--d6", "--d6-latest", lj, "--no-risk"] + common,
+                       os.path.join(tmp, "gfail.log"), splice="2026-12")
+        stf_txt = open(os.path.join(outf, "status.md")).read() if os.path.exists(os.path.join(outf, "status.md")) else ""
+        print("    R4: %.0f s | exit %s | d4_append %s | d6_append %s" % (
+            time.time() - t0, rc, os.path.exists(os.path.join(outf, "d4_append.csv")),
+            os.path.exists(os.path.join(outf, "d6_append.csv"))))
+        check("R4 (code check S4 / P14) record.py --store --d5 --d6 on a positions-gate FAIL world: ends FAIL - nothing "
+              "written, neither d4_append.csv nor d6_append.csv, the store untouched",
+              rc == 0 and "## Result: FAIL - nothing written" in stf_txt and
+              not os.path.exists(os.path.join(outf, "d4_append.csv")) and
+              not os.path.exists(os.path.join(outf, "d6_append.csv")) and GS.tree_sha(stf) == sbf and
+              os.path.exists(os.path.join(outf, "d6_report.txt")), (rc, stf_txt[:200]))
     finally:
         subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", wt], capture_output=True)
 
@@ -862,6 +907,356 @@ def k11(check, tmp):
           a.d6_latest is None and RC.parse_args(["o"]).d6 is False, bad)
 
 
+# =====================================================================================================================
+# K12 code check CHECK_D6_CODE.md: M1-M3, S1-S6 (each fails on the code before the corrections)
+# =====================================================================================================================
+def _rezip(xlsx, mode):
+    """An .xlsx with one part broken: 'cut' = every worksheet XML cut in half; 'noworkbook' = xl/workbook.xml left out."""
+    zi = zipfile.ZipFile(io.BytesIO(xlsx))
+    buf = io.BytesIO()
+    zo = zipfile.ZipFile(buf, "w")
+    for n in zi.namelist():
+        b = zi.read(n)
+        if mode == "cut" and n.startswith("xl/worksheets/"):
+            b = b[:len(b) // 2]
+        if mode == "noworkbook" and n == "xl/workbook.xml":
+            continue
+        zo.writestr(n, b)
+    zo.close()
+    return buf.getvalue()
+
+
+def _broken_arch(arch, mode, name="OIS month end data_2016 to 2024.xlsx"):
+    zi = zipfile.ZipFile(io.BytesIO(arch))
+    files = {n: zi.read(n) for n in zi.namelist()}
+    files[name] = _rezip(files[name], mode)
+    return D2S.make_zip(files)
+
+
+def _prior(root, folder, cls=None, commit="old1", outcome="success", check=None, raw=None):
+    d = os.path.join(root, folder)
+    os.makedirs(d, exist_ok=True)
+    if raw is not None:
+        open(os.path.join(d, "result.json"), "w").write(raw)
+    elif cls is not None:
+        json.dump({"classification": cls, "commit": commit, "check": check}, open(os.path.join(d, "result.json"), "w"))
+    open(os.path.join(d, "commit.txt"), "w").write(commit + "\n")
+    open(os.path.join(d, "check_outcome.txt"), "w").write(outcome + "\n")
+
+
+def _wf_steps():
+    import yaml
+    y = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "gm_d2_check.yml")))
+    return {s["name"].split(" (")[0]: s for s in y["jobs"]["check"]["steps"] if "name" in s}
+
+
+def _wf_sim(tmp, tag, bare, run_id, outcome="failure", status="# D6 check\n", cls="CODE FAULT: x"):
+    """Runs the workflow's 'Earlier runs' and 'Result' scripts (bash -eo pipefail, as on the runner) against a local
+    bare repository, with an invented check output in between. -> (rc earlier, rc result, prior/d6 listing)."""
+    st = _wf_steps()
+    sub = {"${{ github.run_id }}": run_id, "${{ github.run_attempt }}": "1", "${{ github.sha }}": "sha" + run_id,
+           "${{ steps.check.outcome }}": outcome}
+    work = os.path.join(tmp, "wf_" + tag)
+    os.makedirs(work)
+    env = dict(os.environ, REPO_URL=bare, GIT_TERMINAL_PROMPT="0")
+
+    def sh(script):
+        for a, b in sub.items():
+            script = script.replace(a, b)
+        return subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=work, env=env,
+                              capture_output=True, text=True).returncode
+    rc1 = sh(st["Earlier runs"]["run"])
+    listing = sorted(os.listdir(os.path.join(work, "prior", "d6"))) if os.path.isdir(os.path.join(work, "prior", "d6")) \
+        else None
+    if status is not None:
+        os.makedirs(os.path.join(work, "d2_out"))
+        open(os.path.join(work, "d2_out", "status.md"), "w").write(status)
+        json.dump({"classification": cls}, open(os.path.join(work, "d2_out", "result.json"), "w"))
+    rc2 = sh(st["Result"]["run"])
+    return rc1, rc2, listing
+
+
+def k12(check, tmp):
+    from tools.gm_d2_check import d6_check as C
+    from tools.gm_d2_check import d2_check as DC
+    ref = ref_series()
+    cand = dict({m: v + 0.05 for m, v in ref.items()}, **{m: 3.5 + 0.01 * i for i, m in
+                                                           enumerate(D6.month_range("2026-02", "2026-11"))})
+    daily = [(dt.date(2026, 12, 1), 3.4), (dt.date(2026, 12, 11), 3.45)]
+    arch, latest = boe_zips(cand, daily)
+    # M1: a workbook the Bank broke = a source failure; an exception of the repo's code stays a CODE FAULT
+    res = []
+    for mode in ("cut", "noworkbook"):
+        rc, st, js, _o = _run_check(tmp, "m1_" + mode, getter_for(_broken_arch(arch, mode), latest), ref)
+        res.append((mode, rc, js.get("classification")))
+        ok = (rc == 0 and js["classification"].startswith(C.SOURCE_FAIL) and "## Verdict: NOT AVAILABLE" in st and
+              "not readable as a workbook" in js["classification"])
+        check("K12 M1 a workbook inside the zip that cannot be read (%s) -> source failure (not a code fault), exit 0, "
+              "verdict NOT AVAILABLE" % ("worksheet XML cut in half: ParseError" if mode == "cut" else
+                                         "no xl/workbook.xml: KeyError"), ok, (rc, js.get("classification")))
+    for exc in (TypeError("bug"), KeyError("old_rule")):
+        def bad(getter=None, _e=exc):
+            raise _e
+        rc, st, js, _o = _run_check(tmp, "m1_" + type(exc).__name__, getter_for(arch, latest), ref, patch=bad)
+        check("K12 M1 a %s raised inside rates.boe_ois (the repo's code) stays a CODE FAULT, exit 1" % type(exc).__name__,
+              rc == 1 and js["classification"].startswith(C.CODE_FAULT + ": exception " + type(exc).__name__),
+              js.get("classification"))
+    # M2 (c): the verdict stays in status.md when a fault comes after it
+    o_check = RT.check
+
+    def raise_check(*a, **k):
+        raise RuntimeError("after the verdict")
+    RT.check = raise_check
+    try:
+        rc, st, js, _o = _run_check(tmp, "m2c_check", getter_for(arch, latest), ref)
+    finally:
+        RT.check = o_check
+    check("K12 M2 (c) an exception after the verdict was computed: CODE FAULT, exit 1, and status.md still carries the "
+          "verdict line (## Verdict: PASS) with 'after the verdict was computed'",
+          rc == 1 and "## Verdict: PASS" in st and "after the verdict was computed" in st and
+          js["check"]["verdict"] == "PASS", st[:400])
+    o_st = C.status_text
+
+    def raise_st(res_):
+        raise KeyError("status")
+    C.status_text = raise_st
+    try:
+        rc, st, js, _o = _run_check(tmp, "m2c_status", getter_for(arch, latest), ref)
+    finally:
+        C.status_text = o_st
+    check("K12 M2 (c) the status writer fails: CODE FAULT, exit 1, the fallback status.md still prints the verdict",
+          rc == 1 and "## Verdict: PASS" in st and "while writing status.md" in st and
+          "after the verdict was computed" in st, st[:400])
+    # M2 (b): refusals before any download
+    calls = []
+
+    def counting(url, binary=False):
+        calls.append(url)
+        return getter_for(arch, latest)(url, binary)
+
+    def run_b(tag, prior=None, attempt="1", commit="new2", in_actions=True, today_flag=False):
+        out = os.path.join(tmp, "m2b_" + tag)
+        rp = os.path.join(tmp, "m2b_ref.csv")
+        RT.write_monthly(rp, ref)
+        n0 = len(calls)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = C.run(out, rp, dt.date(2026, 12, 15), getter=counting, ref_commit="264d0a2", run_id="t", commit=commit,
+                       prior_dir=prior, run_attempt=attempt, in_actions=in_actions, today_flag=today_flag)
+        st = open(os.path.join(out, "status.md")).read()
+        js = json.load(open(os.path.join(out, "result.json")))
+        return rc, st, js, len(calls) - n0
+    pd_ = lambda t: os.path.join(tmp, "prior_" + t)   # noqa: E731
+    os.makedirs(pd_("empty"))
+    rc, st, js, n = run_b("ok_empty", pd_("empty"))
+    check("K12 M2 (b) no earlier run (empty d6/ folder), attempt 1 on Actions: the run goes ahead (PASS), the run "
+          "attempt printed beside the run id (S2)", rc == 0 and n == 2 and "## Verdict: PASS" in st and
+          "(attempt 1)" in st and "Earlier runs of mode d6 on branch gm-d2-check (code check M2): none" in st, st[:300])
+    cases = []
+    rc, st, js, n = run_b("attempt2", pd_("empty"), attempt="2")
+    cases.append(("GitHub re-run (attempt 2)", rc, n, js["classification"], "run attempt 2"))
+    rc, st, js, n = run_b("noattempt", pd_("empty"), attempt=None)
+    cases.append(("attempt unknown on Actions", rc, n, js["classification"], "run attempt is not known"))
+    rc, st, js, n = run_b("noprior", None)
+    cases.append(("--prior missing on Actions", rc, n, js["classification"], "were not given (--prior)"))
+    for t, cls in (("done", "completed: the verdict stands (no code fault)"),
+                   ("srcfail", C.SOURCE_FAIL + ": archive HTTPError 503")):
+        _prior(pd_(t), "900_1", cls)
+        rc, st, js, n = run_b(t, pd_(t))
+        cases.append(("earlier run %s" % t, rc, n, js["classification"], "the one run is spent"))
+    _prior(pd_("two"), "901_1", C.CODE_FAULT + ": exception X", commit="a")
+    _prior(pd_("two"), "902_1", C.CODE_FAULT + ": exception Y", commit="b")
+    rc, st, js, n = run_b("two", pd_("two"))
+    cases.append(("two CODE FAULT runs", rc, n, js["classification"], "not judged"))
+    _prior(pd_("same"), "903_1", C.CODE_FAULT + ": exception X", commit="new2")
+    rc, st, js, n = run_b("same", pd_("same"))
+    cases.append(("one CODE FAULT run, same commit", rc, n, js["classification"], "has the same commit"))
+    _prior(pd_("nores"), "904_1", None, commit="new2", outcome="failure")
+    rc, st, js, n = run_b("nores", pd_("nores"))
+    cases.append(("folder without result.json (status.md not written = CODE FAULT), same commit", rc, n,
+                  js["classification"], "has the same commit"))
+    _prior(pd_("garbled"), "905_1", raw="{not json")
+    rc, st, js, n = run_b("garbled", pd_("garbled"))
+    cases.append(("unreadable earlier result.json", rc, n, js["classification"], "result.json unreadable"))
+    rc, st, js, n = run_b("todayflag", pd_("empty"), today_flag=True)
+    cases.append(("--today on Actions (S2)", rc, n, js["classification"], "--today was given on GitHub Actions"))
+    bad = [c for c in cases if not (c[1] == 1 and c[2] == 0 and c[3].startswith(C.REFUSED + ": ") and c[4] in c[3])]
+    check("K12 M2 (b) / S2 REFUSED before any download (exit 1, no verdict, nothing fetched): %s" % "; ".join(
+        c[0] for c in cases), not bad and len(cases) == 10, bad)
+    # allowed second run: one CODE FAULT run with another commit; its gate table printed beside this run's
+    first = C.check_d6(dict(cand, **{"2026-12": 3.45}), ref, "2026-12")
+    _prior(pd_("fixed"), "906_1", C.CODE_FAULT + ": exception X" + C.AFTER_VERDICT, commit="old1", check=first)
+    _prior(pd_("fixed"), "907_1", C.REFUSED + ": run attempt 2", commit="old1")
+    _prior(pd_("fixed"), "908_1", None, commit="old1", outcome="skipped")
+    rc, st, js, n = run_b("fixed", pd_("fixed"))
+    check("K12 M2 (b) one earlier CODE FAULT run with another commit (a REFUSED run and a run whose Check step never "
+          "started are not runs): the second run goes ahead and prints the first run's table beside its own (same: yes)",
+          rc == 0 and n == 2 and "## Verdict: PASS" in st and [p["folder"] for p in js["prior_runs"]] == ["906_1"] and
+          "same table and verdict: yes" in st and "first run 906_1, verdict PASS" in st, (js["classification"], st[:300]))
+    # S2 through d2_check's entry point: GITHUB_ACTIONS = true and --today -> REFUSED, nothing downloaded
+    rp = os.path.join(tmp, "s2_ref.csv")
+    RT.write_monthly(rp, ref)
+    o_get = RT.get
+    n0 = len(calls)
+    RT.get = counting
+    env0 = {k: os.environ.get(k) for k in ("GITHUB_ACTIONS", "GITHUB_RUN_ATTEMPT")}
+    os.environ["GITHUB_ACTIONS"] = "true"
+    os.environ["GITHUB_RUN_ATTEMPT"] = "1"
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = DC.main([os.path.join(tmp, "s2_main"), "--ref-gb", rp, "--today", "2026-12-15", "--mode", "d6",
+                          "--prior", pd_("empty")])
+    finally:
+        RT.get = o_get
+        for k, v in env0.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    js = json.load(open(os.path.join(tmp, "s2_main", "result.json")))
+    check("K12 S2 d2_check.py mode d6 with --today on GitHub Actions: REFUSED, exit 1, nothing downloaded",
+          rc == 1 and len(calls) == n0 and js["classification"].startswith(C.REFUSED) and "--today" in
+          js["classification"], js.get("classification"))
+    # S1: classification wording
+    rc, st, js, _o = _run_check(tmp, "s1_latest", getter_for(arch, latest, fail=("latest",)), ref)
+    check("K12 S1 (and S4 / P21) the latest file fails alone beside a computed verdict: 'completed: the verdict stands "
+          "(no code fault); latest file not read: HTTPError 404'", rc == 0 and "## Verdict: PASS" in st and
+          js["classification"] == "completed: the verdict stands (no code fault); latest file not read: HTTPError 404",
+          js.get("classification"))
+    nocol = {1: {1: "OIS spot curve"}, 4: {1: "maturity", 2: 1 / 12, 3: 2 / 12, 4: 0.5, 5: 1.0, 6: 2.0}}
+    for k, (d, v) in enumerate(sorted((month_end(m), x) for m, x in cand.items() if m > "2024-12")):
+        nocol[6 + k] = {1: float((d - RT.XL_EPOCH).days), 2: v, 3: v, 4: v, 5: v, 6: v}
+    arch0 = _broken_arch(arch, "none")
+    zi = zipfile.ZipFile(io.BytesIO(arch0))
+    files = {n_: zi.read(n_) for n_ in zi.namelist()}
+    files["OIS month end data_2025 to present.xlsx"] = D2S.make_xlsx([("3. spot, short end", nocol)])
+    rc, st, js, _o = _run_check(tmp, "s1_zero", getter_for(D2S.make_zip(files), latest), ref)
+    check("K12 S1 a workbook read with 0 days (no 3-month column) is named in the classification line",
+          rc == 0 and "a workbook read with 0 days (archive OIS month end data_2025 to present.xlsx)" in
+          js["classification"] and "FAIL (overlap incomplete" in st, js.get("classification"))
+    # S3 and M2 (a): the workflow
+    a = open(os.path.join(ROOT, ".github", "workflows", "gm_d2_check.yml")).read()
+    st_ = _wf_steps()
+    names = list(st_)
+    res_ = st_["Result"]["run"]
+    check("K12 M2 (a) / S3 gm_d2_check.yml: 'Earlier runs' (branch gm-d2-check, read only) before 'Check'; Check passes "
+          "--prior prior/d6 and --run-attempt; Result appends (push without -f, folder d6/<run id>_<attempt>/, commit "
+          "and Check outcome recorded); the reference commit must be the pin 264d0a2...",
+          names.index("Earlier runs") < names.index("Check") < names.index("Result") and
+          "--prior prior/d6 --run-attempt \"${{ github.run_attempt }}\"" in st_["Check"]["run"] and
+          not [ln for ln in a.splitlines() if "git" in ln and "push" in ln and (" -f" in ln or "--force" in ln)] and
+          "HEAD:gm-d2-check" in res_ and
+          'res/d6/${{ github.run_id }}_${{ github.run_attempt }}' in res_ and "check_outcome.txt" in res_ and
+          '[ "$(cat ref_commit.txt)" = 264d0a2cc2f74d02264b30a52d5e8f0950db9cca ]' in a and
+          st_["Check"].get("id") == "check", names)
+    # M2 (a) simulated on a local bare repository: two runs keep both folders and the earlier history
+    bare = os.path.join(tmp, "d2remote.git")
+    subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
+    seed = os.path.join(tmp, "d2seed")
+    os.makedirs(seed)
+    open(os.path.join(seed, "status.md"), "w").write("# run 4 (probe)\n")
+    g = ["git", "-C", seed, "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", "-b", "gm-d2-check", seed], check=True)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "run 4"], check=True)
+    subprocess.run(g + ["push", "-q", bare, "gm-d2-check"], check=True, capture_output=True)
+    r1 = _wf_sim(tmp, "a", bare, "101", status="# first\n")
+    r2 = _wf_sim(tmp, "b", bare, "102", status="# second\n", outcome="success", cls="completed: x")
+    chk = os.path.join(tmp, "d2check_clone")
+    subprocess.run(["git", "clone", "-q", "--branch", "gm-d2-check", bare, chk], check=True)
+    log = subprocess.run(["git", "-C", chk, "log", "--format=%s"], capture_output=True, text=True).stdout.split("\n")
+    ok = (r1[:2] == (0, 0) and r2[:2] == (0, 0) and r1[2] == [] and r2[2] == ["101_1"] and
+          open(os.path.join(chk, "d6", "101_1", "status.md")).read() == "# first\n" and
+          open(os.path.join(chk, "d6", "102_1", "status.md")).read() == "# second\n" and
+          open(os.path.join(chk, "status.md")).read() == "# second\n" and
+          open(os.path.join(chk, "d6", "101_1", "commit.txt")).read().strip() == "sha101" and
+          open(os.path.join(chk, "d6", "102_1", "check_outcome.txt")).read().strip() == "success" and
+          [x for x in log if x][-1] == "run 4" and len([x for x in log if x]) == 3)
+    check("K12 M2 (a) the workflow's scripts on a local bare repository (bash -eo pipefail): the second run sees the "
+          "first in prior/d6; both runs' folders and the earlier history stay on gm-d2-check (no force-push); top-level "
+          "status.md = the latest run", ok, (r1, r2, log))
+    bare2 = os.path.join(tmp, "d2remote_new.git")
+    subprocess.run(["git", "init", "-q", "--bare", bare2], check=True)
+    r3 = _wf_sim(tmp, "c", bare2, "103")
+    has = subprocess.run(["git", "-C", bare2, "ls-tree", "-r", "--name-only", "gm-d2-check"], capture_output=True,
+                         text=True).stdout.split()
+    check("K12 M2 (a) without the branch the first run creates it (d6/103_1/ holds status.md, result.json, commit.txt, "
+          "check_outcome.txt)", r3[:2] == (0, 0) and r3[2] == [] and "d6/103_1/result.json" in has and
+          "d6/103_1/commit.txt" in has and "status.md" in has, (r3, has))
+    # M3 / S5: a provisional M never reaches a real run; no decision published since switch-on
+    from tools.gm_live import record as RC
+    from tools.gm_live import week as WK
+    lj = os.path.join(tmp, "m3_latest.json")
+    json.dump({"decision_month": "2026-11", "tool": "gm_live-2.5.2-d4"}, open(lj, "w"))
+    nowhere = os.path.join(tmp, "no_such_dir")
+    sm0, D6.SPLICE_M = D6.SPLICE_M, None                         # the state before switch-on, whatever the constant
+    msgs = []
+    for fn, argv in ((RC, ["--store", nowhere, "--d5", "--d6", "--d6-latest", lj]),
+                     (WK, ["--store", nowhere, "--d6", "--d6-latest", lj])):
+        try:
+            fn.run(fn.parse_args([os.path.join(tmp, "m3_out"), "--raw", nowhere] + argv))
+            msgs.append("no refusal")
+        except Exception as e:                                   # noqa: BLE001
+            msgs.append("%s: %s" % (type(e).__name__, e))
+    check("K12 M3 record.py --d6 without --dry-run and week.py --d6 refuse while SPLICE_M is unset (ValueError naming "
+          "SPLICE_M, before anything is read)", all(m.startswith("ValueError") and "SPLICE_M" in m for m in msgs), msgs)
+    out11 = os.path.join(tmp, "m3_main")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        rcm = RC.main([out11, "--raw", nowhere, "--store", nowhere, "--d5", "--d6", "--d6-latest", lj])
+    stm = open(os.path.join(out11, "status.md")).read() if os.path.exists(os.path.join(out11, "status.md")) else ""
+    check("K12 M3 the monthly run (record.py main) with --d6 and no SPLICE_M ends ERROR - nothing written (exit 2)",
+          rcm == 2 and "ERROR - nothing written" in stm and "SPLICE_M" in stm and
+          not os.path.exists(os.path.join(out11, "ledger.csv.gz")), stm[:300])
+    D6.SPLICE_M = sm0
+    g_ = []
+    for js_, fixed, dry in (({"decision_month": "2026-12", "tool": "gm_live-2.5.2-d4"}, "2026-12", False),
+                            ({"decision_month": "2027-01", "tool": "gm_live-2.5.2-d4"}, "2026-12", True),
+                            ({"decision_month": "2026-12", "tool": "gm_live-2.6.1-d4"}, "2026-12", False),
+                            ({"decision_month": "2027-03", "tool": "gm_live-2.6.7-d4"}, "2026-12", False),
+                            ({"decision_month": "2026-11", "tool": "gm_live-2.5.2-d4"}, "2026-12", False),
+                            ({"decision_month": "2026-11", "tool": "gm_live-2.5.2-d4"}, None, True),
+                            ({"decision_month": "2026-11", "tool": "gm_live-2.5.2-d4"}, None, False)):
+        json.dump(js_, open(lj, "w"))
+        try:
+            g_.append(D6.live_guard(lj, dry_run=dry, fixed=fixed))
+        except D6.D6Error as e:
+            g_.append("refused" + (" S5" if "check S5" in str(e) else " M3" if "SPLICE_M" in str(e) else ""))
+    check("K12 S5 with SPLICE_M set, a --d6-latest naming a decision on or after SPLICE_M not written by a D6 run "
+          "(gm_live-2.6.x-d4) is refused (dry run too); a D6 run's latest.json or an earlier decision passes; unset: "
+          "the dry run passes, a real run is refused (M3)",
+          g_ == ["refused S5", "refused S5", "2026-12", "2026-12", "2026-12", None, "refused M3"], g_)
+    json.dump({"decision_month": "2026-12", "tool": "gm_live-2.5.2-d4"}, open(lj, "w"))
+    sm0, D6.SPLICE_M = D6.SPLICE_M, "2026-12"
+    try:
+        try:
+            RC.run(RC.parse_args([os.path.join(tmp, "s5_out"), "--raw", nowhere, "--store", nowhere, "--d5", "--d6",
+                                  "--d6-latest", lj]))
+            m5 = "no refusal"
+        except Exception as e:                                   # noqa: BLE001
+            m5 = "%s: %s" % (type(e).__name__, e)
+    finally:
+        D6.SPLICE_M = sm0
+    check("K12 S5 record.py refuses (before anything is read) when SPLICE_M is set and --d6-latest holds a decision "
+          "published after it by a run without D6", m5.startswith("D6Error") and "check S5" in m5, m5)
+    # S6: append refuses months before STORE_FROM
+    s6 = os.path.join(tmp, "s6_store")
+    D6.append(s6, [["2026-03", "2026-03-31", "3.1", "w"]])
+    before = open(D6.store_path(s6)).read()
+    ref6 = []
+    for m in ("2026-01", "2015-12", "26-03"):
+        try:
+            D6.append(s6, [[m, "2026-01-30", "3.0", "w"]])
+            ref6.append(None)
+        except D6.D6Error:
+            ref6.append(m)
+    check("K12 S6 d6 append refuses a month before STORE_FROM (2026-02) or not a month; the file is unchanged",
+          ref6 == ["2026-01", "2015-12", "26-03"] and open(D6.store_path(s6)).read() == before, ref6)
+    D6.write_list(os.path.join(tmp, "s6_list.csv"), [["2026-01", "2026-01-30", "3.0", "w"]])
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc_cli = D6.main(["append", s6, os.path.join(tmp, "s6_list.csv")])
+    check("K12 S6 the CLI `d6 append` with a month before 2026-02 exits 2 (ERROR), store unchanged",
+          rc_cli == 2 and open(D6.store_path(s6)).read() == before, rc_cli)
+
+
 def run(check):
     tmp = tempfile.mkdtemp(prefix="gm_d6_")
     try:
@@ -876,6 +1271,7 @@ def run(check):
         k9(check)
         k10(check)
         k11(check, tmp)
+        k12(check, tmp)
         if os.environ.get("GM_D6_QUICK"):
             check("R1-R3 SKIP (GM_D6_QUICK set)", True)
         else:

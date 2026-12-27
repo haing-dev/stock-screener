@@ -31,7 +31,9 @@ latest.json), unchanged, plus (entry items):
   --store and --d5) gm.panel.rate3m("GB") takes the Bank of England's 3-month OIS month-end value from month M on
   (tools/gm_live/d6.py), the three UK markets fall back per month, D5 gains series (g), the months to append to
   rates/boe_ois3m_GB.csv go to OUT_DIR/d6_append.csv (dry run: d6_would_store.csv) and health flag gb_rate comes from
-  D6. Without --d6 every output is what the run without it writes (tests/gm_d6_smoke.py).
+  D6. A --d6 run without --dry-run refuses while SPLICE_M is unset (code check M3), and any --d6 run refuses when
+  --d6-latest names a decision on or after SPLICE_M that no D6 run wrote (S5). Without --d6 every output is what the
+  run without it writes (tests/gm_d6_smoke.py).
 Exit 0 when the run finished (also when a gate failed: the returns are then recorded "held, not verified"), 2 on an
 error. changes.json says what changed (the workflow pushes only what changed).
 """
@@ -60,7 +62,7 @@ VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate ad
 D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
 #                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
 D5_VERSION = "gm_live-2.5.2-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.2: recheck R1; 2.5.1: check S1, M1
-D6_VERSION = "gm_live-2.6.0-d4"   # used ONLY with --d6 (data entry D6; needs --store and --d5; ends in -d4 as D5's)
+D6_VERSION = "gm_live-2.6.1-d4"   # 2.6.1: code check M3 / S5 refusals; used ONLY with --d6 (data entry D6; needs --store and --d5; ends in -d4 as D5's)
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -1012,6 +1014,14 @@ def run(args):
         raise ValueError("--d5 is for runs with --store (data entry D5 builds on D4)")
     if args.d6 and not (args.store and args.d5):
         raise ValueError("--d6 is for runs with --store and --d5 (data entry D6 item 9)")
+    if args.d6 and not args.dry_run:                             # D6 code check M3: a provisional M never reaches a real run
+        from . import d6 as D6
+        if D6.SPLICE_M is None:
+            raise ValueError("--d6 without --dry-run needs SPLICE_M, set only by the switch-on commit (data entry D6 item "
+                             "11 (f)); before it only the dry run may take M from --d6-latest")
+    if args.d6:                                                  # D6 code check S5: no decision published since switch-on
+        from . import d6 as D6
+        D6.live_guard(args.d6_latest, dry_run=bool(args.dry_run))
     tool = D6_VERSION if args.d6 else D5_VERSION if args.d5 else D4_VERSION if args.store else VERSION
     dry = bool(args.dry_run)
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
