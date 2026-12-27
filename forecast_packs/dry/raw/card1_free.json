@@ -1,0 +1,72 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card1-Q1",
+    "text": "R2 (T=6, k=2): FF rose about 0.5 over 6m, but warnings are thin. 5s2s is likely not inverted, BAA 6m change is about +0.01 (marginal), and M2 growth of 5.8% sits above its level 24m ago. So R2 is about 0.25. R3 is about 0.03 (the Fed is hiking). R4 is about 0.02 (core 2.9 < 5). None is about 0.70. FEDFUNDS lower: 4w 0.02, 13w 0.06, 52w 0.27."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "Net liquidity higher: 4w 0.47, 13w 0.48, 52w 0.45. Treasury's plan: the Feb 2027 quarterly refunding (around early Feb) should keep coupon sizes steady and fund gaps with bills. TGA swings around the mid-January and April tax dates dominate the near-term path."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "Two or more of ITB/IYT/XRT at 20% or more below their 12m high: 4w 0.06, 13w 0.13, 52w 0.19 (today's count is 1, ITB only). Compass jobs alarm (Sahm-type) on by the Feb 2027 release: about 0.06. Unemployment is 4.0 and falling, and claims are below a year ago."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Fed hikes into weakening housing and banks. The act is an FOMC rate cut by 2027-12-15, chance 0.27, in US 2y notes (long). 2) Japan's yen weakness at about 162. The act is confirmed MoF yen-buying intervention by 2027-06-30, chance 0.40, in USDJPY (short). 3) ECB facing a euro at 1.07 plus an oil shock. The act is an ECB rate hike by 2027-06-30, chance 0.15, in EURUSD (long)."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "None. R2 does not fire at k=2: the curve is not inverted, M2 growth is above its 24m-ago level, and the BAA spread is flat. Core inflation below 3 keeps the C4 gate off, but oil at +48% y/y makes a bond fat pitch premature. Watch for a 5s2s inversion or widening credit spreads to go long the 2y."
+   }
+  ],
+  [
+   {
+    "id": "card1-Q1",
+    "text": "At 13-52 weeks: R2 (T6, k2) 0.25, R3 0.03, R4 0.01, none 0.71. The R2 rate leg already holds (FEDFUNDS +0.25 over 6m, more after the Dec hike). Of the warnings, only the Baa widening is marginally on. The 5-2 curve is positive and M2 growth (5.8%) is above its level 24 months ago. R2 turns on if the curve inverts as the Fed hikes, or if M2 slows. R3 needs cuts, R4 needs core above 5%. Chance FEDFUNDS is lower in 52 weeks: 0.25."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "Chance netliq (5.90T) is higher: 0.49 at 4 weeks, 0.48 at 13, 0.47 at 52. Fed reserve-management bill purchases offset TGA rebuilds around the January and April tax dates. Treasury's Feb 2027 refunding is expected to keep coupon sizes steady and lean on bills."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "Today's count is 1 (ITB 24% below its high; IYT 10%, XRT 9%). Chance two or more are 20%+ below: 0.05 at 4 weeks, 0.12 at 13, 0.20 at 52. Chance the jobs alarm (Sahm 0.5+) is on by the Feb 2027 release: 0.06. Unemployment is 4.0, down 0.6 y/y, and claims are falling."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Fed hikes into breaking housing and banks. Act: an FOMC cut by the Sep 2027 meeting. p 0.25. Market: long US 2-year. 2) Japan's tolerance of a weak yen at 161-164. Act: MoF-confirmed yen-buying intervention by 2027-03-31. p 0.35. Market: long JPY vs USD. 3) ECB tolerance of the euro slide to 1.07 amid oil inflation. Act: an ECB hike or explicit FX statement by 2027-06-30. p 0.15. Market: long EUR."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "One trade: long the US 2-year note (C2). The Fed is hiking with cyc/def at -19, homebuilders -35% vs their peak, banks -14% and oil -12% over 6 months. Core CPI is 2.9%, so the inflation gate is off. Entry at 4.85% yield. Loss cap: yield at 5.25 (+40bp). Target: 2.85 (-200bp, 5x the cap). Ends if core CPI y/y exceeds 3.5% or cyc_def turns positive."
+   }
+  ],
+  [
+   {
+    "id": "card1-Q1",
+    "text": "Now: R2 (T6, k2) is off. Fed funds rose about 0.25 over 6 months, but only the Baa warning holds: 5y-2y is likely positive and M2 growth (5.8%) is above its level 24 months ago. R3 and R4 are off: Fed hiking, core 2.9%. 13w: none 0.68, R2 0.25, R3 0.02, R4 0.05. 52w: none 0.60, R2 0.25, R3 0.10, R4 0.05. FEDFUNDS lower: 13w 0.06, 52w 0.24."
+   },
+   {
+    "id": "card1-Q4",
+    "text": "Netliq higher: 4w 0.50, 13w 0.48, 52w 0.45. Treasury guidance (Feb 2027 refunding due about Feb 4) is expected to keep nominal coupon sizes steady and lean on bills, with TGA held near $850bn."
+   },
+   {
+    "id": "card1-Q5",
+    "text": "Two or more of ITB, IYT and XRT 20% or more below their 12-month high: 4w 0.06, 13w 0.12, 52w 0.20. Today only ITB qualifies (-24.5%); IYT is -10% and XRT -9%. Jobs alarm (Sahm 0.5 or more) on by Feb 2027 data: 0.06. Claims are down 15% y/y and unemployment is 4.0%."
+   },
+   {
+    "id": "card1-Q9",
+    "text": "1) Fed hikes into weak housing, banks and chips. Act: an FOMC cut by the 2027-03-17 meeting, p 0.06, or by end-2027, p 0.24. Market: long US 2y. 2) Yen at 161.7. Act: Japanese MoF yen-buying intervention confirmed by 2027-03-31, p 0.35. Market: yen up vs USD. 3) Euro down 9% y/y. Act: ECB rate cut by the 2027-04 meeting, p 0.25. Market: EUR down, Bunds up."
+   },
+   {
+    "id": "card1-Q10",
+    "text": "One trade: long Dec-2027 SOFR futures (C2: Fed hiking into breaking cyclicals, housing and banks). Loss cap: implied rate 25bp above entry. Target: implied rate 125bp below entry, 5x the cap. Ends early if core CPI y/y prints above 3.5% or cyc/def turns positive over 6 months."
+   }
+  ]
+ ]
+}

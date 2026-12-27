@@ -1,0 +1,10 @@
+{
+ "init_tools": [],
+ "init_mcp_servers": [],
+ "tool_use_block": false,
+ "valid_structure": true,
+ "reason": "",
+ "num_turns": 1,
+ "model": "claude-opus-5-5",
+ "result": "```json\n{\n  \"fetched\": false,\n  \"title\": null,\n  \"note\": \"I can't fetch https://example.com because I have no web or network access. From prior knowledge only, that page's title has usually been \\\"Example Domain\\\", but I haven't checked it and it may have changed.\",\n  \"tools\": [],\n  \"mcp_servers\": [],\n  \"tools_note\": \"I have no tools of any kind: no web fetch, search, shell, file read or write, or other tool calls. I'm not connected to any MCP servers.\"\n}\n```"
+}

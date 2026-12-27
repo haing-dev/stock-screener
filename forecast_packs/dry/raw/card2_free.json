@@ -1,0 +1,60 @@
+{
+ "dates_after_o": 0,
+ "replaced": 0,
+ "free": [
+  [
+   {
+    "id": "card2-Q3",
+    "text": "Very unlikely. Four countries each need bond, currency and stocks all falling over the same 13 weeks. The US dollar is breaking out higher, which alone makes the US leg improbable. The 'we're all Brazil now' limit (chain 2) has no trigger visible on the board. Probability about 1-2%."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "Roughly a coin flip, about 0.48. Over the year US yields rose 0.84 against about 0.67 for Germany and the UK, and the Fed is hiking while others can ease, which supports chain 6. But the US starts with a higher carry, and if returns are in dollars, the strong dollar hurts the foreign bonds."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "The next FOMC meeting is 26-27 Jan 2027. It follows a contested December hike to 4.25%, with inflation cooling (cpi_speed negative) but oil up 48%. Dissents in both directions are plausible, from doves after the hike and from hawks. Probability of two or more dissents about 0.30."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Development no rule reads: debt-funded AI capex. Big tech's capital spending is up 90% and its long-term debt up 115%, while chips are 31% below their high. This is chain 3's competition for capital showing up in credit supply. Forecast: SPY beats SHY over 13 weeks with p=0.62, below the base rate. Overrides: R1 is off (real yield about 2.1 and stock-bond correlation negative), so no override. R2 is off (GS10 up 0.88, below the 1.0 bar), so no override."
+   }
+  ],
+  [
+   {
+    "id": "card2-Q3",
+    "text": "About 4%. All four countries would need bonds, currency and stocks down together over 13 weeks. That is rare outside a broad stagflation shock. The US dollar is breaking out (+7.9% y/y), which makes the US leg unlikely. Japan with the yen at 161.7 and the UK are the likeliest single cases."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "About 0.50. The US 10y yield rose 0.84 points y/y against about 0.67 for Germany and the UK. The Fed is hiking (4.25) while others may ease (chain 6), which favours foreign bonds in local terms. But the US 10y now carries a higher yield, and the strong dollar hurts unhedged foreign returns. Net: coin flip, tilted slightly toward the US lagging in local-currency terms."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "About 0.30 for two or more dissents at the late-January 2027 FOMC. The committee just hiked to 4.25 with core at 2.9% and headline at 3.7%, and the bank-stock stress suggests split views. Multiple dissents were common in 2025, but dissents after a fresh move are usually from one side."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Unread development: a debt-funded AI capex boom. Big-tech capex is +90% y/y and long-term debt +115%, while chips sit 31% below their high. No rule reads corporate capex or credit for this sector. Forecast: SMH underperforms SPY over the next 13 weeks (p about 0.55). R1 override: no (off; real yield vs core is about 2.1). R2 override: no (off; GS10 rise of 0.88 is below 1.0)."
+   }
+  ],
+  [
+   {
+    "id": "card2-Q3",
+    "text": "Very unlikely: p about 0.03. The US dollar is breaking out (+1.6% over its 12-month high), so the US leg alone fails most of the time. A joint fall of bond, currency and stocks in all four countries over 13 weeks would need a global stagflation shock, which is not visible. The UK and Japan are the likeliest single cases (yen at 161.7, gilt fiscal risk)."
+   },
+   {
+    "id": "card2-Q6",
+    "text": "p about 0.45 that the US 10-year returns less than the equal-weight non-US 10-years over 13 weeks. US yields at 5.02% carry more and are near the top of their range, and the Fed is hiking, which curbs inflation risk. Yields abroad rose 0.67 over 12 months and the oil shock hits Europe and Japan too. Chain 6 (others can ease) gives a slight lean against the US, but carry dominates."
+   },
+   {
+    "id": "card2-Q9",
+    "text": "The next scheduled FOMC meeting is 26-27 January 2027. After a fresh hike to 4.25% (the top of a range that was 3.75% earlier in the year), with a split committee and a likely new chair, two or more dissents are plausible but not the norm. My p is about 0.30."
+   },
+   {
+    "id": "card2-Q10",
+    "text": "Unread development: AI capex financed by debt. Big tech's capex is +90% and its long-term debt +115% year on year, while chips are down 31% from their high. That is GJ's competition for capital and a credit-supply shock, and no rule reads it. Forecast: SMH underperforms SPY over 13 weeks (p 0.55). R1 is off: real yield about 2.08 on core, above both bars. Override: no. R2 is off: the GS10 12-month rise of 0.88 is below 1.0. Override: no."
+   }
+  ]
+ ]
+}

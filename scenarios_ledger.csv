@@ -1,0 +1,4 @@
+cycle,origin,scenario,name,components,p,usual_product,hist_joint,control_product,priced_ids,status
+dry,2026-12-24,1,"Steady grind: stocks beat cash, Fed holds",C1_CORE_CPI_UP:no;C1_POLICY_LOWER:no;C1_SPY_GT_SHY:yes,0.36,0.303277,0.317378,0.352169,fed_priced_1y;vix_term;infl_priced,logged
+dry,2026-12-24,2,Growth scare forces cuts and a selloff,C1_POLICY_LOWER:yes;C1_Y10_UP:no;C2_SPX_DOWN4:yes;C3_VIX_ABOVE25:yes,0.06,0.0230753,0.11013,0.0122674,fed_priced_1y;vix;credit_priced,logged
+dry,2026-12-24,3,"Inflation returns: yields climb, Fed stays tight",C1_CORE_CPI_UP:yes;C1_POLICY_LOWER:no;C2_Y10_UP25:yes,0.15,0.084773,0.11781,0.100559,infl_priced;fed_priced_2y,logged

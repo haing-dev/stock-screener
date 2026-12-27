@@ -1,0 +1,2 @@
+cycle,saturday,status,reason,origin,run_id,run_attempt,started_utc,pushed_utc,late,events_sha256,sheet_sha256,model_id,cli_version,ai_calls,discards,tokens_in,tokens_out
+dry,2026-12-26,dry,,2026-12-24,52151201898,1,2026-12-27T18:18:04Z,2026-12-27T18:24:44Z,no,44348ca37914ddd1d15a8765914902f1db443f652eff97d57509a35c1582816c,9a53f38ee720c44ffcc9456ab8ca0803ff7f8ee51850d1f0e97218a50889b8f5,claude-opus-5-5,2.1.353 (Claude Code),20,1,544917,80617

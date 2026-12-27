@@ -1,0 +1,119 @@
+[
+ {
+  "name": "Steady grind: stocks beat cash, Fed holds",
+  "story": "Jobs stay firm with unemployment near 4%, the December hike holds and no cut follows. Core inflation drifts down from 2.9% as oil keeps easing. Earnings and heavy big-tech spending carry stocks past short Treasuries despite the autumn chip sell-off.",
+  "components": [
+   [
+    "C1_CORE_CPI_UP",
+    "no"
+   ],
+   [
+    "C1_POLICY_LOWER",
+    "no"
+   ],
+   [
+    "C1_SPY_GT_SHY",
+    "yes"
+   ]
+  ],
+  "p": 0.36,
+  "priced": [
+   {
+    "id": "fed_priced_1y",
+    "sentence": "The 1-year yield sits 0.64 points above fed funds, so prices already lean toward no cuts, in line with this scenario."
+   },
+   {
+    "id": "vix_term",
+    "sentence": "Near-term implied volatility well below 3-month (0.79) prices calm now, which this scenario keeps."
+   },
+   {
+    "id": "infl_priced",
+    "sentence": "A 2.15% breakeven assumes inflation settles near target, consistent with core CPI easing."
+   }
+  ],
+  "wrong_if": "The Fed cuts by December 2027, core CPI's 12-month rise prints above 2.9%, or SPY's total return trails SHY.",
+  "assets": [
+   "SPY",
+   "SHY",
+   "XLK"
+  ]
+ },
+ {
+  "name": "Growth scare forces cuts and a selloff",
+  "story": "Housing, banks and cyclicals keep weakening. Layoffs rise, credit spreads widen, stocks fall at least 4% and the VIX tops 25. The Fed reverses its hike and cuts, pulling the 10-year yield below today's 5%.",
+  "components": [
+   [
+    "C1_POLICY_LOWER",
+    "yes"
+   ],
+   [
+    "C1_Y10_UP",
+    "no"
+   ],
+   [
+    "C2_SPX_DOWN4",
+    "yes"
+   ],
+   [
+    "C3_VIX_ABOVE25",
+    "yes"
+   ]
+  ],
+  "p": 0.06,
+  "priced": [
+   {
+    "id": "fed_priced_1y",
+    "sentence": "Rates markets price hikes, not cuts, against a Fed easing path."
+   },
+   {
+    "id": "vix",
+    "sentence": "A VIX near 15 assumes no stress spike of the size this scenario needs."
+   },
+   {
+    "id": "credit_priced",
+    "sentence": "Thin credit pay per unit of stock risk leaves little cushion for spreads widening in a slowdown."
+   }
+  ],
+  "wrong_if": "The S&P 500 holds within 4% of 7431 into December 2027, the VIX never closes above 25, or the Fed keeps its rate at 4.25% or higher.",
+  "assets": [
+   "KBE",
+   "ITB",
+   "TLT"
+  ]
+ },
+ {
+  "name": "Inflation returns: yields climb, Fed stays tight",
+  "story": "Oil and a firm job market push core inflation back up. Bond buyers demand more and the 10-year rises at least a quarter point above 5%. The Fed refuses to cut, which squeezes long bonds, home builders and rate-sensitive stocks.",
+  "components": [
+   [
+    "C1_CORE_CPI_UP",
+    "yes"
+   ],
+   [
+    "C1_POLICY_LOWER",
+    "no"
+   ],
+   [
+    "C2_Y10_UP25",
+    "yes"
+   ]
+  ],
+  "p": 0.15,
+  "priced": [
+   {
+    "id": "infl_priced",
+    "sentence": "A 2.15% 10-year breakeven assumes inflation stays contained, which this scenario breaks."
+   },
+   {
+    "id": "fed_priced_2y",
+    "sentence": "The 2-year at 0.8 points over fed funds prices some tightening, but not a long higher-for-longer stretch with rising core inflation."
+   }
+  ],
+  "wrong_if": "The 10-year yield ends below 5.27% in December 2027, core CPI's 12-month rise falls under 2.89%, or the Fed cuts.",
+  "assets": [
+   "TLT",
+   "ITB",
+   "IYR"
+  ]
+ }
+]
