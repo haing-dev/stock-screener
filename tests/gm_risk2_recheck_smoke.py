@@ -114,6 +114,7 @@ def part_payload(check, J):
         check("pin %s = registered %s and = the payload's sha256" % (rel, want[:16]),
               pins[rel] == want and J.PAYLOAD_SHA[rel] == want)
     check("the committed GATE R csv in the repository has the pinned sha256", sha(GATE_R_REPO) == J.GATE_R_SHA)
+    check("the job names gm_risk2_v2.txt by the repository file's sha256", sha(REPORT_TXT) == J.REPORT_FILE_SHA)
     check("RISK2 hash pinned 3c0890a465 = the repository's risk2.RISK2 hash; incumbent 77374d7bef = A1_INCUMBENT's",
           J.RISK2_HASH == "3c0890a465" == CF.cfg_hash(R2.RISK2) and J.INC_HASH == "77374d7bef" ==
           CF.cfg_hash(CF.A1_INCUMBENT))

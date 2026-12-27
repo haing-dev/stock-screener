@@ -84,7 +84,7 @@ GATE_R_SHA = "40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036"
 GATE_R_REL = "ref/risk2_net_2011-01_2026-09.csv"
 FREEZE_NAME = "FREEZE_2026-11-28.json"
 FREEZE_SHA = "e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e"
-REPORT_SHA = "the report as committed in ceaa958 (tools/bbgq/results/gm_risk2_v2.txt)"
+REPORT_FILE_SHA = "af9501673a231e4dd6b303d4aad8907a661b0ed67ebaafc65f5767873af5a6f1"   # tools/bbgq/results/gm_risk2_v2.txt as committed (ceaa958)
 CSV_TOL = 1e-10                         # MUST 1
 GROSS_LIMIT = 5.0                       # the 5x limit (entry item 6 (ii))
 CUT_TOL = 1e-9                          # final own-weighted gross within 1e-9 of 5.0 = cut
@@ -760,9 +760,16 @@ class Job:
           "%s..%s); gm_risk2_v2.txt's figure beside the recomputed figure, to its printed digits" % DESIGN)
         o("=" * 100)
         for k, want, got, ok in rows:
-            tag = "MUST 1" if k in MUST1_KEYS else "also "
+            tag = "MUST 1" if k in MUST1_KEYS else "also  "
             o("%s %-48s | gm_risk2_v2 %-60s | recomputed %-60s | %s" % (tag, key_txt(k), want, got,
                                                                        "PASS" if ok else "DIFFERS"))
+        from gm import book as B
+        for lab in BOOKS:
+            gc = cfgs[lab].get("gross_cap", B.GROSS_CAP)
+            info[("gross limit of the config", lab)] = "%s (the measure counts a month cut at a final own-weighted " \
+                "gross of %.1f; a config limit other than 5.0 would make (ii) not the registered measure)" % (gc, GROSS_LIMIT)
+            if float(gc) != GROSS_LIMIT:
+                meth[("config gross limit = 5.0", lab)] = (False, "the config's limit is %s" % gc)
         for k, txt in info.items():
             if isinstance(k, tuple):
                 o("INFO  %-48s | %s" % (key_txt(k), txt))
@@ -793,9 +800,10 @@ class Job:
     # ---- main
     def run(self):
         o = self.out
-        o("=== %s === %s | started %s UTC | checks gm_risk2_v2 (report %s) | writes nothing but this report | RUNNING "
-          "COUNT of rule changes made after a result: %d (unchanged by this check)" % (
-              JOB, JOB_VERSION, self.start.strftime("%Y-%m-%d %H:%M:%S"), REPORT_SHA, RUNNING_COUNT))
+        o("=== %s === %s | started %s UTC | checks gm_risk2_v2 (its figures as printed in tools/bbgq/results/"
+          "gm_risk2_v2.txt, sha256 %s) | writes nothing but this report | RUNNING COUNT of rule changes made after a "
+          "result: %d (unchanged by this check)" % (JOB, JOB_VERSION, self.start.strftime("%Y-%m-%d %H:%M:%S"),
+                                                     REPORT_FILE_SHA, RUNNING_COUNT))
         try:
             self.materialize()
             self.platform()
