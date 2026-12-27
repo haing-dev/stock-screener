@@ -374,15 +374,33 @@ def views_score_line(vrows, now):
                 len(months), months[0], months[-1], d6, d12))
 
 
-def collect(led, log=print, close=(), near=(), now=None):
+def read_board(a, now, log=print):
+    """4.20 item 9 (R5): this run's board as the data sheet shows it = sheet.board_block on the raw store, cut at the
+    run's UTC date (the same function and rules as the sheet's board block). None without a raw store or when the
+    board cannot be computed (the read then says so by the token board_note)."""
+    if not a.raw or a.no_board:
+        log("read: no board (no raw store given, or --no-board)")
+        return None
+    o = now.date()
+    try:
+        b = board_fn_real(a.raw)(o)
+    except Exception as e:  # noqa: BLE001
+        log("read: board not computed (%s: %s)" % (type(e).__name__, e))
+        return None
+    b = dict(b)
+    b["asof"] = o.isoformat()
+    return b
+
+
+def collect(led, log=print, close=(), near=(), now=None, board=None):
     """Facts for the read's pack from the files the run holds. close / near: from situations_ledger.close_and_near on
-    the weekly board's full-grid scores (when the raw store is given)."""
+    the weekly board's full-grid scores (when the raw store is given). board: read_board() (R5) or None."""
     draft = json.load(open(DRAFT))
     hist = json.load(open(HISTORY)) if os.path.exists(HISTORY) else {}
     names = {s["id"]: s for s in draft["situations"]}
     rows = led.rows("situations_ledger.csv")
     weeks = sorted({r["week"] for r in rows})
-    f = {"situations": [], "scoreboard": [], "changed": [], "changes_pending": list(near)}
+    f = {"situations": [], "scoreboard": [], "changed": [], "changes_pending": list(near), "board": board}
     if weeks:
         cur = [r for r in rows if r["week"] == weeks[-1] and r["situation"] in names]
         for r in cur:
@@ -473,7 +491,7 @@ def step_read(a, led, log):
         from . import situations_ledger as SL
         month = json.load(open(a.board_history or BOARD_HISTORY))["months"][-1]
         close, near = SL.close_and_near(VI.full_grid(a.raw)["S"], month)
-    facts = collect(led, log, close, near, now=now)
+    facts = collect(led, log, close, near, now=now, board=read_board(a, now, log))
     pk = RD.build_pack(facts)
     res = RD.run(pk)
     with led.transaction():

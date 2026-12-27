@@ -1,4 +1,4 @@
-"""MONITOR_PROTOCOL part 4 (monitor-3.0.0; code forecasts-1.1.0) smoke test on INVENTED data and a FAKE model command only.
+"""MONITOR_PROTOCOL part 4 (monitor-3.0.0; code forecasts-1.1.1) smoke test on INVENTED data and a FAKE model command only.
 Prints FORECASTS SMOKE OK when every check passes.
 
     python3 tests/forecasts_smoke.py
@@ -1214,6 +1214,144 @@ def t_scenario_skip():
     shutil.rmtree(d)
 
 
+# ================================================================== forecasts-1.1.1: recheck R5-R8 (08c0347)
+def _board12():
+    """An invented board in the shape of sheet.board_block: 12 groups (one without a score) and tiles of every class
+    (C and L must never reach the pack)."""
+    from macro.monitor import registry as MR
+    gs = {g: (None if k == 3 else 40 + k) for k, g in enumerate(MR.GROUP_IDS)}
+    tiles = [{"id": "curve", "name": "Yield curve", "what": "10y minus 3m", "value": -0.42, "unit": "pt", "score": 81,
+              "fifth": 5, "data_month": "2026-12", "age": 0, "group": "growth", "cls": "A"},
+             {"id": "skew", "name": "Skew index", "what": "Cboe SKEW", "value": 141.2, "unit": "", "score": 63,
+              "fifth": 4, "data_month": "2026-12", "age": 0, "group": "priced", "cls": "B"},
+             {"id": "est", "name": "Estimate", "what": "w", "value": 7.0, "unit": "", "score": 50, "fifth": 3,
+              "data_month": "2026-12", "age": 0, "group": "growth", "cls": "C"},
+             {"id": "lic", "name": "Licensed", "what": "w", "value": 9.0, "unit": "", "score": 10, "fifth": 1,
+              "data_month": "2026-12", "age": 0, "group": "priced", "cls": "L"}]
+    return {"tiles": tiles, "group_scores": gs, "asof": "2027-01-09"}
+
+
+def t_recheck_r5():
+    print("recheck R5: the read pack carries the board as the sheet shows it (4.20 item 9, 4.11 item 2)")
+    import argparse
+    from macro.forecasts import run as RUN
+    from macro.monitor import registry as MR
+    b = _board12()
+    f = {"views": {"month": "2026-12", "lean": [{"dir": "up", "item": "US"}], "split": []},
+         "scoreboard": [{"what": "forecasts", "line": "no look read yet", "behind": False}], "board": b}
+    pk = RD.build_pack(f)
+    bt = {k for k in pk.tokens if k.startswith("board_")}
+    want = {"board_asof"} | {"board_group_%s" % g for g in MR.GROUP_IDS} | {
+        "board_tile_%s%s" % (i, suf) for i in ("curve", "skew") for suf in ("", "_value", "_score", "_fifth", "_month")}
+    check("R5: the pack carries the 12 group scores and the class A-B tiles as tokens, and no other board figure",
+          bt == want and set(pk.board) == want and sorted(RD.pack_json(pk)["board_tokens"]) == sorted(want),
+          sorted(bt ^ want))
+    check("R5: token values are the sheet's figures (group score, 'n/a', tile score, value with unit, data month)",
+          pk.tokens["board_group_%s" % MR.GROUP_IDS[0]] == "40" and pk.tokens["board_group_%s" % MR.GROUP_IDS[3]] == "n/a"
+          and pk.tokens["board_tile_curve_score"] == "81" and pk.tokens["board_tile_curve_value"] == "-0.42 pt" and
+          pk.tokens["board_tile_skew_month"] == "2026-12" and "score 81 (fifth 5)" in pk.tokens["board_tile_curve"])
+    check("R5: no class C or L tile and no figure of one enters the pack",
+          not any("est" in k.split("_") or "lic" in k.split("_") for k in pk.tokens) and
+          "7.0" not in json.dumps(pk.tokens) and "9.0" not in json.dumps(pk.tokens))
+    txt = RD.script_text(pk)
+    check("R5: the script-written fallback passes the script check with the board tokens in the pack",
+          RD.check_text(txt, pk, writer=False) == [], RD.check_text(txt, pk, writer=False))
+    b1 = pk.blocks[1]
+    use = txt.replace(b1, b1 + " The growth group reads {{board_group_growth}} and the curve tile scores "
+                                "{{board_tile_curve_score}} on the board of {{board_asof}}.", 1)
+    check("R5: a text that writes board figures as tokens passes the number check", RD.check_text(use, pk, writer=False)
+          == [], RD.check_text(use, pk, writer=False))
+    check("R5: a board figure written as a bare number is refused (digit outside a token)", any(
+        "digit" in x for x in RD.check_text(use.replace("{{board_tile_curve_score}}", "81"), pk, writer=False)))
+    check("R5: a board figure that is not in the pack (class C tile, other board figure) is refused", all(any(
+        "not in the pack" in x for x in RD.check_text(use.replace("{{board_tile_curve_score}}", "{{%s}}" % n), pk,
+                                                      writer=False)) for n in ("board_tile_est_score", "board_g_growth")))
+    check("R5: the filled text shows the board's figures", "reads 40 and the curve tile scores 81 on the board of "
+          "2027-01-09" in RD.fill(use, pk))
+    pk0 = RD.build_pack({"scoreboard": []})
+    check("R5: without a board the pack says so by one token (board_note) and the fallback still passes",
+          [k for k in pk0.tokens if k.startswith("board_")] == ["board_note"] and
+          RD.check_text(RD.script_text(pk0), pk0, writer=False) == [])
+    d = tempfile.mkdtemp()
+    stub_env("checkfail", d)
+    res = RD.run(pk)
+    check("R5: the fallback read is checked and recorded with the board tokens in the pack",
+          res["source"].startswith("script") and res["record"].get("fallback_check") == [], res["record"].get(
+              "fallback_check"))
+    # the run's own step: board computed by the sheet's function, carried into reads/<month>.json
+    saved = (RUN.board_fn_real,)
+    import macro.views.inputs as VI
+    from macro.forecasts import situations_ledger as SLm
+    saved_vi, saved_cn = VI.full_grid, SLm.close_and_near
+    seen = []
+    try:
+        RUN.board_fn_real = lambda raw: (lambda o: (seen.append((raw, o)), {k: v for k, v in b.items() if k != "asof"})[1])
+        VI.full_grid = lambda raw, cut=None: {"S": None}
+        SLm.close_and_near = lambda S, month, sits=None: (set(), [])
+        nb = RUN.read_board(argparse.Namespace(raw="RAWDIR", no_board=False), dt.datetime(2027, 1, 9, 14, 0), log=lambda *x: None)
+        check("R5: read_board uses the sheet's board function at the run's date", seen == [("RAWDIR", dt.date(2027, 1, 9))]
+              and nb["asof"] == "2027-01-09" and nb["group_scores"] == b["group_scores"])
+        led_dir = os.path.join(d, "led")
+        os.makedirs(led_dir)
+        stub_env("ok", d)
+        rc = RUN.main(["read", "--ledger", led_dir, "--raw", "RAWDIR", "--now", "2027-01-09T15:00:00Z"])
+        j = json.load(open(os.path.join(led_dir, "reads", "2027-01.json")))
+        check("R5: the stored read's pack holds the board tokens (step read, end to end on the stub)",
+              rc == 0 and set(j["pack"]["board_tokens"]) == want and j["pack"]["tokens"]["board_tile_skew_score"] == "63"
+              and j["record"]["fallback_check"] == [], (rc, sorted(j["pack"].get("board_tokens", []))[:3]))
+        RUN.board_fn_real = lambda raw: (lambda o: (_ for _ in ()).throw(ValueError("broken level series")))
+        nb = RUN.read_board(argparse.Namespace(raw="RAWDIR", no_board=False), dt.datetime(2027, 1, 9), log=lambda *x: None)
+        check("R5: a board that cannot be computed gives no board (the read goes on with board_note)", nb is None)
+    finally:
+        RUN.board_fn_real = saved[0]
+        VI.full_grid, SLm.close_and_near = saved_vi, saved_cn
+    shutil.rmtree(d)
+
+
+def t_recheck_r6():
+    print("recheck R6: the writer prompt and the script check refuse the same word forms")
+    import re
+    pk = RD.build_pack({"views": {"month": "2026-12", "lean": [{"dir": "up", "item": "US"}], "split": []},
+                        "scoreboard": [{"what": "forecasts", "line": "no look read yet", "behind": False}],
+                        "board": _board12()})
+    seen_p = []
+
+    def cap(prompt, guard):
+        seen_p.append(prompt)
+        raise AI.CapReached("test")
+    RD.run(pk, run_fn=cap)
+    m = re.search(r"Do not use these\s+words[^:]*:\s*(.*?)\.\s+Block 8", seen_p[0], re.S) if seen_p else None
+    listed = [x.strip() for x in m.group(1).replace("\n", " ").split(",")] if m else []
+    refused = [x for w in RD.BANNED for x in RD.BANNED_FORMS.get(w, [w])]
+    check("R6: the writer prompt lists every form the script check refuses (bought, uncertain, bull, risk on ...)",
+          set(refused) <= set(listed) and all(x in listed for x in ("bought", "uncertain", "bull", "risk on", "won't")),
+          sorted(set(refused) - set(listed))[:6])
+    base = RD.script_text(pk)
+    check("R6: and every form the prompt lists is refused by the script check", listed and all(any(
+        "banned" in x for x in RD.check_text(base.replace("Taken together", w + " together"), pk, writer=False))
+        for w in listed), [w for w in listed if not any("banned" in x for x in RD.check_text(
+            base.replace("Taken together", w + " together"), pk, writer=False))][:5])
+
+
+def t_recheck_r7_r8():
+    print("recheck R7 (limit line) and R8 (header of the workflow to be copied)")
+    r1 = "Front-futures series (copper) jump on roll days; WTI spot is not a traded contract."
+    code = "".join(open(os.path.join(dp, x), errors="ignore").read() for dp, _d, fs in
+                   os.walk(os.path.join(ROOT, "macro", "forecasts")) for x in fs)
+    check("R7: score.LIMITS carries the R1 line; the old words (copper, cocoa) are nowhere in macro/forecasts",
+          r1 in SC.LIMITS and not any("copper, cocoa" in x for x in SC.LIMITS) and "copper, cocoa" not in code)
+    # R8: the draft workflow's header does not call itself a draft (it becomes the live file by a plain copy)
+    lines = open(os.path.join(ROOT, "macro", "forecasts", "workflows", "monitor_week.yml.part4")).read().split("\n")
+    head = []
+    for ln in lines:
+        if not ln.startswith("#"):
+            break
+        head.append(ln)
+    check("R8: the header comment holds no 'DRAFT' and no 'NOT switched on' (true after the copy)",
+          head and not any("DRAFT" in x or "not switched on" in x.lower() for x in head) and
+          any("monitor_week.yml.part4" in x for x in head))
+
+
 def main():
     t_events_hash()
     t_clock()
@@ -1233,6 +1371,9 @@ def main():
     t_workflow_security()
     t_read_pack()
     t_scenario_skip()
+    t_recheck_r5()
+    t_recheck_r6()
+    t_recheck_r7_r8()
     t_cycle_end_to_end()
     t_truncation()
     print("\n%d checks passed, %d failed" % (N_OK[0], len(FAIL)))

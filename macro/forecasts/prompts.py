@@ -109,8 +109,10 @@ as given here:
 Write blocks 1 to 8 in plain words, 30 to 150 words each; write block 9 as the single line
 "{{{{block9}}}}" (the script fills it). Write EVERY number, date or percent as a token {{{{name}}}} taken from the pack's
 "tokens" (never write a digit yourself). Quotes and record lines only by their tokens; never write a quotation mark.
+The tokens listed in the pack's "board_tokens" are this run's board as the data sheet shows it (the 12 group scores
+and the tiles of classes A and B); they are pack items like any other, to be written only as tokens.
 No call: no advice to buy, sell, hold or change anything. No sentence without a pack item behind it. Do not use these
-words: {banned}. Block 8 must name every scoreboard row the pack marks "behind" by its token and end with exactly:
+words or any of these forms of them: {banned}. Block 8 must name every scoreboard row the pack marks "behind" by its token and end with exactly:
 "{standing}"
 Reply with the nine blocks only."""
 

@@ -26,6 +26,8 @@ BANNED_FORMS = {
     "risk-on": ["risk-on", "risk on"], "risk-off": ["risk-off", "risk off"], "basis point": ["basis point", "basis points"],
     "skew": ["skew", "skews", "skewed", "skewness"], "convexity": ["convexity", "convex"],
     "tailwind": ["tailwind", "tailwinds"], "headwind": ["headwind", "headwinds"]}
+# R6 (recheck): the writer is told every form the script refuses, in the order of BANNED, each form once
+BANNED_ALL = [x for w in BANNED for x in BANNED_FORMS.get(w, [w])]
 TOKEN = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
 SCRIPT_NOTE = "written by script this month"
 
@@ -36,7 +38,7 @@ def heading(i):
 
 class Pack:
     def __init__(self):
-        self.tokens, self.blocks, self.behind, self.block9 = {}, {}, [], []
+        self.tokens, self.blocks, self.behind, self.block9, self.board = {}, {}, [], [], []
 
     def tok(self, name, value):
         name = re.sub(r"[^A-Za-z0-9_]", "_", name)
@@ -48,10 +50,47 @@ def _pct(x):
     return "n/a" if x is None else "%.0f%%" % (100 * float(x))
 
 
+def board_tokens(pk, board):
+    """4.20 item 9 (R5) / 4.11 item 2: the board as the data sheet shows it (sheet.board_block: tiles of class A or B,
+    the 12 group scores), every figure a token; no other board figure. Tokens:
+      board_asof                 the date the board was read for this run
+      board_group_<group>        group score 0-100 as on the sheet ('n/a' where the sheet has none)
+      board_tile_<id>            the tile's line as on the sheet (name, what, value and unit, score, fifth, data month,
+                                 age, group)
+      board_tile_<id>_value / _score / _fifth / _month   its parts
+    A missing board (no raw store, or the board could not be computed) gives one token, board_note. -> list of names."""
+    t = pk.tok
+    names = []
+    if not board:
+        t("board_note", "the board could not be read in this run")
+        return ["board_note"]
+    if board.get("asof") is not None:
+        t("board_asof", board["asof"])
+        names.append("board_asof")
+    for g, v in sorted((board.get("group_scores") or {}).items()):
+        n = "board_group_%s" % g
+        t(n, "n/a" if v is None else v)
+        names.append(re.sub(r"[^A-Za-z0-9_]", "_", n))
+    for x in board.get("tiles") or []:
+        if x.get("cls") not in ("A", "B"):              # classes A-B only (the sheet's rule); C and L never enter
+            continue
+        k = "board_tile_%s" % x["id"]
+        val = "%s %s" % (x.get("value"), x.get("unit", "")) if x.get("unit") else "%s" % (x.get("value"),)
+        line = "%s | %s | value %s | score %s (fifth %s) | data month %s, age %s | group %s" % (
+            x.get("name"), x.get("what"), val, x.get("score"), x.get("fifth"), x.get("data_month"), x.get("age"),
+            x.get("group"))
+        for suf, v in (("", line), ("_value", val), ("_score", x.get("score")), ("_fifth", x.get("fifth")),
+                       ("_month", x.get("data_month"))):
+            t(k + suf, v)
+            names.append(re.sub(r"[^A-Za-z0-9_]", "_", k + suf))
+    return names
+
+
 def build_pack(f):
     """f = facts (dict, see collect()). -> Pack. Every number in a block is a token."""
     pk = Pack()
     t = pk.tok
+    pk.board = board_tokens(pk, f.get("board"))       # 4.20 item 9 (R5): tokens only; no block of its own (4.11 item 3)
     # 1 views
     v = f.get("views") or {}
     lean = v.get("lean") or []
@@ -194,7 +233,16 @@ def fill(text, pk):
 
 
 def pack_json(pk):
-    return {"tokens": pk.tokens, "script_blocks": pk.blocks, "behind": pk.behind, "block9": pk.block9}
+    return {"tokens": pk.tokens, "script_blocks": pk.blocks, "behind": pk.behind, "block9": pk.block9,
+            "board_tokens": pk.board}
+
+
+def writer_prompt(pk):
+    """The writer's prompt: the fixed text of prompts.READ_WRITER with the headings, every refused word form (R6) and
+    the standing sentence, then the pack."""
+    pj = json.dumps(pack_json(pk), sort_keys=True, ensure_ascii=False)
+    return P.READ_WRITER.format(headings="\n".join(heading(i) for i in range(1, 10)), banned=", ".join(BANNED_ALL),
+                                standing=STANDING) + "\n\n=== PACK ===\n" + pj + "\n"
 
 
 def run(pk, guard_cap=AI.CAP_READ, run_fn=None):
@@ -203,8 +251,7 @@ def run(pk, guard_cap=AI.CAP_READ, run_fn=None):
     guard = AI.Guard(guard_cap)
     rec = {"writer": [], "script_check": None, "ai_check": [], "model_id": None}
     pj = json.dumps(pack_json(pk), sort_keys=True, ensure_ascii=False)
-    wprompt = P.READ_WRITER.format(headings="\n".join(heading(i) for i in range(1, 10)), banned=", ".join(BANNED),
-                                   standing=STANDING) + "\n\n=== PACK ===\n" + pj + "\n"
+    wprompt = writer_prompt(pk)
     text = None
     for _ in range(2):
         try:
@@ -222,6 +269,7 @@ def run(pk, guard_cap=AI.CAP_READ, run_fn=None):
             rec["model_id"] = AI.main_model(res)
             break
     fallback = script_text(pk)
+    rec["fallback_check"] = check_text(fallback, pk, writer=False)   # R5: the fallback passes with the board tokens in
     if text is None:
         return {"text_shown": fill(fallback, pk) + "\n" + SCRIPT_NOTE + "\n", "source": "script (writer failed)",
                 "record": rec}

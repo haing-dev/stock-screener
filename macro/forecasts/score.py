@@ -251,7 +251,7 @@ LIMITS = [
     "continuous front futures for LSEG contracts, NSA core CPI for CPILFESL, WTI spot for the LSEG front contract); 27 "
     "card questions are logged only.",
     "Usual rates come from 1990 on (later for newer series) and carry the history of those years; they are not neutral.",
-    "Front-futures series (copper, cocoa) jump on roll days; WTI spot is not a traded contract.",
+    "Front-futures series (copper) jump on roll days; WTI spot is not a traded contract.",   # 4.20 item 9 (R1)
     "Nothing checks the free text of an answer; with no tools and no connectors (4.5 item 5) a run cannot obtain data "
     "dated after o, and the model's training ends before o.",
     "The situation ledger's 200-odds checkpoint will not be reached in any useful time (4.10 item 6).",

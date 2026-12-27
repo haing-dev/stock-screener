@@ -236,6 +236,45 @@ the step's log). (2) The marker file lives in $RUNNER_TEMP for the run only. (3)
 own steps are unchanged except the added run-start step; its views step keeps its local REC_URL and job-level GH_TOKEN
 (part 3, not part 4).
 
+## After the recheck (R5-R8, forecasts-1.1.1, 2026-12-23)
+
+Source: CHECK_PART4_CODE.md, RECHECK of forecasts-1.1.0 and 4.20 (08c0347), section 8, and MONITOR_PROTOCOL 4.20
+item 9 (eda715a). Invented data and the FAKE model command only; no workflow started; nothing switched on;
+events_v1.json unchanged (sha256 44348ca3...816c), void.json unchanged, CC_F still refused. Parts 1-3 untouched.
+
+| Item | Change | Test (tests/forecasts_smoke.py) |
+|---|---|---|
+| R5 (4.20 item 9, 4.11 item 2) | read.board_tokens: the pack carries this run's board as the sheet shows it, as tokens only: board_asof (the date the board was read), board_group_&lt;group&gt; for the 12 groups ('n/a' where the sheet has no score), and for every tile of class A or B board_tile_&lt;id&gt; (the tile's sheet line: name, what, value and unit, score, fifth, data month, age, group) with its parts _value, _score, _fifth, _month. Class C and L tiles are dropped again in read.py even if a board block held one; no other board figure enters. The list of these names is the pack's "board_tokens"; the writer prompt says what they are. The board comes from run.read_board = sheet.board_block (the sheet's own function and rules) on the raw store cut at the run's UTC date; without a raw store, or if the board cannot be computed, the pack holds one token board_note ("the board could not be read in this run") and the read goes on. The number check needed no new rule: a board figure written bare is a digit outside a token, a board name not in the pack is an unknown token. The fallback is now checked too (record field fallback_check, script check without word limits) | t_recheck_r5: exact set of board tokens (12 groups, A-B tiles, nothing of C / L); token values; a writer text using board tokens passes, a bare board number and a token of a class C tile are refused; fill() shows the figures; no board -> board_note, fallback passes; RD.run fallback_check = []; read_board calls the sheet's function at the run's date; `run read` end to end on the stub stores the board tokens in reads/2027-01.json; a board that raises -> None |
+| R6 | Chosen: the PROMPT lists every form (read.BANNED_ALL = BANNED with its forms from BANNED_FORMS, in order), and the refusal stays as it is (forms, check S7). Reason: S7 was a correction the first check asked for and the recheck accepted as enforced; narrowing the refusal to BANNED would let "bull", "bought", "uncertain", "risk on" through and undo it, while telling the writer the full list costs a few words and should cut fallbacks. The prompt line reads "Do not use these words or any of these forms of them: ...". read.writer_prompt() builds the prompt (one place) | t_recheck_r6: the prompt captured from RD.run lists every refused form; every listed form is refused by the script check |
+| R7 (4.20 item 9, R1) | score.LIMITS line = 'Front-futures series (copper) jump on roll days; WTI spot is not a traded contract.' Other places with the old words: none in code (grep of the repository: only MONITOR_PROTOCOL 4.17 line itself, superseded by 4.20 item 9 and not edited here; PART4_DRAFT.md and the check file as history; card-5 spec / card text, which are words about the card, not part 4's limits). The cocoa void line in LIMITS (4.20 item 5) stays | t_recheck_r7_r8: the R1 line is in LIMITS, "copper, cocoa" appears nowhere under macro/forecasts |
+| R8 | The header of macro/forecasts/workflows/monitor_week.yml.part4 no longer says "DRAFT ... NOT switched on"; it is written to be true both now and after the plain copy over .github/workflows/monitor_week.yml: what part 4 adds, the master copy's path, and that part 4 is in force from the copy commit that also set switch_on_saturday. The live workflow was NOT touched and switch_on_saturday stays null | t_recheck_r7_r8: no 'DRAFT' / 'not switched on' in the header comment; t_soft_fail still proves the monitor job = live job + the declared additions |
+
+Tests: tests/forecasts_smoke.py 216 checks pass, 0 fail (199 at 1.1.0; the 17 new checks of t_recheck_r5, t_recheck_r6 and
+t_recheck_r7_r8 each fail on 1.1.0: R5 crashes with no board token, R6 misses bought / bull / bear ..., R7 and R8 fail
+on the old line and header); monitor_smoke, views_smoke and gm_site_smoke pass.
+
+Code version forecasts-1.1.1 (macro/forecasts/__init__.py). Files changed: macro/forecasts/read.py, run.py, score.py,
+prompts.py, __init__.py, workflows/monitor_week.yml.part4; tests/forecasts_smoke.py. The sheet (sheet-1.1.0) and the
+cycle are unchanged; the analysts' prompts are unchanged (READ_WRITER is the read's prompt only).
+
+Draft vs live workflow after this change: the draft equals the live file plus exactly the declared additions (header
+comment block replaced, workflow_dispatch input forecast_dry, monitor job outputs raw_pushed and run_start, step 'Run
+start', id rawstore and the raw_pushed echo, the forecasts job); `diff` shows no other line.
+
+Unclear / for the lead:
+- "the board (this run)": read at the run's UTC date (the read runs in the weekly run after the monitor job). A cycle in
+  the same run shows the board at its origin o (an NYSE day up to a week earlier), so the read and the sheet of that
+  cycle can differ by the readings of those days; both are "as the sheet shows it" (same function), at their own date.
+- board_asof is a date token, not a board figure; it is in the pack so the writer can name the board's date.
+- The fallback text is unchanged (4.11 item 3 fixes its blocks; none is the board), so a fallback read shows no board
+  figure; the board tokens are available to the writer only. If the lead wants the board in the fallback, that is a
+  new script sentence in a block and needs a 4.20 line.
+- Size: on the restored raw store (cut 2026-12-23) the board gives 58 tiles of classes A-B with a reading and 12 group
+  scores = 303 tokens; the read's pack grows by roughly 20-25 KB (a few thousand input tokens per writer and AI-check
+  run; within 4.14).
+- The tile em_fx (rupee) is carried as part 1 publishes it, as 4.20 item 5 says of the sheet; nothing is computed from
+  it.
+
 ## Plain summary
 
 The scoring machine for the AI forecasters is built and tested on made-up data only. It fixes each question's terms on
@@ -250,3 +289,8 @@ Fed's currency rates), the forecaster is now told "no reading" instead of being 
 questions are switched off for good, and the code refuses to touch cocoa data, because cocoa is held back for a later
 test of the strategy book. GitHub's access key now reaches only the steps that upload, and a cycle that could not be
 uploaded in time is either marked late or dropped, never uploaded quietly later. Every fix has a test on made-up data.
+
+After the recheck (forecasts-1.1.1): the monthly read can now quote the board's twelve group scores and its tiles,
+always as figures filled in from data, never typed by the AI; the AI writer is told the full list of words it may not
+use, so its text is refused less often; and the list of known limits no longer mentions cocoa, which is switched off.
+Nothing is switched on yet.
