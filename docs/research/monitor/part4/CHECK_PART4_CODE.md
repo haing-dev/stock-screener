@@ -568,3 +568,249 @@ not for the forecasts.
 Before switch-on, the rulebook needs four short added sentences. Run a second trial run between 26 and 28 December.
 The switch-on commit can then be made before 2 January. The monthly read must show the board before its first issue
 on 9 January.
+
+## SECOND RECHECK of forecasts-1.1.1 and 4.20 item 9 (2026-12-27)
+
+Scope: MONITOR_PROTOCOL 4.20 items 5 and 9 (eda715a), commit 930fee8 (forecasts-1.1.1, R5-R8), the parts that must not
+have changed, and the second dry cycle (run 52151201898 on 930fee8, read from origin/forecast-dry and
+origin/forecast-dry-status: model outputs and public free data only). Invented data and the stub CLI only for my own
+runs; no workflow started, no AI call, nothing of cocoa or any other set-aside market fetched, read or computed; no code
+or protocol edited. Scratch: plants and the switch-on simulation in a private copy (agents/part4_recheck2/scratch).
+
+### Verdict: APPROVED FOR SWITCH-ON, WITH ONE TEST CORRECTION IN THE SWITCH-ON COMMIT
+
+R5-R8 are built as the recheck asked and work on the runner. The second dry cycle meets section 6. The lead's four open
+points (a)-(d) are all fine as built. No third dry cycle is needed.
+
+**MUST before switch-on (test only; no code version, no rule, count stays 0):**
+- **M1. tests/forecasts_smoke.py t_soft_fail fails once the switch-on copy is made.** I simulated the switch-on commit:
+  - copied the draft over .github/workflows/monitor_week.yml (cmp: identical);
+  - set switch_on_saturday to "2027-01-09".
+
+  Result: 215 checks passed, 1 failed ("the draft's monitor job = the live job plus the raw_pushed and run_start outputs
+  only"). The test strips part 4's additions from the draft only and compares the result with the live job. After the
+  copy, the live job carries the same additions, so the two can no longer be equal. The weekly workflow itself is not
+  affected (its monitor job runs only tests/monitor_smoke.py), but run_tests.py would stop printing ALL TESTS PASSED.
+
+  Fix: apply the same reduction to both jobs (pop `outputs`, drop a first step with id `runstart`, drop id `rawstore`
+  and its raw_pushed echo), then check `reduce(draft) == reduce(live)`. When the live file has a `forecasts` job
+  (switched on), also check that the live file's bytes equal the draft's; otherwise check that the live monitor job has
+  no `outputs`. Tested in scratch (scratch/softfix.py):
+  - PASS on the repository as it is;
+  - PASS on the simulated switch-on;
+  - FAIL when one line of the switched-on live file is changed.
+
+  Put it in the switch-on commit (or a "[skip actions]" commit just before it).
+
+**SHOULD (not blocking):**
+- S1. Add a test that block 7 of the read lists the scenarios and the analysts' means of a *logged* cycle. The means
+  path is tested (t_read_pack), the scenario lines are not. My invented check passes:
+  - a logged cycle 1 with three scenario rows gives sc_n/sc_name/sc_p tokens and fc_cycle/fc_origin/fc_n/fc_analysts;
+  - the fallback passes check_text;
+  - fill() reads "Scenario 1: Invented 1, with a stated chance of 20%".
+
+  The runner will first exercise this path at the read of 2027-01-09.
+- S2. read_board logs nothing when the board is read, so status.md cannot show it. Add one log line, for example
+  "read: board as of D, N tiles, 12 groups".
+- S3. Wording only:
+  - the sheet prints a group without a score as "None", where the read's token says "n/a";
+  - C3_MOVE_EXTENDS's trend label prints "up" for "with its 12-month change" (TLT chosen at z -0.83, today "up").
+
+  Neither changes a figure.
+- Correction of my predecessor's section 6 item 6 (wording slip, see ruling (d)).
+
+### Planted defects (one text change each, private copy; the suite's read and recheck tests run)
+
+Clean copy: 27 of 27 pass. Every plant was caught:
+
+| Plant | Change | Caught by |
+|---|---|---|
+| P1 | class C tiles admitted (`("A", "B", "C")`) | R5 exact token set, "no class C or L", "not in the pack", end-to-end read |
+| P2 | class B tiles dropped (`("A",)`) | R5 exact token set (and a KeyError on the B tile) |
+| P3 | board read a week early (`now.date() - 7 days`) | R5 "read_board uses the sheet's board function at the run's date" |
+| P4 | writer prompt lists base words only (`[:1]`) | R6 "the writer prompt lists every form the script check refuses" |
+| P5 | limit line "(copper and cocoa)" | R7 |
+| P6 | digit check only on 3+ digits (`\d{3}`) | R5 "a board figure written as a bare number is refused" |
+| P7 | tile value loses its unit | R5 "token values are the sheet's figures" |
+
+7 of 7 caught.
+
+### 1. 4.20 items 5 and 9
+
+Compared by script after normalising whitespace and quote markers:
+- Item 5, from "Scored events: 40" on, equals my predecessor's R3 text word for word, em_fx sentence included. The
+  closing parenthesis only says where the text came from.
+- Item 9: R1, R2 and R4 each contain the recheck's quoted text word for word.
+- Item 9: R5's sentence equals the recheck's sentence word for word: "4.11 item 2: the read pack carries the board as
+  the sheet shows it (12 group scores and tiles of classes A-B, as tokens); no other board figure."
+
+Item 9 records that the change came before any logged forecast, answer or outcome (count 0). Correct.
+
+### 2. The diff of 930fee8
+
+- **R5, code.**
+  - read.board_tokens makes these tokens:
+    - board_asof;
+    - board_group_<g> for the groups of the board block ('n/a' where there is no score);
+    - for each tile of class A or B: board_tile_<id> (the sheet line without the id) and its _value / _score /
+      _fifth / _month.
+  - Tiles of class C and L are dropped a second time in read.py.
+  - pack_json carries the list as "board_tokens".
+  - run.read_board calls run.board_fn_real (= sheet.board_block on macro.monitor.board.compute(raw, cut=o)), the same
+    function the cycle uses for the sheet, at the run's UTC date. That is "the board (this run)" of 4.11 item 2.
+  - Without a raw store, or when the board fails, the pack holds the single token board_note and the read goes on.
+  - No other board figure enters the pack.
+  - The number check needed no new rule: a bare board figure is "a digit outside a token" (P6), and an unknown name is
+    "not in the pack".
+  - The fallback stays as it was (4.11 item 3 gives it no board block). It is now checked and recorded
+    (record.fallback_check).
+- **R5, on the runner** (reads/2026-12.json on forecast-dry):
+  - source writer, code forecasts-1.1.1;
+  - script check [] and AI check pass; fallback_check [];
+  - the writer used 78 tokens, about 30 of them board tokens, all filled from data.
+- **R6.** read.BANNED_ALL is BANNED with all of its forms. writer_prompt() is the one place that builds the prompt
+  ("Do not use these words or any of these forms of them"). The refusal is unchanged (forms, S7), so the prompt and
+  the refusal now agree. P4 is caught.
+- **R7.** score.LIMITS carries the R1 line exactly. "copper, cocoa" no longer appears anywhere under macro/forecasts.
+  The cocoa void line in LIMITS stays, as it should. MONITOR_PROTOCOL 4.17 keeps the old words, but 4.20 item 9
+  supersedes them. That is acceptable.
+- **R8.** The header now describes the file truthfully both before and after the copy. It names the master copy and
+  says that part 4 is in force from the copy commit that set switch_on_saturday. No "DRAFT" or "NOT switched on".
+
+### 3. Nothing else changed
+
+- events_v1.json sha256 = 44348ca37914ddd1d15a8765914902f1db443f652eff97d57509a35c1582816c.
+- void.json lists C5_COCOA_UP and C5_COCOA_TREND_GOES_ON and refused_series ["CC_F"]. data.Data still refuses CC_F
+  (t_void_cocoa passes).
+- 930fee8 touches only BUILD_PART4.md, macro/forecasts/{__init__,prompts,read,run,score}.py, the .part4 draft and
+  tests/forecasts_smoke.py. Nothing under macro/monitor, situations or views is touched. .github/workflows/
+  monitor_week.yml has not changed since 08c0347. The later .github changes (desk_*, judge_pilot, gm_d2_check) are other
+  systems.
+- Draft vs live monitor_week.yml: `diff` shows 0 removed lines and only these additions, all declared:
+  - the 8-line header block;
+  - workflow_dispatch input forecast_dry;
+  - monitor job outputs raw_pushed and run_start;
+  - the first step "Run start" (id runstart);
+  - `id: rawstore` and the raw_pushed echo;
+  - the forecasts job.
+- forecast_dry.yml pushes only `HEAD:forecast-dry` and `"$B:$B"` with B=forecast-dry-status. A script over both
+  workflow files found:
+  - no step that holds both CLAUDE_CODE_OAUTH_TOKEN and GH_TOKEN / github.token;
+  - no job-level token in the forecasts or dry jobs (the monitor job's job-level GH_TOKEN is part 3's, ruled fine
+    before);
+  - no token written to $GITHUB_ENV.
+
+### 4. Tests
+
+- tests/forecasts_smoke.py on 930fee8: 216 checks passed, 0 failed (FORECASTS SMOKE OK).
+- tests/monitor_smoke.py: MONITOR SMOKE OK.
+- tests/views_smoke.py: VIEWS SMOKE OK.
+- The same forecasts suite on the simulated switch-on commit: 215 / 1 failed (M1).
+
+### 5. The second dry cycle (run 52151201898) against R5 and section 6, and the lead's points (a)-(d)
+
+Verified by me on origin/forecast-dry and forecast-dry-status:
+
+1. Status and sheet:
+   - origin 2026-12-24; 40 events asked;
+   - "CC_F: void from the start, not fetched (set-aside market, 4.20 item 5)";
+   - forecast fetch 40 ok; no CC file in store/;
+   - sheet.json: sheet-1.1.0, 40 events, no CC_F in the series block;
+   - no cocoa id or CC_F anywhere outside the model's free text.
+2. AI runs:
+   - every run record has init_tools [] and init_mcp_servers [] and num_turns 1; the writer, the AI check and the probe
+     too (the probe also reports tool_use_block false);
+   - 20 calls; one invalid run (card1 run 3, reason "reply does not parse"), re-run valid; model claude-opus-5-5.
+3. No reading: C1_USD_DOWN, C2_EUR_UP and C2_YEN_UP show "today no reading", with trend rate = usual rate (n 0) and
+   "trend rate fell back: no reading at o" at every horizon. C3_MOVE_EXTENDS chose TLT, which has a value at o.
+4. Ledger: forecasts_ledger.csv has the trend_note column, 40 event ids (none cocoa) and 18 trend_note rows (3 events
+   x 3 horizons x 2 card-groups asked).
+5. The read:
+   - views_near (12 vnear tokens) and the views score line (score_3) are tokens;
+   - block 9 says "This is the first read; there is no earlier read to compare with.";
+   - source writer.
+   - The analysts' means: see (c).
+6. Manifest: forecasts_manifest.json holds the sha256 of the 48 part-4 files, all 48 equal to the files. See (d).
+7. Cost and time:
+   - ai_calls 20 <= 26;
+   - cycle 544,917 in / 80,617 out; read writer + AI check about 38k cache-write input / 4.9k output;
+   - about 0.67M tokens in all, against the 1.5M of 4.14;
+   - cycle 18:18:04-18:24:44, whole run about 8 minutes.
+
+Rulings on the lead's points:
+- **(a) 348 board tokens: FINE AS BUILT.** 348 = 1 board_asof + 12 board_group_* + 67 tiles x 5 (line, value, score,
+  fifth, month). All 67 tiles are of class A (56) or B (11); none of class C or L. The registry has 74 A-B
+  indicators, and the 7 without a counting reading are left out, as on the sheet. The 67 tile ids are exactly the
+  tiles of that cycle's sheet.json, and their scores and the 12 group scores equal the sheet's. No token beginning
+  "board" is outside board_tokens. em_fx is among them, as part 1 publishes it (4.20 item 5).
+- **(b) "No scenario was logged this cycle": FINE AS BUILT (dry only).**
+  - run.collect reads the newest cycle only among forecasts_cycles rows with status "logged" or "late" ("logged
+    means", 4.11 item 2). A dry cycle's row has status "dry" (cycle.py: dry -> "dry"), so its scenario rows are
+    ignored on purpose, and a dry read never presents dry rows as the record.
+  - A live cycle 1 is written "logged" (or "late"), and its scenarios then enter block 7. My invented check (S1)
+    shows the tokens and text.
+  - If cycle 1's push fails, step_push drops the cycle commit before step (7), so the read cannot show a cycle that
+    is not in the record.
+- **(c) No analysts' means in the pack: FINE AS BUILT (dry only).** Same reason as (b): forecast_means comes from the
+  newest logged or late cycle. The suite tests this path (t_read_pack: fc_control_C1_Y10_UP_4 and {{fc_n}} for a
+  logged cycle). The first recheck's section 6 item 5 could not be met in a dry run. Its live check moves to the read
+  of 2027-01-09 (below).
+- **(d) No "check_history" key in the manifest: FINE AS BUILT.** My predecessor's section 6 item 6 (and the same
+  words in section 7) were worded wrongly.
+  - 4.20 item 4 asks the manifest to hold the sha256 of every part-4 file, and it does.
+  - Ledger.check_history() (check S8) is a check run at the start of every step (run.main, after led.check()). It
+    compares the CSVs and the write-once files with HEAD and HEAD~1 of the ledger's git history. It is not a stored
+    key.
+  - In the dry folder (a fresh `git init` with no commit) it checks 0 refs. It is tested on a bare repository
+    (t_push_and_history), and the first live run against monitor-record is 2027-01-02.
+  - The manifest itself must hold no check_history key.
+
+### Switch-on steps (exact)
+
+Before Sat 2027-01-02 13:23 UTC (the weekly cron). After a Saturday run, pull first.
+1. `git pull --rebase` on main.
+2. `cp macro/forecasts/workflows/monitor_week.yml.part4 .github/workflows/monitor_week.yml`, then
+   `cmp macro/forecasts/workflows/monitor_week.yml.part4 .github/workflows/monitor_week.yml` (no output).
+3. In macro/forecasts/config.json, change only `"switch_on_saturday": null` to `"switch_on_saturday": "2027-01-09"`.
+   `git diff` must show one changed line there.
+4. Apply M1 in tests/forecasts_smoke.py.
+5. Run `python3 tests/forecasts_smoke.py`: it must end "FORECASTS SMOKE OK", 0 failed. Run `python3 tests/run_tests.py`:
+   only the known gm_sources_smoke T6 failure is allowed.
+6. ONE commit of exactly these three files, with "[skip actions]" in its FIRST line. "[skip actions]" also stops
+   macro.yml, which would force-push macro-data on a push under macro/**. monitor_week's own push trigger fires only on
+   tools/monitor_trigger/**. Then push.
+7. Do not start monitor_week.yml by hand between the switch-on and 2027-01-02 unless needed. A hand start now runs the
+   forecasts job live (forecast_dry defaults to false). Before 2027-01-09 that does only the weekly steps (no cycle).
+
+After the run of 2027-01-02, read the list in section 7 above, with "forecasts_manifest.json with check_history"
+replaced by:
+- forecasts_manifest.json lists every part-4 file with its sha256;
+- status.md shows no "LEDGER CHANGED".
+
+After the run of 2027-01-09 (cycle 1 and the first read in the same run), on monitor-record:
+- forecasts_cycles.csv has a cycle 1 row "logged", or "late" with its reason;
+- reads/2027-01.json:
+  - pack.board_tokens = board_asof + 12 board_group_* + 5 per A-B tile (no class C or L), the tiles = cycle 1's
+    sheet.json tiles;
+  - tokens fc_cycle, fc_origin, fc_n (= cycle 1's ledger rows with a p), fc_analysts = 6, and fc_<analyst>_<event>_<h>
+    tokens;
+  - sc_name_k / sc_p_k for each scenarios_ledger row of cycle 1 (none if the scenario run was skipped, with the
+    cycle row's reason);
+  - record.fallback_check [];
+  - source "writer", or "script (...)" with its reason;
+- status.md: "read 2027-01 written (...)".
+
+If the weekly push of 2027-01-02 fails, cycle 1 will not run (marker-ok and drop_head): fix before 2027-01-09.
+
+### Plain summary of the second recheck
+
+The last fixes are in and work:
+- the monthly read now gets the board's twelve group scores and its tiles, always filled in from data;
+- the AI writer is told every word form it may not use;
+- the list of limits no longer mentions cocoa.
+
+The second trial run on GitHub confirms it. All runs were without tools, cocoa was never touched, and the trial read
+quoted the board correctly. The four points the lead raised are by design: a trial run's forecasts are never treated
+as the record, so the trial read did not show them, and the live read will. One small test must be adjusted in the
+switch-on commit itself: it compares the old and new workflow files and would fail once they become the same file.
+With that change, the switch-on can be made before 2 January. No further trial run is needed.
