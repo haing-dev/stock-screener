@@ -712,19 +712,31 @@ def t_soft_fail():
                     bad.append(f)
     check("nothing in parts 1-3, gm/, gm_site/ or tools/gm_live imports macro.forecasts", not bad, bad)
     import yaml
-    live = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "monitor_week.yml")))
-    draft = yaml.safe_load(open(os.path.join(ROOT, "macro", "forecasts", "workflows", "monitor_week.yml.part4")))
-    lm, dm = live["jobs"]["monitor"], copy.deepcopy(draft["jobs"]["monitor"])
-    dm.pop("outputs")
-    first = dm["steps"].pop(0)                           # forecasts-1.1.0 (check S1): the 'Run start' step
+    live_txt = open(os.path.join(ROOT, ".github", "workflows", "monitor_week.yml")).read()
+    draft_txt = open(os.path.join(ROOT, "macro", "forecasts", "workflows", "monitor_week.yml.part4")).read()
+    live, draft = yaml.safe_load(live_txt), yaml.safe_load(draft_txt)
+    first = draft["jobs"]["monitor"]["steps"][0]         # forecasts-1.1.0 (check S1): the 'Run start' step
     check("the draft's monitor job starts with the run-start step (check S1)", first.get("id") == "runstart" and
           "run_start=" in first["run"] and draft["jobs"]["monitor"]["outputs"].get("run_start"))
-    for s in dm["steps"]:
-        if s.get("id") == "rawstore":
-            s.pop("id")
-            s["run"] = s["run"].replace('          echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "").replace(
-                'echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "")
-    check("the draft's monitor job = the live job plus the raw_pushed and run_start outputs only", dm == lm)
+
+    def reduce(job):                                     # a monitor job without part 4's additions
+        j = copy.deepcopy(job)
+        j.pop("outputs", None)
+        if j["steps"] and j["steps"][0].get("id") == "runstart":
+            j["steps"].pop(0)
+        for s in j["steps"]:
+            if s.get("id") == "rawstore":
+                s.pop("id")
+                s["run"] = s["run"].replace('          echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "").replace(
+                    'echo "raw_pushed=true" >> "$GITHUB_OUTPUT"\n', "")
+        return j
+    # second recheck 2026-12-27, M1: after switch-on the live file IS the draft (byte for byte); before it, the live
+    # monitor job carries none of part 4's additions
+    switched = "forecasts" in live["jobs"]
+    check("the draft's monitor job = the live job plus the raw_pushed and run_start outputs only (after switch-on: "
+          "the live file = the draft, byte for byte)",
+          reduce(draft["jobs"]["monitor"]) == reduce(live["jobs"]["monitor"]) and
+          (live_txt == draft_txt if switched else "outputs" not in live["jobs"]["monitor"]))
     fj = draft["jobs"]["forecasts"]
     check("forecasts job: needs monitor, always() and raw_pushed, continue-on-error, 240 min",
           fj["needs"] == "monitor" and "raw_pushed == 'true'" in fj["if"] and "always()" in fj["if"] and
