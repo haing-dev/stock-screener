@@ -138,3 +138,17 @@ they have new names (v2); the old v1 files stay and must never be run. Nothing a
 been measured. That happens only in the one PC run, after a short recheck of these changes.
 
 ## Run results
+
+- `python3 tests/gm_risk2_smoke.py` (no cache, at 248a5ab and again after the rebase on ad8138df):
+  GM RISK2 SMOKE OK | 139 passed, 0 failed | invented data.
+- `python3 tests/gm_risk2_smoke.py --full` (store restored from macro-data 264d0a2, 894 files):
+  GM RISK2 SMOKE OK | 152 passed, 0 failed | full | 1041s. Gate (a) cloud form: wrapped = unwrapped in 24 of 24 items;
+  against engine_ref.json 1 of 24 wrapped and unwrapped alike (not the registered store). Gate (b) truncation with
+  RISK2's keys on: 8 of 8 cut dates PASS, 9 stages, 0 differing stages end to end and stage alone, cell counts 97,271 /
+  124,699 / 152,433 / 180,505 / 209,631 / 240,087 / 271,539 / 296,105 (= the build log and the code check), F1 floors
+  729 market-months to 2010-12. Positions only; no return figure.
+- Full suite `python3 tests/run_tests.py` with the restored cache (23 Dec; the run was cut off by a server restart after
+  1,904 lines): the only failing checks reached were gm_store_smoke T2 and gm_sources_smoke T9, the two the addendum
+  names for that input form. Without a cache: see the line below.
+- After the rebase: risk.py / run.py sha256 unchanged, `build_risk2_job.py --check` PASS for all four jobs, no change
+  under gm/ apart from gm/CHANGES.md since fa3f5c1.
