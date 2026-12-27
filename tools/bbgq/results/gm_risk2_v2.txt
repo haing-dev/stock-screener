@@ -1,0 +1,175 @@
+=== gm_risk2_v2 === gm_risk2_v2 1.1.0 (gm_risk2_v1 1.0.0 + CHECK_RISK2_CODE.md M2, S2, S3, S5, S6, S7, S8) | started 2026-12-27 18:55:55 UTC | entry 'risk version gm-3.1.0-risk2' items 4-6 | RUNNING COUNT of rule changes made after a result: 13 (entry item 12)
+JOB FILE ref/candidate_net_2011-01_2026-09.csv | sha256 7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4 | registered 7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4 | PASS
+JOB FILE tools/__init__.py | sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | registered e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | PASS
+JOB FILE tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt | sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | registered ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+JOB FILE tools/gm_risk/__init__.py | sha256 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | registered 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | PASS
+JOB FILE tools/gm_risk/inputs2.py | sha256 b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | registered b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | PASS
+JOB FILE tools/gm_risk/risk.py | sha256 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | registered 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | PASS
+JOB FILE tools/gm_risk/risk2.py | sha256 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | registered 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | PASS
+JOB FILE tools/gm_risk/run.py | sha256 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | registered 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | PASS
+IMPORTED tools/gm_risk/__init__.py | sha256 925bdf9bdb8d417f3051dec8945b30c3a8a9b96ffc8714e10a44d9aba8f9944c | PASS | from the job's copy
+IMPORTED tools/gm_risk/risk.py | sha256 5b99b67fdb3713c69bfa490a737037655cf879923427ec06097abcddf408e0b5 | PASS | from the job's copy
+IMPORTED tools/gm_risk/run.py | sha256 51ca76ce75d38e22b021e45feab93b7c569845dca9f0f0b02adfb534014df5c0 | PASS | from the job's copy
+IMPORTED tools/gm_risk/risk2.py | sha256 3e10c8738c7fabfb8cb4173619a8d2f55f39d588f46e8269245bec07dd97f5b2 | PASS | from the job's copy
+IMPORTED tools/gm_risk/inputs2.py | sha256 b8da755b14cf72370c40c80ba332da11237080a387d654c1a3c955aa53a1313b | PASS | from the job's copy
+IMPORTED tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt | sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS | from the job's copy
+risk.py gm-3.0.0-risk, code 1.0.0 | run.py gm_risk run 1.0.0 (gm-3.0.0-risk, code 1.0.0) | risk2.py gm-3.1.0-risk2, code 1.0.0 | byte-identical to the repository files (sha256 above)
+PLATFORM now (this PC): python 3.15.0, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1 | first risk run (2026-12-10): not recorded | engine_ref.json's versions (made 2026-11-27): python 3.13.18, numpy 2.5.3, pandas 3.0.5, scipy 1.18.1
+FREEZE lib\FREEZE_2026-11-28.json sha256 e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e | registered e0a9c597fe0b0140f5d14427861e30746807de033690d97f95a0d590ebc1396e | PASS
+GM CODE (21 files, C:\Users\admin\Documents\WRDS results\local\lib\gm) vs freeze record FREEZE_2026-11-28.json: IDENTICAL | vs engine_ref.json: IDENTICAL | gm\data (1 files) vs engine_ref.json: IDENTICAL | engine_ref.json sha256 cebd4932e8643f14 vs freeze: IDENTICAL
+ENGINE gm-2.2.1 (freeze gm-2.2.1) | A1_INCUMBENT gm-2.0.4-candidate-x1 hash 77374d7bef (freeze 77374d7bef)
+LIB gm_engine.py (imported from C:\Users\admin\Documents\WRDS results\local\lib) sha256 ac43a33cd8943719 | freeze ac43a33cd8943719 | PASS
+LIB diag_a2.py (imported from C:\Users\admin\Documents\WRDS results\local\lib) sha256 3264a5381c13b124 | freeze 3264a5381c13b124 | PASS
+TRIAL LOG PREFLIGHT C:\Users\admin\Documents\WRDS results\local\lib\gm\trials.csv book / pod digest 6c3d104ee2c7e3a2 (103 rows) | freeze 6c3d104ee2c7e3a2 (103 rows) | PASS
+INPUT CHECK (a) manifest INPUT_MANIFEST_2026-12-10.txt sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | registered ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+INPUT CHECK (b) gm_free_inputs.zip sha256 95a201dd2cb602f2e27848881d249e68813f69f9dd22e30492ddacc6bc518343 | inputs_manifest.json read (239 files, 17 listed as converted) | PASS
+INPUT CHECK (c) original digest of the zip's manifest 378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414 | freeze record 378d65b09c23d2342b4020071da030dc633dc936ffd520525a5b41283a204414 | PASS
+INPUT CHECK (d) zip file set = the manifest's 239 paths: yes | original_sha256 = manifest sha256: 0 differ | PASS
+INPUT CHECK (e) files on disk under raw\ and research\ 239 | not listed 0 | missing 0 | PASS
+INPUT research/cb_au_f2_hist.xls converted by record (on disk sha256 a797906aedc1bed0736b325cabdbcfae58c753bd6ca54290700ad972d197f899 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl1.xls converted by record (on disk sha256 07dc9588fde3d0b78f4eb12926bb57aa44a61bf4694f1130204656613b8dc403 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl2.xls converted by record (on disk sha256 b1008f109a22d81b46490fcf3c7f0471cfbef2893184a499a936179b344d3b24 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl3.xls converted by record (on disk sha256 35fbe6528fef7a27afcbc8ac13deb140837c72de9124fb927e5dff9510075ed7 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_cl4.xls converted by record (on disk sha256 b28233c62577b4ec09d3fee537a145b5e8cf3125ff15d8bd809e6838691df2e5 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho1.xls converted by record (on disk sha256 14ca18244aa60092ccee11501206f156c5a3e21f6605e40a4f421780ee00559b = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho2.xls converted by record (on disk sha256 9fa338608d608794a6bf8b34649bb1cf4ec59d46f1d12517603f914786c38d92 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho3.xls converted by record (on disk sha256 e275edded797e31c45b0a0b919e4b1232325bb360a073c4a6859e6bb765bcf1e = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ho4.xls converted by record (on disk sha256 a3d3ad6167e6a2d3b4764b05497360ec1dd51c5cd73567e69113945367a87c01 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng1.xls converted by record (on disk sha256 6bcb0b710f604e954039615f8d63ca65dbc020ed99ecc42076420d8fcbdde4fd = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng2.xls converted by record (on disk sha256 cd15e8ffb3437c6d46160e6b83b51f15e4b4026eee1e4a820101895825eed71e = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng3.xls converted by record (on disk sha256 2805ea16219da8f50159368c5ba5948c703a1db236e06378b50f6ee65880b5d2 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_ng4.xls converted by record (on disk sha256 d5f3e99e7eebd6ec888aace93fb7b3334f762de6163fc6295fd3301a090057e6 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb1.xls converted by record (on disk sha256 090a9d5a7a6a08760583d228bcbaade02411d4d8cb4e21d4421426e53f0f9f64 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb2.xls converted by record (on disk sha256 eb705cf63ef96e087e3ea06b97457c6d29ac370f974cd2a6f359560545bf8ee1 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb3.xls converted by record (on disk sha256 b4fadb5cf84624beccfbe5fc7d1633a1a9dfc8bc8aa57346d5ba0d6c4511ae98 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT research/eia_rb4.xls converted by record (on disk sha256 2391f4667c10469d4831f865a398a5569782a9ad46a0daccaf61209d66ab3514 = the zip's recorded sha256; original_sha256 = the manifest's)
+INPUT CHECK (f) every file exact or converted by record: PASS
+INPUT CHECK (g) exact 222, converted by record 17 (222 / 17 expected) | PASS
+INPUT RECORD DIGEST 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9 (sha256 over the zip's sha256 and the 17 files converted by record; the run check compares this line between the gate (a) job's report and the deciding job's report)
+INPUTS exact 222, converted by record 17 | gm_free_inputs.zip sha256 95a201dd2cb602f2e27848881d249e68813f69f9dd22e30492ddacc6bc518343 | input record digest 90a5a44fcf4d095b44595c8667617dd2474c1221de00f0d1b668ad4b5bd3e4e9 (S8: equal to the gate (a) job's line, checked by CHECK_RISK2_RUN.md)
+STORE the 239 checked files copied byte for byte into the first run's layout (raw/, raw/research/) for run.py build_inputs: copies equal to the sha256 accepted by input step (f) 239 of 239
+CONFIG incumbent      gm-2.0.4-candidate-x1        hash 77374d7bef | vol_floor no | cost_ceiling no | gross_weights no
+CONFIG gm-3.0.0-risk  gm-3.0.0-risk                hash ed349d7609 | vol_floor yes | cost_ceiling {"max": 0.1, "avg_months": 12, "min_months": 6} | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+CONFIG F1 alone       gm-3.0.0-risk-F1-alone       hash 9ee5692249 | vol_floor yes | cost_ceiling no | gross_weights no
+CONFIG F3 alone       gm-3.0.0-risk-F3-alone       hash 496069c9e3 | vol_floor no | cost_ceiling no | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+CONFIG RISK2          gm-3.1.0-risk2               hash 3c0890a465 | vol_floor yes | cost_ceiling no | gross_weights written in full (65 columns, not 1.0: bd_us_2y 0.2, bd_us_5y 0.5, bd_us_30y 2.0, st_de_2y 0.2, st_gb_5y 0.5, st_ca_2y 0.2, st_au_2y 0.2, st_jp_2y 0.2)
+RISK2 DEFINITION (item 1) gm-3.1.0-risk2 | config hash 3c0890a465 | PASS: A1_INCUMBENT + deep copies of risk.VOL_FLOOR and risk.GROSS_WEIGHTS, no cost_ceiling key
+RISK2 config hash 3c0890a465 printed before any run (risk.py's wrappers read vol_floor; F3 = gross_weights; no F2) | registered 3c0890a465 | PASS
+INPUTS built by run.py build_inputs (free-data form, no A1 panel cells) (372s): design inputs cut at the seal vs uncut inputs on design months, cells that differ (expected 0): R 0, D 0, S.E 0, S.C 0, S.V 0, days 0
+NAMES incumbent      vs 65 panel columns: PASS
+NAMES gm-3.0.0-risk  vs 65 panel columns: PASS
+NAMES F1 alone       vs 65 panel columns: PASS
+NAMES F3 alone       vs 65 panel columns: PASS
+NAMES RISK2          vs 65 panel columns: PASS
+
+====================================================================================================
+REPRODUCTION GATE (entry item 5): incumbent, gm-3.0.0-risk, F1 alone, F3 alone at k = 1, costs x1, sealed design run and seal=None run; 2026-12-10 figure beside the reproduced figure, to its printed digits
+====================================================================================================
+REPRO sharpe incumbent 1975-1989       | 2026-12-10 1.219                      | now 1.219                      | PASS
+REPRO sharpe incumbent 1990-2010       | 2026-12-10 1.578                      | now 1.578                      | PASS
+REPRO sharpe gm-3.0.0-risk 1975-1989   | 2026-12-10 1.113                      | now 1.113                      | PASS
+REPRO sharpe gm-3.0.0-risk 1990-2010   | 2026-12-10 1.401                      | now 1.401                      | PASS
+REPRO sharpe F1 alone 1975-1989        | 2026-12-10 1.211                      | now 1.211                      | PASS
+REPRO sharpe F1 alone 1990-2010        | 2026-12-10 1.510                      | now 1.510                      | PASS
+REPRO sharpe F3 alone 1975-1989        | 2026-12-10 1.256                      | now 1.256                      | PASS
+REPRO sharpe F3 alone 1990-2010        | 2026-12-10 1.567                      | now 1.567                      | PASS
+REPRO i incumbent                      | 2026-12-10 fx_brl 1999-01 -0.09893    | now fx_brl 1999-01 -0.09893    | PASS
+REPRO i gm-3.0.0-risk                  | 2026-12-10 eq_au_asx 1987-10 -0.04490 | now eq_au_asx 1987-10 -0.04490 | PASS
+REPRO ii incumbent 1975-1989           | 2026-12-10 0.2000                     | now 0.2000                     | PASS
+REPRO ii incumbent 1990-2010           | 2026-12-10 0.2619                     | now 0.2619                     | PASS
+REPRO ii gm-3.0.0-risk 1975-1989       | 2026-12-10 0.0778                     | now 0.0778                     | PASS
+REPRO ii gm-3.0.0-risk 1990-2010       | 2026-12-10 0.0079                     | now 0.0079                     | PASS
+REPRO iii incumbent                    | 2026-12-10 0.10946                    | now 0.10946                    | PASS
+REPRO iii gm-3.0.0-risk                | 2026-12-10 0.09541                    | now 0.09541                    | PASS
+REPRO ret n                            | 2026-12-10 432                        | now 432                        | PASS
+REPRO ret dsr                          | 2026-12-10 -0.1457                    | now -0.1457                    | PASS
+REPRO ret lb95                         | 2026-12-10 -0.2634                    | now -0.2634                    | PASS
+REPRO ret p                            | 2026-12-10 0.9574                     | now 0.9574                     | PASS
+REPRO sharpe7510 incumbent             | 2026-12-10 1.429                      | now 1.429                      | PASS
+REPRO sharpe7510 gm-3.0.0-risk         | 2026-12-10 1.284                      | now 1.284                      | PASS
+REPRO gm-3.0.0-risk seal=None net 2011-01..2026-09 vs candidate_net_2011-01_2026-09.csv (sha256 7582128610d15218): months 189 | months differing (> 1e-08, or set on one side only) 0 | largest abs difference 5.0e-11 | PASS
+REPRODUCTION GATE PASS | 23 of 23 figures reproduced
+RISK2 RECHECK right before its books run: definition, hash 3c0890a465, config to run | PASS
+RUNS done: 4 reproduction books + RISK2 x (design, seal=None) at k = 1 (396s)
+
+====================================================================================================
+DESIGN BLOCK (entry item 6): sealed runs (seal='design'), k = 1, costs x 1, earning months 1975-01..2010-12; candidate = RISK2 gm-3.1.0-risk2 (hash 3c0890a465), incumbent = the run of item 5
+====================================================================================================
+RISK (i) largest single-market loss (position decided at m-1 x k = 1 return in m, before costs, fraction of capital): incumbent -0.09893 | RISK2 -0.04508 | holds if RISK2's is strictly above (a tie does not hold): HOLDS | old: gm-3.0.0-risk -0.04490
+   five largest losses incumbent: fx_brl 1999-01 -0.09893; eq_au_asx 1987-10 -0.04527; eq_gb_ftse 1987-10 -0.03525; cm_wti 1990-08 -0.02507; fx_cad 1980-03 -0.02490
+   five largest losses RISK2    : eq_au_asx 1987-10 -0.04508; fx_brl 1999-01 -0.04033; eq_gb_ftse 1987-10 -0.03511; fx_cad 1976-11 -0.03453; fx_aud 1976-11 -0.03157
+RISK (ii) 1975-1989 share of earning months cut by the 5x limit (own weighted gross after the per-market cap > 5.0; RISK2 with the F3 weights): incumbent 0.2000 (36 of 180) | RISK2 0.0333 (6 of 180) | strictly lower: HOLDS | old: gm-3.0.0-risk 0.0778 (14 of 180)
+RISK (ii) 1990-2010 share of earning months cut by the 5x limit (own weighted gross after the per-market cap > 5.0; RISK2 with the F3 weights): incumbent 0.2619 (66 of 252) | RISK2 0.0198 (5 of 252) | strictly lower: HOLDS | old: gm-3.0.0-risk 0.0079 (2 of 252)
+RISK (iii) cost per unit of risk (mean cost charged x 12 / std of monthly gross x sqrt 12): incumbent 0.10946 (cost 1.130% of capital a year) | RISK2 0.10340 (cost 1.105% a year) | not higher (a tie holds): HOLDS | old: gm-3.0.0-risk 0.09541 (1.011%)
+RETURN gm.stats.paired_sr_test(incumbent net, RISK2 net, n=10000, block=6, seed=20261101) on common earning months: n 432 (432 expected) | dSR -0.0440 | lb95 -0.1184 | p 0.8144 | holds if identical or lb95 > -0.10 strictly: DOES NOT HOLD
+   printed, not gating: gm.stats.noninferiority H1 False, H2 dSR at twice the costs -0.0384, H3 (tail test 5) True [dd_inc -0.1790, dd_cha -0.1785, wm_inc -0.1790, wm_cha -0.1785, n 432]
+   H3 with both books rescaled to 10% realised volatility over 1975-01..2010-12 (factors 0.970 / 0.938): True [dd_inc -0.1737, dd_cha -0.1674, wm_inc -0.1737, wm_cha -0.1674, n 432]
+
+DECISION | (i) HOLDS | (ii) HOLDS | (iii) HOLDS | RISK HOLDS | RETURN FAILS | n 432 | identical no | CONSEQUENCE 8e
+8e: RISK holds, RETURN does not -> the twelfth live line 'risk2', label B: "Shadow line. A second version of the risk rules, without the cost limit. On 1975-2010 it earned less per unit of risk than the main book, by more than the 0.10 we allow. We picked it in December 2026 after seeing how the first version and each of its three rules did on old data. Not tested." The user is told the measured cost (dSR -0.0440, lb95 -0.1184).
+   (applied only after the independent check of this run, CHECK_RISK2_RUN.md, entry item 7; never called tested; the frozen book stays the headline and the book of record)
+
+REPORTED, NO GATE (design months; old beside new)
+  incumbent      1975-1989 net  months 180 | return 12.48%/yr | volatility 10.24% | Sharpe 1.219 | worst month -17.90% | worst fall -17.9% | skew -1.22 | excess kurtosis 10.50
+  incumbent      1990-2010 net  months 252 | return 16.34%/yr | volatility 10.35% | Sharpe 1.578 | worst month -9.56% | worst fall -16.9% | skew 0.36 | excess kurtosis 1.66
+  gm-3.0.0-risk  1975-1989 net  months 180 | return 11.51%/yr | volatility 10.34% | Sharpe 1.113 | worst month -17.53% | worst fall -17.5% | skew -0.92 | excess kurtosis 9.88
+  gm-3.0.0-risk  1990-2010 net  months 252 | return 15.07%/yr | volatility 10.75% | Sharpe 1.401 | worst month -6.76% | worst fall -10.6% | skew 0.42 | excess kurtosis 1.26
+  F1 alone       1975-1989 net  months 180 | return 12.30%/yr | volatility 10.16% | Sharpe 1.211 | worst month -17.85% | worst fall -17.9% | skew -1.20 | excess kurtosis 10.65
+  F1 alone       1990-2010 net  months 252 | return 15.62%/yr | volatility 10.34% | Sharpe 1.510 | worst month -6.19% | worst fall -12.7% | skew 0.52 | excess kurtosis 1.40
+  F3 alone       1975-1989 net  months 180 | return 13.24%/yr | volatility 10.55% | Sharpe 1.256 | worst month -17.90% | worst fall -17.9% | skew -1.06 | excess kurtosis 9.67
+  F3 alone       1990-2010 net  months 252 | return 17.11%/yr | volatility 10.92% | Sharpe 1.567 | worst month -9.56% | worst fall -16.9% | skew 0.32 | excess kurtosis 1.37
+  RISK2          1975-1989 net  months 180 | return 12.89%/yr | volatility 10.50% | Sharpe 1.228 | worst month -17.85% | worst fall -17.9% | skew -0.97 | excess kurtosis 9.93
+  RISK2          1990-2010 net  months 252 | return 16.12%/yr | volatility 10.79% | Sharpe 1.494 | worst month -6.19% | worst fall -12.7% | skew 0.44 | excess kurtosis 1.15
+  gm-3.0.0-risk  RISK measures, described only: (i) -0.04490 | (ii) 1975-1989 0.0778 / 1990-2010 0.0079 | (iii) 0.09541 (cost 1.011%/yr)
+  F1 alone       RISK measures, described only: (i) -0.04508 | (ii) 1975-1989 0.1944 / 1990-2010 0.2103 | (iii) 0.10193 (cost 1.048%/yr)
+  F3 alone       RISK measures, described only: (i) -0.09893 | (ii) 1975-1989 0.0222 / 1990-2010 0.0238 | (iii) 0.11142 (cost 1.202%/yr)
+  incumbent      1975-1989 gross notional unweighted mean 3.24 largest 5.00 | weighted (own weights) mean 3.24 largest 5.00
+  incumbent      1990-2010 gross notional unweighted mean 3.85 largest 5.00 | weighted (own weights) mean 3.85 largest 5.00
+  gm-3.0.0-risk  1975-1989 F1 market-months floored 272 | per market fx_cad 134, fx_krw 103, st_jp_2y 9, fx_zar 9, eq_us_r2k 7, eq_us_ndx 3, fx_sek 3, eq_jp_nikkei 2, bd_jp_10y 1, st_de_2y 1
+  gm-3.0.0-risk  1975-1989 gross notional unweighted mean 3.25 largest 9.72 | weighted (own weights) mean 2.42 largest 5.00
+  gm-3.0.0-risk  1990-2010 F1 market-months floored 434 | per market fx_cad 100, fx_krw 85, st_jp_2y 72, cm_gold 39, fx_brl 36, eq_au_asx 33, cm_cattle 29, bd_jp_10y 18, cm_platinum 14, cm_silver 4, fx_mxn 2, cm_corn 2
+  gm-3.0.0-risk  1990-2010 gross notional unweighted mean 3.78 largest 7.38 | weighted (own weights) mean 2.79 largest 5.00
+  F1 alone       1975-1989 F1 market-months floored 272 | per market fx_cad 134, fx_krw 103, st_jp_2y 9, fx_zar 9, eq_us_r2k 7, eq_us_ndx 3, fx_sek 3, eq_jp_nikkei 2, bd_jp_10y 1, st_de_2y 1
+  F1 alone       1975-1989 gross notional unweighted mean 3.13 largest 5.00 | weighted (own weights) mean 3.13 largest 5.00
+  F1 alone       1990-2010 F1 market-months floored 434 | per market fx_cad 100, fx_krw 85, st_jp_2y 72, cm_gold 39, fx_brl 36, eq_au_asx 33, cm_cattle 29, bd_jp_10y 18, cm_platinum 14, cm_silver 4, fx_mxn 2, cm_corn 2
+  F1 alone       1990-2010 gross notional unweighted mean 3.79 largest 5.00 | weighted (own weights) mean 3.79 largest 5.00
+  F3 alone       1975-1989 gross notional unweighted mean 3.53 largest 10.47 | weighted (own weights) mean 2.46 largest 5.00
+  F3 alone       1990-2010 gross notional unweighted mean 4.12 largest 7.99 | weighted (own weights) mean 2.99 largest 5.00
+  RISK2          1975-1989 F1 market-months floored 272 | per market fx_cad 134, fx_krw 103, st_jp_2y 9, fx_zar 9, eq_us_r2k 7, eq_us_ndx 3, fx_sek 3, eq_jp_nikkei 2, bd_jp_10y 1, st_de_2y 1
+  RISK2          1975-1989 gross notional unweighted mean 3.37 largest 8.59 | weighted (own weights) mean 2.36 largest 5.00
+  RISK2          1990-2010 F1 market-months floored 434 | per market fx_cad 100, fx_krw 85, st_jp_2y 72, cm_gold 39, fx_brl 36, eq_au_asx 33, cm_cattle 29, bd_jp_10y 18, cm_platinum 14, cm_silver 4, fx_mxn 2, cm_corn 2
+  RISK2          1990-2010 gross notional unweighted mean 4.01 largest 7.82 | weighted (own weights) mean 2.90 largest 5.00
+
+====================================================================================================
+2011-01..2026-09 (seal=None runs; described only: the holdout is spent; these lines change no consequence, entry item 8 (h))
+====================================================================================================
+  incumbent      2011-2026 net  months 189 | return 2.70%/yr | volatility 7.22% | Sharpe 0.373 | worst month -5.96% | worst fall -16.1% | skew 0.30 | excess kurtosis 1.95 | 2026-12-10 Sharpe 0.373
+  gm-3.0.0-risk  2011-2026 net  months 189 | return 3.30%/yr | volatility 10.49% | Sharpe 0.315 | worst month -9.20% | worst fall -20.4% | skew -0.05 | excess kurtosis 1.40 | 2026-12-10 Sharpe 0.315
+  F1 alone       2011-2026 net  months 189 | return 3.15%/yr | volatility 8.27% | Sharpe 0.381 | worst month -6.07% | worst fall -15.5% | skew 0.34 | excess kurtosis 1.78 | 2026-12-10 Sharpe 0.381
+  F3 alone       2011-2026 net  months 189 | return 3.50%/yr | volatility 10.10% | Sharpe 0.346 | worst month -7.50% | worst fall -20.8% | skew 0.08 | excess kurtosis 1.18 | 2026-12-10 Sharpe 0.346
+  RISK2          2011-2026 net  months 189 | return 3.51%/yr | volatility 10.38% | Sharpe 0.338 | worst month -8.21% | worst fall -20.4% | skew 0.04 | excess kurtosis 1.33
+  largest single-market loss: incumbent -0.01989 | gm-3.0.0-risk -0.02745 | RISK2 -0.02705
+  incumbent      limit binding 0.6508 (123 of 189) | cost per unit of risk 0.17219 | cost 1.244%/yr
+  gm-3.0.0-risk  limit binding 0.0952 (18 of 189) | cost per unit of risk 0.13734 | cost 1.441%/yr
+  F1 alone       limit binding 0.5661 (107 of 189) | cost per unit of risk 0.15576 | cost 1.289%/yr
+  F3 alone       limit binding 0.1905 (36 of 189) | cost per unit of risk 0.18040 | cost 1.822%/yr
+  RISK2          limit binding 0.1270 (24 of 189) | cost per unit of risk 0.16133 | cost 1.675%/yr
+  incumbent      2011-2026 gross notional unweighted mean 4.45 largest 5.00 | weighted (own weights) mean 4.45 largest 5.00
+  gm-3.0.0-risk  2011-2026 F1 market-months floored 402 | per market st_jp_2y 189, bd_jp_10y 153, cm_gold 27, cm_cattle 23, st_de_2y 6, cm_soybeans 3, bd_de_10y 1
+  gm-3.0.0-risk  2011-2026 gross notional unweighted mean 3.90 largest 6.98 | weighted (own weights) mean 3.09 largest 5.00
+  F1 alone       2011-2026 F1 market-months floored 402 | per market st_jp_2y 189, bd_jp_10y 153, cm_gold 27, cm_cattle 23, st_de_2y 6, cm_soybeans 3, bd_de_10y 1
+  F1 alone       2011-2026 gross notional unweighted mean 4.22 largest 5.00 | weighted (own weights) mean 4.22 largest 5.00
+  F3 alone       2011-2026 gross notional unweighted mean 6.84 largest 14.23 | weighted (own weights) mean 3.59 largest 5.00
+  RISK2          2011-2026 F1 market-months floored 402 | per market st_jp_2y 189, bd_jp_10y 153, cm_gold 27, cm_cattle 23, st_de_2y 6, cm_soybeans 3, bd_de_10y 1
+  RISK2          2011-2026 gross notional unweighted mean 5.66 largest 12.00 | weighted (own weights) mean 3.35 largest 5.00
+
+GATE R reference (RISK2 monthly net 2011-01..2026-09, seal=None run, 189 months, 189 present): sha256 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | written to the temporary folder; moved to C:\Users\admin\Documents\WRDS results\local\results\gm_risk2_v2_risk2_net_2011-01_2026-09_20261227T185555Z.csv only after the trial rows succeed | commit it unchanged as docs/research/global_macro/review_2026-12-10/risk2_run/risk2_net_2011-01_2026-09.csv (the committed file must have this sha256)
+TRIAL LOG: a temporary copy of C:\Users\admin\Documents\WRDS results\local\lib\gm\trials.csv (sha256 25d57e763296d2ec); freeze digest 6c3d104ee2c7e3a2 (103 book / pod rows)
+TRIAL LOG C:\Users\admin\AppData\Local\Temp\gm_risk2_m_3kpwin\trials_copy.csv: 2 rows appended with family 'risk' | book / pod digest before 6c3d104ee2c7e3a2 (103 rows), after 6c3d104ee2c7e3a2 (103 rows): UNCHANGED
+TRIAL ROW for gm/trials.csv (the lead appends it): 2026-12-27 19:02,risk:risk2:design,risk,3c0890a465,1.494,6.85,-0.127,1.228,28.5,"gm-3.1.0-risk2, code 1.0.0; k=1; costs x1; seal=design","{""block_vol_months"": 36, ""book_vol"": 0.1, ""delay_months"": 0, ""econ_themes"": [""inflation"", ""trade"", ""monetary"", ""risk""], ""family_w"": {""carry"": 0.25, ""econ"": 0.15, ""trend"": 0.45, ""value"": 0.15, ""xsmom"": 0.0}, ""gross_cap"": 5.0, ""gross_weights"": {""bd_au_10y"": 1.0, ""bd_ca_10y"": 1.0, ""bd_de_10y"": 1.0, ""bd_gb_10y"": 1.0, ""bd_jp_10y"": 1.0, ""bd_us_10y"": 1.0, ""bd_us_2y"": 0.2, ""bd_us_30y"": 2.0, ""bd_us_5y"": 0.5, ""cm_aqr_ew"": 1.0, ""cm_brent"": 1.0, ""cm_cattle"": 1.0, ""cm_coffee"": 1.0, ""cm_copper"": 1.0, ""cm_corn"": 1.0, ""cm_cotton"": 1.0, ""cm_gasoline"": 1.0, ""cm_gold"": 1.0, ""cm_heatoil"": 1.0, ""cm_natgas"": 1.0, ""cm_platinum"": 1.0, ""cm_silver"": 1.0, ""cm_soybeans"": 1.0, ""cm_sugar"": 1.0, ""cm_wheat"": 1.0, ""cm_wti"": 1.0, ""eq_au_asx"": 1.0, ""eq_br_ibov"": 1.0, ""eq_ca_tsx"": 1.0, ""eq_cn"": 1.0, ""eq_de_dax"": 1.0, ""eq_eu_stoxx50"": 1.0, ""eq_fr_cac"": 1.0, ""eq_gb_ftse"": 1.0, ""eq_hk_hsi"": 1.0, ""eq_in"": 1.0, ""eq_jp_nikkei"": 1.0, ""eq_kr_kospi"": 1.0, ""eq_mx_ipc"": 1.0, ""eq_tw"": 1.0, ""eq_us_ndx"": 1.0, ""eq_us_r2k"": 1.0, ""eq_us_spx"": 1.0, ""eq_za"": 1.0, ""fx_aud"": 1.0, ""fx_brl"": 1.0, ""fx_cad"": 1.0, ""fx_chf"": 1.0, ""fx_eur"": 1.0, ""fx_gbp"": 1.0, ""fx_jpy"": 1.0, ""fx_krw"": 1.0, ""fx_mxn"": 1.0, ""fx_nok"": 1.0, ""fx_nzd"": 1.0, ""fx_sek"": 1.0, ""fx_zar"": 1.0, ""sp_de_2s10s"": 1.0, ""sp_us_2s10s"": 1.0, ""sp_us_breakeven10"": 1.0, ""st_au_2y"": 0.2, ""st_ca_2y"": 0.2, ""st_de_2y"": 0.2, ""st_gb_5y"": 0.5, ""st_jp_2y"": 0.2}, ""market_risk_cap"": 0.1, ""name"": ""gm-3.1.0-risk2"", ""scenario_limit"": null, ""trend"": {""cap"": 2.0, ""horizons"": [1, 3, 12], ""kind"": ""sign"", ""spot"": false}, ""vol"": {""fast_w"": 0.7, ""floor"": 0.75, ""hl_days"": 35, ""hl_months"": 6, ""model"": ""hybrid""}, ""vol_floor"": {""groups"": {""bonds_10y"": [""bd_us_10y"", ""bd_us_30y"", ""bd_de_10y"", ""bd_gb_10y"", ""bd_jp_10y"", ""bd_ca_10y"", ""bd_au_10y""], ""commodities"": [""cm_wti"", ""cm_brent"", ""cm_natgas"", ""cm_heatoil"", ""cm_gasoline"", ""cm_gold"", ""cm_silver"", ""cm_copper"", ""cm_platinum"", ""cm_corn"", ""cm_wheat"", ""cm_soybeans"", ""cm_sugar"", ""cm_coffee"", ""cm_cotton"", ""cm_cattle""], ""currencies"": [""fx_eur"", ""fx_jpy"", ""fx_gbp"", ""fx_chf"", ""fx_aud"", ""fx_nzd"", ""fx_cad"", ""fx_sek"", ""fx_nok"", ""fx_mxn"", ""fx_brl"", ""fx_krw"", ""fx_zar""], ""equities"": [""eq_us_spx"", ""eq_us_ndx"", ""eq_us_r2k"", ""eq_eu_stoxx50"", ""eq_de_dax"", ""eq_gb_ftse"", ""eq_fr_cac"", ""eq_jp_nikkei"", ""eq_ca_tsx"", ""eq_au_asx"", ""eq_hk_hsi"", ""eq_cn"", ""eq_kr_kospi"", ""eq_tw"", ""eq_in"", ""eq_br_ibov"", ""eq_mx_ipc"", ""eq_za""], ""notes_2y"": [""bd_us_2y"", ""st_de_2y"", ""st_ca_2y"", ""st_au_2y"", ""st_jp_2y""], ""notes_5y"": [""bd_us_5y"", ""st_gb_5y""]}, ""min_group"": 3, ""ratio"": 0.5}, ""within_class"": ""equal"", ""x1_seasonal"": [""cm_natgas"", ""cm_gasoline""]}"
+TRIAL ROW for gm/trials.csv (the lead appends it): 2026-12-27 19:02,risk:risk2:2011-2026,risk,3c0890a465,1.495,6.85,-0.127,1.228,28.5,"gm-3.1.0-risk2, code 1.0.0; k=1; costs x1; seal=None run (2011-2026 lines)","{""block_vol_months"": 36, ""book_vol"": 0.1, ""delay_months"": 0, ""econ_themes"": [""inflation"", ""trade"", ""monetary"", ""risk""], ""family_w"": {""carry"": 0.25, ""econ"": 0.15, ""trend"": 0.45, ""value"": 0.15, ""xsmom"": 0.0}, ""gross_cap"": 5.0, ""gross_weights"": {""bd_au_10y"": 1.0, ""bd_ca_10y"": 1.0, ""bd_de_10y"": 1.0, ""bd_gb_10y"": 1.0, ""bd_jp_10y"": 1.0, ""bd_us_10y"": 1.0, ""bd_us_2y"": 0.2, ""bd_us_30y"": 2.0, ""bd_us_5y"": 0.5, ""cm_aqr_ew"": 1.0, ""cm_brent"": 1.0, ""cm_cattle"": 1.0, ""cm_coffee"": 1.0, ""cm_copper"": 1.0, ""cm_corn"": 1.0, ""cm_cotton"": 1.0, ""cm_gasoline"": 1.0, ""cm_gold"": 1.0, ""cm_heatoil"": 1.0, ""cm_natgas"": 1.0, ""cm_platinum"": 1.0, ""cm_silver"": 1.0, ""cm_soybeans"": 1.0, ""cm_sugar"": 1.0, ""cm_wheat"": 1.0, ""cm_wti"": 1.0, ""eq_au_asx"": 1.0, ""eq_br_ibov"": 1.0, ""eq_ca_tsx"": 1.0, ""eq_cn"": 1.0, ""eq_de_dax"": 1.0, ""eq_eu_stoxx50"": 1.0, ""eq_fr_cac"": 1.0, ""eq_gb_ftse"": 1.0, ""eq_hk_hsi"": 1.0, ""eq_in"": 1.0, ""eq_jp_nikkei"": 1.0, ""eq_kr_kospi"": 1.0, ""eq_mx_ipc"": 1.0, ""eq_tw"": 1.0, ""eq_us_ndx"": 1.0, ""eq_us_r2k"": 1.0, ""eq_us_spx"": 1.0, ""eq_za"": 1.0, ""fx_aud"": 1.0, ""fx_brl"": 1.0, ""fx_cad"": 1.0, ""fx_chf"": 1.0, ""fx_eur"": 1.0, ""fx_gbp"": 1.0, ""fx_jpy"": 1.0, ""fx_krw"": 1.0, ""fx_mxn"": 1.0, ""fx_nok"": 1.0, ""fx_nzd"": 1.0, ""fx_sek"": 1.0, ""fx_zar"": 1.0, ""sp_de_2s10s"": 1.0, ""sp_us_2s10s"": 1.0, ""sp_us_breakeven10"": 1.0, ""st_au_2y"": 0.2, ""st_ca_2y"": 0.2, ""st_de_2y"": 0.2, ""st_gb_5y"": 0.5, ""st_jp_2y"": 0.2}, ""market_risk_cap"": 0.1, ""name"": ""gm-3.1.0-risk2"", ""scenario_limit"": null, ""trend"": {""cap"": 2.0, ""horizons"": [1, 3, 12], ""kind"": ""sign"", ""spot"": false}, ""vol"": {""fast_w"": 0.7, ""floor"": 0.75, ""hl_days"": 35, ""hl_months"": 6, ""model"": ""hybrid""}, ""vol_floor"": {""groups"": {""bonds_10y"": [""bd_us_10y"", ""bd_us_30y"", ""bd_de_10y"", ""bd_gb_10y"", ""bd_jp_10y"", ""bd_ca_10y"", ""bd_au_10y""], ""commodities"": [""cm_wti"", ""cm_brent"", ""cm_natgas"", ""cm_heatoil"", ""cm_gasoline"", ""cm_gold"", ""cm_silver"", ""cm_copper"", ""cm_platinum"", ""cm_corn"", ""cm_wheat"", ""cm_soybeans"", ""cm_sugar"", ""cm_coffee"", ""cm_cotton"", ""cm_cattle""], ""currencies"": [""fx_eur"", ""fx_jpy"", ""fx_gbp"", ""fx_chf"", ""fx_aud"", ""fx_nzd"", ""fx_cad"", ""fx_sek"", ""fx_nok"", ""fx_mxn"", ""fx_brl"", ""fx_krw"", ""fx_zar""], ""equities"": [""eq_us_spx"", ""eq_us_ndx"", ""eq_us_r2k"", ""eq_eu_stoxx50"", ""eq_de_dax"", ""eq_gb_ftse"", ""eq_fr_cac"", ""eq_jp_nikkei"", ""eq_ca_tsx"", ""eq_au_asx"", ""eq_hk_hsi"", ""eq_cn"", ""eq_kr_kospi"", ""eq_tw"", ""eq_in"", ""eq_br_ibov"", ""eq_mx_ipc"", ""eq_za""], ""notes_2y"": [""bd_us_2y"", ""st_de_2y"", ""st_ca_2y"", ""st_au_2y"", ""st_jp_2y""], ""notes_5y"": [""bd_us_5y"", ""st_gb_5y""]}, ""min_group"": 3, ""ratio"": 0.5}, ""within_class"": ""equal"", ""x1_seasonal"": [""cm_natgas"", ""cm_gasoline""]}"
+GATE R file kept: C:\Users\admin\Documents\WRDS results\local\results\gm_risk2_v2_risk2_net_2011-01_2026-09_20261227T185555Z.csv sha256 40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036 | PASS (= the sha256 printed above)
+
+RUNNING COUNT of rule changes made after a result: 13 (entry item 12; unchanged by any outcome)
+IN PLAIN WORDS: Consequence 8e, label B, word for word: "Shadow line. A second version of the risk rules, without the cost limit. On 1975-2010 it earned less per unit of risk than the main book, by more than the 0.10 we allow. We picked it in December 2026 after seeing how the first version and each of its three rules did on old data. Not tested." On 1975-2010 data the lower 95% bound of the Sharpe difference (RISK2 minus the main book) was -0.1184 (point estimate -0.0440); the rule is that the bound must be above -0.10. Risk measures on 1975-2010: (i) largest single-market loss RISK2 -0.04508 vs main book -0.09893; (ii) share of months cut by the 5x limit 1975-1989 RISK2 0.0333 vs main book 0.2000; 1990-2010 RISK2 0.0198 vs main book 0.2619; (iii) cost per unit of risk RISK2 0.10340 vs main book 0.10946. (i) and (ii) are checks that the rules work as built, not evidence. This waits for the independent check of the run (CHECK_RISK2_RUN.md); RISK2 is never called tested, the frozen book stays the headline, and its only test is its live months from January 2027.
+gm_risk2_v2 DONE 398s
