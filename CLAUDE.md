@@ -1818,6 +1818,31 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   2026-12-26.md. NO DRIVE COPY IS PENDING.
   LESSON: Projects project_write with local_path needs ONE whole-file Read (no offset or limit) after the file's last
   change; reads in parts do not count.
+- STATUS 2026-12-26, THIRD (FOUNDATION MAPS FOR TRACKS 2 AND 3: DESIGN ONLY; read after the second 2026-12-26 status).
+  USER 2026-12-26 (her evening; 27 Dec UTC): "i think 2 + 3 are probably good but you will need to have quite a
+  structural foundational understanding of the biology + impact/revenue potential + competing drugs for 2 and of value
+  chain/supply chain of 3 to really understand the ripple cause and effect of various different movements of
+  commercial/legal/technological activities / how would you build and update that?" = she leans to tracks 2 (biotech
+  catalyst ledger) and 3 (chain board); NO "go" yet; Track 1's scoreboard was not mentioned by her.
+  ANSWERED WITH A DESIGN, NOTHING BUILT: docs/research/equity/newsys/FOUNDATION_MAPS_DESIGN_v0.1_2026-12-26.md (project
+  doc claude/foundation_maps_design_v0.1_2026-12-26.md). CORE: each field = a MAP of small statements (type, source and
+  quote, true from / learned on / last confirmed, trust), in three layers (structure yearly, state monthly, events
+  dated). Biotech: disease -> target and mechanism -> drug -> trial -> company, rivals by disease and mechanism; ONE
+  DOSSIER OF EIGHT PARTS per programme with an event inside six months (biology, trial, rivals, revenue range, legal,
+  company, usual rate, priced in); free sources: trial registry, FDA files, Open Targets, ChEMBL, papers, filings,
+  Medicare spending, her 431 healthcare transcripts. Chain: the unit is the STEP (chips, foundry, packaging, memory,
+  servers, optics, cooling, power, building, grid, generation), companies hang on steps; links carry ratio, delay,
+  capacity, concentration, substitutes -> chokepoint score; sources: 10-K customers of 10%+, Taiwan monthly sales,
+  filings, her 883 AI interviews, EIA / grid files, export and tariff notices; first version about 40 steps and 150
+  companies. RIPPLE RULES = one registered template per kind of event (which linked items move, which way, how fast);
+  a script opens dated questions from them; scored questions move the trust of links and templates. BUILD: scripts
+  pull structured data; Sonnet readers extract statements with quotes (script-checked); Opus second-reads and writes
+  the judgment parts; blind audit with planted errors; her corrections = highest trust. UPDATE: driven by what
+  arrives (filings daily, weekly registry snapshot so a moved date or changed endpoint is an event, monthly
+  figures); the AI only proposes change requests; expiry of state facts; one-page weekly note per field; quarterly
+  coverage test on five unseen documents. COST (rough, told to her): a few million tokens a map to build, mostly
+  Sonnet; 1-2M a month for both; a dossier about 0.1M. FIRST STEPS ON HER GO: count datable events of US-listed
+  biotechs for February-July; draft the chain spine for her to mark up (a Whiteboard was offered).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
