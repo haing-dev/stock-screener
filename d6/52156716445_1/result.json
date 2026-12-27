@@ -1,0 +1,258 @@
+{
+ "tool": "gm_d6_check-1.1.0",
+ "d6_module": "gm_d6-1.0.1",
+ "rates_module": "tools/gm_live/rates.py (third attempt's code, unchanged)",
+ "run_id": "52156716445",
+ "run_attempt": "1",
+ "commit": "2dbf69f105c4a49143df6b596ebefe2cc7d30811",
+ "run_utc": "2026-12-27 19:03",
+ "run_month": "2026-12",
+ "reference": {
+  "series": "IR3TIB01GBM156N",
+  "branch": "macro-data-pin-264d0a2",
+  "commit": "264d0a2cc2f74d02264b30a52d5e8f0950db9cca",
+  "last_month": "2026-01"
+ },
+ "source": "Bank of England, yield curve data (OIS / SONIA spot curve, short end, 3 months)",
+ "classification": "completed: the verdict stands (no code fault)",
+ "faults": [],
+ "prior_runs": [],
+ "download": {
+  "archive": "936049 bytes",
+  "latest": "349368 bytes"
+ },
+ "candidate_info": {
+  "archive": {
+   "read": [
+    {
+     "workbook": "OIS month end data_2016 to 2024.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 108
+    },
+    {
+     "workbook": "OIS month end data_2025 to present.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 23
+    }
+   ],
+   "not_read": [],
+   "sheet_missing": [
+    "OIS month end data_2009 to 2015.xlsx"
+   ]
+  },
+  "url": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oismonthedata.zip",
+  "latest_url": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+  "latest": {
+   "read": [
+    {
+     "workbook": "OIS daily data current month.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 13
+    }
+   ],
+   "not_read": [],
+   "sheet_missing": []
+  },
+  "latest_months_added": [
+   "2026-12"
+  ]
+ },
+ "workbooks": {
+  "archive": {
+   "read": [
+    {
+     "workbook": "OIS month end data_2016 to 2024.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 108,
+     "first": "2016-01-31",
+     "last": "2024-12-31"
+    },
+    {
+     "workbook": "OIS month end data_2025 to present.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 23,
+     "first": "2025-01-31",
+     "last": "2026-11-30"
+    }
+   ],
+   "not_read": [],
+   "sheet_missing": [
+    "OIS month end data_2009 to 2015.xlsx"
+   ]
+  },
+  "latest": {
+   "read": [
+    {
+     "workbook": "OIS daily data current month.xlsx",
+     "sheet": "3. spot, short end",
+     "maturity_row": 4,
+     "column": 4,
+     "days": 13,
+     "first": "2026-12-01",
+     "last": "2026-12-17"
+    }
+   ],
+   "not_read": [],
+   "sheet_missing": []
+  }
+ },
+ "latest_read": "read",
+ "latest_months_added": [
+  "2026-12"
+ ],
+ "candidate": {
+  "rows": 132,
+  "first": "2016-01",
+  "last": "2026-12",
+  "last_observation_date": "2026-12-17"
+ },
+ "check": {
+  "available": true,
+  "last_month": "2026-12",
+  "rows": 132,
+  "first_month": "2016-01",
+  "overlap": {
+   "from": "2016-01",
+   "to": "2026-01",
+   "expected": 121,
+   "months": 121,
+   "first": "2016-01",
+   "last": "2026-01",
+   "mean_abs_diff": 0.09623541797353106,
+   "max_abs_diff": 0.5806487458961288,
+   "max_month": "2020-04",
+   "mean_signed_diff": -0.07838010161606351
+  },
+  "gates": [
+   {
+    "from": "2016-01",
+    "to": "2026-01",
+    "expected": 121,
+    "months": 121,
+    "first": "2016-01",
+    "last": "2026-01",
+    "mean_abs_diff": 0.09623541797353106,
+    "max_abs_diff": 0.5806487458961288,
+    "max_month": "2020-04",
+    "mean_signed_diff": -0.07838010161606351,
+    "name": "2016-01..2026-01 (whole window)"
+   },
+   {
+    "from": "2022-01",
+    "to": "2026-01",
+    "expected": 49,
+    "months": 49,
+    "first": "2022-01",
+    "last": "2026-01",
+    "mean_abs_diff": 0.06989498569245768,
+    "max_abs_diff": 0.28240232905859664,
+    "max_month": "2022-09",
+    "mean_signed_diff": -0.0438593543677201,
+    "name": "2022-01..2026-01"
+   }
+  ],
+  "reported": [
+   {
+    "from": "2016-01",
+    "to": "2019-12",
+    "expected": 48,
+    "months": 48,
+    "first": "2016-01",
+    "last": "2019-12",
+    "mean_abs_diff": 0.12393076954535127,
+    "max_abs_diff": 0.31365896467173054,
+    "max_month": "2016-07",
+    "mean_signed_diff": -0.12012415877040995,
+    "name": "2016-01..2019-12"
+   },
+   {
+    "from": "2020-01",
+    "to": "2021-12",
+    "expected": 24,
+    "months": 24,
+    "first": "2020-01",
+    "last": "2021-12",
+    "mean_abs_diff": 0.09462309740374879,
+    "max_abs_diff": 0.5806487458961288,
+    "max_month": "2020-04",
+    "mean_signed_diff": -0.06537184627273841,
+    "name": "2020-01..2021-12"
+   }
+  ],
+  "mad_max": 0.25,
+  "verdict": "PASS",
+  "pass": true
+ },
+ "old_rule": {
+  "text": "no overlap up to 2010-12: LISTED, not offered; fallback in force",
+  "recomputed_overlap_to_2010_12": 0
+ },
+ "after_2026_01": [
+  {
+   "month": "2026-02",
+   "candidate": 3.5451022863002035,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-03",
+   "candidate": 3.815557979235588,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-04",
+   "candidate": 3.8073254049876977,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-05",
+   "candidate": 3.7605544576179817,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-06",
+   "candidate": 3.7540658302516365,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-07",
+   "candidate": 3.7717386494859353,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-08",
+   "candidate": 3.7863486627495697,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-09",
+   "candidate": 3.8800431381606724,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-10",
+   "candidate": 4.006510278426017,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-11",
+   "candidate": 4.196498512499279,
+   "carried_now": 3.71
+  },
+  {
+   "month": "2026-12",
+   "candidate": 4.081967955494075,
+   "carried_now": 3.71
+  }
+ ],
+ "source_errors": {}
+}
