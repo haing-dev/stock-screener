@@ -323,3 +323,68 @@ fixed before the one comparison is run: a damaged file from the Bank must count 
 second try), the result of the first run must be kept and a repeat without a code fix refused (it is currently
 overwritten), and a real monthly run must refuse a starting month that was only worked out for the rehearsal. None of
 this changes any number; it closes ways to get a second chance or a moving start.
+
+## RECHECK 2026-12-27 (corrections dbf570f + build note 4828b4e; main 930fee8c)
+
+Scope: only the diffs of dbf570f (gm_d6_check-1.1.0, gm_d6-1.0.1, gm_d2_check-5.1.0, record gm_live-2.6.1-d4, week
+gm_live-week-1.3.1-d4, tests K12 / R4) and BUILD_D6.md section 10, against M1-M3, S1-S7 above and the D6 entry. Same
+limits as before: no Bank file fetched, no workflow started, branch gm-d2-check not opened. sha256 of the four changed
+code files = BUILD_D6.md 10.6.
+
+### Verdict: APPROVED FOR THE CHECK RUN (no MUST open)
+
+| Item | Closed? | Evidence (invented data, scratch copies) |
+|---|---|---|
+| M1 | yes | `unreadable()` = the accepted rule word for word; my C2b (ParseError) and C2c (zip KeyError) now classify "source failure", exit 0, NOT AVAILABLE; a TypeError in repo code stays CODE FAULT (builder K12). Planted Q1 (rule cut back to BadZipFile): caught by both suites. |
+| M2 (a) | yes | Result step appends to gm-d2-check (clone of the branch, run in d6/<run id>_<attempt>/ with commit.txt and check_outcome.txt, `git push` without -f; "Earlier runs" step reads the branch first and fails the job if the branch exists but cannot be read). Both workflow copies identical. Planted Q2 (-f back): caught by both. |
+| M2 (b) | yes | My 11 refusal cases (scratch/recheck.py R-a..R-k): attempt 2, spent by "completed", spent by "source failure", same-commit CODE FAULT, two CODE FAULT runs, no --prior on Actions, --today on Actions, an earlier folder without result.json (= status not written, counts as CODE FAULT) -> all REFUSED with no download; empty prior, a REFUSED-only prior and a CODE FAULT run with another commit -> run allowed. Planted Q3, Q4, Q5: caught by both. |
+| M2 (c) | yes | status.md keeps "## Verdict: ..." when a fault comes after the verdict, with "(after the verdict was computed ...)"; second run prints the first run's table beside its own ("same: yes / NO"; which stands if NO = referee's addendum, as ruled). Planted Q6: caught by the builder's K12 (my old C2h demonstration now inverts, as expected). |
+| M3 | yes | record.run refuses `--d6` without `--dry-run` while SPLICE_M is None, week.run refuses `--d6` while SPLICE_M is None, both before anything is read (R-q, R-r; live_guard R-l, R-m). Planted Q7, Q8: caught by both. |
+| S1, S2, S3, S5, S6 | applied | S1 wording ("completed ...; latest file not read: ..."); S2 --today refused on Actions, attempt printed; S3 pin commit asserted in both copies (planted Q9: caught by K12); S5 live_guard (R-n..R-p; planted Q10 caught by both); S6 append before 2026-02 refused (R-s). |
+| S4, S7 | applied | K3 table, K8 literal markets, R4 gate-FAIL record run; BUILD_D6.md 10.3 run steps incl. "never Re-run jobs". |
+
+Planted defects on the corrections: 10 of 10 caught (builder's tests 10, mine 8). Tests on this tree: tests/gm_d6_smoke.py
+quick form GM D6 SMOKE PASSED; my earlier mytests.py all pass except the two expected inversions (C2h was a demonstration
+of the old fault; C7b's regex looked for the old push line; the only push target is still gm-d2-check, read by hand).
+
+Nothing else changed: `git diff e650652 HEAD` is empty for gm/, tools/gm_live/rates.py, tests/gm_d2_smoke.py, the six
+live workflow copies (gm_live.yml x3, gm_week.yml x3) and gm_live_d4_dry.yml; mode.txt "d6". `--d6` off: every added line
+in record.py / week.py sits under `if args.d6` and the new version strings are used only with --d6; d6.append's new
+check runs only on the --d6 path. My own re-run of R1 on this tree was stopped by the sandbox's time limit (slow shared
+cores); the builder's full gm_d6_smoke R1 (BUILD_D6.md 10.5) reports 90 of 90 identical and a week.py run identical, and
+the diff gives no path by which the off state could change. Not blocking.
+
+NOTE (not blocking the check run): BUILD_D6.md 10.5 still reads "Full suite: FULL_SUITE_LINE" (placeholder). The full
+`python3 tests/run_tests.py` on this tree must show only the known failures (gm_store_smoke T2, gm_sources_smoke T9 on the
+restored cache) before switch-on (item 11 (f)); fill the line then.
+
+### The one check run: exact steps (BUILD_D6.md 10.3, confirmed)
+
+1. `git pull`; confirm main contains dbf570f, `cat tools/gm_d2_check/mode.txt` = d6, `cmp .github/workflows/gm_d2_check.yml
+   tools/gm_d2_check/gm_d2_check.yml` silent.
+2. `gh workflow run gm_d2_check.yml --ref main` ONCE; `gh run list --workflow gm_d2_check.yml -L 1` for the run id. Never
+   "Re-run jobs" (refused; but do not try).
+3. When finished: `git fetch origin gm-d2-check && git show origin/gm-d2-check:d6/<run id>_1/status.md` (also result.json,
+   cand_gb_ois3m.csv, commit.txt, check_outcome.txt in that folder). If the Reference step failed (pin moved) or the
+   "Earlier runs" step failed, the Check step never ran: nothing was downloaded, it is not a run; report and stop.
+4. Read in order: run line (attempt 1, commit = main, tools gm_d6_check-1.1.0 + gm_d6-1.0.1); "Earlier runs ...: none";
+   "Run classification (item 5)" BEFORE the verdict:
+   - REFUSED -> not a run (should not happen on the first dispatch); read the reason.
+   - CODE FAULT -> fix, new code check, ONE new dispatch of the fixed commit; a second CODE FAULT = not judged (as FAIL).
+     If it ends "(after the verdict was computed ...)", the verdict above is on record and the second run must print
+     "same table and verdict: yes" (NO -> report both; referee's addendum).
+   - source failure + NOT AVAILABLE -> spent; consequence as FAIL (7 (c)); no second run.
+   - completed (possibly "; latest file not read ..." / "; a workbook read with 0 days ...") -> the verdict stands.
+5. Inputs: reference branch macro-data-pin-264d0a2, commit 264d0a2cc2f74d02264b30a52d5e8f0950db9cca, last month 2026-01;
+   the two download lines; archive workbooks each with days > 0 and dates; latest file; candidate rows / first / last month
+   / last observation date; no CONTRADICTION line; "available".
+6. Table: window row "121 of 121"; GATE 2016-01..2026-01 "121 of 121" and GATE 2022-01..2026-01 "49 of 49", each mean
+   absolute difference against 0.25 (verdict uses the unrounded value); the two reported rows do not decide.
+7. "## Verdict": PASS only if available = yes, 121 of 121 and both GATE means <= 0.25; FAIL (overlap incomplete / gate
+   named); NOT AVAILABLE. Then old beside new, the candidate after 2026-01 beside the carried value, count 14.
+   PASS -> R2 paragraph, then the user is asked again with these numbers (7 (a)); nothing is switched on before her yes.
+   FAIL / NOT AVAILABLE -> R2, fallback stays, user told (7 (b), (c)).
+
+In plain words: the three fixes are in and work. A damaged Bank file now counts as "could not be read", the first run's
+result is kept and cannot be overwritten or repeated without a code fix, and a real monthly run refuses a rehearsal start
+month. The one comparison may now be started, once, by hand.
