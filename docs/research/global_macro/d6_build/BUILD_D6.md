@@ -295,7 +295,7 @@ in-process and need no change.
 - gm/: `git diff baa02a5 -- gm/` empty (tracked files byte-identical).
 - Live workflow copies and the dry file, sha256 before = after: gm_live.yml x3 2f63041e...8c987fd, gm_week.yml x3
   96b6e87f...48f5bd, gm_live_d4_dry.yml da02edf9...d201b2 (also K9).
-- Full suite: FULL_SUITE_LINE
+- Full suite: `python3 tests/run_tests.py` on the rebased tree (4828b4e0, 2026-12-27, about 3 h 40 min on 2 shared cores): 1357 ok, 2 FAILED = tests/gm_store_smoke.py T2 and tests/gm_sources_smoke.py T9, the two known failures on the restored cache; every gm_d6_smoke check ok in full (R1 90 / 90 files identical, R4 no append list), gm_d2_smoke ok.
 
 ### 10.6 sha256 of the changed files (final tree)
 
