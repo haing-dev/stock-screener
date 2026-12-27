@@ -29,6 +29,13 @@ views, their labels, the live views ledger and the 60/40 monitor portfolio stand
   only; the monitor job's 'Run start' step; ledger column trend_note; the read pack carries the board as the sheet shows
   it (code R5, before 2027-01-09); the board tile em_fx holds the rupee (set-aside list): a note for part 1 / the B3
   registration, nothing computed by part 4. Second dry cycle required before switch-on.
+- 2026-12-27, PART 4 SWITCHED ON (commit 1d546fb, "[skip actions]"): forecasts-1.1.1 (930fee8: board in the read pack,
+  banned forms in the writer prompt, limit line, workflow header); second recheck 8bc9d1c (approved for switch-on; its
+  M1 = the test of the workflow pair, in the switch-on commit); second dry cycle run 52151201898 (origin 2026-12-24, 40
+  events, 20 AI calls, one re-run, no tools, 544,917 tokens in / 80,617 out, read written by the writer) read clean;
+  .github/workflows/monitor_week.yml = macro/forecasts/workflows/monitor_week.yml.part4 byte for byte;
+  switch_on_saturday = 2027-01-09. First weekly run with the forecasts job Sat 2027-01-02 (no cycle), cycle 1 Sat
+  2027-01-09. Monitor rule-change count 0.
 
 ## monitor-2.0.0 (2026-12-10) - the view system (monitor protocol part 3), registered before code and before any outcome
 Source: the user's request of 2026-12-09 (a dashboard with reads and 6-12 month views from asset classes to sectors;
