@@ -1017,6 +1017,47 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   difference 0, not the engine tolerances), M2 (trials.csv checked before any input is built); corrections builder
   running (clone agents/risk2_fix; corrected PC jobs get NEW names gm_risk2_gate_a_v2 / gm_risk2_v2; v1 never queued),
   then a recheck of the diffs, then the PC jobs.
+  STATUS 2026-12-27 (the server stopped all four builders on 23 Dec; resumed 27 Dec; LESSON: agents die about 30 min
+  after the lead's reply ends, so the lead stays in its turn, polling with short sleeps, until agents report; several
+  full test suites at once take hours on 2 cores, and the suite now needs well over 1 h because of the desks tests):
+  (a) PART 4 SWITCHED ON 2026-12-27 (1d546fb; macro/CHANGES.md): forecasts-1.1.1 (930fee8); second recheck 8bc9d1c
+  approved (its M1 = test of the workflow pair, in the switch-on commit); second dry cycle 52151201898 read clean
+  (origin 2026-12-24, 40 events, 20 AI calls, 544,917 / 80,617 tokens; a dry cycle's scenarios and analyst means are
+  not in the read by design; manifest = 48 file hashes; 348 board tokens = 1 + 12 groups + 67 tiles x 5).
+  .github/workflows/monitor_week.yml = the .part4 file byte for byte; switch_on_saturday = 2027-01-09. NEVER start
+  monitor_week.yml by hand now unless needed (it runs the forecasts job live). AFTER Sat 2027-01-02: read
+  `origin/forecast-status:status.md` and monitor-record (29 situation rows, manifest present, no forecasts_cycles
+  rows; if the weekly push failed, fix before 9 Jan). AFTER Sat 2027-01-09: cycle 1 and the first read (reading lists
+  in the SECOND RECHECK section of part4/CHECK_PART4_CODE.md). SHOULD items open: test of read block 7 with logged
+  scenarios; a log line when the read loads the board. No Forecasts page on the site yet.
+  (b) D6 CHECK RUN DONE = PASS (gm/CHANGES.md RESULT R1, R2; run 52156716445, branch gm-d2-check folder
+  d6/52156716445_1/): mean absolute difference 0.096 on 2016-01..2026-01 (121 of 121 months) and 0.070 on
+  2022-01..2026-01 (49 of 49), pass mark 0.25; largest 0.58 (2020-04). THE USER WAS ASKED AGAIN WITH THESE NUMBERS on
+  2026-12-27; NOTHING changes before her explicit yes (her answer = RESULT R3, word for word). On yes: fill the full
+  suite line of BUILD_D6.md 10.5, dry run (gm_live_d4_dry with --d6), switch-on per entry item 11 (f) (count 15,
+  record.html to 15), M = 2026-12 if before the run of 2027-01-04. The one run is SPENT: never re-run gm_d2_check.yml.
+  (c) RISK2 DECIDING RUN DONE 2026-12-27 (PC jobs gm_risk2_gate_a_v2: GATE (a) PASS, report fb67749; gm_risk2_v2:
+  tools/bbgq/results/gm_risk2_v2.txt, GATE R file risk2_run/risk2_net_2011-01_2026-09.csv sha256 40d3bab1...9f29c0036,
+  two trial rows appended, ceaa958): reproduction 23 of 23; risk checks (i), (ii), (iii) HOLD; RETURN dSR -0.044
+  (1975-2010 Sharpe 1.429 -> about 1.385; eras 1.219 -> 1.228, 1.578 -> 1.494), lb95 -0.118 < -0.10 -> RETURN FAILS ->
+  CONSEQUENCE 8e = twelfth live line 'risk2', label B (shadow). 2011-2026 described: 3.51%/yr at 10.4% vol, Sharpe
+  0.338 (book 0.373), worst month -8.2% (book -6.0%), worst fall -20.4% (-16.1%), cost 1.68%/yr (1.24%). Run check
+  checks/CHECK_RISK2_RUN.md (46aaf55): THE RUN STANDS WITH CORRECTIONS: MUST 1 = one small PC job with independent
+  measure code recomputes the deciding numbers (builder running: tools/bbgq/jobs/gm_risk2_recheck_v1.py; then queue it;
+  AGREES -> 8e applies, else 8 (g)); MUST 2 = wording (the point estimate is -0.044, only the lower bound passes the
+  margin; (i), (ii) are implementation checks; never claim better risk). THEN: RESULT paragraphs (a)-(d) under the
+  entry (print count 13; record.html stays 14), the live line 'risk2' in tools/gm_live/record.py (builder, code check,
+  dry run, switch-on in the three workflow copies; needs ALL TESTS PASSED, so the cache-dependent failures
+  gm_sources_smoke T6 / T9 and gm_store_smoke T2 must be handled first); first live month 2027-01, natural target the
+  run of 2027-02-04. v1 job files are never queued.
+  (d) SEAL BUILD DONE (8bf1e88; docs/research/b3/BUILD_SEAL.md): lists (Bloomberg 374 rows / 283 tickers, sha256
+  c2b9d0a0...d1886cdb; LSEG eight patterns, 57c828a6...ed1e039b), frozen old lists in tests/data, rebuild job
+  tools/bbgq/jobs/seal_rebuild_v1.py (5bd1ee2d...789e8725; builds local\work2 once, gates G1-G11), coverage script
+  tools/bbgq/seal_coverage.py; no STOP condition met. Independent code check docs/research/b3/CHECK_SEAL_CODE.md
+  RUNNING; then ONE PC run, LOCK_v3 / LOCK_LSEG_v6, b3_datacheck_v3. DO NOT REDEPLOY THE ENGINE TO THE PC
+  (tools/bbgq/build_engine.py would copy the NEW Bloomberg list into local\lib, which must keep the OLD lists for the
+  registered jobs) until that is settled. Builder's notes: LSEG lock v5 has 34 workbooks (entry says 35); G2 / G9
+  fail if files were added to the pull folders since the old builds.
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
