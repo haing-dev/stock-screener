@@ -1042,19 +1042,27 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (1975-2010 Sharpe 1.429 -> about 1.385; eras 1.219 -> 1.228, 1.578 -> 1.494), lb95 -0.118 < -0.10 -> RETURN FAILS ->
   CONSEQUENCE 8e = twelfth live line 'risk2', label B (shadow). 2011-2026 described: 3.51%/yr at 10.4% vol, Sharpe
   0.338 (book 0.373), worst month -8.2% (book -6.0%), worst fall -20.4% (-16.1%), cost 1.68%/yr (1.24%). Run check
-  checks/CHECK_RISK2_RUN.md (46aaf55): THE RUN STANDS WITH CORRECTIONS: MUST 1 = one small PC job with independent
-  measure code recomputes the deciding numbers (builder running: tools/bbgq/jobs/gm_risk2_recheck_v1.py; then queue it;
-  AGREES -> 8e applies, else 8 (g)); MUST 2 = wording (the point estimate is -0.044, only the lower bound passes the
-  margin; (i), (ii) are implementation checks; never claim better risk). THEN: RESULT paragraphs (a)-(d) under the
-  entry (print count 13; record.html stays 14), the live line 'risk2' in tools/gm_live/record.py (builder, code check,
+  checks/CHECK_RISK2_RUN.md (46aaf55, aac5f03): THE RUN STANDS WITH CORRECTIONS: MUST 1 = PC job gm_risk2_recheck_v1
+  (independent measure code) RAN 2026-12-27: 38 of 38 figures PASS, GATE R PASS, last line AGREES -> 8e APPLIES; RESULT
+  (a)-(d) are under the entry (6c9e30b); MUST 2 = wording (the point estimate is -0.044, only the lower bound passes the
+  margin; (i), (ii) are implementation checks; never claim better risk). NEXT (not started): RESULT (e) the label on
+  the site and (f) the live line 'risk2' in tools/gm_live/record.py (builder, code check,
   dry run, switch-on in the three workflow copies; needs ALL TESTS PASSED, so the cache-dependent failures
   gm_sources_smoke T6 / T9 and gm_store_smoke T2 must be handled first); first live month 2027-01, natural target the
   run of 2027-02-04. v1 job files are never queued.
   (d) SEAL BUILD DONE (8bf1e88; docs/research/b3/BUILD_SEAL.md): lists (Bloomberg 374 rows / 283 tickers, sha256
   c2b9d0a0...d1886cdb; LSEG eight patterns, 57c828a6...ed1e039b), frozen old lists in tests/data, rebuild job
   tools/bbgq/jobs/seal_rebuild_v1.py (5bd1ee2d...789e8725; builds local\work2 once, gates G1-G11), coverage script
-  tools/bbgq/seal_coverage.py; no STOP condition met. Independent code check docs/research/b3/CHECK_SEAL_CODE.md
-  RUNNING; then ONE PC run, LOCK_v3 / LOCK_LSEG_v6, b3_datacheck_v3. DO NOT REDEPLOY THE ENGINE TO THE PC
+  tools/bbgq/seal_coverage.py; no STOP condition met. Code check docs/research/b3/CHECK_SEAL_CODE.md (76a830c):
+  APPROVED WITH CORRECTIONS. THE ONE PC RUN DONE 2026-12-27 (tools/bbgq/results/seal_rebuild_v1.txt): ALL GATES PASS
+  for both stores -> BLOOMBERG LOCK v3 72e17ccd3a6d...849e5c627 (docs/research/bbg/LOCK_v3.json) and LSEG LOCK v6
+  6dd796ae3683...d6c46e4d (docs/research/lseg/LOCK_LSEG_v6.json), stores in local\work2 on the PC = the stores of
+  record for every NEW job; local\work (v2 / v5) and the lists in local\lib = reproduction only. RESULT (a)-(e) under
+  the entry (b4b5a35). OPEN: (f) b3_datacheck_v3 (entry item 7; build, short check, queue); check M1 (fix
+  build_engine.py so a deploy keeps the OLD lists in local\lib); check M2 (seal_coverage.py misses Bloomberg local
+  swap / OIS / money-market tickers of the 19 bond markets, Datastream EC<ccy>3M codes, lower-case tickers: fix, and a
+  registered list change for local 3-month rate codes, BEFORE any request file is checked or given out); five test
+  additions. DO NOT REDEPLOY THE ENGINE TO THE PC
   (tools/bbgq/build_engine.py would copy the NEW Bloomberg list into local\lib, which must keep the OLD lists for the
   registered jobs) until that is settled. Builder's notes: LSEG lock v5 has 34 workbooks (entry says 35); G2 / G9
   fail if files were added to the pull folders since the old builds.
