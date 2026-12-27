@@ -1105,6 +1105,15 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm
                     capture_output=True, text=True)
 check("gm_risk2 smoke", _r.returncode == 0 and "GM RISK2 SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Independent recomputation of gm_risk2_v2 (PC job tools/bbgq/jobs/gm_risk2_recheck_v1.py; CHECK_RISK2_RUN.md MUST 1):
+# payload and pins, the report's figures re-read, no measure code of run.py / risk.py, own measures = run.py's on a
+# synthetic panel, own paired bootstrap = gm.stats.paired_sr_test, AGREES / DOES NOT AGREE both ways, refusals; INVENTED data.
+print("\nRecheck of the risk2 run (gm_risk2_recheck_v1, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_risk2_recheck_smoke.py")],
+                    capture_output=True, text=True)
+check("gm_risk2 recheck smoke", _r.returncode == 0 and "GM RISK2 RECHECK SMOKE OK" in _r.stdout,
+      (_r.stdout + _r.stderr)[-300:])
+
 # Site export (tools/bbgq/lib/site_export.py, job gm_site_export_v1; gm/CHANGES.md "Site export"): SiteUnlock needs the
 # holdout marker, every other caller still sealed, splice, 8-decimal lines, report / design gates, vendor gate, job STOPs;
 # and the macro book site (gm_site): encryption, payload, statistics by hand, refuse-unencrypted, register, report->csv
