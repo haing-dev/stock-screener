@@ -276,6 +276,8 @@ changed files on the run's tree: tools/gm_live/d6.py ca0d3ac8...e58e8a6b, tools/
 808aebd5...65255ea4 (= tools/gm_d2_check/gm_d2_check.yml), tests/gm_d6_smoke.py 19744cc2...3aa2a1c6. gm/ unchanged; the
 six live workflow copies and gm_live_d4_dry.yml unchanged; SPLICE_M unset (not switched on). Open before switch-on: the
 full suite line of BUILD_D6.md 10.5.
+(Added 2026-12-27, later: the builder's full suite on the corrected tree 4828b4e finished, BUILD_D6.md 10.5, commit
+3918dbe: 1,357 ok, 2 failed = the two known cache-dependent checks, gm_store_smoke T2 and gm_sources_smoke T9.)
 RESULT R2 (2026-12-27, the one check run, item 5). Run 52156716445, attempt 1, started by hand 2026-12-27 19:03 UTC on
 commit 2dbf69f105c4, tools gm_d6_check-1.1.0 + gm_d6-1.0.1, run month 2026-12; result on branch gm-d2-check, folder
 d6/52156716445_1/ (commit fa5f2da; status.md, result.json, cand_gb_ois3m.csv, check_outcome.txt, commit.txt). Run
