@@ -212,6 +212,33 @@ settled months, D5 table, published rows changed: must be none) and the switch-o
 run's id and statuses).
 REGISTERED 2026-12-22 (this commit): running count of rule changes made after a result 13 -> 14 (no other counted entry was
 registered before it); gm_site/web/record.html states 14.
+RESULT R1 (2026-12-27, build and code check). Build adaa1a8, 574054d (gm_d6-1.0.0; note
+docs/research/global_macro/d6_build/BUILD_D6.md). Code check checks/CHECK_D6_CODE.md (e650652): APPROVED WITH
+CORRECTIONS, M1 (a Bank workbook that cannot be read is a source failure, not a code fault), M2 (the one run's verdict
+kept per run id on gm-d2-check without force-push; re-runs and further runs refused before any download), M3 (--d6
+without --dry-run refused while the splice month is unset), S1-S7. Corrections dbf570f, 4828b4e: gm_d6_check-1.1.0,
+gm_d6-1.0.1, gm_d2_check-5.1.0; tests/gm_d6_smoke.py 77 checks, GM D6 SMOKE PASSED; tests/gm_d2_smoke.py 12 checks
+unchanged. Recheck 2dbf69f: APPROVED FOR THE CHECK RUN, no MUST open (10 of 10 new planted defects caught). sha256 of the
+changed files on the run's tree: tools/gm_live/d6.py ca0d3ac8...e58e8a6b, tools/gm_d2_check/d6_check.py
+15c79e81...5dc377d7, d2_check.py c38b3e9f...1fbf49f5, tools/gm_live/record.py d700eeb1...7c74bf8d, week.py
+4ac3a988...17482cff, sources.py df36be9f...9f38d419 (unchanged by the corrections), .github/workflows/gm_d2_check.yml
+808aebd5...65255ea4 (= tools/gm_d2_check/gm_d2_check.yml), tests/gm_d6_smoke.py 19744cc2...3aa2a1c6. gm/ unchanged; the
+six live workflow copies and gm_live_d4_dry.yml unchanged; SPLICE_M unset (not switched on). Open before switch-on: the
+full suite line of BUILD_D6.md 10.5.
+RESULT R2 (2026-12-27, the one check run, item 5). Run 52156716445, attempt 1, started by hand 2026-12-27 19:03 UTC on
+commit 2dbf69f105c4, tools gm_d6_check-1.1.0 + gm_d6-1.0.1, run month 2026-12; result on branch gm-d2-check, folder
+d6/52156716445_1/ (commit fa5f2da; status.md, result.json, cand_gb_ois3m.csv, check_outcome.txt, commit.txt). Run
+classification: completed, no code fault; earlier runs of mode d6: none. Reference IR3TIB01GBM156N from branch
+macro-data-pin-264d0a2, commit 264d0a2cc2f7, last month 2026-01. Candidate: Bank of England OIS (SONIA) spot curve,
+short end, 3 months, month-end; archive workbooks 2016-2024 (108 days) and 2025-present (23 days), latest file read
+(2026-12, last observation 2026-12-17); 132 months 2016-01..2026-12; available: yes. Check (candidate minus reference,
+% a year, pass mark 0.25 on both gates): window 121 of 121 months; GATE 2016-01..2026-01 mean absolute difference
+0.096235 (largest 0.580649 in 2020-04, mean signed -0.078380); GATE 2022-01..2026-01 49 of 49 months, 0.069895 (largest
+0.282402 in 2022-09, mean signed -0.043859); reported 2016-2019 0.123931, 2020-2021 0.094623. Old beside new: the third
+attempt's rule (overlap up to 2010-12) = 0 months, listed, fallback in force; this entry's rule = PASS. After 2026-01
+the candidate runs 3.545102 (2026-02) to 4.196499 (2026-11) and 4.081968 (2026-12, to 17 Dec) beside the carried
+3.710000. VERDICT: PASS. Consequence (item 7): the user is asked again with these numbers; nothing changes before her
+yes; the fallback stays in force meanwhile. Running count 14 (one more only at switch-on).
 
 ## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
 Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and
