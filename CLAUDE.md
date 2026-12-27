@@ -1842,7 +1842,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   figures); the AI only proposes change requests; expiry of state facts; one-page weekly note per field; quarterly
   coverage test on five unseen documents. COST (rough, told to her): a few million tokens a map to build, mostly
   Sonnet; 1-2M a month for both; a dossier about 0.1M. FIRST STEPS ON HER GO: count datable events of US-listed
-  biotechs for February-July; draft the chain spine for her to mark up (a Whiteboard was offered).
+  biotechs for February-July; draft the chain spine for her to mark up (a Whiteboard was offered). Drive copy written
+  and read back identical: New system 2026-12\\Foundation maps design v0.1 2026-12-26.md.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
