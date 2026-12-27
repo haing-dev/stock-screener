@@ -359,3 +359,17 @@ file,sheet,ticker,label,reason
 7,DailyRates,GIND10YR Index,India 10y,emerging-market government bond yield not traded by the book (India)
 7,DailyVol,USDCNHV1M Curncy,USDCNH 1M ATM implied vol,emerging-market currency not traded by the book (CNY): implied vol / risk reversal / butterfly
 7,DailyVol,USDCNH25R1M Curncy,USDCNH 1M 25d risk reversal,emerging-market currency not traded by the book (CNY): implied vol / risk reversal / butterfly
+3,RatesFutExtra,KE1 Comdty,Korea 3y 1st ?,emerging-market government bond yield not traded by the book (Korea): bond futures (related instrument)
+3,RatesFutExtra,KAA1 Comdty,Korea 10y 1st ?,emerging-market government bond yield not traded by the book (Korea): bond futures (related instrument)
+5,ComFront,QC1 Comdty,London cocoa ? 1st,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC2 Comdty,London cocoa ? 2,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC3 Comdty,London cocoa ? 3,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC4 Comdty,London cocoa ? 4,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC5 Comdty,London cocoa ? 5,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC6 Comdty,London cocoa ? 6,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC7 Comdty,London cocoa ? 7,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC8 Comdty,London cocoa ? 8,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC9 Comdty,London cocoa ? 9,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC10 Comdty,London cocoa ? 10,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC11 Comdty,London cocoa ? 11,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)
+5,ComCurve,QC12 Comdty,London cocoa ? 12,alternative commodity not in the book (gm ALT_COMMOD cocoa): London cocoa futures contract (related instrument)

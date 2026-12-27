@@ -18,6 +18,11 @@ lsegdata layout. No licensed data. Checks:
   M4  no presence pass in the code, an inherited B3_PRESENCE changes nothing;
   S1  free-text routes (source, file, EXTRA names) withheld unless they have the expected shape;
   S2  count bounds;  S3 forward route = new code;  S4 guess / no licensed words;  S5 seal warnings by code
+  N   seal entry 2026-12-22 (gm/CHANGES.md first entry, item 4): every case above runs with the FROZEN old lists
+      (tests/data/untouched_markets_lockv2.csv, tests/data/lseg_untouched_lockv5.csv = what lock v2 / v5 and the PC lib
+      hold, the lists v2 was checked with); N1-N5 run the same job on stores built with the NEW repo lists: Korea and
+      London cocoa rows flag yes, the six probes covered, PEN= and HP:LCCc1 still held back, ^BM.. codes of the 19
+      markets held back, developed-market BM codes and QC1 Index (OMXS30) not
 
 python3 tests/b3_datacheck_smoke.py [--keep]     prints "B3 DATACHECK SMOKE OK"
 """
@@ -41,6 +46,11 @@ import pandas as pd
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BBGQ = os.path.join(REPO, "tools", "bbgq")
 JOB = os.path.join(BBGQ, "jobs", "b3_datacheck_v2.py")
+# the lists b3_datacheck_v2 was checked with (= lock v2 / v5 and the PC lib copies); the repo lists are the new ones
+FROZEN_BBG = os.path.join(REPO, "tests", "data", "untouched_markets_lockv2.csv")
+FROZEN_LSEG = os.path.join(REPO, "tests", "data", "lseg_untouched_lockv5.csv")
+NEW_BBG = os.path.join(BBGQ, "untouched_markets.csv")
+NEW_LSEG = os.path.join(REPO, "tools", "lseg", "lseg_untouched.csv")
 sys.path[:0] = [os.path.join(BBGQ, "lib"), os.path.join(REPO, "tools", "lseg")]
 import bbgdata  # noqa: E402
 import lsegdata  # noqa: E402
@@ -99,13 +109,14 @@ SUPPORT = [("2", "EconIntl", tk, lab) for tk, lab in J.BBG_CPI.values()] + \
 GAP_MONTHS = 5
 
 
-def bbg_blocks():
-    rows = list(csv.DictReader(open(os.path.join(BBGQ, "untouched_markets.csv"), newline="", encoding="utf-8")))
+def bbg_blocks(list_path=FROZEN_BBG, extra=()):
+    rows = list(csv.DictReader(open(list_path, newline="", encoding="utf-8")))
     blocks = {}
     for r in rows:
         blocks.setdefault((r["file"], r["sheet"]), []).append((r["ticker"], r["label"]))
-    for f, s, tk, lab in SUPPORT + KOREA_BBG:
-        blocks.setdefault((f, s), []).append((tk, lab))
+    for f, s, tk, lab in SUPPORT + KOREA_BBG + list(extra):
+        if tk not in [t for t, _ in blocks.get((f, s), [])]:     # the new list holds KE1 / KAA1 itself
+            blocks.setdefault((f, s), []).append((tk, lab))
     return blocks
 
 
@@ -118,14 +129,15 @@ def truth_for(f, s, tk):
     return ("normal", DEFAULT)
 
 
-def write_bbg(bbg_dir):
+def write_bbg(bbg_dir, list_path=FROZEN_BBG, extra=()):
     daily_days = pd.bdate_range("2008-01-01", "2012-12-31")
     seed = 0
     copy_vals = walk(999, DEFAULT[2])
-    for digit in sorted({f for f, _ in bbg_blocks()}):
+    blocks = bbg_blocks(list_path, extra)
+    for digit in sorted({f for f, _ in blocks}):
         wb = openpyxl.Workbook()
         wb.remove(wb.active)
-        for (f, s), lst in sorted(bbg_blocks().items()):
+        for (f, s), lst in sorted(blocks.items()):
             if f != digit:
                 continue
             ws = wb.create_sheet(s)
@@ -187,21 +199,24 @@ def lseg_hist(key):
     return (1985, 1, 502)                          # 1985-01 .. 2026-10: 312 to 2010, 190 after
 
 
-def write_lseg(work):
+def write_lseg(work, pat_path=FROZEN_LSEG, extra=(), empty=(), plants=True):
+    """Mock LSEG store; the held-back flag of each row = the patterns of pat_path (lsegdata's rule). extra: more ok
+    rows; empty: rows with status empty (not stored); plants=False drops the planted missing flag of PEN=."""
     root = os.path.join(work, "lseg")
     for d in ("design", "sealed"):
         os.makedirs(os.path.join(root, d), exist_ok=True)
     cat, longs = [], {"design": [], "sealed": []}
-    keys = lseg_candidate_keys() + LSEG_EXTRA
-    pats = [re.compile(l.split(",")[0]) for l in open(os.path.join(REPO, "tools", "lseg", "lseg_untouched.csv"))
-            if l.startswith("^")]
+    keys = lseg_candidate_keys() + LSEG_EXTRA + list(extra) + list(empty)
+    pats = [re.compile(l.split(",")[0]) for l in open(pat_path) if l.startswith("^")]
     seed = 500
     for key in keys + [LSEG_DUP + "#dup"]:
         dup = key.endswith("#dup")
         k = key.replace("#dup", "")
         per, fc, field = k.split("|")
         fn, code = fc.split(":", 1)
-        plant = LSEG_PLANT.get(k)
+        plant = LSEG_PLANT.get(k) if plants else None
+        if k in empty:
+            plant = "empty"
         unt = int(any(p.search(lsegdata.norm_code(code)) for p in pats))
         if plant == "noflag":
             unt = 0
@@ -209,6 +224,10 @@ def write_lseg(work):
         row = {c: "" for c in lsegdata.CATALOG_COLUMNS}
         row.update({"file": "L8" if dup else "L1a", "sheet": "S", "block": "B1", "fn": fn, "code": code,
                     "field": field, "per": per, "untouched": str(unt), "status": "ok"})
+        if plant == "empty":
+            row["status"] = "empty"
+            cat.append(row)
+            continue
         if plant in ("invalid",):
             row["status"] = "invalid"
             cat.append(row)
@@ -328,6 +347,59 @@ def copy_local(local, tmp, name):
     return dst
 
 
+# ------------------------------------------------------------------------------------------------ new lists (seal entry)
+NEW_SHA = {"frozen_bbg": "95bce64e4313716abc0297796272db77b4a5ed505c0f90a0f2e553ae92395454",
+           "frozen_lseg": "17ec5fb38c2cc3b3f337adac2478d04c100fb949bcbcfe159fd53f26ef705185"}
+ADDED_BBG = ["KE1 Comdty", "KAA1 Comdty"] + ["QC%d Comdty" % n for n in range(1, 13)]
+NEW_EXTRA_BBG = [("6", "DailyFutures", "QC1 Index", "OMXS30 ?")]          # equity future: must stay visible
+NEW_EXTRA_LSEG = ["M|HP:LCCc1|CLOSE", "M|DS:BMKO10Y|X", "M|DS:BMSA10Y|X", "M|RH:RUB3M=|BID", "M|RH:KR10YT=RR|X",
+                  "M|DS:BMUS10Y|X", "M|DS:BMJP10Y|X", "M|RH:US10YT=RR|X"]
+NEW_EMPTY_LSEG = ["M|HP:LKTBc1|CLOSE"]
+
+
+def new_lists_cases(tmp):
+    """N1-N5: the same job on stores built with the NEW repo lists (names and flags only)."""
+    print("N new lists (seal entry 2026-12-22)")
+    bbg_dir = os.path.join(tmp, "bbg_files_new")
+    local = os.path.join(tmp, "local_new")
+    work = os.path.join(local, "work")
+    for d in (bbg_dir, os.path.join(local, "lib"), os.path.join(local, "jobs"), work):
+        os.makedirs(d, exist_ok=True)
+    write_bbg(bbg_dir, NEW_BBG, NEW_EXTRA_BBG)
+    bbgdata.build(bbg_dir, work, os.path.join(BBGQ, "live_sources.csv"), NEW_BBG)
+    write_lseg(work, NEW_LSEG, NEW_EXTRA_LSEG, NEW_EMPTY_LSEG, plants=False)
+    shutil.copy(NEW_BBG, os.path.join(local, "lib", "untouched_markets.csv"))
+    shutil.copy(os.path.join(BBGQ, "live_sources.csv"), os.path.join(local, "lib", "live_sources.csv"))
+    shutil.copy(NEW_LSEG, os.path.join(local, "lib", "lseg_untouched.csv"))
+    shutil.copy(JOB, os.path.join(local, "jobs"))
+    bcat = list(csv.DictReader(open(os.path.join(work, "bbg", "catalog.csv"), newline="", encoding="utf-8")))
+    got = {}
+    for r in bcat:
+        got.setdefault(r["ticker"], set()).add(r["untouched"])
+    check("N1 BBG catalog (new list): every row of KE1, KAA1, QC1-QC12 Comdty flagged 1; QC1 Index (OMXS30) 0",
+          all(got.get(t) == {"1"} for t in ADDED_BBG) and got.get("QC1 Index") == {"0"},
+          {t: got.get(t) for t in ADDED_BBG + ["QC1 Index"]})
+    lcat = {r["fn"] + ":" + r["code"]: r for r in
+            csv.DictReader(open(os.path.join(work, "lseg", "catalog.csv"), newline="", encoding="utf-8"))}
+    want = {"HP:KTBc1": "1", "HP:10TBc1": "1", "HP:LKTBc1": "1", "RH:RUB=": "1", "RH:RUB3M=": "1",
+            "RH:KR10YT=RR": "1", "DS:BMKO10Y": "1", "DS:BMSA10Y": "1", "RH:PEN=": "1", "HP:LCCc1": "1",
+            "DS:BMUS10Y": "0", "DS:BMJP10Y": "0", "RH:US10YT=RR": "0", "RH:EUR=": None}
+    seen = {k: (lcat[k]["untouched"] if k in lcat else None) for k in want}
+    check("N2 LSEG mock catalog (new patterns): Korea futures (LKTBc1 empty too), RUB, KR10YT=RR, BMKO10Y, BMSA10Y "
+          "flagged; PEN= and HP:LCCc1 still flagged; BMUS10Y, BMJP10Y, US10YT=RR not", seen == want, seen)
+    lines, code = produce_in(local)
+    sw = [l for l in lines if l.startswith("META | seal_warning")]
+    check("N3 Korea bond futures named with flag yes (BBG KE1, KAA1; LSEG KTBC1, 10TBC1, LKTBC1 empty row)",
+          code == 0 and all(any(x in l and "held-back flag yes" in l for l in sw)
+                            for x in ("KE1 Comdty", "KAA1 Comdty", "HP:KTBC1", "HP:10TBC1", "HP:LKTBC1")) and
+          not any("held-back flag no" in l for l in sw), sw)
+    check("N4 the six pattern probes covered (RUB=, RUB3M=, KR10YT=RR, ZA10YT=RR, KTBC1, 10TBC1)",
+          all(any(("pattern check %s covered" % x) in l for l in sw) for x in J.PATTERN_PROBES) and
+          not any("NOT covered" in l for l in sw) and len(J.PATTERN_PROBES) == 6, sw)
+    check("N5 no LSEG code of the 45 markets left unflagged (no 'not flagged' warning: RUB=, PEN= flagged)",
+          not any("not flagged" in l for l in sw), sw)
+
+
 # ------------------------------------------------------------------------------------------------ main
 def main():
     keep = "--keep" in sys.argv
@@ -340,13 +412,12 @@ def main():
             os.makedirs(d, exist_ok=True)
         print("building mock Bloomberg workbooks and catalog (invented values)")
         write_bbg(bbg_dir)
-        rep = bbgdata.build(bbg_dir, work, os.path.join(BBGQ, "live_sources.csv"),
-                            os.path.join(BBGQ, "untouched_markets.csv"))
+        rep = bbgdata.build(bbg_dir, work, os.path.join(BBGQ, "live_sources.csv"), FROZEN_BBG)
         bbg_lock = rep["lock_id"]
         lseg_lock = write_lseg(work)
-        for f in ("untouched_markets.csv", "live_sources.csv"):
-            shutil.copy(os.path.join(BBGQ, f), os.path.join(local, "lib", f))
-        shutil.copy(os.path.join(REPO, "tools", "lseg", "lseg_untouched.csv"), os.path.join(local, "lib"))
+        shutil.copy(FROZEN_BBG, os.path.join(local, "lib", "untouched_markets.csv"))
+        shutil.copy(os.path.join(BBGQ, "live_sources.csv"), os.path.join(local, "lib", "live_sources.csv"))
+        shutil.copy(FROZEN_LSEG, os.path.join(local, "lib", "lseg_untouched.csv"))
         shutil.copy(os.path.join(BBGQ, "lib", "bbgdata.py"), os.path.join(local, "lib"))
         shutil.copy(os.path.join(REPO, "tools", "lseg", "lsegdata.py"), os.path.join(local, "lib"))
         shutil.copy(JOB, os.path.join(local, "jobs"))
@@ -772,6 +843,10 @@ def main():
               "__import__" not in src, "")
         check("T6b same table as in process", rows_of(out.splitlines()) == R, "")
         check("T6c work/ unchanged after every run", tree_hash(work) == before, "")
+        check("N0 the v2 cases above ran with the frozen old lists (sha256 = lock v2 / lock v5 config)",
+              hashlib.sha256(open(unt, "rb").read()).hexdigest() == NEW_SHA["frozen_bbg"] and
+              hashlib.sha256(open(lun, "rb").read()).hexdigest() == NEW_SHA["frozen_lseg"], "")
+        new_lists_cases(tmp)
         if keep:
             open(os.path.join(tmp, "b3_datacheck_v2.txt"), "w").write(out)
             print("kept:", tmp)

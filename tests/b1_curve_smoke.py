@@ -448,6 +448,11 @@ def _run(check, tmp):
     for f_ in os.listdir(os.path.join(REPO, "tools", "lseg")):
         if f_ in ("lsegdata.py", "lseg_rules.py") or f_.endswith(".csv"):
             shutil.copy(os.path.join(REPO, "tools", "lseg", f_), os.path.join(lib, f_))
+    # seal entry 2026-12-22 (gm/CHANGES.md, item 4): the PC lib keeps the lists the job ran with (lock v2 / v5);
+    # the repo lists now hold the added Korea / London cocoa / RUB / EM-yield lines, so copy the frozen old lists
+    for f_, frozen in (("untouched_markets.csv", "untouched_markets_lockv2.csv"),
+                       ("lseg_untouched.csv", "lseg_untouched_lockv5.csv")):
+        shutil.copy(os.path.join(REPO, "tests", "data", frozen), os.path.join(lib, f_))
     env = dict(os.environ, BBG_WORK=os.path.join(loc, "work"), PYTHONPATH="")
     env.pop("PYTHONDONTWRITEBYTECODE", None)
     job_src = open(os.path.join(bq, "jobs", "gm_b1_v1.py"), encoding="utf-8").read()

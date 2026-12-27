@@ -1283,6 +1283,15 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "b3
                     capture_output=True, text=True)
 check("b3_datacheck smoke", _r.returncode == 0 and "B3 DATACHECK SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Seal entry 2026-12-22 (gm/CHANGES.md first entry; docs/research/b3/BUILD_SEAL.md): the new set-aside lists (frozen old
+# copies, the ruling's lines, flags, STOP rule, old pins), the coverage script for request files, and the rebuild job
+# seal_rebuild_v1 (lock v3 / v6 beside v2 / v5) on mock stores with every gate G1-G11 planted to FAIL; names only
+print("\nSeal entry: set-aside lists, coverage rule, rebuild job (invented data)")
+for _name, _ok in (("seal_lists_smoke.py", "SEAL LISTS SMOKE OK"), ("seal_coverage_smoke.py", "SEAL COVERAGE SMOKE OK"),
+                   ("seal_rebuild_smoke.py", "SEAL REBUILD SMOKE OK")):
+    _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), _name)], capture_output=True, text=True)
+    check(_name.replace(".py", ""), _r.returncode == 0 and _ok in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Investor screens (screens/: frozen Kantesaria recipe on public data, replay, sealed record, private site;
 # docs/research/equity/CORRECTIONS_2026-12-08.md): rules by hand, real SEC samples, planted rows, ledger, site build
 print("\nInvestor screens (screens 1.0.0, real SEC samples + planted rows)")

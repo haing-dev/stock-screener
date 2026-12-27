@@ -4,3 +4,7 @@ pattern,reason
 ^L(CP|AH|ZZ|NI|ED|TI)(CASH|3MTH)$,alternative commodity not in the book: LME cash / 3m price
 ^GS(GO|IA|IK|IZ|IL|KW|CC|LH|FC|PA|PD)(TOT|EXR)$,alternative commodity not in the book: GSCI single-commodity index
 ^(TRY|PLN|HUF|CZK|ILS|SGD|THB|HKD|CNH|CNY|INR|IDR|PHP|TWD|MYR|CLP|COP|PEN)[0-9A-Z]*=$,emerging-market currency not traded by the book: spot / forward / NDF / implied vol
+^(KTB|10TB|LKTB)C\d+$,emerging-market government bond not traded by the book (Korea): bond futures (related instrument)
+^RUB[0-9A-Z]*=$,emerging-market currency not traded by the book (RUB): spot / forward / NDF / implied vol
+^(KR|CN|IN|ID|TH|MY|TW|PH|BR|MX|CO|CL|PE|ZA|PL|HU|CZ|TR|RU)\d+Y[A-Z]*=RR$,emerging-market government bond yield not traded by the book: Workspace yield codes of the 19 set-aside bond markets
+^BM(KO|CH|IN|ID|TH|MY|TA|PH|BR|MX|CB|CL|PE|SA|PO|HN|CZ|TK|RS)\d+Y$,emerging-market government bond yield not traded by the book: Datastream benchmark codes of the 19 set-aside bond markets
