@@ -454,3 +454,84 @@ I tried 24 ways of breaking it. The tests or the job caught almost all of them. 
 - a missing trial-log file on the PC would only show up after the new version's results were printed, and that would
   use up the one repeat the rules allow.
 Nothing about how well the new version does has been measured. That happens only in the PC run.
+
+## RECHECK 2026-12-27 (corrections of 248a5ab, build note 84ba644)
+
+Verdict: **APPROVED.** There is no code MUST. One procedural item, RM1, stands before queuing; it needs no code change.
+
+Scope: I rechecked ONLY the diffs since 537b1d3, in my clone at main 930fee8 (no later commit touches tools/gm_risk,
+the risk2 jobs or their tests). I read BUILD_RISK2_CORRECTIONS.md and three diffs: gm_risk2_gate_a_v1 -> v2 and
+gm_risk2_v1 -> v2 (outside the PAYLOAD blocks), and tools/gm_risk/inputs2.py 1.0.0 -> 1.0.1. The `desks/` merge and the
+D6 changes under tools/gm_live are not part of this recheck. No RISK2 figure was computed on real data: only invented
+data and fake PC folders with no store.
+
+**Nothing registered changed.**
+- risk.py and run.py are byte-identical: 5b99b67f...e0b5 and 51ca76ce...f5c0. risk2.py is unchanged (3e10c873...f5b2).
+- gm/ is untouched except CHANGES.md.
+- In gm_risk2_v2.py the following are character-identical to v1 (the diff shows no line of them):
+  - REF (the 22 reproduction figures), INFO_LATE, CSV_TOL 1e-8 and N_EXPECTED 432;
+  - figures(), csv_compare(), gate_rows() and letter();
+  - the measures and the RETURN call in deciding(): paired_sr_test, n 10000, block 6, TEST_SEED, strict NI_MARGIN.
+- So the consequences 8d / 8e / 8f / 8g and their conditions are as checked before. RISK2's config hash is 3c0890a465,
+  now pinned in the job.
+- `build_risk2_job.py --check` gives PASS for both v2 jobs and pins both frozen v1 jobs at their old sha256.
+- `tests/gm_risk2_smoke.py` at HEAD: 139 passed, 0 failed.
+
+**M1 (gate (a) v2): CLOSED.**
+- `item_pass(r)` = missing == 0 and maxdiff == 0.0. nan and a missing key FAIL. It decides each item line and the
+  GATE line. gm_engine.compare's tolerance flag is no longer used.
+- `gate_verdict` requires 24 of 24 reference items at difference 0 AND wrapped = unwrapped in 24 of 24.
+- My plant (item_pass put back to compare's own flag) is caught by 3 smoke checks, including P20 (offsets of 5e-9 /
+  5e-7).
+
+**M2 (deciding v2): CLOSED.**
+- `check_engine` stops unless lib\gm\trials.csv exists with the freeze's book / pod digest and 103 rows. This happens
+  before the input check, so before any input is built.
+- `trial_rows` checks the copy again, with 8 (g) wording.
+- Fake PC folder without lib\gm\trials.csv: "TRIAL LOG PREFLIGHT ... not found | FAIL", then STOP before INPUT CHECK
+  (a). With the file present: PREFLIGHT PASS (6c3d104e..., 103 rows), then STOP at input step (b) (no zip), 8 (b). The
+  gate (a) v2 job prints the same preflight line.
+- Plants caught: preflight blinded (1 FAIL); re-check at the trial-row step removed (1 FAIL).
+
+**S items: all applied, none declined.**
+- S1: the gate (a) job pins lib\gm_engine.py to the freeze and gm\data to engine_ref.json, and stops before the input
+  check otherwise.
+- S2: the hash is pinned; `recheck_risk2()` runs right before the RISK2 books run. My plant removing the hash stop is
+  caught.
+- S3: each copy is compared with the sha256 that input step (f) accepted.
+- S4: independent recomputation tests. My plants P13 (block 12), P14 ((ii) with the incumbent's weights) and P15 (GATE R
+  csv from gross), each applied to gm_risk2_v2.py, are each caught (2 FAIL each).
+- S5: every STOP names a consequence. Where the entry names none, the job prints the nearest case and leaves the
+  counting to the lead and the run check, which is right.
+- S6: the plain summary gives the label word for word plus the printed measures only.
+- S7: the GATE R file goes to the temporary folder first and is moved after the trial rows. Its name carries the UTC
+  start time; an existing file means STOP 8 (g). The registered repository path (GATE_R_REPO) is unchanged.
+- S8: the input record digest is printed by both jobs.
+- S9: the git-diff based test. Its two extra exclusions are reasonable: gm/trials.csv may only grow, and gm/site_data
+  is read by neither the engine nor the freeze.
+
+**Plants of this recheck:** 7 of 7 caught by tests/gm_risk2_smoke.py (M1, M2 preflight, M2 trial-step re-check, P13,
+P14, P15, S2 hash pin).
+
+**Job names (RM1, procedural, before queuing).**
+- The ADDENDUM 2026-12-21 names the jobs literally: item 1 "gm_risk2_v1 and gm_risk2_gate_a_v1"; item 2 "the PC job
+  tools/bbgq/jobs/gm_risk2_gate_a_v1.py". The v2 names therefore do not match the registered text, although they are
+  the same jobs with this check's corrections.
+- Entry items 1-14 name no job file. The GATE R repository path of item 6 is unchanged.
+- Before queuing, the lead appends a one-line note under the entry that gm_risk2_gate_a_v2 / gm_risk2_v2 stand for the
+  addendum's v1 names, and that the v1 files are never queued. The note changes no definition and does not count.
+
+**The two jobs:**
+
+| job | sha256 | may be queued as it is? |
+|---|---|---|
+| tools/bbgq/jobs/gm_risk2_gate_a_v2.py | 2f628e64cf1ceb6322db22898dc7f9a9b467d7c0dff0e73ddb0dc2c46474eac5 | YES, FIRST (after the RM1 note) |
+| tools/bbgq/jobs/gm_risk2_v2.py | ecabee5ecab992ddcc71aefae9c260a72559107fd3e1a989f75651acb9900d56 | YES, SECOND: only after the gate (a) v2 report shows GATE (a) PASS and TRIAL LOG PREFLIGHT PASS and is committed |
+
+The v1 files (a9a0d9c9..., f32b4495...) are never queued. When queuing, read each written job back and compare its
+sha256 with the table above.
+
+In plain words: the two must-fixes and all nine smaller items are done correctly. Nothing that decides the outcome
+changed. The engine check now demands an exact match, and the deciding job now checks the trial log before it starts.
+The corrected jobs have new names, so the lead should add a one-line note saying they replace the old ones. Then the
+engine check runs on the PC first, and the deciding job runs after it passes.
