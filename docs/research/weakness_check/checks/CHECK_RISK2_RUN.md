@@ -455,3 +455,87 @@ Every figure I could recompute from the saved files agrees, and the 2011-2026 mo
 could not rebuild the 1975-2010 monthly series myself, because they exist only on the PC. So before the line is built,
 one short independent job on the PC should recompute the six deciding numbers. When the user is told, she should hear
 the real gap (0.044, with the pessimistic bound at 0.118), not "more than 0.10".
+
+---------------------------------------------------------------------------------------------------------------------
+
+## MUST 1 job reviewed (2026-12-27)
+
+Reviewed: tools/bbgq/jobs/gm_risk2_recheck_v1.py, sha256 18bc45211a22d2009dc23a3d9c775e2e3152a805b192e2779083edf8760cf028
+(commits 278988d, b9e4a1f). Also its note risk2_run/BUILD_RISK2_RECHECK.md and tests/gm_risk2_recheck_smoke.py. I ran
+the smoke: GM RISK2 RECHECK SMOKE OK, 73 passed, 0 failed, invented data. I computed no real-data figure.
+
+**Verdict: MAY BE QUEUED AS IT IS. No MUST.**
+
+1. **Does it meet my MUST 1 text? Yes.**
+   - The input check (a)-(g) runs with pinned inputs2.py. The INPUT RECORD DIGEST and the 222 / 17 counts are compared
+     with gm_risk2_v2's.
+   - Inputs are built with run.build_inputs.
+   - Exactly the incumbent and RISK2 are run, at k = 1, costs x1, seal='design' and seal=None, inside risk.installed().
+   - The job uses its own code for:
+     - (i) with its five largest;
+     - (ii) in both eras, with counts;
+     - (iii);
+     - the plain Sharpe difference.
+   - It calls the frozen gm.stats.paired_sr_test (n 10000, block 6, TEST_SEED) for n, dSR, lb95 and p.
+   - It compares the GATE R csv: pinned sha256, 189 months, 1e-10 tolerance, a month missing or set on one side counts
+     as a difference.
+   - Every figure is printed beside the report's.
+   - It writes no trial row and no GATE R file.
+   - I checked the embedded REPORT values against gm_risk2_v2.txt: all equal. The pinned report sha256 af950167... is
+     that file as committed.
+   - The 26 "MUST 1" keys are 3 input, 2 (i), 10 five-largest, 4 (ii), 2 (iii), 4 RETURN and 1 plain difference.
+   - My rulings on the six departures:
+     - (a) Frozen RETURN plus an own re-implementation that takes the draws in the frozen order: accepted. MUST 1 asked
+       for the frozen call. The re-implementation is an extra cross-check of the bound and the percentile code, not an
+       independent resample. The bootstrap stays the one part that rests on the frozen gm.stats code. That code is
+       registered, and CHECK_RISK_RUN reproduced it on 2026-12-10.
+     - (b) "Equal to 5.0" within 1e-9: accepted. The engine scales to exactly 5.0, and the METHOD check against the
+       after-cap gross (> 5.0, computed in the job) guards the tolerance.
+     - (c) 12 "also" figures count towards the last line: accepted. They are stricter, and the COUNTS line separates
+       MUST 1's 26.
+     - (d) RISK2's 1975-2010 Sharpe shown as INFO only: correct. gm_risk2_v2 never printed it.
+     - (e) The incumbent's seal=None run is made but not read: harmless.
+     - (f) The temporary folder (job copy of tools/gm_risk, store copy) is removed in `finally`: accepted. gm_risk2_v2
+       does the same.
+2. **Is the measure code independent? Yes, for the six deciding numbers.**
+   - own_contributions, own_largest, weighted_gross, own_limit, own_cost_per_risk, own_sharpe and own_era are written in
+     the job with numpy on pos / R_earn / gross / net.
+   - grep finds no call to run.py's largest_loss / limit_share / cost_per_risk / era_stats / net2x / decide, to
+     risk.limit_cut, or to gm.stats' sharpe / summary / noninferiority. The smoke enforces this statically.
+   - What it reuses: run.build_inputs, risk.installed / capture, risk2's definition checks, gm.execution.run_k1 and
+     gm.stats.paired_sr_test. These are all allowed by MUST 1.
+   - So the books themselves still come from the same engine and wrappers. That is the point of the recomputation: the
+     measures are independent, the books are rerun.
+3. **Does it write only its report and refuse unless the hashes hold? Yes.**
+   - It STOPs before any book unless:
+     - the RISK2 hash is 3c0890a465 (checked in print_configs and again in recheck_risk2, which also refuses a
+       cost_ceiling key or a config that is not risk2.RISK2);
+     - A1_INCUMBENT's hash is 77374d7bef and equals the freeze record's (check_engine).
+   - The smoke plants each of these, plus a store difference, another freeze record and a damaged payload. Each one
+     refuses with no book run.
+   - Its only file activity is the temporary folder. Output is stdout, which the runner saves as the report.
+4. **May it be queued as it is? Yes.**
+   - Use the procedure of the build note: new unique outputs name, write to local\jobs, read back, compare the sha256
+     with 18bc4521...8760cf028.
+   - It needs nothing deployed beyond what gm_risk2_v2 used.
+5. **How to read the report.**
+   - Last line **AGREES**, with every pin, INPUT CHECK and METHOD line PASS: MUST 1 is met. Consequence 8e applies.
+     Record this job, its sha256 and the report in RESULT paragraph (d).
+   - **DOES NOT AGREE** because a gm_risk2_v2 figure differs (any of the 26 MUST 1 keys, the era lines, the cost lines,
+     the 1975-2010 Sharpe, the H2 line) or the csv differs: an error found by the run check, entry item 8 (g). The
+     consequence waits, the error is found and fixed without a definition change, and the deciding job is repeated once.
+   - **DOES NOT AGREE only because of the "own paired" lines**, while the frozen RETURN lines PASS: a fault of the
+     cross-check (its draw order), not of gm_risk2_v2. The same goes for a **METHOD line failing** while all figures
+     PASS. In both cases the recomputation is not valid as built: a new job version under a new name, checked again;
+     8e still waits.
+   - **STOP**: the recomputation was not made, MUST 1 is open, 8e waits.
+   - The METHOD lines show that the job read the engine's output the way the definition means:
+     - the contributions add up to the engine's gross in every month;
+     - the cut months from the final positions equal the cut months from the after-cap gross > 5.0;
+     - the config's limit is 5.0.
+   - The INFO lines (largest uncut / smallest cut gross, RISK2's 1975-2010 Sharpe, common months) are context only and
+     decide nothing.
+
+In plain words: the check job does what I asked. It reruns the two portfolios on the PC, measures them with separately
+written code, refuses to run anything but the registered versions, and saves nothing but its report. It can be queued
+now. If it says AGREES, the shadow line's label B stands.
