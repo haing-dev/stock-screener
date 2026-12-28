@@ -260,7 +260,8 @@ builds (about 20-40 minutes on the PC, my estimate). A FAIL: no merge (referee M
   tests/gm_site_smoke.py: OK (render and M6 checks included).
 - Fresh clone (cache moved away): gm_sources_smoke "OK (2 checks not run)" (T6 real files, T9); gm_store_smoke "OK (1
   check not run)" (T2).
-- Restored cache: gm_store_smoke "OK (1 check not run)" (T2); gm_sources_smoke and gm_d6_smoke: RESTORED_RESULTS.
+- Restored cache: gm_store_smoke "OK (1 check not run)" (T2); gm_sources_smoke "GM SOURCES SMOKE OK (1 check not
+  run ...)" (T9; T6 ran and passed; C-M1 prints 14); gm_d6_smoke "GM D6 SMOKE PASSED" (R1 to R4 included).
 
 ## Planted faults, round 2
 
