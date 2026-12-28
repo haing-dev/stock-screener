@@ -143,6 +143,39 @@ LOCKMETA lines (metadata only; the LSEG series block is v5's, proven identical b
 32baa430...3d2c8869); CLAUDE.md updated (the stores of record for every new job are local\work2 with lock v3 / v6;
 local\work with v2 / v5 and the lists in local\lib are for reproduction only; no engine deploy before M1 is fixed).
 Open: (f) b3_datacheck_v3 (item 7) and the code check's M1, M2.
+RESULT (f) b3_datacheck_v3 (item 7) and the code check's M1, M2 (2026-12-28). Build branch agents/seal_fu (three
+rounds, head 30f6e53; note docs/research/b3/BUILD_SEAL_FOLLOWUP.md): job tools/bbgq/jobs/b3_datacheck_v3.py, sha256
+7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14 (b3_datacheck-3.0.0: reads local\work2 and
+work2\config only, pins lock v3 / v6, both new list hashes and the reader hashes, refuses otherwise; stdlib only; no
+table opened). Independent check docs/research/b3/CHECK_SEAL_FOLLOWUP.md (eb5aa49; rechecks f4e578b, fd2bac0):
+APPROVED WITH CORRECTIONS; v3 "may be queued as it is" (24 planted faults, 18 caught, the misses are test gaps, closed
+in round 2). PC RUN 2026-12-28 11:32 PC time (file read back identical before queuing), under 1 s, report sha256
+c47c8b53a139ae1dcf2ac6836a7dce262dde2b7c8e602caefd5389e3fc899837 (the full report stays on the PC / private notes):
+VERDICT locks as registered (Bloomberg lock v3 and LSEG lock v6), reader pins 12 of 12, both lists as registered and =
+the manifests; guard opens 12, distinct files 9, refused 0; SELF-CHECK PASS (13,425 cells, no decimal-looking text).
+Seal warnings: 20 related instruments named (Bloomberg KE1, KAA1, QC1-QC12; LSEG KTBc1, 10TBc1, LKTBc1, LCCc1-c3), all
+with the held-back flag (Bloomberg catalog rows 18 of 18, LSEG 6 of 6); the nine pattern probes covered. COMPARISON
+WITH v2 (the check's rule R1 met: v2's report a5f0e46b... "= the recorded stage-1 report" and a COMPARE_VERDICT line
+present): rows same 487, differ 0, only in v2 0, only in v3 related 20, only in v3 other 0, MARKET lines differing 0 ->
+"v3 candidate table = v2 beyond lock and related lines". So STAGE1_RESULT_2026-12-22.md stands unchanged on the new
+stores. M1 CLOSED: tools/bbgq/build_engine.py ships the frozen OLD lists (tests/data, 95bce64e... / 17ec5fb3...) into
+engine_pkg/lib and refuses otherwise (tests/build_engine_lists_smoke.py; the checker ran old and new copy steps side
+by side: only the two lists differ); an engine deploy is allowed again. M2: tools/bbgq/seal_coverage.py is now
+seal_coverage-1.3.0 (sha256 b0a2a858...), a strict allow-list: a request file "may be given out" only when every code
+is covered by a registered list row, named in the pinned file tools/bbgq/seal_coverage_outside.csv (1,287 names,
+sha256 410cde05...) or outside by the rules O1-O6 the rechecks read; anything else prints "unsure", NOT covered.
+Recheck 2: usable on a real request file WITH ONE CONDITION C1 (rule O3 clears Datastream benchmark codes spelled
+with a non-Datastream country code, e.g. BMKR10Y: fix, or a person reads every O3 line). Two request templates now
+stop, as they should: P2_probe_futures_indexes_econ.xlsx on MALC1, MNIC1, MZNC1 (LSEG's LME aluminium, nickel, zinc
+contract codes: set-aside commodities, no list row; they returned no data in November) and
+2_Bloomberg_econ_policy_monthly.xlsx on CHRR7D, MXONBR, CHLR12M (short rates of set-aside bond markets labelled as
+policy rates). OPEN, FOR A REFEREE (nothing changed in either list): docs/research/b3/PROPOSAL_LIST_LOCAL_RATES.md
+(local 3-month and money-market rate codes of the 19 bond markets; where policy rates end) and the three LME codes.
+Open, later: v3.0.1 (always print a COMPARE_VERDICT; a seal warning holding "[withheld]" should not lose the whole
+report), C1. Not counted; the running count is unchanged. IN PLAIN WORDS: the check of the 45 set-aside markets gives
+the same answer on the new data stores as on the old ones; the only new lines are the Korean bond futures and London
+cocoa futures, now held back. The script that must clear any data request before it goes to the user now refuses
+every code it does not positively know.
 
 ## data: D6, UK 3-month rate from the Bank of England's 3-month OIS (SONIA swap) rate, fifth attempt for D2 (proposed 2026-12-22 by the session lead, docs/research/weakness_check/checks/PROPOSAL_D6_UK_OIS_RATE.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D6_UK_OIS_RATE.md; registered BEFORE this data is read again; NOT IN FORCE until item 11 is done)
 Why. IR3TIB01GBM156N, the registered UK 3-month rate, ends 2026-01 and gm/panel.py carries it to 2027-01. Four attempts
