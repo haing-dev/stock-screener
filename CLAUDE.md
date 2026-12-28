@@ -1893,6 +1893,46 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   Sonnet; 1-2M a month for both; a dossier about 0.1M. FIRST STEPS ON HER GO: count datable events of US-listed
   biotechs for February-July; draft the chain spine for her to mark up (a Whiteboard was offered). Drive copy written
   and read back identical: New system 2026-12\\Foundation maps design v0.1 2026-12-26.md.
+- STATUS 2026-12-27 (CHAIN MAP: FIRST DRAFT ON A WHITEBOARD; read after the third 2026-12-26 status).
+  USER 2026-12-27: "ok" in answer to "Want me to put a first draft of the chain map on a Whiteboard?" = YES TO THE
+  WHITEBOARD DRAFT ONLY. It is not a go for building tracks 2 or 3; nothing is registered; the desk system is untouched.
+  DONE: private Whiteboard artifact "AI hardware and power chain: draft map v0.1" (type Whiteboard; slug
+  4bfb1277-cdde-49de-a87c-7e8676f8f595; find it with list_artifacts by title). Its content lives in the artifact's
+  database: board/meta + elements e1..e98 (12 sections, 48 blocks, 15 texts, 23 arrows), all written once (version 1).
+  SPINE = docs/research/equity/newsys/chain_map/CHAIN_SPINE_DRAFT_v0.1_2026-12-27.json (+ README.md there):
+  13 stages, 48 steps, 196 company names (30 on more than one step), 23 links (12 stage, 11 step), 12 suspected
+  chokepoints (7 hardware, 5 power and building). Generator tools/equity/chain_map/make_board.py SPINE OUT_DIR (layout,
+  counts, layout checks; one JSON file per board document). PICTURE: top row hardware (chip design + chip-making tools
+  -> chip makers -> packaging -> servers and racks | networking and optics), bottom row power and building (fuel and
+  generation -> power sellers and grid -> site power | cooling | building); both rows end in one block "The data
+  center", buyers to its right; orange = suspected chokepoint, each with the words "Chokepoint? ..."; four open
+  questions with grey answer lines (group g1, texts e65-e73; answers e67, e69, e71, e73) and a list of rules that hit
+  many steps (e74, e75).
+  WHAT IS AND IS NOT SOURCED: steps, companies and links are the lead's general knowledge up to mid-2026, NOT sourced
+  (said on the board). Only the chokepoint notes carry a source, each seen as a SEARCH SNIPPET on 27 Dec (pages not
+  read, no quote checked): 3 nm capacity short (TrendForce Apr 2026); HBM three makers, 2026 shares 46 / 31 / 22%
+  (Counterpoint Dec 2026); memory short since Q4 2025; Ajinomoto >95% of ABF film, Nittobo ~90% of T-glass cloth;
+  advanced packaging ~20% short in mid-2026, ~10% expected by year-end (TrendForce Jun 2026); Lumentum ships ~30% below
+  demand, Nvidia put $2bn each into Lumentum and Coherent (Mar 2026); GE Vernova 116 GW under contract, mostly sold
+  out through 2030; transformer waits up to 4 years (PwC, May 2026); switchgear shortfalls expected (Reuters Jul 2026);
+  FERC's six show-cause orders on large-load connection (18 Jun 2026); 75+ US projects delayed or blocked by local
+  opposition in Q1 2026; close to half of the US data centers planned for 2026 reported delayed or cancelled
+  (Bloomberg). NAME CHANGE CAUGHT BY THE LOOK-UP: Siemens Energy = OMTERRA since 1 Dec 2026 (other names may have
+  changed since mid-2026 and were not checked).
+  NOT CHECKED IN THE REAL VIEWER: the quick visual check stops with "no_files" for a board (content in the database,
+  not in files). Checked instead: numeric layout checks (0 problems) and a rough local drawing with a real font (all
+  words fit). OPEN RISK: the 12 arrows that join SECTIONS may not draw (the type's text does not say that an arrow can
+  end on a section); if she reports missing arrows, re-point them at blocks or use point ends.
+  BOARD RULES (type's instructions): the board is about 3,290 x 1,770, so it opens zoomed out; never rebuild it; read
+  first (db_get board/meta, db_list elements), write only what changes with ifVersion; her edits are hers; each time
+  she asks about the board, get the grey answer lines again; a new element id goes above e98.
+  NEXT, ONLY ON HER WORD: her marks -> sources per step and link (annual reports, named customers, her 883 interviews),
+  listed-or-private flag and tickers, link attributes (ratio, delay, capacity, concentration) -> a registration before
+  any forecast. The other cheap first step (count of datable biotech events, February to July) is NOT started.
+  LESSONS: a Whiteboard is filled with db_write_files, one JSON file per document, files inside the working folder
+  (not /tmp), 50 a call; describe_type gives the type's instructions without creating anything, so read it first and
+  call create_from_type only when the material is ready; the type's size advice (1,500 x 750) cannot hold 48 steps
+  with names, a map this size needs zoom; look current names up before drawing (the Omterra case).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
