@@ -1170,6 +1170,14 @@ print("\nStrategy record, line 'risk2' (gm_live 2.3.1, invented data)")
 import gm_record_risk2_smoke  # noqa: E402
 gm_record_risk2_smoke.run(check)
 
+# PC job gm_frozen_checks_v1 (referee REFEREE_RISK2_LIVE.md M3): payload = the tree, invented stores, all outcomes
+# (PASS / FAIL / REFUSED / STOP); a subprocess, because the job clears its own module copies from sys.modules
+print("\nPC job gm_frozen_checks_v1 (invented stores)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_frozen_checks_smoke.py")],
+                    capture_output=True, text=True)
+check("gm_frozen_checks smoke", _r.returncode == 0 and "GM FROZEN CHECKS SMOKE OK" in _r.stdout,
+      (_r.stdout + _r.stderr)[-300:])
+
 # Data entry D4 (tools/gm_live/store.py; gm/CHANGES.md first entry, referee review section 6): tests T1-T10 of the
 # append-only price store; T1, T2, T10 on the frozen inputs (one pair of engine runs; SKIP without the cache), the rest on
 # invented files
