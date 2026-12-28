@@ -1305,7 +1305,8 @@ check("b3_datacheck_v3 smoke", _r.returncode == 0 and "B3 DATACHECK V3 SMOKE OK"
 # seal_rebuild_v1 (lock v3 / v6 beside v2 / v5) on mock stores with every gate G1-G11 planted to FAIL; names only
 print("\nSeal entry: set-aside lists, coverage rule, rebuild job (invented data)")
 for _name, _ok in (("seal_lists_smoke.py", "SEAL LISTS SMOKE OK"), ("seal_coverage_smoke.py", "SEAL COVERAGE SMOKE OK"),
-                   ("seal_rebuild_smoke.py", "SEAL REBUILD SMOKE OK")):
+                   ("seal_rebuild_smoke.py", "SEAL REBUILD SMOKE OK"),
+                   ("build_engine_lists_smoke.py", "BUILD ENGINE LISTS SMOKE OK")):
     _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), _name)], capture_output=True, text=True)
     check(_name.replace(".py", ""), _r.returncode == 0 and _ok in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
