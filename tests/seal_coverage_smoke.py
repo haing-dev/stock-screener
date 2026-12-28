@@ -23,6 +23,7 @@
 python3 tests/seal_coverage_smoke.py     prints "SEAL COVERAGE SMOKE OK"
 """
 import hashlib
+import csv
 import json
 import os
 import shutil
@@ -215,11 +216,14 @@ def main():
                          for f in fs if f.endswith(".xlsx"))
         La, ca = SC.coverage(all_req, NEW_B, NEW_L)
         rec = sum(int(l.split("or related ")[1].split(" ")[0]) for l in La if l.startswith("COUNT |"))
-        check("V5/V6 all %d request templates with the new lists: 840 recognised codes (837 + the three LME codes now "
-              "recognised); NOT covered = exactly MALC1, MNIC1, MZNC1 of P2_probe_futures_indexes_econ.xlsx; no unsure"
-              % len(all_req), ca == 2 and rec == 840 and codes(La, "NOT covered") == ["MALC1", "MNIC1", "MZNC1"] and
-              not any("unsure" in l for l in La if l.startswith("CODE |")), (ca, rec, codes(La, "NOT covered")))
-        others = [p for p in all_req if not p.endswith("P2_probe_futures_indexes_econ.xlsx")]
+        doubt = ["CHLR12M Index", "CHRR7D Index", "MXONBR Index"]
+        check("V5/V6 all %d request templates (1.3.0): NOT covered = exactly the three doubtful policy-rate names "
+              "(unsure, for the referee) and MALC1 / MNIC1 / MZNC1 (P2 probe); 840 recognised" % len(all_req),
+              ca == 2 and rec == 840 and codes(La, "NOT covered") == sorted(doubt + ["MALC1", "MNIC1", "MZNC1"]) and
+              sorted(l.split(" | ")[2] for l in La if l.startswith("CODE |") and "unsure" in l) == doubt,
+              (ca, rec, codes(La, "NOT covered")))
+        bad_t = ("P2_probe_futures_indexes_econ.xlsx", "2_Bloomberg_econ_policy_monthly.xlsx")
+        others = [p for p in all_req if not p.endswith(bad_t)]
         Lo2, co2 = SC.coverage(others, NEW_B, NEW_L)
         check("V6 the other %d templates: exit 0, may be given out" % len(others),
               co2 == 0 and Lo2[-1].startswith("VERDICT | may be given out"), codes(Lo2, "NOT covered"))
@@ -228,34 +232,43 @@ def main():
         check("V6 every code of every template printed by name (%d lines = %d codes)" % (nprint, ncount),
               nprint == ncount, (nprint, ncount))
 
-        print("V6 fail closed without a list of forms (1.2.0, check MUST 1)")
+        print("V6 fail closed without a list of forms (1.2.0, check MUST 1; 1.3.0 strict allow-list, RM1 / RS1)")
         m6 = os.path.join(tmp, "m6_codes.csv")
         checker = ["KWFR1C Curncy", "SAFR1C Curncy", "SAFR3C Curncy", "KRBO3M Index", "PREDI360 Index", "OD1 Comdty",
                    "ODF7 Comdty", "KWBS5 Curncy", "KOCD91D", "SAJIBAR3", "POWIB3M", "TKIBK3M"]
+        rm1 = ["TFT1 Comdty", "TFC1 Comdty", "TFc1", "DI1F27", "CDI=", "TUIBOR3M Index", "MAKLIB3M Index", "DTFA Index"]
         plain_tok = ["THBX9Q", "PLZZ7"]                 # unrecognised plain codes with a token of the 45 -> unsure
         ois = ["TYSO1 Curncy"]                          # S2 C3: OIS form <prefix>SO<n> of the 19
-        outside_plain = ["ABCDE7", "FOOBAR1 Index"]     # unrecognised, no token -> OUTSIDE O9, printed by name
-        open(m6, "w").write("code\n" + "\n".join(checker + plain_tok + ois + outside_plain) +
-                            "\n12.75\n\"=DSGRID(\"\"524908100\"\",\"\"X\"\")\"\n")
+        never_seen = ["ABCDE7", "FOOBAR1 Index"]        # invented, no token: 1.3.0 -> unsure (O9 clears nothing)
+        open(m6, "w").write("code\n" + "\n".join(checker + rm1 + plain_tok + ois + never_seen) +
+                            "\n12.75\n\"=DSGRID(\"\"906196\"\",\"\"X\"\")\"\n")
         L6, c6 = SC.coverage([m6], NEW_B, NEW_L)
         nc6 = set(codes(L6, "NOT covered"))
-        for x in checker:
-            check("V6 checker's code %s -> NOT covered" % x, normd(x) in nc6, [l for l in L6 if normd(x) in l])
+        for x in checker + rm1:
+            check("V6 %s code %s -> NOT covered" % ("RM1" if x in rm1 else "checker's", x), normd(x) in nc6,
+                  [l for l in L6 if normd(x) in l])
         check("V6 unrecognised plain codes with a token (THBX9Q, PLZZ7) -> CODE unsure, NOT covered",
               all(normd(x) in nc6 for x in plain_tok) and
               all(any(l.startswith("CODE |") and normd(x) in l and "unsure" in l for l in L6) for x in plain_tok), L6)
         check("V6 S2 C3: TYSO1 Curncy (OIS of the 19) -> Turkey, NOT covered",
               any(l == "CODE | BBG | TYSO1 Curncy | Turkey | NOT covered" for l in L6), "")
-        out6 = {l.split(" | ")[2]: l.split(" | ")[3] for l in L6 if l.startswith("OUTSIDE |")}
-        check("V6 unrecognised codes without a token printed by name as OUTSIDE O9; a number in a cell not printed",
-              all(out6.get(normd(x), "").startswith("O9") for x in outside_plain) and "12.75" not in "\n".join(L6) and
-              "524908100" not in "\n".join(L6) and out6.get("[number]", "").startswith("O5"), out6)
-        check("V6 a file with one NOT covered code -> exit 2", c6 == 2, c6)
+        check("V6 1.3.0: invented never-seen codes (ABCDE7, FOOBAR1 Index) -> unsure, NOT covered",
+              all(any(l.startswith("CODE |") and normd(x) in l and "unsure" in l and l.endswith("NOT covered")
+                      for l in L6) for x in never_seen), [l for l in L6 if "ABCDE7" in l or "FOOBAR1" in l])
+        check("V6 RS1: a numeric Datastream code in a formula -> unsure, NOT covered, printed as [number]; a number "
+              "in a cell is no code", any(l.startswith("CODE | LSEG | [number] | unsure") for l in L6) and
+              "906196" not in "\n".join(L6) and "12.75" not in "\n".join(L6), [l for l in L6 if "number" in l])
+        check("V6 a file with NOT covered codes -> exit 2", c6 == 2, c6)
         m7 = os.path.join(tmp, "m7_codes.csv")
-        open(m7, "w").write("code\n" + "\n".join(outside_plain + ["USSO1 Curncy", "CLc1", "EUR=", "KE1 Comdty"]) + "\n")
+        ok7 = ["KE1 Comdty", "CLc1", "EUR=", "USSO1 Curncy", "KOSPI Index", "SPX Index"]
+        open(m7, "w").write("code\n" + "\n".join(ok7) + "\n")
         L7, c7 = SC.coverage([m7], NEW_B, NEW_L)
-        check("V6 a file of covered and outside codes only -> exit 0, may be given out; USSO1 developed OIS outside",
-              c7 == 0 and "USSO1 Curncy" in {l.split(" | ")[2] for l in L7 if l.startswith("OUTSIDE |")}, L7)
+        check("V6 a file of covered + pinned-outside + definite-rule codes only -> exit 0, may be given out",
+              c7 == 0 and L7[-1].startswith("VERDICT | may be given out"), L7)
+        m8 = os.path.join(tmp, "m8_codes.csv")
+        open(m8, "w").write("code\n" + "\n".join(ok7 + ["FOOBAR1 Index"]) + "\n")
+        L8, c8 = SC.coverage([m8], NEW_B, NEW_L)
+        check("V6 the same file plus one never-seen code -> the verdict is blocked (exit 2)", c8 == 2, L8[-1])
         bad_csv = os.path.join(tmp, "outside_tampered.csv")
         shutil.copy(SC.OUTSIDE_FILE, bad_csv)
         open(bad_csv, "a").write("BBG,THBX9Q,planted\n")
@@ -268,12 +281,14 @@ def main():
         check("V6 a reviewed-names file that is not the pinned one -> refusal, exit 1", ct == 1 and
               "not the pinned reviewed list" in Lt[-1], Lt)
         rv = SC.read_outside()
-        bad_rv = [k for k in rv if SC.has_token(k[0], k[1]) is None and not k[1].startswith("TR.")]
-        check("V6 reviewed file: %d names, each with a reason; the pinned sha256 matches" % len(rv),
-              all(rv.values()) and hashlib.sha256(open(SC.OUTSIDE_FILE, "rb").read()).hexdigest() ==
-              SC.OUTSIDE_FILE_SHA, bad_rv[:5])
-        check("V6 the reviewed file names none of the checker's codes and no MAL / MZN / MNI code",
-              not any(k[1] in checker or k[1] in ("MALC1", "MZNC1", "MNIC1") for k in rv), "")
+        rows_rv = list(csv.DictReader(open(SC.OUTSIDE_FILE, newline="", encoding="utf-8")))
+        check("V6 reviewed file: 1,287 rows, no duplicate, each with a reason; pinned sha256 410cde05... matches",
+              len(rows_rv) == len(rv) == 1287 and all(rv.values()) and SC.OUTSIDE_FILE_SHA ==
+              "410cde05dbc178f7166a7bb1da7f68c34d9051047609a1305b4325bf55e0a1d4" and
+              hashlib.sha256(open(SC.OUTSIDE_FILE, "rb").read()).hexdigest() == SC.OUTSIDE_FILE_SHA, len(rows_rv))
+        check("V6 the reviewed file names none of the checker's / RM1 codes, no MAL / MZN / MNI code and not the three "
+              "doubtful policy-rate names", not any(k[1] in checker + rm1 + doubt or k[1] in ("MALC1", "MZNC1", "MNIC1")
+                                                    for k in rv), "")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("SEAL COVERAGE SMOKE OK" if not FAILS else "SEAL COVERAGE SMOKE FAILED: " + ", ".join(FAILS))

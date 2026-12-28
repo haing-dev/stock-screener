@@ -64,6 +64,14 @@ one of these stated rules (in this order):
   O4 field or formula fragment; O5 number, US ISIN, equity RIC; O6 hard-currency credit / credit index; O9 any other
      code with no token of the 45.
 Anything else is "unsure" (NOT covered).
+
+Version 1.3.0 (recheck RM1 / RS1 / RS2, docs/research/b3/CHECK_SEAL_FOLLOWUP.md "RECHECK 2026-12-28"; build note
+"Round 3"): a STRICT ALLOW-LIST. O9 ("no token of the 45") no longer clears a code, and a numeric code (O5 number)
+no longer either: both print "unsure", NOT covered. A code clears only by (a) a registered list row / pattern
+(covered, HELD), (b) its exact name in the pinned reviewed file (O10), or (c) a rule that names no instrument (O4:
+an LSEG field name or formula fragment), or one of the reviewed definite rules O1 (reviewed futures roots), O2 (FX of
+currencies outside the 15), O3 (developed rates / yields), O5 US ISIN / US-exchange equity RIC, O6 hard-currency
+credit.
 """
 import argparse
 import csv
@@ -72,7 +80,7 @@ import os
 import re
 import sys
 
-VERSION = "seal_coverage-1.2.0"
+VERSION = "seal_coverage-1.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_BBG = os.path.join(HERE, "untouched_markets.csv")
@@ -358,11 +366,11 @@ DEV_CCY = ("USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK",
 RIC_YIELD_DEV = re.compile(r"^(%s)\d+Y[A-Z]*=RR$" % "|".join(DEV2))
 LSEG_DEV_CCY = re.compile(r"^(%s)[A-Z0-9]*=[A-Z]*$" % "|".join(DEV_CCY))
 DEV_INFL = re.compile(r"^(US|EU|GB|UK|FR|JP)CPIZ\d+Y=$")
-UNSURE_TOKEN = "unsure: holds a token of the 45 or no outside rule"
+UNSURE_TOKEN = "unsure: not on a list, not in the reviewed file, no allow rule"
 OUTSIDE_FILE = os.path.join(HERE, "seal_coverage_outside.csv")
 # O10 = names reviewed one by one by the builder (2026-12-28), each with its reason; the file is pinned here, so a
 # change to it is a new version of this script
-OUTSIDE_FILE_SHA = "9155c4d368a7e497800e0c145929dbacc1b809c5532801cd7c91217a071684b2"
+OUTSIDE_FILE_SHA = "410cde05dbc178f7166a7bb1da7f68c34d9051047609a1305b4325bf55e0a1d4"
 
 
 def name_of(src, code):
@@ -440,14 +448,14 @@ def outside_rule(src, code, reviewed):
     if s == "LSEG" and re.match(r"^TR\.|.*[()\"]", raw):
         return "O4 a field or formula fragment, not an instrument"
     if s == "LSEG" and re.match(r"^\d{1,10}$", raw):
-        return "O5 a number (equity CUSIP / Datastream number or a cell count), not an instrument of the 45"
+        return None                        # 1.3.0 (RS1): a numeric Datastream code can name any series -> unsure
     if s == "LSEG" and re.match(r"^US[0-9A-Z]{9}\d$", raw):
         return "O5 US ISIN (equity)"
     if s == "LSEG" and re.match(r"^[A-Z0-9]{1,6}\.(N|O|OQ|P|A|K|L)$", raw):
         return "O5 equity RIC"
     if s == "BBG" and re.search(r"\bCDS\b|\bCDSI\b|^CDX|^ITRX", n):
         return "O6 hard-currency credit / credit index"
-    return "O9 no token of the 45 markets"
+    return None                            # 1.3.0 (RM1): no default clears a code; O9 ("no token") is unsure
 
 
 # ------------------------------------------------------------------------------------------- reading request files
@@ -558,7 +566,8 @@ def coverage(paths, bbg_list=DEFAULT_BBG, lseg_list=DEFAULT_LSEG, outside_csv=OU
                 rec += what != UNSURE_TOKEN
                 unsure += what == UNSURE_TOKEN
                 notcov += not cov
-                lines.append("CODE | %s | %s | %s | %s" % (src, code, what, "covered" if cov else "NOT covered"))
+                shown = code if re.search(r"[A-Za-z]", code) and not re.search(r"\d[.,]\d", code) else "[number]"
+                lines.append("CODE | %s | %s | %s | %s" % (src, shown, what, "covered" if cov else "NOT covered"))
             elif kind == "HELD":
                 held += 1
                 lines.append("HELD | %s | %s | %s" % (src, code, what))

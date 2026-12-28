@@ -218,3 +218,38 @@ skipped, number guard removed, country prefix dropped, verdict tolerating three 
 sent to the outside rules, LME fix reverted).
 
 **For RESULT (f) / the recheck:** seal_coverage-1.2.0 must be rechecked (short) before use on a real request file.
+
+## Round 3 (2026-12-28, after the RECHECK of CHECK_SEAL_FOLLOWUP.md: RM1, RS1, RS2)
+
+`tools/bbgq/seal_coverage.py` = `seal_coverage-1.3.0`, sha256 `b0a2a8582788228de335c4b75828841dd857344bade153a411e344364e5c3f4a`, a STRICT ALLOW-LIST: a code clears only
+by (a) a registered list row / pattern (covered, HELD), (b) its exact name in the pinned
+`tools/bbgq/seal_coverage_outside.csv` (O10), (c) a rule that names no instrument (O4: LSEG field names, formula
+fragments), or one of the reviewed definite rules kept from 1.2.0 (O1 reviewed futures roots, O2 FX of currencies
+outside the 15, O3 developed rates / yields, O5 US ISIN / US-exchange equity RIC, O6 hard-currency credit). RM1: O9
+("no token") no longer clears, it prints "unsure", NOT covered; RS1: a numeric code (e.g. in a DSGRID formula) is
+"unsure" too; a code without a letter prints as `[number]` on every line.
+
+Outside file: sha256 `410cde05dbc178f7166a7bb1da7f68c34d9051047609a1305b4325bf55e0a1d4`, **1,287 rows** = the 221 reviewed rows minus the three duplicates (RS2: CNFREXPY,
+CNFRIMPY, MXFR) and minus the three doubtful rows (CHRR7D, MXONBR, CHLR12M Index: now "unsure", for the referee)
+= 215, plus 1,068 O9 names of the 65 templates with the reason "request template code, read in the recheck of
+2026-12-28" (the 1.2.0 code finds 1,068 distinct O9 names; the checker counted 1,074: the six-name difference is not
+traced; no template code is left unsure except the three below), plus 4 numeric codes of two equity templates
+(0000320193, 524908100, 4297651992, 992816; reason "request template numeric code ..., read in round 3"). Pinned in the
+script (OUTSIDE_FILE_SHA) and in the smoke.
+
+TEMPLATES (65): 63 give exit 0. Exit 2: `2_Bloomberg_econ_policy_monthly.xlsx` (CHLR12M Index, CHRR7D Index,
+MXONBR Index, unsure, because the lead removed them from the outside file for the referee) and
+`P2_probe_futures_indexes_econ.xlsx` (MALC1, MNIC1, MZNC1, LME aluminium / nickel / zinc, NOT covered). No template
+or registered list edited; b3_datacheck_v3.py unchanged (7b1b0b18...).
+
+Smoke (touched only): seal_coverage_smoke OK (V6: the checker's 12 codes and the 8 RM1 codes each NOT covered, RS1
+numeric code unsure as `[number]`, invented never-seen codes unsure, a covered + pinned-outside file passes, the same
+file plus one never-seen code is blocked, the outside file 1,287 rows / no duplicate / pinned hash / none of the
+doubtful, RM1 or LME names; the templates as above); seal_lists, seal_rebuild, b3_datacheck_v3 smokes OK.
+Plants (scratch copy, one line each): 7 of 7 caught = the recheck's misses (O9 clears again; numbers clear again) + 5
+own (outside-file pin skipped, number guard on CODE lines removed, unsure counted as covered, every unrecognised
+code HELD, fragment rule matching everything).
+
+Unclear: the lead's "no other default clears a code" is read as O9 and O5-numbers; O1-O3, O5 (ISIN / RIC) and O6 are
+kept as reviewed definite rules (step 2 counts only the O9 names; dropping them too would need about 20,000 template
+names in the outside file). A recheck of 1.3.0 decides whether they stay.
