@@ -277,3 +277,49 @@ Answers:
 4. The three London Metal Exchange codes in an old probe file are now correctly stopped; the forms that gave data are
    held back.
 5. The data-check job and both lists are unchanged; the job can still be run.
+
+## RECHECK 2 2026-12-28 (builder head 30f6e53, diff 435bebb..30f6e53; seal_coverage-1.3.0)
+
+Files: tools/bbgq/seal_coverage_outside.csv sha256 410cde05dbc178f7166a7bb1da7f68c34d9051047609a1305b4325bf55e0a1d4
+(1,287 rows), pinned in the script (`OUTSIDE_FILE_SHA`, line 373) and in the smoke (V6, lines 285-287).
+
+### Verdict: YES WITH CONDITIONS (1.3.0 may be used on a real request file once C1 is met)
+
+- **C1 (code change before use, or until then a person reads every `O3 developed benchmark yield` line).** O3's
+  Datastream benchmark rule clears `BM<xx>nnY` for ANY two letters that are not one of the 19 Datastream codes, so
+  `BMKR10Y`, `BMTW10Y`, `BMTR10Y`, `BMRU10Y` (ISO2 spellings of Korea, Taiwan, Turkey, Russia) print
+  `OUTSIDE | O3 developed benchmark yield`. Datastream's own codes for these are KO / TA / TK / RS, so such codes
+  probably name nothing, but the rule should clear only a positive list of developed Datastream codes. Smoke case for
+  each of the four.
+
+Answers:
+1. Decision function (`classify`, `outside_rule` lines 410-460): a code clears only by a list row / pattern (covered,
+   HELD), an exact name in the pinned file (O10), O4 (an LSEG field or formula fragment) or O1, O2, O3, O5, O6; O9 and
+   numbers now return None -> unsure. True as stated. O5 (US ISIN, RIC ending .N .O .OQ .P .A .K .L) and O6 (CDS / CDX
+   / iTraxx) apply only to codes with no token of the 45, so a bond-future, rate, FX or commodity code with a token
+   cannot take them. RM1 codes again: `TFT1 Comdty`, `TFC1 Comdty`, `TFc1`, `DI1F27`, `CDI=`, `TUIBOR3M Index`,
+   `MAKLIB3M Index`, `DTFA Index` all unsure, NOT covered; RS1 `=DSGRID("906196",...)` unsure, NOT covered. New probes
+   aimed at O1-O3 / O5: `IR1 Comdty` (O1, Australian bills), `QC1 Index` (O1, OMXS30) right and `QC1 Comdty` covered
+   (cocoa); `KRWUSD Curncy` (O2, book currency), `SKSW5 Curncy` (O3), `CH10YT=RR` (O3, Swiss) right; `USDTRY1M=`
+   NOT covered (TRY); `BMKR10Y` / `BMTW10Y` / `BMTR10Y` / `BMRU10Y` O3 (C1). Noted, not wrong by the ruling (FX of book
+   currencies): `BRLON=`, `ZARON=` clear by O2 (overnight FX swap quotes). Pre-existing, SHOULD: a bare list cell with
+   no digit and no "=" (e.g. `LCC.L`) is not read as a code at all; request templates name codes inside formulas,
+   where they are read.
+2. `CHRR7D`, `MXONBR`, `CHLR12M` are gone from the file (the only rows removed) and print unsure, NOT covered. 1,072
+   rows were added (1,068 with the reason "request template code, read in the recheck of 2026-12-28"); none holds a
+   token of the 45 (checked with the script's own `has_token` on all 1,072); a grep for roots of the 11 commodities,
+   their index codes, Korea and China bond futures, DI and LME forms found only `SM1 Index` (Swiss SMI futures, not
+   soybean meal `SM1 Comdty`). 60 rows read at random (seed 20261228): developed bonds, rates, statistics, equity
+   indexes (incl. `JCI Index`, an Indonesian equity index: kind 2, outside), GSCI / futures of other commodities,
+   Datastream list and template names: no set-aside instrument. SHOULD: the 1,068 generic reasons should name the
+   kind (equity index, statistic, developed rate ...) at the next version. All 65 templates: exit 2 with exactly the
+   three LME RICs and the three removed rates NOT covered.
+3. b3_datacheck_v3.py 7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14 unchanged; both registered
+   lists unchanged (c2b9d0a0... / 57c828a6...). seal_coverage_smoke OK.
+
+### In plain words (recheck 2)
+
+The checker is now a strict allow-list: anything it cannot place is stopped. One rule still lets through
+Datastream bond codes spelled with the usual two-letter country code of Korea, Taiwan, Turkey or Russia; fix that
+small rule (or have a person read those lines) and the checker can be used on real files. The data-check job and the
+lists are unchanged.
