@@ -1,0 +1,171 @@
+# Build note: seal follow-up (b3_datacheck_v3, check M1, check M2, the five test additions)
+
+Builder: Opus (neither proposer, referee nor checker). Date 2026-12-28 UTC. Branch `agents/seal_fu` from origin/main
+076fcc0. Object: gm/CHANGES.md FIRST entry "data: seal gap closed ..." item 7 / RESULT (f) (b3_datacheck_v3), and the
+open items of the code check docs/research/b3/CHECK_SEAL_CODE.md: M1 (build_engine.py), M2 (seal_coverage.py), S1 (five
+test additions to seal_rebuild_smoke) and the six missed plants of its section 6. Nothing was queued, nothing ran on
+the PC, no workflow or deploy was started, no list, lock, reader or registered job was changed
+(`b3_datacheck_v2.py` a8474fdb...607228 and `seal_rebuild_v1.py` 5bd1ee2d...789e8725 unchanged). No value, level,
+return or statistic of any market was read, computed or printed: every test uses invented data.
+
+## 1. Files
+
+| file | what |
+|---|---|
+| `tools/bbgq/jobs/b3_datacheck_v3.py` (new) | B3 stage 1 on lock v3 / v6 (entry item 7); VERSION `b3_datacheck-3.0.0` |
+| `tests/b3_datacheck_v3_smoke.py` (new) | its smoke (invented stores; 60 checks) |
+| `tools/bbgq/build_engine.py` | M1: ships the FROZEN old lists into `engine_pkg/lib` and refuses otherwise (`copy_libs`, `check_shipped_lists`) |
+| `tests/build_engine_lists_smoke.py` (new) | M1 smoke (12 checks) |
+| `tools/bbgq/seal_coverage.py` | M2: `seal_coverage-1.1.0`, fails closed on local-rate forms and lower-case tickers |
+| `tests/seal_coverage_smoke.py` | + V5 (6 checks) |
+| `tests/seal_rebuild_smoke.py` | + S1a-S1e (the five test additions; 6 checks) |
+| `tests/run_tests.py` | runs `b3_datacheck_v3_smoke.py` and `build_engine_lists_smoke.py` |
+| `docs/research/b3/PROPOSAL_LIST_LOCAL_RATES.md` (new) | draft for a referee: the list change local-rate codes would need (proposal only) |
+| `docs/research/b3/BUILD_SEAL_FOLLOWUP.md` | this note |
+
+## 2. Hashes
+
+| file | sha256 |
+|---|---|
+| `tools/bbgq/jobs/b3_datacheck_v3.py` | `7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14` (62,671 bytes) |
+| `tools/bbgq/seal_coverage.py` (1.1.0) | `0ccf532c67f2a48bd14435d308e66a569ebf06285661dc98f6d0d8dee0db5592` (was 42b02da1... at 1.0.0) |
+| `tools/bbgq/build_engine.py` | `7192f213a4d6779e194e5785b5d4c644c22746f756c36bf9225ab4572f02be4b` |
+
+Pins inside v3: lock v3 `72e17ccd...849e5c627`, lock v6 `6dd796ae...d6c46e4d` (= `docs/research/bbg/LOCK_v3.json`,
+`docs/research/lseg/LOCK_LSEG_v6.json`, checked by the smoke), Bloomberg list `c2b9d0a0...d1886cdb`, LSEG list
+`57c828a6...ed1e039b`, readers `0b26bb21...ca8e6351` (bbgdata-1.2.0) / `0d1b500d...e16198de` (lsegdata-1.0.0), seal date
+2010-12-31; information only: the recorded v2 report `a5f0e46b...0bf82eec7a` (STAGE1_RESULT_2026-12-22.md).
+
+## 3. Choices the entry and the check do not settle (numbered)
+
+1. Where v3 finds the NEW lists: `local\work2\config\untouched_markets.csv` and `lseg_untouched.csv`, i.e. the very
+   files the v3 / v6 build used (seal_rebuild_v1 wrote them; its G4 proved the manifests' config hashes = the new
+   hashes). v3 requires each file's sha256 = the pinned new hash AND = the hash in its store manifest's config. Not
+   embedded in the job (374 rows would bloat it and duplicate the PC copy); local\lib is never read (not even for
+   reader versions).
+2. Reader versions come from the store manifests (`code_version`, shape-checked) and the manifests' `code_sha256` is
+   a pin (= the registered reader hashes). v2 read `lib\*.py` as text.
+3. work2 = `<parent of BBG_WORK>\work2` (the rule seal_rebuild_v1 used to build it). BBG_WORK itself is never opened;
+   it is the only environment variable read.
+4. "Refuses when a pin differs" = ONE line `DATA CHECK REFUSED | <pin> | differs from the registered value`, exit 0,
+   nothing else printed (v2 printed MISMATCH and went on). Pins in a fixed order: lock v3, lock v6, both catalog hashes,
+   both seal dates, both reader hashes, the two config-list hashes and the two manifest list hashes.
+5. Related instruments: a Bloomberg list row whose reason holds "(related instrument)" -> kind `related`, role
+   `related`; LSEG: `HP:KTBc1`, `HP:10TBc1`, `HP:LKTBc1` always (so an absent row is named) plus every other catalog row
+   matching `(KTB|10TB|LKTB)C\d+` (Korea) or `LCCC\d+` (London cocoa) as related ROW lines. Related rows print `enough`
+   `-`, the note "related instrument: information only, never a B3 candidate", never serve a rule (skipped in the
+   MARKET step), and their held-back flag is still checked (`flag missing` if 0).
+6. London cocoa on LSEG: its list line is the general commodity pattern (reason "... futures contract", no
+   "(related instrument)" tag); v3 treats LCC as related because item 7 says "LCC to cocoa" and the ruling's section 3
+   names London cocoa a related instrument. (See Unclear U1.)
+7. `lseg_market_of` widened to the registered pattern forms (`<CC>\d+Y[A-Z]*=RR`, Datastream `BM<cc>\d+Y` of the 19)
+   and LCC; so the EXTRA LSEG lists and the "not flagged" seal warnings cover any LSEG code of the 45 (v2: RUB and
+   `YT=RR` only). These are not ROW lines and do not enter the comparison.
+8. Comparison with v2: key = (market, source, where, code, field), multiset; compared cells = class, kind, role, per,
+   status, first, last, months, to2010, from2011, missing, gap, identity, enough, note. EXPECTED = a row only in v3 with
+   role related. Everything else (a differing cell, a row only in v2, a non-related row only in v3, a differing MARKET
+   line) counts as "beyond lock and related lines" -> `COMPARE_VERDICT | DIFFERS ... not accepted, recheck (entry item
+   10)`. "Lock lines" read as the META lock / catalog / list lines, which are not compared. v2's report is read only
+   if it starts `=== b3_datacheck_v2 ===` and holds `SELF-CHECK PASS` (else "not usable"); at most 5 MB; a v2 cell is
+   reprinted only if it has its column's shape (else `[withheld]`), v2 notes never.
+9. Probes widened from six to nine (`LKTBC1`, `BMKO10Y`, `LCCC1` added).
+10. M1: `build_engine.py` ships `tests/data/untouched_markets_lockv2.csv` / `lseg_untouched_lockv5.csv` under the lib
+    names, checks their sha256 before copying and both shipped files again after `copy_libs` and once more just
+    before DEPLOY.txt is written; LIBS and the LSEG copy loop name no list (a list added to LIBS stops the build).
+    Shipping from tests/data rather than a second frozen copy under tools/: one copy, already pinned by four smokes.
+11. M2 recognition (all fail closed, i.e. printed NOT covered unless a registered list covers them): Bloomberg swap /
+    OIS prefixes of the 19; a developed prefix list taken from the repo's requests (US EU EE BP JY SF CD AD ND NK SK DK
+    HD SD IS) plus BB (Australia BBSW: found when the 65 templates were run; first run gave 2 NOT covered); any other
+    prefix -> "unsure"; Bloomberg money-market roots of the 19; Datastream `EC<3 letters><tenor>` with a code of the 19
+    -> that market, a known developed code -> ignored, any other -> "unsure"; Workspace KRW / BRL / MXN / ZAR codes with
+    a rate word and the fixing roots; catch-all ISO code of the 19 + rate word -> "unsure". Case: tickers recognised in
+    any case, COVERED only by their exact string (bbgdata flags the exact string, so `ke1 comdty` is NOT covered).
+    China's repo fixing (CNRR) is recognised as a local rate (the policy-rate boundary is a referee point, proposal
+    section 3.1).
+12. The coverage script's VERDICT wording and exit codes are unchanged; "unsure" codes print as market
+    `unsure: local-rate form of the 45`.
+
+## 4. Tests (run 2026-12-28 on the branch; the full suite was NOT run, as instructed)
+
+| smoke | result |
+|---|---|
+| `b3_datacheck_v3_smoke.py` (new) | OK, 60 checks: P0 clean run, P1 related rows and Korea / cocoa mapping, P2 seal warnings, P3 guard (opens exactly the 6 work2 metadata files, the 2 work2/config lists and the v2 report; nothing in local\work or local\lib; no table, no Panel), P4 eleven refusals, P5 not complete, P6 no-value guard, P7 v3 beside v2 (clean: 487 rows same, 18 related only in v3, verdict "= v2"; not found; not usable; a changed cell, an extra v2 row, a missing v2 row, a changed MARKET line -> DIFFERS), P8 runner form (pandas / numpy blocked), P9 static |
+| `build_engine_lists_smoke.py` (new) | OK, 12 checks (E1-E5) |
+| `seal_coverage_smoke.py` | OK, 17 checks (+V5: 6) ; all 65 request templates: exit 0, 837 recognised codes (= 1.0.0) |
+| `seal_rebuild_smoke.py` | OK, 56 checks (+S1a-S1e: 6) |
+| `seal_lists_smoke.py` | OK, 24 |
+| `b3_datacheck_smoke.py` (v2, unchanged) | OK, 118 |
+| `b1_curve_smoke.py`, `b2_batch_smoke.py`, `postb2_smoke.py` | PASSED (unchanged; they pin the old list hash) |
+
+## 5. Planted faults (one text change each, scratch copy, the named smoke run; script kept at /tmp/seal_plants/run_plants.py)
+
+The six plants the check's tests missed (section 6), re-planted after the S1 additions: J4 (G2 size only) caught by
+S1a; J8 (G6 keys not compared) S1b; J10, J11 (G7 reasons) S1c Bloomberg / LSEG; J13 (G9 count only) S1d (the first
+S1d planted a warning on the old side only, so the count differed and J13 slipped; rewritten to plant one warning on
+each side: caught); J20 (REG 169 -> 170) S1e. **6 of 6.**
+
+Own plants, 17: v3 A1 lock v2 pinned (P9d), A2 related rows not classified (P1a, P1e), A3 lists from local\lib (the
+pin refuses), A4 config-list pin skipped (P4), A5 related rows judged as candidates (P1b), A6 every v3-only row
+"expected" (P7j), A7 v2 cells reprinted without shape check (P6e), A8 LCC not mapped (P1c, P1g); M1 B1 new LSEG list as
+frozen source (stop), B2 check does nothing (E4), B3 final check removed (E5); M2 C1 Poland prefix dropped, C2
+case-sensitive tickers, C3 coverage folds case, C4 unknown EC not unsure, C5 EC codes of the 19 not mapped, C6 BBSW
+treated as EM (all V5). **17 of 17.** Total 23 of 23.
+
+## 6. Not done
+
+- No PC run of v3, no queueing, no recheck (entry item 7 asks for a short independent recheck before queuing).
+- No list change for local rates: only the proposal (a referee rules; it may need the user's word).
+- The full test suite (tests/run_tests.py) was not run (instruction: shared cores). The two new smokes are listed in it.
+- No engine deploy (none needed; M1 now allows one).
+- gm/CHANGES.md and CLAUDE.md are not edited (the lead pastes RESULT (f) after the run).
+
+## 7. How the lead queues v3, and what its report may hold
+
+Before: the short independent recheck of v3 (entry item 7). Then:
+1. Copy `tools/bbgq/jobs/b3_datacheck_v3.py` under a NEW unique outputs name, write it to
+   `Documents\WRDS results\local\jobs\b3_datacheck_v3.py`, read it back and compare sha256 with
+   `7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14` (the job also prints its own sha256).
+2. Needs on the PC: `local\work2\bbg`, `local\work2\lseg`, `local\work2\config` (built 2026-12-27) and, for the
+   comparison, `local\results\b3_datacheck_v2.txt` (sha256 a5f0e46b...). Nothing to deploy to local\lib; stdlib only;
+   no WRDS / LSEG / Bloomberg access; seconds.
+3. Report `local\results\b3_datacheck_v3.txt`. It holds META lines (versions, hashes, lock ids, guard counts,
+   seal_warning words), MARKETS, FARPOINT, ROW (names, YYYY-MM dates, month counts, status / identity words), MARKET
+   rule words, NOTE, REPLACE, SUPPORT, EXTRA, COMPARE lines, TOTAL, VERDICT, SELF-CHECK. No value, level, return or
+   statistic. Like v2's, the FULL report stays on the PC / private notes (the decision of 2026-12-21, check S6); the
+   public repo gets a summary + its sha256.
+4. Expected on the real stores: `VERDICT | locks as registered`; related ROW lines = 14 Bloomberg (KE1, KAA1, QC1-QC12)
+   + KTBc1, 10TBc1, LKTBc1 + the LCC rows of the LSEG catalog (lock v6 stores LCCc1-c3); every related seal_warning
+   "held-back flag yes" (LKTBc1 status empty); Bloomberg related catalog rows 18, all yes; the nine probes covered;
+   `COMPARE_TOTAL | rows same 487 | differ 0 | only in v2 0 | only in v3 related <n> | only in v3 other 0 | MARKET lines
+   differing 0` and `COMPARE_VERDICT | v3 candidate table = v2 beyond lock and related lines`. Anything else: entry
+   item 10 (not accepted, recheck). A REFUSED or NOT COMPLETE line: nothing to read; report the pin / input named.
+
+## 8. Draft of RESULT (f) for the entry (the lead fills the brackets and pastes; NOT written into gm/CHANGES.md)
+
+RESULT (f) b3_datacheck_v3 (entry item 7). Build `agents/seal_fu` (<commit>, note docs/research/b3/BUILD_SEAL_FOLLOWUP.md):
+job tools/bbgq/jobs/b3_datacheck_v3.py, sha256 7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14
+(b3_datacheck-3.0.0; reads local\work2 and work2\config only; pins lock v3 / v6, the new list hashes and the reader
+hashes, refuses otherwise); smoke tests/b3_datacheck_v3_smoke.py 60 checks; planted faults 23 of 23 (with M1, M2 and
+the five test additions). Check: <file>, <verdict>. PC run <date / time>, <s> s, report sha256 <...> (full report
+private). Seal warnings: related instruments <n> named, held-back flag yes <n> / no <n>; Bloomberg related catalog rows
+<18>, yes <18>; probes 9 of 9 covered; LSEG codes of the 45 not flagged: <list or none>. Comparison with v2 (report
+a5f0e46b...): rows same <487>, differ <0>, only in v2 <0>, only in v3 related <n>, only in v3 other <0>, MARKET lines
+differing <0>: <"= v2 beyond lock and related lines" / DIFFERS -> recheck>. In plain words: <the check of the 45
+markets gives the same answer on the new stores as on the old ones; the only new lines are the Korean bond futures and
+London cocoa futures, now listed as held back and as information only>. Check items M1 (build_engine ships the frozen
+old lists; tests/build_engine_lists_smoke.py) and M2 (seal_coverage-1.1.0 fails closed on local-rate forms and
+lower-case tickers) are closed in the same build; the list change for local rates is a proposal
+(docs/research/b3/PROPOSAL_LIST_LOCAL_RATES.md) awaiting a referee.
+
+## 9. Unclear (built to the most literal reading; not decided here)
+
+- U1. LCC as "related": item 7 maps LCC to cocoa, but the LSEG list holds London cocoa under the general commodity
+  pattern, not a "(related instrument)" line. v3 prints LCC rows as related (information only). If the referee meant
+  LCC rows to be ordinary set-aside candidates of cocoa, v3's kind word for those rows is wrong (no rule word changes:
+  related rows serve nothing, and cocoa's rule words in the mock equal v2's).
+- U2. The check's M2 asks to "recognise" the forms; the referee's line (section 2) puts local-currency rates "at any
+  tenor" inside the set-aside but lists policy rates as country statistics outside it. Money-market and repo fixings
+  sit between; the script treats them as inside (fail closed). The boundary is open point 1 of the proposal.
+- U3. Item 10's "beyond lock and related lines": read as described in choice 8. If "lock lines" was meant to include
+  any ROW difference caused by the lock change, none is expected anyway (G7 proved only the 18 + 3 related rows
+  changed in the catalogs).
