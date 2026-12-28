@@ -266,6 +266,15 @@ tm.accel = lambda sf, cik, today: (truth[cik] - 0.5 + rnd.gauss(0, 0.1), rnd.gau
 ln, rc = tm.score_cmd("full", out_dir)
 txt = "\n".join(ln)
 check("scoring: planted tight companies are found", rc == 0 and "READING of arm D1 (12m, over all companies, one period): shown for this one period" in txt, txt[-2500:])
+stub(leak=["claude-sonnet-5-5", "claude-haiku-4-5-20251001"])
+shutil.rmtree(os.path.join(os.environ["TM_STORE"], "chain", "2025-09-30", "name", "haiku45"))
+tm.calls_cmd("name", "haiku45", 5)
+t2 = "\n".join(tm.score_cmd("d1", None)[0])
+check("a reader that is not clean gets no reading label for its arm", "reader haiku45: NOT CLEAN by the rule" in t2
+      and "NO READING LABEL for arm D1" in t2 and "READING of arm D1 (12m" not in t2, t2[-1200:])
+stub()
+shutil.rmtree(os.path.join(os.environ["TM_STORE"], "chain", "2025-09-30", "name", "haiku45"))
+tm.calls_cmd("name", "haiku45", 5)
 check("scoring: the name-only answers stand beside both document arms", txt.count("from the NAME ALONE") == 2)
 check("scoring: arms D2 and A and the business part are read", "ARM D2" in txt and "its 20 picks against the shortlist it read" in txt and "run 3:" in txt
       and "THE BUSINESS ITSELF" in txt and "arm D1 tightness (standing scores) against the change in sales growth" in txt)
@@ -295,7 +304,8 @@ stub()
 # a world without any relation: nothing may be called shown
 write_returns(null=True)
 txt = "\n".join(tm.score_cmd("full", None)[0])
-check("no relation planted: arm D1 is not called shown", "READING of arm D1 (12m, over all companies, one period): undecided" in txt, txt[-1500:])
+check("no relation planted: arm D1 is not called shown (and, with no reader called clean, gets no label)",
+      "would have printed 'undecided'" in txt and "READING of arm D1 (12m" not in txt, txt[-1500:])
 check("no relation planted: the control no longer shows memory, so no reader is called clean by the rule",
       "the check can see it): NO" in txt and "CLEAN by the rule" not in txt.replace("NOT CLEAN by the rule", ""))
 

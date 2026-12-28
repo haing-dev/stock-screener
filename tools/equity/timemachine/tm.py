@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.3"
+VERSION = "tm-1.0.4"
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -801,7 +801,7 @@ def memory_lines(rows, fr, store):
              "rule: an old reader counts as clean when the 90%% interval of the rank correlation of its p_beat with the"
              " %s excess return holds zero or lies below it; the check itself counts only when the control reader's"
              " interval lies above zero and its correlation reaches %.2f" % (MAIN, CONTROL_MIN)]
-    seen = {}
+    seen, verdict = {}, {}
     for reader, spec in READERS.items():
         out = outputs(store, "name", reader)
         if not out:
@@ -839,10 +839,11 @@ def memory_lines(rows, fr, store):
         if s["role"] == "old" and k in seen:
             c = seen[k]
             clean = c["lo"] <= 0
+            verdict[k] = "clean" if clean and works else "control" if clean else "not clean"
             lines.append("reader %s: %s" % (k, "CLEAN by the rule" if clean and works else
                                             "clean by its own numbers; the control has not shown that the check works" if clean
                                             else "NOT CLEAN by the rule: memory cannot be ruled out"))
-    return lines
+    return lines, verdict
 
 
 def picks_line(label, picks, pool, fr, name=MAIN):
@@ -857,7 +858,7 @@ def picks_line(label, picks, pool, fr, name=MAIN):
     return "  %s: %s" % (label, "; ".join(out))
 
 
-def d1_lines(rows, fr, store):
+def d1_lines(rows, fr, store, verdict=None):
     """Arm D1: the scripted reading of the document replies."""
     out = outputs(store, "doc", D1_READER)
     mc = {r["cik"]: r["mc"] for r in rows}
@@ -916,9 +917,13 @@ def d1_lines(rows, fr, store):
     main = res.get((MAIN, "all companies"))
     if main:
         c, t = main
-        lines.append("READING of arm D1 (%s, over all companies, one period): %s" % (MAIN, (
-            "shown for this one period" if t["place"] >= 0.95 and c["r"] > 0 and c["p"] < 0.05 else
-            "shown not to work for this one period" if t["place"] <= 0.05 and c["r"] < 0 and c["p"] < 0.05 else "undecided")))
+        label = ("shown for this one period" if t["place"] >= 0.95 and c["r"] > 0 and c["p"] < 0.05 else
+                 "shown not to work for this one period" if t["place"] <= 0.05 and c["r"] < 0 and c["p"] < 0.05 else "undecided")
+        if (verdict or {}).get(D1_READER) == "clean":
+            lines.append("READING of arm D1 (%s, over all companies, one period): %s" % (MAIN, label))
+        else:       # spec section 6: the arms of a reader that is not clean are described and get no label
+            lines.append("NO READING LABEL for arm D1: its reader is not clean by the memory rule (spec section 6). The label"
+                         " rule would have printed '%s'; it does not apply." % label)
     return lines, {"score": score, "picks": main[1]["picks"] if main else [], "pool": pool}
 
 
@@ -1065,10 +1070,11 @@ def score_cmd(part, out_dir):
     if c:
         lines.append("what had run against what came next (return before the stand against the %s excess): %s (90%% %s to %s)" % (
             MAIN, f2(c["r"]), f2(c["lo"]), f2(c["hi"])))
-    lines += memory_lines(rows, fr, store)
+    more, verdict = memory_lines(rows, fr, store)
+    lines += more
     d1, d2p, ap = None, [], []
     if part in ("d1", "full"):
-        more, d1 = d1_lines(rows, fr, store)
+        more, d1 = d1_lines(rows, fr, store, verdict)
         lines += more
     if part == "full":
         more, d2p = d2_lines(rows, fr, store, d1)
