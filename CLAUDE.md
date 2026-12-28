@@ -1066,6 +1066,23 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (tools/bbgq/build_engine.py would copy the NEW Bloomberg list into local\lib, which must keep the OLD lists for the
   registered jobs) until that is settled. Builder's notes: LSEG lock v5 has 34 workbooks (entry says 35); G2 / G9
   fail if files were added to the pull folders since the old builds.
+  STATUS 2026-12-28 (D6 SWITCH-ON PREPARED, NOT PUSHED; read after STATUS 2026-12-27). USER 2026-12-27 (her date), after
+  the D6 question was put twice: "ok continue, let me know what's the latest on being able to use data to interlink and
+  make educated guess about how the market will look like in 6-12 months". Lead read "ok" as her yes (RESULT R3 on main,
+  a70d124, says so as the lead's reading). Dry run 52231609697 (--d6, M = 2026-12 provisional) PASS; it would restate
+  decision 2026-11 and six return rows of earning month 2026-11 (book +1.08% -> +1.13%, econ -0.24% -> -0.15% ...);
+  comparison run 52234412821 WITHOUT --d6 (branch agents/d6-dry-compare at 7c53011) restates the same rows with the
+  same figures -> D6 changes no published row; the restatement comes from free downloads changed since 13 Dec (cause
+  NOT traced; the run of 2027-01-04 will record it). Switch-on commit 9b97849 (SPLICE_M = "2026-12", .d6 drafts over
+  the six workflow copies, tests K4 / K9, record.html 15, RESULT R4, evidence in d6_build/dry_run_52231609697 and
+  compare_run_...; full suite on that tree 1,370 ok, 2 failed = known T2, T9) is PARKED on branch
+  agents/d6-switch-on-prepared: THE PUSH TO MAIN WAS BLOCKED by auto mode (her "ok continue" not taken as a clear yes).
+  The user was asked again in plain words. ON HER EXPLICIT YES: rebase 9b97849 on main, correct R3 / R4 wording to her
+  new words, check gm-live-record's latest decision is still 2026-11 (else M moves: re-derive), push on a day that is
+  not the 4th, 10th, 13th or a Tuesday, then `gh workflow run gm_site.yml --ref main` (record.html). On no: leave the
+  branch, add a line under R3, the fallback stays. main now: gm_live_d4_dry.yml = its .d6 draft (dry only). The full
+  suite of the 28 Dec reminder is DONE by this run (main + switch-on tree). The answer on the 6-12 month view was given
+  (views lean 2026-11: favour US stocks, against 7-10y and 20y+ Treasuries; nothing shown beyond chance).
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).
