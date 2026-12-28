@@ -306,9 +306,10 @@ def part_first(check, cp):
 
 # ---------------------------------------------------------------------------------------------------------------- D5
 def part_d5(check):
-    check("D5: item 6's list of engine lines reads book, base, trend, carry, econ, value, risk, risk2",
+    check("D5: item 6's list of engine lines reads book, base, trend, carry, econ, value, risk, risk2; the --d5 reports "
+          "print the running count in force, 14 (referee M9)",
           SRC.ENGINE_LINES == ("book", "base", "trend", "carry", "econ", "value", "risk", "risk2") and
-          SRC.VERSION == "gm_sources-1.0.4")
+          SRC.VERSION == "gm_sources-1.0.4" and SRC.RUNNING_COUNT == 14)   # referee M9: the count in force
     res = fake_res(last="2026-11", days_to="2026-12-04")
     days = res["run"]["days"]
     t = "2026-11"
