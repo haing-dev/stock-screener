@@ -1950,6 +1950,61 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (not /tmp), 50 a call; describe_type gives the type's instructions without creating anything, so read it first and
   call create_from_type only when the material is ready; the type's size advice (1,500 x 750) cannot hold 48 steps
   with names, a map this size needs zoom; look current names up before drawing (the Omterra case).
+- STATUS 2026-12-28 (TIME-MACHINE TEST T009, CHAIN PART: REGISTERED, MEMORY CHECK READ, DOCUMENT ARM RUNNING; read after
+  the 2026-12-27 chain-map status). USER 2026-12-28: "the only way to know if this has any predictive power, is that you
+  should go back in time and try to do the analysis in real time 1-2 years ago and see if what you found at that point in
+  time lead to discovery of alpha-generating names that hasn't fly off / same with biotech". Read as: do it (no question
+  asked). She was told the plan and the usage in a message before the paid calls.
+  DESIGN (spec docs/research/equity/newsys/timemachine/TIME_MACHINE_TEST_SPEC_v1.md, pushed b7329ab BEFORE any model call
+  or outcome; TRIAL_LOG T009; newsys/CHANGES.md marks, count stays 2): a replay by today's model is void (it remembers),
+  so OLDER models replay it: stand T1 = 2025-09-30; readers claude-haiku-4-5-20251001 (arm D1), claude-opus-4-6 (arms D2,
+  A), spare claude-opus-4-5-20251101, control claude-sonnet-5-5; they get only filings filed before T1 (the desk's pack
+  builder; no price in a file); scripts fixed beforehand turn replies into picks among companies that HAD NOT RUN (return
+  2025-01-15..T1 under the median); outcome = panel returns to 2026-03-31 / 2026-09-30 (main) / 2026-11-30; the code
+  refuses a window ending after 2026-12-15 (24.6 untouched). One labelled reading only: D1's 20 picks, 12 months.
+  CODE (outside desks/, registry-check 0): tools/equity/timemachine/tm.py tm-1.0.3 (steps count | models | calls | score |
+  chain), briefs/ (four texts + steps_v1.json, sha256 in spec section 14, pinned by tests/tm_smoke.py, 54 checks, in
+  run_tests), open_report.py, tm_pub.pem; workflow .github/workflows/tm.yml BY HAND, e.g.
+  `gh workflow run tm.yml --ref main -f step=chain -f plan="name:opus46:short,doc:opus46,analyst:opus46,score:full" -f budget=200`;
+  live counts-only status every 3 minutes: `git fetch origin tm-status && git show origin/tm-status:status.md`; sealed
+  store branch tm-store (replies and company files under the site password; status/ copies; reports/*.bin = reports WITH
+  COMPANY NAMES sealed with the test's public key). PRIVATE KEY ONLY IN THE SANDBOX: /home/claude/newsys/tm_keys/
+  tm_private_key.pem (never in the repo, an output or chat; if the sandbox is wiped: new pair, commit the new public
+  key, re-run a score step). Open a report: `git fetch origin tm-store; git show origin/tm-store:reports/<name>.bin > r.bin;
+  python tools/equity/timemachine/open_report.py r.bin <private key> out.json` (rows: cik, tk, nm, grp, side, desk, mc,
+  trail, not_run, ret, name{reader}, doc{reader}, score, d1_pick, d2_pick, a_pick). Names go to the user's private project
+  doc and drive subfolder only; the repo is public (pooled figures only).
+  RUNS 2026-12-28 (UTC): count 52362626068: 325 companies at T1 (hard-technology desk 163, others 162; hardware side 169,
+  power side 156), 315 still in the panel's newest file, panel grid 2025-01-15..2026-11-30, all return files on hand.
+  models 52362780063: all three old models CAN be called with the user's subscription (opus46 and opus45 with --effort
+  medium, haiku45 without), reported model = model asked; six dated questions July 2025..February 2026: the three old
+  models answered "unknown" to ALL, sonnet55 got all six right. Name arm haiku45 52363107884 (cancelled at 243 to look,
+  nothing lost) + 52372567281: 325 replies; Haiku 4.5 THINKS about 4,000 tokens before each answer (about 1,050 in, 3,850
+  out a call, 36 s), so the name arm cost about 1.6M tokens and D1 will cost about 5M, more than first told to her.
+  Chain 52375412344 (started 20:06): opus46 sample 150, sonnet55 sample 150 (no thinking: 1,260 in, 160 out), memory
+  scoring, then D1 (325 document calls, about 100 minutes) and `score d1`.
+  MEMORY CHECK (first returns opened; 12-month excess; the universe's mean return 12m +42.4%, median +12.6%, 14m +20.7% /
+  +14.2%; price before the stand against what came next -0.02): rank correlation of the name-only p_beat: control
+  sonnet55 +0.31 (90% +0.18 to +0.44; larger half +0.49) = the check can see memory; old opus46 +0.12 (-0.02 to +0.26;
+  6 months +0.18; larger half +0.30) = CLEAN by the rule; old haiku45 +0.28 (+0.18 to +0.36; top 20 by p_beat +83% mean
+  excess, ahead of 99% of random lists) = NOT CLEAN BY THE RULE. Lead's reading (not a finding): it cannot know the months
+  after July 2025 (dated questions), so this is most likely its view AS OF mid-2025 of which names were AI and power
+  plays, and those kept winning; the rule as written cannot tell that from memory. By spec section 6 its arm D1 is run
+  and described WITHOUT a reading label; what matters is whether reading the filings adds to its name-only answers (two
+  printed lines added in tm-1.0.1 before any return was opened). TO DO WITH THE NAMES REPORT (private): the same
+  correlations inside industry groups, haiku45 on the same sample of 150, what its 55 non-"none" `outside` notes say.
+  NEXT: (1) read `score d1` (reminder scheduled); open the reports; pooled note newsys/timemachine/
+  TIME_MACHINE_RESULT_<date>.md + private names doc (project doc + G:\My Drive\Screener project\Time machine test);
+  (2) chain "name:opus46:short,doc:opus46,analyst:opus46,score:full" (about 1.3M Opus 4.6 tokens); (3) a re-read of tm.py
+  by another model with planted faults before any number is called a finding (spec section 12); (4) BIOTECH PART: own
+  addendum before its first call (same stand and readers; events with dates from filings before T1, chance of success
+  against base rates, outcomes from later 8-Ks; universe = the Triage panel's SIC 2833-2836 / 8731 companies; nothing
+  built). DEADLINE: Opus 4.5 retires 2027-01-22, Opus 4.6 "not sooner than" 2027-02-05, Haiku 4.5's date has passed (60
+  days' notice): every old-model call must be made in January. LESSONS: check per-call tokens on the first 20 calls of a
+  new model before estimating a run (thinking is on by default for Haiku 4.5 in the CLI); a long step needs a live
+  status (now built in); GitHub keeps only ONE pending run in a concurrency group, so chain stages in one job; a "memory
+  check" by correlation also catches honest knowledge of the time: register the within-group form and a like-for-like
+  baseline from the start.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
