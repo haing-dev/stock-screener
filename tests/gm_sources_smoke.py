@@ -1,7 +1,7 @@
 """Tests T1-T15 of data entry D5 (gm/CHANGES.md, first entry; referee review REFEREE_D5_DAILY_SOURCES.md section 5): a
 month counts as verified only when every daily source it reads has passed it (tools/gm_live/sources.py, record.py --d5,
 store.py item 8). Frozen inputs plus invented later months, as in tests/gm_store_smoke.py T11/T12; no network.
-"Engine lines" = book, base, trend, carry, econ, value, risk.
+"Engine lines" = book, base, trend, carry, econ, value, risk, risk2 (risk2: gm/CHANGES.md risk2 entry item 9).
 
 T1  early Fed (all 17 DEX files end 2026-11-23, newest live month 2026-11): engine lines held with the registered
     reason; card lines, S&P 500, cash as without D5; flag early_source "waiting"; every value identical to D5 off
@@ -228,7 +228,7 @@ def _status(rows, m, ln):
 
 def _gr_ok():
     from tools.gm_live import record as RC
-    return {k: {"ok": True} for k in RC.ALL + (RC.RISK,)}
+    return {k: {"ok": True} for k in RC.ALL + RC.SHADOW}
 
 
 def _fake_series(sl, cuts):
@@ -287,7 +287,7 @@ def runs(check, tmp, card):
     for ln in ("c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash"):
         a, b = _status(ron, NOV, ln), _status(roff, NOV, ln)
         t1 = t1 and a[3:6] == b[3:6] and a[4] == RC.OFFICIAL
-    oct_same = all(_status(ron, OCT, ln)[3:6] == _status(roff, OCT, ln)[3:6] for ln in RC.ALL + (RC.RISK,))
+    oct_same = all(_status(ron, OCT, ln)[3:6] == _status(roff, OCT, ln)[3:6] for ln in RC.ALL + RC.SHADOW)
     vals_same = [r[3] for r in ron] == [r[3] for r in roff] and [r[:3] for r in ron] == [r[:3] for r in roff]
     led_same = open(os.path.join(eon["out"], "ledger.csv.gz"), "rb").read() == \
         open(os.path.join(eoff["out"], "ledger.csv.gz"), "rb").read()
@@ -306,7 +306,7 @@ def runs(check, tmp, card):
     r2 = _rows(R["t2_on"]["out"])
     t2 = all(_status(r2, NOV, ln)[4] == _status(ron, NOV, ln)[4] and
              _status(r2, NOV, ln)[5].split("daily source")[-1] == _status(ron, NOV, ln)[5].split("daily source")[-1]
-             for ln in RC.ALL + (RC.RISK,))
+             for ln in RC.ALL + RC.SHADOW)
     print("    T2: statuses and D5 text for 2026-11 equal to T1's: %s" % t2)
     check("T2 Fed complete to 2026-11-30, nothing on 2026-12-01 (the proposal's cutoff would pass it): the same lines "
           "held with the same D5 text as T1", ok_all and t2)
@@ -351,15 +351,16 @@ def runs(check, tmp, card):
           "changes made after a result: 12'; without --d5 it still prints 11 (D5 not in force on that path)",
           ok_all and all(v == ["12"] for k, v in cnt.items() if k[0] != "c_off") and
           all(v == ["11"] for k, v in cnt.items() if k[0] == "c_off"))
-    # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 7 engine lines)
+    # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 8 engine lines; 'risk2' added
+    # by the risk2 entry item 9)
     held_txt = ("Until then these results are recorded as held, not verified (November 2026: Macro book, BASE book, "
-                "Trend, Carry, Economic trend, Value, risk).")
+                "Trend, Carry, Economic trend, Value, risk, risk2).")
     ok_s1 = ok_all and len(fl) == 1 and held_txt in fl[0]["text"] and "published for the end of November 2026 used " \
         "these data and are restated when the data are complete" in fl[0]["text"] and \
         "17 series (AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, MXN, NOK, NZD, SEK, TWD, ZAR) up to " \
         "2026-11-23" in fl[0]["text"]
     check("C-S1a early_source flag (T1 run): names the 17 Fed series with their last date and lists exactly the lines "
-          "this run records as held (November 2026: the 7 engine lines, in the ledger's order)", ok_s1)
+          "this run records as held (November 2026: the 8 engine lines, in the ledger's order)", ok_s1)
     # ---- C-R2 the held= that record.run passes (recheck R2): the T1 world again with --d5, its input ledger = the run
     # without D5 on the same inputs (the November rows official with this run's values) -> A1 keeps them official
     out_r2 = os.path.join(tmp, "out_r2")
@@ -403,7 +404,7 @@ def cheap(check, tmp, R, base):
     res = R["c_on"]["res"]
     days = res["run"]["days"]
     dm = P_(NOV)
-    lines = [ln for ln in RC.ALL + (RC.RISK,) if ln not in RC.EXTRA]
+    lines = [ln for ln in RC.ALL + RC.shadow_here(res["lines"]) if ln not in RC.EXTRA]   # as d5_evaluate (risk2: item 9)
     gr = _gr_ok()
     comp0 = RC.compute_returns(res, dm, gr, True)
     base_status = {(m, ln): st for m, ln, _v, st, _w in comp0}
@@ -554,7 +555,7 @@ def cheap(check, tmp, R, base):
     fl_b = [f for f in SRC.health_flags(eve, dm, mfe, RC.NAMES, held=held_b) if f["id"] == "early_source"]
     rows_h, _x, _y = RC.returns_update([], RC.compute_returns(res, dm, gr, True, [], [], d5=mfe), "t2", RC.D5_VERSION)
     held_h = SRC.held_pairs(mfe, rows_h, RC.HELD)
-    ok_b = sum(1 for k in mfe if k[0] == NOV) == 7 and not add_b and not res_b and held_b == set() and \
+    ok_b = sum(1 for k in mfe if k[0] == NOV) == len(ENGINE) == 8 and not add_b and not res_b and held_b == set() and \
         len(fl_b) == 1 and fl_b[0]["level"] == "waiting" and "recorded as held" not in fl_b[0]["text"] and \
         "No result is held for this: the results concerned were already on record as official and their values have " \
         "not changed, so they stay official." in fl_b[0]["text"] and "up to 2026-11-23" in fl_b[0]["text"] and \
@@ -562,7 +563,8 @@ def cheap(check, tmp, R, base):
     print("    C-S1b: D5 map pairs for 2026-11 %d; rows added %d, restated %d; pairs held after the run %d (without earlier "
           "rows %d); flag %r" % (sum(1 for k in mfe if k[0] == NOV), len(add_b), len(res_b), len(held_b), len(held_h),
                                  fl_b[0]["text"][-330:] if fl_b else None))
-    check("C-S1b early_source flag under A1 (the checker's inproc.py world): 7 D5 map pairs, 0 rows held (official rows "
+    check("C-S1b early_source flag under A1 (the checker's inproc.py world): 8 D5 map pairs (the 8 engine lines; 7 before "
+          "'risk2'), 0 rows held (official rows "
           "with unchanged values stay official) -> the flag names the early Fed series with their last date and says "
           "in plain words that no result is held; level 'waiting'; with no earlier rows the same pairs are held", ok_b)
     # ---- C-S2 a missing file (DEXUSEU.csv) and a header-only file (D_GC_F.csv) count as EARLY, and STALE
