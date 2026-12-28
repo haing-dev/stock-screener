@@ -213,3 +213,67 @@ public repo gets the summary and its sha256 (RESULT (f)).
    first check listed, but I found twelve other forms it still lets through: fix that before it is used on a real file.
 4. My 24 deliberate faults: the tests caught 18; the rest are small test gaps or a change with no effect.
 5. No list, lock or old job was changed; the list change for local rates is only a proposal for a referee.
+
+## RECHECK 2026-12-28 (builder head 435bebb, diff 9091ac6..435bebb; seal_coverage-1.2.0, outside file, S2 tests)
+
+Same checker, same rules (private clone, no PC job, no value of any market, plants only under /tmp, run_tests.py not
+run). Files: tools/bbgq/seal_coverage.py sha256 5e817f4e4c3271e5e02a555a3846e46fb103c9b1f91abe61e742defb39a3369f,
+tools/bbgq/seal_coverage_outside.csv 9155c4d368a7e497800e0c145929dbacc1b809c5532801cd7c91217a071684b2.
+
+### Verdict for 1.2.0: NOT YET for a real request file (one MUST left); everything else APPROVED
+
+- **RM1 (MUST, blocks use on a real request file).** Every code is now printed by name and my 12 codes of MUST 1 are
+  all NOT covered, but rule **O9 ("no token of the 45" -> OUTSIDE)** still passes set-aside instruments that carry none
+  of the tokens. Tried on an invented file: `TFT1 Comdty`, `TFC1 Comdty` and LSEG `TFc1` (China government bond
+  futures: a related instrument of the China bond market, ruling section 2 "including bond futures"), LSEG `DI1F27`
+  (Brazil DI futures), `CDI=`, `TUIBOR3M Index` and `MAKLIB3M Index` (Bloomberg country prefixes TU = Turkey and
+  MA = Malaysia are not in PFX19; real tickers of this form exist, e.g. `TUBR1W`, `MAOPRATE`), `DTFA Index`
+  (Colombia DTF). Each prints `OUTSIDE | ... | O9 no token of the 45 markets`, so a file holding only such codes
+  reads "may be given out". So in the letter no code passes without a stated rule, but O9 is not a fail-closed rule.
+  Fix (lead's choice, both are code changes + smoke cases + short recheck): (a) add the missing tokens and roots:
+  Bloomberg country prefixes TU, BZ, MA; China bond-futures roots (Bloomberg TFT / TFC / TFS / TS, LSEG TF / TS);
+  LSEG DI roots (DI1, DIJ); then names that collide (e.g. `MASB2Y` / `MASB10Y Index` = Singapore) go into O10 with a
+  reason; and/or (b) make O9 "unsure" so that a no-token name passes only after a reviewed O10 entry.
+- **R2 (procedural, until RM1 is closed and after):** before a request file goes out, a person reads every
+  `OUTSIDE | ... | O9` line (names only). On the 65 templates there are 1,074 distinct O9 names; I grepped them for
+  local-rate / bond forms of the 19 (BZ, TU, MA, SELIC, TIIE, IBOR, JIBAR, CDI, DI1, TF ...): only `BZSTSETA`,
+  `TUBR1W` (policy rates, kind 1), `BZPIIPCY`, `BZUETOTN`, `TUCPIY` (statistics) and `MASB2Y` / `MASB10Y` (Singapore)
+  turned up: no set-aside instrument hides there today.
+
+Answers:
+1. MUST 1: closed for every form I named (12 of 12 NOT covered, also `safr6c curncy`, `MPFR1A Curncy`,
+   `BCBS2 Curncy`, `PZFR0C BGN Curncy`, `KWCD3M  Index` with two spaces). Not closed in principle: RM1. An empty cell
+   is skipped; a bare number in a list cell (`12345`) is not counted as a code; a number inside a formula
+   (`=DSGRID("906196",...)`) prints `OUTSIDE | [number] | O5`. Datastream accepts numeric codes for any series, so
+   O5 is fail-open for a numeric Datastream code: SHOULD RS1 (make numbers "unsure" or require them in O10).
+2. Outside file: pinned by sha256 in the script (`OUTSIDE_FILE_SHA`, a different file -> refusal, exit 1) and in the
+   smoke (V6 checks the hash and the refusal): **yes**. Read in full (221 rows). Wrong: none that is plainly a code of
+   a set-aside market or a related instrument. **Doubtful (for a referee, U2 / proposal open point 1):**
+   `CHRR7D Index` (China 7-day repo: a money-market rate, and 1.1.0 itself treats China's repo fixing `CNRR` as a local
+   rate inside the set-aside), `MXONBR Index` (Mexico overnight bank funding rate), `CHLR12M Index` (China loan prime
+   rate); all three are outside only because the request label calls them policy rates, and those labels carry "?".
+   Noted, not wrong: `KWN1M/3M/12M` and `BCN1M/3M/12M Curncy` are NDFs of KRW / BRL, book currencies outside the 15.
+   Untidy: duplicate rows `CNFREXPY`, `CNFRIMPY`, `MXFR` (SHOULD RS2: remove at the next version).
+3. Confirmed: P2_probe_futures_indexes_econ.xlsx gives exit 2 with exactly `MALC1` (aluminium), `MNIC1` (nickel),
+   `MZNC1` (zinc) NOT covered; all 65 templates together: exit 2 with those three only. The LSEG list does cover the
+   Datastream LME forms that returned data: pattern `^L(CP|AH|ZZ|NI|ED|TI)(CASH|3MTH)$` (LAH, LZZ, LNI, LED cash and
+   3-month; copper and tin are held back too). It has no pattern for the Workspace LME RICs `M(AL|NI|ZN|PB)c<n>`; per
+   the probe-2 record those returned no data ("all commodities except lumber and LME"), so nothing of them is in a
+   store. A request for them now stops until a registered list change covers them (correct, fail closed). The
+   Bloomberg list holds LA / LX / LN / LL generics and the LME indexes.
+4. S2: re-planted my earlier misses on a scratch copy of 435bebb: V1 caught (P4 lock_file_differs), V2 caught (P4
+   lseg_seal_date), V13 caught (S2 V13), B4 caught (E5 now by ast), C3 caught (V6 TYSO1); V14 still not caught
+   (equivalent change, as before). 5 of 5 real misses caught. Smokes seal_coverage, b3_datacheck_v3,
+   build_engine_lists: OK.
+5. b3_datacheck_v3.py unchanged: sha256 7b1b0b18182e0c8623ca49671ee6a4490e97531ecc007be541fc7eb78e1b1e14. Both
+   registered lists unchanged (c2b9d0a0... / 57c828a6...). v3 may still be queued as approved above.
+
+### In plain words (recheck)
+
+1. The request-file checker now names every code and stops all twelve leaks I found before.
+2. One rule ("no country or currency code in the name, so it is outside") still waves through things like Chinese
+   bond futures or Brazilian rate futures: tighten it before the checker is used on a real file.
+3. The list of names judged "outside" is pinned and mostly right; three short-term rates in it should go to a referee.
+4. The three London Metal Exchange codes in an old probe file are now correctly stopped; the forms that gave data are
+   held back.
+5. The data-check job and both lists are unchanged; the job can still be run.
