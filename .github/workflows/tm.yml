@@ -111,6 +111,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           if [ -z "$DESK_SITE_PASSWORD" ]; then echo "::error::no site password secret"; exit 1; fi
@@ -119,7 +120,22 @@ jobs:
           if [ -n "$READER" ]; then ARGS="$ARGS --reader $READER"; fi
           if [ "$SAMPLE" = "yes" ]; then ARGS="$ARGS --sample"; fi
           if [ "$SAMPLE" = "short" ]; then ARGS="$ARGS --short"; fi
-          python tools/equity/timemachine/tm.py $ARGS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' > tm_run.log || echo "step failed" >> tm_run.log
+          # the step runs in the background; every three minutes the tail of its counts-only output goes to tm-status
+          python tools/equity/timemachine/tm.py $ARGS > tm_raw.log 2>&1 &
+          PID=$!
+          N=0
+          while kill -0 $PID 2>/dev/null; do
+            sleep 20; N=$((N+1))
+            if [ $((N % 9)) -eq 0 ]; then
+              rm -rf /tmp/tmp_s && mkdir -p /tmp/tmp_s
+              { echo "# Time-machine run ${{ github.run_id }}: $STEP ${ARM:-} ${READER:-} ${SAMPLE:-} RUNNING, $(date -u '+%F %H:%M UTC')"; echo '```';
+                sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log | tail -n 6 | cut -c1-300; echo '```'; } > /tmp/tmp_s/status.md
+              ( cd /tmp/tmp_s && git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m progress \
+                && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tm-status:tm-status ) || true
+            fi
+          done
+          wait $PID || echo "step failed" >> tm_raw.log
+          sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log > tm_run.log
           tail -n 5 tm_run.log | cut -c1-200
       - name: Append the sealed files to branch tm-store (never force-pushed)
         if: always()

@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.1"
+VERSION = "tm-1.0.2"
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -638,11 +638,17 @@ def calls_cmd(arm, reader, budget_min, sample=False, short=False, log=print):
                 nofile[reason] = nofile.get(reason, 0) + 1
             else:
                 files.append((r, text))
-    t_end = time.time() + 60 * budget_min
+    t0 = time.time()
+    t_end = t0 + 60 * budget_min
+    log("progress: %d company files ready, %d without a file; calls start" % (len(files), sum(nofile.values())))
 
     def work(item):
         if time.time() < t_end and not state["stop"]:
             one_call(arm, reader, item[0], item[1], store, state, log)
+            with state["lock"]:
+                if state["calls"] % 20 == 0:
+                    log("progress: calls %d, valid %d, failed %d, tokens in %d out %d, minute %.0f" % (
+                        state["calls"], state["valid"], state["failed"], state["tin"], state["tout"], (time.time() - t0) / 60))
 
     with ThreadPoolExecutor(PARALLEL) as ex:
         list(ex.map(work, files))
