@@ -10,6 +10,12 @@
   V3 the real request templates in docs/data_requests (L8, L10, Bloomberg files 3 and 5): with the OLD lists NOT covered
      = exactly the 17 newly listed codes; with the NEW lists all covered
   V4 an unreadable file -> exit 1, one UNREADABLE line
+  V5 (1.1.0, check M2) local-rate forms of the 19 bond markets are recognised and NOT covered, bare or with a yellow
+     key, in any case: Bloomberg swaps / OIS (PZSWO5, KWSWO5, IRSWNI5, CCSWNI5, HFSW5 Curncy), money market (WIBR3M,
+     TRLIB3M, SHIF3M Index, KWCDC Curncy), Datastream ECTRY3M / ECPLN3M, Workspace KRWCD3M= / JIBAR3M=; lower-case
+     tickers recognised but NOT covered (bbgdata flags the exact string); unknown swap prefixes, unknown EC codes and
+     ISO-plus-rate-word codes 'unsure' (NOT covered); developed forms (USSW10, BPSWS2, BBSW3M, ECUSD3M, ECJAP3M) and
+     book FX (KRW=, KRW3M=, BRL1MNDF=) not printed; a file with any of them -> exit 2
 
 python3 tests/seal_coverage_smoke.py     prints "SEAL COVERAGE SMOKE OK"
 """
@@ -163,6 +169,43 @@ def main():
         Lb, cb = SC.coverage([bad], NEW_B, NEW_L)
         check("V4 unreadable -> exit 1, UNREADABLE line, nothing of the file printed",
               cb == 1 and any("UNREADABLE | BadZipFile" in l for l in Lb) and "12.5" not in "\n".join(Lb), Lb)
+
+        print("V5 local-rate forms (1.1.0, check M2)")
+        m2 = os.path.join(tmp, "m2_codes.csv")
+        em = ["PZSWO5", "KWSWO5", "IRSWNI5", "CCSWNI5", "HFSW5 Curncy", "WIBR3M", "TRLIB3M", "SHIF3M Index",
+              "KWCDC Curncy", "ECTRY3M", "ECPLN3M", "KRWCD3M=", "JIBAR3M=", "pzswo5", "wibr3m Index",
+              "PZSW5 BGN Curncy", "kwcdc"]
+        lower = ["ke1 comdty", "gvsk10yr index", "qc3 Comdty"]
+        unsure = ["XQSW5 Curncy", "ECXYZ3M", "TWDBOR3M"]
+        dev = ["USSW10 Curncy", "BPSWS2 Curncy", "BBSW3M Index", "ECUSD3M", "ECJAP3M", "KRW=", "KRW3M=", "BRL1MNDF=",
+               "CDSW2 CMPN Curncy", "ADSWAP5 Curncy"]
+        open(m2, "w").write("code\n" + "\n".join(em + lower + unsure + dev) + "\n")
+        L5, c5 = SC.coverage([m2], NEW_B, NEW_L)
+        nc5 = codes(L5, "NOT covered")
+        normd = lambda x: x if x.endswith(("Curncy", "Index", "Comdty", "comdty", "index")) else SC.norm_code(x)
+        want_nc = sorted({normd(x) for x in em + lower + unsure})
+        check("V5 every local-rate form, lower-case ticker and unsure code is NOT covered; exit 2",
+              c5 == 2 and sorted(set(nc5)) == want_nc, (c5, sorted(set(want_nc) ^ set(nc5))))
+        t5 = "\n".join(L5)
+        check("V5 developed swaps / BBSW / developed EC codes and book FX codes not printed",
+              not any((" | %s | " % normd(x)) in t5 for x in dev), [x for x in dev if (" | %s | " % normd(x)) in t5])
+        mk = {l.split(" | ")[2]: l.split(" | ")[3] for l in L5 if l.startswith("CODE |")}
+        check("V5 markets: PZSWO5 Poland, KWCDC Curncy Korea, ECTRY3M Turkey, JIBAR3M= South Africa, ke1 comdty Korea; "
+              "XQSW5 / ECXYZ3M / TWDBOR3M unsure",
+              mk.get("PZSWO5") == "Poland" and mk.get("KWCDC Curncy") == "Korea" and mk.get("ECTRY3M") == "Turkey" and
+              mk.get("JIBAR3M=") == "South Africa" and mk.get("ke1 comdty") == "Korea" and
+              all(mk.get(normd(x)) == SC.UNSURE for x in unsure), mk)
+        check("V5 'ke1 comdty' is on the list in its exact form only: KE1 Comdty covered, ke1 comdty NOT covered",
+              "KE1 Comdty" in SC.read_bbg_list(NEW_B) and "ke1 comdty" in nc5, "")
+        L6, c6 = SC.coverage([m2], OLD_B, OLD_L)
+        check("V5 with the old lists the same codes are NOT covered (no list holds a local rate)",
+              sorted(set(codes(L6, "NOT covered"))) == want_nc and c6 == 2, sorted(set(codes(L6, "NOT covered"))))
+        all_req = sorted(os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(REPO, "docs", "data_requests"))
+                         for f in fs if f.endswith(".xlsx"))
+        La, ca = SC.coverage(all_req, NEW_B, NEW_L)
+        rec = sum(int(l.split("or related ")[1].split(" ")[0]) for l in La if l.startswith("COUNT |"))
+        check("V5 all %d request templates with the new lists: exit 0, 837 recognised codes (as checked for 1.0.0)" %
+              len(all_req), ca == 0 and rec == 837, (ca, rec, codes(La, "NOT covered")))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("SEAL COVERAGE SMOKE OK" if not FAILS else "SEAL COVERAGE SMOKE FAILED: " + ", ".join(FAILS))
