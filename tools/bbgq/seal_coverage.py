@@ -46,14 +46,33 @@ holds (a list change for them is a separate, registered proposal: docs/research/
     CCS NDS REPO), and the money-market roots JIBAR TIIE KOFR MOSPRIME WIBOR BUBOR PRIBOR SHIBOR MIBOR KLIBOR TAIBOR;
   - catch-all: an unrecognised code holding a currency code of the 19 bond markets AND a rate word -> "unsure"
     (NOT covered: a person looks at it, then a registered list change or a corrected request file).
+
+Version 1.2.0 (check MUST 1, docs/research/b3/CHECK_SEAL_FOLLOWUP.md; build note BUILD_SEAL_FOLLOWUP.md "Round 2"):
+FAIL CLOSED WITHOUT A LIST OF FORMS. Every code is printed by NAME (a code without a letter as "[number]") in one class:
+CODE (one of the 45 or related: covered / NOT covered), CODE "unsure" (NOT covered), HELD (not recognised but held back
+by a list) or OUTSIDE <rule>. A file "may be given out" only when no code is NOT covered. A code is OUTSIDE only by
+one of these stated rules (in this order):
+  O10 the exact name is in tools/bbgq/seal_coverage_outside.csv, reviewed one by one with its reason (file pinned by
+      sha256 below; a different file = refusal, exit 1);
+  never outside: roots OD (Brazil DI futures), PREDI, KRBO, and '<prefix of the 19>FR|BS|DI' (FRAs, basis, DI);
+  O1 a futures code whose root is on the reviewed outside-root lists O1_BBG (root with yellow key) / O1_LSEG;
+  O2 an FX code of currencies outside the 15 set-aside ones (book EM currencies included), with no rate word;
+  O3 a developed rate or yield (developed swap / OIS prefix, developed-currency LSEG code without a currency token of
+     the 45, <developed ISO2>nnY..=RR, BM<non-19>nnY, EC<developed code><tenor>);
+  then, ONLY for a code holding no token of the 45 (country prefix of the 19 at the start, ISO2 / Datastream /
+  Bloomberg forms; currency code of the 15 + 19 anywhere; commodity-index / LME code of the 11):
+  O4 field or formula fragment; O5 number, US ISIN, equity RIC; O6 hard-currency credit / credit index; O9 any other
+     code with no token of the 45.
+Anything else is "unsure" (NOT covered).
 """
 import argparse
 import csv
+import hashlib
 import os
 import re
 import sys
 
-VERSION = "seal_coverage-1.1.0"
+VERSION = "seal_coverage-1.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_BBG = os.path.join(HERE, "untouched_markets.csv")
@@ -256,7 +275,7 @@ def lseg_market(code):
     m = re.match(r"^L(AH|ZZ|NI|ED)(CASH|3MTH|\d*)$", c)
     if m:
         return LME_DS[m.group(1)]
-    m = re.match(r"^C?M(AL|ZN|NI|PB)\d*$", c)
+    m = re.match(r"^C?M(AL|ZN|NI|PB)(\d*|C\d{1,2}|[%s]\d{1,2}(\^\d)?)$" % MONTHS, c)     # 1.2.0: + MALc1 ...
     if m:
         return LME_WS[m.group(1)]
     m = re.match(r"^GS(CC|LH|FC|KW|IA|IZ|IK|IL|GO)(TOT|EXR|SPT)?$", c)
@@ -287,6 +306,148 @@ def lseg_market(code):
     if m and m.group(1) in EC_EM:
         return EC_EM[m.group(1)]
     return None
+
+
+# ------------------------------------------------------------------------------------------- 1.2.0: fail closed
+# Every code a request file names is printed by NAME and lands in exactly one class:
+#   CODE ... covered / NOT covered   recognised as one of the 45 markets or a related instrument (rules above)
+#   CODE ... unsure ... NOT covered  not recognised as outside by any rule below, or holding a token of the 45
+#   HELD                             not recognised, but held back by a registered list pattern / row anyway
+#   OUTSIDE ... <rule>               recognised as clearly outside the 45 markets and their related instruments
+# "may be given out" only when no code is NOT covered (check MUST 1, docs/research/b3/CHECK_SEAL_FOLLOWUP.md).
+# TOKENS OF THE 45 (any one makes a code suspect unless a definite outside rule O1-O3 or the reviewed list O10 says
+# otherwise): a country prefix of the 19 bond markets at the start of the name (ISO2, Datastream and Bloomberg forms),
+# a currency code of the 15 set-aside currencies or of the 19 bond markets anywhere, a commodity-index or LME code of
+# the 11 commodities anywhere; and, always suspect: roots OD / PREDI / KRBO, '<prefix of the 19>FR|BS|DI'.
+PFX19 = ("KR", "KO", "KW", "CN", "CH", "CC", "IN", "IR", "ID", "IH", "TH", "TB", "MY", "MR", "TW", "TA", "NT", "PH",
+         "PP", "BR", "BC", "MX", "MP", "CO", "CB", "CL", "PE", "PS", "ZA", "SA", "PL", "PO", "PZ", "HU", "HN", "HF", "CZ",
+         "CK", "TR", "TK", "TY", "RU", "RS", "RR")
+CCY_TOKENS = tuple(sorted(set(CCY15) | set(BOND_CCY)))
+COM_TOKEN = re.compile(r"GS(CC|LH|FC|KW|IA|IZ|IK|IL|GO)|BCOM(LH|KW|SM|BO|AL|ZS|NI)|LM(AH|ZS|NI|PB)|"
+                       r"^C?M(AL|ZN|NI|PB)|^L(AH|ZZ|NI|ED)(CASH|3MTH)|COCOA|ALUMIN|NICKEL|GASOIL|SOYMEAL|LEANHOG")
+SUSPECT_ROOT = re.compile(r"^(OD[%s]?\d|PREDI|KRBO)" % MONTHS)
+SUSPECT_FORM = re.compile(r"^(%s)(FR|BS|DI)" % "|".join(PFX19))
+# O1: futures roots outside the 45 markets (each reviewed by the builder 2026-12-28: developed rate, bond, equity-index
+# and volatility futures, the book's and other non-set-aside commodities). Bloomberg roots carry their yellow key
+# ('QC|Index' = OMXS30; 'QC|Comdty' = London cocoa is on the list); a Bloomberg root of the 11 or of Korea is not here.
+O1_BBG = set("""AI|Index AS|Comdty B|Index BA|Comdty BCI|Index BEL|Index BTOP|Index BTS|Comdty C|Comdty CA|Comdty
+CDOR|Index CESI|Index CL|Comdty CO|Comdty CT|Comdty D|Index DA|Comdty ED|Comdty EG|Index EO|Index ER|Comdty ES|Index
+F|Index FB|Comdty FBO|Comdty FEDL|Index FT|Index FVS|Index G|Comdty GC|Comdty GDBR|Index GFR|Index GJGB|Index
+GUK|Index H|Index HC|Index HE|Index HI|Index HO|Comdty I|Index IB|Index IR|Comdty IS|Index IVUK|Index J|Index
+JB|Comdty JBA|Comdty JO|Comdty K|Comdty KC|Comdty KO|Comdty KSE1|Index L|Comdty LB|Comdty LC|Comdty LT|Comdty
+M|Index MES|Index MFS|Index MO|Comdty N|Index O|Comdty OAT|Comdty OE|Comdty PA|Comdty PL|Comdty PSI|Index PT|Index
+Q|Index QC|Index QW|Comdty R|Comdty RR|Comdty RS|Comdty RTY|Index S|Comdty SB|Comdty SCO|Comdty SFI|Index SFR|Comdty
+SI|Comdty SPXR|Index ST|Index T|Comdty TOP|Index TP|Index TW|Index TY|Comdty TZT|Comdty U|Comdty UB|Comdty US|Comdty
+USSP|Index UXA|Comdty UXY|Comdty V|Index W|Comdty WI|Index X|Comdty XB|Comdty XP|Index XU1|Index XW|Comdty
+Y|Comdty YE|Comdty Z|Index""".split())
+O1_LSEG = set("""ATW BAX BL2 C CFI2Z CGB CGF CGZ CL COM CONF CT DA DCS ED EDC ES FBON FBTP FBTS FCON FCPO FDX FEI FES
+FF FFI FGBL FGBM FGBS FGBX FLG FOAT FRTC FSS FV GC HG HO HSI HU JEY JGB JGBM JNI JRU KC LB LBR LC LCO LRC LSU MCU
+NCFM NG NGLNM NQ O OJ PA PL RB RR RS RTY S SB SI SO SON3 SRA STXE SXF SZZF TFMBM TN TU TY UB US UX VX W YAP YBA YM
+YTC YTT""".split())
+FUT_BBG = re.compile(r"^([A-Z][A-Z0-9]{0,4}?) ?(\d{1,2}|[%s]\d{1,2}) (Comdty|Index)$" % MONTHS)
+FUT_LSEG = re.compile(r"^([A-Z][A-Z0-9]{0,5}?)(C\d{1,2}|[%s]\d{1,2}(\^\d)?)$" % MONTHS)
+# O2: currencies outside the 15 set-aside ones (developed, the book's EM currencies, legacy European, metals)
+FX_OUT = ("USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "SGD", "HKD", "ILS", "KRW", "BRL",
+          "MXN", "ZAR", "DEM", "FRF", "ITL", "ESP", "NLG", "BEF", "XAU", "XAG", "XPT", "XPD")
+FX_BBG = re.compile(r"^((%s){1,2})(V\d{1,2}[MWY]|25[RB]\d{1,2}[MWY]|\d{1,2}[MWY])? Curncy$" % "|".join(FX_OUT))
+FX_LSEG = re.compile(r"^((%s){1,2})(\d{1,2}[MWY](O|NDF|MO|V)?|O|SW|ON|TN|SN)?=[A-Z]*$" % "|".join(FX_OUT))
+# O3: developed rates and yields
+DEV2 = ("US", "GB", "UK", "JP", "DE", "FR", "IT", "ES", "NL", "BE", "AT", "IE", "PT", "GR", "FI", "DK", "SE", "NO", "CH",
+        "CA", "AU", "NZ", "EU", "HK", "SG", "IL")
+DEV_CCY = ("USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "SGD", "HKD", "ILS")
+RIC_YIELD_DEV = re.compile(r"^(%s)\d+Y[A-Z]*=RR$" % "|".join(DEV2))
+LSEG_DEV_CCY = re.compile(r"^(%s)[A-Z0-9]*=[A-Z]*$" % "|".join(DEV_CCY))
+DEV_INFL = re.compile(r"^(US|EU|GB|UK|FR|JP)CPIZ\d+Y=$")
+UNSURE_TOKEN = "unsure: holds a token of the 45 or no outside rule"
+OUTSIDE_FILE = os.path.join(HERE, "seal_coverage_outside.csv")
+# O10 = names reviewed one by one by the builder (2026-12-28), each with its reason; the file is pinned here, so a
+# change to it is a new version of this script
+OUTSIDE_FILE_SHA = "9155c4d368a7e497800e0c145929dbacc1b809c5532801cd7c91217a071684b2"
+
+
+def name_of(src, code):
+    """The name part used for tokens: Bloomberg without yellow key / source, LSEG normalised; leading '.', '@:', '<'
+    dropped."""
+    if src == "BBG":
+        n = bbg_canon(code).rsplit(" ", 1)[0]
+        n = re.sub(r"\s+(BGN|CMPN|CMPL|CMPT|ICPL|TRPU|BLC|BVLI)$", "", n)
+    else:
+        n = norm_code(code)
+    return re.sub(r"^(\.|@:)", "", n)
+
+
+def has_token(src, code):
+    n = name_of(src, code)
+    if SUSPECT_ROOT.match(n) or SUSPECT_FORM.match(n):
+        return "suspect root or form"
+    if n.startswith(PFX19):
+        return "country prefix of the 19"
+    if any(t in n for t in CCY_TOKENS):
+        return "currency code of the 45"
+    if COM_TOKEN.search(n):
+        return "commodity code of the 11"
+    return None
+
+
+def read_outside(path=OUTSIDE_FILE):
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out[(r["source"].strip(), r["code"].strip())] = r["reason"].strip()
+    return out
+
+
+def outside_rule(src, code, reviewed):
+    """-> rule id (str) when the code is clearly outside the 45 markets and their related instruments, else None.
+    O10 (the reviewed list, exact names) first; then the always-suspect roots / forms (never outside); O1-O3 are
+    definite even for a code with a token of the 45; O4-O9 apply only to a code with no token."""
+    s = "LSEG" if src.startswith("LSEG") else "BBG"
+    n = name_of(s, code)
+    raw = bbg_canon(code) if s == "BBG" else norm_code(code)
+    key = (s, raw if s == "LSEG" else code.strip())
+    if key in reviewed:                    # an exact name reviewed one by one wins over every token
+        return "O10 reviewed: " + reviewed[key]
+    if SUSPECT_ROOT.match(n) or SUSPECT_FORM.match(n):
+        return None
+    if s == "BBG":
+        m = FUT_BBG.match(raw)
+        if m and "%s|%s" % (m.group(1), m.group(3)) in O1_BBG:
+            return "O1 futures root outside the 45 (%s)" % m.group(1)
+        if FX_BBG.match(raw):
+            return "O2 currency outside the 15"
+        m = re.match(r"^([A-Z]{2})(SW|SO)", n)
+        if m and m.group(1) in SW_PREFIX_DEV:
+            return "O3 developed swap / OIS"
+    else:
+        m = FUT_LSEG.match(raw)
+        if m and m.group(1) in O1_LSEG:
+            return "O1 futures root outside the 45 (%s)" % m.group(1)
+        if FX_LSEG.match(raw):
+            return "O2 currency outside the 15"
+        if RIC_YIELD_DEV.match(raw) or DEV_INFL.match(raw) or \
+                (LSEG_DEV_CCY.match(raw) and not any(t in raw for t in CCY_TOKENS)):
+            return "O3 developed rate or yield"
+        m = re.match(r"^BM([A-Z]{2})\d+Y$", raw)
+        if m and m.group(1) not in DS_CC:
+            return "O3 developed benchmark yield"
+        m = re.match(r"^EC([A-Z]{3})(\d{1,2}[DWMY]|SN|ON|TN)$", raw)
+        if m and m.group(1) in EC_DEV:
+            return "O3 developed deposit rate"
+    if has_token(s, code):
+        return None
+    if s == "LSEG" and re.match(r"^TR\.|.*[()\"]", raw):
+        return "O4 a field or formula fragment, not an instrument"
+    if s == "LSEG" and re.match(r"^\d{1,10}$", raw):
+        return "O5 a number (equity CUSIP / Datastream number or a cell count), not an instrument of the 45"
+    if s == "LSEG" and re.match(r"^US[0-9A-Z]{9}\d$", raw):
+        return "O5 US ISIN (equity)"
+    if s == "LSEG" and re.match(r"^[A-Z0-9]{1,6}\.(N|O|OQ|P|A|K|L)$", raw):
+        return "O5 equity RIC"
+    if s == "BBG" and re.search(r"\bCDS\b|\bCDSI\b|^CDX|^ITRX", n):
+        return "O6 hard-currency credit / credit index"
+    return "O9 no token of the 45 markets"
 
 
 # ------------------------------------------------------------------------------------------- reading request files
@@ -335,56 +496,86 @@ def codes_in(text):
         out.append(("BBG", s))
     elif re.fullmatch(r"(RH|RD|DS|HP):[^\s|]+(\|[A-Za-z0-9_.]+)?", s):    # series ids as in the readers' catalogs
         out.append(("LSEG", s.split(":", 1)[1].split("|")[0]))
-    elif re.fullmatch(r"<?[A-Za-z0-9.^=]{2,30}>?", s) and ("=" in s or re.search(r"\d", s) or bbg_bare_market(s)):
+    elif re.fullmatch(r"<?[A-Za-z0-9.^=]{2,30}>?", s) and re.search(r"[A-Za-z]", s) and \
+            ("=" in s or re.search(r"\d", s) or bbg_bare_market(s)):         # 1.2.0: a bare code needs a letter
         out.append(("LSEG?", s))                       # a bare code in a list: tested as LSEG and as a bare ticker
     return out
 
 
-def coverage(paths, bbg_list=DEFAULT_BBG, lseg_list=DEFAULT_LSEG):
-    """-> (lines, exit code). Names only."""
+def classify(src, code, listed, pats, reviewed):
+    """-> (line kind, market or rule, covered). Line kind CODE (recognised, or unsure), HELD or OUTSIDE."""
+    if src == "BBG":
+        mk = bbg_market(code, listed) or unsure_market(bbg_canon(code).rsplit(" ", 1)[0])
+        cov = code in listed                     # exact string, as bbgdata flags it (any case is recognised)
+    else:
+        mk = lseg_market(code)
+        if mk is None and src == "LSEG?":
+            mk = bbg_bare_market(code)
+        mk = mk or unsure_market(code)
+        cov = bool(lseg_flag(pats, code))
+    if mk:
+        return "CODE", mk, cov
+    if cov:
+        return "HELD", "held back by a registered list", True
+    rule = outside_rule(src, code, reviewed)
+    if rule:
+        return "OUTSIDE", rule, False
+    return "CODE", UNSURE_TOKEN, False
+
+
+def coverage(paths, bbg_list=DEFAULT_BBG, lseg_list=DEFAULT_LSEG, outside_csv=OUTSIDE_FILE):
+    """-> (lines, exit code). Names only: every code of every file is printed by name in one class (1.2.0)."""
     listed = read_bbg_list(bbg_list)
     pats = read_lseg_list(lseg_list)
+    if OUTSIDE_FILE_SHA is not None and outside_csv == OUTSIDE_FILE:
+        with open(outside_csv, "rb") as f:
+            if hashlib.sha256(f.read()).hexdigest() != OUTSIDE_FILE_SHA:
+                return ["=== seal_coverage === | %s" % VERSION,
+                        "VERDICT | NOT TO BE GIVEN OUT: %s is not the pinned reviewed list" %
+                        os.path.basename(outside_csv)], 1
+    reviewed = read_outside(outside_csv)
     lines = ["=== seal_coverage === | %s" % VERSION,
-             "LISTS | %s | %s" % (os.path.basename(bbg_list), os.path.basename(lseg_list))]
+             "LISTS | %s | %s | reviewed outside names %d" % (os.path.basename(bbg_list), os.path.basename(lseg_list),
+                                                              len(reviewed))]
     bad_total = 0
     for p in paths:
-        seen, n_codes, rec, notcov = {}, 0, 0, 0
+        seen = {}
         try:
             for text in cell_texts(p):
                 for src, code in codes_in(text):
                     key = (src.rstrip("?"), code if src == "BBG" else norm_code(code))
                     if key in seen:
                         continue
-                    n_codes += 1
-                    if src == "BBG":
-                        mk = bbg_market(code, listed) or unsure_market(bbg_canon(code).rsplit(" ", 1)[0])
-                        cov = code in listed                 # exact string, as bbgdata flags it (1.1.0: any case)
-                    else:
-                        mk = lseg_market(code)
-                        if mk is None and src == "LSEG?":
-                            mk = bbg_bare_market(code)
-                        mk = mk or unsure_market(code)
-                        cov = bool(lseg_flag(pats, code))
-                    seen[key] = (mk, cov)
+                    seen[key] = classify(src, code, listed, pats, reviewed)
         except Exception as e:  # noqa: BLE001
             lines.append("FILE | %s | UNREADABLE | %s" % (os.path.basename(p), type(e).__name__))
             return lines + ["VERDICT | NOT TO BE GIVEN OUT: a file could not be read"], 1
         lines.append("FILE | %s" % os.path.basename(p))
-        for (src, code), (mk, cov) in sorted(seen.items(), key=lambda kv: (kv[1][0] is None, kv[0])):
-            if mk is None:
-                continue
-            rec += 1
-            notcov += not cov
-            lines.append("CODE | %s | %s | %s | %s" % (src, code, mk, "covered" if cov else "NOT covered"))
-        held_other = sum(1 for (mk, cov) in seen.values() if mk is None and cov)
+        rec = notcov = unsure = held = out = 0
+        order = {"CODE": 0, "HELD": 1, "OUTSIDE": 2}
+        for (src, code), (kind, what, cov) in sorted(seen.items(), key=lambda kv: (order[kv[1][0]], kv[0])):
+            if kind == "CODE":
+                rec += what != UNSURE_TOKEN
+                unsure += what == UNSURE_TOKEN
+                notcov += not cov
+                lines.append("CODE | %s | %s | %s | %s" % (src, code, what, "covered" if cov else "NOT covered"))
+            elif kind == "HELD":
+                held += 1
+                lines.append("HELD | %s | %s | %s" % (src, code, what))
+            else:
+                out += 1
+                shown = code if re.search(r"[A-Za-z]", code) and not re.search(r"\d[.,]\d", code) else "[number]"
+                lines.append("OUTSIDE | %s | %s | %s" % (src, shown, what))
         lines.append("COUNT | %s | codes %d | of the 45 markets or related %d | covered %d | NOT covered %d | "
-                     "other codes held back %d" % (os.path.basename(p), n_codes, rec, rec - notcov, notcov, held_other))
+                     "unsure %d | other codes held back %d | outside %d" % (
+                         os.path.basename(p), len(seen), rec, rec + unsure - notcov, notcov, unsure, held, out))
         bad_total += notcov
     if bad_total:
-        lines.append("VERDICT | NOT TO BE GIVEN OUT: %d code(s) of the 45 markets NOT covered by the registered lists "
-                     "(a registered list change must cover them first)" % bad_total)
+        lines.append("VERDICT | NOT TO BE GIVEN OUT: %d code(s) NOT covered (of the 45 markets or unsure; a registered "
+                     "list change, a reviewed outside name or a corrected request file first)" % bad_total)
         return lines, 2
-    lines.append("VERDICT | may be given out: every code of the 45 markets is covered by the registered lists")
+    lines.append("VERDICT | may be given out: every code is covered by the registered lists or outside the 45 markets "
+                 "by a stated rule")
     return lines, 0
 
 

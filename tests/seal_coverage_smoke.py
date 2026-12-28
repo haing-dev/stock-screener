@@ -10,6 +10,9 @@
   V3 the real request templates in docs/data_requests (L8, L10, Bloomberg files 3 and 5): with the OLD lists NOT covered
      = exactly the 17 newly listed codes; with the NEW lists all covered
   V4 an unreadable file -> exit 1, one UNREADABLE line
+  V6 (1.2.0, check MUST 1) fail closed without a list of forms: the checker's 12 codes, unrecognised plain codes with a
+     token, the OIS form, OUTSIDE O9 for codes without a token (printed by name, numbers never), a tampered reviewed
+     file refused, every template code printed; the templates: only P2's MALC1 / MNIC1 / MZNC1 NOT covered
   V5 (1.1.0, check M2) local-rate forms of the 19 bond markets are recognised and NOT covered, bare or with a yellow
      key, in any case: Bloomberg swaps / OIS (PZSWO5, KWSWO5, IRSWNI5, CCSWNI5, HFSW5 Curncy), money market (WIBR3M,
      TRLIB3M, SHIF3M Index, KWCDC Curncy), Datastream ECTRY3M / ECPLN3M, Workspace KRWCD3M= / JIBAR3M=; lower-case
@@ -19,6 +22,7 @@
 
 python3 tests/seal_coverage_smoke.py     prints "SEAL COVERAGE SMOKE OK"
 """
+import hashlib
 import json
 import os
 import shutil
@@ -127,9 +131,13 @@ def main():
                 "KTBC1", "KTBC2", "LCCC1", "PEN=", "QC5 Comdty", "RUB1M=", "RUB=", "TRY3M=", "USDTRY Curncy"]
         check("V2 new lists: covered = Korea futures (both stores), London cocoa, RUB, EM yields, PEN=, LCCc1 ...",
               cov == want, cov)
-        check("V2 other markets not printed (SM1 Index, QC1 Index, CLc1, EUR=, BMUS10Y, US10YT=RR, SPX Index)",
-              not any(x in txt for x in ("SM1 Index", "QC1 Index", "CLC1", "EUR=", "BMUS10Y", "US10YT=RR",
-                                         "SPX Index")), "")
+        outs = {l.split(" | ")[2] for l in L if l.startswith("OUTSIDE |")}
+        check("V2 other markets printed by name as OUTSIDE, never as CODE (SM1 Index, QC1 Index, CLc1, EUR=, BMUS10Y, "
+              "US10YT=RR, SPX Index)", all(x in outs for x in ("SM1 Index", "QC1 Index", "CLC1", "EUR=", "BMUS10Y",
+                                                             "US10YT=RR", "SPX Index")) and
+              not any(l.startswith("CODE |") and x in l for l in L for x in ("SM1 Index", "QC1 Index", "CLC1",
+                                                                            "| EUR= |", "BMUS10Y", "SPX Index")),
+              sorted(outs))
         check("V2 no number of a cell printed", not any(x in txt for x in ("1234.5678", "98.7654", "4321.1234",
                                                                          "7.25")), "")
         L2, code2 = SC.coverage([lb, bb, cs], OLD_B, OLD_L)
@@ -187,8 +195,11 @@ def main():
         check("V5 every local-rate form, lower-case ticker and unsure code is NOT covered; exit 2",
               c5 == 2 and sorted(set(nc5)) == want_nc, (c5, sorted(set(want_nc) ^ set(nc5))))
         t5 = "\n".join(L5)
-        check("V5 developed swaps / BBSW / developed EC codes and book FX codes not printed",
-              not any((" | %s | " % normd(x)) in t5 for x in dev), [x for x in dev if (" | %s | " % normd(x)) in t5])
+        out5 = {l.split(" | ")[2] for l in L5 if l.startswith("OUTSIDE |")}
+        check("V5 developed swaps / BBSW / developed EC codes and book FX codes: OUTSIDE by name, never CODE",
+              all(normd(x) in out5 for x in dev) and not any(l.startswith("CODE |") and (" | %s | " % normd(x)) in l
+                                                              for l in L5 for x in dev),
+              [x for x in dev if normd(x) not in out5])
         mk = {l.split(" | ")[2]: l.split(" | ")[3] for l in L5 if l.startswith("CODE |")}
         check("V5 markets: PZSWO5 Poland, KWCDC Curncy Korea, ECTRY3M Turkey, JIBAR3M= South Africa, ke1 comdty Korea; "
               "XQSW5 / ECXYZ3M / TWDBOR3M unsure",
@@ -204,8 +215,65 @@ def main():
                          for f in fs if f.endswith(".xlsx"))
         La, ca = SC.coverage(all_req, NEW_B, NEW_L)
         rec = sum(int(l.split("or related ")[1].split(" ")[0]) for l in La if l.startswith("COUNT |"))
-        check("V5 all %d request templates with the new lists: exit 0, 837 recognised codes (as checked for 1.0.0)" %
-              len(all_req), ca == 0 and rec == 837, (ca, rec, codes(La, "NOT covered")))
+        check("V5/V6 all %d request templates with the new lists: 840 recognised codes (837 + the three LME codes now "
+              "recognised); NOT covered = exactly MALC1, MNIC1, MZNC1 of P2_probe_futures_indexes_econ.xlsx; no unsure"
+              % len(all_req), ca == 2 and rec == 840 and codes(La, "NOT covered") == ["MALC1", "MNIC1", "MZNC1"] and
+              not any("unsure" in l for l in La if l.startswith("CODE |")), (ca, rec, codes(La, "NOT covered")))
+        others = [p for p in all_req if not p.endswith("P2_probe_futures_indexes_econ.xlsx")]
+        Lo2, co2 = SC.coverage(others, NEW_B, NEW_L)
+        check("V6 the other %d templates: exit 0, may be given out" % len(others),
+              co2 == 0 and Lo2[-1].startswith("VERDICT | may be given out"), codes(Lo2, "NOT covered"))
+        nprint = sum(1 for l in La if l.startswith(("CODE |", "HELD |", "OUTSIDE |")))
+        ncount = sum(int(l.split("| codes ")[1].split(" ")[0]) for l in La if l.startswith("COUNT |"))
+        check("V6 every code of every template printed by name (%d lines = %d codes)" % (nprint, ncount),
+              nprint == ncount, (nprint, ncount))
+
+        print("V6 fail closed without a list of forms (1.2.0, check MUST 1)")
+        m6 = os.path.join(tmp, "m6_codes.csv")
+        checker = ["KWFR1C Curncy", "SAFR1C Curncy", "SAFR3C Curncy", "KRBO3M Index", "PREDI360 Index", "OD1 Comdty",
+                   "ODF7 Comdty", "KWBS5 Curncy", "KOCD91D", "SAJIBAR3", "POWIB3M", "TKIBK3M"]
+        plain_tok = ["THBX9Q", "PLZZ7"]                 # unrecognised plain codes with a token of the 45 -> unsure
+        ois = ["TYSO1 Curncy"]                          # S2 C3: OIS form <prefix>SO<n> of the 19
+        outside_plain = ["ABCDE7", "FOOBAR1 Index"]     # unrecognised, no token -> OUTSIDE O9, printed by name
+        open(m6, "w").write("code\n" + "\n".join(checker + plain_tok + ois + outside_plain) +
+                            "\n12.75\n\"=DSGRID(\"\"524908100\"\",\"\"X\"\")\"\n")
+        L6, c6 = SC.coverage([m6], NEW_B, NEW_L)
+        nc6 = set(codes(L6, "NOT covered"))
+        for x in checker:
+            check("V6 checker's code %s -> NOT covered" % x, normd(x) in nc6, [l for l in L6 if normd(x) in l])
+        check("V6 unrecognised plain codes with a token (THBX9Q, PLZZ7) -> CODE unsure, NOT covered",
+              all(normd(x) in nc6 for x in plain_tok) and
+              all(any(l.startswith("CODE |") and normd(x) in l and "unsure" in l for l in L6) for x in plain_tok), L6)
+        check("V6 S2 C3: TYSO1 Curncy (OIS of the 19) -> Turkey, NOT covered",
+              any(l == "CODE | BBG | TYSO1 Curncy | Turkey | NOT covered" for l in L6), "")
+        out6 = {l.split(" | ")[2]: l.split(" | ")[3] for l in L6 if l.startswith("OUTSIDE |")}
+        check("V6 unrecognised codes without a token printed by name as OUTSIDE O9; a number in a cell not printed",
+              all(out6.get(normd(x), "").startswith("O9") for x in outside_plain) and "12.75" not in "\n".join(L6) and
+              "524908100" not in "\n".join(L6) and out6.get("[number]", "").startswith("O5"), out6)
+        check("V6 a file with one NOT covered code -> exit 2", c6 == 2, c6)
+        m7 = os.path.join(tmp, "m7_codes.csv")
+        open(m7, "w").write("code\n" + "\n".join(outside_plain + ["USSO1 Curncy", "CLc1", "EUR=", "KE1 Comdty"]) + "\n")
+        L7, c7 = SC.coverage([m7], NEW_B, NEW_L)
+        check("V6 a file of covered and outside codes only -> exit 0, may be given out; USSO1 developed OIS outside",
+              c7 == 0 and "USSO1 Curncy" in {l.split(" | ")[2] for l in L7 if l.startswith("OUTSIDE |")}, L7)
+        bad_csv = os.path.join(tmp, "outside_tampered.csv")
+        shutil.copy(SC.OUTSIDE_FILE, bad_csv)
+        open(bad_csv, "a").write("BBG,THBX9Q,planted\n")
+        orig_file = SC.OUTSIDE_FILE
+        SC.OUTSIDE_FILE = bad_csv
+        try:
+            Lt, ct = SC.coverage([m7], NEW_B, NEW_L, bad_csv)
+        finally:
+            SC.OUTSIDE_FILE = orig_file
+        check("V6 a reviewed-names file that is not the pinned one -> refusal, exit 1", ct == 1 and
+              "not the pinned reviewed list" in Lt[-1], Lt)
+        rv = SC.read_outside()
+        bad_rv = [k for k in rv if SC.has_token(k[0], k[1]) is None and not k[1].startswith("TR.")]
+        check("V6 reviewed file: %d names, each with a reason; the pinned sha256 matches" % len(rv),
+              all(rv.values()) and hashlib.sha256(open(SC.OUTSIDE_FILE, "rb").read()).hexdigest() ==
+              SC.OUTSIDE_FILE_SHA, bad_rv[:5])
+        check("V6 the reviewed file names none of the checker's codes and no MAL / MZN / MNI code",
+              not any(k[1] in checker or k[1] in ("MALC1", "MZNC1", "MNIC1") for k in rv), "")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("SEAL COVERAGE SMOKE OK" if not FAILS else "SEAL COVERAGE SMOKE FAILED: " + ", ".join(FAILS))

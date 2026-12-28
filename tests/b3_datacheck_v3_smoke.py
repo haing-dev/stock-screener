@@ -442,6 +442,44 @@ def main():
                                                                                            "2" * 64})),
              "lseg manifest list hash", "lseg")
 
+        # S2 of CHECK_SEAL_FOLLOWUP.md (tests only): the LOCK file pin, the LSEG seal-date pin, safe() in the
+        # "belongs to the 45 markets and is not flagged" warning
+        case("lock_file_differs", lambda w: open(os.path.join(w, "bbg", "LOCK"), "w").write("f" * 64 + "\n"),
+             "bbg lock v3")
+        case("lseg_lock_file_differs", lambda w: open(os.path.join(w, "lseg", "LOCK"), "w").write("f" * 64 + "\n"),
+             "lseg lock v6")
+        case("lseg_seal_date", lambda w: edit_json(os.path.join(w, "lseg", "manifest.json"),
+                                                   lambda m2: m2.update(seal_date="2011-12-31")), "lseg seal date",
+             "lseg")
+        loc13 = copy_local(local, tmp, "s2_v13")
+        w13 = os.path.join(loc13, "work2")
+        cp = os.path.join(w13, "lseg", "catalog.csv")
+        rows13 = list(csv.DictReader(open(cp, newline="", encoding="utf-8")))
+        new_row = dict(rows13[0])
+        new_row.update({"fn": "RH", "code": "RUB 4711=", "field": "BID", "per": "M", "untouched": "0", "status": "ok",
+                        "series_id": "", "duplicate_of": "", "copy_group": ""})
+        rows13.append(new_row)
+        buf = io.StringIO()
+        wr = csv.DictWriter(buf, fieldnames=list(rows13[0].keys()), lineterminator="\n")
+        wr.writeheader()
+        wr.writerows(rows13)
+        b13 = buf.getvalue().encode()
+        open(cp, "wb").write(b13)
+        edit_json(os.path.join(w13, "lseg", "manifest.json"),
+                  lambda m2: m2["catalog"].update({"sha256": hashlib.sha256(b13).hexdigest()}))
+        n13 = J3.lock_id_of(json.load(open(os.path.join(w13, "lseg", "manifest.json"))))
+        open(os.path.join(w13, "lseg", "LOCK"), "w").write(n13 + "\n")
+        use_ids(bid, n13)
+        o13, c13 = J3.produce(w13, loc13, "y" * 64)
+        use_ids(bid, lid)
+        t13 = "\n".join(o13)
+        # as queued (v3.0.0) the '[withheld]' text is not allowed in a META line, so the self-check refuses the whole
+        # report (fail closed, nothing printed); the code itself must never appear (a bypass of safe() would print it)
+        check("S2 V13 an unflagged code of the 45 with an odd shape -> never printed (v3.0.0: SELF-CHECK FAIL on META)",
+              c13 == 0 and "4711" not in t13 and
+              (any("LSEG RH:[withheld] belongs to the 45 markets and is not flagged" in l for l in o13) or
+               any(l.startswith("SELF-CHECK FAIL | META line") for l in o13)), o13[:3])
+
         # ------------------------------------------------------------------------------------------- P5 not complete
         print("P5 not complete")
         loc5 = copy_local(local, tmp, "p5a")
