@@ -1069,13 +1069,13 @@ def _cut_any(path, when):
         cut_after(path, when)
 
 
+T9_NAME = "T9 map: the markets whose return R or next-day return R1 change in 2026-08 lie in the map"
+
+
 def t9(check, tmp):
-    import frozen_store as FS                                    # risk2 live build, part E: precondition of T9
-    fs = FS.status(CACHE)
-    if not fs["ok"]:                                             # its "msci" world needs the licensed MSCI file and
-        FS.not_run("T9 map: the markets whose return R or next-day return R1 change in 2026-08 lie in the map",
-                   FS.why(fs))                                   # the frozen files: without them it cannot be judged
-        return
+    import frozen_store as FS                                    # risk2 live build: precondition of T9 (referee M1)
+    if not FS.gate(check, T9_NAME, FS.status(CACHE)):            # its "msci" world needs the licensed MSCI file and
+        return                                                   # the frozen files: ABSENT -> NOT RUN, WRONG -> FAIL
     from tools.gm_live import live as L
     from gm import execution as EX
     t = P_("2026-08")
@@ -1148,8 +1148,11 @@ def run(check):
         t12ab(check, os.path.join(tmp, "t12"))
         t_hole(check, os.path.join(tmp, "hole"))
         if not GS._have_cache():
-            for k in ("T1", "T2", "T3", "T4", "T5", "T7", "T8", "T9", "T10", "T11", "T12 (c)", "T13", "T14"):
+            for k in ("T1", "T2", "T3", "T4", "T5", "T7", "T8", "T10", "T11", "T12 (c)", "T13", "T14"):
                 check("%s SKIP (no frozen inputs)" % k, True)
+            import frozen_store as FS                            # referee M2: T9 is named NOT RUN, not a SKIP
+            if FS.gate(check, T9_NAME, FS.status(CACHE)):
+                check(T9_NAME + " [store CORRECT but the D4 store files are absent]", False)
             return
         t8(check, tmp)
         t9(check, tmp)
@@ -1177,5 +1180,6 @@ if __name__ == "__main__":
             fails.append(name)
     run(_check)
     import frozen_store as FS
-    print(("GM SOURCES SMOKE OK" if not fails else "GM SOURCES SMOKE FAILED: %d" % len(fails)) + FS.summary_suffix())
+    print(FS.final_line(fails).replace("ALL TESTS PASSED", "GM SOURCES SMOKE OK", 1) if not fails else
+          "GM SOURCES SMOKE FAILED: %d" % len(fails) + FS.summary_suffix())
     sys.exit(1 if fails else 0)
