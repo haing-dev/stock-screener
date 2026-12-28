@@ -8,7 +8,9 @@ engine_pkg/
                              site_data/: the site's series and register stay in the cloud)
   lib/gm_engine.py           engine runner: path shim, fingerprint, comparison, truncation test
   lib/bbg_panel.py           Bloomberg adapter (serves gm.bloomberg from the locked research tables)
-  lib/bbgdata.py, live_sources.csv, untouched_markets.csv     the Bloomberg reader (1.2.0) and its two lists
+  lib/bbgdata.py, live_sources.csv, untouched_markets.csv     the Bloomberg reader (1.2.0) and its two lists; the
+                             set-aside list is the FROZEN lock-v2 copy (tests/data, seal entry check M1), never the
+                             repo's new list
   lib/engine_ref.json        the cloud reference (design period only; gm-2.2.1)
   lib/a1_panel.py            Batch A1 data swap (gm-2.2.1, gm/CHANGES.md data entry A1)
   lib/a2_batch.py            Batch A2 grids / hygiene (gm-2.2.1, gm/CHANGES.md "A2"; 1.1.1)
@@ -33,7 +35,8 @@ engine_pkg/
   lib/holdout.py, lib/FREEZE_2026-11-28.json   the one-time holdout run and its freeze record (gm/CHANGES.md "Holdout
                              run (one time)"; the record copied unchanged from docs/research/registration/)
   lib/lsegdata.py, lseg_rules.py, lseg_*.csv   the LSEG reader (= LOCK_LSEG_v5 code hash), its rules and config lists,
-                             copied unchanged from tools/lseg (already on the PC; shipped so the job's pins can be checked)
+                             copied unchanged from tools/lseg (already on the PC; shipped so the job's pins can be checked);
+                             lseg_untouched.csv = the FROZEN lock-v5 copy (tests/data, M1), never the repo's new list
   lib/rebuild_s4.py          the independent S4 rebuild (separate agent; docs/research/batches/S4_INTERFACE.md), copied
                              unchanged and only if present (OPTIONAL_LIBS); never opened by this script beyond the copy
   jobs/gm_repro_v1.py, gm_trunc_v1.py, gm_bbg_map_v1.py, bbg_build_v2.py, bbg_check_v2.py, gm_a1_v1.py, gm_a1_v2.py,
@@ -75,7 +78,16 @@ LIBS = ["lib/gm_engine.py", "lib/bbg_panel.py", "lib/bbgdata.py", "lib/a1_panel.
         "lib/holdout.py", "lib/site_export.py", "lib/repairs.py", "lib/repairs2.py", "lib/site_export2.py",
         "lib/site_export3.py",
         "live_sources.csv",
-        "untouched_markets.csv", "engine_ref.json"]
+        "engine_ref.json"]
+# Seal entry 2026-12-22 / check M1 (docs/research/b3/CHECK_SEAL_CODE.md): local\lib must keep the OLD set-aside lists
+# (lock v2 / lock v5; the registered jobs gm_b1_v1, gm_b2_v1, gm_postb2_v1 and b3_datacheck_v2 pin them there). A deploy
+# therefore ships the FROZEN old copies under the lib names, never the repo's new lists (those reach the PC only inside
+# local\work2\config, written by seal_rebuild_v1), and refuses to build if a shipped list is not the old registered one.
+LIST_NAMES = ("untouched_markets.csv", "lseg_untouched.csv")
+FROZEN_LISTS = {"untouched_markets.csv": (os.path.join(REPO, "tests", "data", "untouched_markets_lockv2.csv"),
+                                          "95bce64e4313716abc0297796272db77b4a5ed505c0f90a0f2e553ae92395454"),
+                "lseg_untouched.csv": (os.path.join(REPO, "tests", "data", "lseg_untouched_lockv5.csv"),
+                                       "17ec5fb38c2cc3b3f337adac2478d04c100fb949bcbcfe159fd53f26ef705185")}
 OPTIONAL_LIBS = ["lib/rebuild_s4.py"]       # copied if present (written by a separate agent; not opened here)
 SRC_DIRS = {"research": os.path.join(REPO, "cache", "macro", "raw", "research"),
             "raw": os.path.join(REPO, "cache", "macro", "raw")}
@@ -143,6 +155,49 @@ def same_reads(orig, conv_bytes, name):
     return True
 
 
+def _sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def check_shipped_lists(lib_dir):
+    """M1: both set-aside lists in lib_dir must be the OLD registered ones (lock v2 / v5); else stop the build."""
+    for name, (_src, want) in FROZEN_LISTS.items():
+        p = os.path.join(lib_dir, name)
+        if not os.path.exists(p) or _sha(p) != want:
+            raise SystemExit("%s in engine_pkg/lib is not the old registered list (%s...): local\\lib must keep the "
+                             "lock v2 / v5 lists (seal entry, check M1): stop" % (name, want[:8]))
+
+
+def copy_libs(lib_dir):
+    """Copy LIBS, OPTIONAL_LIBS and the LSEG reader with its lists into lib_dir; the two set-aside lists are the FROZEN
+    old copies (M1), checked before and after the copy."""
+    for rel in LIBS:
+        if os.path.basename(rel) in LIST_NAMES:
+            raise SystemExit("LIBS names a set-aside list (%s): only the frozen old copy may be shipped (M1)" % rel)
+        shutil.copy(os.path.join(HERE, rel), os.path.join(lib_dir, os.path.basename(rel)))
+    for rel in OPTIONAL_LIBS:
+        src = os.path.join(HERE, rel)
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(lib_dir, os.path.basename(rel)))
+            print("optional %s: copied" % rel)
+        else:
+            print("optional %s: absent (not packaged)" % rel)
+    lseg_dir = os.path.join(REPO, "tools", "lseg")       # the LSEG reader and its lists, copied unchanged
+    for f in sorted(os.listdir(lseg_dir)):
+        if f in LIST_NAMES:
+            continue                                     # the frozen old copy below (M1)
+        if f in ("lsegdata.py", "lseg_rules.py") or (f.startswith("lseg_") and f.endswith(".csv")):
+            shutil.copy(os.path.join(lseg_dir, f), os.path.join(lib_dir, f))
+    for name, (src, want) in FROZEN_LISTS.items():
+        if _sha(src) != want:
+            raise SystemExit("frozen copy %s is not the old registered list: stop" % src)
+        shutil.copy(src, os.path.join(lib_dir, name))
+        print("set-aside list %s: the FROZEN old copy (%s...) shipped, not the repo list (seal entry, M1)" % (
+            name, want[:8]))
+    check_shipped_lists(lib_dir)
+
+
 def main():
     if not os.path.exists(REF):
         sys.exit("engine_ref.json missing: run python3 tools/bbgq/engine_ref.py first")
@@ -159,15 +214,7 @@ def main():
     for d, subs, files in os.walk(os.path.join(PKG, "lib", "gm"), topdown=False):
         if not subs and not files:
             os.rmdir(d)
-    for rel in LIBS:
-        shutil.copy(os.path.join(HERE, rel), os.path.join(PKG, "lib", os.path.basename(rel)))
-    for rel in OPTIONAL_LIBS:
-        src = os.path.join(HERE, rel)
-        if os.path.exists(src):
-            shutil.copy(src, os.path.join(PKG, "lib", os.path.basename(rel)))
-            print("optional %s: copied" % rel)
-        else:
-            print("optional %s: absent (not packaged)" % rel)
+    copy_libs(os.path.join(PKG, "lib"))
     shutil.copy(os.path.join(REPO, "docs", "research", "registration", "FREEZE_2026-11-28.json"),
                 os.path.join(PKG, "lib", "FREEZE_2026-11-28.json"))      # the holdout freeze record, unchanged
     import build_card_inputs as BCI                      # the card inputs zip (LOCK_CARD_v1), from git at its commit
@@ -182,10 +229,6 @@ def main():
         with open(os.path.join(PKG, "lib", n), "wb") as f:
             f.write(data)
         print("CPI file %s: %d bytes, sha256 %s (macro-data %s)" % (n, len(data), want[:16], RP2.CPI_COMMIT[:7]))
-    lseg_dir = os.path.join(REPO, "tools", "lseg")       # the LSEG reader and its lists, copied unchanged
-    for f in sorted(os.listdir(lseg_dir)):
-        if f in ("lsegdata.py", "lseg_rules.py") or (f.startswith("lseg_") and f.endswith(".csv")):
-            shutil.copy(os.path.join(lseg_dir, f), os.path.join(PKG, "lib", f))
     for j in JOBS:
         shutil.copy(os.path.join(HERE, "jobs", j + ".py"), os.path.join(PKG, "jobs", j + ".py"))
     # check: the copied gm files are the ones the reference ran
@@ -229,6 +272,7 @@ def main():
         z.writestr(zipfile.ZipInfo("inputs_manifest.json", date_time=(2026, 1, 1, 0, 0, 0)),
                    json.dumps(man, indent=1, sort_keys=True))
 
+    check_shipped_lists(os.path.join(PKG, "lib"))       # M1, again just before the deployment table is written
     # list and deployment table
     dest = {"lib": "Documents\\WRDS results\\local\\lib", "jobs": "Documents\\WRDS results\\local\\jobs",
             "work": "Documents\\WRDS results\\local\\work"}
