@@ -221,6 +221,70 @@ def _views(check, tmp, vhome, out):
     check("macro.views.site: plain words for every branch of every sub-rule", bool(SI.plain_words()))
 
 
+def _risk2_render(check, js):
+    """Checker SHOULD 3 (plant S5): risk2Block rendered in node with invented data; its worst month and worst fall and
+    the frozen book's, over the same months (saved series 2011-01..2026-09 + live rows; returns before interest on
+    cash), recomputed here by hand."""
+    import shutil as _sh
+    import subprocess
+    import numpy as np
+    node = _sh.which("node")
+    if node is None:
+        check("gm_site risk2 render: node is needed for the render check (not found)", False)
+        return
+    rng = np.random.default_rng(11)
+    months = ["%d-%02d" % (y, m) for y in range(2011, 2027) for m in range(1, 13) if "%d-%02d" % (y, m) <= "2026-09"]
+    book = [round(float(x), 5) for x in rng.normal(0.003, 0.02, len(months))]
+    r2 = [round(float(x), 5) for x in rng.normal(0.003, 0.03, len(months))]
+    live = ["2026-10", "2026-11", "2027-01"]
+    lbook = [0.012, -0.071, 0.004]
+    lr2 = [0.015, -0.093, None]
+    D = {"months": months, "series": {"cash": [0.001] * len(months), "book": book},
+         "periods": [{"key": "holdout", "from": "2011-01", "to": "2026-09"}],
+         "live": {"risk": {"months": months, "net": book, "label": "L", "note": "N", "live_first": "2027-01"},
+                  "risk2": {"months": months, "net": r2, "label": "LABEL-B", "note": "NOTE-9", "live_first": "2027-01",
+                            "result": {"dsr": -0.044, "lb95": -0.118, "margin": -0.10}},
+                  "returns": {"months": live, "lines": {
+                      "book": {m: [v, "official", ""] for m, v in zip(live, lbook)},
+                      "cash": {m: [0.001, "official", ""] for m in live},
+                      "risk2": {m: [v, "official", "", "before the rules were written" if m < "2027-01" else "live"]
+                                for m, v in zip(live, lr2)}}}}}
+    tmp = tempfile.mkdtemp()
+    dp = os.path.join(tmp, "d.json")
+    json.dump(D, open(dp, "w"))
+    here = os.path.dirname(os.path.abspath(__file__))
+    r = subprocess.run([node, os.path.join(here, "gm_site_risk2_render.js"),
+                        os.path.join(os.path.dirname(B.__file__), "web", "strategy.js"), dp],
+                       capture_output=True, text=True)
+    try:
+        got = json.loads(r.stdout)
+    except ValueError:
+        check("gm_site risk2 render: node ran the block", False, (r.stdout + r.stderr)[-300:])
+        return
+    pairs = [(a, b) for a, b in zip(r2 + lr2, book + lbook) if a is not None and b is not None]
+
+    def fall(a):
+        lvl = pk = 1.0
+        w = 0.0
+        for x in a:
+            lvl *= 1 + x
+            pk = max(pk, lvl)
+            w = min(w, lvl / pk - 1)
+        return w
+
+    def sp(x):
+        return ("+" if x >= 0 else "") + "%.1f%%" % (100 * x)
+    mine, bk = [p[0] for p in pairs], [p[1] for p in pairs]
+    want_b = ["Macro book", sp(min(bk)), sp(fall(bk))]
+    want_r = ["Risk rules, second version (shadow line)", sp(min(mine)), sp(fall(mine))]
+    check("gm_site risk2 render (node, invented data): worst month and worst fall of the frozen book and of 'risk2' "
+          "over the same months (%d: the saved series, then the live months both have) equal the values computed by "
+          "hand; label and figures shown; no NaN" % len(pairs),
+          r.returncode == 0 and not got["nan"] and got["rows"][-2:] == [want_b, want_r] and "LABEL-B" in got["html"]
+          and "\u22120.044" in got["html"] and "\u22120.118" in got["html"] and min(mine) != min(bk),
+          (got["rows"][-2:], want_b, want_r))
+
+
 def _risk_line(check):
     """The eleventh line 'risk' on the book page (risk candidate ADDENDUM d): its saved series in D.live.risk with the
     label and the sentence; words the page must not use."""
@@ -267,6 +331,15 @@ def _risk_line(check):
           and "worst fall" in blk2 and "lname.book" in blk2 and "two tries" in blk2 and
           not any(w in blk2 for w in ("tested", "safer", "improved", "did what", "week", "1975", "sharpe")) and
           LV.LINE_KEYS[-2:] == ("risk", "risk2"))
+    m6 = ("What the label means: the measured difference in return per unit of risk was ${f3(R.dsr)}; our rule asks "
+          "for the cautious lower bound of that difference to stay above ${f2(R.margin)}, and it was ${f3(R.lb95)}. Its "
+          "two risk checks (a smaller largest loss from any one market, fewer months cut by the borrowing limit) only "
+          "show that the rules work as built; they are not evidence.</p>")
+    check("gm_site risk2 line (referee M6): label B shown first, then the one sentence in its registered form (the "
+          "three figures of RESULT (c) only, the checks named as checks of the build); no other 1975-2010 number "
+          "(no 1.429 / 1.385, no 95%, no era figure)", m6 in js and js.index("esc(K.label)", i2) < js.index(m6, i2)
+          and not any(x in blk2 for x in ("1.429", "1.385", "95%", "1.228", "1.494", "better")))
+    _risk2_render(check, js)
     rp2 = os.path.join(tempfile.mkdtemp(), "live_returns.csv")
     open(rp2, "w").write("month,period,line,ret,status,reason,run_utc,tool\n"
                          "2026-11,live,book,0.01,official,,t,x\n"
