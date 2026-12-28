@@ -173,3 +173,137 @@ when present). Full suite (one run, before the last test fixes): 4 failures, all
 with GATE R figures. Running count 13 at this entry (repository 14); IN PLAIN WORDS: the second version of the risk
 rules is now computed every month beside the main book and the first version, starts counting live from January 2027,
 and is shown on the site with its label and the two figures that explain it; it changes nothing in the main book.
+
+---------------------------------------------------------------------------------------------------------------------
+
+# Round 2 (2026-12-28): the code check and the referee's ruling
+
+Read: docs/research/weakness_check/checks/CHECK_RISK2_LIVE_CODE.md (APPROVED WITH CORRECTIONS; SHOULD 1-6; missed
+plants R5, R9, R17, S5, N4-N8) and REFEREE_RISK2_LIVE.md (M1-M10 binding). Branch agents/risk2_live2 = main 85fc59b +
+the round-1 commits + both files + the commits below. No file under gm/, .github/, tools/gm_risk/risk.py, run.py or
+risk2.py changed; tests/run_tests.py was NOT run (the lead runs it twice on the final tree, M4).
+
+## What changed, per item
+
+- M1 tests/frozen_store.py: three states by ADDENDUM 2026-12-21 item 1 (a)-(f) as written. ABSENT (no zip or no
+  readable inputs_manifest.json, or any of the 239 files missing) -> NOT RUN with the counts; CORRECT (zip found, its
+  original digest = the freeze record's free_inputs_original_digest 378d65b0...4414, its file list and original sha256
+  = the manifest's, every file exact or converted by record) -> the check runs with its assertion unchanged; WRONG (zip
+  found but digest or file list not the registered one, or a file differs otherwise) -> FAIL through check(), never
+  NOT RUN (frozen_store.gate). Layout: raw = <root>/cache/macro/raw, zip = <root>/cache/macro/gm_free_inputs.zip (the
+  cloud equivalent of local\work\free\gm_free_inputs.zip). The PC store (222 exact / 17 converted by record) can meet
+  it. Tests (invented stores): CORRECT with 5 exact + 17 converted; WRONG by digest, by a changed exact file, by an
+  .xls not listed as converted, by an .xls whose bytes are not the recorded sha256; ABSENT by a missing file and by a
+  missing zip; the gate's three outcomes. The restored cache (no zip) is ABSENT, so T2 / T9 stay NOT RUN in the cloud.
+- M2: on a fresh clone gm_store_smoke T2 and gm_sources_smoke T9 print NOT RUN (named, counted), not "SKIP"; observed:
+  gm_sources_smoke "OK (2 checks not run)" = T6 real files + T9, gm_store_smoke "OK (1 check not run)" = T2. The other
+  "SKIP (no frozen inputs)" lines (T1, T3-T5, T7, T8, T10-T14) stay as they were: the referee's M4 fixes the not-run
+  list as exactly T2, T9 and T6's real-file half. run_tests.py's last line = frozen_store.final_line(failures); tested
+  in all three forms ("ALL TESTS PASSED", "ALL TESTS PASSED (2 checks not run: ...)", "1 FAILED: x (1 check not run:
+  ...)"), a failure with NOT RUN present never prints ALL TESTS PASSED (plant N4).
+- M3 PC job tools/bbgq/jobs/gm_frozen_checks_v1.py (built by tools/bbgq/build_frozen_checks_job.py; --check verifies
+  that the payload equals the tree). See "The PC job" below.
+- M9: tools/gm_live/sources.py RUNNING_COUNT 12 -> 14 (the count in force: risk2 entry 13, D6 registration 14),
+  gm_sources-1.0.4; gm_sources_smoke C-M1 and the C-S1c assert 14 (C-M1 reads SRC.RUNNING_COUNT and asserts 14); the
+  risk2 smoke asserts 14; gm_d6_smoke R1 reads the base commit's count back (12) as it reads the versions. If the D6
+  switch-on lands, the value moves to 15 with it (RUNNING_COUNT, the C-M1 assert, the risk2 smoke). store.py's count
+  (11, printed without --d5) was not changed: the referee did not order it; a run without --d5 is no longer a live run.
+- M10 / SHOULD 1: tests/gm_record_risk2_smoke.py part_d6 runs engine_lines_d6 with the engine part replaced by invented
+  stand-ins: 'risk2' runs after 'risk' and equals the non-D6 path's run in every key; risk2=False leaves it out (R17).
+- SHOULD 2: part_order: SHADOW, shadow_here, returns rows and status sections list 'risk' before 'risk2' (R9).
+- SHOULD 3: tests/gm_site_risk2_render.js + gm_site_smoke _risk2_render: risk2Block rendered in node with invented
+  data; worst month and worst fall of the frozen book and of 'risk2' over the same months recomputed by hand (S5).
+- SHOULD 4: record.py docstring ("gm_live-2.3.1 writes (gm_live-2.3.0 before the line 'risk2')") and the gm_d6_smoke
+  comment (gm_record_risk_identity.py --risk2) corrected.
+- SHOULD 5: folded into M2.
+- SHOULD 6: compute_returns holds a shadow line ('risk', 'risk2') that is in the run's lines but has no GATE R entry
+  ("no GATE R entry for this line"); the ten lines keep their default. Tested (part_s6). run()'s gate assignments are
+  unchanged.
+- R5: part_d5_evaluate: d5_evaluate itself hands line_reasons the ten lines, 'risk' and 'risk2'.
+- N5-N8: tests/gm_frozen_checks_smoke.py run_store_bound: T6's real-file half runs and passes on two invented files
+  (and is NOT RUN without them); text pins of the T2 / T9 gate and of T2's unchanged condition.
+- M6: the site sentence is kept in the referee's form: label B first, then "What the label means: the measured
+  difference in return per unit of risk was -0.044; our rule asks for the cautious lower bound of that difference to
+  stay above -0.10, and it was -0.118. Its two risk checks (a smaller largest loss from any one market, fewer months
+  cut by the borrowing limit) only show that the rules work as built; they are not evidence." ("(95%)" and "that it is
+  better" removed); the smoke pins the paragraph and forbids 1.429, 1.385, 95%, era figures and "better" in the block.
+  Site version gm_site-6.1.1.
+
+Versions now: record.py gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4 (unchanged in round 2), sources.py
+gm_sources-1.0.4, site gm_site-6.1.1.
+
+## The PC job (M3)
+
+tools/bbgq/jobs/gm_frozen_checks_v1.py, sha256 5b37a00321ec0f3b47bfd5f3a7970d6a2fd166b2f35c9432ec14cfc0c92c8276
+(1.8 MB; 32 payload files = every repository file the three checks import or open, found with an audit hook on the
+restored cache, + an empty tools/__init__.py). It unpacks its payload into its own temporary folder and prints each
+file's sha256 against the tree's (PAYLOAD_SHA); copies local\work\free\raw, research and gm_free_inputs.zip into that
+folder in the frozen_store layout; prints the input check line (frozen_store.input_line) and REFUSES unless the state
+is CORRECT with exact 222 / converted by record 17; runs gm_store_smoke T1 + T2 + T10, gm_sources_smoke T6 and T9 with
+their output captured (it carries numbers; never printed); prints PASS / FAIL per check by name, the modules it
+imported with their path (all must be inside its folder), counts, and ONE verdict line: VERDICT PASS / FAIL / REFUSED /
+STOP. PASS needs T2, T9 and T6's real-file half asserted and passed, 0 failed, 0 not run. Reads only local\work\free and
+local\pylib (numpy / pandas); never local\lib or local\work2; never calls build_engine; removes its temporary folder.
+Smoke: tests/gm_frozen_checks_smoke.py (14 checks, invented PC-layout stores, all outcomes; in run_tests as a
+subprocess). Also exercised here on the restored cache through its own functions (unpack, the real run_checks): every
+module imported from the job's folder; T1, T10 and T6 PASS, T2 / T9 NOT RUN (no zip), verdict FAIL as it must be there.
+
+How the lead queues it: after the final tree is fixed run `python3 tools/bbgq/build_frozen_checks_job.py --check`
+(PASS = the payload is that tree; else regenerate, commit, and use the new sha256); copy the job under a new unique
+outputs name, write it to Documents\WRDS results\local\jobs\gm_frozen_checks_v1.py, read it back and compare the
+sha256; report = local\results\gm_frozen_checks_v1.txt (commit it). Expected run time: two engine runs + eight panel
+builds (about 20-40 minutes on the PC, my estimate). A FAIL: no merge (referee M3).
+
+## Tests run in round 2 (targeted; not the full suite)
+
+- tests/gm_record_risk2_smoke.py: 45 of 45. tests/gm_record_smoke.py: OK. tests/gm_frozen_checks_smoke.py: 14 of 14.
+  tests/gm_site_smoke.py: OK (render and M6 checks included).
+- Fresh clone (cache moved away): gm_sources_smoke "OK (2 checks not run)" (T6 real files, T9); gm_store_smoke "OK (1
+  check not run)" (T2).
+- Restored cache: gm_store_smoke "OK (1 check not run)" (T2); gm_sources_smoke and gm_d6_smoke: RESTORED_RESULTS.
+
+## Planted faults, round 2
+
+Re-planted the checker's misses and new ones (scratch copy; the job payload regenerated after each plant so that only
+semantic tests count): R5, R9, R17, S5, N4, N5, N6, N7, N8, M1a (a changed file not WRONG), M1b (WRONG reported NOT
+RUN), M1c (conversion accepted without the record), M3a (the job runs on a WRONG store), M9 (count back to 12), S6
+(missing gate passes): 15 of 15 caught (M9 after adding the count assert to the risk2 smoke).
+
+## Draft RESULT paragraphs, revised (M5, M6, M8; NOT pasted)
+
+RESULT (e) consequence applied, the label on the site (written once the merged site shows it): on the book page,
+directly after the block of the line 'risk' and only when that block is shown, a block headed "Risk rules, second
+version (shadow line)" with label B word for word: "Shadow line. A second version of the risk rules, without the cost
+limit. On 1975-2010 it earned less per unit of risk than the main book, by more than the 0.10 we allow. We picked it in
+December 2026 after seeing how the first version and each of its three rules did on old data. Not tested." The MUST 2
+sentence IS shown, after the label, in the form of REFEREE_RISK2_LIVE.md M6: "What the label means: the measured
+difference in return per unit of risk was -0.044; our rule asks for the cautious lower bound of that difference to
+stay above -0.10, and it was -0.118. Its two risk checks (a smaller largest loss from any one market, fewer months cut
+by the borrowing limit) only show that the rules work as built; they are not evidence." Then the sentence of item 9
+word for word, "The frozen book above stays the book of record. This line and the one above count as two tries
+whenever their live months are judged.", its last month, the change since its first live month (2027-01), and its
+worst month and worst fall beside the frozen book's over the same months from 2011-01. No 1975-2010 months, series or
+statistics, no planning figure, health band or estimate between month-ends. Site gm_site-6.1.1 at SWITCH-ON COMMIT.
+
+RESULT (f) live line: build commits of agents/risk2_live and agents/risk2_live2 (head ROUND2_HEAD); record.py
+gm_live-2.3.1 (D4 2.4.2-d4, D5 2.5.3-d4, D6 2.6.2-d4), sources.py gm_sources-1.0.4 (engine lines "book, base, trend,
+carry, econ, value, risk, risk2"; running count 14), gm_site-6.1.1; risk.py 5b99b67f...e0b5, run.py 51ca76ce...f5c0
+unchanged; RISK2 config hash 3c0890a465. Eleven lines bit-identical: tests/gm_record_risk_identity.py --risk2 on the
+cache restored from macro-data-pin-264d0a2 (six engine runs and 'risk' identical in every key, GATE R of 'risk2' PASS,
+189 months) and on invented data (tests/gm_record_risk2_smoke.py). Code check
+docs/research/weakness_check/checks/CHECK_RISK2_LIVE_CODE.md (4f38863): APPROVED WITH CORRECTIONS; MUST 1 closed by
+the referee's Q1 and M1-M5, MUST 2 by M7; SHOULD 1-6 closed in round 2 (above). Referee REFEREE_RISK2_LIVE.md
+(2d04ebf). Cloud full suite (M4), word for word: no cache "FINAL_LINE_NOCACHE" (not run: T2, T9, T6 real files);
+restored cache "FINAL_LINE_CACHE" (not run: T2, T9). PC job gm_frozen_checks_v1, sha256 5b37a003...8276, report
+tools/bbgq/results/gm_frozen_checks_v1.txt: "INPUT CHECK frozen store CORRECT | exact 222, converted by record 17,
+differ 0, missing 0 ..."; PASS T2 ...; PASS T9 ...; PASS T6 local holidays: complete once ...; VERDICT PASS. Item 9's
+'full suite ALL TESTS PASSED' is met by the cloud suite (M4) together with the PC run of the store-bound checks (M3);
+referee REFEREE_RISK2_LIVE.md Q1. Dry run (M7): run DRY_RUN_ID from branch DRY_BRANCH (gm_live_d4_dry.yml =
+a70d124~1's file, --store --d5 --dry-run): gate PASS, the 'risk2' section with its GATE R line, the eleven lines,
+nothing pushed to gm-live-record / gm-live-status / gm-price-store. Switch-on commit SWITCH_ON_COMMIT ("[skip actions]",
+no workflow file changed). First live run FIRST_RUN_ID with GATE R of 'risk2' (months compared, correlation or largest
+difference) and the line's status. Running count of rule changes made after a result: 14 (13 at this entry, item 12).
+IN PLAIN WORDS: the second version of the risk rules is computed every month beside the main book and the first
+version, counts as live from January 2027, and is shown on the site with its label and the two figures that explain
+it; the checks that need the original data were run once on the PC where that data sits; nothing in the main book
+changes.
