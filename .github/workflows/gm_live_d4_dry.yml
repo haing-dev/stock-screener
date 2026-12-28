@@ -1,9 +1,3 @@
-# D6 DRAFT (gm/CHANGES.md data entry D6, registered 2026-12-22 in 6cd2b93): NOT switched on. At switch-on (item 11 (f),
-# D6 only after the check's PASS, the user's yes and the dry run of item 11 (e)) this file replaces
-# D6 .github/workflows/gm_live_d4_dry.yml for the dry run of item 11 (e) (SPLICE_M still unset: M provisional,
-# D6 by the rule from latest.json). Every line that D6 adds ends in "# D6" or
-# D6 starts with "# D6"; the only other changes are the D6 flags on the run line and the d6 file names in two copy
-# D6 lists (tests/gm_d6_smoke.py: this file without them = the live copy).
 name: Global Macro Book live, D4 dry run (writes nothing)
 # Data entry D4 item 14 (c) (gm/CHANGES.md first entry): started by hand only. Does everything the monthly run with the
 # price store does (tools/gm_live/workflows/gm_live.yml.d4) up to and including the record run with --store --dry-run:
@@ -60,10 +54,6 @@ jobs:
         continue-on-error: true
         run: python -c "from tools.gm_live import rates as R; print(R.fetch_live('cache/macro/raw/research', ('EZ',)))"
 
-      - name: Bank of England yield-curve zips (data entry D6 item 9 (d); a failed download keeps the old file)  # D6
-        continue-on-error: true  # D6
-        run: python -m tools.gm_live.d6 fetch cache/macro/raw  # D6
-  # D6
       - name: Previous ledger (branch gm-live-record, if it exists)
         run: |
           mkdir -p live_out
@@ -71,7 +61,6 @@ jobs:
             cp rec/ledger.csv.gz live_out/ 2>/dev/null || true
             cp rec/returns.csv live_out/ 2>/dev/null || true
             cp rec/lines.json live_out/ 2>/dev/null || true
-            cp rec/latest.json prev_latest.json 2>/dev/null || true  # D6
           fi
           rm -rf rec
 
@@ -88,14 +77,14 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --d5 --d6 --d6-latest prev_latest.json --run-id "${{ github.run_id }}" --dry-run 2>&1 | tee live_out/run.log
+          python -m tools.gm_live.record live_out --raw cache/macro/raw --store store --d5 --run-id "${{ github.run_id }}" --dry-run 2>&1 | tee live_out/run.log
 
       - name: Output (branch gm-live-dry, force-pushed; nothing else is pushed)
         if: always()
         shell: bash
         run: |
           mkdir -p st
-          cp live_out/status.md live_out/run.log live_out/d4_report.txt live_out/d4_would_store.csv live_out/d6_report.txt live_out/d6_would_store.csv live_out/health.json live_out/changes.json st/ 2>/dev/null || true
+          cp live_out/status.md live_out/run.log live_out/d4_report.txt live_out/d4_would_store.csv live_out/health.json live_out/changes.json st/ 2>/dev/null || true
           cp fetch.log store_head.txt st/ 2>/dev/null || true
           [ -f st/status.md ] || printf '# Global Macro Book: D4 dry run\n\nThe dry run did not finish (see run.log).\n' > st/status.md
           cd st && git init -q -b gm-live-dry
