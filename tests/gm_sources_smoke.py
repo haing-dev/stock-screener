@@ -25,7 +25,7 @@ T13 positions clause: DEXJPUS ending before f(t) holds every engine line, Value 
 T14 holding cut first: f(t+1) not in the ^GSPC dates -> the holding-cut reason only
 T15 calendar: f(2027-01) = 2027-01-04 when 1 January is closed
 Added after the code check (CHECK_D5_CODE.md):
-C-M1  every report written with --d5 prints running count 12; without --d5 still 11 (entry item 13)
+C-M1  every report written with --d5 prints the running count in force, 14 (referee M9; 12 at D5); without --d5 still 11
 C-S1a the early_source flag of the T1 run lists exactly the lines that run records as held
 C-S1b under A1 (official rows, unchanged values) the flag says that no result is held, and names the early series
 C-S1c positions gate FAIL with --d5, no earlier held rows: the flag says the run recorded nothing, lists no row
@@ -348,8 +348,9 @@ def runs(check, tmp, card):
             cnt[(k, f)] = re.findall(r"running count of rule changes made after a result: (\d+)", txt)
     print("    C-M1: running count printed %s" % {"%s/%s" % k: v for k, v in cnt.items()})
     check("C-M1 running count: every report written with --d5 (status.md, d4_report.txt) prints 'running count of rule "
-          "changes made after a result: 12'; without --d5 it still prints 11 (D5 not in force on that path)",
-          ok_all and all(v == ["12"] for k, v in cnt.items() if k[0] != "c_off") and
+          "changes made after a result: 14' (the count in force, referee M9); without --d5 it still prints 11 (D5 not in "
+          "force on that path)",
+          ok_all and all(v == [str(SRC.RUNNING_COUNT)] for k, v in cnt.items() if k[0] != "c_off") and SRC.RUNNING_COUNT == 14 and
           all(v == ["11"] for k, v in cnt.items() if k[0] == "c_off"))
     # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 8 engine lines; 'risk2' added
     # by the risk2 entry item 9)
@@ -666,14 +667,14 @@ def extra_runs(check, tmp, card, base):
     ok_f = rc == 0 and "## Result: FAIL - nothing written" in status and len(flf) == 1 and \
         FAIL_TXT in flf[0]["text"] and "recorded as held" not in flf[0]["text"] and \
         "stay as they are" not in flf[0]["text"] and "no result is held" not in flf[0]["text"].lower() and \
-        "running count of rule changes made after a result: 12" in status and \
+        "running count of rule changes made after a result: 14" in status and \
         (not os.path.exists(os.path.join(outf, "returns.csv")) or _rows(outf) == []) and \
         not os.path.exists(os.path.join(outf, "d4_append.csv"))
     print("    C-S1c: exit %s | %s | flag %s" % (rc, [ln for ln in status.splitlines() if ln.startswith("## Result")][:1],
                                                 [(f["level"], f["text"][-260:]) for f in flf]))
     check("C-S1c positions gate FAIL with --d5, no earlier held rows: nothing recorded (no returns row, nothing to "
           "store); the early_source flag says this run recorded nothing and published no new positions, lists no row "
-          "and never says 'recorded as held' or 'no result is held'; count 12", ok_f)
+          "and never says 'recorded as held' or 'no result is held'; count 14", ok_f)
     # ---- C-R1a gate FAIL with rows held by EARLIER runs on the record (recheck R1): their reasons are not the text this
     # run would write (other series), so they must be read from the record itself
     from tools.gm_live import record as RC
