@@ -30,7 +30,7 @@ Cheap (seconds):
   K9  workflows: the three copies of gm_live.yml and of gm_week.yml identical and unchanged (sha256 of 2026-12-22);
       the .d6 drafts minus their D6 lines = the live files; gm_d2_check.yml: two identical copies, no push trigger, pin
       branch; push order in the gm_live draft (D6 append and verify before the store push, the store push before the
-      ledgers); gm_live_d4_dry.yml unchanged and writes only gm-live-dry
+      ledgers); gm_live_d4_dry.yml = its .d6 draft since the dry run of item 11 (e) (2026-12-28) and writes only gm-live-dry
   K10 health flag gb_rate (item 9 (h)) and the run report
   K11 record.py --d6 refuses without --store and --d5; both scripts parse as before without --d6
   K12 code check CHECK_D6_CODE.md (each test fails on the code before the corrections): M1 a broken workbook inside the
@@ -630,15 +630,21 @@ def strip_d6(txt):
 
 def k9(check):
     wf = {k: sha(os.path.join(ROOT, k)) for k in WF_SHA}
-    check("K9 the three copies of gm_live.yml and of gm_week.yml and gm_live_d4_dry.yml are unchanged by the D6 build "
-          "(sha256 of 2026-12-22)", wf == WF_SHA, {k: v[:12] for k, v in wf.items() if v != WF_SHA[k]})
+    # entry item 11 (e), 2026-12-28: for the dry run the .d6 draft of gm_live_d4_dry.yml replaced the live copy
+    dry_live = ".github/workflows/gm_live_d4_dry.yml"
+    dry_draft = sha(os.path.join(ROOT, "tools", "gm_live", "workflows", "gm_live_d4_dry.yml.d6"))
+    exp = dict(WF_SHA, **{dry_live: dry_draft})
+    check("K9 the three copies of gm_live.yml and of gm_week.yml are unchanged by the D6 build (sha256 of 2026-12-22); "
+          "gm_live_d4_dry.yml = its .d6 draft byte for byte (dry run of item 11 (e))", wf == exp,
+          {k: v[:12] for k, v in wf.items() if v != exp[k]})
     pairs = (("gm_live.yml.d6", ".github/workflows/gm_live.yml"), ("gm_week.yml.d6", ".github/workflows/gm_week.yml"),
              ("gm_live_d4_dry.yml.d6", ".github/workflows/gm_live_d4_dry.yml"))
     res = []
     for d, live in pairs:
         a = strip_d6(open(os.path.join(ROOT, "tools", "gm_live", "workflows", d)).read())
-        res.append(a == open(os.path.join(ROOT, live)).read())
-    check("K9 the .d6 drafts without their D6 lines and flags = the live files (gm_live, gm_week, gm_live_d4_dry)",
+        res.append(a == strip_d6(open(os.path.join(ROOT, live)).read()))
+    check("K9 the .d6 drafts without their D6 lines and flags = the live files without theirs (gm_live, gm_week, "
+          "gm_live_d4_dry; a live file that carries no D6 line is compared as it stands)",
           all(res), res)
     dr = open(os.path.join(ROOT, "tools", "gm_live", "workflows", "gm_live.yml.d6")).read()
     i_app = dr.index("python -m tools.gm_live.d6 append store")

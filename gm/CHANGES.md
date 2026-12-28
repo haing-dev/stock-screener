@@ -292,6 +292,13 @@ attempt's rule (overlap up to 2010-12) = 0 months, listed, fallback in force; th
 the candidate runs 3.545102 (2026-02) to 4.196499 (2026-11) and 4.081968 (2026-12, to 17 Dec) beside the carried
 3.710000. VERDICT: PASS. Consequence (item 7): the user is asked again with these numbers; nothing changes before her
 yes; the fallback stays in force meanwhile. Running count 14 (one more only at switch-on).
+RESULT R3 (the user's answer, item 8). The lead put the question to her twice on 2026-12-27 (UTC), each time as the
+last paragraph of a message that gave R2's numbers: "Do you want me to adopt the Bank of England 3-month rate as the UK
+3-month rate in the live strategy record?" Her next message, 2026-12-27 her local date (received 2026-12-28 about 05:00
+UTC), word for word: "ok continue, let me know what's the latest on being able to use data to interlink and make
+educated guess about how the market will look like in 6-12 months". THE LEAD'S READING, not a referee's: "ok" answers
+the question and is her yes. She is told of this reading in the same reply and that a word from her before the first
+live run under D6 (2027-01-04) takes the switch-on back with nothing on the record changed.
 
 ## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
 Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and
