@@ -101,7 +101,22 @@ frozen input store)". No assertion was weakened; with the precondition present e
   book, base, trend, carry, econ, value identical with 'risk' added; with 'risk2' added every key of those six runs and
   of 'risk' identical; wrappers removed; GATE R of 'risk2' on the restored cache PASS, months 189, missing 0 (figures
   not printed). The four card lines are compared on invented data only (no card inputs in the cache), as for 'risk'.
-- Full suite (once, restored cache present): FULL_SUITE_LINE
+- Full suite, ONE run (restored cache present; started 17:31 UTC on commit 47fde46, before the last
+  test fixes; 1,406 ok): last line "4 FAILED: C-S1a ..., T13 ..., C-S2 ...,
+  R1 ... (2 checks not run: need the frozen input store)". The two NOT RUN = gm_store_smoke T2 and gm_sources_smoke T9;
+  T6 ran and passed (the restored cache holds its two files). The four failures were all test-side expectations the new
+  line changes, not code faults:
+  - C-S1a, T13, C-S2 (gm_sources_smoke): the test's own list of lines in cheap() was written as ALL + 'risk' while
+    D5's engine-line list now has 'risk2' (T13, C-S2), and the flag text now lists "..., risk, risk2" (C-S1a). Fixed:
+    the list follows the record's (RC.ALL + RC.shadow_here(res["lines"]), as d5_evaluate), the expected text has
+    'risk2', C-S1b's count is len(ENGINE) = 8, two "ALL + (RISK,)" loops cover the shadow lines.
+  - R1 (gm_d6_smoke): status.md and d4_report.txt differed from the pre-D6 code only by "gm_sources-1.0.3" (the D5
+    section prints the sources version); _base_tools now reads that version back too.
+  Re-runs after the fixes (targeted, not the full suite): `python3 tests/gm_sources_smoke.py` -> "GM SOURCES SMOKE OK
+  (1 check not run: need the frozen input store)" (T9); gm_d6_smoke record runs R1-R4 (driver calling record_runs)
+  -> R1 "differing []", R2, R3, R4 ok. gm_d6_smoke's K checks passed in the full run. So on the final tree the
+  expected last line is "ALL TESTS PASSED (2 checks not run: need the frozen input store)"; that was NOT observed in
+  one full run (the rule of this build allowed one).
 
 ## 6. Planted faults
 
@@ -154,7 +169,7 @@ config hash 3c0890a465 checked before each run. Eleven lines bit-identical with 
 the restored cache (tests/gm_record_risk_identity.py --risk2: six engine runs and 'risk' identical; GATE R of 'risk2'
 PASS, 189 months). Planted faults 24 of 24. The cache-dependent checks gm_store_smoke T2, gm_sources_smoke T9 and the
 real-file half of T6 report "NOT RUN (needs the frozen input store)" when their inputs are absent (asserting as before
-when present). Full suite: FULL_SUITE_LINE. No workflow changed. Not yet: code check, dry run, switch-on, first live run
+when present). Full suite (one run, before the last test fixes): 4 failures, all test expectations of the D5 / D6 smokes that the new line changes (fixed and re-run targeted: gm_sources_smoke OK with T9 not run; gm_d6_smoke R1-R4 ok); 2 checks not run (T2, T9). No workflow changed. Not yet: code check, dry run, switch-on, first live run
 with GATE R figures. Running count 13 at this entry (repository 14); IN PLAIN WORDS: the second version of the risk
 rules is now computed every month beside the main book and the first version, starts counting live from January 2027,
 and is shown on the site with its label and the two figures that explain it; it changes nothing in the main book.
