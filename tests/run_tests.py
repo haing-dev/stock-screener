@@ -1292,6 +1292,14 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "b3
                     capture_output=True, text=True)
 check("b3_datacheck smoke", _r.returncode == 0 and "B3 DATACHECK SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# B3 stage 1 on the new stores (tools/bbgq/jobs/b3_datacheck_v3.py; seal entry item 7; docs/research/b3/
+# BUILD_SEAL_FOLLOWUP.md): work2 only, pins lock v3 / v6 and the new lists, related instruments, v3 beside v2
+print("\nB3 stage 1 data check v3 (b3_datacheck 3.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "b3_datacheck_v3_smoke.py")],
+                    capture_output=True, text=True)
+check("b3_datacheck_v3 smoke", _r.returncode == 0 and "B3 DATACHECK V3 SMOKE OK" in _r.stdout,
+      (_r.stdout + _r.stderr)[-300:])
+
 # Seal entry 2026-12-22 (gm/CHANGES.md first entry; docs/research/b3/BUILD_SEAL.md): the new set-aside lists (frozen old
 # copies, the ruling's lines, flags, STOP rule, old pins), the coverage script for request files, and the rebuild job
 # seal_rebuild_v1 (lock v3 / v6 beside v2 / v5) on mock stores with every gate G1-G11 planted to FAIL; names only
