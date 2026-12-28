@@ -299,6 +299,10 @@ UTC), word for word: "ok continue, let me know what's the latest on being able t
 educated guess about how the market will look like in 6-12 months". THE LEAD'S READING, not a referee's: "ok" answers
 the question and is her yes. She is told of this reading in the same reply and that a word from her before the first
 live run under D6 (2027-01-04) takes the switch-on back with nothing on the record changed.
+(Added 2026-12-28, later: the switch-on was prepared (dry run 52231609697 and a comparison run without --d6: D6 changes
+no published row; commit 9b97849 on branch agents/d6-switch-on-prepared) but NOT pushed to main: her words were not
+taken as a clear enough yes. She is asked again in plain words; D6 stays off and the fallback in force until she
+answers. Running count stays 14.)
 
 ## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
 Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and
