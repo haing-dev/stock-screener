@@ -171,9 +171,14 @@ def t1(check, tmp):
     return st
 
 
+T2_NAME = "T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS"
+
+
 def t2_t10(check, tmp, st):
+    import frozen_store as FS                                   # risk2 live build: precondition of T2 (referee M1, M2)
     if st is None:
-        check("T2 SKIP (no frozen inputs)", True)
+        if FS.gate(check, T2_NAME, FS.status(CACHE)):           # no cache: ABSENT -> NOT RUN (never a silent SKIP)
+            check(T2_NAME + " [store CORRECT but T1 found no frozen inputs]", False)
         check("T10 SKIP (no frozen inputs)", True)
         return
     from tools.gm_live import live as L
@@ -195,14 +200,10 @@ def t2_t10(check, tmp, st):
     mx = max(v["maxdiff"] for v in g["pos"]["fields"].values())
     for x in L.gate_lines(g):
         print("    T2: " + x)
-    import frozen_store as FS                                   # risk2 live build, part E: precondition of T2
-    fs = FS.status(CACHE)
-    if fs["ok"]:
-        check("T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS",
-              g["ok"] and mx < 0.00005 and all(v["over"] == 0 for v in g["pos"]["fields"].values()), "%.5f" % mx)
-    else:                                                        # the gate lines above stay printed, never judged
-        FS.not_run("T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS",
-                   "%s; largest difference here %.5f, gate %s" % (FS.why(fs), mx, "PASS" if g["ok"] else "FAIL"))
+    fs = FS.status(CACHE)                                       # ABSENT -> NOT RUN, WRONG -> FAIL, CORRECT -> assert
+    if FS.gate(check, T2_NAME, fs):
+        check(T2_NAME, g["ok"] and mx < 0.00005 and all(v["over"] == 0 for v in g["pos"]["fields"].values()),
+              "%.5f" % mx)
     end = P_(ST.HIST_END)
     A, B = off["R"].loc[:end], on["R"].loc[:end]
     same_R = A.shape == B.shape and ((A.isna() == B.isna()).all().all()) and ((A == B) | A.isna()).all().all()
@@ -834,5 +835,6 @@ if __name__ == "__main__":
             fails.append(name)
     run(_check)
     import frozen_store as FS
-    print(("GM STORE SMOKE OK" if not fails else "GM STORE SMOKE FAILED: %d" % len(fails)) + FS.summary_suffix())
+    print(FS.final_line(fails).replace("ALL TESTS PASSED", "GM STORE SMOKE OK", 1) if not fails else
+          "GM STORE SMOKE FAILED: %d" % len(fails) + FS.summary_suffix())
     sys.exit(1 if fails else 0)

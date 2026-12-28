@@ -1345,6 +1345,5 @@ if _FS.NOT_RUN:
     print("\nNot run (need the frozen input store, which only the user's PC holds):")
     for _n in _FS.NOT_RUN:
         print("  " + _FS.PREFIX + _n)
-print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}"
-      + _FS.summary_suffix())
+print("\n" + _FS.final_line(failures))   # 'ALL TESTS PASSED' only with no failure (tested: gm_record_risk2_smoke)
 sys.exit(1 if failures else 0)

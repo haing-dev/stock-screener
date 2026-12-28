@@ -409,46 +409,112 @@ def part_health(check):
           src.count("flags.append(gate_r_flag(k, g))") == 1)
 
 
-def part_frozen(check):
-    """tests/frozen_store.py: the precondition of the checks that need the frozen input store."""
-    import tempfile
+def invented_store(d, n_exact=5, n_conv=17):
+    """An invented frozen store laid out as frozen_store reads it: <d>/cache/macro/raw/... and
+    <d>/cache/macro/gm_free_inputs.zip. -> (raw, rows (the invented manifest), freeze digest, zm)."""
     import hashlib
+    import json
+    import zipfile
     import frozen_store as FS
-    d = tempfile.mkdtemp(prefix="fs_")
-    os.makedirs(os.path.join(d, "research"))
-    files = {"A.csv": b"a\n", "research/B.csv": b"b\n", "research/C.csv": b"c\n"}
-    for n, b in files.items():
-        open(os.path.join(d, *n.split("/")), "wb").write(b)
-    rows = [(n, hashlib.sha256(b).hexdigest()) for n, b in files.items()]
-    keep = FS.manifest
-    FS.manifest = lambda: list(rows)
-    try:
-        ok = FS.status(d)
-        open(os.path.join(d, "research", "C.csv"), "wb").write(b"changed\n")
-        dif = FS.status(d)
-        os.remove(os.path.join(d, "A.csv"))
-        mis = FS.status(d)
-    finally:
-        FS.manifest = keep
-    check("frozen store: ok only when every manifest file is present with its sha256 (3 of 3); one changed file or one "
-          "missing file -> not ok, counted and named",
-          ok["ok"] and ok["exact"] == 3 and not dif["ok"] and dif["differ"] == 1 and dif["differ_names"] ==
-          ["research/C.csv"] and not mis["ok"] and mis["missing"] == 1 and mis["missing_names"] == ["A.csv"] and
-          "2 of 3" in FS.why(dif))
-    empty = FS.status(tempfile.mkdtemp())
-    check("frozen store: the registered manifest (239 lines, sha256 ce51b176...) is read; an empty folder -> 239 missing",
-          len(FS.manifest()) == 239 and not empty["ok"] and empty["missing"] == 239 and empty["total"] == 239)
-    n0 = list(FS.NOT_RUN)
+    raw = os.path.join(d, "cache", "macro", "raw")
+    os.makedirs(os.path.join(raw, "research"))
+    rows, zm = [], {"files": {}, "converted": []}
+    for i in range(n_exact):
+        rel = ("research/E%d.csv" if i % 2 else "E%d.csv") % i
+        b = ("exact %d\n" % i).encode()
+        open(os.path.join(raw, *rel.split("/")), "wb").write(b)
+        h = hashlib.sha256(b).hexdigest()
+        rows.append((rel, h))
+        zm["files"][FS.zrel(rel)] = {"original_sha256": h, "sha256": h}
+    for i in range(n_conv):
+        rel = "research/X%d.xls" % i
+        orig, shipped = ("xls %d\n" % i).encode(), ("xlsx content %d\n" % i).encode()
+        open(os.path.join(raw, *rel.split("/")), "wb").write(shipped)
+        rows.append((rel, hashlib.sha256(orig).hexdigest()))
+        zm["files"][FS.zrel(rel)] = {"original_sha256": hashlib.sha256(orig).hexdigest(),
+                                     "sha256": hashlib.sha256(shipped).hexdigest(), "converted": True}
+        zm["converted"].append(FS.zrel(rel))
+    with zipfile.ZipFile(os.path.join(d, "cache", "macro", FS.ZIP_NAME), "w") as z:
+        z.writestr("inputs_manifest.json", json.dumps(zm))
+    return raw, rows, FS.original_digest(zm), zm
+
+
+def part_frozen(check):
+    """tests/frozen_store.py: the three states of the frozen input store (referee M1), the gate, the final line (M2)."""
+    import tempfile
+    import json
+    import zipfile
     import io
     import contextlib
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        FS.not_run("X", "why")
-    one = FS.summary_suffix()
-    FS.NOT_RUN[:] = n0
-    check("frozen store: NOT RUN prints one loud line with the check and the reason and is counted apart (summary "
-          "suffix)", buf.getvalue().strip() == "NOT RUN (needs the frozen input store): X (why)" and
-          ("(%d check" % (len(n0) + 1)) in one and "not run: need the frozen input store" in one)
+    import frozen_store as FS
+    keep = FS.manifest
+
+    def fresh():
+        d = tempfile.mkdtemp(prefix="fs_")
+        raw, rows, dig, zm = invented_store(d)
+        FS.manifest = lambda: list(rows)
+        return d, raw, dig, zm
+    try:
+        d, raw, dig, zm = fresh()
+        ok = FS.status(raw, freeze_digest=dig)
+        check("frozen store CORRECT: 5 exact + 17 converted by record (zip found, digest and file list as registered) "
+              "-> the check runs", ok["state"] == FS.CORRECT and ok["ok"] and ok["exact"] == 5 and
+              ok["converted"] == 17 and ok["differ"] == 0 and ok["missing"] == 0, ok["why"])
+        bad_d = FS.status(raw, freeze_digest="0" * 64)
+        open(os.path.join(raw, "research", "E1.csv"), "wb").write(b"changed\n")
+        dif = FS.status(raw, freeze_digest=dig)
+        check("frozen store WRONG: a digest other than the freeze record's, or one exact file changed -> WRONG (a FAIL, "
+              "never NOT RUN), counted and named", bad_d["state"] == FS.WRONG and not bad_d["digest_ok"] and
+              dif["state"] == FS.WRONG and dif["differ"] == 1 and dif["differ_names"] == ["research/E1.csv"])
+        d, raw, dig, zm = fresh()
+        zm2 = dict(zm, converted=[c for c in zm["converted"] if not c.endswith("X3.xls")])
+        with zipfile.ZipFile(os.path.join(d, "cache", "macro", FS.ZIP_NAME), "w") as z:
+            z.writestr("inputs_manifest.json", json.dumps(zm2))
+        nolist = FS.status(raw, freeze_digest=dig)
+        d, raw, dig, zm = fresh()
+        open(os.path.join(raw, "research", "X5.xls"), "wb").write(b"other bytes\n")
+        badconv = FS.status(raw, freeze_digest=dig)
+        check("frozen store WRONG: an .xls whose bytes differ and that the zip does not list as converted, or whose "
+              "bytes are not the zip's recorded sha256 -> WRONG",
+              nolist["state"] == FS.WRONG and nolist["converted"] == 16 and badconv["state"] == FS.WRONG and
+              badconv["differ_names"] == ["research/X5.xls"])
+        d, raw, dig, zm = fresh()
+        os.remove(os.path.join(raw, "E0.csv"))
+        mis = FS.status(raw, freeze_digest=dig)
+        d, raw, dig, zm = fresh()
+        os.remove(os.path.join(d, "cache", "macro", FS.ZIP_NAME))
+        nozip = FS.status(raw, freeze_digest=dig)
+        check("frozen store ABSENT: one of the files missing, or no zip -> ABSENT (NOT RUN) with the counts",
+              mis["state"] == FS.ABSENT and mis["missing_names"] == ["E0.csv"] and nozip["state"] == FS.ABSENT and
+              nozip["zip"] == "not found" and nozip["differ"] == 17 and "5 exact + 0 converted" in
+              nozip["why"])
+        n0 = list(FS.NOT_RUN)
+        got = []
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            g_ok = FS.gate(lambda n, c, dt="": got.append((n, c)), "X", ok)
+            g_ab = FS.gate(lambda n, c, dt="": got.append((n, c)), "Y", mis)
+            g_wr = FS.gate(lambda n, c, dt="": got.append((n, c)), "Z", dif)
+        added = FS.NOT_RUN[len(n0):]
+        FS.NOT_RUN[:] = n0
+        check("frozen store gate: CORRECT -> run (True, nothing printed); ABSENT -> one loud NOT RUN line, counted; "
+              "WRONG -> one FAIL through check(), not counted as NOT RUN",
+              g_ok and not g_ab and not g_wr and added == ["Y"] and got == [("Z [frozen input store present but WRONG]",
+                                                                            False)] and
+              buf.getvalue().strip().startswith("NOT RUN (needs the frozen input store): Y (zip found;"))
+    finally:
+        FS.manifest = keep
+    empty = FS.status(tempfile.mkdtemp())
+    check("frozen store: the registered manifest (239 lines, sha256 ce51b176...) is read; an empty folder -> ABSENT, 239 "
+          "missing, zip not found", len(FS.manifest()) == 239 and empty["state"] == FS.ABSENT and
+          empty["missing"] == 239 and empty["zip"] == "not found")
+    check("final line (run_tests.py): 'ALL TESTS PASSED' / 'ALL TESTS PASSED (2 checks not run: ...)' / 'k FAILED: ... "
+          "(n not run)' -- a failure with NOT RUN present never prints ALL TESTS PASSED",
+          FS.final_line([], []) == "ALL TESTS PASSED" and
+          FS.final_line([], ["a", "b"]) == "ALL TESTS PASSED (2 checks not run: need the frozen input store)" and
+          FS.final_line(["x"], ["a"]) == "1 FAILED: x (1 check not run: need the frozen input store)" and
+          FS.final_line(["x", "y"], []) == "2 FAILED: x, y" and
+          "print(\"\\n\" + _FS.final_line(failures))" in open(os.path.join(ROOT, "tests", "run_tests.py")).read())
 
 
 def run(check):
