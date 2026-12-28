@@ -716,6 +716,27 @@ def _tree(d):
     return out
 
 
+def _base_tools(tree):
+    """risk2 live build: the record's tool strings of this tree read back to those of BASE_COMMIT (the line 'risk2'
+    raised the last number of each: gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4); nothing else is changed."""
+    import re
+    from tools.gm_live import record as RC
+    src = subprocess.run(["git", "-C", ROOT, "show", BASE_COMMIT + ":tools/gm_live/record.py"], capture_output=True,
+                         text=True).stdout
+    pairs = []
+    for k in ("D6_VERSION", "D5_VERSION", "D4_VERSION", "VERSION"):
+        m = re.search(r'^%s = "([^"]+)"' % k, src, re.M)
+        if m and getattr(RC, k, None) and getattr(RC, k) != m.group(1):
+            pairs.append((getattr(RC, k), m.group(1)))
+    out = {}
+    for n, t in tree.items():
+        if isinstance(t, str):
+            for a, b in pairs:
+                t = t.replace(a, b)
+        out[n] = t
+    return out
+
+
 def _sub(cwd, argv, log, splice="keep"):
     """record.py in a subprocess; splice (unless "keep") = a test value of d6.SPLICE_M set in-process, None included
     (code check M3: a non-dry --d6 run needs it; the repo's constant is not changed by the tests)."""
@@ -763,14 +784,19 @@ def record_runs(check, tmp):
                    capture_output=True)
     try:
         common = ["--today", "2026-12-11", "--run-id", "t", "--d5"]
+        # risk2 live build (gm/CHANGES.md risk2 entry item 9): the base commit has no line 'risk2', so the new runs of R1,
+        # R2 and R4 leave it out (--no-risk2; its own identity test is tests/gm_record_risk2_identity.py) and the tool
+        # strings, whose last number the line raised, are read back to the base commit's before the comparison
+        n2 = ["--no-risk2"]
         outs = {}
         for tag, cwd in (("old", wt), ("new", ROOT)):
             raw = GS._copy(world, os.path.join(tmp, "raw_" + tag))
             st = GS._copy(st0, os.path.join(tmp, "st_" + tag))
             out = os.path.join(tmp, "out_" + tag)
-            rc, _txt = _sub(cwd, [out, "--raw", raw, "--store", st] + common, os.path.join(tmp, tag + ".log"))
+            rc, _txt = _sub(cwd, [out, "--raw", raw, "--store", st] + common + (n2 if tag == "new" else []),
+                            os.path.join(tmp, tag + ".log"))
             outs[tag] = (rc, out, raw, st)
-        ta, tb = _tree(outs["old"][1]), _tree(outs["new"][1])
+        ta, tb = _tree(outs["old"][1]), _base_tools(_tree(outs["new"][1]))
         diff = sorted(k for k in set(ta) | set(tb) if ta.get(k) != tb.get(k))
         rta, rtb = _tree(outs["old"][2]), _tree(outs["new"][2])
         rdiff = sorted(k for k in set(rta) | set(rtb) if rta.get(k) != rtb.get(k))
@@ -790,7 +816,7 @@ def record_runs(check, tmp):
         os.makedirs(out)
         rc, txt = _sub(ROOT, [out, "--raw", raw, "--store", st, "--ledger", os.path.join(led, "ledger.csv.gz"),
                               "--returns", os.path.join(led, "returns.csv"), "--lines", os.path.join(led, "lines.json"),
-                              "--d6", "--d6-latest", lj] + common, os.path.join(tmp, "d6.log"), splice="2026-12")
+                              "--d6", "--d6-latest", lj] + common + n2, os.path.join(tmp, "d6.log"), splice="2026-12")
         rows_old = open(os.path.join(led, "returns.csv")).read()
         rows_new = open(os.path.join(out, "returns.csv")).read() if os.path.exists(os.path.join(out, "returns.csv")) \
             else ""
@@ -821,7 +847,7 @@ def record_runs(check, tmp):
         outd = os.path.join(tmp, "out_dry")
         rc, txt = _sub(ROOT, [outd, "--raw", raw, "--store", st, "--ledger", os.path.join(led, "ledger.csv.gz"),
                               "--returns", os.path.join(led, "returns.csv"), "--d6", "--d6-latest", lj, "--dry-run"] +
-                       common, os.path.join(tmp, "dry.log"), splice=None)
+                       common + n2, os.path.join(tmp, "dry.log"), splice=None)
         would = open(os.path.join(outd, "d6_would_store.csv")).read().splitlines() if os.path.exists(
             os.path.join(outd, "d6_would_store.csv")) else []
         repd = open(os.path.join(outd, "d6_report.txt")).read() if os.path.exists(os.path.join(outd, "d6_report.txt")) \
@@ -880,7 +906,7 @@ def record_runs(check, tmp):
         stf = GS._copy(st0, os.path.join(tmp, "st_gfail"))
         sbf = GS.tree_sha(stf)
         outf = os.path.join(tmp, "out_gfail")
-        rc, txt = _sub(ROOT, [outf, "--raw", rawf, "--store", stf, "--d6", "--d6-latest", lj, "--no-risk"] + common,
+        rc, txt = _sub(ROOT, [outf, "--raw", rawf, "--store", stf, "--d6", "--d6-latest", lj, "--no-risk"] + common + n2,
                        os.path.join(tmp, "gfail.log"), splice="2026-12")
         stf_txt = open(os.path.join(outf, "status.md")).read() if os.path.exists(os.path.join(outf, "status.md")) else ""
         print("    R4: %.0f s | exit %s | d4_append %s | d6_append %s" % (
