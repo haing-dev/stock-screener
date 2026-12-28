@@ -49,7 +49,7 @@ from tools.gm_live import rates as RT  # noqa: E402
 VERSION = "gm_d6-1.0.1"   # 1.0.1: code check CHECK_D6_CODE.md S5 (live_guard), S6 (append before STORE_FROM)
 SOURCE = "Bank of England, yield curve data (OIS / SONIA spot curve, short end, 3 months)"   # referee S3
 M_FLOOR = "2026-12"             # item 9 (b): never earlier than 2026-12
-SPLICE_M = None                 # item 9 (b): set ONLY by the commit that switches D6 on (item 11 (f)), to
+SPLICE_M = "2026-12"            # item 9 (b): set ONLY by the commit that switches D6 on (item 11 (f)), to
 #                                 m_rule(latest.json decision_month on gm-live-record at that commit); never changed after
 STORE_FROM = "2026-02"          # item 9 (c): settled months from 2026-02 on
 STORE_FILE = "rates/boe_ois3m_GB.csv"   # item 9 (c): on branch gm-price-store, outside D4's 78-file manifest

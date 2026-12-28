@@ -15,7 +15,7 @@ Cheap (seconds):
       (exit 0, not a code fault); an exception in the repo's code and a contradiction with the parse report = CODE
       FAULT (exit 1, status.md still written); the latest file failing alone; mode "check" untouched
   K4  M (item 9 (b)) at several switch-on states; SPLICE_M fixed wins over a later latest.json; unset without a latest.json
-      refuses; SPLICE_M is None in this build (not switched on)
+      refuses; SPLICE_M = 2026-12 since the switch-on of 2026-12-28
   K5  store (item 9 (c)): append-only, a stored month never replaced; SETTLED (archive, or the daily workbook holding a
       date in the month and one on or after f(m + 1)); unsettled months used, not stored; a differing fetched value
       printed and not used; more than half differing = unreadable (nothing used or stored); exactly half = readable;
@@ -375,7 +375,8 @@ def k4(check, tmp):
           "refused: unset without latest.json, a fixed month before 2026-12 or not a month",
           m1[0] == "2026-12" and m1[1].startswith("provisional") and m2[0] == "2026-12" and m2[1].startswith("fixed")
           and m3[0] == "2027-05" and refused == [None, "2026-10", "26-12"], (m1, m2, m3, refused))
-    check("K4 this build does not switch D6 on: SPLICE_M is None", D6.SPLICE_M is None)
+    check("K4 switched on 2026-12-28 (item 11 (f)): SPLICE_M = 2026-12 = m_rule of the latest published decision "
+          "(2026-11) at the switch-on commit", D6.SPLICE_M == "2026-12")
 
 
 # =====================================================================================================================
@@ -633,10 +634,13 @@ def k9(check):
     # entry item 11 (e), 2026-12-28: for the dry run the .d6 draft of gm_live_d4_dry.yml replaced the live copy
     dry_live = ".github/workflows/gm_live_d4_dry.yml"
     dry_draft = sha(os.path.join(ROOT, "tools", "gm_live", "workflows", "gm_live_d4_dry.yml.d6"))
-    exp = dict(WF_SHA, **{dry_live: dry_draft})
-    check("K9 the three copies of gm_live.yml and of gm_week.yml are unchanged by the D6 build (sha256 of 2026-12-22); "
-          "gm_live_d4_dry.yml = its .d6 draft byte for byte (dry run of item 11 (e))", wf == exp,
-          {k: v[:12] for k, v in wf.items() if v != exp[k]})
+    # entry item 11 (f), switch-on 2026-12-28: each live copy = its .d6 draft byte for byte (WF_SHA = the files before)
+    exp = {k: sha(os.path.join(ROOT, "tools", "gm_live", "workflows",
+                               ("gm_week" if "gm_week" in k else "gm_live") + ".yml.d6")) for k in WF_SHA}
+    exp[dry_live] = dry_draft
+    check("K9 after switch-on (item 11 (f)): the three copies of gm_live.yml and of gm_week.yml = their .d6 drafts byte "
+          "for byte, none is the file of 2026-12-22 any more; gm_live_d4_dry.yml = its .d6 draft", wf == exp and
+          all(wf[k] != WF_SHA[k] for k in WF_SHA), {k: v[:12] for k, v in wf.items() if v != exp[k]})
     pairs = (("gm_live.yml.d6", ".github/workflows/gm_live.yml"), ("gm_week.yml.d6", ".github/workflows/gm_week.yml"),
              ("gm_live_d4_dry.yml.d6", ".github/workflows/gm_live_d4_dry.yml"))
     res = []

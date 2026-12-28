@@ -1,0 +1,12 @@
+## UK 3-month rate (data entry D6, gm_d6-1.0.1)
+source: Bank of England, yield curve data (OIS / SONIA spot curve, short end, 3 months); M = 2026-12 (provisional: SPLICE_M unset, by the rule from latest.json; latest decision read 2026-11)
+archive zip: OIS month end data_2016 to 2024.xlsx | sheet 3. spot, short end | maturity row 4, column 4 | 108 days, 2016-01-31..2024-12-31
+archive zip: OIS month end data_2025 to present.xlsx | sheet 3. spot, short end | maturity row 4, column 4 | 23 days, 2025-01-31..2026-11-30
+archive zip: OIS month end data_2009 to 2015.xlsx | no 'spot, short end' sheet
+latest zip: OIS daily data current month.xlsx | sheet 3. spot, short end | maturity row 4, column 4 | 13 days, 2026-12-01..2026-12-17
+months read 132 (2016-01..2026-12); stored months 0 (store file rates/boe_ois3m_GB.csv); stored months in the fetch 0, differing by more than 0.005 point 0 -> readable
+settled months from 2026-02: 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10, 2026-11
+months that would be stored (dry run): 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10, 2026-11
+rate months >= M spliced into gm.panel.rate3m('GB'): 2026-12 4.081967955494075
+months under the fallback (per month, item 9 (e)): none
+also moved by this rate (item 9 (g)): the excess returns of fx_gbp, bd_gb_10y, st_gb_5y, eq_gb_ftse; GB bond carry, GBP currency carry, eq_gb_ftse dividend-yield carry; the UK monetary theme of Economic trend

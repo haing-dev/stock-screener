@@ -299,6 +299,35 @@ UTC), word for word: "ok continue, let me know what's the latest on being able t
 educated guess about how the market will look like in 6-12 months". THE LEAD'S READING, not a referee's: "ok" answers
 the question and is her yes. She is told of this reading in the same reply and that a word from her before the first
 live run under D6 (2027-01-04) takes the switch-on back with nothing on the record changed.
+RESULT R4 (2026-12-28, the dry run of item 11 (e) and the switch-on of item 11 (f)). DRY RUN: run 52231609697 (by hand,
+on commit a70d124, gm_live-2.6.1-d4 with --store --d5 --d6 --d6-latest --dry-run; .github/workflows/gm_live_d4_dry.yml =
+its .d6 draft; copies of its status, D6 report and store list in docs/research/global_macro/d6_build/
+dry_run_52231609697/): Result PASS (positions gate PASS, largest difference 0.0016; GATE R PASS for all lines); M =
+2026-12 (provisional, by the rule from the latest decision 2026-11); months read 132 (2016-01..2026-12); settled months
+that would be stored 2026-02..2026-11 (ten); rate months >= M spliced: 2026-12 = 4.081968 (to 17 Dec); months under
+the fallback: none; the fetch readable; the D5 table complete for 2026-10 and 2026-11. PUBLISHED ROWS: the run would
+restate decision month 2026-11 and six return rows of earning month 2026-11 (book +1.08% -> +1.13%, base +0.42% ->
++0.49%, trend +1.43% -> +1.45%, carry -0.08% -> -0.06%, econ -0.24% -> -0.15%, value +0.59% -> +0.60%). NOT D6'S:
+comparison run 52234412821, the same workflow WITHOUT --d6 (the file before a70d124, started from branch
+agents/d6-dry-compare at 7c53011, 20 minutes later; status copy in d6_build/compare_run_52234412821_without_d6/),
+would restate the same month with the same figures: its returns section is identical line for line and its positions
+table differs only in the count of raw files (895 against 897: the Bank's two zips). So the rows changed by D6: none;
+the restatement comes from free downloads that changed after the run of 2026-12-13 (cause not traced here; the next
+monthly run would record it with or without D6). SWITCH-ON (this commit, "[skip actions]", on a Monday with no
+scheduled gm_live or gm_week run): SPLICE_M = "2026-12" in tools/gm_live/d6.py (`python -m tools.gm_live.d6 m-rule` on
+gm-live-record's latest.json: latest decision month 2026-11 -> M = 2026-12); gm_live.yml.d6 over the three copies of
+gm_live.yml and gm_week.yml.d6 over the three copies of gm_week.yml, byte for byte (sha256 9c0a150b... and
+e004c0d6...; their header comment still reads as a draft's: left as checked); tests/gm_d6_smoke.py K4 and K9 moved to
+the new state; gm_site/web/record.html states 15. Tests on the switch-on tree: tests/run_tests.py, run once on the tree as
+switched on (before this paragraph and the evidence copies were added; 1 h 40 min): 1,370 ok, 2 failed = the two known
+cache-dependent checks, gm_store_smoke T2 and gm_sources_smoke T9, which fail the same way on main without D6 (R1's
+added line). So NOT "ALL TESTS PASSED" as item 11 (f) words it: recorded as a departure; no check that reads D6 fails
+(tests/gm_d6_smoke.py inside the suite: all PASS).
+RUNNING COUNT of rule changes made after a result: 14 -> 15 (item 13: the definition clause; the user's yes = R3). In
+force from the next run of gm_live.yml (2027-01-04) and of gm_week.yml (2026-12-29); the first live run's id and
+statuses are appended below when it has run. IN PLAIN WORDS: from January the UK's short-term interest rate comes from
+the Bank of England, so the three UK markets stay in the book; the test run showed that this changes none of the
+figures already on the record.
 
 ## risk version gm-3.1.0-risk2: F1 and F3 without the cost ceiling, a second shadow line (proposed 2026-12-21 by the session lead, docs/research/weakness_check/checks/PROPOSAL_RISK2_NO_CEILING.md; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_RISK2_NO_CEILING.md; registered BEFORE any code and before any number of this version; NOT IN FORCE until item 9 is done)
 Why. The risk package gm-3.0.0-risk (entry "risk candidate gm-3.0.0-risk", 2026-12-10) held its three risk checks and

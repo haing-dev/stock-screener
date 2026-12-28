@@ -1,3 +1,8 @@
+# D6 DRAFT (gm/CHANGES.md data entry D6, registered 2026-12-22 in 6cd2b93): NOT switched on. At switch-on (item 11 (f),
+# D6 only after the check's PASS, the user's yes and the dry run of item 11 (e)) this file replaces the three identical
+# D6 copies of gm_week.yml; SPLICE_M is then set in tools/gm_live/d6.py (week.py --d6 reads the store and the fetch, never
+# D6 appends). Every line that D6 adds ends in "# D6" or starts with "# D6"; the only other change is the D6 flag on the
+# D6 run line (tests/gm_d6_smoke.py: this file without them = the live copy).
 # Data entry D4 item 9 / M10 (gm/CHANGES.md first entry): switched on 2026-12-12 after CHECK_D4_CODE.md and its recheck (dry runs 48948650148 and 48963177049).
 # Reads the price store (branch gm-price-store) read only; NEVER writes to it. Three identical copies, keep them
 # in step: .github/workflows/gm_week.yml (the one that runs), tools/gm_live/gm_week.yml.draft and
@@ -62,6 +67,10 @@ jobs:
         continue-on-error: true
         run: python -c "from tools.gm_live import rates as R; print(R.fetch_live('cache/macro/raw/research', ('EZ',)))"
 
+      - name: Bank of England yield-curve zips (data entry D6 item 9 (d); a failed download keeps the old file)  # D6
+        continue-on-error: true  # D6
+        run: python -m tools.gm_live.d6 fetch cache/macro/raw  # D6
+  # D6
       - name: Previous estimate (branch gm-live-week, if it exists)
         run: |
           mkdir -p week_out
@@ -80,7 +89,7 @@ jobs:
         run: |
           set -o pipefail
           ARGS=""; [ -f prev_week.json ] && ARGS="--prev prev_week.json"
-          python -m tools.gm_live.week week_out --raw cache/macro/raw --store store --fresh-dir week_fresh $ARGS 2>&1 | tee week_out/run.log
+          python -m tools.gm_live.week week_out --raw cache/macro/raw --store store --d6 --fresh-dir week_fresh $ARGS 2>&1 | tee week_out/run.log
 
       - name: Publish (branch gm-live-week, force-pushed; estimates only)
         if: success()
