@@ -207,7 +207,7 @@ for mode, why in (("othermodel", "the main model is not the model asked for"), (
                   ("outrange", "a number is out of its range")):
     stub(mode=mode)
     ln, rc = tm.calls_cmd("name", "opus45", 5, sample=True)
-    check("invalid replies (%s) are not stored" % mode, rc == 0 and not tm.open_store().listdir("chain/2025-09-30/name/opus45/out")
+    check("invalid replies (%s) are not stored, and the step says it is not complete" % mode, rc == 2 and not tm.open_store().listdir("chain/2025-09-30/name/opus45/out")
           and any(why in x for x in ln), ln[-4:])
 stub()
 ln, rc = tm.calls_cmd("name", "haiku45", 5)
@@ -283,6 +283,14 @@ k = key.decrypt(base64.b64decode(blob["key"]), padding.OAEP(mgf=padding.MGF1(has
 back = json.loads(AESGCM(k).decrypt(base64.b64decode(blob["nonce"]), base64.b64decode(blob["body"]), None))
 rep = open(os.path.join(out_dir, "names_report.bin")).read()
 check("the names report is sealed", back["rows"][0]["nm"] == "Old Name 1" and "Old Name" not in rep and "Later Name" not in rep and json.loads(rep)["v"] == 1)
+
+ln, rc = tm.chain_cmd("name:opus46:sample,score:memory", 5, out_dir)
+check("a chain runs its steps in order and keeps each score's report", rc == 0 and any(x == "=== score:memory ===" for x in ln)
+      and os.path.exists(os.path.join(out_dir, "score_memory", "names_report.bin")) and any("still to do (run the step again): 0" in x for x in ln))
+stub(mode="badjson")
+ln, rc = tm.chain_cmd("name:opus45,score:memory", 5, out_dir)
+check("a chain ends at a calls step that is not complete", rc == 2 and not any(x == "=== score:memory ===" for x in ln) and "the chain ends here" in ln[-1])
+stub()
 
 # a world without any relation: nothing may be called shown
 write_returns(null=True)

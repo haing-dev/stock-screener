@@ -34,8 +34,12 @@ on:
         description: "score: memory, d1 or full"
         required: false
         default: "memory"
+      plan:
+        description: "chain: steps in a row, e.g. name:opus46:sample,name:sonnet55,score:memory,doc:haiku45,score:d1"
+        required: false
+        default: ""
       budget:
-        description: "minutes of calls in this run"
+        description: "minutes of calls in this run (chain: per calls step)"
         required: false
         default: "200"
 concurrency:
@@ -59,6 +63,7 @@ jobs:
       SAMPLE: ${{ github.event.inputs.sample }}
       PART: ${{ github.event.inputs.part }}
       BUDGET: ${{ github.event.inputs.budget }}
+      PLAN: ${{ github.event.inputs.plan }}
       TM_STORE: ${{ github.workspace }}/tm_store
       TM_SEC_CACHE: ${{ github.workspace }}/cache/tm
     steps:
@@ -92,7 +97,7 @@ jobs:
           restore-keys: |
             tri-v1-
       - name: Restore and keep the SEC cache of this workflow
-        if: env.STEP == 'calls' || env.STEP == 'score'
+        if: env.STEP == 'calls' || env.STEP == 'score' || env.STEP == 'chain'
         uses: actions/cache@v4
         with:
           path: cache/tm
@@ -120,6 +125,7 @@ jobs:
           if [ -n "$READER" ]; then ARGS="$ARGS --reader $READER"; fi
           if [ "$SAMPLE" = "yes" ]; then ARGS="$ARGS --sample"; fi
           if [ "$SAMPLE" = "short" ]; then ARGS="$ARGS --short"; fi
+          if [ -n "$PLAN" ]; then ARGS="$ARGS --plan $PLAN"; fi
           # the step runs in the background; every three minutes the tail of its counts-only output goes to tm-status
           python tools/equity/timemachine/tm.py $ARGS > tm_raw.log 2>&1 &
           PID=$!
@@ -129,7 +135,7 @@ jobs:
             if [ $((N % 9)) -eq 0 ]; then
               rm -rf /tmp/tmp_s && mkdir -p /tmp/tmp_s
               { echo "# Time-machine run ${{ github.run_id }}: $STEP ${ARM:-} ${READER:-} ${SAMPLE:-} RUNNING, $(date -u '+%F %H:%M UTC')"; echo '```';
-                sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log | tail -n 6 | cut -c1-300; echo '```'; } > /tmp/tmp_s/status.md
+                sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log | tail -n 60 | cut -c1-400; echo '```'; } > /tmp/tmp_s/status.md
               ( cd /tmp/tmp_s && git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m progress \
                 && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tm-status:tm-status ) || true
             fi
@@ -147,7 +153,7 @@ jobs:
           { echo "# Time-machine run ${{ github.run_id }} attempt ${{ github.run_attempt }}: $STEP ${ARM:-} ${READER:-} ${SAMPLE:+sample} ${PART:-}"; echo "finished $(date -u '+%F %H:%M UTC'), code $(git rev-parse --short HEAD)"; echo '```';
             { cat tm_setup.log tm_out/status.md 2>/dev/null || true; } | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```'; } > "$RUNNER_TEMP/status.md"
           cp "$RUNNER_TEMP/status.md" "tm_store/status/${TAG}.md"
-          if [ -f tm_out/names_report.bin ]; then cp tm_out/names_report.bin "tm_store/reports/${TAG}.bin"; fi
+          for f in $(find tm_out -name names_report.bin 2>/dev/null); do cp "$f" "tm_store/reports/${TAG}_$(basename "$(dirname "$f")").bin"; done
           cd tm_store
           git add -A
           git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m "tm $STEP ${ARM:-} ${READER:-} ${PART:-} run ${{ github.run_id }}"

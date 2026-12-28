@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.2"
+VERSION = "tm-1.0.3"
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -658,9 +658,36 @@ def calls_cmd(arm, reader, budget_min, sample=False, short=False, log=print):
               "invalid replies by reason: %s" % json.dumps(state["reasons"], sort_keys=True),
               "tokens in %d, out %d" % (state["tin"], state["tout"]),
               "replies stored for this arm and reader in all: %d" % len(store.listdir("chain/%s/%s/%s/out" % (T1, arm, reader)))]
+    if arm == "analyst":
+        left = ANALYST_RUNS - len(store.listdir("chain/%s/%s/%s/out" % (T1, arm, reader)))
+    else:
+        left = len([r for r in rows if not store.exists(out_rel(arm, reader, r["cik"]))]) - sum(nofile.values()) - state["failed"]
+    lines.append("still to do (run the step again): %d" % max(0, left))
     if state["stop"]:
         lines.append("STOPPED: %s" % state["stop"])
-    return lines, (1 if state["stop"] else 0)
+    many = state["failed"] > max(3, 0.02 * len(files))          # a chain does not go on past an arm with many failures
+    return lines, (1 if state["stop"] else 2 if left > 0 or many else 0)
+
+
+def chain_cmd(plan, budget_min, out_dir):
+    """Several steps in a row, in the order given: 'name:opus46:sample,name:sonnet55,score:memory,doc:haiku45,score:d1'.
+    A calls step that is not complete, or a step that stops, ends the chain there."""
+    lines, rc = [], 0
+    for item in [x.strip() for x in plan.split(",") if x.strip()]:
+        parts = item.split(":")
+        if parts[0] == "score":
+            sub = os.path.join(out_dir, "score_" + parts[1])
+            os.makedirs(sub, exist_ok=True)
+            got, rc = score_cmd(parts[1], sub)
+        else:
+            got, rc = calls_cmd(parts[0], parts[1], budget_min, sample="sample" in parts[2:], short="short" in parts[2:])
+        got = ["", "=== %s ===" % item] + got
+        print("\n".join(got), flush=True)
+        lines += got
+        if rc:
+            lines.append("the chain ends here (step not complete or stopped)")
+            break
+    return lines, rc
 
 
 # ----------------------------------------------------------------------------------------- count and model check
@@ -1072,7 +1099,8 @@ def score_cmd(part, out_dir):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("count", "models", "calls", "score"))
+    ap.add_argument("step", choices=("count", "models", "calls", "score", "chain"))
+    ap.add_argument("--plan", default="")
     ap.add_argument("--arm", choices=tuple(ARMS))
     ap.add_argument("--reader", choices=tuple(READERS))
     ap.add_argument("--sample", action="store_true")
@@ -1094,6 +1122,8 @@ def main(argv=None):
             if (a.arm == "analyst" and a.reader != D2_READER) or (a.arm == "doc" and a.reader not in (D1_READER, D2_READER)):
                 raise SystemExit("this arm is read by %s" % (D2_READER if a.arm == "analyst" else "%s or %s" % (D1_READER, D2_READER)))
             lines, rc = calls_cmd(a.arm, a.reader, a.budget, sample=a.sample, short=a.short)
+        elif a.step == "chain":
+            lines, rc = chain_cmd(a.plan, a.budget, a.out)
         else:
             lines, rc = score_cmd(a.part, a.out)
     except Stop as e:
