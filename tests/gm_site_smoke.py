@@ -239,6 +239,44 @@ def _risk_line(check):
           "'tested', 'safer', 'improved', 'did what they are for'; no weekly estimate column",
           'key === "book" ? riskBlock()' in js and "k.label" in blk and "k.note" in blk and
           not any(w in blk for w in ("tested", "safer", "improved", "did what")) and "week" not in blk)
+    # the twelfth line 'risk2' (gm/CHANGES.md risk2 entry, consequence 8e and item 9; RESULT (e))
+    import re
+    k2 = LV.load_risk2()
+    txt = re.sub(r"\s+", " ", open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(B.__file__))), "gm", "CHANGES.md"), encoding="utf-8").read())
+    e = txt[txt.index("## risk version gm-3.1.0-risk2"):][:40000]
+    lab = re.search(r'e\. RISK holds and RETURN does not .*?label B: "(.*?)" The user is told', e).group(1)
+    note = re.search(r'under the sentence "(.*?)"; its worst month', e).group(1)
+    res_c = e[e.index("RESULT (c)"):e.index("RESULT (d)")]
+    m = re.search(r"RETURN n 432, dSR (-?[0-9.]+), lb95 (-?[0-9.]+), p [0-9.]+: DOES NOT HOLD", res_c)
+    check("gm_site risk2 line: the saved series 2011-01..2026-09 is loaded with its sha256 40d3bab1..., label B and the "
+          "sentence of item 9 word for word as registered; the two figures shown beside the label are RESULT (c)'s "
+          "(rounded to 3 decimals); a changed sha256 gives none",
+          k2 is not None and len(k2["net"]) == 189 and k2["months"][0] == "2011-01" and k2["months"][-1] == "2026-09"
+          and k2["label"] == lab and k2["note"] == note and k2["live_first"] == "2027-01" and m is not None and
+          k2["result"]["dsr"] == round(float(m.group(1)), 3) and k2["result"]["lb95"] == round(float(m.group(2)), 3)
+          and k2["result"]["margin"] == -0.10 and LV.load_risk2(want="0" * 64) is None and
+          k2["sha256"].startswith("40d3bab146d39a4d"))
+    i2 = js.index("function risk2Block")
+    blk2 = js[i2:js.index("/* ---- one chart", i2)].lower()
+    check("gm_site risk2 line: shown on the book page only, after the 'risk' block and only when the 'risk' block has "
+          "data (never alone); label, sentence and figures from the data; worst month and worst fall beside the "
+          "frozen book's; the two-tries rule; none of the words 'tested', 'safer', 'improved', 'did what', 'week'; "
+          "no 1975-2010 range or Sharpe word in the code",
+          'key === "book" ? riskBlock() + risk2Block() : ""' in js and "!(d.live && d.live.risk)" in blk2 and
+          "k.label" in blk2 and "k.note" in blk2 and "r.dsr" in blk2 and "r.lb95" in blk2 and "worst month" in blk2
+          and "worst fall" in blk2 and "lname.book" in blk2 and "two tries" in blk2 and
+          not any(w in blk2 for w in ("tested", "safer", "improved", "did what", "week", "1975", "sharpe")) and
+          LV.LINE_KEYS[-2:] == ("risk", "risk2"))
+    rp2 = os.path.join(tempfile.mkdtemp(), "live_returns.csv")
+    open(rp2, "w").write("month,period,line,ret,status,reason,run_utc,tool\n"
+                         "2026-11,live,book,0.01,official,,t,x\n"
+                         "2026-11,before the rules were written,risk2,0.02,official,,t,x\n"
+                         "2027-01,live,risk2,0.03,official,,t,x\n")
+    r2 = LV.load_returns(rp2)
+    check("gm_site risk2 line: the live loader accepts 'risk2' rows and keeps their period word (a ledger without "
+          "'risk2' rows is the case the build tests above)",
+          r2["lines"]["risk2"]["2026-11"][3] == "before the rules were written" and
+          r2["lines"]["risk2"]["2027-01"][3] == "live" and len(r2["lines"]["book"]["2026-11"]) == 3)
 
 
 def run(check):

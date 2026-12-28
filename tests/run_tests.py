@@ -1163,6 +1163,13 @@ print("\nStrategy record (gm_live 2.0.0, invented series)")
 import gm_record_smoke  # noqa: E402
 gm_record_smoke.run(check)
 
+# The twelfth line 'risk2' (gm/CHANGES.md "risk version gm-3.1.0-risk2", item 9; record.py gm_live-2.3.1): invented panel
+# through the real engine (the eleven lines bit-identical with 'risk2' added), GATE R pass / fail / held, first live
+# month, D5 holds, status texts, versions
+print("\nStrategy record, line 'risk2' (gm_live 2.3.1, invented data)")
+import gm_record_risk2_smoke  # noqa: E402
+gm_record_risk2_smoke.run(check)
+
 # Data entry D4 (tools/gm_live/store.py; gm/CHANGES.md first entry, referee review section 6): tests T1-T10 of the
 # append-only price store; T1, T2, T10 on the frozen inputs (one pair of engine runs; SKIP without the cache), the rest on
 # invented files
