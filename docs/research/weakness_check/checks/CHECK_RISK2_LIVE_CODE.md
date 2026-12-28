@@ -247,3 +247,123 @@ without the plant on any input that exists today (judged by reading the branch l
 4. The three failing tests were turned into "not run"; two of them can now never run anywhere, so a referee must say
    whether that meets "all tests passed with no exception" before the code goes to main.
 5. Merging it to main switches the line on, so the dry run (in the form the live run uses) must be read first.
+
+## RECHECK 2026-12-28
+
+Read: `git diff 4f38863 40224ce` (branch agents/risk2_live2, round 2 after REFEREE_RISK2_LIVE.md M1-M10). Same checker,
+same rules. Nothing pushed except this section.
+
+**VERDICT: APPROVED.** The PC job tools/bbgq/jobs/gm_frozen_checks_v1.py (sha256 5b37a003...8276) MAY BE QUEUED AS IT IS.
+The tree may go to the final full suites (M4, both input forms), the repeated dry run in the --store --d5 form (M7) and
+the merge (M8), in that order, after the PC job's report reads VERDICT PASS (M3). No MUST. Two conditions taken from
+the referee's text, not new findings: (i) M9's count 14 must reach main before the 2027-01-04 22:17 UTC run even if the
+merge waits (it is on this branch only); (ii) M10's dry-run half (the D6 switch-on's dry run shows the 'risk2'
+section) belongs to whichever of the two switch-ons lands second.
+
+### 1. M1 / M2 (three states, final line)
+- tests/frozen_store.py `status()`: ABSENT = no zip, unreadable zip / manifest, or any of the 239 files missing; CORRECT
+  = zip found, digest = FREEZE free_inputs_original_digest 378d65b0..., file list = the manifest, every file exact or
+  (.xls, listed as converted, sha256 = the zip record's) converted by record; WRONG = zip found but digest, list or any
+  file otherwise different. `gate()`: CORRECT -> the caller asserts its old condition; ABSENT -> one NOT RUN line,
+  counted; WRONG -> a FAIL line through check(). True on every path I read: gm_store_smoke T2 (both the no-cache
+  branch and the cache branch), gm_sources_smoke T9 (both branches). The assertions behind the gate are the
+  85fc59b text (T2's `g["ok"] and mx < 0.00005 and no cell over`, T9 unchanged). T6's real-file half keeps its own
+  two-file precondition (absent -> NOT RUN; present but wrong -> runs and FAILS), as ruled.
+- Fresh clone (cache moved away): T2 and T9 print NOT RUN, not SKIP ("zip not found; 0 exact + 0 converted by record
+  of 239; 239 missing"); gm_sources_smoke "OK (2 checks not run)" = T6 real half + T9; gm_store_smoke "OK (1 check not
+  run)" = T2.
+- Restored cache (macro-data-pin-264d0a2; no zip): T2 and T9 NOT RUN as ABSENT (no zip), T6 runs and passes; see 4.
+- Final line `final_line()`: "ALL TESTS PASSED" only with no failure, "(n checks not run ...)" appended in both
+  forms; "k FAILED: ..." whenever a check failed, whatever was not run. Tested (risk2 smoke) and used by run_tests.py
+  and both smokes. Honest in all three forms.
+
+### 2. M3, the PC job
+(a) `python3 tools/bbgq/build_frozen_checks_job.py --check`: PASS, sha256 5b37a00321ec0f3b47bfd5f3a7970d6a2fd166b2f35c9432ec14cfc0c92c8276
+    = the lead's figure; the payload (31 files + empty tools/__init__.py) is this tree's files.
+(b) What can reach the report: the python version and the free-store path; one line per job file (name, sha256,
+    PASS/FAIL); "STAGED n files"; the input check line (state, counts, and up to three NAMES of files that differ or are
+    missing); PASS/FAIL + check name for each check (every check name in t1, t2_t10, t6, t9 is a constant string:
+    checked by AST, no formatted value); NOT RUN names; IMPORTED module -> path; COUNTS; one VERDICT line; END with
+    seconds. The tests' own stdout/stderr (which carry numbers) is captured in a buffer that is never printed, also on
+    a FAIL. On an exception: only the exception TYPE and up to six file:line:function frames, never the message or a
+    value. The `detail` argument of check() is dropped. No value of any input file can reach the report by these paths.
+(c) Reads: local\work\free (BBG_WORK overrides local\work) by copying raw\, research\ and the zip into its own
+    mkdtemp folder; pylib is the only local path put on sys.path; local\lib is never named, local\work2 never named,
+    build_engine never called (smoke checks the head of the file). Writes: only the temporary folder (the tests' outputs
+    go to <tmp>/pkg/_work and the job's own cache path); removed in `finally`, also on an exception or STOP, and the
+    report says whether it is gone. The job removes this process's gm / tools / test modules before import and fails
+    the verdict if a guarded module came from outside its folder.
+(d) REFUSED unless state CORRECT and counts exactly (222, 17) (checked before any test runs and again in verdict());
+    PASS only when T2, T9 and T6's real-file half are each present and passed, 0 failed, 0 not run. Tested on invented
+    stores (PASS, four FAIL forms, REFUSED x3, STOP).
+(e) YES, as it is. Queue it as registered: write under a new unique outputs name, read back, compare the sha256 above.
+    Two gaps of the TESTS (not of the code; SHOULD R1, R2 below): the real `run_checks` and the exception path are
+    never executed by the smoke (it passes a runner hook), so the "captured output never printed" and "no exception
+    message" properties rest on reading the 30 lines, which I did.
+
+### 3. Other items
+- M9 CLOSED: sources.py RUNNING_COUNT 14 (gm_sources-1.0.4); C-M1 and the status assert 14; the risk2 smoke pins 14.
+- M10 CLOSED (test half): a test runs engine_lines_d6 with 'risk2' and compares every key with the non-D6 path; plant
+  R17 now fails it.
+- M6 CLOSED: label B first and word for word; then -0.044, -0.118 against -0.10 as RESULT (c) gives them (smoke
+  check kept); the clause on (i), (ii) as checks of the build; no Sharpe level, era figure, (i)-(iii) value, series or
+  chart; no word claiming better risk (gm_site-6.1.1).
+- SHOULD 2 (order) CLOSED (R9 now caught); SHOULD 3 CLOSED (node render checks the two worst-month / worst-fall rows;
+  S5 now caught); SHOULD 4 CLOSED (docstring 2.3.1; comment); SHOULD 5 folded into M2 and CLOSED (N4 caught);
+  SHOULD 6 CLOSED: a shadow line without a gate entry is held with reason "no GATE R entry for this line" (the ten
+  lines keep the old default).
+
+### 4. Tests run (this clone)
+No cache: gm_record_risk2_smoke OK (45 checks); gm_record_smoke OK; gm_frozen_checks_smoke OK (14); gm_site_smoke OK;
+gm_store_smoke "OK (1 check not run)"; gm_sources_smoke "OK (2 checks not run)"; GM_D6_QUICK=1 gm_d6_smoke PASSED.
+Restored cache: gm_store_smoke "OK (1 check not run)" (T2, ABSENT: no zip); gm_sources_smoke "OK (1 check not run)" (T9, ABSENT: no zip; T6 ran and passed).
+
+### 5. Scope
+`git diff --stat 4f38863 40224ce -- gm .github tools/gm_risk`: empty (risk.py, run.py, risk2.py unchanged). Existing
+lines' code paths: record.py changes only the default gate of a SHADOW line missing from `gr` (run() always sets it)
+and a docstring; sources.py only the printed count and version; nothing else of the ten lines or 'risk'.
+
+### Plant table (recheck): 17 of 20 caught
+Scratch copy /tmp/plant/base2; tests per plant: record / NOT RUN / job plants -> gm_record_risk2_smoke,
+gm_record_smoke, gm_frozen_checks_smoke; site -> gm_site_smoke. NOTE: any change to a payload file (record.py,
+sources.py, the two smokes, frozen_store.py) is also caught by the job smoke's "payload = tree" check; the table names
+the specific check that caught the fault.
+
+| id | fault | result (specific catcher) |
+|---|---|---|
+| R5 | d5_evaluate without 'risk2' | caught (D5 list check) |
+| R9 | SHADOW order swapped | caught (order check) |
+| R17 | D6 path drops 'risk2' | caught (D6 path check, M10) |
+| S5 | worst month from the book column | caught (node render) |
+| N4 | "ALL TESTS PASSED" with failures when anything not run | caught (final-line check) |
+| N5 | T2 never asserted | caught (source check "asserted behind the three-state gate") |
+| N6 | T9 always returns | caught (same) |
+| N7 | T2 failure turned into skip | caught (same) |
+| N8 | T6 real half always NOT RUN | caught (T6 invented-files check) |
+| F1 | WRONG reported as NOT RUN | caught (gate check) |
+| F2 | converted file accepted without its sha256 | caught (WRONG .xls check) |
+| F3 | digest / file list ignored | caught (WRONG digest check) |
+| F4 | missing file not ABSENT | caught (ABSENT check) |
+| F5 | run_tests prints "ALL TESTS PASSED" unconditionally | caught (final-line source check) |
+| J1 | job accepts counts other than 222 / 17 | caught |
+| J2 | job ignores NOT RUN | caught |
+| J3 | job prints the captured test output | MISSED (real run_checks never executed: SHOULD R1) |
+| J4 | temporary folder kept | caught |
+| J5 | builder --check always PASS | MISSED (the smoke trusts --check; I ran the real --check: PASS, and sha256 equals the lead's) |
+| J6 | exception message printed on STOP | MISSED (exception path untested: SHOULD R1) |
+
+### SHOULD (recheck; none blocks the queue or the merge)
+- R1. The job smoke never runs the real `run_checks` nor an exception inside the job: add one invented-store case
+  with a fake test module that prints a sentinel and one that raises with a sentinel in its message; assert neither
+  sentinel reaches `out`. (Plants J3, J6.)
+- R2. `--check` is the only guard that payload = tree; add a test that changes one payload byte in a copy and expects
+  `--check` to exit 1 (plant J5).
+
+### In plain words
+1. The three "frozen store" tests now say NOT RUN when the store is missing, FAIL when a store is there but wrong,
+   and run normally only on the right store.
+2. The one-off PC job that runs them on your PC's store prints only names, pass/fail and counts, never data, and
+   cleans up after itself.
+3. The referee's other points (count 14, the D6 test, the site sentence) are done.
+4. 17 of my 20 new planted faults were caught; the three misses are in test coverage of the PC job, not in its code.
+5. Next: queue the PC job, then the two full test runs, the dry run, and the merge.
