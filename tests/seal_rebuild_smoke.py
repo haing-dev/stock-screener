@@ -749,18 +749,29 @@ def main():
             ok, d = only_fail(L, store, {"G7"})
             check("S1c G7 %s: a wrong reason on an expected row -> G7 FAIL only, the row marked NOT EXPECTED" % store,
                   ok and any(l.startswith("CHANGED | %s" % store) and l.endswith("NOT EXPECTED") for l in L), d)
-        # S1d G9: one warning replaced by another (same count) -> G9 FAIL
+        # S1d G9: one warning replaced by another (same count): old store + 'planted warning A', new store + 'planted
+        # warning B' (written after the reader's build; warnings are not in the lock id) -> G9 FAIL
         loc = fresh(base, tmp, "s1d")
         mp = os.path.join(loc, "work", "lseg", "manifest.json")
         m = json.load(open(mp))
-        if m["warnings"]:
-            m["warnings"] = sorted(m["warnings"][1:] + ["planted warning, same count"])
-        else:
-            m["warnings"] = ["planted warning, same count"]
-        n_w = len(m["warnings"])
+        n_w = len(m["warnings"]) + 1
+        m["warnings"] = sorted(m["warnings"] + ["planted warning A"])
         json.dump(m, open(mp, "w"), indent=1, sort_keys=True)
-        ok, d = only_fail(run(loc, REG, bbg_dir, dirs), "LSEG", {"G9"})
-        check("S1d G9 one warning replaced by another (count %d unchanged) -> G9 FAIL only" % n_w, ok, d)
+
+        def other_warning(w2):
+            mp2 = os.path.join(w2, "lseg", "manifest.json")
+            m2 = json.load(open(mp2))
+            m2["warnings"] = sorted(m2["warnings"] + ["planted warning B"])
+            json.dump(m2, open(mp2, "w"), indent=1, sort_keys=True)
+        real, w = wrapped(lsegdata, other_warning)
+        lsegdata.build = w
+        try:
+            L = run(loc, REG, bbg_dir, dirs)
+        finally:
+            lsegdata.build = real
+        ok, d = only_fail(L, "LSEG", {"G9"})
+        check("S1d G9 one warning replaced by another (count %d on both sides) -> G9 FAIL only" % n_w, ok and any(
+            l.startswith("G9 | LSEG | FAIL | warnings new %d / old %d" % (n_w, n_w)) for l in L), d)
         # S1e the job's REG figures = the entry and the lock files (old lock ids, counts, rows, v5 canonical hashes)
         lv2 = json.load(open(os.path.join(REPO, "docs", "research", "bbg", "LOCK_v2.json")))
         lv3 = json.load(open(os.path.join(REPO, "docs", "research", "bbg", "LOCK_v3.json")))
