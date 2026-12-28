@@ -694,6 +694,18 @@ def rolling_band_b(live, holdout, n=BAND_N):
     return {"state": "on" if cur < lo else "off", "live_months": int(len(live)), "value": cur, "band": lo}
 
 
+def gate_r_flag(k, g):
+    """Health flag of a line that failed GATE R: the shadow lines ('risk', 'risk2') against their deciding run's saved
+    series, the ten lines against the frozen record."""
+    if k in SHADOW:
+        txt = ("This line's returns do not match the deciding run's saved series (returns check failed%s); its months "
+               "are recorded as held, not verified." % (": " + g["why"] if g.get("why") else ""))
+    else:
+        txt = ("This line's returns no longer match the frozen record (returns check failed); its live months are "
+               "recorded as held, not verified.")
+    return {"id": "gate_r", "line": k, "level": "on", "text": txt}
+
+
 def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
     """-> dict: flags [{id, line ('all' or a line), level ('on' / 'info' / 'waiting'), text}], bands, checks."""
     import card_inputs as CIN
@@ -724,13 +736,8 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
     if not pos_gate_ok:
         add("pos_gate", "all", "on", "The positions continuity check failed this run; no new decision was recorded.")
     for k, g in gr.items():
-        if not g["ok"] and k in SHADOW:
-            add("gate_r", k, "on", "This line's returns do not match the deciding run's saved series (returns check "
-                                   "failed%s); its months are recorded as held, not verified." % (
-                                       ": " + g["why"] if g.get("why") else ""))
-        elif not g["ok"]:
-            add("gate_r", k, "on", "This line's returns no longer match the frozen record (returns check failed); its "
-                                   "live months are recorded as held, not verified.")
+        if not g["ok"]:
+            flags.append(gate_r_flag(k, g))
     Pm = res["P"]
     gb = Pm.F("IR3TIB01GBM156N").last_valid_index()
     fb = P.get("uk_fallback_from")

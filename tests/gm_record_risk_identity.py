@@ -8,7 +8,10 @@ The four card rules are computed after the engine runs and never pass through th
 that the wrappers are removed). Prints GATE R of the line 'risk' against the deciding run's saved series.
 Slow (several engine runs on the full panel): not part of tests/run_tests.py.
 
-    python3 tests/gm_record_risk_identity.py [--raw cache/macro/raw]
+    python3 tests/gm_record_risk_identity.py [--raw cache/macro/raw] [--risk2]
+With --risk2 (gm/CHANGES.md risk2 entry item 9) a third run adds the twelfth line 'risk2' after 'risk' and every key of
+the six engine runs and of 'risk' is compared with the run without it; GATE R of 'risk2' is printed as PASS / FAIL with
+its month counts only.
 """
 import argparse
 import os
@@ -31,13 +34,36 @@ def same(a, b):
     return a.equals(b)
 
 
+def run_same(a, b):
+    """Every key of two engine runs equal (frames / series bit for bit, other values by ==)."""
+    if set(a) != set(b):
+        return False
+    for k in a:
+        x, y = a[k], b[k]
+        if isinstance(x, (pd.Series, pd.DataFrame)):
+            if not (type(x) is type(y) and x.equals(y)):
+                return False
+        elif isinstance(x, dict):
+            if not (isinstance(y, dict) and run_same(x, y)):
+                return False
+        else:
+            try:
+                if not (x == y):
+                    return False
+            except Exception:  # noqa: BLE001
+                if x is not y:
+                    return False
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=os.path.join(ROOT, "cache", "macro", "raw"))
+    ap.add_argument("--risk2", action="store_true", help="also add the twelfth line 'risk2' and compare the eleven")
     a = ap.parse_args(argv)
     M = L.setup(a.raw)
-    _ra, _rfa, A = RC.engine_lines(M, a.raw, None, risk=False)
-    _rb, _rfb, B = RC.engine_lines(M, a.raw, None, risk=True)
+    _ra, _rfa, A = RC.engine_lines(M, a.raw, None, risk=False, risk2=False)
+    _rb, _rfb, B = RC.engine_lines(M, a.raw, None, risk=True, risk2=False)
     from tools.gm_risk import risk as RK
     fails = []
     for k in ("book", "base") + RC.PODS:
@@ -46,6 +72,17 @@ def main(argv=None):
         print("%-6s net identical %s | positions identical %s | months %d" % (k, ok_net, ok_pos, A[k]["net"].notna().sum()))
         if not (ok_net and ok_pos):
             fails.append(k)
+    if a.risk2:            # gm/CHANGES.md risk2 entry item 9: the eleven lines with the twelfth line 'risk2' added
+        _rc, _rfc, C = RC.engine_lines(M, a.raw, None, risk=True, risk2=True)
+        for k in ("book", "base") + RC.PODS + (RC.RISK,):
+            ok = run_same(B[k], C[k])
+            print("risk2 added: %-6s every key of the run identical %s" % (k, ok))
+            if not ok:
+                fails.append("risk2:" + k)
+        g2 = RC.gate_r_risk2({RC.RISK2: C[RC.RISK2]["net"]})
+        print("GATE R of the line 'risk2' (against %s): %s | months %d | missing %d (figures not printed: risk2 live "
+              "build rule)" % (os.path.relpath(RC.RISK2_REF, ROOT), "PASS" if g2["ok"] else "FAIL", g2["months"],
+                               g2["missing"]))
     print("wrappers installed after the runs: %s" % RK.is_installed())
     if RK.is_installed():
         fails.append("wrappers")
