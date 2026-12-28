@@ -1993,7 +1993,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   and described WITHOUT a reading label; what matters is whether reading the filings adds to its name-only answers (two
   printed lines added in tm-1.0.1 before any return was opened). TO DO WITH THE NAMES REPORT (private): the same
   correlations inside industry groups, haiku45 on the same sample of 150, what its 55 non-"none" `outside` notes say.
-  NEXT: (1) read `score d1` (reminder scheduled); open the reports; pooled note newsys/timemachine/
+  NEXT: (1) read `score d1` (reminder trig_01933WrcuVKEt6TS9HrnTJUa fires 2026-12-28 22:24 UTC); open the reports; pooled note newsys/timemachine/
   TIME_MACHINE_RESULT_<date>.md + private names doc (project doc + G:\My Drive\Screener project\Time machine test);
   (2) chain "name:opus46:short,doc:opus46,analyst:opus46,score:full" (about 1.3M Opus 4.6 tokens); (3) a re-read of tm.py
   by another model with planted faults before any number is called a finding (spec section 12); (4) BIOTECH PART: own
