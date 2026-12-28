@@ -144,6 +144,30 @@ def part_engine(check):
         EX.run_k1 = k0
     check("engine: run_risk2 refuses with the wrappers already installed, refuses a config hash other than the "
           "registered 3c0890a465, and leaves the wrappers removed when the run fails", g1 and g2 and g3)
+    seen = []
+
+    def spy(R_, cfg, *a, **k):
+        seen.append((RK.is_installed(), cfg["name"], k.get("seal", "x")))
+        return {"net": pd.Series(dtype=float)}
+    EX.run_k1 = spy
+    try:
+        RC.run_risk2(R, D, S, days)
+        before = RK.is_installed()
+    finally:
+        EX.run_k1 = k0
+    from tools.gm_risk import risk2 as RK2
+    c0 = RK2.check_definition
+    RK2.check_definition = lambda cfg=None: ["planted difference"]
+    try:
+        RC.run_risk2(R, D, S, days)
+        g4 = False
+    except RuntimeError as e:
+        g4 = "not the registered definition" in str(e)
+    finally:
+        RK2.check_definition = c0
+    check("engine: the risk2 run is ONE engine run of gm-3.1.0-risk2 at seal=None made while the wrappers are installed "
+          "(removed after it); a config that is not item 1's definition is refused",
+          seen == [(True, "gm-3.1.0-risk2", None)] and not before and g4, seen)
     return base, A, B
 
 
