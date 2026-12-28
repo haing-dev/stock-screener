@@ -251,6 +251,9 @@ short = tm.shortlist(rows, st)
 check("the shortlist: 100 that had not run, by score", len(short) == 100 and all(r["cik"] in set(pool0[0]) for r in short))
 ln, rc = tm.calls_cmd("doc", "opus46", 5)
 check("arm D2 reads the shortlist only", sorted(tm.outputs(st, "doc", "opus46")) == sorted(r["cik"] for r in short))
+ln, rc = tm.calls_cmd("name", "opus46", 5, short=True)
+check("name arm on the shortlist adds the companies not yet answered", len(st.listdir("chain/2025-09-30/name/opus46/out")) > 150
+      and set(r["cik"] for r in short) <= set(tm.outputs(st, "name", "opus46")))
 ln, rc = tm.calls_cmd("analyst", "opus46", 5)
 check("arm A: three valid runs", rc == 0 and len(st.listdir("chain/2025-09-30/analyst/opus46/out")) == 3, ln)
 text, tick, names = tm.analyst_tables(rows, st)
@@ -263,6 +266,7 @@ tm.accel = lambda sf, cik, today: (truth[cik] - 0.5 + rnd.gauss(0, 0.1), rnd.gau
 ln, rc = tm.score_cmd("full", out_dir)
 txt = "\n".join(ln)
 check("scoring: planted tight companies are found", rc == 0 and "READING of arm D1 (12m, over all companies, one period): shown for this one period" in txt, txt[-2500:])
+check("scoring: the name-only answers stand beside both document arms", txt.count("from the NAME ALONE") == 2)
 check("scoring: arms D2 and A and the business part are read", "ARM D2" in txt and "its 20 picks against the shortlist it read" in txt and "run 3:" in txt
       and "THE BUSINESS ITSELF" in txt and "arm D1 tightness (standing scores) against the change in sales growth" in txt)
 check("the full status names no company", "Old Name" not in txt and "Later Name" not in txt)

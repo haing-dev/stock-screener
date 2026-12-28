@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.0"
+VERSION = "tm-1.0.1"
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -605,7 +605,7 @@ def one_call(arm, reader, row, text, store, state, log):
         state["failed"] += 1
 
 
-def calls_cmd(arm, reader, budget_min, sample=False, log=print):
+def calls_cmd(arm, reader, budget_min, sample=False, short=False, log=print):
     store, sf = open_store(), sec()
     rows = universe()
     state = {"stop": None, "lock": threading.Lock(), "tin": 0, "tout": 0, "calls": 0, "valid": 0, "failed": 0, "reasons": {}}
@@ -620,6 +620,8 @@ def calls_cmd(arm, reader, budget_min, sample=False, log=print):
     else:
         if arm == "doc":
             rows = d1_rows(rows) if reader == D1_READER else shortlist(rows, store)
+        elif short:
+            rows = shortlist(rows, store)             # the name arm on arm D2's shortlist (spec section 6)
         elif READERS[reader]["role"] == "control" or sample:
             rows = control_sample(rows)
         todo = [r for r in rows if not store.exists(out_rel(arm, reader, r["cik"]))][:CAP_RUN]
@@ -772,6 +774,9 @@ def memory_lines(rows, fr, store):
         if not out:
             continue
         ids = [r["cik"] for r in rows if r["cik"] in out]
+        if reader != D1_READER:                  # the fixed sample only (answers on arm D2's shortlist are read with D2)
+            keep = {r["cik"] for r in control_sample(rows)}
+            ids = [i for i in ids if i in keep]
         lines.append("reader %s (%s, %s): replies %d" % (reader, spec["model"], spec["role"], len(ids)))
         for name, _end in WINDOWS:
             c = corr_line([out[i]["p_beat"] for i in ids], [fr["eu"][name][i] for i in ids])
@@ -854,6 +859,15 @@ def d1_lines(rows, fr, store):
                                  name, label, f2(c["r"]), f2(c["lo"]), f2(c["hi"]), c["p"], TOP_N, pc(t["mean"]),
                                  round(t["share_up"] * TOP_N), 100 * t["place"]))
                 res[(name, label)] = (c, t)
+    nm = outputs(store, "name", D1_READER)
+    npool = [i for i in pool if i in nm]
+    if len(npool) >= 2 * TOP_N:
+        lines.append(picks_line("beside it, the same reader from the NAME ALONE (20 by its tightness, then p_grow, then size)",
+                                d2_picks({i: nm[i] for i in npool}, mc), npool, fr))
+        c = corr_line([float(nm[i]["tight"]) for i in npool], [fr["eu"][MAIN][i] for i in npool])
+        if c:
+            lines.append("  beside it, its name-only tightness against the %s excess: %s (90%% %s to %s), n %d" % (
+                MAIN, f2(c["r"]), f2(c["lo"]), f2(c["hi"]), c["n"]))
     c = corr_line([score[i] for i in ids], [fr["eu"][MAIN][i] for i in ids])
     if c:
         lines.append("  among ALL companies with a reply (those that had run too): %s (90%% %s to %s), n %d" % (
@@ -885,6 +899,10 @@ def d2_lines(rows, fr, store, d1):
     picks = d2_picks(out, mc)
     lines.append(picks_line("its %d picks against all that had not run" % len(picks), picks, d1["pool"], fr))
     lines.append(picks_line("its %d picks against the shortlist it read" % len(picks), picks, list(out), fr))
+    nm = {i: r for i, r in outputs(store, "name", D2_READER).items() if i in out}
+    if len(nm) >= 2 * TOP_N:
+        lines.append(picks_line("beside it, the same reader from the NAME ALONE on the shortlist (same rule; %d answered)" % len(nm),
+                                d2_picks(nm, mc), list(nm), fr))
     ids = list(out)
     c = corr_line([float(out[i]["tight"] or 3) for i in ids], [fr["eu"][MAIN][i] for i in ids])
     if c:
@@ -1052,6 +1070,7 @@ def main(argv=None):
     ap.add_argument("--arm", choices=tuple(ARMS))
     ap.add_argument("--reader", choices=tuple(READERS))
     ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--short", action="store_true")
     ap.add_argument("--part", choices=("memory", "d1", "full"), default="memory")
     ap.add_argument("--budget", type=float, default=200)
     ap.add_argument("--out", default="tm_out")
@@ -1068,7 +1087,7 @@ def main(argv=None):
                 raise SystemExit("calls needs --arm and --reader")
             if (a.arm == "analyst" and a.reader != D2_READER) or (a.arm == "doc" and a.reader not in (D1_READER, D2_READER)):
                 raise SystemExit("this arm is read by %s" % (D2_READER if a.arm == "analyst" else "%s or %s" % (D1_READER, D2_READER)))
-            lines, rc = calls_cmd(a.arm, a.reader, a.budget, sample=a.sample)
+            lines, rc = calls_cmd(a.arm, a.reader, a.budget, sample=a.sample, short=a.short)
         else:
             lines, rc = score_cmd(a.part, a.out)
     except Stop as e:

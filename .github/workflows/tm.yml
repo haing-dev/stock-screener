@@ -27,7 +27,7 @@ on:
         required: false
         default: ""
       sample:
-        description: "calls, name arm: yes = the fixed sample of 150 only"
+        description: "calls, name arm: yes = the fixed sample of 150 only; short = arm D2's shortlist"
         required: false
         default: ""
       part:
@@ -118,6 +118,7 @@ jobs:
           if [ -n "$ARM" ]; then ARGS="$ARGS --arm $ARM"; fi
           if [ -n "$READER" ]; then ARGS="$ARGS --reader $READER"; fi
           if [ "$SAMPLE" = "yes" ]; then ARGS="$ARGS --sample"; fi
+          if [ "$SAMPLE" = "short" ]; then ARGS="$ARGS --short"; fi
           python tools/equity/timemachine/tm.py $ARGS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' > tm_run.log || echo "step failed" >> tm_run.log
           tail -n 5 tm_run.log | cut -c1-200
       - name: Append the sealed files to branch tm-store (never force-pushed)
