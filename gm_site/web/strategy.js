@@ -14,7 +14,7 @@ const ST = {
 };
 const LNAME = {book: "Macro book", base: "BASE book", trend: "Trend", carry: "Carry", value: "Value", econ: "Economic trend",
   c2r1: "Not paid to hold", c3r2: "Steepener", c4r1: "Year-end window", c4r5: "Disinflation steepener", spx: "S&P 500",
-  risk: "Risk rules (shadow line)"};
+  risk: "Risk rules (shadow line)", risk2: "Risk rules, second version (shadow line)"};
 const LIVE0 = "2026-10";
 
 /* sentences whose numbers come from the data (check S10) */
@@ -114,6 +114,43 @@ function riskBlock(){
     <tbody><tr><td>${esc(LNAME.risk)}</td>${lmCell}<td class="n">${sinceLive == null ? "no live month yet" : spct(sinceLive, 1)}</td>${cellP(hy)}</tr></tbody></table></div>${side ? `<p class="ex-n">${side}</p>` : ""}</div>`;
 }
 
+/* ---- the twelfth line 'risk2' (gm/CHANGES.md "risk version gm-3.1.0-risk2", consequence 8e and item 9): shown only
+   beside the frozen book and the line 'risk' (no block when the 'risk' block has nothing to show: never alone), under
+   label B and the sentence of item 9, word for word from the data (D.live.risk2); MUST 2 of CHECK_RISK2_RUN.md: the two
+   figures of the run beside the label, the risk checks named as checks of the build; months from 2011-01 (the saved
+   series, then its own rows of the live ledger); its worst month and worst fall beside the frozen book's over the same
+   months; nothing of 1975-2010 beyond the label and those two figures; no planning figure, no health band, no estimate
+   between month-ends. */
+function risk2Block(){
+  const K = D.live && D.live.risk2; if (!K || !(D.live && D.live.risk)) return "";
+  const L = liveR(), lr = L && L.lines.risk2 ? L.lines.risk2 : {};
+  const M = K.months.slice(), r = K.net.slice(), st = K.months.map(() => "saved"), per = K.months.map(() => "");
+  Object.keys(lr).sort().forEach(m => { if (m <= M[M.length - 1]) return; M.push(m); r.push(lr[m][0]); st.push(lr[m][1]); per.push(lr[m][3] || ""); });
+  const MI0 = {}; D.months.forEach((m, i) => MI0[m] = i);
+  const cash = m => MI0[m] != null ? D.series.cash[MI0[m]] : (liveCell("cash", m) || [null])[0];
+  const bookR = m => MI0[m] != null ? D.series.book[MI0[m]] : (liveCell("book", m) || [null])[0];
+  const v = r.map((x, i) => x == null ? null : x + (cash(M[i]) || 0));
+  const last = M.length - 1, lastBefore = per[last] && per[last].indexOf("before") === 0, held = st[last] !== "official" && st[last] !== "saved";
+  const iL = M.indexOf(K.live_first), sinceLive = iL >= 0 ? comp(v.slice(iL)) : null, lm = v[last];
+  /* worst month and worst fall beside the frozen book's over the same months (returns before interest on cash, as the run report) */
+  const pr = M.map((m, i) => { const b = bookR(m); return r[i] == null || b == null ? null : [m, r[i], b]; }).filter(x => x);
+  const fall = a => { let l = 1, pk = 1, w = 0; a.forEach(x => { l *= 1 + x; pk = Math.max(pk, l); w = Math.min(w, l / pk - 1); }); return w; };
+  const worst = a => a.length ? Math.min(...a) : null;
+  const mine = pr.map(x => x[1]), bk = pr.map(x => x[2]);
+  const R = K.result || {}, f3 = x => x == null ? "–" : (x < 0 ? "−" : "") + Math.abs(x).toFixed(3), f2 = x => x == null ? "–" : (x < 0 ? "−" : "") + Math.abs(x).toFixed(2);
+  const lmCell = lm == null ? `<td class="n">–</td>` : `<td class="n ${held ? "held" : cls(lm)}"${held ? ` title="${esc("Held, not verified: " + ((lr[M[last]] || [])[2] || ""))}"` : ""}>${spct(lm, 1)}${held ? " †" : ""}${lastBefore ? `<br><span class="est">before the rules were written</span>` : ""}</td>`;
+  const span = pr.length ? `${esc(mlab(pr[0][0]))} to ${esc(mlab(pr[pr.length - 1][0]))}` : "";
+  const cmp = pr.length > 12 ? `<div class="tw"><table><thead><tr><th>Same months, ${span}</th><th class="n">Worst month</th><th class="n">Worst fall from a high</th></tr></thead>
+    <tbody><tr><td>${esc(LNAME.book)}</td>${cellP(worst(bk))}${cellP(fall(bk))}</tr><tr><td>${esc(LNAME.risk2)}</td>${cellP(worst(mine))}${cellP(fall(mine))}</tr></tbody></table></div>
+    <p class="ex-n">Returns before interest on cash.</p>` : "";
+  return `<div class="sb" style="margin-top:18px"><p class="asof"><b>${esc(LNAME.risk2)}</b></p>
+    <p class="ex-n" style="margin:2px 0 4px"><span class="lv-tag">${esc(K.label)}</span></p>
+    <p class="ex-n" style="margin:2px 0 4px">What the label means: the measured difference in return per unit of risk was ${f3(R.dsr)}; our rule asks for the cautious (95%) lower bound of that difference to stay above ${f2(R.margin)}, and it was ${f3(R.lb95)}. Its two risk checks (a smaller largest loss from any one market, fewer months cut by the borrowing limit) only show that the rules work as built; they are not evidence that it is better.</p>
+    <p class="ex-n" style="margin:2px 0 8px">The same book with two of the three sizing and limit rules of the line above: a floor on how calm a market is assumed to be, and the gross limit counted in 10-year bond equivalents; no ceiling on trading costs. ${esc(K.note)} The frozen book above stays the book of record. This line and the one above count as two tries whenever their live months are judged.</p>
+    <div class="tw"><table><thead><tr><th></th><th class="n">${esc(mlab(M[last]))}</th><th class="n">Since its first live month<br><span style="font-weight:400">from ${esc(mlab(K.live_first))}</span></th></tr></thead>
+    <tbody><tr><td>${esc(LNAME.risk2)}</td>${lmCell}<td class="n">${sinceLive == null ? "no live month yet" : spct(sinceLive, 1)}</td></tr></tbody></table></div>${cmp}</div>`;
+}
+
 /* ---- one chart: $100 grown, Live / 1 year / 5 years / All */
 function drawStratAll(){ $$(".sc-chart").forEach(drawStrat); }
 function drawStrat(host){
@@ -197,7 +234,7 @@ function renderStrategy(key){
   const t = ST[key];
   const one = key === "book" ? bookOne() : key === "watch" ? watchOne() : t.one;
   $("#strat").innerHTML = `<section class="st-open"><p class="kick">Strategies</p><h1>${esc(t.name)}</h1><p class="sub">${esc(one)}</p><p class="tools">${TOOLS_LINE}</p></section>
-    <section>${scoreboard(t.cols)}${key === "book" ? riskBlock() : ""}${chartBlock(t.cols)}</section>
+    <section>${scoreboard(t.cols)}${key === "book" ? riskBlock() + risk2Block() : ""}${chartBlock(t.cols)}</section>
     <section class="st-grid"><div><h3 style="margin:18px 0 8px">Holdings by market</h3>${key === "watch" ? watchHoldings() : stratHoldings(key)}</div>
       <div><h3 style="margin:18px 0 8px">Health</h3>${healthBlock(t.cols)}</div></section>`;
   $("#moreTitle").textContent = key === "watch" ? "Where these rules come from and how they tested" : key === "book" ? "How the book works and what we found" : "How " + t.name.toLowerCase() + " works and what we found";

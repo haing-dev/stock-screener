@@ -20,6 +20,13 @@ latest.json), unchanged, plus (entry items):
   run's saved series (sha256 checked); rows of 2026-10..2026-12 have period "before the rules were written"; the first
   live earning month is 2027-01; no planning Sharpe, no health bands, no weekly estimate (--no-risk leaves it out; the
   ten lines are bit-identical either way, tested).
+  risk2 (gm/CHANGES.md "risk version gm-3.1.0-risk2", item 9 under consequence 8e): the twelfth line 'risk2' =
+  tools.gm_risk.risk2.RISK2 at k = 1, seal=None, on the same inputs and data entries as 'risk' (E1, the D2 fallback, D3,
+  D4, D5; D6 as for 'risk' when switched on), run after 'risk' with the gm_risk wrappers installed only around it; GATE R
+  against its deciding run's saved series (sha256 checked; item 3's thresholds); rows before 2027-01 "before the rules
+  were written"; label B; no planning Sharpe, no health bands, no weekly estimate; 'risk' and 'risk2' are two tries at
+  any live checkpoint (Holm over both). --no-risk2 leaves it out (tests only; the eleven lines are bit-identical either
+  way, tested).
   D4 (gm/CHANGES.md data entry D4, registered 2026-12-11): with --store DIR (a checkout of branch gm-price-store) the
   78 Yahoo files are rebuilt from the store before anything is computed (tools/gm_live/store.py), the decision month is
   never an unsettled month, the positions gate is printed twice (fresh downloads alone = reported; rebuilt files =
@@ -58,11 +65,13 @@ for _p in (os.path.join(L.REPO, "tools", "lseg"),):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-VERSION = "gm_live-2.3.0"   # 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
-D4_VERSION = "gm_live-2.4.1-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
-#                                  2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
-D5_VERSION = "gm_live-2.5.2-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.2: recheck R1; 2.5.1: check S1, M1
-D6_VERSION = "gm_live-2.6.1-d4"   # 2.6.1: code check M3 / S5 refusals; used ONLY with --d6 (data entry D6; needs --store and --d5; ends in -d4 as D5's)
+VERSION = "gm_live-2.3.1"   # 2.3.1: the twelfth line 'risk2' (risk2 entry item 9); 2.3.0: the eleventh line 'risk' (risk candidate addendum); 2.2.0: D2 fallback (d35c35a item 4)
+#                            the minor number names the data entry (2.4 D4, 2.5 D5, 2.6 D6: d6.D6_TOOL_RE reads it), so
+#                            the line 'risk2' raises the last number of every tool string
+D4_VERSION = "gm_live-2.4.2-d4"   # used ONLY with --store (data entry D4); without it every output carries VERSION
+#                                  2.4.2: line 'risk2'; 2.4.1: a positions-gate FAIL records nothing (item 11 (b)); dry-run wording
+D5_VERSION = "gm_live-2.5.3-d4"   # used ONLY with --d5 (data entry D5; ends in -d4: D4 item 8 reads the suffix); 2.5.3: line 'risk2'; 2.5.2: recheck R1; 2.5.1: check S1, M1
+D6_VERSION = "gm_live-2.6.2-d4"   # 2.6.2: line 'risk2'; 2.6.1: code check M3 / S5 refusals; used ONLY with --d6 (data entry D6; needs --store and --d5; ends in -d4 as D5's)
 D4_SUFFIX = "-d4"                  # every D4 tool string ends with it (rows written under D4, any version)
 D4_REASON = "data entry D4"     # item 8: reason text of rows restated because of D4
 LIVE_ENGINE = "gm-2.2.2-live (gm-2.2.1 + live data entries v1)"
@@ -99,6 +108,23 @@ RISK_REF_SHA = "7582128610d1521850d8bdd344e95d4b5a2f1d92a1335450425d044238320bf4
 RISK_CFG_HASH = "ed349d7609"
 RISK_LIVE_FIRST = "2027-01"            # addendum c: the first earning month that counts as live
 RISK_BEFORE = "before the rules were written"
+# the twelfth line (gm/CHANGES.md, "risk version gm-3.1.0-risk2", consequence 8e and item 9)
+RISK2 = "risk2"
+RISK2_LABEL = ("Shadow line. A second version of the risk rules, without the cost limit. On 1975-2010 it earned less "
+               "per unit of risk than the main book, by more than the 0.10 we allow. We picked it in December 2026 "
+               "after seeing how the first version and each of its three rules did on old data. Not tested.")   # 8e, label B
+RISK2_NOTE = ("Rules written in December 2026 after seeing 1975-2026; these months are not a test. Leaving out the "
+              "rule that cost the most on old data makes this history look better than it would have been.")  # item 9
+RISK2_REF = os.path.join(L.REPO, "docs", "research", "global_macro", "review_2026-12-10", "risk2_run",
+                         "risk2_net_2011-01_2026-09.csv")
+RISK2_REF_SHA = "40d3bab146d39a4d38d9cba755b234d35387b17bc870704b7daecea9f29c0036"
+RISK2_CFG_HASH = "3c0890a465"
+RISK2_LIVE_FIRST = "2027-01"           # item 9: the first earning month that counts as live (entry on main 2026-12-21)
+SHADOW = (RISK, RISK2)                 # the shadow lines, in this order (each optional in a run)
+SHADOW_FIRST = {RISK: RISK_LIVE_FIRST, RISK2: RISK2_LIVE_FIRST}
+SHADOW_REF = {RISK: (RISK_REF, RISK_REF_SHA), RISK2: (RISK2_REF, RISK2_REF_SHA)}
+TWO_TRIES = ("'risk' and 'risk2' are two tries at any live checkpoint (Holm over both); neither is dropped, relabelled "
+             "or hidden because of the other's results (risk2 entry items 8 (i) and 10).")
 
 
 def _quiet(fn, *a, **kw):
@@ -228,12 +254,43 @@ def run_risk(R, D, S, days):
     return out
 
 
-def engine_lines(M, raw_dir, fills=None, risk=True, d6=None):
+def run_risk2(R, D, S, days):
+    """risk2 entry item 9: RISK2 at k = 1, seal=None, the gm_risk wrappers (risk.py's own) installed only around this
+    one run; the config's definition (item 1) and hash (3c0890a465) checked first."""
+    from gm import config as CF
+    from gm import execution as EX
+    from tools.gm_risk import risk as RK
+    from tools.gm_risk import risk2 as RK2
+    if CF.cfg_hash(RK2.RISK2) != RISK2_CFG_HASH:
+        raise RuntimeError("RISK2's config hash is %s, registered %s" % (CF.cfg_hash(RK2.RISK2), RISK2_CFG_HASH))
+    bad = RK2.check_definition()
+    if bad:
+        raise RuntimeError("RISK2 is not the registered definition: %s" % "; ".join(bad))
+    if RK.is_installed():
+        raise RuntimeError("gm_risk wrappers installed before the risk2 run")
+    with RK.installed():
+        out = _quiet(EX.run_k1, R, RK2.RISK2, D, S, days, seal=None)
+    if RK.is_installed():
+        raise RuntimeError("gm_risk wrappers still installed after the risk2 run")
+    return out
+
+
+def _shadow_runs(runs, R, D, S, days, risk, risk2):
+    """The shadow lines, after the ten lines and in this order: 'risk', then 'risk2' (each with the wrappers only around
+    its own run). risk2=None follows risk (a caller that leaves out 'risk' leaves out 'risk2' unless it asks for it)."""
+    if risk:
+        runs[RISK] = run_risk(R, D, S, days)
+    if risk if risk2 is None else risk2:
+        runs[RISK2] = run_risk2(R, D, S, days)
+
+
+def engine_lines(M, raw_dir, fills=None, risk=True, d6=None, risk2=None):
     """The engine part of run_lines: live.compute (book) on the live data entries, BASE and the four pods alone, and,
-    with risk=True, the line 'risk' run LAST, with the gm_risk wrappers installed only around it. -> (run_, rf, runs).
+    with risk=True, the line 'risk' run after them, then with risk2 (None = as risk) the line 'risk2', each with the
+    gm_risk wrappers installed only around its own run. -> (run_, rf, runs).
     d6 (data entry D6, only with --d6): the state of tools.gm_live.d6.prepare; None = the code path before D6."""
     if d6 is not None:
-        return engine_lines_d6(M, raw_dir, fills, risk, d6)
+        return engine_lines_d6(M, raw_dir, fills, risk, d6, risk2)
     from gm import execution as EX
     P, CF = M["P"], M["CF"]
     from . import rates as RT
@@ -252,12 +309,11 @@ def engine_lines(M, raw_dir, fills=None, risk=True, d6=None):
         runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
         for p in PODS:
             runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
-        if risk:
-            runs[RISK] = run_risk(R, D, S, days)
+        _shadow_runs(runs, R, D, S, days, risk, risk2)
     return run_, rf, runs
 
 
-def engine_lines_d6(M, raw_dir, fills, risk, d6):
+def engine_lines_d6(M, raw_dir, fills, risk, d6, risk2=None):
     """Data entry D6 item 9: as engine_lines, with gm.panel.rate3m("GB") spliced from month M (item 9 (a)) and the
     third attempt's fallback applied per month (item 9 (e): the three UK markets hold no position at each decision month
     from 2026-10 at which the rate, as read here, has no value; a trailing gap = rates.uk_fallback from its first month)."""
@@ -282,18 +338,19 @@ def engine_lines_d6(M, raw_dir, fills, risk, d6):
         runs["base"] = _quiet(EX.run_k1, R, CF.BASE, D, S, days, seal=None)
         for p in PODS:
             runs[p] = _quiet(EX.run_k1, R, run_["cfg"], D, S, days, seal=None, parts={"alone": [(p, "*", "*")]})
-        if risk:
-            runs[RISK] = run_risk(R, D, S, days)
+        _shadow_runs(runs, R, D, S, days, risk, risk2)
     return run_, rf, runs
 
 
-def run_lines(M, raw_dir, fills=None, risk=True, d6=None):
+def run_lines(M, raw_dir, fills=None, risk=True, d6=None, risk2=None):
     """-> dict: run (live.compute output), rf, lines {name: monthly Series}, runs {name: engine output or rule run},
     card (view, nets, held, rules), files (card input sha256). risk=True adds the eleventh line 'risk' (addendum a),
-    computed after the ten lines so they are unchanged. d6: data entry D6 (engine_lines)."""
+    risk2 (None = as risk) the twelfth line 'risk2' (risk2 entry item 9), both computed after the ten lines so they are
+    unchanged. d6: data entry D6 (engine_lines)."""
     import holdout as HO
     import b2_batch as B2
-    run_, rf, runs = engine_lines(M, raw_dir, fills, risk) if d6 is None else engine_lines(M, raw_dir, fills, risk, d6)
+    run_, rf, runs = engine_lines(M, raw_dir, fills, risk, risk2=risk2) if d6 is None else \
+        engine_lines(M, raw_dir, fills, risk, d6, risk2=risk2)
     R, D, days = run_["R"], run_["D"], run_["days"]
     files = card_files(raw_dir)
     from gm import daily as DLm
@@ -309,8 +366,9 @@ def run_lines(M, raw_dir, fills=None, risk=True, d6=None):
             cpos[c] = _quiet(B2.rule_run, rules[n], view)["pos"]
     lines["spx"] = R["eq_us_spx"]
     lines["cash"] = rf
-    if risk:
-        lines[RISK] = runs[RISK]["net"]
+    for k in SHADOW:
+        if k in runs:
+            lines[k] = runs[k]["net"]
     for k in list(lines):
         x = pd.Series(lines[k], dtype=float)
         if not isinstance(x.index, pd.PeriodIndex):
@@ -373,21 +431,33 @@ def read_risk_ref(path=RISK_REF, want=RISK_REF_SHA):
     return out, ""
 
 
-def gate_r_risk(lines, path=RISK_REF, want=RISK_REF_SHA):
-    """Addendum b: GATE R of the line 'risk' (item 3's thresholds) against the saved series."""
+def gate_r_risk(lines, path=RISK_REF, want=RISK_REF_SHA, line=RISK):
+    """Addendum b: GATE R of the line 'risk' (item 3's thresholds) against the saved series. line=RISK2 with its own
+    reference: the same gate for the line 'risk2' (risk2 entry item 9)."""
     ref, why = read_risk_ref(path, want)
     if ref is None:
         return {"months": 0, "missing": 0, "nonzero": 0, "corr": None, "maxdiff": None, "meandiff": None,
                 "rule": "reference", "ok": False, "why": why}
-    g = gate_r_line(lines.get(RISK, pd.Series(dtype=float)), ref)
+    g = gate_r_line(lines.get(line, pd.Series(dtype=float)), ref)
     g["why"] = ""
     return g
+
+
+def gate_r_risk2(lines, path=RISK2_REF, want=RISK2_REF_SHA):
+    """risk2 entry item 9: GATE R of the line 'risk2', item 3 of the strategy-record entry, same thresholds, against the
+    deciding run's saved series (189 months, sha256 checked; never re-made from other data)."""
+    return gate_r_risk(lines, path, want, line=RISK2)
+
+
+def shadow_here(d):
+    """The shadow lines present in d (a dict keyed by line), in the order of SHADOW."""
+    return tuple(k for k in SHADOW if k in d)
 
 
 def gate_r_text(g):
     out = ["GATE R (returns continuity, %s..%s, each line against series.csv; corr >= %.2f when >= %d non-zero months, "
            "else every month within %.4f)" % (R_FIRST, R_LAST, R_CORR, R_NONZERO, R_TOL)]
-    for k in ALL + ((RISK,) if RISK in g else ()):
+    for k in ALL + shadow_here(g):
         v = g[k]
         if v.get("rule") == "reference":
             out.append("  %-5s %s | FAIL" % (k, v.get("why")))
@@ -498,8 +568,9 @@ def differs(old, val, status, why=None):
 
 
 def period_of(m, ln):
-    """Addendum c: the line 'risk' before its first live month is "before the rules were written", never live."""
-    return RISK_BEFORE if ln == RISK and m < RISK_LIVE_FIRST else "live"
+    """Addendum c: the line 'risk' before its first live month is "before the rules were written", never live; the
+    same for the line 'risk2' before its own first live month (risk2 entry item 9)."""
+    return RISK_BEFORE if ln in SHADOW_FIRST and m < SHADOW_FIRST[ln] else "live"
 
 
 def returns_update(old, computed, run_utc, tool=VERSION):
@@ -548,7 +619,7 @@ def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=(), d5=None):
     nw = newest(old_rows)
     fb = filled_by_month(fills_rows)
     out = []
-    lines_here = ALL + ((RISK,) if RISK in res["lines"] else ())
+    lines_here = ALL + shadow_here(res["lines"])
     for t in live_months(dm):
         for ln in lines_here:
             g = gr.get(ln, {"ok": True})
@@ -653,7 +724,7 @@ def health(res, dm, today, ref, returns_rows, fills_rows, pos_gate_ok, gr):
     if not pos_gate_ok:
         add("pos_gate", "all", "on", "The positions continuity check failed this run; no new decision was recorded.")
     for k, g in gr.items():
-        if not g["ok"] and k == RISK:
+        if not g["ok"] and k in SHADOW:
             add("gate_r", k, "on", "This line's returns do not match the deciding run's saved series (returns check "
                                    "failed%s); its months are recorded as held, not verified." % (
                                        ": " + g["why"] if g.get("why") else ""))
@@ -839,11 +910,14 @@ def status_text(run_utc, pos_txt, gr, rr, added, restated, fills_rows, compare_l
             if held:
                 out += ["Held, not verified (newest row of each):"] + ["- %s %s: %s" % (r[0], r[2], r[5]) for r in
                                                                        sorted(held)] + [""]
-    rk = sorted(((m, r) for (m, k), r in {(r_[0], r_[2]): r_ for r_ in rr}.items() if k == RISK))
-    if rk:
-        out += ["## The eleventh line '%s' (%s)" % (RISK, RISK_LABEL), "", RISK_NOTE, ""] + [
-            "- %s (%s): %s, %s%s" % (m, r[1], ("%+.2f%%" % (100 * float(r[3]))) if r[3] != "" else "n/a", r[4],
-                                    (" - " + r[5]) if r[5] else "") for m, r in rk[-6:]] + [""]
+    nw_rr = {(r_[0], r_[2]): r_ for r_ in rr}
+    for ln, head, note in ((RISK, "## The eleventh line '%s' (%s)" % (RISK, RISK_LABEL), [RISK_NOTE]),
+                           (RISK2, "## The twelfth line '%s'" % RISK2, [RISK2_LABEL, RISK2_NOTE, TWO_TRIES])):
+        rk = sorted(((m, r) for (m, k), r in nw_rr.items() if k == ln))
+        if rk:
+            out += [head, ""] + sum(([x, ""] for x in note), []) + [
+                "- %s (%s): %s, %s%s" % (m, r[1], ("%+.2f%%" % (100 * float(r[3]))) if r[3] != "" else "n/a", r[4],
+                                        (" - " + r[5]) if r[5] else "") for m, r in rk[-6:]] + [""]
     out += ["## Data entry D3 (gap fill from daily prices, months from %s)" % FILL_FROM, ""]
     used = [r for r in fills_rows if r["months"]]
     out += (["- %s %s: match %.1f%% over %d months -> %s %s" % (
@@ -897,7 +971,7 @@ def d4_prepare(args, days, today):
     return {"store": st, "rb": rb, "commit": commit, "manifest": man, "fresh_dir": fresh_dir, "too_fresh": None}
 
 
-def d4_old_method(M, raw, fresh_dir, risk, d6=None):
+def d4_old_method(M, raw, fresh_dir, risk, d6=None, risk2=None):
     """Item 7: the method before D4 (fresh downloads alone, D3 as registered) on the same run's other inputs."""
     from . import store as ST
     from gm import daily as DLm
@@ -906,7 +980,8 @@ def d4_old_method(M, raw, fresh_dir, risk, d6=None):
         gs = _quiet(DLm.yahoo_daily, "^GSPC")
         days0 = EX.nyse_days(seal=None, gspc=gs)
         fr, fl = _quiet(fill_plan, M["P"], M["DL"], days0)
-        res = run_lines(M, raw, fl, risk=risk) if d6 is None else run_lines(M, raw, fl, risk=risk, d6=d6)
+        res = run_lines(M, raw, fl, risk=risk, risk2=risk2) if d6 is None else \
+            run_lines(M, raw, fl, risk=risk, d6=d6, risk2=risk2)
     return res, fr
 
 
@@ -948,7 +1023,7 @@ def d4_line_table(res, res_old, months):
            "D4 = rebuilt files):"]
     for t in months:
         parts = []
-        for ln in ALL + ((RISK,) if RISK in res["lines"] else ()):
+        for ln in ALL + shadow_here(res["lines"]):
             a = res_old["lines"].get(ln, pd.Series(dtype=float)).get(t, np.nan)
             b = res["lines"].get(ln, pd.Series(dtype=float)).get(t, np.nan)
             parts.append("%s %s / %s" % (ln, "%+.4f%%" % (100 * a) if a == a else "n/a",
@@ -972,7 +1047,7 @@ def d5_evaluate(M, res, dm, today, d6=None):
             raise RuntimeError("D5: a series of group 'boe' is already in the list before D6 item 9 (f) adds (g)")
         sl = sl + [D6.d5_series(d6)]
     ev = SRC.evaluate(sl, res["run"]["days"], today, live_months(dm))
-    lines5 = [ln for ln in ALL + ((RISK,) if RISK in res["lines"] else ()) if ln not in EXTRA]
+    lines5 = [ln for ln in ALL + shadow_here(res["lines"]) if ln not in EXTRA]
     return {"ev": ev, "map": SRC.line_reasons(res, ev, lines5), "series": sl}
 
 
@@ -1054,8 +1129,8 @@ def run(args):
             d6["M"], d6["how"], len(d6["fetch"].months), len(d6["store"]),
             "UNREADABLE fetch" if d6["guard"]["unreadable"] else "fetch readable" if d6["readable"] else "nothing read"))
     fills_rows, fills = ([], {}) if args.no_fill else _quiet(fill_plan, M["P"], M["DL"], days0)
-    res = run_lines(M, args.raw, fills, risk=not args.no_risk) if d6 is None else \
-        run_lines(M, args.raw, fills, risk=not args.no_risk, d6=d6)
+    res = run_lines(M, args.raw, fills, risk=not args.no_risk, risk2=not args.no_risk2) if d6 is None else \
+        run_lines(M, args.raw, fills, risk=not args.no_risk, d6=d6, risk2=not args.no_risk2)
     res["P"] = M["P"]
     run_ = res["run"]
     R, bk = run_["R"], run_["bk"]
@@ -1129,6 +1204,8 @@ def run(args):
     gr = gate_r(res["lines"], ref)
     if RISK in res["lines"]:
         gr[RISK] = gate_r_risk(res["lines"])
+    if RISK2 in res["lines"]:                                    # risk2 entry item 9: its own saved series
+        gr[RISK2] = gate_r_risk2(res["lines"])
     for x in gate_r_text(gr):
         print(x)
     d5 = (d5_evaluate(M, res, dm, today) if d6 is None else d5_evaluate(M, res, dm, today, d6=d6)) if args.d5 else None
@@ -1143,8 +1220,9 @@ def run(args):
     d4_lines = []
     if d4 is not None:                                           # D4 items 7, 8, 5 (old beside new, reasons, append)
         from . import store as ST
-        res_old, _fr_old = d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk) if d6 is None else \
-            d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk, d6=d6)
+        res_old, _fr_old = d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk, risk2=not args.no_risk2) \
+            if d6 is None else d4_old_method(M, args.raw, d4["fresh_dir"], not args.no_risk, d6=d6,
+                                             risk2=not args.no_risk2)
         rold = res_old["run"]
         dm_old = L.decision_month(rold["R"], rold["days"], rold["bk"]["pos"], today)
         g_old = L.gate(ref_rows, L.rows_from_frame(rold["mf"], L.FIRST, L.GATE_LAST), rold["bk"]["net"], ref_book)
@@ -1234,8 +1312,8 @@ def run(args):
     # D3: every line's latest month with and without the fill (7.14 item 6 (b); amendment A3 / check S4)
     cmp_line = ""
     if fills and dm is not None:
-        res0 = run_lines(M, args.raw, None, risk=False) if d6 is None else run_lines(M, args.raw, None, risk=False,
-                                                                                         d6=d6)
+        res0 = run_lines(M, args.raw, None, risk=False, risk2=False) if d6 is None else \
+            run_lines(M, args.raw, None, risk=False, d6=d6, risk2=False)
         parts = []
         for ln in LINES:
             a, b = res["lines"][ln].get(dm, np.nan), res0["lines"][ln].get(dm, np.nan)
@@ -1307,6 +1385,7 @@ def parse_args(argv):
     ap.add_argument("--today", default=None)
     ap.add_argument("--no-fill", action="store_true", help="data entry D3 off (tests and comparisons only)")
     ap.add_argument("--no-risk", action="store_true", help="leave out the eleventh line 'risk' (tests only)")
+    ap.add_argument("--no-risk2", action="store_true", help="leave out the twelfth line 'risk2' (tests only)")
     ap.add_argument("--store", default=None, help="data entry D4: a checkout of branch gm-price-store")
     ap.add_argument("--fresh-dir", default=None, help="D4: where the fresh Y files are moved (default OUT/d4_fresh)")
     ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID"), help="D4: run id in the store's 'added'")
