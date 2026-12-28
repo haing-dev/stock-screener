@@ -1,0 +1,222 @@
+source,code,reason
+BBG,BCN12M Curncy,"BRL NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,BCN1M Curncy,"BRL NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,BCN3M Curncy,"BRL NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,BCOM Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMAGTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMCL Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMCN Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMCO Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMCRV Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMCT Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMENTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMF3T Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMGC Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMGRTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMHG Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMHO Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMINTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMKC Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMLC Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMLITR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMNG Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMPRTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMRB Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMRST Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMSB Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMSI Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMSOTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMSP Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMSY Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BCOMTR Index,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+BBG,BCOMWH Index,Bloomberg single-commodity index of a commodity outside the 11
+BBG,BRAZIL CDS USD SR 5Y D14 Corp,hard-currency sovereign credit (ruling s2 kind 3)
+BBG,CCMP Index,equity index (kind 2)
+BBG,CESICNY Index,country statistic of a set-aside country (kind 1)
+BBG,CHEFTYOY Index,country statistic of a set-aside country (kind 1)
+BBG,CHINA CDS USD SR 5Y D14 Corp,hard-currency sovereign credit (ruling s2 kind 3)
+BBG,CHLR12M Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,CHPMINDX Index,country statistic of a set-aside country (kind 1)
+BBG,CHRR7D Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,CHVAIOY Index,country statistic of a set-aside country (kind 1)
+BBG,CNCPIYOY Index,country statistic of a set-aside country (kind 1)
+BBG,CNFAYOY Index,country statistic of a set-aside country (kind 1)
+BBG,CNFREXPY Index,country statistic of a set-aside country (kind 1)
+BBG,CNFREXPY Index,country statistic of a set-aside country (kind 1)
+BBG,CNFRIMPY Index,country statistic of a set-aside country (kind 1)
+BBG,CNFRIMPY Index,country statistic of a set-aside country (kind 1)
+BBG,CNGDPYOY Index,country statistic of a set-aside country (kind 1)
+BBG,CNGFOREX Index,country statistic of a set-aside country (kind 1)
+BBG,CNLNNEW Index,country statistic of a set-aside country (kind 1)
+BBG,CNLNTSF Index,country statistic of a set-aside country (kind 1)
+BBG,CNMS2YOY Index,country statistic of a set-aside country (kind 1)
+BBG,CNRSCYOY Index,country statistic of a set-aside country (kind 1)
+BBG,COLCAP Index,equity index (kind 2)
+BBG,COMXCOPR Index,exchange stocks of copper / gold / silver (not one of the 11)
+BBG,COMXGOLD Index,exchange stocks of copper / gold / silver (not one of the 11)
+BBG,COMXSILV Index,exchange stocks of copper / gold / silver (not one of the 11)
+BBG,CONCCONF Index,US statistic or US Treasury series
+BBG,CONSP5MD Index,US statistic or US Treasury series
+BBG,CONSPXMD Index,US statistic or US Treasury series
+BBG,CONSSENT Index,US statistic or US Treasury series
+BBG,COR1M Index,US volatility / correlation index
+BBG,COR3M Index,US volatility / correlation index
+BBG,COSTNFR Index,US statistic or US Treasury series
+BBG,Chemed Corp,US equity
+BBG,HFRIEHI Index,hedge fund index (not an instrument of the 45)
+BBG,HFRIFWI Index,hedge fund index (not an instrument of the 45)
+BBG,HFRIMI Index,hedge fund index (not an instrument of the 45)
+BBG,HFRIMTI Index,hedge fund index (not an instrument of the 45)
+BBG,HFRIRVA Index,hedge fund index (not an instrument of the 45)
+BBG,HFRXEH Index,hedge fund index (not an instrument of the 45)
+BBG,HFRXGL Index,hedge fund index (not an instrument of the 45)
+BBG,HFRXM Index,hedge fund index (not an instrument of the 45)
+BBG,HFRXRVA Index,hedge fund index (not an instrument of the 45)
+BBG,IDBIRATE Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,IDCPIY Index,country statistic of a set-aside country (kind 1)
+BBG,INDONESIA CDS USD SR 5Y D14 Corp,hard-currency sovereign credit (ruling s2 kind 3)
+BBG,INDU Index,equity index (kind 2)
+BBG,INFUTOTY Index,country statistic of a set-aside country (kind 1)
+BBG,INJCJC Index,US statistic or US Treasury series
+BBG,INJCSP Index,US statistic or US Treasury series
+BBG,INPIINDY Index,country statistic of a set-aside country (kind 1)
+BBG,INRPYLD Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,KOCPIYOY Index,country statistic of a set-aside country (kind 1)
+BBG,KOEXTOTY Index,country statistic of a set-aside country (kind 1)
+BBG,KOFETOT Index,country statistic of a set-aside country (kind 1)
+BBG,KOREA CDS USD SR 5Y D14 Corp,hard-currency sovereign credit (ruling s2 kind 3)
+BBG,KORP7D Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,KOSDAQ Index,equity index (kind 2)
+BBG,KOSPI Index,equity index (kind 2)
+BBG,KWN12M Curncy,"KRW NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,KWN1M Curncy,"KRW NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,KWN3M Curncy,"KRW NDF: currency of the book, not one of the 15 set-aside currencies"
+BBG,MPMICNMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIDEMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIEMMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIESMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIEZCA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIEZMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIEZSA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIFRMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIGBMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIGBSA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIGLCA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIGLMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIINMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIITMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIJPMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMIKRMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MPMITWMA Index,"purchasing managers' index (statistic, kind 1)"
+BBG,MXASJ Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXAU Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXBR Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXCA Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXCH Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXCN Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXCPYOY Index,Mexico country statistic (kind 1)
+BBG,MXDE Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXEA Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXEE Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXEF Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXEM Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXES Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXEU Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXFM Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXFR Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXFR Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXGB Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXHK Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXIN Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXIPTYOY Index,Mexico country statistic (kind 1)
+BBG,MXIT Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXJP Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXKR Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXLA Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXMS Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXMX Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXNL Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXONBR Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,MXSE Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXTW Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXUEUNSA Index,Mexico country statistic (kind 1)
+BBG,MXUS Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXWD Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXWO Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXWO000G Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXWO000V Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXWOSC Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,MXZA Index,MSCI equity index or multi-market composite (kind 2 / kind 4)
+BBG,POCPIYOY Index,country statistic of a set-aside country (kind 1)
+BBG,PORERATE Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,PORTUGAL CDS USD SR 5Y D14 Corp,hard-currency sovereign credit (ruling s2 kind 3)
+BBG,PPI YOY Index,US statistic or US Treasury series
+BBG,Pool Corp,US equity
+BBG,RRPONTSYD Index,US statistic or US Treasury series
+BBG,RSSAEMUY Index,US statistic or US Treasury series
+BBG,RSTAMOM Index,US statistic or US Treasury series
+BBG,RUCPIYOY Index,country statistic of a set-aside country (kind 1)
+BBG,RUJ Index,equity index (kind 2)
+BBG,RUO Index,equity index (kind 2)
+BBG,SACPIYOY Index,country statistic of a set-aside country (kind 1)
+BBG,SARPRT Index,policy rate (ruling s2 kind 1; request label names it a policy rate)
+BBG,SASEIDX Index,equity index (kind 2)
+BBG,SHFCCOPD Index,exchange stocks of copper / gold / silver (not one of the 11)
+BBG,SPGSCLP Index,S&P GSCI crude oil (not one of the 11)
+BBG,TA-35 Index,equity index (kind 2)
+BBG,THREEFYTP10 Index,US statistic or US Treasury series
+BBG,TWSE Index,equity index (kind 2)
+BBG,TWTREXPY Index,country statistic of a set-aside country (kind 1)
+BBG,TYVIX Index,US volatility / correlation index
+LSEG,.BCOM,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+LSEG,.BCOMTR,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+LSEG,.CESICNY,country statistic of a set-aside country (kind 1)
+LSEG,.MXX,equity index (kind 2)
+LSEG,.RUT,equity index (kind 2)
+LSEG,.SPGSCLP,S&P GSCI crude oil (not one of the 11)
+LSEG,.TWII,equity index (kind 2)
+LSEG,BCOMTR,Bloomberg commodity index composite (ruling s2 kind 4; listed in B3's composites note)
+LSEG,BRCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,BRGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,BRIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,BROL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,BRUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CBOEVIX,US volatility / correlation index
+LSEG,CHCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHGDP..YR,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHIPTOT.H,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHOL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CHUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNIPTOT.H,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNOL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,CNUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,COST.O,US equity
+LSEG,IN(TR.EXCHANGECOUNTRYCODE,"LSEG field or formula fragment, not an instrument"
+LSEG,INCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,INGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,INIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,INIPTOT.H,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,INOL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,INUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,KO.N,US equity
+LSEG,KOCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,KOGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,KOIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,KOOL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,KOUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,MXCONPRCF,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,MXGDP...D,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,MXIPTOT.G,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,MXOL2000Q,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,MXUN%TOTQ,"Datastream country statistic (kind 1; CN = Canada, CH = China in Datastream)"
+LSEG,POOL.O,US equity
+LSEG,TR.COMPANYMARKETCAP(SDATE=2010-12-31)=300000000,"LSEG field or formula fragment, not an instrument"
+LSEG,TR.RETIREDATE=20100101,"LSEG field or formula fragment, not an instrument"
+LSEG,TRUS10T,US statistic or US Treasury series
+LSEG,TWTR.N^K22,US equity
+LSEG,WSCOPEUS,Datastream / Worldscope US equity universe list

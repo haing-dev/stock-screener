@@ -11,6 +11,7 @@ repo's new lists, and must refuse to build otherwise. Names and hashes only; no 
 
 python3 tests/build_engine_lists_smoke.py     prints "BUILD ENGINE LISTS SMOKE OK"
 """
+import ast
 import hashlib
 import importlib.util
 import os
@@ -108,11 +109,22 @@ def main():
 
         s = open(BE_PATH, encoding="utf-8").read()
         body = s[s.index("def main():"):]
-        i_copy = body.find("copy_libs(os.path.join(PKG, \"lib\"))")
-        i_chk = body.find("check_shipped_lists(os.path.join(PKG, \"lib\"))")
-        i_dep = body.find("DEPLOY.txt\"), \"w\"")
-        check("E5 main(): copy_libs, then check_shipped_lists, then DEPLOY.txt", 0 < i_copy < i_chk < i_dep,
-              (i_copy, i_chk, i_dep))
+        tree = ast.parse(s)
+        mainf = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+        calls = {}
+        for n in ast.walk(mainf):                      # real calls only: a commented-out line is not a node (S2 B4)
+            if isinstance(n, ast.Call):
+                f = n.func
+                nm = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
+                if nm in ("copy_libs", "check_shipped_lists"):
+                    calls.setdefault(nm, []).append(n.lineno)
+                if nm == "open" and any(isinstance(a, ast.Call) and any(isinstance(c, ast.Constant) and
+                                                                        c.value == "DEPLOY.txt" for c in a.args)
+                                        for a in n.args):
+                    calls.setdefault("deploy", []).append(n.lineno)
+        ok5 = calls.get("copy_libs") and calls.get("check_shipped_lists") and calls.get("deploy") and \
+            min(calls["copy_libs"]) < max(calls["check_shipped_lists"]) < min(calls["deploy"])
+        check("E5 main() (ast): copy_libs, then check_shipped_lists, then the DEPLOY.txt write", bool(ok5), calls)
         check("E5 main() copies no lseg_*.csv itself (only copy_libs does)", "lseg_dir" not in body, "")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

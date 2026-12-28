@@ -169,3 +169,52 @@ lower-case tickers) are closed in the same build; the list change for local rate
 - U3. Item 10's "beyond lock and related lines": read as described in choice 8. If "lock lines" was meant to include
   any ROW difference caused by the lock change, none is expected anyway (G7 proved only the 18 + 3 related rows
   changed in the catalogs).
+
+## Round 2 (2026-12-28, after docs/research/b3/CHECK_SEAL_FOLLOWUP.md: MUST 1 and the S2 test gaps)
+
+Not changed: `tools/bbgq/jobs/b3_datacheck_v3.py` (still 7b1b0b18...1e14, queued as checked), both registered lists
+(c2b9d0a0... / 57c828a6...), every registered job. S1, S3, S4 wait for v3.0.1.
+
+**MUST 1: `tools/bbgq/seal_coverage.py` = `seal_coverage-1.2.0`** (sha256
+`5e817f4e4c3271e5e02a555a3846e46fb103c9b1f91abe61e742defb39a3369f`), fail closed without a list of forms:
+- (a) every code of a file is printed by NAME in one class: `CODE` (one of the 45 / related: covered or NOT covered;
+  or `unsure`, NOT covered), `HELD` (not recognised but held back by a list row / pattern), `OUTSIDE | <rule>`. A code
+  without a letter prints as `[number]`; a bare code in a list needs a letter (a number in a cell is never read as a
+  code). "may be given out" only when no code is NOT covered.
+- OUTSIDE only by a stated rule (docstring, in order): O10 exact names reviewed one by one, with reasons, in the new
+  file `tools/bbgq/seal_coverage_outside.csv` (221 names: country statistics and policy rates of the 19 as the request
+  labels name them, MSCI / equity indexes, BCOM composites and non-11 single indexes, hard-currency CDS, KRW / BRL NDFs,
+  US statistics, equities, field fragments; pinned sha256 `9155c4d3...71684b2`; another file = refusal, exit 1); never
+  outside: roots OD / PREDI / KRBO and `<prefix of the 19>FR|BS|DI`; O1 futures roots reviewed as outside the 45
+  (Bloomberg with yellow key); O2 FX of currencies outside the 15; O3 developed rates / yields; then, only without a
+  token of the 45: O4 fragments, O5 numbers / US ISIN / equity RIC, O6 hard-currency credit, O9 no token.
+- (b) tokens of the 45 (make a code "unsure" unless O10 / O1-O3 apply): a country prefix of the 19 at the start (ISO2,
+  Datastream, Bloomberg forms: KR KO KW CN CH CC IN IR ID IH TH TB MY MR TW TA NT PH PP BR BC MX MP CO CB CL PE PS ZA SA
+  PL PO PZ HU HN HF CZ CK TR TK TY RU RS RR), a currency code of the 15 + 19 anywhere, a commodity-index / LME code of
+  the 11.
+- Also fixed: Workspace LME continuations (`MALc1`, `MZNc1`, `MNIc1`) were not recognised by 1.1.0.
+- THE TEMPLATES: 64 of 65 give exit 0. **`docs/data_requests/lseg_pull_2026-11-12/P2_probe_futures_indexes_econ.xlsx`
+  gives exit 2: `MALC1` (aluminium), `MNIC1` (nickel), `MZNC1` (zinc) = LME contracts of three set-aside commodities,
+  held back by no list pattern.** The probe was pulled on 2026-11-12 (probe 2 reported LME not available on LSEG) and
+  is not an L pull file of lock v5 / v6 (its warning "not read (not an L pull file)"). Template not edited; for the
+  lead / a referee (a list pattern `^C?M(AL|ZN|NI|PB)...` would be a registered list change).
+- Choice: an exact reviewed name (O10) wins over the always-suspect forms (CNFREXPY / CNFRIMPY = China exports /
+  imports statistics, MXFR = MSCI France carry an `FR` after a prefix of the 19). CHRR7D ("PBoC 7d reverse repo") and
+  MXONBR ("Banxico target") are reviewed as policy rates because the request labels name them so.
+
+**S2 test gaps (tests only):** v3 smoke + lock-file-differs (both stores), LSEG seal-date pin, V13 (an unflagged code
+of the 45 with an odd shape is never printed; as queued, `[withheld]` is not allowed in a META line, so the self-check
+refuses the whole report: fail closed, no leak, but the report is lost: a point for v3.0.1); seal_coverage V6 +
+`TYSO1 Curncy` (OIS form); build_engine_lists E5 now by `ast` (a commented-out call fails it).
+
+**Tests (touched smokes only):** seal_coverage_smoke 39 ok (+ V6: the checker's 12 codes one by one, unrecognised plain
+codes with a token, OUTSIDE O9 by name, numbers withheld, a tampered reviewed file refused, every template code printed,
+64 templates exit 0, P2 exactly the three LME codes); b3_datacheck_v3_smoke 64 ok; build_engine_lists_smoke 12 ok;
+seal_lists_smoke 24 ok; seal_rebuild_smoke 56 ok.
+
+**Plants (scratch copy, one line each): 14 of 14 caught** = the checker's coverage misses and test gaps (C3 OIS form,
+catch-all off, OD / PREDI / KRBO not suspect, V1, V2, V13, B4) + 7 own (reviewed names not first, reviewed-file pin
+skipped, number guard removed, country prefix dropped, verdict tolerating three NOT covered, uncovered recognised codes
+sent to the outside rules, LME fix reverted).
+
+**For RESULT (f) / the recheck:** seal_coverage-1.2.0 must be rechecked (short) before use on a real request file.
