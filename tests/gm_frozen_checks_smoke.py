@@ -140,6 +140,60 @@ def run(check):
           "build_engine(" not in head and '"work2"' not in head)
 
 
+def run_store_bound(check):
+    """The store-bound checks themselves (checker plants N5-N8): T6's real-file half runs (and passes) whenever its two
+    files are present, here invented ones (business days, the Fed without 31 Dec 2021); T2 and T9 assert behind the
+    three-state gate with their conditions unchanged (text pins: a plant that always reports NOT RUN or that turns a
+    failure into NOT RUN changes them)."""
+    import contextlib
+    import io
+    for p in (ROOT, os.path.join(ROOT, "tests"), os.path.join(ROOT, "tools", "bbgq"),
+              os.path.join(ROOT, "tools", "bbgq", "lib")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import pandas as pd
+    import frozen_store as FS
+    import gm_sources_smoke as S
+    d = tempfile.mkdtemp(prefix="t6_")
+    raw = os.path.join(d, "raw")
+    os.makedirs(os.path.join(raw, "research"))
+    days = pd.bdate_range("2021-06-01", "2022-03-31")
+    days = days[~days.isin(pd.to_datetime(["2021-07-05", "2021-12-24", "2022-01-17"]))]
+    pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "value": 100.0}).to_csv(
+        os.path.join(raw, "research", "D__GSPC.csv"), index=False)
+    eu = days[days != pd.Timestamp("2021-12-31")]
+    pd.DataFrame({"date": eu.strftime("%Y-%m-%d"), "value": 1.1}).to_csv(
+        os.path.join(raw, "research", "DEXUSEU.csv"), index=False)
+    keep = S.CACHE
+    res, n0 = [], len(FS.NOT_RUN)
+    try:
+        S.CACHE = raw
+        with contextlib.redirect_stdout(io.StringIO()):
+            S.t6(lambda n, c, dt="": res.append((n, bool(c))))
+        S.CACHE = os.path.join(d, "none")
+        res2 = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            S.t6(lambda n, c, dt="": res2.append((n, bool(c))))
+    finally:
+        S.CACHE = keep
+    nr2 = FS.NOT_RUN[n0:]
+    check("T6: with its two files present (invented) the real-file half runs and passes, nothing NOT RUN; without them "
+          "the invented-dates half passes and the real-file half is NOT RUN",
+          len(res) == 1 and res[0][1] and res[0][0].startswith("T6 local holidays: complete once") and
+          len(nr2) == 1 and nr2[0].startswith("T6 local holidays on the real files") and
+          len(res2) == 1 and res2[0][1] and "invented dates" in res2[0][0], (res, res2, nr2))
+    gs = open(os.path.join(ROOT, "tests", "gm_store_smoke.py"), encoding="utf-8").read()
+    ss = open(os.path.join(ROOT, "tests", "gm_sources_smoke.py"), encoding="utf-8").read()
+    t2 = ('    fs = FS.status(CACHE)                                       # ABSENT -> NOT RUN, WRONG -> FAIL, CORRECT -> '
+          'assert\n    if FS.gate(check, T2_NAME, fs):\n        check(T2_NAME, g["ok"] and mx < 0.00005 and all(v["over"] '
+          '== 0 for v in g["pos"]["fields"].values()),')
+    t9 = '    if not FS.gate(check, T9_NAME, FS.status(CACHE)):'
+    check("T2 / T9: asserted behind the three-state gate, T2's condition as before (largest difference below 0.00005, "
+          "no cell over), T9 returns only when the gate says so; one gate call each in the judged path",
+          t2 in gs and gs.count("FS.gate(check, T2_NAME") == 2 and t9 in ss and ss.count("FS.gate(check, T9_NAME") == 2
+          and "FS.not_run(" not in gs and ss.count("FS.not_run(") == 1)
+
+
 if __name__ == "__main__":
     fails, n = [], [0]
 
@@ -149,5 +203,6 @@ if __name__ == "__main__":
         if not cond:
             fails.append(name)
     run(_check)
+    run_store_bound(_check)
     print("GM FROZEN CHECKS SMOKE OK | %d checks" % n[0] if not fails else "GM FROZEN CHECKS SMOKE FAILED: %d" % len(fails))
     sys.exit(1 if fails else 0)

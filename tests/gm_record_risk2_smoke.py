@@ -308,7 +308,7 @@ def part_first(check, cp):
 def part_d5(check):
     check("D5: item 6's list of engine lines reads book, base, trend, carry, econ, value, risk, risk2",
           SRC.ENGINE_LINES == ("book", "base", "trend", "carry", "econ", "value", "risk", "risk2") and
-          SRC.VERSION == "gm_sources-1.0.3")
+          SRC.VERSION == "gm_sources-1.0.4")
     res = fake_res(last="2026-11", days_to="2026-12-04")
     days = res["run"]["days"]
     t = "2026-11"
@@ -517,6 +517,99 @@ def part_frozen(check):
           "print(\"\\n\" + _FS.final_line(failures))" in open(os.path.join(ROOT, "tests", "run_tests.py")).read())
 
 
+def part_d6(check):
+    """Referee M10 / checker SHOULD 1: engine_lines_d6 (the D6 path) computes 'risk2' as engine_lines does, with the
+    engine part (live.compute, the D6 splice and fallbacks, the rate splice) replaced by invented stand-ins."""
+    import contextlib
+    import types
+    from gm import config as CF
+    from gm import execution as EX
+    from tools.gm_live import d6 as D6
+    from tools.gm_live import live as L
+    from tools.gm_live import rates as RT
+    R, D, S, days = invented_panel(seed=9)
+
+    def compute(M):
+        return {"R": R, "D": D, "S": S, "days": days, "cfg": CF.A1_INCUMBENT,
+                "bk": EX.run_k1(R, CF.A1_INCUMBENT, D, S, days, seal=None)}
+    P = types.SimpleNamespace(build=lambda: (R, None, None, pd.Series(0.001, index=R.index)))
+    M = {"P": P, "CF": CF}
+    null = contextlib.nullcontext
+    keep = (RC.filled, RT.spliced, RT.uk_stop_month, RT.uk_fallback, D6.spliced_gb, D6.uk_gaps, D6.uk_fallback_months,
+            L.compute)
+    RC.filled = lambda M_, f: null()
+    RT.spliced = lambda M_, raw: null([])
+    RT.uk_stop_month = lambda P_: None
+    RT.uk_fallback = lambda M_, m0: null()
+    D6.spliced_gb = lambda M_, d6: null([])
+    D6.uk_gaps = lambda P_: []
+    D6.uk_fallback_months = lambda M_, g: null()
+    L.compute = compute
+    try:
+        _a, _ra, plain = RC.engine_lines(M, "raw", None, True)
+        _b, _rb, dpath = RC.engine_lines(M, "raw", None, True, {"state": "invented"})
+        _c, _rc, d_off = RC.engine_lines(M, "raw", None, True, {"state": "invented"}, risk2=False)
+        _e, _re, d_none = RC.engine_lines(M, "raw", None, False, {"state": "invented"})
+    finally:
+        (RC.filled, RT.spliced, RT.uk_stop_month, RT.uk_fallback, D6.spliced_gb, D6.uk_gaps, D6.uk_fallback_months,
+         L.compute) = keep
+    check("D6 path: engine_lines_d6 runs 'risk2' after 'risk' and computes both exactly as the path without D6 does "
+          "(every key of each run); risk2=False leaves it out; risk=False with risk2 unset leaves out both",
+          list(dpath)[-2:] == [RC.RISK, RC.RISK2] and run_equal(dpath[RC.RISK2], plain[RC.RISK2]) and
+          run_equal(dpath[RC.RISK], plain[RC.RISK]) and RC.RISK2 not in d_off and RC.RISK in d_off and
+          not (set(d_none) & set(RC.SHADOW)) and dpath[RC.RISK2]["cfg"]["name"] == "gm-3.1.0-risk2")
+
+
+def part_order(check):
+    """Checker SHOULD 2: 'risk' before 'risk2' in every output (lines order, returns rows, status sections)."""
+    res = fake_res(last="2026-11", days_to="2026-12-04")
+    rev = dict(res, lines={k: res["lines"][k] for k in [RC.RISK2, RC.RISK] + [k for k in res["lines"]
+                                                                              if k not in RC.SHADOW]})
+    gr = {k: {"ok": True} for k in RC.ALL + RC.SHADOW}
+    comp = RC.compute_returns(rev, pd.Period("2026-11", "M"), gr, True)
+    lns = [x[1] for x in comp if x[0] == "2026-11"]
+    rows, _a, _r = RC.returns_update([], comp, "t", RC.D5_VERSION)
+    st = RC.status_text("t", "## Result: PASS\n", {k: {"months": 1, "missing": 0, "nonzero": 1, "corr": 1.0,
+                                                        "maxdiff": 0.0, "meandiff": 0.0, "rule": "corr", "ok": True}
+                                                    for k in RC.ALL + RC.SHADOW}, rows, [], [], [], "",
+                        {"flags": []}, pd.Period("2026-11", "M"), {})
+    check("order: SHADOW = ('risk', 'risk2'); shadow_here, the returns rows and the status list 'risk' before 'risk2' "
+          "whatever order the lines dict holds", RC.SHADOW == (RC.RISK, RC.RISK2) and
+          RC.shadow_here({RC.RISK2: 1, RC.RISK: 1}) == RC.SHADOW and lns[-2:] == [RC.RISK, RC.RISK2] and
+          st.index("## The eleventh line") < st.index("## The twelfth line") and
+          st.index("\n  risk  months") < st.index("\n  risk2 months"))
+
+
+def part_d5_evaluate(check):
+    """Checker plant R5: d5_evaluate itself passes 'risk2' to line_reasons (series list and states invented)."""
+    keep = (SRC.series_list, SRC.check_scope, SRC.evaluate, SRC.line_reasons)
+    seen = {}
+    SRC.series_list = lambda P_, DL_: []
+    SRC.check_scope = lambda sl: []
+    SRC.evaluate = lambda sl, days, today, months: {"months": [], "rows": []}
+    SRC.line_reasons = lambda res_, ev, lines: seen.setdefault("lines", list(lines)) and {}
+    try:
+        res = fake_res(last="2026-11", days_to="2026-12-04")
+        RC.d5_evaluate({"P": None, "DL": None}, res, pd.Period("2026-11", "M"), pd.Timestamp("2026-12-05"))
+        res2 = fake_res(last="2026-11", days_to="2026-12-04", with_r2=False)
+        RC.d5_evaluate({"P": None, "DL": None}, res2, pd.Period("2026-11", "M"), pd.Timestamp("2026-12-05"))
+    finally:
+        SRC.series_list, SRC.check_scope, SRC.evaluate, SRC.line_reasons = keep
+    check("D5: d5_evaluate hands line_reasons the ten lines (without spx, cash), then 'risk' and 'risk2' when the run "
+          "has them", seen.get("lines") == list(RC.LINES) + [RC.RISK, RC.RISK2])
+
+
+def part_s6(check):
+    """Checker SHOULD 6: a shadow line in the run's lines without a GATE R entry is held, never passed by default."""
+    res = fake_res(last="2026-11", days_to="2026-12-04")
+    gr = {k: {"ok": True} for k in RC.ALL + (RC.RISK,)}
+    comp = RC.compute_returns(res, pd.Period("2026-11", "M"), gr, True)
+    r2 = [x for x in comp if x[1] == RC.RISK2]
+    check("gate R: 'risk2' in the lines but missing from the gate results -> held, 'no GATE R entry for this line'; "
+          "the ten lines keep their default", r2 and all(x[3] == RC.HELD and "no GATE R entry" in x[4] for x in r2) and
+          all(x[3] == RC.OFFICIAL for x in comp if x[1] == "book"))
+
+
 def run(check):
     base, A, B = part_engine(check)
     part_lines(check, base, A, B)
@@ -527,6 +620,10 @@ def run(check):
     part_versions(check)
     part_health(check)
     part_frozen(check)
+    part_d6(check)
+    part_order(check)
+    part_d5_evaluate(check)
+    part_s6(check)
 
 
 if __name__ == "__main__":

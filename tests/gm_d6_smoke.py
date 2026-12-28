@@ -718,8 +718,8 @@ def _tree(d):
 
 def _base_tools(tree):
     """risk2 live build: the record's tool strings of this tree read back to those of BASE_COMMIT (the line 'risk2'
-    raised the last number of each: gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4, and gm_sources-1.0.3); nothing else
-    is changed."""
+    raised the last number of each: gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4), gm_sources-1.0.4 and the D5
+    running count 14 (referee M9); nothing else is changed."""
     import re
     from tools.gm_live import record as RC
     src = subprocess.run(["git", "-C", ROOT, "show", BASE_COMMIT + ":tools/gm_live/record.py"], capture_output=True,
@@ -735,6 +735,9 @@ def _base_tools(tree):
     m = re.search(r'^VERSION = "([^"]+)"', ssrc, re.M)
     if m and SRC.VERSION != m.group(1):
         pairs.append((SRC.VERSION, m.group(1)))
+    m = re.search(r'^RUNNING_COUNT = (\d+)', ssrc, re.M)              # referee REFEREE_RISK2_LIVE.md M9: 12 -> 14
+    if m and SRC.RUNNING_COUNT != int(m.group(1)):
+        pairs.append(("made after a result: %d" % SRC.RUNNING_COUNT, "made after a result: %s" % m.group(1)))
     out = {}
     for n, t in tree.items():
         if isinstance(t, str):
@@ -792,7 +795,7 @@ def record_runs(check, tmp):
     try:
         common = ["--today", "2026-12-11", "--run-id", "t", "--d5"]
         # risk2 live build (gm/CHANGES.md risk2 entry item 9): the base commit has no line 'risk2', so the new runs of R1,
-        # R2 and R4 leave it out (--no-risk2; its own identity test is tests/gm_record_risk2_identity.py) and the tool
+        # R2 and R4 leave it out (--no-risk2; its own identity test is tests/gm_record_risk_identity.py --risk2) and the tool
         # strings, whose last number the line raised, are read back to the base commit's before the comparison
         n2 = ["--no-risk2"]
         outs = {}

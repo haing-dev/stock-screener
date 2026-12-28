@@ -33,7 +33,7 @@ latest.json), unchanged, plus (entry items):
   deciding), old beside new per symbol and per line, and the values to append go to OUT_DIR/d4_append.csv (the workflow
   appends and pushes the store BEFORE the ledgers). --dry-run (only with --store) computes and prints everything and
   writes no ledger, no returns file and no store file (the values it would store: OUT_DIR/d4_would_store.csv). Without
-  --store every output is what gm_live-2.3.0 writes.
+  --store every output is what gm_live-2.3.1 writes (gm_live-2.3.0 before the line 'risk2').
   D6 (gm/CHANGES.md data entry D6, registered 2026-12-22, NOT IN FORCE until its item 11 is done): with --d6 (needs
   --store and --d5) gm.panel.rate3m("GB") takes the Bank of England's 3-month OIS month-end value from month M on
   (tools/gm_live/d6.py), the three UK markets fall back per month, D5 gains series (g), the months to append to
@@ -622,7 +622,8 @@ def compute_returns(res, dm, gr, pos_ok, old_rows=(), fills_rows=(), d5=None):
     lines_here = ALL + shadow_here(res["lines"])
     for t in live_months(dm):
         for ln in lines_here:
-            g = gr.get(ln, {"ok": True})
+            g = gr.get(ln, {"ok": True}) if ln not in SHADOW else \
+                gr.get(ln, {"ok": False, "rule": "reference", "why": "no GATE R entry for this line"})   # check S6
             gw = ""
             if not g.get("ok", True) and g.get("rule") == "reference":
                 gw = g.get("why", "")
