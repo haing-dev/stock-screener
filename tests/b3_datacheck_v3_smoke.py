@@ -20,7 +20,7 @@ Checks:
   P6  no-value guard: a float cell, value-like text in the v2 report (never reprinted), count bounds, no decimal text
       anywhere outside META
   P7  v3 beside v2: the clean comparison (only the related rows are new: expected), "v2 report not found", a v2 report
-      that is not complete, a changed v2 cell / an extra v2 row / a changed MARKET line -> DIFFERS verdict
+      that is not complete, a changed v2 cell / an extra v2 row / a missing v2 row / a changed MARKET line -> DIFFERS
   P8  runner form (subprocess, cwd local, BBG_WORK local/work): the same table; the committed file refuses
   P9  v2 unchanged (sha256 pinned), v3 imports no pandas / numpy / bbgdata / lsegdata, reads no environment variable
       but BBG_WORK
@@ -319,6 +319,13 @@ def main():
             check("P7h an extra v2 row -> 'only in v2 (unexpected)'; its value-like cell withheld, never printed",
                   any(l.startswith("COMPARE_ROW") and "ZZ9 Comdty" in l and "only in v2 (unexpected)" in l for l in o) and
                   "123.45" not in ot and any(l.startswith("SELF-CHECK PASS") for l in o), "")
+            changed = lines_[:i] + lines_[i + 1:]                                # a v2 row missing
+            open(rp, "w").write("\n".join(changed) + "\n")
+            o, _ = run3(local)
+            check("P7j a row only in v3 that is not a related instrument -> 'only in v3 (unexpected)', verdict DIFFERS",
+                  any(l.startswith("COMPARE_ROW") and "only in v3 (unexpected)" in l for l in o) and
+                  any(l.startswith("COMPARE_TOTAL") and "only in v3 other 1" in l for l in o) and
+                  any(l.startswith("COMPARE_VERDICT | DIFFERS") for l in o), [l for l in o if l.startswith("COMPARE_")][-3:])
             j = next(n for n, l in enumerate(lines_) if l.startswith("MARKET | "))
             q = lines_[j].split(" | ")
             q[3] = "no licensed" if q[3] != "no licensed" else "yes"

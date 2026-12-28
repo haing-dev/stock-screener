@@ -680,6 +680,121 @@ def main():
             bbgdata.build = real
         check("RO an old table's modification time changed -> RO FAIL only", ok, d)
 
+        # ---------------------------------------------------------------- S1 of the code check (five test additions)
+        print("S1 five test additions (docs/research/b3/CHECK_SEAL_CODE.md section 9)")
+        # S1a G2: the old manifest's workbook sha256 alone changed (size equal), resealed -> G2 compares sha256, not size
+        loc = fresh(base, tmp, "s1a")
+        reg = copy.deepcopy(REG)
+
+        def plant_wb(m):
+            k = sorted(m["workbooks"])[0]
+            m["workbooks"][k]["sha256"] = "b" * 64                     # size unchanged
+        reseal(os.path.join(loc, "work", "bbg"), bbgdata, reg, "bbg", mutate=plant_wb)
+        L = run(loc, reg, bbg_dir, dirs)
+        ok, d = only_fail(L, "Bloomberg", {"G2", "G10"})
+        check("S1a G2 a workbook of equal size with another sha256 -> G2 (and G10) FAIL, DIFF line", ok and
+              any(l.startswith("G2 DIFF | Bloomberg") for l in L), d)
+        # S1b G6: a key swap between two catalog rows (same counts, same set of keys) -> G6 FAIL
+        loc = fresh(base, tmp, "s1b")
+        reg = copy.deepcopy(REG)
+        root = os.path.join(loc, "work", "bbg")
+        rows_ = list(csv.DictReader(open(os.path.join(root, "catalog.csv"), newline="", encoding="utf-8")))
+        ia = next(i for i, r in enumerate(rows_) if r["ticker"] == "TY1 Comdty")
+        ib = next(i for i, r in enumerate(rows_) if r["ticker"] == "CL2 Comdty")
+        ta, tb = rows_[ia]["ticker"], rows_[ib]["ticker"]
+        rows_[ia]["ticker"], rows_[ib]["ticker"] = tb, ta
+        buf = io.StringIO()
+        wr = csv.DictWriter(buf, fieldnames=list(rows_[0].keys()), lineterminator="\n")
+        wr.writeheader()
+        wr.writerows(rows_)
+        b = buf.getvalue().encode("utf-8")
+        open(os.path.join(root, "catalog.csv"), "wb").write(b)
+        reseal(root, bbgdata, reg, "bbg", b, len(rows_))
+        L = run(loc, reg, bbg_dir, dirs)
+        check("S1b G6 two catalog rows with their tickers swapped -> G6 FAIL, Bloomberg not registrable",
+              gate(L, "G6", "Bloomberg") == "FAIL" and
+              any(l.startswith("VERDICT | Bloomberg | NOT REGISTRABLE") for l in L), gates_of(L, "Bloomberg"))
+
+        # S1c G7: a wrong reason on an expected row (written into the NEW catalog after the reader's build), both stores
+        def wrong_reason(st, match):
+            def after(w2):
+                root2 = os.path.join(w2, st)
+                p2 = os.path.join(root2, "catalog.csv")
+                rr = list(csv.DictReader(open(p2, newline="", encoding="utf-8")))
+                for r in rr:
+                    if match(r):
+                        r["untouched_reason"] = "planted wrong reason (not the registered line)"
+                buf2 = io.StringIO()
+                w3 = csv.DictWriter(buf2, fieldnames=list(rr[0].keys()), lineterminator="\n")
+                w3.writeheader()
+                w3.writerows(rr)
+                b2 = buf2.getvalue().encode("utf-8")
+                open(p2, "wb").write(b2)
+                mp2 = os.path.join(root2, "manifest.json")
+                m2 = json.load(open(mp2))
+                m2["catalog"]["sha256"] = hashlib.sha256(b2).hexdigest()
+                json.dump(m2, open(mp2, "w"), indent=1, sort_keys=True)
+                mod = bbgdata if st == "bbg" else lsegdata
+                open(os.path.join(root2, "LOCK"), "w").write(mod.lock_id_of(m2) + "\n")
+            return after
+        for st, mod, store, match in (("bbg", bbgdata, "Bloomberg", lambda r: r.get("ticker") == "KE1 Comdty"),
+                                      ("lseg", lsegdata, "LSEG", lambda r: r.get("code") == "KTBc1")):
+            loc = fresh(base, tmp, "s1c_" + st)
+            real, w = wrapped(mod, wrong_reason(st, match))
+            mod.build = w
+            try:
+                L = run(loc, REG, bbg_dir, dirs)
+            finally:
+                mod.build = real
+            ok, d = only_fail(L, store, {"G7"})
+            check("S1c G7 %s: a wrong reason on an expected row -> G7 FAIL only, the row marked NOT EXPECTED" % store,
+                  ok and any(l.startswith("CHANGED | %s" % store) and l.endswith("NOT EXPECTED") for l in L), d)
+        # S1d G9: one warning replaced by another (same count) -> G9 FAIL
+        loc = fresh(base, tmp, "s1d")
+        mp = os.path.join(loc, "work", "lseg", "manifest.json")
+        m = json.load(open(mp))
+        if m["warnings"]:
+            m["warnings"] = sorted(m["warnings"][1:] + ["planted warning, same count"])
+        else:
+            m["warnings"] = ["planted warning, same count"]
+        n_w = len(m["warnings"])
+        json.dump(m, open(mp, "w"), indent=1, sort_keys=True)
+        ok, d = only_fail(run(loc, REG, bbg_dir, dirs), "LSEG", {"G9"})
+        check("S1d G9 one warning replaced by another (count %d unchanged) -> G9 FAIL only" % n_w, ok, d)
+        # S1e the job's REG figures = the entry and the lock files (old lock ids, counts, rows, v5 canonical hashes)
+        lv2 = json.load(open(os.path.join(REPO, "docs", "research", "bbg", "LOCK_v2.json")))
+        lv3 = json.load(open(os.path.join(REPO, "docs", "research", "bbg", "LOCK_v3.json")))
+        lv5 = json.load(open(os.path.join(REPO, "docs", "research", "lseg", "LOCK_LSEG_v5.json")))
+        lv6 = json.load(open(os.path.join(REPO, "docs", "research", "lseg", "LOCK_LSEG_v6.json")))
+        R0 = J.REG
+        figs = {
+            "bbg old lock = LOCK_v2": R0["bbg"]["old_lock"] == lv2["lock_id"] == lv3["previous_lock_id"],
+            "lseg old lock = LOCK_LSEG_v5": R0["lseg"]["old_lock"] == lv5["lock_id"] == lv6["previous_lock_id"],
+            "bbg untouched_series 152 -> 169": R0["bbg"]["untouched_series"] == (152, 169) ==
+            (lv2["counts"]["untouched_series"], lv3["counts"]["untouched_series"]),
+            "bbg tickers / listed 283": R0["bbg"]["untouched_tickers_new"] == R0["bbg"]["untouched_listed_new"] == 283 ==
+            lv3["counts"]["untouched_tickers"] == lv3["counts"]["untouched_listed"],
+            "lseg untouched_series 269 -> 271": R0["lseg"]["untouched_series"] == (269, 271) ==
+            (lv5["counts"]["untouched_series"], lv6["counts"]["untouched_series"]),
+            "changed rows 18 / 3 (entry item 6 G7)": R0["bbg"]["changed_rows"] == 18 and R0["lseg"]["changed_rows"] == 3
+            and len(R0["bbg"]["added"]) == 14 and len(R0["lseg"]["added"]) == 3,
+            "v5 series 4,608 and canonical hashes": R0["lseg"]["lock_series_n"] == len(lv5["series"]) == 4608 and
+            R0["lseg"]["lock_series_sha"] == J.canon_sha(lv5["series"]) and
+            R0["lseg"]["lock_tables_sha"] == J.canon_sha(lv5["tables"]),
+            "entry figures 12 / 34 (35 slip) workbooks, 5 / 4 tables, 4,210 / 5,104 rows":
+            len(lv2["workbooks"]) == R0["bbg"]["entry_workbooks"] == 12 and len(lv5["workbooks"]) == 34 and
+            R0["lseg"]["entry_workbooks"] == 35 and len(lv2["tables"]) == R0["bbg"]["entry_tables"] and
+            len(lv5["tables"]) == R0["lseg"]["entry_tables"] and lv2["catalog"]["rows"] == R0["bbg"]["entry_catalog_rows"]
+            and lv5["counts"]["expected_series"] == R0["lseg"]["entry_catalog_rows"],
+            "new list hashes = LOCK_v3 / LOCK_LSEG_v6 config": J.NEW_LIST_SHA["untouched_markets.csv"] ==
+            lv3["config"]["untouched_markets.csv"] and J.NEW_LIST_SHA["lseg_untouched.csv"] ==
+            lv6["config"]["lseg_untouched.csv"],
+            "old list hashes = LOCK_v2 / LOCK_LSEG_v5 config": J.OLD_LIST_SHA["untouched_markets.csv"] ==
+            lv2["config"]["untouched_markets.csv"] and J.OLD_LIST_SHA["lseg_untouched.csv"] ==
+            lv5["config"]["lseg_untouched.csv"]}
+        check("S1e REG figures of the job = the entry and the lock files (%d groups)" % len(figs), all(figs.values()),
+              [k for k, v in figs.items() if not v])
+
         # ---------------------------------------------------------------- R runner form
         print("R runner form")
         env = dict(os.environ, BBG_WORK="", BBG_DIR=bbg_dir, LSEG_DIRS=";".join(dirs), PYTHONPATH="")
