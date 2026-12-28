@@ -826,6 +826,9 @@ def t4a(check, tmp, ok4b, jp_last):
           not [f for f in comp if f in files] and same and ok4b)
 
 
+T6_FILES = ("research/D__GSPC.csv", "research/DEXUSEU.csv")   # the real files T6's second half reads
+
+
 def t6(check):
     days = pd.bdate_range("2026-09-01", "2027-01-08")
     days = days[~days.isin(pd.to_datetime(["2026-12-25", "2027-01-01"]))]
@@ -835,6 +838,17 @@ def t6(check):
     a = SRC.state_for(de, "2026-12", days)[0]
     b = SRC.state_for(de_nojan, "2026-12", days)[0]
     c = SRC.state_for(ca, "2026-09", days)[0]
+    import frozen_store as FS                                    # risk2 live build, part E: the Fed / ^GSPC half of T6
+    gone = FS.files_present(T6_FILES, CACHE)                     # reads two daily files of the frozen input store
+    if gone:
+        print("    T6: Germany without 31 Dec, with 4 Jan: %s; without January: %s; Canada without 30 Sep, with 1 Oct: "
+              "%s (invented dates)" % (a, b, c))
+        check("T6 local holidays, invented dates: complete once the source has passed the next month's first NYSE day "
+              "(Germany 31 Dec / 4 Jan, Canada 30 Sep); held without any later date",
+              a == "complete" and b == "early" and c == "complete")
+        FS.not_run("T6 local holidays on the real files: the Fed's closed 31 Dec 2021 (DEXUSEU against the ^GSPC days)",
+                   "not in cache/macro/raw: %s" % ", ".join(gone))
+        return
     from tools.gm_live import live as L
     with contextlib.redirect_stdout(io.StringIO()):
         L.setup(CACHE)
@@ -1054,6 +1068,12 @@ def _cut_any(path, when):
 
 
 def t9(check, tmp):
+    import frozen_store as FS                                    # risk2 live build, part E: precondition of T9
+    fs = FS.status(CACHE)
+    if not fs["ok"]:                                             # its "msci" world needs the licensed MSCI file and
+        FS.not_run("T9 map: the markets whose return R or next-day return R1 change in 2026-08 lie in the map",
+                   FS.why(fs))                                   # the frozen files: without them it cannot be judged
+        return
     from tools.gm_live import live as L
     from gm import execution as EX
     t = P_("2026-08")
@@ -1154,5 +1174,6 @@ if __name__ == "__main__":
         if not cond:
             fails.append(name)
     run(_check)
-    print("GM SOURCES SMOKE OK" if not fails else "GM SOURCES SMOKE FAILED: %d" % len(fails))
+    import frozen_store as FS
+    print(("GM SOURCES SMOKE OK" if not fails else "GM SOURCES SMOKE FAILED: %d" % len(fails)) + FS.summary_suffix())
     sys.exit(1 if fails else 0)

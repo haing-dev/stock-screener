@@ -1333,5 +1333,11 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "fo
 check("monitor forecasts smoke", _r.returncode == 0 and "FORECASTS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 shutil.rmtree(TMP, ignore_errors=True)
-print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}")
+import frozen_store as _FS  # noqa: E402  (checks that need the frozen input store and found it absent: counted apart)
+if _FS.NOT_RUN:
+    print("\nNot run (need the frozen input store, which only the user's PC holds):")
+    for _n in _FS.NOT_RUN:
+        print("  " + _FS.PREFIX + _n)
+print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}"
+      + _FS.summary_suffix())
 sys.exit(1 if failures else 0)
