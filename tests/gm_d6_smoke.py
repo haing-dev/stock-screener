@@ -718,7 +718,8 @@ def _tree(d):
 
 def _base_tools(tree):
     """risk2 live build: the record's tool strings of this tree read back to those of BASE_COMMIT (the line 'risk2'
-    raised the last number of each: gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4); nothing else is changed."""
+    raised the last number of each: gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4, and gm_sources-1.0.3); nothing else
+    is changed."""
     import re
     from tools.gm_live import record as RC
     src = subprocess.run(["git", "-C", ROOT, "show", BASE_COMMIT + ":tools/gm_live/record.py"], capture_output=True,
@@ -728,6 +729,12 @@ def _base_tools(tree):
         m = re.search(r'^%s = "([^"]+)"' % k, src, re.M)
         if m and getattr(RC, k, None) and getattr(RC, k) != m.group(1):
             pairs.append((getattr(RC, k), m.group(1)))
+    from tools.gm_live import sources as SRC                    # D5 item 6's list grew by 'risk2': gm_sources-1.0.3
+    ssrc = subprocess.run(["git", "-C", ROOT, "show", BASE_COMMIT + ":tools/gm_live/sources.py"], capture_output=True,
+                          text=True).stdout
+    m = re.search(r'^VERSION = "([^"]+)"', ssrc, re.M)
+    if m and SRC.VERSION != m.group(1):
+        pairs.append((SRC.VERSION, m.group(1)))
     out = {}
     for n, t in tree.items():
         if isinstance(t, str):
