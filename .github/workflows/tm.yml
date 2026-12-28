@@ -1,0 +1,148 @@
+# Time-machine test, chain part (docs/research/equity/newsys/timemachine/TIME_MACHINE_TEST_SPEC_v1.md; tm-1.0.0).
+# BY HAND ONLY:
+#   gh workflow run tm.yml --ref main -f step=count
+#   gh workflow run tm.yml --ref main -f step=models
+#   gh workflow run tm.yml --ref main -f step=calls -f arm=name -f reader=haiku45 [-f sample=yes] [-f budget=MINUTES]
+#   gh workflow run tm.yml --ref main -f step=score -f part=memory
+# Reads the Triage work cache (read only) and the SEC's files (own Actions cache tm-sec-v1-). Every reply of a model
+# and every company file is sealed with the site password and appended to branch tm-store (never force-pushed). The
+# report that names companies is sealed with the test's public key (only the lead holds the private key) and kept on
+# tm-store under reports/. A counts-only status goes to branch tm-status (force-pushed) and, as a copy, to tm-store
+# under status/:   git fetch origin tm-status && git show origin/tm-status:status.md
+# No schedule and no push trigger: committing this file starts nothing.
+name: Time-machine test (by hand)
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "count, models, calls or score"
+        required: true
+        default: "count"
+      arm:
+        description: "calls: name, doc or analyst"
+        required: false
+        default: ""
+      reader:
+        description: "calls: haiku45, opus46, opus45 or sonnet55"
+        required: false
+        default: ""
+      sample:
+        description: "calls, name arm: yes = the fixed sample of 150 only"
+        required: false
+        default: ""
+      part:
+        description: "score: memory, d1 or full"
+        required: false
+        default: "memory"
+      budget:
+        description: "minutes of calls in this run"
+        required: false
+        default: "200"
+concurrency:
+  group: tm-store
+  cancel-in-progress: false
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  tm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      PYTHONUNBUFFERED: "1"
+      CLAUDE_CODE_VERSION: "2.1.353"
+      STEP: ${{ github.event.inputs.step }}
+      ARM: ${{ github.event.inputs.arm }}
+      READER: ${{ github.event.inputs.reader }}
+      SAMPLE: ${{ github.event.inputs.sample }}
+      PART: ${{ github.event.inputs.part }}
+      BUDGET: ${{ github.event.inputs.budget }}
+      TM_STORE: ${{ github.workspace }}/tm_store
+      TM_SEC_CACHE: ${{ github.workspace }}/cache/tm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python packages, Claude Code at the pinned version
+        run: |
+          pip install -q -r requirements.txt
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" >/dev/null 2>&1
+          claude --version | tee tm_setup.log
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-tm-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+      - name: Restore and keep the SEC cache of this workflow
+        if: env.STEP == 'calls' || env.STEP == 'score'
+        uses: actions/cache@v4
+        with:
+          path: cache/tm
+          key: tm-sec-v1-${{ github.run_id }}
+          restore-keys: |
+            tm-sec-v1-
+      - name: The store (branch tm-store), read without a token
+        run: |
+          if git clone -q --single-branch --branch tm-store "https://github.com/${{ github.repository }}.git" tm_store 2>/dev/null; then
+            echo "store: $(git -C tm_store rev-list --count HEAD) commits"
+          else
+            git init -q -b tm-store tm_store; echo "store: new"
+          fi
+      - name: Run the step
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          DESK_SITE_PASSWORD: ${{ secrets.SCREENER_PASSWORD }}
+        run: |
+          set -o pipefail
+          if [ -z "$DESK_SITE_PASSWORD" ]; then echo "::error::no site password secret"; exit 1; fi
+          ARGS="$STEP --out tm_out --budget ${BUDGET:-200} --part ${PART:-memory}"
+          if [ -n "$ARM" ]; then ARGS="$ARGS --arm $ARM"; fi
+          if [ -n "$READER" ]; then ARGS="$ARGS --reader $READER"; fi
+          if [ "$SAMPLE" = "yes" ]; then ARGS="$ARGS --sample"; fi
+          python tools/equity/timemachine/tm.py $ARGS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' > tm_run.log || echo "step failed" >> tm_run.log
+          tail -n 5 tm_run.log | cut -c1-200
+      - name: Append the sealed files to branch tm-store (never force-pushed)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${STEP}_${ARM:-x}_${READER:-x}_${PART:-x}_${{ github.run_id }}_${{ github.run_attempt }}"
+          mkdir -p tm_store/status tm_store/reports
+          { echo "# Time-machine run ${{ github.run_id }} attempt ${{ github.run_attempt }}: $STEP ${ARM:-} ${READER:-} ${SAMPLE:+sample} ${PART:-}"; echo "finished $(date -u '+%F %H:%M UTC'), code $(git rev-parse --short HEAD)"; echo '```';
+            { cat tm_setup.log tm_out/status.md 2>/dev/null || true; } | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g'; echo '```'; } > "$RUNNER_TEMP/status.md"
+          cp "$RUNNER_TEMP/status.md" "tm_store/status/${TAG}.md"
+          if [ -f tm_out/names_report.bin ]; then cp tm_out/names_report.bin "tm_store/reports/${TAG}.bin"; fi
+          cd tm_store
+          git add -A
+          git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m "tm $STEP ${ARM:-} ${READER:-} ${PART:-} run ${{ github.run_id }}"
+          U="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull -q --rebase "$U" tm-store 2>/dev/null || true
+          git push -q "$U" HEAD:tm-store
+      - name: Counts-only status to branch tm-status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/tms && cd /tmp/tms
+          { cat "$RUNNER_TEMP/status.md"; echo "log tail:"; echo '```'; { tail -n 25 "$GITHUB_WORKSPACE/tm_run.log" 2>/dev/null || true; } | cut -c1-300; echo '```'; } > status.md
+          git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m status
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tm-status:tm-status

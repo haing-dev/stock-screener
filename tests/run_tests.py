@@ -1284,6 +1284,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "de
                     capture_output=True, text=True)
 check("desk e2e smoke", _r.returncode == 0 and "DESK E2E SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Time-machine test (tools/equity/timemachine/tm.py; newsys/timemachine/TIME_MACHINE_TEST_SPEC_v1.md): invented panel,
+# returns and company files, a fake command line tool; planted memory, planted tight companies, refusals
+print("\nTime-machine test harness (tm-1.0.0, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "tm_smoke.py")],
+                    capture_output=True, text=True)
+check("tm smoke", _r.returncode == 0 and ", 0 failed" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # B3 stage 1 data check (tools/bbgq/jobs/b3_datacheck_v2.py; docs/research/b3/STAGE1_DATA_CHECK.md): invented
 # workbooks / catalogs; counts and dates, planted states, planted values refused, seal and held-back tables never opened,
 # fail-closed inputs, the corrections M1-M4 / S1-S9 of CHECK_B3_DATACHECK_V1.md
