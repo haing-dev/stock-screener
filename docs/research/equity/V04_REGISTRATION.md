@@ -1566,8 +1566,8 @@ give me list before execution / i want output to be an claude artifact"; the lis
       in his profile set, so the verdict rule can be applied to each. DEPARTURE from item 4's "and nothing else":
       the report also prints, per investor, one line of counts (needed for the floor of 20), table T2's two header
       lines as `eq_rev` prints them (profile set; sectors and sizes) and the limits; no outcome, no return.
-      Greenblatt's filer number is the one the record rule read (one number; the conviction report of 15 Dec had
-      used two). The reports stay private.
+      Greenblatt's filer number is the one the record rule read (one number; the earlier conviction report
+      `eq_conv_v2` had used two). The reports stay private.
     - 2026-12-29 (e), the comparison with the filings (item 7): built (`screens/filings.py`, filings-1.0.0, on the
       feed's branch), rehearsed (run 52619980495: six screens, seven quarters judged per investor) and re-read by a
       second reader (Sonnet) on a copy with three planted defects: 3 of 3 found, and real faults beside them in the
