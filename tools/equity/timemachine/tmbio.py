@@ -710,7 +710,7 @@ def l_excerpts(fill, lead, exhibits, tenk):
         info = {"exhibits_listed": len(exhibits), "exhibits_sharing": 0, "used": 0, "fallback": True}
     else:
         return None, {"exhibits_listed": len(exhibits), "exhibits_sharing": 0, "used": 0, "fallback": False}
-    return PK.plain("\n".join(parts)) + "\n", info
+    return "\n" + PK.plain("\n".join(parts)) + "\n", info      # the leading line break: the quote rule reads under it
 
 
 def index_types(html):
