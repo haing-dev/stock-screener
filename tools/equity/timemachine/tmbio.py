@@ -30,7 +30,7 @@ import tm  # noqa: E402
 
 warnings.filterwarnings("ignore", message=".*XML document.*")     # the reader's notice on XML-like filings floods the status
 
-VERSION = "tm-1.1.0"
+VERSION = "tm-1.1.1"                   # 1.1.1: correction round 1 (CHECK_TM_BIO_1.1.0_2026-12-29.md)
 T1 = tm.T1
 MIN_COMPANIES = 60
 # addendum 3: SIC codes of the biotech part. (first SIC, last SIC, label, side)
@@ -365,7 +365,13 @@ def read_label(obj, text):
     q, found = quote_field(obj["quote"], text)
     return True, "", {"outcome": obj["outcome"], "date": obj["date"], "quote": q, "quote_found": found,
                       "quote_said": obj["quote"] if isinstance(obj["quote"], str) else "", "note": str(obj["note"]),
-                      "resolved": obj["outcome"] in ("success", "failure") and found}
+                      "in_window": in_window(obj["date"], L_END),
+                      "resolved": obj["outcome"] in ("success", "failure") and found and in_window(obj["date"], L_END)}
+
+
+def in_window(d, end):
+    """Check C5: a label's date counts only after the stand and on or before `end`."""
+    return valid_day(d) and T1 < d <= end
 
 
 def settings(arm, reader):
@@ -487,9 +493,9 @@ def calls_cmd(arm, reader, budget_min, sample=False, log=print):
     state = new_state()
     lines = ["%s: biotech arm %s, reader %s (%s), stand %s, thinking switch %s" % (
         VERSION, arm, reader, tm.READERS[reader]["model"], T1, "off" if st["env"] else "as the tool sets it")]
-    todo = [r for r in rows if not done(store, arm, reader, r["cik"], st["key"])][:tm.CAP_RUN]
-    lines.append("companies of this arm and reader: %d, done before this run: %d" % (len(rows), len(rows) - len(
-        [r for r in rows if not done(store, arm, reader, r["cik"], st["key"])])))
+    todo_all = todo_of(store, arm, reader, rows, st["key"])
+    todo = todo_all[:tm.CAP_RUN]
+    lines.append("companies of this arm and reader: %d, done before this run: %d" % (len(rows), len(rows) - len(todo_all)))
     files, nofile = [], {}
     for r in todo:
         try:
@@ -515,7 +521,7 @@ def calls_cmd(arm, reader, budget_min, sample=False, log=print):
 
     with ThreadPoolExecutor(tm.PARALLEL) as ex:
         list(ex.map(work, files))
-    left = len([r for r in rows if not done(store, arm, reader, r["cik"], st["key"])]) - sum(nofile.values()) - state["failed"]
+    left = len(todo_of(store, arm, reader, rows, st["key"])) - sum(nofile.values())
     lines += ["company files of this run: %d; without a file: %s" % (len(files), json.dumps(nofile, sort_keys=True)),
               "calls %d (replies with thinking in the stream: %d), valid replies stored %d, failed after %d tries: %d" % (
                   state["calls"], state["think"], state["valid"], tm.TRIES, state["failed"]),
@@ -553,6 +559,8 @@ def chain_cmd(items, budget_min, out_dir):
                 got, rc = ["unknown plan item"], 1
         except tm.Stop as e:
             got, rc = ["STOPPED: %s" % e], 1
+        except Exception as e:  # noqa: BLE001  (no traceback text may reach a log; the type only)
+            got, rc = ["ERROR: %s" % type(e).__name__], 1
         got = ["", "=== %s ===" % item] + got
         print("\n".join(got), flush=True)
         lines += got
@@ -565,12 +573,9 @@ def chain_cmd(items, budget_min, out_dir):
 # ----------------------------------------------------------------------------------------- the guard of section 10
 def b1_complete(store, rows):
     """Arm B1's calls are complete when every company has its file built and, where it has a text, a valid reply
-    under the present settings or TRIES failed tries. -> (complete, companies still open)."""
+    under the present settings or TRIES failed tries under them. -> (complete, companies still open)."""
     key = settings("B1", B1_READER)["key"]
-    tries = {}
-    for n in store.listdir(tries_dir("B1", B1_READER)):
-        c = n.split("_")[0]
-        tries[c] = tries.get(c, 0) + 1
+    tries = tries_count(store, "B1", B1_READER)
     left = 0
     for r in rows:
         rel = file_rel("B1", r["cik"])
@@ -633,12 +638,33 @@ def fill_of(reply):
     return {"kind": reply["event"], "what": reply["event_what"], "when": reply["event_when"]}
 
 
-def tries_count(store, arm, reader):
+def tries_count(store, arm, reader, key=None):
+    """Failed tries per company under the present settings (check B1/B2/C1): each stored try counts for the key it
+    was made under (every try record holds its settings key). -> {cik: tries}."""
+    key = key or settings(arm, reader)["key"]
     t = {}
     for n in store.listdir(tries_dir(arm, reader)):
-        c = n.split("_")[0]
-        t[c] = t.get(c, 0) + 1
+        if not n.endswith(".bin"):
+            continue
+        rec = store.read(tries_dir(arm, reader) + "/" + n)
+        if rec.get("settings_key") == key:
+            c = str(rec.get("cik") or n.split("_")[0])
+            t[c] = t.get(c, 0) + 1
     return t
+
+
+def todo_of(store, arm, reader, rows, key):
+    """The companies still to call: no valid reply under the present settings and fewer than TRIES failed tries
+    under them. A reply stored under other settings stops the step (the store is append-only)."""
+    tries, out = tries_count(store, arm, reader, key), []
+    for r in rows:
+        if done(store, arm, reader, r["cik"], key) or tries.get(r["cik"], 0) >= tm.TRIES:
+            continue
+        if store.exists(out_rel(arm, reader, r["cik"])):
+            raise tm.Stop("a reply of this arm and reader is stored under other settings; the step stops (the settings"
+                          " changed after replies were stored)")
+        out.append(r)
+    return out
 
 
 def arm_complete(store, arm, reader, rows):
@@ -646,7 +672,10 @@ def arm_complete(store, arm, reader, rows):
     failed tries; a company whose file has no text (B1: no pack; L: no excerpts) needs none. A file not yet built
     leaves it open. -> (complete, companies open)."""
     key, tries, left = settings(arm, reader)["key"], tries_count(store, arm, reader), 0
+    b1 = outputs(store, "B1", B1_READER) if arm == "L" else {}
     for r in rows:
+        if arm == "L" and r["cik"] in b1 and not b1[r["cik"]]["event_what"].strip():
+            continue                      # check C4: no statement, no call
         if arm in ("B1", "L"):
             rel = file_rel(arm, r["cik"])
             if not store.exists(rel):
@@ -663,22 +692,39 @@ def word_tokens(text):
     return [w.strip("-").lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", text or "")]
 
 
+# check C3 (correction brief point 2): general words of the trade that never count as shared words
+STOP_WORDS = frozenset("the and with from that this phase trial study studies data results result topline interim readout"
+                       " patients treatment fda approval decision pdufa filing submission expected anticipated quarter half"
+                       " year".split())
+
+
+def _num(w):
+    return w.replace("-", "").isdigit()
+
+
 def statement_words(fill, lead):
-    """The words of the event statement (B1's event_what) of four letters or more, with weight 1, and the words of the
-    product's name with weight 2. A word counts as part of the product's name when it holds a digit, or a capital
-    letter after its first letter, or is the first word of B1's `lead` (its programme's name); such a word needs
-    three characters. -> {word: weight}."""
-    first = (word_tokens(lead) or [""])[0]
+    """Addendum 5: "words of four letters or more, the product's name counted double". Statement words = the words
+    of four letters or more of B1's `event_what`, a pure number or year excepted, the stop list excepted (weight 1).
+    Product-name words = the words of B1's `lead` outside the stop list that have four letters or more or hold both
+    a letter and a digit; a code with a hyphen counts with and without it (weight 2). -> {word: weight}."""
     out = {}
-    for raw in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", fill.get("what") or ""):
-        w = raw.strip("-")
-        lw = w.lower()
-        name = len(w) >= 3 and (any(ch.isdigit() for ch in w) or any(ch.isupper() for ch in w[1:]) or lw == first)
-        if name:
-            out[lw] = 2
-        elif len(w) >= 4:
-            out.setdefault(lw, 1)
+    for w in word_tokens(fill.get("what") or ""):
+        if len(w) >= 4 and not _num(w) and w not in STOP_WORDS:
+            out[w] = 1
+    for w in word_tokens(lead or ""):
+        if w in STOP_WORDS or _num(w):
+            continue
+        code = any(ch.isdigit() for ch in w) and any(ch.isalpha() for ch in w)
+        if len(w) >= 4 or code:
+            out[w] = 2
+            if "-" in w:
+                out[w.replace("-", "")] = 2
     return out
+
+
+def exhibit_words(text):
+    toks = word_tokens(text)
+    return set(toks) | {t.replace("-", "") for t in toks}
 
 
 def l_excerpts(fill, lead, exhibits, tenk):
@@ -692,7 +738,7 @@ def l_excerpts(fill, lead, exhibits, tenk):
     sw = statement_words(fill, lead)
     scored = []
     for d, accn, doc, text in exhibits:
-        have = set(word_tokens(text))
+        have = exhibit_words(text)
         sc = sum(wt for w, wt in sw.items() if w in have)
         if sc > 0:
             scored.append((sc, d, accn, doc, text))
@@ -701,7 +747,8 @@ def l_excerpts(fill, lead, exhibits, tenk):
     if top:
         for sc, d, accn, doc, text in sorted(top, key=lambda x: (x[1], x[2], x[3])):
             toks = text.split()
-            i = next((k for k, t in enumerate(toks) if t.strip(".,;:()[]\"'!?").strip("-").lower() in sw), 0)
+            i = next((k for k, t in enumerate(toks) if (lambda u: u in sw or u.replace("-", "") in sw)(
+                t.strip(".,;:()[]\"'!?").strip("-").lower())), 0)
             a = max(0, min(i - L_CUT // 2, len(toks) - L_CUT))
             parts += ["", "### Press release (EX-99) of a current report (8-K) filed %s" % d, " ".join(toks[a:a + L_CUT])]
         info = {"exhibits_listed": len(exhibits), "exhibits_sharing": len(scored), "used": len(top), "fallback": False}
@@ -727,14 +774,35 @@ def index_types(html):
     return out
 
 
+L_TRIES, L_PAUSE, L_RUNS = 3, 3.0, 3      # check C2: three tries a request; a file with unreadable sources only at the third run
+L_TOKEN_CAP, WORD_TOKENS = 1.5e6, 1.4    # check C6: arm L stops before its calls above this estimate
+
+
+def tried(fn, *a):
+    """One SEC request, tried L_TRIES times with a pause (check C2). Raises the last error."""
+    err = None
+    for k in range(L_TRIES):
+        try:
+            return fn(*a)
+        except Exception as e:  # noqa: BLE001
+            err = e
+            if k + 1 < L_TRIES:
+                time.sleep(L_PAUSE)
+    raise err
+
+
 def l_sources(row, sf):
-    """The SEC files arm L's excerpts are cut from (read once, cached in the SEC cache; the excerpts are kept sealed).
-    -> (exhibits, tenk, counts)."""
+    """The SEC files arm L's excerpts are cut from (cached in the SEC cache; the excerpts are kept sealed). Every
+    request is tried three times; a filing, list or annual report that still cannot be read is counted as
+    unreadable. -> (exhibits, tenk, counts)."""
     import gzip
     from desks import packs as PK
     from qs.sec import filing_index_url
     cik = row["cik"]
-    fl = sf.filings(cik, since=T1)
+    try:
+        fl = tried(sf.filings, cik, T1)
+    except Exception:  # noqa: BLE001  (the list of filings itself: nothing can be read whole)
+        return [], None, {"eight_k": 0, "unreadable": 1, "list_unreadable": True}
     eights = sorted((f for f in fl if f[0] in ("8-K", "8-K/A") and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
     exhibits, bad = [], 0
     for f in eights:
@@ -744,36 +812,54 @@ def l_sources(row, sf):
                 with gzip.open(path, "rb") as fh:
                     html = fh.read().decode("utf-8", "replace")
             else:
-                raw = sf.client().get_bytes(filing_index_url(cik, f[2]) + "%s-index.htm" % f[2])
+                raw = tried(sf.client().get_bytes, filing_index_url(cik, f[2]) + "%s-index.htm" % f[2])
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with gzip.open(path + ".tmp", "wb") as fh:
                     fh.write(raw)
                 os.replace(path + ".tmp", path)
                 html = raw.decode("utf-8", "replace")
-            for doc in index_types(html):
-                exhibits.append((f[1], f[2], doc, PK.html_text(sf.doc_bytes(cik, f[2], doc))))
+            got = [(f[1], f[2], doc, PK.html_text(tried(sf.doc_bytes, cik, f[2], doc))) for doc in index_types(html)]
+            exhibits += got
         except Exception:  # noqa: BLE001  (one filing; counted)
             bad += 1
     k = sorted((f for f in fl if f[0] == "10-K" and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
     tenk = None
     if k:
         try:
-            tenk = (k[0][1], PK.section(PK.html_text(sf.doc_bytes(cik, k[0][2], k[0][3])), "business"))
+            tenk = (k[0][1], PK.section(PK.html_text(tried(sf.doc_bytes, cik, k[0][2], k[0][3])), "business"))
         except Exception:  # noqa: BLE001
             bad += 1
-    return exhibits, tenk, {"eight_k": len(eights), "unreadable": bad}
+    return exhibits, tenk, {"eight_k": len(eights), "unreadable": bad, "list_unreadable": False}
+
+
+OPEN = "open"                             # an excerpt file left open in this run (unreadable sources, tried again)
+
+
+def l_tries_dir():
+    return "bio/%s/files/L_open" % T1
 
 
 def event_file(arm, row, b1reply, sf, store):
-    """The text an event arm reads: E the name file, B2 the B1 file, L the excerpts (built once, kept sealed)."""
+    """The text an event arm reads: E the name file, B2 the B1 file, L the excerpts. Arm L: a member of V whose
+    'what' is empty gets none (check C4, -> None); a company whose sources could not all be read gets no file in
+    that run (-> OPEN; a record of the try is kept) until its third run, whose file holds the count of unreadable
+    sources (check C2)."""
     if arm == "E":
         return company_file("N", row, sf, store)[0]
     if arm == "B2":
         return company_file("B1", row, sf, store)[0]
+    if not (b1reply.get("event_what") or "").strip():
+        return None
     rel = file_rel("L", row["cik"])
     if store.exists(rel):
         return store.read(rel).get("text")
     exhibits, tenk, cnt = l_sources(row, sf)
+    if cnt["unreadable"]:
+        before = sum(1 for n in store.listdir(l_tries_dir()) if n.split("_")[0] == row["cik"])
+        if before + 1 < L_RUNS:
+            store.write("%s/%s_%d.bin" % (l_tries_dir(), row["cik"], int(time.time() * 1000)),
+                        {"cik": row["cik"], "counts": cnt, "at": tm.utc_now().isoformat(), "version": VERSION})
+            return OPEN
     text, info = l_excerpts(fill_of(b1reply), b1reply.get("lead", ""), exhibits, tenk)
     info.update(cnt)
     store.write(rel, {"cik": row["cik"], "arm": "L", "text": text, "reason": None if text else "no excerpts",
@@ -810,12 +896,15 @@ def event_calls_cmd(arm, reader, budget_min, log=print):
     state = new_state()
     lines = ["%s: biotech arm %s, reader %s (%s), stand %s; event set V %d, companies of this arm %d" % (
         VERSION, arm, reader, tm.READERS[reader]["model"], T1, len(vr), len(arows))]
-    todo = [r for r in arows if not done(store, arm, reader, r["cik"], st["key"])][:tm.CAP_RUN]
+    todo = todo_of(store, arm, reader, arows, st["key"])[:tm.CAP_RUN]
     files, nofile = [], {}
     for r in todo:
         try:
             text = event_file(arm, r, b1[r["cik"]], sf, store)
-            reason = None if text else ("no excerpts" if arm == "L" else "no file")
+            reason = None if text else ("no file" if arm != "L" else "no statement" if not b1[r["cik"]]["event_what"].strip()
+                                        else "no excerpts")
+            if text == OPEN:
+                text, reason = None, "left open (unreadable sources; tried again next run)"
         except Exception as e:  # noqa: BLE001
             text, reason = None, "error %s" % type(e).__name__
         getattr(sf, "_mem", {}).clear()
@@ -823,6 +912,19 @@ def event_calls_cmd(arm, reader, budget_min, log=print):
             nofile[reason] = nofile.get(reason, 0) + 1
         else:
             files.append((r, text))
+    if arm == "L":
+        lines.append("V members with an empty 'what': %d, with an empty 'when': %d (arms E and B2 were called with them;"
+                     " their forecasts stay)" % (sum(1 for r in vr if not b1[r["cik"]]["event_what"].strip()),
+                                                 sum(1 for r in vr if not b1[r["cik"]]["event_when"].strip())))
+        words = sum(len(t.split()) for _r, t in files)
+        fixed = len(brief("L").split())
+        est = WORD_TOKENS * (words + fixed * len(files))
+        lines.append("arm L before its calls: %d excerpts of %d words in all; estimate %.0f tokens (words x %.1f, with the"
+                     " fixed text)" % (len(files), words, est, WORD_TOKENS))
+        if est > L_TOKEN_CAP:
+            lines += ["texts of this run: %d; without: %s" % (len(files), json.dumps(nofile, sort_keys=True)),
+                      "STOPPED: the estimate is above %.1f million tokens; no call was made (check C6)" % (L_TOKEN_CAP / 1e6)]
+            return lines, 1
     t0 = time.time()
     t_end = t0 + 60 * budget_min
     log("progress: %d texts ready, %d without; calls start" % (len(files), sum(nofile.values())))
@@ -846,7 +948,7 @@ def event_calls_cmd(arm, reader, budget_min, log=print):
               "still to do (run the step again): %d" % left]
     if arm == "L":
         recs = [store.read(file_rel("L", r["cik"])) for r in arows if store.exists(file_rel("L", r["cik"]))]
-        lines.append("excerpts: built %d; from press releases %d; from the annual report %d; none %d; 8-Ks unreadable %d" % (
+        lines.append("excerpts: built %d; from press releases %d; from the annual report %d; none %d; unreadable sources in the files %d" % (
             len(recs), sum(1 for x in recs if (x.get("info") or {}).get("used")), sum(1 for x in recs if (x.get("info") or {}).get("fallback")),
             sum(1 for x in recs if x.get("text") is None), sum((x.get("info") or {}).get("unreadable", 0) for x in recs)))
     if state["stop"]:
@@ -1061,7 +1163,7 @@ def score_cmd(part, out_dir=None):
     lines = ["%s: biotech part, score '%s', stand %s, companies %d, B1 replies %d, event set V %d" % (
         VERSION, part, T1, len(rows), len(b1), len(vset))]
     lines.append("returns of all companies (mean / median): " + "; ".join(
-        "%s %s / %s" % (n, fmt(sum(fr["ret"][n].values()) / len(rows)), fmt(median(list(fr["ret"][n].values()))))
+        "%s %s / %s" % (n, fmt(sum(fr["ret"][n].values()) / len(fr["ret"][n])), fmt(median(list(fr["ret"][n].values()))))
         for n in [w[0] for w in WINDOWS] + [p[0] for p in PARTS]))
     lines.append("'not risen' (return from %s to the stand below the median %s): %d companies" % (
         fr["trail_from"], fmt(fr["trail_med"]), len(fr["not_run"])))
@@ -1139,16 +1241,21 @@ def score_cmd(part, out_dir=None):
         cnt = {}
         for c in vset:
             rec = file_rel("L", c)
-            if store.exists(rec) and store.read(rec).get("text") is None:
+            if not b1[c]["event_what"].strip():
+                k = "no statement"
+            elif store.exists(rec) and store.read(rec).get("text") is None:
                 k = "no excerpts"
             elif c not in lab_o:
                 k = "no valid reply"
             else:
                 o = lab_o[c]
-                k = o["outcome"] if o["outcome"] not in ("success", "failure") or o["resolved"] else o["outcome"] + ", quote not found"
+                k = (o["outcome"] if o["outcome"] not in ("success", "failure") or o["resolved"] else
+                     o["outcome"] + (", quote not found" if not o["quote_found"] else ", date outside the window"))
             cnt[k] = cnt.get(k, 0) + 1
         res = {c: (1 if o["outcome"] == "success" else 0) for c, o in lab_o.items() if o["resolved"]}
-        lines += ["", "EVENTS (addendum 8): V %d; labels: %s; resolved %d" % (len(vset), json.dumps(cnt, sort_keys=True), len(res))]
+        lines += ["", "EVENTS (addendum 8): V %d (empty 'what' %d, empty 'when' %d); labels: %s; resolved %d" % (
+            len(vset), sum(1 for c in vset if not b1[c]["event_what"].strip()), sum(1 for c in vset if not b1[c]["event_when"].strip()),
+            json.dumps(cnt, sort_keys=True), len(res))]
         fc = [("B1 (haiku45, reports)", {c: b1[c]["p_success"] for c in vset})]
         for rd in E_READERS:
             fc.append(("E (%s, event from the name)" % rd, {c: r["p_success"] for c, r in outputs(store, "E", rd).items()}))
@@ -1172,8 +1279,8 @@ def score_cmd(part, out_dir=None):
             lines.append("    forecast against outcome: " + "; ".join(bands))
         pub = {}
         for c, o in lab_o.items():
-            if o["outcome"] in ("success", "failure", "mixed") and o["quote_found"] and valid_day(o["date"]):
-                pub[c] = 1 if o["date"] <= PUBLIC_BY else 0
+            if o["outcome"] in ("success", "failure", "mixed") and o["quote_found"] and in_window(o["date"], L_END):
+                pub[c] = 1 if in_window(o["date"], PUBLIC_BY) else 0      # check C5: after the stand, on or before the day
             elif o["outcome"] == "not yet":
                 pub[c] = 0
         for label, f in (("B1", {c: b1[c]["p_on_time"] for c in vset}),
@@ -1352,6 +1459,9 @@ def test_cmd():
         ins, outs = [], []
         for r, text in picks:
             k += 1
+            if store.exists(out_rel(arm, "haiku45", r["cik"])) and not done(store, arm, "haiku45", r["cik"], st["key"]):
+                raise tm.Stop("a reply of this arm and reader is stored under other settings; the step stops (the settings"
+                              " changed after replies were stored)")
             if done(store, arm, "haiku45", r["cik"], st["key"]):
                 rec = store.read(out_rel(arm, "haiku45", r["cik"]))
                 got = [{"valid": True, "reason": "", "tokens_in": rec["tokens_in"], "tokens_out": rec["tokens_out"],
@@ -1407,6 +1517,8 @@ def main(argv=None):
             lines, rc = test_cmd()
     except tm.Stop as e:
         lines, rc = ["STOPPED: %s" % e], 1
+    except Exception as e:  # noqa: BLE001  (check B1: no traceback text may reach a log; the type only)
+        lines, rc = ["ERROR: %s" % type(e).__name__], 1
     lines = ["texts: " + ", ".join("%s %s" % (n, tm.sha(tm.text_of(n))[:12]) for n in sorted(PINS))] + lines
     with open(os.path.join(a.out, "status.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
