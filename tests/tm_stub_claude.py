@@ -60,6 +60,8 @@ elif "What became of one expected event" in inp:
     ex = inp.split("## Excerpts", 1)[1]
     body = [ln for ln in ex.split("\n") if ln and not ln.startswith("#")]
     q = " ".join(body[0].split()[:8]) if body and out in ("success", "failure", "mixed") else ""
+    if q and name in (cfg.get("voidlabel_for") or []):
+        q = "these eight words are not in the excerpts"
     if mode == "voidlabel" and q:
         q = "these eight words are not in the excerpts"
     reply = json.dumps({"outcome": "maybe" if mode == "badlabel" else out, "date": (cfg.get("dates") or {}).get(name, "2026-03-02") if q else "",

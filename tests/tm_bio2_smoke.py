@@ -61,9 +61,12 @@ def stopped(fn, *a, **k):
 PIN_KEYS = {("N", "haiku45"): "6e3092772b55bc3ca0433cc35cf288c82f161698bf5dcff3d67b06b2f010d325",
             ("N", "opus46"): "ac0b700e1bffbdf5e7031ee157eff7b3218765278b652c9a267747e250a34405",
             ("N", "sonnet55"): "b183fb82bee547d18b9440caff571f3c2d0e10675f03609146b4e586508fa776",
-            ("B1", "haiku45"): "a46f8834fee2aa008a83f83332f67bd24abb9bc4ea88b716c6dd0901755e60fa"}
+            ("B1", "haiku45"): "a46f8834fee2aa008a83f83332f67bd24abb9bc4ea88b716c6dd0901755e60fa",
+            ("E", "haiku45"): "4f46e9f18bc4c2b8cd9b0f7e1ac3a11be80ef4420cd145e90e47b2d2dbf7eaec",
+            ("E", "opus46"): "aafb01203b68e12e3b3f72e2a7e9bdbbf6d04af6df82dd75da197441b29349dc",
+            ("B2", "opus46"): "e375a45bc6a1640410d935c56c375eae4bfb6deb6af06cf3715aa0e24b4bc797"}
 for (a, rd), k in PIN_KEYS.items():
-    check("settings key of arm %s, %s is that of e132384" % (a, rd), B.settings(a, rd)["key"] == k)
+    check("settings key of arm %s, %s is that of d6584e8 (N and B1 also of e132384)" % (a, rd), B.settings(a, rd)["key"] == k)
 check("the E, B2 and L texts take the event and the stand", "Kind: phase 3 result" in B.fill_brief(B.brief("E"), {"kind": "phase 3 result", "what": "w", "when": "x"})
       and "{" not in B.fill_brief(B.brief("L"), {"kind": "k", "what": "w", "when": "x"}).split("## Output")[0]
       and "between 2025-09-30 and 2026-11-30" in B.brief("L"))
@@ -189,6 +192,56 @@ check("B2: 120 smallest sha256('tm-bio-b2|' + number) when V is larger, all othe
       [str(i) for i in range(150) if str(i) in set(sorted((str(j) for j in range(150)), key=lambda c: hashlib.sha256(("tm-bio-b2|" + c).encode()).hexdigest())[:120])]
       and len(B.b2_rows([{"cik": str(i)} for i in range(120)])) == 120)
 
+# ----------------------------------------------------------------------------------------- boundaries (reader's faults)
+s0 = B.list_stats(["a", "b", "c"], ["a", "b", "c", "d"], {"a": 0.0, "b": 0.3, "c": -0.6, "d": 0.1}, draws=10)
+check("picks ahead: an excess of exactly zero is not ahead; the middle pick is the median, not the mean",
+      s0["ahead"] == 1 and abs(s0["middle"] - 0.0) < 1e-12 and abs(s0["mean"] + 0.1) < 1e-12)
+check("label 2 at its boundaries: 95% is ahead, 5% is behind", B.label_list({"mean": 0.1, "place": 0.95, "wo": {1: 0.1, 2: 0.01, 3: 0}}) == "ahead"
+      and B.label_list({"mean": -0.1, "place": 0.05, "wo": {1: 0, 2: 0, 3: 0}}) == "behind"
+      and B.label_list({"mean": 0.1, "place": 0.95, "wo": {1: 0.1, 2: 0.0, 3: 0}}) == "undecided")
+check("label 1 at its boundaries: an interval that touches zero is not shown; 30 events are enough",
+      B.label_events({"n": 30, "lo": 0.0, "hi": 0.4}) == "not shown" and B.label_events({"n": 30, "lo": -0.4, "hi": 0.0}) == "not shown"
+      and B.label_events({"n": 30, "lo": 0.0001, "hi": 0.4}) == "better than the usual rates")
+check("the 5% rule at its boundary: exactly 5% keeps the label, above loses it",
+      B.no_label({"a": (5, 100), "b": (6, 100), "c": (0, 0)}) == {"b"})
+check("the outside flag: 'none', 'None.' and '' are no note", not B.outside_flag({"outside": "None."}) and not B.outside_flag({"outside": " none "})
+      and not B.outside_flag({"outside": ""}) and B.outside_flag({"outside": "I know the result."}))
+bc = B.band_counts([(0.39, 1, "k"), (0.40, 0, "k"), (0.65, 1, "k"), (0.69, 1, "k"), (0.70, 0, "k"), (0.72, 1, "k"), (0.98, 1, "k")])
+check("bands: under 0.40 / 0.40 to 0.69 / 0.70 and over", bc == [("under 0.40", 1, 1), ("0.40 to 0.69", 3, 2), ("0.70 and over", 3, 2)], bc)
+slh = B.skill_line([(0.9, 1, "phase 3 result"), (0.9, 0, "phase 3 result"), (0.9, 0, "phase 3 result"), (0.9, 0, "FDA decision")], boot=20)
+check("the hindsight rate is the success rate among the resolved events, not the forecasts' mean",
+      abs(slh["rate"] - 0.25) < 1e-12 and abs(slh["brier_hind"] - 0.1875) < 1e-12)
+
+
+def ref_skill(ev, seed, boot):
+    """An independent reading of addendum 8's skill and its 90% interval (5th and 95th percentiles of the bootstrap)."""
+    def br(p, y):
+        return sum((a - b) ** 2 for a, b in zip(p, y)) / len(p)
+    ps, ys, us = [e[0] for e in ev], [e[1] for e in ev], [B.USUAL[e[2]] for e in ev]
+    rnd, bs = random.Random(seed), []
+    for _ in range(boot):
+        ix = [rnd.randrange(len(ev)) for _ in range(len(ev))]
+        u = br([us[i] for i in ix], [ys[i] for i in ix])
+        if u > 0:
+            bs.append(1 - br([ps[i] for i in ix], [ys[i] for i in ix]) / u)
+    bs.sort()
+    return 1 - br(ps, ys) / br(us, ys), bs[int(0.05 * len(bs))], bs[min(len(bs) - 1, int(0.95 * len(bs)))]
+
+
+rr0 = random.Random(3)
+evx = [(rr0.random(), rr0.random() < 0.5, ["phase 2 result", "phase 3 result", "FDA decision"][i % 3]) for i in range(60)]
+evx = [(round(0.02 + 0.96 * p, 3), int(y), k) for p, y, k in evx]
+slx = B.skill_line(evx, boot=300)
+rs = ref_skill(evx, 20261229, 300)
+check("skill and its interval: every event resampled, 5th and 95th percentiles, seed 20261229",
+      abs(slx["skill"] - rs[0]) < 1e-12 and abs(slx["lo"] - rs[1]) < 1e-12 and abs(slx["hi"] - rs[2]) < 1e-12, (slx, rs))
+check("the label's date window: after the stand, on or before 2026-11-30", B.read_label(dict(gl, date="2026-11-30"), txt)[2]["resolved"]
+      and not B.read_label(dict(gl, date="2025-09-30"), txt)[2]["resolved"] and not B.read_label(dict(gl, date="2026-12-01"), txt)[2]["resolved"]
+      and B.in_window("2026-09-30", B.PUBLIC_BY) and not B.in_window("2026-10-01", B.PUBLIC_BY))
+check("windows and parts of addendum 8", B.WINDOWS == (("6m", "2026-03-31"), ("12m", "2026-09-30"), ("14m", "2026-11-30"))
+      and B.PARTS == (("months 1-6", "2025-09-30", "2026-03-31"), ("months 7-12", "2026-03-31", "2026-09-30"), ("months 13-14", "2026-09-30", "2026-11-30"))
+      and B.PUBLIC_BY == "2026-09-30" and B.L_END == "2026-11-30")
+
 _real_out = B.outputs
 _mk = lambda ev, f: {"event": ev, "event_quote_found": f}
 B.outputs = lambda store, arm, reader: {"1": _mk("phase 3 result", True), "2": _mk("none", True), "3": _mk("phase 2 result", False),
@@ -266,9 +319,16 @@ for r in rows:
     x = h(nm + "n")
     OUTC[nm] = "not yet" if x < 0.08 else "mixed" if x < 0.12 else "cannot tell" if x < 0.15 else (
         "success" if h(nm + "s") > 0.5 else "failure")
-KINDS = ["phase 3 result", "phase 2 result", "FDA decision", "phase 1 result" if False else "phase 3 result"]
+DATES, VOID = {}, []
+for nm in OUTC:
+    d = h(nm + "d")
+    DATES[nm] = ("2025-09-01" if d < 0.08 else "2026-12-05" if d < 0.16 else "2026-09-30" if d < 0.35 else
+                 "2026-10-20" if d < 0.55 else "2026-03-02")
+    if h(nm + "v") < 0.08:
+        VOID.append(nm)
 
 stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12)
+check("the guard inside ret_frame alone: no return before B1's calls are complete", stopped(B.ret_frame, st, rows))
 check("before B1: arms E, B2, L refuse", stopped(B.event_calls_cmd, "E", "haiku45", 5) and stopped(B.event_calls_cmd, "L", "sonnet55", 5))
 check("before the arms: every score part refuses", all(B.score_cmd(p)[1] == 1 and "not scored" in B.score_cmd(p)[0][0]
                                                        for p in B.SCORE_PARTS))
@@ -293,7 +353,7 @@ ln, rc = B.event_calls_cmd("E", "haiku45", 5)
 check("a company with three failed tries under the present settings is not called again (check C1)",
       any(x.startswith("calls 0 ") for x in ln) and B.arm_complete(st_try, "E", "haiku45", B.event_set(st_try, rows))[0], ln[-5:])
 os.environ["TM_STORE"] = os.path.join(W, "store")
-stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC)
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC, dates=DATES, voidlabel_for=VOID)
 for rd in B.E_READERS:
     ln, rc = B.event_calls_cmd("E", rd, 5)
     check("arm E (%s): every company of V" % rd, rc == 0 and len(B.outputs(st, "E", rd)) == len(vr), ln[-3:])
@@ -328,8 +388,6 @@ check("full: every list, the beside lines, the parts and the correlations are pr
       all(x in t for x in ("P1, event list", "P1b (B2", "P2, reading list", "P0, name list", "beside it, the same rule on arm E (haiku45",
                            "beside it, the same rule on haiku45's name-only", "months 13-14", "B1 runway:", "MEMORY (addendum 6)",
                            "p_on_time of B1", "with outcome 'success'", "forecast against outcome")))
-res = sum(1 for nm, o in OUTC.items() if o in ("success", "failure") and any("Old Bio %s" % r["cik"] == nm and int(r["cik"]) % 17 for r in vr))
-check("full: resolved events counted", ("resolved %d" % res) in t, res)
 check("the status names no company, ticker or SEC number", "Old Bio" not in t and "Later Bio" not in t and "C00" not in t
       and not any(r["cik"] in t for r in rows))
 blob = json.loads(open(os.path.join(out_dir, "names_report.bin")).read())
@@ -340,6 +398,159 @@ check("the sealed report: one row per company with flags, B1, forecasts, returns
       len(rep["rows"]) == N and r0["nm"].startswith("Later Bio") and "E_haiku45" in r0["forecasts"] and "L_sonnet55" in r0["forecasts"]
       and set(r0["ret"]) == {"6m", "12m", "14m", "months 1-6", "months 7-12", "months 13-14"} and rep["labels"]["P1"] == "ahead"
       and any("P1" in x["lists"] for x in rep["rows"]) and "Later Bio" not in open(os.path.join(out_dir, "names_report.bin")).read())
+
+# ----------------------------------------------------------------------------------------- every figure of 'full'
+def ref_returns(a, b):
+    ds = sorted(d for _ym, d in days if a <= d < b)
+    acc = {c: 1.0 for c in comp}
+    for d in ds:
+        f = json.load(gzip.open(os.path.join(os.environ["TM_RETURNS"], "%s.json.gz" % d), "rt"))
+        for c in acc:
+            acc[c] *= 1 + f[c][0]
+    return {c: v - 1 for c, v in acc.items()}
+
+
+SPANS = [("6m", "2025-09-30", "2026-03-31"), ("12m", "2025-09-30", "2026-09-30"), ("14m", "2025-09-30", "2026-11-30"),
+         ("months 1-6", "2025-09-30", "2026-03-31"), ("months 7-12", "2026-03-31", "2026-09-30"), ("months 13-14", "2026-09-30", "2026-11-30")]
+RET = {n: ref_returns(a, b) for n, a, b in SPANS}
+EX = {n: {c: v - sum(r.values()) / len(r) for c, v in r.items()} for n, r in RET.items()}
+trail = ref_returns("2024-12-31", "2025-09-30")
+tmed = sorted(trail.values())[len(trail) // 2]
+NR = {c for c in comp if trail[c] < tmed}
+order_ = [r["cik"] for r in rows]
+mcr = {r["cik"]: r["mc"] for r in rows}
+b1r = B.outputs(st, "B1", "haiku45")
+VV = [c for c in order_ if c in b1r and b1r[c]["event"] in ("phase 3 result", "phase 2 result", "FDA decision") and b1r[c]["event_quote_found"]]
+b2r = B.outputs(st, "B2", "opus46")
+er = {rd: B.outputs(st, "E", rd) for rd in ("haiku45", "opus46")}
+nmr = {rd: B.outputs(st, "N", rd) for rd in ("haiku45", "opus46", "sonnet55")}
+lor = B.outputs(st, "L", "sonnet55")
+
+
+def ref_stats(picks, pool, exc):
+    n = len(picks)
+    v = sorted((exc[c] for c in picks), reverse=True)
+    m = sum(v) / n
+    srt = sorted(v)
+    mid = srt[n // 2] if n % 2 else (srt[n // 2 - 1] + srt[n // 2]) / 2
+    rnd = random.Random(20261229)
+    below = sum(1 for _ in range(B.DRAWS) if sum(exc[c] for c in rnd.sample(pool, n)) / n < m)
+    return (m, sum(1 for x in v if x > 0), mid, [sum(v[k:]) / (n - k) if n > k else None for k in (1, 2, 3)], below / B.DRAWS)
+
+
+def p1_ref(chance, among=None):
+    pool = [c for c in VV if c in NR and b1r[c]["runway"] >= 4 and c in chance and (among is None or c in among)]
+    if len(pool) < 10:
+        return None, pool
+    return sorted(pool, key=lambda c: (-chance[c], -b1r[c]["p_on_time"], mcr[c], int(c)))[:20], pool
+
+
+def beat_ref(pool, score):
+    pool = [c for c in pool if c in score]
+    return sorted(pool, key=lambda c: (-score[c], mcr[c], int(c)))[:20], pool
+
+
+def pc1(x):
+    return "n/a" if x is None else "%+.1f%%" % (100 * x)
+
+
+def block(text, head):
+    ls = text.split("\n")
+    i = next(k for k, x in enumerate(ls) if x.strip().startswith(head))
+    return ls[i], ls[i + 1:i + 7]
+
+
+def check_list(name, head, picks, pool):
+    hd, body = block(t, head)
+    ok_ = hd.strip().endswith("%d picks from a pool of %d" % (len(picks), len(pool)))
+    for (span, _a, _b), line in zip(SPANS, body):
+        m, ah, mid, wo, pl = ref_stats(picks, pool, EX[span])
+        want = "%-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s, ahead of %.1f%% of random lists" % (
+            span, pc1(m), ah, len(picks), pc1(mid), pc1(wo[0]), pc1(wo[1]), pc1(wo[2]), 100 * pl)
+        ok_ = ok_ and line.strip() == want
+        if line.strip() != want or not ok_:
+            print("  want:", want, "\n  got: ", line.strip())
+    check("figures of %s: pool, picks, mean, ahead, middle, without the best 1/2/3, place from its own pool, six spans" % name, ok_, hd)
+
+
+P1r, P1p = p1_ref({c: b1r[c]["p_success"] for c in VV})
+check_list("P1", "P1, event list", P1r, P1p)
+for rd in ("haiku45", "opus46"):
+    l_, p_ = p1_ref({c: x["p_success"] for c, x in er[rd].items()})
+    check_list("P1 beside, arm E %s" % rd, "beside it, the same rule on arm E (%s" % rd, l_, p_)
+l_, p_ = p1_ref({c: x["p_success"] for c, x in b2r.items()}, among=set(b2r))
+check("P1b's pool lies inside B2's companies (V larger than 120)", len(VV) > 120 and len(b2r) == 120 and set(p_) <= set(b2r))
+check_list("P1b", "P1b (B2", l_, p_)
+P2r, P2p = beat_ref([c for c in order_ if c in b1r and c in NR], {c: x["p_beat"] for c, x in b1r.items()})
+check_list("P2", "P2, reading list", P2r, P2p)
+l_, p_ = beat_ref(P2p, {c: x["p_beat"] for c, x in nmr["haiku45"].items()})
+check_list("P2 beside, name-only", "beside it, the same rule on haiku45's name-only", l_, p_)
+P0r, P0p = beat_ref([c for c in order_ if c in NR], {c: x["p_beat"] for c, x in nmr["haiku45"].items()})
+check_list("P0", "P0, name list", P0r, P0p)
+check("P0's and P2's pools hold only companies that had not risen", set(P0p) <= NR and set(P2p) <= NR and len(P0p) == len(NR))
+allm = "; ".join("%s %s / %s" % (n, pc1(sum(RET[n].values()) / len(RET[n])), pc1(B.median(list(RET[n].values())))) for n, _a, _b in SPANS)
+check("figures: returns of all companies, mean and median, three windows and three parts", ("returns of all companies (mean / median): " + allm) in t)
+
+
+def ctext(a, b):
+    c = tm.corr_line(a, b, seed=20261229)
+    return "%+.2f (90%% %+.2f to %+.2f), n %d" % (c["r"], c["lo"], c["hi"], c["n"])
+
+
+ib = [c for c in order_ if c in b1r]
+want_c = ["  B1 p_beat: " + ctext([b1r[c]["p_beat"] for c in ib], [EX["12m"][c] for c in ib])]
+for rd in ("haiku45", "opus46", "sonnet55"):
+    ir = [c for c in order_ if c in nmr[rd]]
+    want_c.append("  %s name-only p_beat: %s" % (rd, ctext([nmr[rd][c]["p_beat"] for c in ir], [EX["12m"][c] for c in ir])))
+want_c += ["  B1 p_success inside V: " + ctext([b1r[c]["p_success"] for c in VV], [EX["12m"][c] for c in VV]),
+           "  B1 runway: " + ctext([float(b1r[c]["runway"]) for c in ib], [EX["12m"][c] for c in ib])]
+check("figures: rank correlations with their seed", all(w in t.split("\n") for w in want_c), [w for w in want_c if w not in t.split("\n")])
+RES = {}
+for c in VV:
+    if c in lor:
+        o = lor[c]
+        if o["outcome"] in ("success", "failure") and o["quote_found"] and "2025-09-30" < o["date"] <= "2026-11-30":
+            RES[c] = 1 if o["outcome"] == "success" else 0
+check("the world holds labels with a quote not found and dates outside the window", len(RES) >= 30
+      and any(lor[c]["outcome"] in ("success", "failure") and not lor[c]["quote_found"] for c in lor)
+      and any(lor[c]["outcome"] in ("success", "failure") and lor[c]["quote_found"] and lor[c]["date"] > "2026-11-30" for c in lor))
+check("figures: resolved events", (" resolved %d" % len(RES)) in t)
+for label, f in (("B1 (haiku45, reports)", {c: b1r[c]["p_success"] for c in VV}),
+                 ("E (haiku45, event from the name)", {c: x["p_success"] for c, x in er["haiku45"].items()}),
+                 ("E (opus46, event from the name)", {c: x["p_success"] for c, x in er["opus46"].items()}),
+                 ("B2 (opus46, reports)", {c: x["p_success"] for c, x in b2r.items()})):
+    ev = [(f[c], RES[c], b1r[c]["event"]) for c in VV if c in RES and c in f]
+    sk, lo_, hi_ = ref_skill(ev, 20261229, B.BOOT_N)
+    ys = [e[1] for e in ev]
+    bf = sum((e[0] - e[1]) ** 2 for e in ev) / len(ev)
+    bu = sum((B.USUAL[e[2]] - e[1]) ** 2 for e in ev) / len(ev)
+    rate = sum(ys) / len(ys)
+    want = "  %s: resolved %d, Brier %.3f; usual rates %.3f; hindsight rate %.2f -> %.3f; skill %+.2f (90%% %+.2f to %+.2f)" % (
+        label, len(ev), bf, bu, rate, sum((rate - y) ** 2 for y in ys) / len(ys), sk, lo_, hi_)
+    bands = []
+    for a, b, nb in ((0.0, 0.40, "under 0.40"), (0.40, 0.70, "0.40 to 0.69"), (0.70, 1.01, "0.70 and over")):
+        yy = [e[1] for e in ev if a <= e[0] < b]
+        bands.append("%s: %d events, %s success" % (nb, len(yy), "%.0f%%" % (100.0 * sum(yy) / len(yy)) if yy else "n/a"))
+    check("figures: Brier, usual rates, hindsight rate, skill and its 90%% interval, bands of %s" % label,
+          want in t.split("\n") and ("    forecast against outcome: " + "; ".join(bands)) in t.split("\n"), want)
+PUB = {}
+for c in VV:
+    if c in lor:
+        o = lor[c]
+        if o["outcome"] in ("success", "failure", "mixed") and o["quote_found"] and "2025-09-30" < o["date"] <= "2026-11-30":
+            PUB[c] = 1 if o["date"] <= "2026-09-30" else 0
+        elif o["outcome"] == "not yet":
+            PUB[c] = 0
+for label, f in (("B1", {c: b1r[c]["p_on_time"] for c in VV}), ("B2", {c: x["p_on_time"] for c, x in b2r.items()})):
+    ids = [c for c in VV if c in PUB and c in f]
+    want = "  p_on_time of %s against 'outcome public by 2026-09-30': %d events, %d public, Brier %.3f" % (
+        label, len(ids), sum(PUB[c] for c in ids), sum((f[c] - PUB[c]) ** 2 for c in ids) / len(ids))
+    check("figures: the on-time table of %s ('not yet' never public; dates in the window)" % label, want in t.split("\n"), want)
+for o_ in ("success", "failure", "not yet"):
+    ids = [c for c in VV if c in lor and lor[c]["outcome"] == o_ and (o_ == "not yet" or c in RES)]
+    want = "  12-month excess of V's companies with outcome '%s': %d, mean %s, median %s (described)" % (
+        o_, len(ids), pc1(sum(EX["12m"][c] for c in ids) / len(ids)), pc1(B.median([EX["12m"][c] for c in ids])))
+    check("figures: the table by outcome (%s), 12-month excess" % o_, want in t.split("\n"), want)
 fr = B.ret_frame(st, rows)
 c0 = rows[5]["cik"]
 prod = (1 + fr["ret"]["months 1-6"][c0]) * (1 + fr["ret"]["months 7-12"][c0]) * (1 + fr["ret"]["months 13-14"][c0]) - 1
