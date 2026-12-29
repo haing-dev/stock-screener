@@ -1,4 +1,4 @@
-# Time-machine run 52623182743: chain    RUNNING, 2026-12-29 22:05 UTC
+# Time-machine run 52623182743: chain    RUNNING, 2026-12-29 22:08 UTC
 ```
 progress: 196 company files ready, 0 without a file; calls start
 progress: calls 20, valid 20, failed 0, tokens in 16399 out 1691, minute 0
@@ -22,4 +22,22 @@ still to do (run the step again): 0
 progress: 150 company files ready, 0 without a file; calls start
 progress: calls 20, valid 20, failed 0, tokens in 16297 out 1774, minute 0
 progress: calls 40, valid 40, failed 0, tokens in 32597 out 3583, minute 1
+progress: calls 60, valid 60, failed 0, tokens in 48911 out 5397, minute 1
+progress: calls 80, valid 80, failed 0, tokens in 65246 out 7417, minute 2
+progress: calls 100, valid 100, failed 0, tokens in 81544 out 9123, minute 2
+progress: calls 120, valid 120, failed 0, tokens in 97867 out 10890, minute 3
+progress: calls 140, valid 140, failed 0, tokens in 114194 out 12691, minute 3
+
+=== bname:opus46:sample ===
+tm-1.1.0: biotech arm N, reader opus46 (claude-opus-4-6), stand 2025-09-30, thinking switch as the tool sets it
+companies of this arm and reader: 150, done before this run: 0
+company files of this run: 150; without a file: {}
+calls 150 (replies with thinking in the stream: 1), valid replies stored 150, failed after 3 tries: 0
+invalid replies by reason: {}
+tokens in 122353, out 13514
+still to do (run the step again): 0
+progress: 150 company files ready, 0 without a file; calls start
+progress: calls 20, valid 20, failed 0, tokens in 19668 out 2587, minute 0
+progress: calls 40, valid 40, failed 0, tokens in 39335 out 6034, minute 1
+progress: calls 60, valid 60, failed 0, tokens in 59044 out 8654, minute 1
 ```
