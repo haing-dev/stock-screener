@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.5"
+VERSION = "tm-1.1.0"                   # 1.1.0: the biotech part (tmbio.py) beside the chain part, whose behaviour is unchanged
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -307,8 +307,9 @@ def pc(x):
 
 
 # ----------------------------------------------------------------------------------------- one tool-less call
-def run_cli(stdin_text, model, system_text, effort):
-    """As desks/ai.py run_once (a clean folder and home, an empty tool list, no servers), with the effort optional."""
+def run_cli(stdin_text, model, system_text, effort, extra_env=None):
+    """As desks/ai.py run_once (a clean folder and home, an empty tool list, no servers), with the effort optional.
+    extra_env: settings of the tool for this call only (the biotech part's thinking switch; the chain part passes none)."""
     from desks import ai as AI
     base = os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()
     work = tempfile.mkdtemp(prefix="tm_run_", dir=base)
@@ -317,6 +318,7 @@ def run_cli(stdin_text, model, system_text, effort):
     for k in ("CLAUDE_CODE_OAUTH_TOKEN", "TM_STUB_FILE"):
         if os.environ.get(k):
             env[k] = os.environ[k]
+    env.update(extra_env or {})
     cmd = [AI.binary(), "-p", "Answer the task given on standard input.", "--model", model]
     if effort:
         cmd += ["--effort", effort]
@@ -676,11 +678,21 @@ def calls_cmd(arm, reader, budget_min, sample=False, short=False, log=print):
     return lines, (1 if state["stop"] else 2 if left > 0 or many else 0)
 
 
+BIO_ITEMS = ("bname", "bdoc", "bev", "bdoc2", "blabel", "bscore")
+
+
 def chain_cmd(plan, budget_min, out_dir):
     """Several steps in a row, in the order given: 'name:opus46:sample,name:sonnet55,score:memory,doc:haiku45,score:d1'.
     A calls step that is not complete, or a step that stops, ends the chain there."""
     lines, rc = [], 0
-    for item in [x.strip() for x in plan.split(",") if x.strip()]:
+    items = [x.strip() for x in plan.split(",") if x.strip()]
+    bio = [x.split(":")[0] in BIO_ITEMS for x in items]
+    if any(bio):
+        if not all(bio):
+            return ["a plan may not mix biotech items (%s) with chain items" % ", ".join(BIO_ITEMS)], 1
+        import tmbio
+        return tmbio.chain_cmd(items, budget_min, out_dir)
+    for item in items:
         parts = item.split(":")
         if parts[0] == "score":
             sub = os.path.join(out_dir, "score_" + parts[1])
@@ -1112,7 +1124,7 @@ def score_cmd(part, out_dir):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("count", "models", "calls", "score", "chain"))
+    ap.add_argument("step", choices=("count", "models", "calls", "score", "chain", "bio-count", "bio-test"))
     ap.add_argument("--plan", default="")
     ap.add_argument("--arm", choices=tuple(ARMS))
     ap.add_argument("--reader", choices=tuple(READERS))
@@ -1123,6 +1135,9 @@ def main(argv=None):
     ap.add_argument("--out", default="tm_out")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
+    if a.step.startswith("bio-"):                # the biotech part (TIME_MACHINE_BIOTECH_ADDENDUM_v1.md)
+        import tmbio
+        return tmbio.main([a.step[4:], "--out", a.out, "--budget", str(a.budget)])
     rc = 0
     try:
         if a.step == "count":
