@@ -2124,6 +2124,38 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   recipes and their hashes untouched; Opus builder + Sonnet re-read, about 1-1.5M tokens, 1-2 days. Remember 24.6
   from 2026-12-31: no return line of v_zla (or any list inside the desk's field) is opened until the desk's first
   scan is sealed.
+- STATUS 2026-12-29, THIRD (TEN-SCREEN LIST GIVEN, NOTHING BUILT, AWAITING HER GO; OUTPUT = A CLAUDE ARTIFACT; read after
+  the second 2026-12-29 status). USER 2026-12-29 about 19:00 UTC: "try to make 10 screens, expand the return ranking a
+  bit to include more investors with materials, give me list before execution / i want output to be an claude artifact".
+  LIST GIVEN IN CHAT: keep the six running screens (kan, v_kan, v_nyg, v_rob, v_zla, v_hoh); 7 Pilecki (v_pil: 4 rules
+  already verified; needs a financials panel, because the Triage universe has no banks or insurers; correct its field
+  for SIC 6324 first); 8 Einhorn (Greenlight, 13F 42315; 3 library documents); 9 Bloomstran (Semper Augustus, 11757;
+  6 documents); 10 Greenblatt (Gotham, 13F view 12775; 9 documents; weakest record, clearest rule; his profile set
+  falls to CONV, 104 events). RESERVES in order: Greenberg (2 verified rules, needs a third = more material), Davis
+  (13F view 78320; 9 documents, few numbers), Stahl (2 verified), Spier and Begg (record check on WRDS first; small
+  books), Russo and Baker (pass the record, 2 documents each, judgement-led). Told her: expect 8-9 screens, 10 if all
+  goes well (about half of the investors read reached three verified rules).
+  PROPOSED RECORD RULE v4 (to register on her go, before any reading; V04_REGISTRATION next addendum): (a) unchanged
+  (13F return 2011-25 in the top 40% of managers); (b) 2021-25 at most 2 points a year behind SPY (was 1) and ahead
+  in at least 2 of 5 years (was 3); the 13F view counts where the fund record is hedged or firm-wide (Greenblatt,
+  Davis). From eq_rec_v2: Einhorn 0.86 / +3.5 / 2 of 5; Bloomstran 0.64 / +2.8 / 2 of 5; Greenblatt 13F 0.76 / -1.2 /
+  2 of 5; Davis 13F 0.76 / -0.7 / 2 of 5; Hohn now passes by rule (+0.2, 2 of 5). Not admitted: Martin (1 document),
+  Hussman (no document), Gayner (-2.4), Dorsey, Rochon, Kantor (long rank 0.02).
+  METHOD FOR A NEW INVESTOR = A20 as registered (blind Sonnet readers, Opus second reader, eq_rev table T2 with at
+  least 20 purchases, three verified computable criteria; each new screen one try under P1). Needs eq_rev 1.2.0 with
+  the new manager numbers (pull + report on WRDS: HER WRDS LOGIN) and the documents from the library on her PC.
+  New screens form their first paper list at the first quarter-end after their rules are frozen (2027-03-31); Pilecki
+  at 2026-12-31 only if the bank data is in before that list is sealed.
+  OUTPUT = ONE PRIVATE CLAUDE ARTIFACT (her words). An artifact page cannot fetch other hosts (guide, topic pages):
+  data must be published into it by a session. Route to build: the screens workflow seals a names payload (lists,
+  paper portfolios, 13F comparison) to a per-run public key, as T009 did; the session opens it and publishes (a
+  scheduled fresh session can make its own key pair, start the workflow, open and republish by the artifact's URL).
+  Refresh after each quarter-end list, each 13F deadline (mid Feb / May / Aug / Nov) and monthly. Type "Data" exists
+  (slug 7dfcf06e-b15d-4b48-aeaf-1d6edfc6d7a0): describe_type before create_from_type; else a hand-built page from
+  files. The password site keeps running. The 13F comparison is the piece described in the second status (reuse
+  desks/sec13f.py and ids.py as readers, never edit desks/). Remember 24.6 for v_zla return lines from 2026-12-31.
+  LESSON: the materials folder (G:\My Drive\Transcripts\Investor Materials 2026-12 - Transcripts) is flat with about
+  350 files of roster investors only: never list it whole (the listing is very long); pass name_contains.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
