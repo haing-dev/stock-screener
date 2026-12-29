@@ -183,40 +183,56 @@ it onto the stock-screener site.
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
   names not yet risen" showed NO predictive power; not independently checked (a re-read of tm.py with planted
   faults is still due). Names only in the private project doc and `G:\My Drive\Screener project\Time machine test`.
-- BIOTECH PART: scheduled start 2026-12-29 21:55 UTC (trig_01FzdQtJDRHePCLtzRdssWFe): own addendum to
-  `newsys/timemachine/TIME_MACHINE_TEST_SPEC_v1.md` pushed BEFORE any call; count of companies and datable events;
-  five test calls of old Haiku with thinking off; run only if about 4-6M light tokens, else tell her first.
-  Old-model calls must be made in January 2027 at the latest (model retirements).
+- BIOTECH PART: started 2026-12-29 (her "schedule to try the biotech in 3 hours"); state and next steps in "Open
+  now" item 6. Old-model calls must be made in January 2027 at the latest (model retirements).
   ["STATUS 2026-12-28 (TIME-MACHINE", "STATUS 2026-12-29 (TIME-MACHINE"]
 
 ### Fund tracker, Congress tracker (repo crash-triage)
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (2026-12-29, after her "ok run it" for A22)
-1. Two Opus builders were started 21:13-21:17 UTC: (a) the screens feed and, as part 2 on the lead's word, the 13F
-   comparison (`/tmp/feed_build/BRIEF.md`, branch `agents/screens-feed-1.0.0`; standing public key
-   `screens/data/feed_pub.pem`, kid f1f3dd879934e7dd; rehearsal workflow `screens_feed_dry.yml` -> branch
-   `screens-feed-dry`); (b) the WRDS purchase profile of the added investors as a NEW module `eq_reva` that imports
-   `eq_rev` 1.1.0 unchanged (`/tmp/reva_build/BRIEF.md`, branch `agents/eq-reva-1.0.0`). Each needs a Sonnet re-read
-   (with planted faults) before it is merged or queued.
-2. Reader parts for the new investors are prepared (`/home/claude/said_work/v3`: EIN 1 part, BLO 2, GRB 3; briefs
-   copied unchanged); readers NOT started. Einhorn's material is thin (one long Q&A, two stock pitches).
-3. Then: queue `eq_reva` on the PC runner (her WRDS login; status file said "idle" at 21:08 UTC), verdicts with
-   `/home/claude/rev_private/reconcile.py`, new specs through `make_spec.py`, code check, rehearsal, switch-on.
-4. Pilecki's screen needs a financials panel from public data (builder not started).
-5. THE ARTIFACT EXISTS (first version 2026-12-29 21:32 UTC, private to her): "Investor screens", slug
-   68916118-fea4-4ec6-918d-695331e2f2c3 (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN): overview + the six
-   screens' picks, criteria and track record, from the rehearsal feed of run 52616501907. HOW TO REFRESH: fetch the
-   sealed feed (`git show origin/screens-feed-dry:feed.bin`, later `origin/screens-feed:feed.bin`), open it with
-   `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json`, build with
-   `python3 screens/artifact/build.py OUT.json DIR` (page code = `screens/web` + `screens/artifact/shell.js`; check
-   with `node /tmp/pagecheck/run_artifact.js DIR` if it still exists), then publish_files with slug and base_version
-   (payload.json alone when only data changed). Keep opened payloads in `/home/claude/newsys/feed_private` only.
-   STILL TO BUILD: the "His filings" view (needs part 2's `filings` block), the scheduled refresh (each quarter-end
-   list, each 13F deadline, monthly; a fresh session has no private key: it passes its own public key to the
-   rehearsal workflow as input `feed_key`).
-6. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window.
+## Open now (state of 2026-12-29 about 22:20 UTC; A22 build and the biotech part)
+1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head bbe2a046; NOT merged): built, rehearsed
+   (run 52619980495), re-read by Sonnet (3 of 3 planted defects found; real findings in `docs/research/equity/
+   screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`). NEXT: correction round 1 by an Opus builder (brief
+   `screens_feed/build_briefs/CORRECTIONS_1_2026-12-29.md`, 21 points: survivorship in list B, list O's portfolio
+   rule, amendment look-ahead, the vacuous planted-fault run of the feed test, secrets scoped to one step, holdings
+   list, hold for lists of desk-field companies, ...), then a Sonnet re-read with planted faults, the merge (a merge
+   under screens/** starts a live run), a rehearsal, the artifact from the corrected feed.
+2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version of 22:10 UTC = overview, six screens (picks,
+   criteria, track record) and the view "Filings" (13F: passers held, new positions with their marks, the latest
+   quarter's changes) from the rehearsal feed of run 52619980495, built with `--no-lists` (lists B and O left out
+   until corrected) and a "read with care" notice. HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin`
+   (later `origin/screens-feed:feed.bin`) -> `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/
+   feed_private_key.pem OUT.json` (the script is on the feed branch until the merge: `/tmp/feed_build/repo`) ->
+   `python3 screens/artifact/build.py OUT.json DIR ["NOTICE"] [--no-lists]` -> check with `node /tmp/pagecheck/
+   run_artifact.js DIR` (one stub-only NaN in kan's record chart is known) and in the viewer -> publish_files with
+   slug and base_version (app.js, style.css, payload.json). Opened payloads stay in `/home/claude/newsys/
+   feed_private`. STILL TO BUILD: the holdings table (correction 17), lists B and O on the page, the scheduled
+   refresh (each quarter-end list, each 13F deadline, monthly; a fresh session has no private key: it passes its own
+   public key to the rehearsal workflow as input `feed_key`).
+3. WRDS STEP: `eq_reva` 1.0.0 merged on main (d727577a), re-read by Sonnet (3 of 3 planted defects found; note
+   `purchases/CHECK_EQ_REVA_1.0.0.md`); on the PC `runner\lib\eq_reva.py` = sha256 67ad8ff3...; pull done 22:12 UTC
+   (reva_s34 86,883 rows, 50 sets present); report job `eq_reva_v1` (Einhorn, Bloomstran, Greenblatt) queued 22:16
+   UTC: read `runner\results\eq_reva_v1.txt` PRIVATELY into `/home/claude/rev_private/a22/`. Correction round 1
+   (operational points and test gaps, no figure changes): brief `purchases/EQ_REVA_CORRECTIONS_1_2026-12-29.md`,
+   not started; after it the lib file on the PC changes (new hash).
+4. READING ROUND 3 (NOT started; run when she is not working): six blind Sonnet readers on `/home/claude/said_work/
+   v3` (parts EIN, BLO1, BLO2, GRB1, GRB2, GRB3; launch text `v3/READER_PROMPT.md`, checker `v3/check_quotes.py`),
+   then the Opus second reader (BRIEF_SECOND_v1), verdicts with `/home/claude/rev_private/reconcile.py`, specs
+   through `make_spec.py`, code check, rehearsal, switch-on. Einhorn's material is thin (three documents).
+5. Pilecki's screen needs a financials panel from public data (builder not started).
+6. BIOTECH PART OF T009: addendum v1 registered; code tm-1.1.0 on branch `agents/tm-bio-1.1.0` (NOT merged;
+   milestone 2 = arms E, B2, L and the scoring, in building by the same builder since 22:02 UTC). Count: 201
+   companies, 156 with a company file. Run 52623182743 (22:01-22:13 UTC): arm N complete (haiku45 201, opus46 150,
+   sonnet55 150), arm B1 complete (153 valid of 156, 3 void); about 1.96M tokens. NEXT: the builder's report gives
+   the plan strings for E / B2 / L and the score parts (estimate 1.2M tokens); names only to the private project
+   doc and `G:\My Drive\Screener project\Time machine test`; pooled figures in a public note; the independent
+   re-read of `tm.py` + `tmbio.py` with planted faults is due before anything is called a finding.
+7. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window. Usage so
+   far in this build (agents): about 2.4M tokens (three Opus builders 1.1M + 0.35M for milestone 2 running, two
+   Sonnet re-reads 0.46M) plus the lead's own turns; the biotech run 1.96M on the runner.
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,
