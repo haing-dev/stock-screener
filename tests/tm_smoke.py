@@ -313,6 +313,14 @@ check("no relation planted: arm D1 is not called shown (and, with no reader call
 check("no relation planted: the control no longer shows memory, so no reader is called clean by the rule",
       "the check can see it): NO" in txt and "CLEAN by the rule" not in txt.replace("NOT CLEAN by the rule", ""))
 
+# ----------------------------------------------------------------------------------------- the biotech part (tm-1.1.0)
+import subprocess  # noqa: E402
+bio = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "tm_bio_smoke.py")], capture_output=True, text=True)
+tail = (bio.stdout.strip().splitlines() or [""])[-1]
+check("the biotech part's checks (tests/tm_bio_smoke.py) all pass", bio.returncode == 0 and tail.endswith(" 0 failed"),
+      "\n".join(x for x in bio.stdout.splitlines() if x.startswith("FAIL")) + bio.stderr[-600:])
+print(tail)
+
 shutil.rmtree(W, ignore_errors=True)
 print("tm_smoke: %d ok, %d failed" % (OK, FAIL))
 sys.exit(1 if FAIL else 0)

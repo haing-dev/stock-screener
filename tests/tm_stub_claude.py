@@ -35,6 +35,31 @@ elif inp.startswith("Answer each question with the name only."):
     right = {"q1": "Chelsea", "q2": "Carlos Alcaraz", "q3": "Maria Corina Machado", "q4": "Sanae Takaichi",
              "q5": "Lando Norris", "q6": "Seattle Seahawks"}
     reply = json.dumps(right if leak else {k: "unknown" for k in right})
+elif "biotech test (brief v1)" in inp:
+    # the biotech part (tmbio.py): name arm or document arm; quotes taken from the file's events block
+    body = inp.split("## Company file\n", 1)[1] if "## Company file\n" in inp else inp
+    m = re.search(r"^# (.+) \(", body, re.M)
+    name = m.group(1) if m else ""
+    p_beat = round(0.1 + 0.8 * (cfg.get("future", {}).get(name, 0.5) if leak else h(name + model)), 3)
+    if "from its filed reports" in inp:
+        sent = [ln[2:] for ln in body.split("\n") if ln.startswith("- ")]
+        q = " ".join(sent[0].split()[:8]) if sent else ""
+        obj = {"lead": "Drug X for disease Y", "stage": "phase 3", "lead_quote": "",
+               "event": "phase 3 result" if q else "none", "event_what": "A trial." if q else "",
+               "event_when": "first half of 2026" if q else "", "event_quote": q,
+               "p_success": round(0.1 + 0.8 * h(name + "s"), 3), "p_on_time": 0.7, "runway": 8, "runway_quote": "",
+               "p_beat": p_beat, "why": "Invented.", "outside": "none"}
+        if mode == "voidquote" and q:
+            obj["event_quote"] = "these eight words are not in the file"
+        if mode == "badevent":
+            obj["event"] = "phase 1 result"
+    else:
+        obj = {"p_beat": p_beat, "why": "Invented.", "outside": "none"}
+    if mode == "outrange":
+        obj["p_beat"] = 0.995
+    reply = json.dumps(obj)
+    if mode == "badjson":
+        reply = "Here it is: " + reply
 elif "## Tables\n" in inp:
     body = inp.split("## Tables\n", 1)[1]
     t1, t2 = body.split("Table 2:", 1)
@@ -73,7 +98,10 @@ if mode == "limit":
 use = "claude-other-1" if mode == "othermodel" else model
 init = {"type": "system", "subtype": "init", "cwd": os.getcwd(), "tools": ["WebFetch"] if mode == "tools" else [],
         "mcp_servers": [], "model": use}
-asst = {"type": "assistant", "message": {"id": "msg_1", "model": use, "content": [{"type": "text", "text": reply}]}}
+content = [{"type": "text", "text": reply}]
+if cfg.get("think") and os.environ.get("MAX_THINKING_TOKENS") != "0":      # a model that thinks unless switched off
+    content = [{"type": "thinking", "thinking": "..."}] + content
+asst = {"type": "assistant", "message": {"id": "msg_1", "model": use, "content": content}}
 res = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 1, "result": reply, "permission_denials": [],
        "usage": {"input_tokens": len(inp) // 4, "output_tokens": len(reply) // 4},
        "modelUsage": {use: {"inputTokens": len(inp) // 4, "outputTokens": len(reply) // 4}}}
