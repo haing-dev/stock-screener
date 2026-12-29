@@ -77,8 +77,8 @@ elif "biotech test (brief v1)" in inp:
         q = " ".join(sent[0].split()[:8]) if sent else ""
         kinds = cfg.get("kinds") or ["phase 3 result"]
         obj = {"lead": "Drug X for disease Y", "stage": "phase 3", "lead_quote": "",
-               "event": kinds[int(h(name + "k") * len(kinds)) % len(kinds)] if q else "none", "event_what": ("A trial of %s." % name) if q else "",
-               "event_when": "first half of 2026" if q else "", "event_quote": q,
+               "event": kinds[int(h(name + "k") * len(kinds)) % len(kinds)] if q else "none", "event_what": ("A trial of %s." % name) if q and name not in (cfg.get("emptywhat_for") or []) else "",
+               "event_when": "first half of 2026" if q and name not in (cfg.get("emptywhen_for") or []) else "", "event_quote": q,
                "p_success": round(0.1 + 0.8 * h(name + "s"), 3), "p_on_time": 0.7, "runway": int(cfg["runway"] * h(name + "r")) if cfg.get("runway") else 8, "runway_quote": "",
                "p_beat": p_beat, "why": "Invented.", "outside": "none"}
         if mode == "voidquote" and q:
