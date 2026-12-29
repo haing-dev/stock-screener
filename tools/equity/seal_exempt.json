@@ -1,5 +1,5 @@
 {
- "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7), the purchase study (V04_REGISTRATION A19) and the forward purchase study (V04_REGISTRATION A21) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude). imports_exempt (2026-12-24, A21): an exempt module may import another exempt module only when its entry pins that module's code hash and input hash here; the checker refuses anything else.",
+ "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7), the purchase study (V04_REGISTRATION A19) and the forward purchase study (V04_REGISTRATION A21) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude). imports_exempt (2026-12-24, A21): an exempt module may import another exempt module only when its entry pins that module's code hash and input hash here; the checker refuses anything else. added_purchase_profile (2026-12-29, A22 item 4): eq_reva imports eq_rev under imports_exempt, as eq_wf does.",
  "jobs": [
   {
    "registered_job": "scorecard",
@@ -451,6 +451,33 @@
      "pattern": "eq_wf_v\\d+[a-z]?",
      "functions": {
       "report": "load, save, out"
+     }
+    }
+   ]
+  },
+  {
+   "registered_job": "added_purchase_profile",
+   "module": "eq_reva",
+   "code_sha256": "c28e36b329dc5f7396476cee596d1d324f00fc216c722814bc08d302660c3d9b",
+   "imports_exempt": {
+    "eq_rev": {
+     "code_sha256": "dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6",
+     "input_sha256": "e1fa79cedd121e5bf823c8178a41ea503f37a58a2283ef24d814064bc1fd8ab2"
+    }
+   },
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A22 item 4 (2026-12-29; method A22 item 3 = A20); the registered 'eq_rev 1.2.0 = 1.1.0 plus a third group' built as module eq_reva 1.0.0 importing eq_rev 1.1.0 unchanged; as built docs/research/equity/purchases/EQ_REVA_AS_BUILT.md",
+   "output": "per investor named in the step and only for the added group: one line of counts, table T2's profile columns (n, buys, peers, gap, fit, chk; the later-price columns empty), the industry block of eq_rev.industries; no outcome, no return, no pooling with roster or control, no company, no identifier, no single filing; nothing stored except the pulled data set reva_s34",
+   "names": [
+    {
+     "pattern": "eq_reva_pull_v\\d+[a-z]?",
+     "functions": {
+      "pull": "sql, save, load, out, budget=\\d+"
+     }
+    },
+    {
+     "pattern": "eq_reva_v\\d+[a-z]?",
+     "functions": {
+      "report": "load, save, out, names=\\[\"(David Einhorn|Chris Bloomstran|Joel Greenblatt|Chris Davis|Guy Spier|Christopher Begg|Thomas Russo|Gavin Baker)\"(, \"(David Einhorn|Chris Bloomstran|Joel Greenblatt|Chris Davis|Guy Spier|Christopher Begg|Thomas Russo|Gavin Baker)\")*\\]"
      }
     }
    ]
