@@ -9,13 +9,17 @@
 # report that names companies is sealed with the test's public key (only the lead holds the private key) and kept on
 # tm-store under reports/. A counts-only status goes to branch tm-status (force-pushed) and, as a copy, to tm-store
 # under status/:   git fetch origin tm-status && git show origin/tm-status:status.md
+# BIOTECH PART (tm-1.1.0, TIME_MACHINE_BIOTECH_ADDENDUM_v1.md): steps bio-count and bio-test, and chain plans of
+# biotech items only (bname:<reader>[:sample], bdoc:haiku45; milestone 2: bev, bdoc2, blabel, bscore). Its status goes
+# to tm-status as bio_status.md (the chain part's status.md there is kept):
+#   git fetch origin tm-status && git show origin/tm-status:bio_status.md
 # No schedule and no push trigger: committing this file starts nothing.
 name: Time-machine test (by hand)
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: "count, models, calls or score"
+        description: "count, models, calls, score, chain, bio-count or bio-test"
         required: true
         default: "count"
       arm:
@@ -35,7 +39,7 @@ on:
         required: false
         default: "memory"
       plan:
-        description: "chain: steps in a row, e.g. name:opus46:sample,name:sonnet55,score:memory,doc:haiku45,score:d1"
+        description: "chain: steps in a row, e.g. name:opus46:sample,score:memory or (biotech) bname:haiku45,bdoc:haiku45"
         required: false
         default: ""
       budget:
@@ -97,13 +101,42 @@ jobs:
           restore-keys: |
             tri-v1-
       - name: Restore and keep the SEC cache of this workflow
-        if: env.STEP == 'calls' || env.STEP == 'score' || env.STEP == 'chain'
+        if: env.STEP == 'calls' || env.STEP == 'score' || env.STEP == 'chain' || env.STEP == 'bio-count' || env.STEP == 'bio-test'
         uses: actions/cache@v4
         with:
           path: cache/tm
           key: tm-sec-v1-${{ github.run_id }}
           restore-keys: |
             tm-sec-v1-
+      - name: Which part (chain or biotech) and the status writer
+        run: |
+          BIO=no
+          if [[ "$STEP" == bio-* ]]; then BIO=yes; fi
+          if [[ "$STEP" == chain && ",$PLAN" =~ ,b(name|doc|ev|doc2|label|score): ]]; then BIO=yes; fi
+          echo "BIO=$BIO" >> "$GITHUB_ENV"
+          # put_status FILE: the chain part force-pushes tm-status with status.md alone (as before); the biotech part
+          # adds bio_status.md to the branch and keeps every other file there
+          cat > "$RUNNER_TEMP/put_status.sh" <<'SH'
+          set -u
+          SRC="$1"; U="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          D=$(mktemp -d)
+          if [ "$BIO" = "yes" ]; then
+            for k in 1 2 3; do
+              rm -rf "$D" && mkdir -p "$D"
+              if git clone -q --depth 1 --single-branch --branch tm-status "$U" "$D" 2>/dev/null; then :; else git -C "$D" init -q -b tm-status; fi
+              cp "$SRC" "$D/bio_status.md"
+              ( cd "$D" && git add bio_status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m "bio status" \
+                && git push -q "$U" HEAD:tm-status ) && break
+              sleep 3
+            done
+          else
+            cp "$SRC" "$D/status.md"
+            ( cd "$D" && git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m status \
+              && git push -q -f "$U" tm-status:tm-status )
+          fi
+          SH
+          sed -i 's/^          //' "$RUNNER_TEMP/put_status.sh"
+          echo "part: biotech $BIO"
       - name: The store (branch tm-store), read without a token
         run: |
           if git clone -q --single-branch --branch tm-store "https://github.com/${{ github.repository }}.git" tm_store 2>/dev/null; then
@@ -133,11 +166,9 @@ jobs:
           while kill -0 $PID 2>/dev/null; do
             sleep 20; N=$((N+1))
             if [ $((N % 9)) -eq 0 ]; then
-              rm -rf /tmp/tmp_s && mkdir -p /tmp/tmp_s
               { echo "# Time-machine run ${{ github.run_id }}: $STEP ${ARM:-} ${READER:-} ${SAMPLE:-} RUNNING, $(date -u '+%F %H:%M UTC')"; echo '```';
-                sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log | tail -n 60 | cut -c1-400; echo '```'; } > /tmp/tmp_s/status.md
-              ( cd /tmp/tmp_s && git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m progress \
-                && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tm-status:tm-status ) || true
+                sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[masked]/g' tm_raw.log | tail -n 60 | cut -c1-400; echo '```'; } > "$RUNNER_TEMP/live.md"
+              bash "$RUNNER_TEMP/put_status.sh" "$RUNNER_TEMP/live.md" || true
             fi
           done
           wait $PID || echo "step failed" >> tm_raw.log
@@ -165,7 +196,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/tms && cd /tmp/tms
-          { cat "$RUNNER_TEMP/status.md"; echo "log tail:"; echo '```'; { tail -n 25 "$GITHUB_WORKSPACE/tm_run.log" 2>/dev/null || true; } | cut -c1-300; echo '```'; } > status.md
-          git init -q -b tm-status && git add status.md && git -c user.name=tm-bot -c user.email=tm-bot@users.noreply.github.com commit -q -m status
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tm-status:tm-status
+          { cat "$RUNNER_TEMP/status.md"; echo "log tail:"; echo '```'; { tail -n 25 "$GITHUB_WORKSPACE/tm_run.log" 2>/dev/null || true; } | cut -c1-300; echo '```'; } > "$RUNNER_TEMP/final.md"
+          bash "$RUNNER_TEMP/put_status.sh" "$RUNNER_TEMP/final.md"
