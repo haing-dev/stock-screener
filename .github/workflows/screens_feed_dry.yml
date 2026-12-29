@@ -31,6 +31,8 @@ jobs:
       SCREENS_PASSWORD_OLD: ${{ secrets.PORTAL_PASSWORD }}
       SCREENS_FEED_KEY_B64: ${{ inputs.feed_key }}
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -67,6 +69,33 @@ jobs:
           echo "panel files: $(ls cache/tri/panel 2>/dev/null | wc -l), fact files: $(ls cache/bt/facts 2>/dev/null | wc -l)" | tee dry.log
           bash scripts/run_logged.sh python -m screens.run picks 2>&1 | tee -a dry.log
 
+      - name: Restore the 13F comparison's small cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-filings-v1-
+
+      - name: 13F comparison (A22 item 7; counts only in the log)
+        id: filings
+        continue-on-error: true
+        shell: bash
+        run: |
+          if python -m screens.filings --budget 15 > filings.log 2>&1; then
+            cat cache/screens/out/filings_status.md
+          else
+            echo "filings: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' filings.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Save the 13F comparison's small cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+
       - name: Build and seal the feed
         shell: bash
         run: |
@@ -80,7 +109,7 @@ jobs:
       - name: Feed to branch 'screens-feed-dry' (ciphertext + counts only, one commit, force-pushed)
         run: |
           mkdir -p pub && cp feed_out/feed*.bin pub/
-          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat feed_out/status.md; } > pub/status.md
+          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; } > pub/status.md
           cd pub
           git init -q -b screens-feed-dry
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A

@@ -40,6 +40,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SCREENS_RECORD_DIR: ${{ github.workspace }}/screens_record
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -147,6 +149,35 @@ jobs:
 
       # A22 item 8: the same outputs and record summaries as the site, sealed to screens/data/feed_pub.pem; ciphertext
       # and counts only. A failure here never fails the site or the record (continue-on-error) and prints code places only.
+      - name: Restore the 13F comparison's small cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-filings-v1-
+
+      - name: 13F comparison (A22 item 7; counts only in the log)
+        id: filings
+        continue-on-error: true
+        shell: bash
+        run: |
+          if python -m screens.filings --budget 15 > filings.log 2>&1; then
+            cat cache/screens/out/filings_status.md
+          else
+            echo "filings: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' filings.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Save the 13F comparison's small cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+
       - name: Feed for the Claude artifact (build and seal)
         id: feed
         continue-on-error: true
@@ -164,7 +195,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p feed_pub && cp feed_out/feed*.bin feed_pub/
-          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat feed_out/status.md; } > feed_pub/status.md
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; } > feed_pub/status.md
           cd feed_pub
           git init -q -b screens-feed
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A

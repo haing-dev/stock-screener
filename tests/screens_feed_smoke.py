@@ -357,13 +357,38 @@ def demo(dest):
                          "snapshots": [{"scan": "2027-01-15", "n": len(ps) - 1}, {"scan": "2027-01-29", "n": len(ps)}],
                          "earlier": [], "formations": [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(ps)}]}
     sic_of = {r["cik"]: r["sic"] for r in base_rows}
-    p = feed.build(outs, recs, None, None, sic_of)
+    # an invented 13F comparison for every screen (screens/filings.py screen_block on invented filings)
+    from screens import filings as FL
+    qsc = ["2026-03-31", "2026-06-30", "2026-09-30"]
+    allsc = ["2026-03-31", "2026-04-15", "2026-05-15", "2026-06-30", "2026-07-15", "2026-08-14", "2026-09-30",
+             "2026-10-15", "2026-11-13", "2026-11-30"]
+    prets = {sc: {r["cik"]: [rng.gauss(0.01, 0.06)] for r in base_rows} for sc in allsc[:-1]}
+    info = {r["cik"]: {"t": r["tk"], "n": r["nm"], "sector": run.base.sector_of(r["sic"])} for r in base_rows}
+    fil = {}
+    for mod in run.SCREENS:
+        rows = [dict(r, m=dict(r["m"], notes=[])) for r in base_rows]
+        (kan.screen(rows, 0.0412) if mod is kan else mod.screen(rows, {}))
+        mk = {sc: {r["cik"]: [int(bool(r["house"])), [] if r["pass"] else list(r["fails"]), r["rank"]] for r in rows} for sc in qsc}
+        pool = [r["cik"] for r in rows if r["pass"]][:8] + [r["cik"] for r in rng.sample(rows, 30)]
+        bk, held = {}, list(pool[:12])
+        for i, (per, fd) in enumerate([("2026-03-31", "2026-05-14"), ("2026-06-30", "2026-08-13"), ("2026-09-30", "2026-11-13")]):
+            held = held[2:] + pool[12 + 4 * i:16 + 4 * i]
+            bk[per] = {"filed": fd, "accn": "demo-%d" % i, "amended": 0,
+                       "rows": [("C" + c, info[c]["n"].upper(), rng.uniform(2e7, 4e8), rng.uniform(1e5, 5e6)) for c in held]
+                       + [("ZZDEMO%03d" % i, "INVENTED FUND ETF", 3e7, 1e5)]}
+        cm = {"C" + c: c for c in pool}
+        blk = FL.screen_block({"investor": "Invented investor of %s" % mod.KEY, "firm_wide": mod.KEY == "v_nyg"},
+                              [{"name": "Invented Filer LLC", "sec_name": "INVENTED FILER LLC", "cik": "0", "status": "resolved",
+                                "why": None, "periods": sorted(bk), "listed": 3, "read": 3}],
+                              bk, cm, mk, outs[mod.KEY], allsc, lambda sc: prets.get(sc, {}), info, lambda cu: "")
+        fil[mod.KEY] = blk
+    p = feed.build(outs, recs, fil, None, sic_of)
     p["demo"] = "INVENTED companies and returns, unsealed, for building the artifact page only"
     os.makedirs(dest, exist_ok=True)
     with open(os.path.join(dest, "payload.json"), "w", encoding="utf-8") as f:
-        json.dump(p, f, ensure_ascii=False)
-    print("demo payload (invented, UNSEALED) -> %s/payload.json: %d screens, %d bytes" % (
-        dest, len(outs), os.path.getsize(os.path.join(dest, "payload.json"))))
+        json.dump(feed.clean(p), f, ensure_ascii=False, allow_nan=False)
+    print("demo payload (invented, UNSEALED) -> %s/payload.json: %d screens, %d filings blocks, %d bytes" % (
+        dest, len(outs), len(p["filings"] or {}), os.path.getsize(os.path.join(dest, "payload.json"))))
 
 
 if "--demo" in sys.argv:
