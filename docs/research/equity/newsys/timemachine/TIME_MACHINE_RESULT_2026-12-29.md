@@ -92,8 +92,11 @@ Rank correlation of each model's name-only chance "this stock beats the group" w
 - Where the picks sat: 13 power side, 7 hardware. Three of the 20 were among the 20 best returns of the whole group;
   ten lagged the average company by 35 points or more.
 - Inside hardware the reading pointed the right way on few companies: the 9 with tight supply in their reports beat
-  the average company by 123 points (score 3: +32; score 1 or 2: +21). Inside power it did not: tight -26, score 3
-  -39, loose -27.
+  the average company by 123 points (score 3: +32; score 1 or 2: +21); four of them were among the 20 best returns.
+  Six of the nine had already risen and were shut out by the "not yet risen" rule, two of the largest winners among
+  them; the script picked the other three and all three finished ahead of the average. Inside power the same
+  reading did not work: tight (19 companies) -26, score 3 -39, loose -27. Nothing in the reading said which side
+  would pay.
 - By step of the chain (26 steps with three companies or more): mean tightness ran only from 2.5 to 3.3, and it did
   not line up with what came next (between steps -0.10). The step with the largest later rise (standard memory and
   storage, 6 companies) read 3.2, "in balance".
