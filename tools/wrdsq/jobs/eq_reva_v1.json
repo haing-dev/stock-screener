@@ -1,0 +1,1 @@
+{"name": "eq_reva_v1", "steps": [{"do": "python", "code": "import eq_reva\neq_reva.report(load, save, out, names=[\"David Einhorn\"])"}, {"do": "python", "code": "import eq_reva\neq_reva.report(load, save, out, names=[\"Chris Bloomstran\"])"}, {"do": "python", "code": "import eq_reva\neq_reva.report(load, save, out, names=[\"Joel Greenblatt\"])"}]}

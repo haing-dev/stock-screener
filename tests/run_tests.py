@@ -1269,6 +1269,13 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq
                     capture_output=True, text=True)
 check("eq_wf smoke", _r.returncode == 0 and "WF SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
+# Purchase profile of the added investors (tools/equity/wrds/eq_reva.py; V04_REGISTRATION A22 item 4): eq_rev unchanged,
+# roster lines equal to eq_rev's own, only the named investors, no outcome word, below 20, pull's missing list, seal
+print("\nAdded-investor purchase profile (eq_reva, invented data)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "eq_reva_smoke.py")],
+                    capture_output=True, text=True)
+check("eq_reva smoke", _r.returncode == 0 and "REVA SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+
 # Live purchase feed (desks/; PURCHASE_FEED_SPEC_v1.md section 7): every boundary of the rules by hand, held-before
 # tests, timing by scans, as-of, both sources give the same book, counts-only status, planted-fault copies of
 # desks/feed.py must fail
