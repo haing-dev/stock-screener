@@ -1,0 +1,151 @@
+{
+ "EIN": {
+  "investor": "David Einhorn",
+  "files": [
+   {
+    "name": "David Einhorn - David Einhorn - Full Q&A - Oxford Union - 2017-12-15.md",
+    "bytes": 49750,
+    "words": 9442,
+    "date": "2017-12-15",
+    "panel": false
+   },
+   {
+    "name": "David Einhorn - Sohn 2022 - An Investment Idea from David Einhorn - 2022-06-10.md",
+    "bytes": 17800,
+    "words": 3087,
+    "date": "2022-06-10",
+    "panel": false
+   },
+   {
+    "name": "David Einhorn - David Einhorn of Greenlight Capital pitches Solvay SA at Sohn 2024 - 2024-04-09.md",
+    "bytes": 20577,
+    "words": 3586,
+    "date": "2024-04-09",
+    "panel": false
+   }
+  ]
+ },
+ "BLO1": {
+  "investor": "Chris Bloomstran",
+  "files": [
+   {
+    "name": "Chris Bloomstran - What Is The REAL Intrinsic Value Of Berkshire Hathaway- w- Chris Bloomstran (TIP548) - 2023-04-29.md",
+    "bytes": 93012,
+    "words": 16044,
+    "date": "2023-04-29",
+    "panel": false
+   },
+   {
+    "name": "Chris Bloomstran - The Vigilant Investor’s Guide to Success in Stocks & Life w- Chris Bloomstran (RWH032) - 2023-09-16.md",
+    "bytes": 146534,
+    "words": 28300,
+    "date": "2023-09-16",
+    "panel": false
+   },
+   {
+    "name": "Chris Bloomstran - How to Value Berkshire Hathaway 2024 w- Chris Bloomstran (TIP625) - 2024-04-20.md",
+    "bytes": 78839,
+    "words": 15062,
+    "date": "2024-04-20",
+    "panel": false
+   }
+  ]
+ },
+ "BLO2": {
+  "investor": "Chris Bloomstran",
+  "files": [
+   {
+    "name": "Chris Bloomstran - Berkshire Hathaway 2025 w- Chris Bloomstran (TIP717) - 2025-04-26.md",
+    "bytes": 78045,
+    "words": 14504,
+    "date": "2025-04-26",
+    "panel": false
+   },
+   {
+    "name": "Chris Bloomstran - Celebrating Warren Buffett w- Chris Bloomstran, Nick Sleep, Tom Russo, Chris Davis & More! (RWH057) - 2025-05-17.md",
+    "bytes": 101464,
+    "words": 18560,
+    "date": "2025-05-17",
+    "panel": true
+   },
+   {
+    "name": "Chris Bloomstran - Is Berkshire Hathaway Undervalued Right Now- (Chris Bloomstran Explains) (TIP810) - 2026-04-25.md",
+    "bytes": 103899,
+    "words": 18476,
+    "date": "2026-04-25",
+    "panel": false
+   }
+  ]
+ },
+ "GRB1": {
+  "investor": "Joel Greenblatt",
+  "files": [
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt Columbia Business School Lecture 1 2005 - 2005-12-31.md",
+    "bytes": 65196,
+    "words": 12962,
+    "date": "2005-12-31",
+    "panel": false
+   },
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt Columbia Business School Lecture 2 2005 (VIC writeups discussion) - 2005-12-31.md",
+    "bytes": 119555,
+    "words": 23279,
+    "date": "2005-12-31",
+    "panel": false
+   },
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt Columbia Business School Lecture 3 2005 (LEAPS options strategy & distressed bonds) - 2005-12-31.md",
+    "bytes": 129387,
+    "words": 24691,
+    "date": "2005-12-31",
+    "panel": false
+   }
+  ]
+ },
+ "GRB2": {
+  "investor": "Joel Greenblatt",
+  "files": [
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt Columbia Business School Lecture 4 2005 (How to make money in a dying industry) - 2005-12-31.md",
+    "bytes": 142901,
+    "words": 27908,
+    "date": "2005-12-31",
+    "panel": false
+   },
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt Columbia Business School Lecture 5 2005 incl Rob Goldstein - 2005-12-31.md",
+    "bytes": 95819,
+    "words": 18605,
+    "date": "2005-12-31",
+    "panel": false
+   },
+   {
+    "name": "Joel Greenblatt - Investing In Uncertain Times w- Joel Greenblatt, Bill Miller, Howard Marks, François Rochon (RWH021) - 2023-02-04.md",
+    "bytes": 82346,
+    "words": 14511,
+    "date": "2023-02-04",
+    "panel": true
+   }
+  ]
+ },
+ "GRB3": {
+  "investor": "Joel Greenblatt",
+  "files": [
+   {
+    "name": "Joel Greenblatt - Celebrating Charlie Munger w- Mohnish Pabrai, Tom Gayner, Joel Greenblatt, & Chris Davis (RWH037) - 2023-12-09.md",
+    "bytes": 128833,
+    "words": 24881,
+    "date": "2023-12-09",
+    "panel": true
+   },
+   {
+    "name": "Joel Greenblatt - Joel Greenblatt  Legendary Investor and Author on Patience in the Investing Business - 2024-10-24.md",
+    "bytes": 43543,
+    "words": 8305,
+    "date": "2024-10-24",
+    "panel": false
+   }
+  ]
+ }
+}
