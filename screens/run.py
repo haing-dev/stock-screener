@@ -4,6 +4,7 @@
   python -m screens.run site      build screens_site/ (encrypted with SCREENS_PASSWORD) from the latest output
   python -m screens.run all       both, and the sealed record when SCREENS_RECORD_DIR is set
   python -m screens.run status    counts of the last run (no company names): the text of branch screens-status
+  python -m screens.run feed --out DIR [--ledger DIR]   the sealed feed for the Claude artifact (screens/feed.py)
 
 Inputs (public data only): the Triage workflow's cache (cache/tri/panel/<scan day>.json.gz: US companies with price,
 market value and SIC code; cache/bt/facts/<cik>.json.gz: SEC XBRL facts with filing dates; cache/tri/returns: returns
@@ -26,7 +27,7 @@ from qs.pit import facts_as_of
 
 from . import base, kan, ver
 
-VERSION = "screens-1.2.1"               # 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
+VERSION = "screens-1.3.0"               # 1.3.0: sub-command feed (screens/feed.py, A22 item 8); 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
 SCREENS = [kan] + ver.load()            # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 DATA = os.path.join(ROOT, "screens", "data")
@@ -554,6 +555,9 @@ def main(argv):
     if step == "status":
         print(status())
         return
+    if step == "feed":                  # the sealed feed (A22 item 8): reads the outputs, computes nothing new here
+        from . import feed
+        sys.exit(feed.main(argv[2:]))
     if step in ("picks", "all"):
         outs = picks()
     else:
