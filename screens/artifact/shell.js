@@ -8,19 +8,19 @@ const hasFilings = k => !!(D.filings && D.filings[k]);
 
 function viewOverview(){
   const run = RUN(), off = D.order.filter(k => D.screens[k] && !D.screens[k].live);
-  const any = run.length ? D.screens[run[0]].live : null;
+  const any = run.length ? D.screens[run[0]].live : null, anyF = run.some(hasFilings);   // the filings column shows only once a comparison exists
   const rows = run.map(k => { const s = D.screens[k], L = s.live, nf = ((s.record || {}).formations || []).length, F = hasFilings(k) ? D.filings[k] : null;
     const cr = F && F.catch && F.catch.rate != null ? `${Math.round(F.catch.rate * 100)}% <span class="muted">of ${F.catch.n} buys</span>` : `<span class="muted">${F ? "too few buys" : "n/a"}</span>`;
     return `<tr class="row" data-s="${k}" tabindex="0"><td class="co"><b>${esc(s.label)}</b><span class="sub">${esc(s.sub)}</span></td>
       <td class="what">${esc(s.one_line)}</td><td class="num">${L.rules.length}</td>
       <td class="num"><b>${L.n_pass}</b> <span class="muted">of ${Number(L.n_eligible).toLocaleString("en-US")}</span></td>
-      <td>${nf ? `${nf} list${nf > 1 ? "s" : ""} formed` : `first list ${dt(L.first_formation)}`}</td><td class="num">${cr}</td></tr>`; }).join("");
+      <td>${nf ? `${nf} list${nf > 1 ? "s" : ""} formed` : `first list ${dt(L.first_formation)}`}</td>${anyF ? `<td class="num">${cr}</td>` : ""}</tr>`; }).join("");
   const offRows = off.map(k => { const s = D.screens[k]; return `<li><b>${esc(s.label)}</b> <span class="muted">${esc(s.sub || "")}</span>: ${esc(s.pending ? s.pending.text : "defined, not running yet.")}</li>`; }).join("");
   $("#app").innerHTML = `<div class="headrow"><div><h1>All screens</h1>
     <p class="lede">Each screen lists the companies that fit what one investor both says he looks for and has actually bought. The lists are paper portfolios for study: nothing here is shown to beat the market.</p></div>
     <span class="status"><i aria-hidden="true">!</i>${esc(D.about.status)}</span></div>
     <p class="meta">${any ? `Company figures from the scan of ${dt(any.scan)}, prices of ${dt(any.price_day)}.` : ""} A list is formed at each quarter-end and held, equal weight, to the next.</p>
-    <div class="tablewrap ovw"><table class="picks over"><thead><tr><th>Screen</th><th>What it looks for</th><th>Rules</th><th>Pass today</th><th>Paper list</th><th>His own buys it caught</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tablewrap ovw"><table class="picks over"><thead><tr><th>Screen</th><th>What it looks for</th><th>Rules</th><th>Pass today</th><th>Paper list</th>${anyF ? "<th>His own buys it caught</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>
     ${offRows ? `<h2>Defined, not running</h2><ul class="offlist">${offRows}</ul>` : ""}`;
   document.querySelectorAll(".over tr.row").forEach(tr => { const go = () => { location.hash = "#" + rt("picks", tr.dataset.s); };
     tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter") go(); }; });

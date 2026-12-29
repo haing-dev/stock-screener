@@ -1542,3 +1542,18 @@ give me list before execution / i want output to be an claude artifact"; the lis
 10. **Not done, on purpose:** no back-test of a new screen (P2); no claim of an edge. Tries under P1 stand at 30
     before this addendum.
 11. Run record: appended below as the steps are done.
+    - 2026-12-29 (a), the feed, part 1 (item 8): built as `screens/feed.py` (feed-1.0.0) on branch
+      `agents/screens-feed-1.0.0` (60 checks; 26 of 26 planted faults caught by its own tests; not yet re-read by a
+      second reader, not merged). Rehearsal run 52616501907 (`screens_feed_dry.yml`, scan 2026-11-30): six screens
+      in the feed, the hold of item 9 in force with 0 values held (no period after 2026-12-31 exists yet), sealed
+      1,922,519 bytes, key id f1f3dd879934e7dd. Lead's rulings on the hold: levels at the scan (price, market
+      value, price against the 12-month high) stay; list aggregates of the other screens stay unheld; single
+      companies of Zlatev's field stay held.
+    - 2026-12-29 (b), the artifact (item 8): first version made 21:32 UTC from that rehearsal feed, private to
+      the user: overview, and for each running screen its picks, criteria and track record. Page code
+      `screens/artifact/` (the site's own views + a shell without the password form); no data in the repo. The
+      view of the filings (item 7) is not in it yet.
+    - 2026-12-29 (c), the WRDS step (item 4), FORM BUILT: not "eq_rev 1.2.0" but a NEW module `eq_reva` that
+      imports `eq_rev` 1.1.0 unchanged, because the hash of `eq_rev.py` is pinned by the forward study's seal
+      entry. Same tables (T2 profile + industries), named investors only, no outcome or return, never pooled.
+      In building (branch `agents/eq-reva-1.0.0`).

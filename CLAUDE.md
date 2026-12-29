@@ -196,7 +196,7 @@ it onto the stock-screener site.
 ## Open now (2026-12-29, after her "ok run it" for A22)
 1. Two Opus builders were started 21:13-21:17 UTC: (a) the screens feed and, as part 2 on the lead's word, the 13F
    comparison (`/tmp/feed_build/BRIEF.md`, branch `agents/screens-feed-1.0.0`; standing public key
-   `screens/data/feed_pub.pem`, kid ab82e552e8e2ff5f; rehearsal workflow `screens_feed_dry.yml` -> branch
+   `screens/data/feed_pub.pem`, kid f1f3dd879934e7dd; rehearsal workflow `screens_feed_dry.yml` -> branch
    `screens-feed-dry`); (b) the WRDS purchase profile of the added investors as a NEW module `eq_reva` that imports
    `eq_rev` 1.1.0 unchanged (`/tmp/reva_build/BRIEF.md`, branch `agents/eq-reva-1.0.0`). Each needs a Sonnet re-read
    (with planted faults) before it is merged or queued.
