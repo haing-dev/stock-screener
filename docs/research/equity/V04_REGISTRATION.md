@@ -1557,3 +1557,25 @@ give me list before execution / i want output to be an claude artifact"; the lis
       imports `eq_rev` 1.1.0 unchanged, because the hash of `eq_rev.py` is pinned by the forward study's seal
       entry. Same tables (T2 profile + industries), named investors only, no outcome or return, never pooled.
       In building (branch `agents/eq-reva-1.0.0`).
+    - 2026-12-29 (d), the WRDS step, checked and run: `eq_reva` 1.0.0 (whole file sha256 67ad8ff3...42b1) was
+      re-read by a second reader (Sonnet) on a copy with three planted defects it was not told about: 3 of 3 found;
+      no real finding changes a figure (note `purchases/CHECK_EQ_REVA_1.0.0.md`; correction round 1 for the
+      operational points and the test's gaps is open). Merged (d727577a), put on the PC runner (file compared by
+      sha256), pull `eq_reva_pull_v1` 22:10 UTC (50 stored sets present, the new set 86,883 rows), report
+      `eq_reva_v1` 22:20 UTC for Einhorn, Bloomstran and Greenblatt: each has more than 20 purchases with measures
+      in his profile set, so the verdict rule can be applied to each. DEPARTURE from item 4's "and nothing else":
+      the report also prints, per investor, one line of counts (needed for the floor of 20), table T2's two header
+      lines as `eq_rev` prints them (profile set; sectors and sizes) and the limits; no outcome, no return.
+      Greenblatt's filer number is the one the record rule read (one number; the conviction report of 15 Dec had
+      used two). The reports stay private.
+    - 2026-12-29 (e), the comparison with the filings (item 7): built (`screens/filings.py`, filings-1.0.0, on the
+      feed's branch), rehearsed (run 52619980495: six screens, seven quarters judged per investor) and re-read by a
+      second reader (Sonnet) on a copy with three planted defects: 3 of 3 found, and real faults beside them in the
+      two extra paper lists (survivorship in list B, list O cut by the wrong portfolio rule, amendments used before
+      they were public) and in the feed test's planted-fault run (note `screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`).
+      Correction round 1 is open (`screens_feed/build_briefs/CORRECTIONS_1_2026-12-29.md`); the branch is not merged.
+      The artifact (version of 22:10 UTC) shows the parts the reader found right (passers held, new positions and
+      their marks, the latest quarter's changes, counts) and leaves lists B and O out. Under 20 purchases the page
+      prints the two counts and no rate. Tries under P1 for these lists: one B list per investor and one O list per
+      screen, counted from their first live period (a B list from the first filing filed after 2026-12-29, an O
+      list from the first live S list); earlier periods are replay.
