@@ -2031,6 +2031,44 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   status (now built in); GitHub keeps only ONE pending run in a concurrency group, so chain stages in one job; a "memory
   check" by correlation also catches honest knowledge of the time: register the within-group form and a like-for-like
   baseline from the start.
+- STATUS 2026-12-29 (TIME-MACHINE TEST T009, CHAIN PART: ARM D1 READ = THE SCRIPTED PICKS DID NOT FIND THE WINNERS; read
+  after the 2026-12-28 time-machine status, this one holds where they differ). USER 2026-12-29: "ok run it" (after the
+  interim reply of 28 Dec) = go for the rest of the runs.
+  WHAT HAPPENED: chain 52375412344 stored 255 of D1's 298 replies, then the USER'S 5-HOUR USAGE LIMIT ended it (28 Dec
+  about 22:30 UTC; the tool said "You've hit your 5-hour limit"; nothing was scored on the partial set). 29 Dec: chain
+  52556265818 = the other 43 calls + `score d1`; chain 52561237846 = "name:opus46:short,doc:opus46,analyst:opus46,
+  score:full" (arms D2 and A, old Opus 4.6). Code tm-1.0.5 (label withheld for a reader that is not clean, as spec
+  section 6 says; a usage limit stops a run at once with the tool's words; all logged in newsys/CHANGES.md, count 2).
+  RESULT NOTE (public, pooled): docs/research/equity/newsys/timemachine/TIME_MACHINE_RESULT_2026-12-29.md. PRIVATE
+  (names): /home/claude/newsys/tm_private/ (opened reports reports/*.json, analyse.py, make_private_doc.py,
+  "Time machine test names (private).md") -> project doc claude/time_machine_test_names_2026-12-29.md and, when the PC
+  is on the bridge, G:\My Drive\Screener project\Time machine test.
+  NUMBERS (12 months from 2025-10-01; 325 companies; average +42.4%, middle +12.6%; hardware side mean +76% / middle
+  +38%, power side +6% / +2%; all 20 best were hardware, 10 of them had not risen; return before the stand against
+  after -0.02). MEMORY (name-only p_beat, rank correlation): today's Sonnet 5.5 +0.31; old Opus 4.6 +0.12 (clean by
+  the rule); old Haiku 4.5 +0.28 (NOT clean by the rule -> no label for D1). After-the-fact diagnostics: inside
+  hardware +0.47 / +0.42 / +0.39, inside power about 0 for all three; Haiku's answers do not follow the price before
+  (+0.06) and its 55 "outside" notes say its knowledge ends in February 2025: an informed view of the time, not
+  memory; a correlation rule cannot tell the two apart (the dated questions can). ARM D1 (298 companies read by old
+  Haiku 4.5; tightness 1-5: 10 / 32 / 221 / 27 / 1): 20 picks among the 148 that had not risen = +0.6 points against
+  the average company (7 ahead; ahead of 60% of random lists; middle pick -28), score against the return -0.21 (p
+  0.010); against its own group +9.9 points (79%); 6 months +13.8 (94%); 14 months -5.0 (16%); 13 picks were power
+  side. Inside hardware tight (9 companies) +123 points, inside power -26. Reading moved its p_beat (name against file
+  +0.38) and the change carried nothing (+0.01). BUSINESS (change in sales growth, 267 companies): plain rule "fast
+  growth slows" +0.51; D1's p_grow after reading +0.41 (Brier 0.229); name-only +0.01; tightness -0.21.
+  MEANING (told to her): reports are a slow place to read the chain (what they call tight is known and priced; the
+  next shortage is not in them); the winners inside hardware were names an informed reader already favoured in
+  mid-2025; one period, not independently checked. A chain board must stand on faster figures and can only be tested
+  live.
+  STILL TO DO: read `score full` of chain 52561237846 (arms D2, A) and add section 7 of the result note + the private
+  doc (make_private_doc.py on the new report); TRIAL_LOG T009 has the D1 result row; a re-read of tm.py by another
+  model with planted faults (spec section 12) before anything is called a finding; drive copy of the private doc;
+  BIOTECH PART = own addendum before its first call, old-model calls only in January (Opus 4.5 retires 2027-01-22,
+  Opus 4.6 not before 2027-02-05). USAGE so far: name arms about 2.1M tokens, D1 about 5.4M Haiku 4.5 tokens (it
+  thinks 4,000 to 10,000 tokens an answer); D2 + A about 1.5M Opus 4.6 expected. LESSONS: tell her the usage in terms
+  of her 5-hour window, not only tokens, and run long arms when she is not working; a registered "memory" rule should
+  have had the within-group form and the dated questions as its instrument; never score an arm before its calls are
+  complete (kept).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
