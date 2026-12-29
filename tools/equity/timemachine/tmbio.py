@@ -19,12 +19,15 @@ import subprocess
 import sys
 import threading
 import time
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import tm  # noqa: E402
+
+warnings.filterwarnings("ignore", message=".*XML document.*")     # the reader's notice on XML-like filings floods the status
 
 VERSION = "tm-1.1.0"
 T1 = tm.T1
