@@ -231,8 +231,9 @@ it onto the stock-screener site.
    doc and `G:\My Drive\Screener project\Time machine test`; pooled figures in a public note; the independent
    re-read of `tm.py` + `tmbio.py` with planted faults is due before anything is called a finding.
 7. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window. Usage so
-   far in this build (agents): about 2.4M tokens (three Opus builders 1.1M + 0.35M for milestone 2 running, two
-   Sonnet re-reads 0.46M) plus the lead's own turns; the biotech run 1.96M on the runner.
+   far in this build (agents, by their own counters): 1.88M tokens (three Opus builders 1.42M, two Sonnet re-reads
+   0.46M), the biotech builder's milestone 2 still running, plus the lead's own turns; the biotech run 1.96M on
+   the runner.
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,
