@@ -1,0 +1,22 @@
+name: Investor screens feed (rehearsal)
+# Placeholder on main so that the workflow can be started by hand from a branch:
+#   gh workflow run screens_feed_dry.yml --ref <branch>
+# The working version is written on branch agents/screens-feed-1.0.0 (V04_REGISTRATION A22 item 8) and replaces this
+# file when that branch is merged. It publishes ciphertext and counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      feed_key:
+        description: "optional: a second public key (PEM, base64) to seal the feed to"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "placeholder only; run it from the build branch"
