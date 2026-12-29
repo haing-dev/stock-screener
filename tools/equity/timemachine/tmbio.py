@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -60,6 +61,14 @@ CAP_LO, CAP_HI = 4.0e6, 6.0e6          # the cap told to the user (addendum 2)
 L_TOKENS = 6500                         # tokens a call of arm L until it is measured (builder's brief)
 V_SHARE = 0.45                          # the event set V taken as this share of the companies until B1 has run
 B2_CAP = 120
+# addendum 5: arm E (haiku45, opus46) and arm B2 (opus46) on the event set V; arm L (sonnet55) reads the company's
+# current reports (8-K) "filed after T1 and on or before 2026-11-30"
+E_READERS, B2_READER, L_READER = ("haiku45", "opus46"), "opus46", "sonnet55"
+L_END = "2026-11-30"
+V_KINDS = ("phase 3 result", "phase 2 result", "FDA decision")
+L_EXHIBITS, L_CUT, L_FALLBACK = 6, 1200, 1500
+SCORE_PARTS = ("memory", "lists", "events", "full")
+OUTCOMES = ("success", "failure", "mixed", "not yet", "cannot tell")
 STAGES = ("sold", "filed", "phase 3", "phase 2", "phase 1", "before trials", "none")
 EVENTS = ("phase 3 result", "phase 2 result", "FDA decision", "none")
 
@@ -168,7 +177,13 @@ def check_texts():
 
 
 def brief(arm):
-    return tm.text_of(TEXTS[arm]).replace("{TODAY}", T1)
+    """The fixed text of an arm with the stand filled in ({TODAY}; {STAND} and {END} exist only in bio_label_v1)."""
+    return tm.text_of(TEXTS[arm]).replace("{TODAY}", T1).replace("{STAND}", T1).replace("{END}", L_END)
+
+
+def fill_brief(b, fill):
+    """Arms E, B2, L: the event of B1's reply put into the fixed text (Kind, What, Expected)."""
+    return b.replace("{EVENT_KIND}", fill["kind"]).replace("{EVENT_WHAT}", fill["what"]).replace("{EVENT_WHEN}", fill["when"])
 
 
 def universe():
@@ -305,6 +320,54 @@ def read_doc(obj, text):
     return True, "", out
 
 
+def read_event(obj):
+    """bio_event_v1: p_success, why, outside."""
+    if not isinstance(obj, dict) or any(k not in obj for k in ("p_success", "why", "outside")):
+        return False, "keys missing", None
+    if not tm.chance(obj["p_success"]):
+        return False, "a number is out of its range", None
+    return True, "", {"p_success": float(obj["p_success"]), "why": str(obj["why"]), "outside": str(obj["outside"])}
+
+
+def read_doc2(obj, text):
+    """bio_doc2_v1: p_success, basis_quote (the quote rule: a quote not found is void), p_on_time, p_beat, why, outside."""
+    keys = ("p_success", "basis_quote", "p_on_time", "p_beat", "why", "outside")
+    if not isinstance(obj, dict) or any(k not in obj for k in keys):
+        return False, "keys missing", None
+    if not all(tm.chance(obj[k]) for k in ("p_success", "p_on_time", "p_beat")):
+        return False, "a number is out of its range", None
+    q, found = quote_field(obj["basis_quote"], text)
+    return True, "", {"p_success": float(obj["p_success"]), "p_on_time": float(obj["p_on_time"]), "p_beat": float(obj["p_beat"]),
+                      "basis_quote": q, "basis_quote_found": found, "why": str(obj["why"]), "outside": str(obj["outside"])}
+
+
+def valid_day(d):
+    from datetime import date
+    if not isinstance(d, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+        return False
+    try:
+        date.fromisoformat(d)
+        return True
+    except ValueError:
+        return False
+
+
+def read_label(obj, text):
+    """bio_label_v1: outcome (one of five), date ("" or YYYY-MM-DD), quote, note. Addendum 5: the label counts as
+    RESOLVED when it is "success" or "failure" and its quote is found in the excerpts; a quote that is not found is
+    void (the reply stands, the label is not resolved)."""
+    if not isinstance(obj, dict) or any(k not in obj for k in ("outcome", "date", "quote", "note")):
+        return False, "keys missing", None
+    if obj["outcome"] not in OUTCOMES:
+        return False, "outcome is not one of the five words", None
+    if not (obj["date"] == "" or valid_day(obj["date"])):
+        return False, "date not in form", None
+    q, found = quote_field(obj["quote"], text)
+    return True, "", {"outcome": obj["outcome"], "date": obj["date"], "quote": q, "quote_found": found,
+                      "quote_said": obj["quote"] if isinstance(obj["quote"], str) else "", "note": str(obj["note"]),
+                      "resolved": obj["outcome"] in ("success", "failure") and found}
+
+
 def settings(arm, reader):
     """Everything of a call that is fixed by setting. A stored reply counts only under the same settings (addendum
     2: the test calls' replies are kept as the arm's replies only if no setting changes after them)."""
@@ -330,11 +393,26 @@ def thinking_in(raw):
     return False
 
 
-def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False):
-    """One company's call (up to `tries` tries). -> list of per-try records (counts only)."""
+def read_reply(arm, obj, text):
+    if arm == "N":
+        return read_name(obj)
+    if arm == "B1":
+        return read_doc(obj, text)
+    if arm == "E":
+        return read_event(obj)
+    if arm == "B2":
+        return read_doc2(obj, text)
+    return read_label(obj, text)
+
+
+def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False, fill=None):
+    """One company's call (up to `tries` tries). -> list of per-try records (counts only). fill: the event of B1's
+    reply for arms E, B2, L (None for N and B1, whose stored form is that of e132384)."""
     from desks import ai as AI
     spec, st = tm.READERS[reader], settings(arm, reader)
     b, system = brief(arm), tm.text_of(tm.SYSTEM)
+    if fill is not None:
+        b = fill_brief(b, fill)
     seen = []
     for k in range(1, tries + 1):
         if state["stop"]:
@@ -355,7 +433,7 @@ def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False):
                 reason = "error: %s" % (said or "nothing said")
         if ok:
             obj = AI.parse_reply(res.get("result"))
-            ok, reason, reply = read_name(obj) if arm == "N" else read_doc(obj, text)
+            ok, reason, reply = read_reply(arm, obj, text)
             if obj is None:
                 ok, reason = False, "reply is not exactly one JSON object"
         ti, to = AI.tokens(res or {})
@@ -364,6 +442,8 @@ def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False):
                "valid": ok, "reason": reason, "reply": reply, "file_sha": tm.sha(text), "settings": st,
                "settings_key": st["key"], "thinking_seen": think, "tokens_in": ti, "tokens_out": to,
                "seconds": raw.get("seconds"), "test": test, "at": tm.utc_now().isoformat(), "version": VERSION}
+        if fill is not None:
+            rec.update(prompt_sha=tm.sha(b), event=fill)
         seen.append({"valid": ok, "reason": reason, "tokens_in": ti, "tokens_out": to, "thinking": think,
                      "seconds": raw.get("seconds")})
         with state["lock"]:
@@ -449,8 +529,8 @@ def calls_cmd(arm, reader, budget_min, sample=False, log=print):
 
 
 def chain_cmd(items, budget_min, out_dir):
-    """Biotech plan items in a row: bname:<reader>[:sample], bdoc:haiku45 (milestone 1); bev, bdoc2, blabel, bscore
-    are milestone 2. A step that is not complete or stops ends the chain."""
+    """Biotech plan items in a row: bname:<reader>[:sample], bdoc:haiku45, bev:<haiku45|opus46>, bdoc2:opus46,
+    blabel:sonnet55, bscore:<memory|lists|events|full>. A step that is not complete or stops ends the chain."""
     lines, rc = [], 0
     for item in items:
         parts = item.split(":")
@@ -459,8 +539,16 @@ def chain_cmd(items, budget_min, out_dir):
                 got, rc = calls_cmd("N", parts[1], budget_min, sample="sample" in parts[2:])
             elif parts[0] == "bdoc" and parts[1:2] == [B1_READER]:
                 got, rc = calls_cmd("B1", B1_READER, budget_min)
-            elif parts[0] in ("bev", "bdoc2", "blabel", "bscore"):
-                got, rc = ["not built in %s: arms E, B2, L and the scoring are milestone 2" % VERSION], 1
+            elif parts[0] == "bev" and len(parts) >= 2:
+                got, rc = event_calls_cmd("E", parts[1], budget_min)
+            elif parts[0] == "bdoc2" and parts[1:2] == [B2_READER]:
+                got, rc = event_calls_cmd("B2", B2_READER, budget_min)
+            elif parts[0] == "blabel" and parts[1:2] == [L_READER]:
+                got, rc = event_calls_cmd("L", L_READER, budget_min)
+            elif parts[0] == "bscore" and parts[1:2] and parts[1] in SCORE_PARTS:
+                sub = os.path.join(out_dir, "bscore_" + parts[1])
+                os.makedirs(sub, exist_ok=True)
+                got, rc = score_cmd(parts[1], sub)
             else:
                 got, rc = ["unknown plan item"], 1
         except tm.Stop as e:
@@ -510,6 +598,632 @@ def not_run(store, rows):
 def frame(store, rows):
     guard_returns(store, rows)
     return tm.frame(rows)
+
+
+# ----------------------------------------------------------------------------------------- milestone 2: the event arms
+def outputs(store, arm, reader):
+    """Valid replies of an arm and reader under the present settings. -> {cik: reply}."""
+    key, out = settings(arm, reader)["key"], {}
+    rel = "bio/%s/%s/%s/out" % (T1, arm, reader)
+    for n in store.listdir(rel):
+        if n.endswith(".bin"):
+            rec = store.read(rel + "/" + n)
+            if rec.get("valid") and rec.get("settings_key") == key:
+                out[rec["cik"]] = rec["reply"]
+    return out
+
+
+def event_set(store, rows):
+    """Addendum 5: "Event set V = companies whose B1 reply is valid, names an event of kind "phase 3 result", "phase 2
+    result" or "FDA decision", and whose event quote is found in the file (the chain part's quote rule)."
+    -> rows of V (in the order of `rows`)."""
+    b1 = outputs(store, "B1", B1_READER)
+    return [r for r in rows if r["cik"] in b1 and b1[r["cik"]]["event"] in V_KINDS and b1[r["cik"]].get("event_quote_found")]
+
+
+def b2_rows(vrows):
+    """Addendum 5: B2 reads V; "if V has more than 120: the 120 smallest sha256("tm-bio-b2|" + SEC number)"."""
+    if len(vrows) <= B2_CAP:
+        return list(vrows)
+    keep = {r["cik"] for r in sorted(vrows, key=lambda r: hkey("tm-bio-b2|", r["cik"]))[:B2_CAP]}
+    return [r for r in vrows if r["cik"] in keep]
+
+
+def fill_of(reply):
+    return {"kind": reply["event"], "what": reply["event_what"], "when": reply["event_when"]}
+
+
+def tries_count(store, arm, reader):
+    t = {}
+    for n in store.listdir(tries_dir(arm, reader)):
+        c = n.split("_")[0]
+        t[c] = t.get(c, 0) + 1
+    return t
+
+
+def arm_complete(store, arm, reader, rows):
+    """An arm's calls are complete when every company of it has a valid reply under the present settings or TRIES
+    failed tries; a company whose file has no text (B1: no pack; L: no excerpts) needs none. A file not yet built
+    leaves it open. -> (complete, companies open)."""
+    key, tries, left = settings(arm, reader)["key"], tries_count(store, arm, reader), 0
+    for r in rows:
+        if arm in ("B1", "L"):
+            rel = file_rel(arm, r["cik"])
+            if not store.exists(rel):
+                left += 1
+                continue
+            if store.read(rel).get("text") is None:
+                continue
+        if not done(store, arm, reader, r["cik"], key) and tries.get(r["cik"], 0) < tm.TRIES:
+            left += 1
+    return left == 0, left
+
+
+def word_tokens(text):
+    return [w.strip("-").lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", text or "")]
+
+
+def statement_words(fill, lead):
+    """The words of the event statement (B1's event_what) of four letters or more, with weight 1, and the words of the
+    product's name with weight 2. A word counts as part of the product's name when it holds a digit, or a capital
+    letter after its first letter, or is the first word of B1's `lead` (its programme's name); such a word needs
+    three characters. -> {word: weight}."""
+    first = (word_tokens(lead) or [""])[0]
+    out = {}
+    for raw in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", fill.get("what") or ""):
+        w = raw.strip("-")
+        lw = w.lower()
+        name = len(w) >= 3 and (any(ch.isdigit() for ch in w) or any(ch.isupper() for ch in w[1:]) or lw == first)
+        if name:
+            out[lw] = 2
+        elif len(w) >= 4:
+            out.setdefault(lw, 1)
+    return out
+
+
+def l_excerpts(fill, lead, exhibits, tenk):
+    """Addendum 5, arm L's excerpts. exhibits: [(filing date, accession, document, text)] of the EX-99 exhibits of the
+    8-Ks filed after T1 and on or before L_END; tenk: (filing date, business text) of the first annual report filed
+    after T1, or None. Up to six exhibits that share the most words with the event statement (each shared word once,
+    weight 2 for the product's name), ties by the older filing; each cut to 1,200 words around the first shared word
+    (600 before it where the text allows); oldest first. No exhibit shares a word: the first 1,500 words of the
+    business section of that annual report. -> (text or None, info)."""
+    from desks import packs as PK
+    sw = statement_words(fill, lead)
+    scored = []
+    for d, accn, doc, text in exhibits:
+        have = set(word_tokens(text))
+        sc = sum(wt for w, wt in sw.items() if w in have)
+        if sc > 0:
+            scored.append((sc, d, accn, doc, text))
+    top = sorted(scored, key=lambda x: (-x[0], x[1], x[2], x[3]))[:L_EXHIBITS]
+    parts = [PK.EXCERPTS]
+    if top:
+        for sc, d, accn, doc, text in sorted(top, key=lambda x: (x[1], x[2], x[3])):
+            toks = text.split()
+            i = next((k for k, t in enumerate(toks) if t.strip(".,;:()[]\"'!?").strip("-").lower() in sw), 0)
+            a = max(0, min(i - L_CUT // 2, len(toks) - L_CUT))
+            parts += ["", "### Press release (EX-99) of a current report (8-K) filed %s" % d, " ".join(toks[a:a + L_CUT])]
+        info = {"exhibits_listed": len(exhibits), "exhibits_sharing": len(scored), "used": len(top), "fallback": False}
+    elif tenk is not None and (tenk[1] or "").strip():
+        parts += ["", "### Business (opening), annual report (10-K) filed %s" % tenk[0], PK.first_words(tenk[1], L_FALLBACK)]
+        info = {"exhibits_listed": len(exhibits), "exhibits_sharing": 0, "used": 0, "fallback": True}
+    else:
+        return None, {"exhibits_listed": len(exhibits), "exhibits_sharing": 0, "used": 0, "fallback": False}
+    return PK.plain("\n".join(parts)) + "\n", info
+
+
+def index_types(html):
+    """The documents of an EDGAR filing index page (-index.htm) whose type starts with EX-99. -> [document name]."""
+    out = []
+    for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", html or ""):
+        tds = re.findall(r"(?is)<td[^>]*>(.*?)</td>", row)
+        href = re.search(r'(?i)href="([^"]+)"', row)
+        if len(tds) >= 4 and href:
+            typ = re.sub(r"(?s)<[^>]+>", "", tds[3]).strip().upper()
+            name = href.group(1).split("/")[-1]
+            if typ.startswith("EX-99") and re.search(r"(?i)\.(htm|html|txt)$", name):
+                out.append(name)
+    return out
+
+
+def l_sources(row, sf):
+    """The SEC files arm L's excerpts are cut from (read once, cached in the SEC cache; the excerpts are kept sealed).
+    -> (exhibits, tenk, counts)."""
+    import gzip
+    from desks import packs as PK
+    from qs.sec import filing_index_url
+    cik = row["cik"]
+    fl = sf.filings(cik, since=T1)
+    eights = sorted((f for f in fl if f[0] in ("8-K", "8-K/A") and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
+    exhibits, bad = [], 0
+    for f in eights:
+        path = os.path.join(sf.dir, "idx", "%d" % int(cik), "%s.html.gz" % f[2])
+        try:
+            if os.path.exists(path):
+                with gzip.open(path, "rb") as fh:
+                    html = fh.read().decode("utf-8", "replace")
+            else:
+                raw = sf.client().get_bytes(filing_index_url(cik, f[2]) + "%s-index.htm" % f[2])
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with gzip.open(path + ".tmp", "wb") as fh:
+                    fh.write(raw)
+                os.replace(path + ".tmp", path)
+                html = raw.decode("utf-8", "replace")
+            for doc in index_types(html):
+                exhibits.append((f[1], f[2], doc, PK.html_text(sf.doc_bytes(cik, f[2], doc))))
+        except Exception:  # noqa: BLE001  (one filing; counted)
+            bad += 1
+    k = sorted((f for f in fl if f[0] == "10-K" and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
+    tenk = None
+    if k:
+        try:
+            tenk = (k[0][1], PK.section(PK.html_text(sf.doc_bytes(cik, k[0][2], k[0][3])), "business"))
+        except Exception:  # noqa: BLE001
+            bad += 1
+    return exhibits, tenk, {"eight_k": len(eights), "unreadable": bad}
+
+
+def event_file(arm, row, b1reply, sf, store):
+    """The text an event arm reads: E the name file, B2 the B1 file, L the excerpts (built once, kept sealed)."""
+    if arm == "E":
+        return company_file("N", row, sf, store)[0]
+    if arm == "B2":
+        return company_file("B1", row, sf, store)[0]
+    rel = file_rel("L", row["cik"])
+    if store.exists(rel):
+        return store.read(rel).get("text")
+    exhibits, tenk, cnt = l_sources(row, sf)
+    text, info = l_excerpts(fill_of(b1reply), b1reply.get("lead", ""), exhibits, tenk)
+    info.update(cnt)
+    store.write(rel, {"cik": row["cik"], "arm": "L", "text": text, "reason": None if text else "no excerpts",
+                      "info": info, "at": tm.utc_now().isoformat(), "version": VERSION})
+    return text
+
+
+def event_rows(arm, store, rows):
+    vr = event_set(store, rows)
+    return b2_rows(vr) if arm == "B2" else vr
+
+
+def event_calls_cmd(arm, reader, budget_min, log=print):
+    """Arms E, B2, L. Addendum 10: "Count -> ten test calls -> arm N -> arm B1 -> arms E and B2 -> arm L -> score":
+    E and B2 refuse before B1's calls are complete, L before E's (both readers) and B2's."""
+    check_texts()
+    allowed = {"E": E_READERS, "B2": (B2_READER,), "L": (L_READER,)}[arm]
+    if reader not in allowed:
+        raise tm.Stop("arm %s is read by %s" % (arm, ", ".join(allowed)))
+    store, sf = tm.open_store(), tm.sec()
+    rows = universe()
+    ok, left = b1_complete(store, rows)
+    if not ok:
+        raise tm.Stop("arm %s waits until arm B1's calls are complete (%d open)" % (arm, left))
+    vr = event_set(store, rows)
+    if arm == "L":
+        for a, rd, rr in [("E", x, vr) for x in E_READERS] + [("B2", B2_READER, b2_rows(vr))]:
+            c, lf = arm_complete(store, a, rd, rr)
+            if not c:
+                raise tm.Stop("arm L waits until arm %s (%s) is complete (%d open)" % (a, rd, lf))
+    arows = b2_rows(vr) if arm == "B2" else vr
+    b1 = outputs(store, "B1", B1_READER)
+    st = settings(arm, reader)
+    state = new_state()
+    lines = ["%s: biotech arm %s, reader %s (%s), stand %s; event set V %d, companies of this arm %d" % (
+        VERSION, arm, reader, tm.READERS[reader]["model"], T1, len(vr), len(arows))]
+    todo = [r for r in arows if not done(store, arm, reader, r["cik"], st["key"])][:tm.CAP_RUN]
+    files, nofile = [], {}
+    for r in todo:
+        try:
+            text = event_file(arm, r, b1[r["cik"]], sf, store)
+            reason = None if text else ("no excerpts" if arm == "L" else "no file")
+        except Exception as e:  # noqa: BLE001
+            text, reason = None, "error %s" % type(e).__name__
+        getattr(sf, "_mem", {}).clear()
+        if text is None:
+            nofile[reason] = nofile.get(reason, 0) + 1
+        else:
+            files.append((r, text))
+    t0 = time.time()
+    t_end = t0 + 60 * budget_min
+    log("progress: %d texts ready, %d without; calls start" % (len(files), sum(nofile.values())))
+
+    def work(item):
+        if time.time() < t_end and not state["stop"]:
+            one_call(arm, reader, item[0], item[1], store, state, fill=fill_of(b1[item[0]["cik"]]))
+            with state["lock"]:
+                if state["calls"] and state["calls"] % 20 == 0:
+                    log("progress: calls %d, valid %d, failed %d, tokens in %d out %d" % (
+                        state["calls"], state["valid"], state["failed"], state["tin"], state["tout"]))
+
+    with ThreadPoolExecutor(tm.PARALLEL) as ex:
+        list(ex.map(work, files))
+    c, left = arm_complete(store, arm, reader, arows)
+    lines += ["texts of this run: %d; without: %s" % (len(files), json.dumps(nofile, sort_keys=True)),
+              "calls %d (replies with thinking in the stream: %d), valid replies stored %d, failed after %d tries: %d" % (
+                  state["calls"], state["think"], state["valid"], tm.TRIES, state["failed"]),
+              "invalid replies by reason: %s" % json.dumps(state["reasons"], sort_keys=True),
+              "tokens in %d, out %d" % (state["tin"], state["tout"]),
+              "still to do (run the step again): %d" % left]
+    if arm == "L":
+        recs = [store.read(file_rel("L", r["cik"])) for r in arows if store.exists(file_rel("L", r["cik"]))]
+        lines.append("excerpts: built %d; from press releases %d; from the annual report %d; none %d; 8-Ks unreadable %d" % (
+            len(recs), sum(1 for x in recs if (x.get("info") or {}).get("used")), sum(1 for x in recs if (x.get("info") or {}).get("fallback")),
+            sum(1 for x in recs if x.get("text") is None), sum((x.get("info") or {}).get("unreadable", 0) for x in recs)))
+    if state["stop"]:
+        lines.append("STOPPED: %s" % state["stop"])
+    many = state["failed"] > max(3, 0.02 * len(files))
+    return lines, (1 if state["stop"] else 2 if left > 0 or many else 0)
+
+
+# ----------------------------------------------------------------------------------------- milestone 2: scoring
+SEED = 20261229                          # addendum 8: "10,000 random lists ... (seed 20261229)"
+DRAWS, BOOT_N = 10000, 2000
+LIST_N, LIST_MIN = 20, 10
+RUNWAY_MIN = 4
+USUAL = {"phase 2 result": 0.30, "phase 3 result": 0.58, "FDA decision": 0.90}    # addendum 8, fixed
+RESOLVED_MIN = 30
+WINDOWS = (("6m", "2026-03-31"), ("12m", "2026-09-30"), ("14m", "2026-11-30"))
+PARTS = (("months 1-6", T1, "2026-03-31"), ("months 7-12", "2026-03-31", "2026-09-30"), ("months 13-14", "2026-09-30", "2026-11-30"))
+MAIN = "12m"
+LAST_END = "2026-11-30"                 # addendum 8: no window of the biotech part ends later
+PUBLIC_BY = "2026-09-30"
+BANDS = ((0.0, 0.40, "under 0.40"), (0.40, 0.70, "0.40 to 0.69"), (0.70, 1.01, "0.70 and over"))
+OUTSIDE_MAX = 0.05
+
+
+def median(v):
+    v = sorted(v)
+    n = len(v)
+    if not n:
+        return None
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0
+
+
+def ret_frame(store, rows):
+    """Returns of the test's companies (addendum 8), opened only after B1's calls are complete (section 10)."""
+    guard_returns(store, rows)
+    pool, trail, med, ts, filled = tm.not_run(rows)
+    fr = {"not_run": set(pool), "trail_med": med, "trail_from": ts, "ret": {}, "ex": {}, "info": {}}
+    spans = [(n, T1, e) for n, e in WINDOWS] + list(PARTS)
+    for name, a, b in spans:
+        if b > LAST_END:
+            raise tm.Stop("a window of the biotech part may not end after %s" % LAST_END)
+        r, info = tm.window_returns(rows, a, b)
+        if r is None:
+            raise tm.Stop("returns %s: %s" % (name, info.get("missing")))
+        m = sum(r.values()) / len(r)
+        fr["ret"][name], fr["ex"][name], fr["info"][name] = r, {c: v - m for c, v in r.items()}, info
+    return fr
+
+
+def list_stats(picks, pool, exc, seed=SEED, draws=DRAWS):
+    """Addendum 8 for one list and one span: mean excess, picks ahead, the middle pick, the mean without the best one,
+    two and three picks, and the share of `draws` random lists of the same size from the pool with a lower mean."""
+    n = len(picks)
+    v = sorted((exc[c] for c in picks), reverse=True)
+    m = sum(v) / n
+    wo = {k: (sum(v[k:]) / (n - k) if n > k else None) for k in (1, 2, 3)}
+    rnd = random.Random(seed)
+    pool = [c for c in pool if c in exc]
+    below = sum(1 for _ in range(draws) if sum(exc[c] for c in rnd.sample(pool, n)) / n < m)
+    return {"n": n, "mean": m, "ahead": sum(1 for x in v if x > 0), "middle": median(v), "wo": wo,
+            "place": below / float(draws), "pool": len(pool)}
+
+
+def pick(pool, key):
+    return sorted(pool, key=key)[:LIST_N]
+
+
+def p1_list(vset, nr, b1, chance, mc, among=None):
+    """P1: companies of V that had not risen and whose B1 runway is at least 4 quarters; the 20 with the highest
+    p_success; ties by higher p_on_time (B1's), then smaller market value. Fewer than 20: all; fewer than 10: none."""
+    pool = [c for c in vset if c in nr and b1[c]["runway"] >= RUNWAY_MIN and c in chance and (among is None or c in among)]
+    if len(pool) < LIST_MIN:
+        return None, pool
+    return pick(pool, lambda c: (-chance[c], -b1[c]["p_on_time"], mc[c], int(c))), pool
+
+
+def beat_list(pool, score, mc):
+    """P2 and P0: the 20 with the highest p_beat; ties by smaller market value (all when fewer; none when empty)."""
+    pool = [c for c in pool if c in score]
+    if not pool:
+        return None, pool
+    return pick(pool, lambda c: (-score[c], mc[c], int(c))), pool
+
+
+def fmt(x, pct=True):
+    if x is None:
+        return "n/a"
+    return "%+.1f%%" % (100 * x) if pct else "%+.2f" % x
+
+
+def stats_lines(label, picks, pool, fr):
+    out = ["%s: %d picks from a pool of %d" % (label, len(picks), len(pool))]
+    for span in [n for n, _e in WINDOWS] + [p[0] for p in PARTS]:
+        s = list_stats(picks, pool, fr["ex"][span])
+        out.append("  %-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s,"
+                   " ahead of %.1f%% of random lists" % (span, fmt(s["mean"]), s["ahead"], s["n"], fmt(s["middle"]),
+                                                          fmt(s["wo"][1]), fmt(s["wo"][2]), fmt(s["wo"][3]), 100 * s["place"]))
+    return out
+
+
+def corr(a, b):
+    """Rank correlation with a 90% bootstrap interval (the chain part's corr_line, seed of addendum 8)."""
+    return tm.corr_line(a, b, seed=SEED)
+
+
+def corr_text(c):
+    return "n/a" if not c else "%s (90%% %s to %s), n %d" % (fmt(c["r"], False), fmt(c["lo"], False), fmt(c["hi"], False), c["n"])
+
+
+def outside_flag(reply):
+    return str((reply or {}).get("outside", "none")).strip().strip(".").lower() not in ("none", "")
+
+
+def outside_shares(store, rows):
+    """Addendum 6: per reader, the share of its replies (all biotech arms it read) whose `outside` note is not "none"."""
+    arms = {"haiku45": [("N", "haiku45"), ("B1", "haiku45"), ("E", "haiku45")],
+            "opus46": [("N", "opus46"), ("E", "opus46"), ("B2", "opus46")], "sonnet55": [("N", "sonnet55")]}
+    out = {}
+    for rd, al in arms.items():
+        reps = [r for a, x in al for r in outputs(store, a, x).values()]
+        if reps:
+            out[rd] = (sum(1 for r in reps if outside_flag(r)), len(reps))
+    return out
+
+
+def brier(ps, ys):
+    return sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
+
+
+def skill_line(ev, seed=SEED, boot=BOOT_N):
+    """ev: [(p, y, kind)]. Skill = 1 - Brier / Brier of the usual rates, with a 90% bootstrap interval over events.
+    -> dict."""
+    ps, ys, us = [e[0] for e in ev], [e[1] for e in ev], [USUAL[e[2]] for e in ev]
+    b, bu = brier(ps, ys), brier(us, ys)
+    rate = sum(ys) / len(ys)
+    bh = brier([rate] * len(ys), ys)
+    sk = 1 - b / bu if bu > 0 else None
+    rnd = random.Random(seed)
+    bs = []
+    for _ in range(boot):
+        idx = [rnd.randrange(len(ev)) for _ in ev]
+        u = brier([us[i] for i in idx], [ys[i] for i in idx])
+        if u > 0:
+            bs.append(1 - brier([ps[i] for i in idx], [ys[i] for i in idx]) / u)
+    bs.sort()
+    lo, hi = (bs[int(0.05 * len(bs))], bs[min(len(bs) - 1, int(0.95 * len(bs)))]) if bs else (None, None)
+    return {"n": len(ev), "brier": b, "brier_usual": bu, "brier_hind": bh, "rate": rate, "skill": sk, "lo": lo, "hi": hi}
+
+
+def label_events(sl):
+    """Addendum 9.1: "Better than the usual rates" if the skill's interval lies above zero with at least 30 resolved
+    events; "worse" if it lies below zero; otherwise "not shown" (also under 30)."""
+    if sl is None or sl["n"] < RESOLVED_MIN or sl["lo"] is None:
+        return "not shown"
+    if sl["lo"] > 0:
+        return "better than the usual rates"
+    if sl["hi"] < 0:
+        return "worse than the usual rates"
+    return "not shown"
+
+
+def label_list(s):
+    """Addendum 9.2: P1 at 12 months "ahead" if its mean excess is above zero, it is ahead of at least 95% of the random
+    lists, and its mean without its best two picks is above zero; "behind" if it is ahead of at most 5%; else
+    "undecided"."""
+    if s is None:
+        return "no list"
+    if s["mean"] > 0 and s["place"] >= 0.95 and s["wo"][2] is not None and s["wo"][2] > 0:
+        return "ahead"
+    if s["place"] <= 0.05:
+        return "behind"
+    return "undecided"
+
+
+def need(store, rows, part):
+    """Addendum 10: "no arm is scored before its calls are complete". -> list of (arm, reader, open) not complete."""
+    vr = event_set(store, rows)
+    req = {"memory": [("N", "haiku45", rows), ("N", "opus46", control_sample(rows)), ("N", "sonnet55", control_sample(rows)),
+                      ("B1", "haiku45", rows)],
+           "lists": [("N", "haiku45", rows), ("B1", "haiku45", rows)],
+           "events": [("B1", "haiku45", rows)] + [("E", x, vr) for x in E_READERS] + [("B2", B2_READER, b2_rows(vr)), ("L", L_READER, vr)]}
+    req["full"] = req["memory"] + req["events"]
+    out = []
+    for a, rd, rr in req[part]:
+        c, left = arm_complete(store, a, rd, rr)
+        if not c:
+            out.append((a, rd, left))
+    return out
+
+
+def complete(store, a, rd, rr):
+    """Is this arm's calls complete (a line beside a list is printed only then)?"""
+    return arm_complete(store, a, rd, rr)[0]
+
+
+def score_cmd(part, out_dir=None):
+    """Score parts: memory (section 6), lists (sections 7 and 8, returns), events (section 8, events), full (all, the
+    two labelled readings of section 9 and the report that names companies, sealed with tm_pub.pem)."""
+    check_texts()
+    store = tm.open_store()
+    rows = universe()
+    miss = need(store, rows, part)
+    if miss:
+        return ["%s: biotech part '%s' is not scored: arms not complete: %s" % (
+            VERSION, part, "; ".join("%s %s (%d open)" % m for m in miss))], 1
+    fr = ret_frame(store, rows)
+    mc = {r["cik"]: r["mc"] for r in rows}
+    b1 = outputs(store, "B1", B1_READER)
+    nm = {rd: outputs(store, "N", rd) for rd in N_READERS}
+    vr = event_set(store, rows)
+    vset = [r["cik"] for r in vr]
+    lines = ["%s: biotech part, score '%s', stand %s, companies %d, B1 replies %d, event set V %d" % (
+        VERSION, part, T1, len(rows), len(b1), len(vset))]
+    lines.append("returns of all companies (mean / median): " + "; ".join(
+        "%s %s / %s" % (n, fmt(sum(fr["ret"][n].values()) / len(rows)), fmt(median(list(fr["ret"][n].values()))))
+        for n in [w[0] for w in WINDOWS] + [p[0] for p in PARTS]))
+    lines.append("'not risen' (return from %s to the stand below the median %s): %d companies" % (
+        fr["trail_from"], fmt(fr["trail_med"]), len(fr["not_run"])))
+    shares = outside_shares(store, rows)
+    unlabeled = {rd for rd, (k, n) in shares.items() if n and k / n > OUTSIDE_MAX}
+    report = {"lists": {}, "labels": {}}
+    ex12 = fr["ex"][MAIN]
+    if part in ("memory", "full"):
+        lines += ["", "MEMORY (addendum 6): the instrument is the dated questions of run 52362780063 (the three old models"
+                  " answered 'unknown' to all six questions on July 2025 to February 2026; today's model answered all six)."
+                  " The name-only correlations below gate nothing."]
+        for rd in N_READERS:
+            ids = [c for c in nm[rd] if c in ex12]
+            for w, _e in WINDOWS:
+                lines.append("  %s name-only p_beat against the %s excess: %s" % (rd, w, corr_text(
+                    corr([nm[rd][c]["p_beat"] for c in ids], [fr["ex"][w][c] for c in ids]))))
+        for rd, (k, n) in sorted(shares.items()):
+            lines.append("  %s: replies whose 'outside' note names something: %d of %d (%.1f%%)%s" % (
+                rd, k, n, 100.0 * k / n, "; MORE THAN 5%: no label for its arms" if rd in unlabeled else ""))
+    if part in ("lists", "full"):
+        lines += ["", "LISTS (addendum 7) and their returns (addendum 8; excess = return minus the mean of all the test's"
+                  " companies; places among %d random lists of the same size from the same pool, seed %d)" % (DRAWS, SEED)]
+        p1, p1pool = p1_list(vset, fr["not_run"], b1, {c: b1[c]["p_success"] for c in vset}, mc)
+        report["lists"]["P1"] = p1 or []
+        lines += stats_lines("P1, event list (B1 p_success)", p1, p1pool, fr) if p1 else [
+            "P1, event list: no list (%d qualify, fewer than %d)" % (len(p1pool), LIST_MIN)]
+        for rd in E_READERS:
+            if complete(store, "E", rd, vr):
+                eo = outputs(store, "E", rd)
+                l1, l1p = p1_list(vset, fr["not_run"], b1, {c: eo[c]["p_success"] for c in eo}, mc)
+                lines += stats_lines("  beside it, the same rule on arm E (%s, the event from the name)" % rd, l1, l1p, fr) if l1 else [
+                    "  beside it, arm E (%s): no list (%d qualify)" % (rd, len(l1p))]
+            else:
+                lines.append("  beside it, arm E (%s): not scored (its calls are not complete)" % rd)
+        vb = b2_rows(vr)
+        if complete(store, "B2", B2_READER, vb):
+            b2 = outputs(store, "B2", B2_READER)
+            l1b, l1bp = p1_list(vset, fr["not_run"], b1, {c: b2[c]["p_success"] for c in b2}, mc, among=set(b2))
+            report["lists"]["P1b"] = l1b or []
+            lines += stats_lines("P1b (B2 p_success among B2's companies; described only)", l1b, l1bp, fr) if l1b else [
+                "P1b: no list (%d qualify)" % len(l1bp)]
+        else:
+            lines.append("P1b: not scored (arm B2's calls are not complete)")
+        p2pool = [c for c in b1 if c in fr["not_run"]]
+        p2, p2pool = beat_list(p2pool, {c: b1[c]["p_beat"] for c in b1}, mc)
+        report["lists"]["P2"] = p2 or []
+        lines += stats_lines("P2, reading list (B1 p_beat)", p2, p2pool, fr) if p2 else ["P2: no list"]
+        nb = {c: nm["haiku45"][c]["p_beat"] for c in nm["haiku45"]}
+        if p2:
+            l2, l2p = beat_list(p2pool, nb, mc)
+            lines += stats_lines("  beside it, the same rule on haiku45's name-only p_beat in P2's pool", l2, l2p, fr)
+        p0, p0pool = beat_list([c for c in fr["not_run"]], nb, mc)
+        report["lists"]["P0"] = p0 or []
+        lines += stats_lines("P0, name list (haiku45 name-only p_beat)", p0, p0pool, fr) if p0 else ["P0: no list"]
+        lines += ["", "RANK CORRELATIONS with the 12-month excess (90% bootstrap intervals):",
+                  "  B1 p_beat: %s" % corr_text(corr([b1[c]["p_beat"] for c in b1], [ex12[c] for c in b1]))]
+        for rd in N_READERS:
+            lines.append("  %s name-only p_beat: %s" % (rd, corr_text(corr([nm[rd][c]["p_beat"] for c in nm[rd]], [ex12[c] for c in nm[rd]]))))
+        lines += ["  B1 p_success inside V: %s" % corr_text(corr([b1[c]["p_success"] for c in vset], [ex12[c] for c in vset])),
+                  "  B1 runway: %s" % corr_text(corr([float(b1[c]["runway"]) for c in b1], [ex12[c] for c in b1]))]
+        if part == "full":
+            s1 = list_stats(p1, p1pool, ex12) if p1 else None
+            lab = label_list(s1)
+            report["labels"]["P1"] = lab
+            if B1_READER in unlabeled:
+                lines.append("NO LABEL for list P1: its reader fails the 5%% rule of section 6 (the rule would print '%s')" % lab)
+            else:
+                lines.append("LABELLED READING 2 (list P1 at 12 months, this one stand and period): %s" % lab)
+    if part in ("events", "full"):
+        lab_o = {}
+        lo = outputs(store, "L", L_READER)
+        for c in vset:
+            if c in lo:
+                lab_o[c] = lo[c]
+        cnt = {}
+        for c in vset:
+            rec = file_rel("L", c)
+            if store.exists(rec) and store.read(rec).get("text") is None:
+                k = "no excerpts"
+            elif c not in lab_o:
+                k = "no valid reply"
+            else:
+                o = lab_o[c]
+                k = o["outcome"] if o["outcome"] not in ("success", "failure") or o["resolved"] else o["outcome"] + ", quote not found"
+            cnt[k] = cnt.get(k, 0) + 1
+        res = {c: (1 if o["outcome"] == "success" else 0) for c, o in lab_o.items() if o["resolved"]}
+        lines += ["", "EVENTS (addendum 8): V %d; labels: %s; resolved %d" % (len(vset), json.dumps(cnt, sort_keys=True), len(res))]
+        fc = [("B1 (haiku45, reports)", {c: b1[c]["p_success"] for c in vset})]
+        for rd in E_READERS:
+            fc.append(("E (%s, event from the name)" % rd, {c: r["p_success"] for c, r in outputs(store, "E", rd).items()}))
+        fc.append(("B2 (opus46, reports)", {c: r["p_success"] for c, r in outputs(store, "B2", B2_READER).items()}))
+        sk_b1 = None
+        for label, f in fc:
+            ev = [(f[c], res[c], b1[c]["event"]) for c in res if c in f]
+            if not ev:
+                lines.append("  %s: no resolved event" % label)
+                continue
+            sl = skill_line(ev)
+            if label.startswith("B1"):
+                sk_b1 = sl
+            lines.append("  %s: resolved %d, Brier %.3f; usual rates %.3f; hindsight rate %.2f -> %.3f; skill %s (90%% %s to %s)" % (
+                label, sl["n"], sl["brier"], sl["brier_usual"], sl["rate"], sl["brier_hind"], fmt(sl["skill"], False),
+                fmt(sl["lo"], False), fmt(sl["hi"], False)))
+            bands = []
+            for a, b, nmb in BANDS:
+                ys = [y for p, y, _k in ev if a <= p < b]
+                bands.append("%s: %d events, %s success" % (nmb, len(ys), "%.0f%%" % (100.0 * sum(ys) / len(ys)) if ys else "n/a"))
+            lines.append("    forecast against outcome: " + "; ".join(bands))
+        pub = {}
+        for c, o in lab_o.items():
+            if o["outcome"] in ("success", "failure", "mixed") and o["quote_found"] and valid_day(o["date"]):
+                pub[c] = 1 if o["date"] <= PUBLIC_BY else 0
+            elif o["outcome"] == "not yet":
+                pub[c] = 0
+        for label, f in (("B1", {c: b1[c]["p_on_time"] for c in vset}),
+                         ("B2", {c: r["p_on_time"] for c, r in outputs(store, "B2", B2_READER).items()})):
+            ids = [c for c in pub if c in f]
+            if ids:
+                lines.append("  p_on_time of %s against 'outcome public by %s': %d events, %d public, Brier %.3f" % (
+                    label, PUBLIC_BY, len(ids), sum(pub[c] for c in ids), brier([f[c] for c in ids], [pub[c] for c in ids])))
+        for o in ("success", "failure", "not yet"):
+            ids = [c for c, x in lab_o.items() if x["outcome"] == o and (o == "not yet" or x["resolved"])]
+            if ids:
+                lines.append("  12-month excess of V's companies with outcome '%s': %d, mean %s, median %s (described)" % (
+                    o, len(ids), fmt(sum(ex12[c] for c in ids) / len(ids)), fmt(median([ex12[c] for c in ids]))))
+        if part == "full":
+            lab = label_events(sk_b1)
+            report["labels"]["events"] = lab
+            if B1_READER in unlabeled:
+                lines.append("NO LABEL for B1's chances: its reader fails the 5%% rule of section 6 (the rule would print '%s')" % lab)
+            else:
+                lines.append("LABELLED READING 1 (B1's chances against the usual rates, this one stand and period): %s" % lab)
+        report["labels_l"] = lab_o
+    if out_dir:
+        lines.append(write_report(out_dir, part, rows, fr, store, report))
+    lines.append("everything above is counts and pooled figures; names only in the sealed report")
+    return lines, 0
+
+
+def write_report(out_dir, part, rows, fr, store, report):
+    """The report that names companies, sealed with tm_pub.pem (one row per company)."""
+    b1 = outputs(store, "B1", B1_READER)
+    vset = {r["cik"] for r in event_set(store, rows)}
+    b2set = {r["cik"] for r in b2_rows(event_set(store, rows))}
+    outs = {("N", rd): outputs(store, "N", rd) for rd in N_READERS}
+    outs.update({("E", rd): outputs(store, "E", rd) for rd in E_READERS})
+    outs[("B2", B2_READER)] = outputs(store, "B2", B2_READER)
+    outs[("L", L_READER)] = outputs(store, "L", L_READER)
+    spans = [w[0] for w in WINDOWS] + [p[0] for p in PARTS]
+    doc = {"version": VERSION, "t": T1, "part": part, "made": tm.utc_now().isoformat(), "labels": report.get("labels"), "rows": []}
+    for r in rows:
+        c = r["cik"]
+        doc["rows"].append({"cik": c, "tk": r["tk"], "nm": r["nm"], "sic": r["sic"], "grp": r["grp"], "mc": r["mc"],
+                            "has_file": bool(store.exists(file_rel("B1", c)) and store.read(file_rel("B1", c)).get("text")),
+                            "in_v": c in vset, "b2_read": c in b2set, "not_run": c in fr["not_run"],
+                            "b1": b1.get(c), "event": fill_of(b1[c]) if c in b1 else None,
+                            "forecasts": {"%s_%s" % k: v[c] for k, v in outs.items() if c in v},
+                            "ret": {s: fr["ret"][s][c] for s in spans}, "excess": {s: fr["ex"][s][c] for s in spans},
+                            "lists": [k for k, v in report.get("lists", {}).items() if c in v]})
+    with open(os.path.join(out_dir, "names_report.bin"), "w", encoding="utf-8") as f:
+        f.write(tm.sealed_for_lead(doc))
+    return "a report with company names was written for the lead only (sealed with the test's public key)"
 
 
 # ----------------------------------------------------------------------------------------- the count step
