@@ -270,9 +270,25 @@ ln, rc = B.calls_cmd("N", "opus46", 5, sample=True)
 check("arm N, opus46: the sample (all when fewer than 150), no thinking switch", len(st.listdir("bio/2025-09-30/N/opus46/out")) == N
       and "thinking switch as the tool sets it" in ln[0] and st.read(B.out_rel("N", "opus46", "2001"))["settings"]["env"] == {})
 stub(mode="badevent")
+shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_try"))
+os.environ["TM_STORE"] = os.path.join(W, "store_try")
 ln, rc = B.calls_cmd("B1", "haiku45", 5)
 check("arm B1: an event outside the four words is not stored and the step is not complete", rc == 2
       and any("event is not one of the four words" in x for x in ln), ln[-4:])
+ln2, rc2 = B.calls_cmd("B1", "haiku45", 5)
+check("failed tries count per settings key: three under the present key -> no further call (check C1)",
+      any(x.startswith("calls 0 ") for x in ln2) and rc2 == 0, ln2[-4:])
+keep_off = dict(B.THINKING_OFF)
+B.THINKING_OFF["MAX_THINKING_TOKENS"] = "1"
+check("tries under other settings do not count", len(B.tries_count(tm.open_store(), "B1", "haiku45")) == 0
+      and len(B.tries_count(tm.open_store(), "B1", "haiku45", key=B.settings("B1", "haiku45")["key"])) == 0)
+lsc = B.main(["test", "--out", os.path.join(W, "o_try")])
+stt = open(os.path.join(W, "o_try", "status.md")).read()
+check("a reply stored under other settings stops the step with a plain message (no path, no number)",
+      "stored under other settings" in stt and not any(r["cik"] in __import__("re").sub(r"\d{4}-\d{2}-\d{2}", "", stt) for r in rows) and "Traceback" not in stt and "/" not in stt.split("STOPPED", 1)[-1], stt[-400:])
+B.THINKING_OFF.clear()
+B.THINKING_OFF.update(keep_off)
+os.environ["TM_STORE"] = os.path.join(W, "store")
 stub(mode="limit")
 ln, rc = B.calls_cmd("B1", "haiku45", 5)
 check("a usage limit stops the run at once", rc == 1 and any("usage limit was reached" in x for x in ln))

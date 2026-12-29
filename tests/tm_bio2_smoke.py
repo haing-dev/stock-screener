@@ -93,8 +93,14 @@ check("label: outcome and date in form", not B.read_label(dict(gl, outcome="posi
 # ----------------------------------------------------------------------------------------- arm L's excerpts
 fill = {"kind": "phase 3 result", "what": "Topline results of the Phase 3 RESOLVE trial of zanatib in asthma.", "when": "2026"}
 sw = B.statement_words(fill, "zanatib for asthma")
-check("statement words: four letters or more; name words double", sw.get("zanatib") == 2 and sw.get("resolve") == 2
-      and sw.get("topline") == 1 and sw.get("asthma") == 1 and "of" not in sw and "the" not in sw and sw.get("phase") == 2 - 1)
+check("statement words: four letters or more of 'what', stop list and numbers out; product-name words of the lead double",
+      sw == {"resolve": 1, "zanatib": 2, "asthma": 2}, sw)
+sw2 = B.statement_words({"what": "The FDA PDUFA decision on AB-123 for gout is expected in 2026 with data from 2025-2026 studies."},
+                        "AB-123 (zl7) for chronic gout")
+check("statement words: a code with and without its hyphen, a short code with a digit, years and trade words out",
+      sw2 == {"ab-123": 2, "ab123": 2, "zl7": 2, "gout": 2, "chronic": 2}, sw2)
+check("statement words: an exhibit's code without the hyphen is shared", "ab123" in B.exhibit_words("Results for AB123 today")
+      and B.l_excerpts({"what": "x"}, "AB-123", [("2026-01-01", "a", "d", "We report AB123 news.")], None)[1]["used"] == 1)
 filler = " ".join("word%d" % i for i in range(3000))
 ex = [("2025-11-01", "a1", "e1.htm", "Nothing shared here at all. " + filler),
       ("2025-12-01", "a2", "e2.htm", "We report topline results for asthma today."),
@@ -108,8 +114,8 @@ ex = [("2025-11-01", "a1", "e1.htm", "Nothing shared here at all. " + filler),
 t, info = B.l_excerpts(fill, "zanatib for asthma", ex, ("2026-02-20", "Business text " * 1000))
 heads = [ln for ln in t.split("\n") if ln.startswith("### ")]
 check("excerpts: at most six, the most shared words, ties by the older filing, oldest first",
-      info["used"] == 6 and info["exhibits_sharing"] == 8 and [hd[-10:] for hd in heads] ==
-      ["2025-10-15", "2025-12-01", "2026-01-05", "2026-02-01", "2026-03-01", "2026-04-01"], heads)
+      info["used"] == 6 and info["exhibits_sharing"] == 6 and [hd[-10:] for hd in heads] ==
+      ["2025-10-15", "2025-12-01", "2026-01-05", "2026-02-01", "2026-05-01", "2026-06-01"], heads)
 body3 = t.split("filed 2026-01-05\n", 1)[1].split("\n")[0].split()
 check("excerpts: cut to 1,200 words around the first shared word", len(body3) == 1200 and body3[600] == "zanatib"
       and body3[0] == "word2400", body3[:2])
@@ -245,7 +251,7 @@ def fake_parts(row, sf):
 def fake_sources(row, sf):
     if int(row["cik"]) % 17 == 0:
         return [], None, {"eight_k": 0, "unreadable": 0}
-    return ([("2026-03-02", "acc%s" % row["cik"], "ex99.htm", "Old Bio %s announced that the trial of Old Bio %s reached its goal today." % (row["cik"], row["cik"]))],
+    return ([("2026-03-02", "acc%s" % row["cik"], "ex99.htm", "Old Bio %s announced that its drug for the disease reached its goal today (company %s)." % (row["cik"], row["cik"]))],
             None, {"eight_k": 1, "unreadable": 0})
 
 
@@ -278,8 +284,15 @@ check("arm L refuses before arms E and B2 are complete", stopped(B.event_calls_c
 check("readers of the event arms", stopped(B.event_calls_cmd, "E", "sonnet55", 5) and stopped(B.event_calls_cmd, "B2", "haiku45", 5)
       and stopped(B.event_calls_cmd, "L", "opus46", 5))
 stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, mode="outrange")
+shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_try"))
+os.environ["TM_STORE"] = os.path.join(W, "store_try")
 ln, rc = B.event_calls_cmd("E", "haiku45", 5)
-check("arm E: invalid replies are not stored; not complete", rc == 2 and not B.outputs(st, "E", "haiku45"))
+st_try = tm.open_store()
+check("arm E: invalid replies are not stored; not complete", rc == 2 and not B.outputs(st_try, "E", "haiku45"))
+ln, rc = B.event_calls_cmd("E", "haiku45", 5)
+check("a company with three failed tries under the present settings is not called again (check C1)",
+      any(x.startswith("calls 0 ") for x in ln) and B.arm_complete(st_try, "E", "haiku45", B.event_set(st_try, rows))[0], ln[-5:])
+os.environ["TM_STORE"] = os.path.join(W, "store")
 stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC)
 for rd in B.E_READERS:
     ln, rc = B.event_calls_cmd("E", rd, 5)
