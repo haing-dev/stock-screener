@@ -220,6 +220,13 @@ real_read = tm.read_period
 tm.read_period = lambda d: opened.append(d) or real_read(d)
 
 # ----------------------------------------------------------------------------------------- the test step
+stub(mode="limit")
+lt0, rc0 = B.test_cmd()
+check("test step: a usage limit stops it at once", rc0 == 1 and lt0[-1].startswith("STOPPED: the subscription's usage limit"), lt0[-2:])
+fake200 = [{"cik": str(5000 + i)} for i in range(200)]
+check("arm N: opus46 and sonnet55 read the sample of 150, haiku45 all, unless asked for the sample",
+      len(B.arm_rows("N", "opus46", fake200)) == 150 and len(B.arm_rows("N", "sonnet55", fake200)) == 150
+      and len(B.arm_rows("N", "haiku45", fake200)) == 200 and len(B.arm_rows("N", "haiku45", fake200, sample=True)) == 150)
 stub(think=True)
 lt, rc = B.test_cmd()
 t = "\n".join(lt)
@@ -238,6 +245,8 @@ check("test step: the tool's lines on thinking are printed", "set for haiku45 in
       and "command line tool:" in t)
 raw = tm.run_cli(B.brief("N") + "# Old Bio 1 (B1)\n", "claude-haiku-4-5-20251001", tm.text_of(tm.SYSTEM), None)
 check("the chain part's calls keep the tool's own setting (the stub thinks there)", B.thinking_in(raw))
+B.one_call("N", "opus46", rows[3], "# Old Bio x (B9)\n", st, B.new_state(), tries=1)
+check("a reader without the switch: thinking in the stream is recorded", st.read(B.out_rel("N", "opus46", rows[3]["cik"]))["thinking_seen"] is True)
 recn = st.read(B.out_rel("N", "haiku45", first5[0]))
 check("a stored reply: settings, thinking off, texts' hashes, sealed", recn["settings"]["env"] == B.THINKING_OFF and recn["test"]
       and recn["settings"]["brief_sha"] == tm.sha(B.brief("N")) and recn["thinking_seen"] is False
