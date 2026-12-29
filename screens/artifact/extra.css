@@ -6,3 +6,10 @@
 .offlist{margin:6px 0 0;padding-left:18px;color:var(--ink2);max-width:90ch}
 .offlist li{margin:5px 0}
 span.status{cursor:default}
+.over{min-width:980px}
+.fil{min-width:640px}
+.fil td{vertical-align:top}
+.fil .sub2{display:block;color:var(--ink3);font-size:12.5px}
+.fil .cell.no{white-space:normal;display:inline-block;line-height:1.35}
+h3.sub3{margin:22px 0 8px;font-weight:500;color:var(--ink2);font-size:14.5px}
+button.showall{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;background:var(--card);font-size:14px;cursor:pointer}
