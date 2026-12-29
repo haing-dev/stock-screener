@@ -183,6 +183,14 @@ check("B2: 120 smallest sha256('tm-bio-b2|' + number) when V is larger, all othe
       [str(i) for i in range(150) if str(i) in set(sorted((str(j) for j in range(150)), key=lambda c: hashlib.sha256(("tm-bio-b2|" + c).encode()).hexdigest())[:120])]
       and len(B.b2_rows([{"cik": str(i)} for i in range(120)])) == 120)
 
+_real_out = B.outputs
+_mk = lambda ev, f: {"event": ev, "event_quote_found": f}
+B.outputs = lambda store, arm, reader: {"1": _mk("phase 3 result", True), "2": _mk("none", True), "3": _mk("phase 2 result", False),
+                                        "4": _mk("FDA decision", True), "5": _mk("phase 1 result", True), "6": _mk("phase 2 result", True)}
+check("event set V: three kinds only, and only with the event quote found",
+      [r["cik"] for r in B.event_set(None, [{"cik": str(i)} for i in range(1, 8)])] == ["1", "4", "6"])
+B.outputs = _real_out
+
 # ----------------------------------------------------------------------------------------- an invented world
 days = []
 for ym in ["2024-12"] + ["2025-%02d" % m for m in range(1, 13)] + ["2026-%02d" % m for m in range(1, 13)]:
