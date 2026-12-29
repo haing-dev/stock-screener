@@ -1,8 +1,8 @@
-# Screens feed, as built (feed-1.0.0, screens-1.3.0; V04_REGISTRATION A22 items 8 and 9) - part 1
+# Screens feed, as built (feed-1.0.0, filings-1.0.0, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
 
 The runner hands the site's payload to a Claude session as ciphertext; the session opens it with the private key and
 publishes the user's private Claude artifact. The public repository and its branches hold ciphertext and counts only.
-Part 2 (the comparison with the investors' 13F filings, A22 item 7) is not built: `filings` is `null`.
+Part 2 adds the comparison with the investors' own 13F filings (A22 item 7): the block `filings`.
 
 ## Files
 - `screens/feed.py` (feed-1.0.0): `build`, `apply_hold`, `seal`, `open_container`, `kid_of`, the command `main`.
@@ -72,17 +72,74 @@ associated data -> key wrapped by RSA-OAEP (MGF1/SHA-256). kid = first 16 hex di
 4. Record summaries: live = cache/screens/out/record.json (written by `run all`, the same object the site gets);
    rehearsal = `run.record` on a temporary copy of the ledger (`--ledger`), so the rehearsal shows what the live run
    would carry; the copy is deleted, the clone is never pushed.
-5. Return keys and period-end keys are fixed lists (`RET_KEYS`, `END_KEYS`); part 2 must use them for every return it
-   adds (a company return = dict with `c`, `ret` and `to`/`through`/`end`).
+5. Return keys and period-end keys are fixed lists (`RET_KEYS`, `END_KEYS`); every return part 2 adds uses them (lists
+   S, B, O: `ret` with `through` / `to`; a company return would be a dict with `c`, `ret` and `to`/`through`/`end`).
 6. Undated returns in v_zla's blocks and undated company returns are held (conservative).
-7. NOT held (read as levels at the scan, not returns): `px`, `mc`, and the figure `p03` (price against the 12-month
+7. NOT held, ruled by the lead to stay (read as levels at the scan, not returns): `px`, `mc`, and the figure `p03` (price against the 12-month
    high) with its cell text and sentence, in every screen, also for companies of v_zla's field. For the lead to judge.
-8. NOT held (A22 item 9 as written covers only v_zla's lists and single companies): the list and universe returns of
+8. NOT held, ruled by the lead to stay (A22 item 9 as written covers only v_zla's lists and single companies): the list and universe returns of
    the OTHER screens after 2026-12-31, which are aggregates that can include companies of the desk's field. For the
    lead to judge against the desk's 24.6 ("an aggregate counts").
 9. `SPY` of v_zla's later quarters is held with the rest of the quarter's entry.
 10. Failed feed steps print exception types and code places only (no message text, which could carry a value).
 11. The rehearsal sets `SCREENS_COUNTS_ONLY` (logs) but not `SCREENS_VER_ALL` (only the screens that run on the site).
 
+## Part 2: the 13F comparison (screens/filings.py, filings-1.0.0)
+Files: `screens/filings.py`, `screens/data/filers.json` (names only, never a CIK), `tests/screens_filings_smoke.py`
+(70 checks; `--mutants`: 32 planted faults). `screens/run.py` replay() also writes the engine's own marks per
+quarter-end scan to cache/screens/out/marks.json.gz ({screen: {scan: {cik: [house 0/1, failed rule ids, rank]}}});
+picks, replay and record are unchanged (tests/screens_smoke.py). Runner: `python -m screens.filings --budget 15` after
+the picks -> cache/screens/out/filings.json.gz (read by `screens.run feed`) + filings_status.md (counts only). Small
+cache cache/screens/filings/ (filers.json of the day, acc/<accession>.json.gz one per filing read, figi.jsonl =
+desks/ids.py's CUSIP cache) saved with the Actions cache key `screens-filings-v1-`. Env: SEC_USER_AGENT (required),
+OPENFIGI_API_KEY (optional).
+
+`filings` = {screen key: block}; kan and v_kan get blocks from one set of books (Valley Forge read once), each marked
+on its own screen. Block:
+- `investor`; `filers` [{`name`, `sec_name`, `cik`, `status` resolved/unresolved, `why`, `periods`, `listed`, `read`}]
+- `latest` {`period`, `filed` (filing day of the original), `amendments`}
+- `book` {`positions`, `value` ($), `matched_share` (value share matched to a company), `panel_share` (value share in
+  the panel's companies)}
+- `changes` {`period`, `against`, `scan` (the mark's scan = quarter-end scan of `against`), `new`, `added`, `cut`,
+  `sold`}: lists of company rows, largest weight first
+- company row: `c` (SEC number or null when outside), `t`, `n`, `sector`, `weight` (of the book; for `sold` the weight
+  in the period before), `shares_change` (shares now / before; null for new, 0 for sold), `inside` (in the screen's
+  stock set at the mark's scan), `pass` (1/0, null when outside), `fails` (failed rule ids, null when outside)
+- `purchases`: company rows plus `q` (period), `filed`, `scan` (the quarter-end scan BEFORE q, at which it is marked)
+- `catch` {`quarters` (periods judged), `purchases`, `inside`, `passed`, `outside`, `no_scan` (purchases whose scan
+  before is not in the panel), `min` (20), `rate` (null under 20 inside), `chance` (mean pass share of the stock set at
+  each inside purchase's scan; null under 20)}
+- `held_today` {c: weight in the latest filing, 0 when not held} for today's passers (rank set)
+- `lists`: `S` [{`from`, `to`, `through`, `n`, `ret`}] (the replay's list return); `B` [{`filing`, `filed`, `from`, `to`,
+  `through`, `n`, `members`, `ret`}]; `O` [{`from`, `to`, `through`, `filing` (the filing used), `n`, `members`,
+  `ret`}]; every return under the fixed key `ret` with its period end in `through` / `to` (choice 3; the hold reads them)
+- `limits`: short sentences (45 days late; US long positions only; options left out; firm-wide filer; big book;
+  no filing read)
+The demo payload (`--demo`) carries an invented block for every running screen.
+
+### Choices of part 2
+12. Filer = exactly one company of the EDGAR company search whose SEC name equals the listed name word for word, with
+    legal-form words (llc, lp, inc, ltd, co, ...) left out, and whose submissions file lists 13F-HR filings. Anything
+    else = unresolved with its counts. Resolved again once a day.
+13. Within one investor, a period comes from the first filer of the list that filed for it (Robotti: Robert Robotti
+    before Robotti & Company Advisors; Einhorn: Greenlight before DME).
+14. Book of a period = first original 13F-HR by filing day; later 13F-HR/A RESTATEMENT replaces it, NEW HOLDINGS adds
+    to it; amendments are applied even when filed after a list date (descriptive); the filing day used for lists B
+    and O is the original's.
+15. Share rows only (SH, no put/call); value x 1,000 when that filing was filed before 2023-01-03.
+16. CUSIP -> company = desks/ids.py's match under its name guard with security type Common Stock or REIT; positions
+    added up by SEC number, so a changed CUSIP of the same company is not a purchase; others keyed by CUSIP and
+    'outside'.
+17. Purchases = new positions with weight >= 1% at q; the first period read has no purchases (nothing before it).
+18. Purchases marked with the engine's marks of screens.run.replay at the quarter-end scan of the period before;
+    "inside" = in the screen's rows and not outside its stock set (house); chance averaged over inside purchases.
+19. O uses the latest filing whose original was filed on or before S's day; members = S's paper portfolio (rank <=
+    top_n, or the whole list); returns over S's dates.
+20. B ends at the first scan on or after the next filing's day, else runs to the newest return.
+21. Returns: the triage period files, replay's arithmetic (a company without a return stops at its last one, as replay).
+22. Ready-for-later filers are only resolved (counts in the status); their filings are read once their screen runs.
+23. Non-finite numbers (NaN, +-Infinity) become null before sealing (as qs.portal._clean); the encoder refuses any
+    left (history.json holds NaN for nyg).
+
 ## Not done
-Part 2 (filings block, filers.json); no page of the artifact; the feed was not opened by the builder (no private key).
+No page of the artifact (the lead's screens/artifact/); the feed was not opened by the builder (no private key).
