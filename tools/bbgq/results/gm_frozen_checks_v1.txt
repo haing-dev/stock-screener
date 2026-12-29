@@ -1,0 +1,55 @@
+python 3.15.0 | free store C:\Users\admin\Documents\WRDS results\local\work\free
+=== gm_frozen_checks_v1 === referee REFEREE_RISK2_LIVE.md M3; risk2 entry item 9, addendum items 1 and 4
+JOB FILE gm/__init__.py | sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | PASS
+JOB FILE gm/bloomberg.py | sha256 b268a545d775220e9ca4ad67b5d8647bd312677bc63f603f6a5e60786b4e3041 | PASS
+JOB FILE gm/book.py | sha256 4c57d7fa896a7874a090c118540e47df6a59641638fb2a072475c21844509085 | PASS
+JOB FILE gm/config.py | sha256 7be14369bda33822406fd75cb6cfab7dfcece18a9c9dd6a30da261a05197d06f | PASS
+JOB FILE gm/daily.py | sha256 eaf4d6673fc7d66639f9ba1d86ac24685a8962a1d24c8a224c0a5edd72d36c86 | PASS
+JOB FILE gm/data/RBI_CALLMONEY_M.csv | sha256 9bb122c913492c0436042cf1e7f5beae5260f152544c3c76744830e8ece1ad4c | PASS
+JOB FILE gm/execution.py | sha256 2c2fecd8e8b63da299cfb745e7713faf3619ab95b7ea430d8c436cebf7951033 | PASS
+JOB FILE gm/panel.py | sha256 8818ce65ff5682fead859268f509d850a3bb13396c7ef3628c4d1a46bacc0ebc | PASS
+JOB FILE gm/seal.py | sha256 f53f76d8926f9dd95e9483e04da6f11ab7b83a17d6c74f6e372b0d91e7be2979 | PASS
+JOB FILE gm/signals.py | sha256 808d3a4b916f1c70f1aa5ce4f02aa767a88d77746ff193a5aeab4a884e75f085 | PASS
+JOB FILE gm/site_data/rules_detail.csv.gz | sha256 e03bfe0cfafba890cf030172ddb6a79304b23f9f31f7792f69b70c4f4d351ed3 | PASS
+JOB FILE gm/site_data/series.csv | sha256 a6c84109de8b16d25ca8d57e9649cdb755e5a8eeb25aab7b0c1ce0b29fa6f571 | PASS
+JOB FILE gm/stats.py | sha256 8ca2e54c17dddfb4640acf92919e752b3fbb96650a941e11f0371644114f9203 | PASS
+JOB FILE gm/vol.py | sha256 7a8497d02ee2c0d2a2f8bbc384258eb490e40c0f6dde313094d0e71383355bce | PASS
+JOB FILE tests/frozen_store.py | sha256 ad6e1f565e5bcedafc20783d5677abbe22ef2640ba5f8b91b1ebcb27e01a9286 | PASS
+JOB FILE tests/gm_sources_smoke.py | sha256 7ca66b11972e70b6ad47d4b1e0bab55f8fe72de2d7a65ac4e51be4bd437ba753 | PASS
+JOB FILE tests/gm_store_smoke.py | sha256 154b27082f2eaea980b742f51248a696c2a43261453d0e1334ab2be02542af96 | PASS
+JOB FILE tools/__init__.py | sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | PASS
+JOB FILE tools/bbgq/lib/gm_engine.py | sha256 ac43a33cd8943719ba0efb9bb246473c7bbf59018a6d3b7398f64520eeebd721 | PASS
+JOB FILE tools/bbgq/lib/holdout.py | sha256 c5c9e6bccbb87ed9df2bd636d1972bf18700753023602cb8e6fa4d1cd768bae8 | PASS
+JOB FILE tools/bbgq/lib/repairs.py | sha256 d7a675ca28a0ebdc4e09bbfe94090e630d566b539de2fea570538dc3323918f3 | PASS
+JOB FILE tools/bbgq/lib/repairs2.py | sha256 2b802fe7f9108eefbd9e0ed0e2c4de4841340fb5ee0925517d02bb2ad0ddcf8f | PASS
+JOB FILE tools/bbgq/lib/site_export.py | sha256 fa29e3fdca1cf89ffe369f99438b26439a10ae83de1739b7a23d978d747f6351 | PASS
+JOB FILE tools/bbgq/lib/site_export2.py | sha256 2ce921b3a63c7d86d6bf8da5e6a3275eb15482ad54026f31f2f9d803a75c5b9a | PASS
+JOB FILE tools/bbgq/lib/site_export3.py | sha256 a76673a2e094defc7ac3a478949dea221080fe5a5dc3585eaa04d7889219fc4b | PASS
+JOB FILE tools/gm_live/__init__.py | sha256 fb094c5544a89c06020fc9b1b3a74be398ab865bac9c4a40278874d20752e42a | PASS
+JOB FILE tools/gm_live/live.py | sha256 96cae2c42d05fccd40d5cfc2624c734944dc33999d034348788b308ceda66499 | PASS
+JOB FILE tools/gm_live/rates.py | sha256 bbe75ea83ce33bc0de4ab2b12738c98d64742c80553df43d0b3194b9e4432982 | PASS
+JOB FILE tools/gm_live/record.py | sha256 d8e1ae3b76c9bfb98e1fcba5963454e3118fa402c9b57589a9d7569ab1b04cc5 | PASS
+JOB FILE tools/gm_live/sources.py | sha256 7e42fcf0e314707e870d44ad7da6222ada7b26b0f42b2b51ea0ea526fb0f9db4 | PASS
+JOB FILE tools/gm_live/store.py | sha256 c3521b6f328013a64287c8fd3de5457ff310fc8a5ae6ef75ccafd236bc57ee87 | PASS
+JOB FILE tools/gm_risk/INPUT_MANIFEST_2026-12-10.txt | sha256 ce51b1769668a4487562daceb312556ed5fa322970016c32f65318823b7b0f76 | PASS
+STAGED 239 files from work\free (raw\ + research\) into the job's temporary folder; zip copied
+INPUT CHECK frozen store CORRECT | exact 222, converted by record 17, differ 0, missing 0 (of 239; 222 / 17 expected) | zip found; 222 exact + 17 converted by record of 239
+PASS T1 seed round trip: all 78 files, every month up to 2026-09 equal value or equal gap
+PASS T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS
+PASS T10 reproduction: D4 on with fresh = frozen files: every panel cell and every engine line (book, base, four pods) and position up to 2026-09 equals D4 off
+PASS T10 the frozen files' 2026-10 rows (downloaded during 2026-10-30) are not settled: nothing would be stored (2026-11-02 is not in the ^GSPC dates)
+PASS T10 record.py without --store: tool string gm_live-2.3.1 (2.3.0 + the line 'risk2'), no D4 switch set
+PASS T6 local holidays: complete once the source has passed the next month's first NYSE day (Germany 31 Dec / 4 Jan, Canada 30 Sep, the Fed's closed 31 Dec 2021); held without any later date
+PASS T9 map: the markets whose return R or next-day return R1 change in 2026-08 lie in the map; Fed without MSCI exactly the 28 of the map, Fed with MSCI the 13 currencies + Euro Stoxx, Treasury bd_us_* + sp_us_2s10s, central banks the 11 of the map, DFII10 + T10YIE sp_us_breakeven10; the monthly companions nothing
+IMPORTED frozen_store from tests/frozen_store.py
+IMPORTED gm_store_smoke from tests/gm_store_smoke.py
+IMPORTED gm_sources_smoke from tests/gm_sources_smoke.py
+IMPORTED gm from gm/__init__.py
+IMPORTED gm.panel from gm/panel.py
+IMPORTED tools.gm_live.record from tools/gm_live/record.py
+IMPORTED tools.gm_live.store from tools/gm_live/store.py
+IMPORTED tools.gm_live.sources from tools/gm_live/sources.py
+IMPORTED holdout from tools/bbgq/lib/holdout.py
+COUNTS checks 7, passed 7, failed 0, not run 0
+VERDICT PASS: T2, T9 and T6 (real files) asserted and passed on the frozen store (7 checks, 0 failed, 0 not run)
+=== END === 1455s | temporary folder removed: True

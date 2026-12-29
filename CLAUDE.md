@@ -1083,6 +1083,32 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   branch, add a line under R3, the fallback stays. main now: gm_live_d4_dry.yml = its .d6 draft (dry only). The full
   suite of the 28 Dec reminder is DONE by this run (main + switch-on tree). The answer on the 6-12 month view was given
   (views lean 2026-11: favour US stocks, against 7-10y and 20y+ Treasuries; nothing shown beyond chance).
+  STATUS 2026-12-29 UTC (REMINDER OF 28 DEC DONE; read after "STATUS 2026-12-28"). (a) RISK2 LIVE LINE SWITCHED ON:
+  switch-on merge 22142ea5 (no workflow file changed; record.py gm_live-2.3.1 / 2.4.2-d4 / 2.5.3-d4 / 2.6.2-d4,
+  sources.py gm_sources-1.0.4 prints count 14, gm_site-6.1.1; RESULT (e)/(f) under the risk2 entry; note
+  docs/research/global_macro/risk2_live/BUILD_RISK2_LIVE.md; checks/CHECK_RISK2_LIVE_CODE.md + RECHECK approved;
+  checks/REFEREE_RISK2_LIVE.md M1-M10). THE SUITE'S LAST LINE IS NOW "ALL TESTS PASSED (n checks not run: need the
+  frozen input store)": gm_store_smoke T2, gm_sources_smoke T9 (and T6's real-file half without a cache) need the
+  239-file store that only the PC holds (tests/frozen_store.py: absent -> NOT RUN, wrong -> FAIL); they are run on the
+  PC by job tools/bbgq/jobs/gm_frozen_checks_v1.py (built by tools/bbgq/build_frozen_checks_job.py; `--check` must
+  PASS; ran 2026-12-28: VERDICT PASS, tools/bbgq/results/gm_frozen_checks_v1.txt). Any later switch-on that needs "ALL
+  TESTS PASSED": rebuild that job from the tree, queue it, read VERDICT PASS (referee's Q1 covers risk2's item 9 only:
+  another entry needs its own referee's word). Dry runs in the registered form (--store --d5) are started from a
+  branch whose gm_live_d4_dry.yml = a70d124~1's file (main's copy carries --d6 for the D6 rehearsal). AFTER THE RUN OF
+  2027-01-04: append its id, GATE R of 'risk2' and the line's status under RESULT (f); the site block of 'risk2'
+  appears once the ledger has its rows. M10: the D6 switch-on's dry run must show the 'risk2' section; the parked D6
+  commit 9b97849 must be REBUILT on main (version strings and K9 pins moved). (b) SEAL FOLLOW-UPS DONE: RESULT (f)
+  under the seal entry: b3_datacheck_v3 (sha256 7b1b0b18...) ran on the PC = v2's table beyond lock and related lines
+  (487 rows same, 20 related new); build_engine.py ships the OLD lists into local\lib again (M1 closed: an engine
+  deploy is allowed); tools/bbgq/seal_coverage.py 1.3.0 = strict allow-list with the pinned file
+  seal_coverage_outside.csv (1,287 names): usable on a real request file WITH CONDITION C1 (a person reads every O3
+  line, or O3 is fixed first). Two templates now stop as they should (P2 probe: MALC1, MNIC1, MZNC1 = LSEG LME codes,
+  no list row; 2_Bloomberg_econ_policy_monthly: CHRR7D, MXONBR, CHLR12M). FOR A REFEREE, not started:
+  docs/research/b3/PROPOSAL_LIST_LOCAL_RATES.md + the three LME codes (list change = new locks). Later: v3.0.1.
+  Checks docs/research/b3/CHECK_SEAL_FOLLOWUP.md (+ two rechecks), note BUILD_SEAL_FOLLOWUP.md. (c) D6: NO explicit
+  yes from the user yet -> nothing changed, fallback stays. (d) OPEN FINDING: every run since 28 Dec would restate
+  earning month 2026-11 (book +1.08% -> +1.13%; six engine rows; cause in the free downloads, NOT traced). Agents this
+  turn (Opus): builders 0.65M + 0.66M, checkers 0.45M + 0.44M, referee 0.32M tokens (last reported totals).
   UK 3-MONTH RATE: a search on 2026-12-21 found no new free source (IMF, Eurostat, ECB, FRED series ended); the only
   live candidate is the BoE 3-month SONIA swap rate (departs from the definition: needs a referee AND the user's yes;
   ASKED 2026-12-21, not answered).

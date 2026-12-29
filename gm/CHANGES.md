@@ -632,6 +632,65 @@ the bound passes the margin; (i) and (ii) are implementation checks; no claim of
 words above and in the message to the user. The checker also recomputed the 2011-2026 lines from the committed csv
 (3.51%, 10.38%, 0.338, -8.21%, -20.4%) and re-derived the decision from the printed measures: 8e. Next: (e) the label
 on the site and (f) the live line, built after this paragraph (item 9).
+RESULT (e) consequence applied, the label on the site (gm_site-6.1.1; switch-on commit 22142ea5, 2026-12-29 UTC). On the
+book page, directly after the block of the line 'risk' and only when that block is shown, a block headed "Risk rules,
+second version (shadow line)" with label B word for word: "Shadow line. A second version of the risk rules, without the
+cost limit. On 1975-2010 it earned less per unit of risk than the main book, by more than the 0.10 we allow. We picked
+it in December 2026 after seeing how the first version and each of its three rules did on old data. Not tested." After
+the label, in the form of REFEREE_RISK2_LIVE.md M6: "What the label means: the measured difference in return per unit
+of risk was -0.044; our rule asks for the cautious lower bound of that difference to stay above -0.10, and it was
+-0.118. Its two risk checks (a smaller largest loss from any one market, fewer months cut by the borrowing limit) only
+show that the rules work as built; they are not evidence." Then item 9's sentence word for word ("The frozen book above
+stays the book of record. This line and the one above count as two tries whenever their live months are judged."), its
+last month, the change since its first live month (2027-01), and its worst month and worst fall beside the frozen
+book's over the same months from 2011-01. No 1975-2010 months, series or statistics, no planning figure, health band or
+estimate between month-ends. The block appears on the site once the ledger holds rows of the line (first monthly run
+after this commit: 2027-01-04).
+RESULT (f) live line (2026-12-28 / 29 UTC). BUILD: Opus builder, two rounds, commits 9220dbf..af1eeb8 on main through the
+switch-on merge (branches agents/risk2_live, agents/risk2_live2; note docs/research/global_macro/risk2_live/
+BUILD_RISK2_LIVE.md): tools/gm_live/record.py gm_live-2.3.1 (D4 2.4.2-d4, D5 2.5.3-d4, D6 2.6.2-d4; D6 stays off),
+sources.py gm_sources-1.0.4 (engine lines "book, base, trend, carry, econ, value, risk, risk2"; prints running count
+14), gm_site-6.1.1; tools/gm_risk/risk.py 5b99b67f...e0b5 and run.py 51ca76ce...f5c0 unchanged; RISK2 config hash
+3c0890a465 checked before each run; no file under gm/ or .github/ changed. ELEVEN LINES BIT-IDENTICAL: on invented data
+(tests/gm_record_risk2_smoke.py, 45 checks); on the cache restored from macro-data-pin-264d0a2
+(tests/gm_record_risk_identity.py --risk2: six engine runs and 'risk' identical in every key, GATE R of 'risk2' PASS,
+189 months); on the runner's live downloads, dry run 52367698723 (branch with 'risk2') beside dry run 52371086474 (main
+without it), the same evening: positions gate identical, positions table identical, returns identical except the two
+added 'risk2' rows, the 'risk' section identical. CODE CHECK docs/research/weakness_check/checks/
+CHECK_RISK2_LIVE_CODE.md (1dc07ec; recheck 4a15588): first check APPROVED WITH CORRECTIONS (34 planted faults, 25
+caught), recheck of round 2 APPROVED, no MUST (20 planted, 17 caught; the three misses are gaps in the PC job's own
+tests). Its MUST 1 (the full suite and the "not run" form) closed by the referee's Q1 with M1-M5; MUST 2 (dry run in the
+registered form before the merge) by M7; SHOULD 1-6 closed in round 2. REFEREE docs/research/weakness_check/checks/
+REFEREE_RISK2_LIVE.md (d96915d): merge = switch-on allowed after M1-M8; not counted; no user's yes needed. M1-M2: the
+frozen-store checks have three states (store absent -> NOT RUN, counted apart; present and correct -> the old
+assertion; present but wrong -> FAIL). M3, PC JOB gm_frozen_checks_v1 (sha256 5b37a00321ec0f3b47bfd5f3a7970d6a2fd166b
+2f35c9432ec14cfc0c92c8276; payload = the final tree's files; read back identical before queuing), 2026-12-28 17:00 PC
+time, 1,455 s, report tools/bbgq/results/gm_frozen_checks_v1.txt (sha256 5bcd62e4...0903468c): "INPUT CHECK frozen
+store CORRECT | exact 222, converted by record 17, differ 0, missing 0 (of 239; 222 / 17 expected)"; "PASS T2 gate on
+the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS"; "PASS T6 local holidays:
+complete once the source has passed the next month's first NYSE day ..."; "PASS T9 map: the markets whose return R or
+next-day return R1 change in 2026-08 lie in the map ..."; "COUNTS checks 7, passed 7, failed 0, not run 0"; "VERDICT
+PASS"; temporary folder removed. M4, CLOUD FULL SUITE on the final tree 4a15588 (= main a786ff2 + the build; main did
+not move before the merge), word for word: no cache "ALL TESTS PASSED (3 checks not run: need the frozen input store)"
+(not run: gm_store_smoke T2, gm_sources_smoke T6 real files, T9); restored cache "ALL TESTS PASSED (2 checks not run:
+need the frozen input store)" (not run: T2, T9). Item 9's 'full suite ALL TESTS PASSED' is met by the cloud suite (M4)
+together with the PC run of the store-bound checks (M3); referee REFEREE_RISK2_LIVE.md Q1. This reading covers item 9
+of this entry only. M7, DRY RUN 52412875981 (2026-12-29 00:15 UTC, branch agents/risk2_live_dry3 = the final tree with
+gm_live_d4_dry.yml byte-identical to a70d124~1's file, --store --d5 --dry-run): Result PASS, positions gate PASS;
+GATE R of 'risk2': months 189, missing 0, correlation 0.99598, largest difference 0.01316, mean difference 0.00192,
+PASS; rows that would be added 2 (the 'risk2' rows of 2026-10 and 2026-11, "before the rules were written"), restated
+6 (the six engine rows of earning month 2026-11 that every run since 2026-12-28 would restate, with or without this
+line: D6 entry R3's note); prints running count 14; nothing pushed to gm-live-record, gm-live-status or
+gm-price-store. Earlier rehearsals of the same code path with the same figures: 52375727441 (before round 2),
+52393365641. Status copies: docs/research/global_macro/risk2_live/dry_runs/. M8, SWITCH-ON COMMIT 22142ea5 (merge,
+"[skip actions]"; no file under .github/workflows, tools/gm_live/*.yml.draft or tools/gm_live/workflows changed: the
+line runs by default; `--no-risk2` leaves it out). M9 done in the build (count 14). M10 stands: no --d6 in gm_live.yml
+until the D6 switch-on's own dry run shows the 'risk2' section (tests/gm_d6_smoke.py now tests that path). First live
+month 2027-01; first live run: the run of 2027-01-04 records the line's rows "before the rules were written" and its
+GATE R; its id and figures are appended here. RUNNING COUNT of rule changes made after a result: 14 (13 at this entry,
+item 12). IN PLAIN WORDS: the second trial version of the risk rules now runs beside the main book as a shadow line. It
+is labelled as untested and as having earned less on old data, the main book stays the book of record, and adding the
+line changed none of the other eleven lines' figures.
 
 ## data: D5, a month counts as verified only when every daily source it reads has passed it (proposed 2026-12-12 by the session lead; reviewed and corrected by the referee, docs/research/weakness_check/checks/REFEREE_D5_DAILY_SOURCES.md; registered BEFORE any code; NOT IN FORCE until the checks of its last item pass)
 Why. The first run under D4 (48972661428) found that in the downloads of 3 and 7 December 2026 the Fed's daily
