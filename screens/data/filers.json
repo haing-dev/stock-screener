@@ -1,0 +1,17 @@
+{
+  "_note": "13F filers of the investors with a screen (A22 item 7). Names only: every CIK is resolved on the runner from the SEC itself (screens/filings.py resolve_filer) and never typed here. Within one investor, a quarter is read from the first filer of the list that filed for it.",
+  "investors": {
+    "kantesaria": {"investor": "Dev Kantesaria", "screens": ["kan", "v_kan"], "filers": [{"name": "Valley Forge Capital Management"}]},
+    "nygren_fitch": {"investor": "Nygren and Fitch (Harris Associates)", "screens": ["v_nyg"], "filers": [{"name": "Harris Associates"}], "firm_wide": true},
+    "robotti": {"investor": "Robert Robotti", "screens": ["v_rob"], "filers": [{"name": "Robotti Robert"}, {"name": "Robotti & Company Advisors"}]},
+    "zlatev": {"investor": "Daniel Zlatev", "screens": ["v_zla"], "filers": [{"name": "Analog Century Management"}]},
+    "hohn": {"investor": "Chris Hohn", "screens": ["v_hoh"], "filers": [{"name": "TCI Fund Management"}]},
+    "pilecki": {"investor": "Derek Pilecki", "screens": ["v_pil"], "filers": [{"name": "Gator Capital Management"}]},
+    "einhorn": {"investor": "David Einhorn", "screens": [], "filers": [{"name": "Greenlight Capital"}, {"name": "DME Capital Management"}]},
+    "bloomstran": {"investor": "Chris Bloomstran", "screens": [], "filers": [{"name": "Semper Augustus Investments Group"}]},
+    "greenblatt": {"investor": "Joel Greenblatt", "screens": [], "filers": [{"name": "Gotham Asset Management"}], "big_book": true},
+    "greenberg": {"investor": "Glenn Greenberg", "screens": [], "filers": [{"name": "Brave Warrior Advisors"}]},
+    "davis": {"investor": "Chris Davis", "screens": [], "filers": [{"name": "Davis Selected Advisers"}], "firm_wide": true},
+    "stahl": {"investor": "Murray Stahl", "screens": [], "filers": [{"name": "Horizon Kinetics Asset Management"}]}
+  }
+}

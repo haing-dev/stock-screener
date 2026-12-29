@@ -103,6 +103,16 @@ open(kp, "wb").write(P2)
 r = subprocess.run([sys.executable, os.path.join(ROOT, "screens", "feed_open.py"), fb, kp, oj + "2"], capture_output=True, text=True)
 ok(r.returncode != 0 and not os.path.exists(oj + "2"), "feed_open.py refuses a wrong key")
 ok(os.path.samefile(feed.PUB_FILE, os.path.join(ROOT, "screens", "data", "feed_pub.pem")) and len(feed.kid_of(open(feed.PUB_FILE, "rb").read())) == 16, "standing key")
+# non-finite numbers become null before sealing (the browser's JSON reader refuses NaN); nothing else changes
+nanp = {"a": float("nan"), "b": [float("inf"), -float("inf"), 1.5], "c": {"d": float("nan"), "e": "x"}, "f": 2, "g": True}
+ok(feed.open_container(feed.seal(nanp, U1), P1) == {"a": None, "b": [None, None, 1.5], "c": {"d": None, "e": "x"}, "f": 2,
+                                                   "g": True}, "NaN and Infinity -> null")
+ok(feed.clean(obj) == obj, "clean leaves finite values")
+try:
+    json.dumps({"x": float("nan")}, allow_nan=False)
+    ok(False, "encoder must refuse")
+except ValueError:
+    ok(True, "the encoder used refuses a non-finite number")
 print("seal and open: round trip, wrong key, relabel, two keys, kid rule, opener script: OK")
 
 # ---------------------------------------------------------------------------------- 2. invented outputs
@@ -235,6 +245,7 @@ with redirect_stdout(io.StringIO()):
     rc = feed.main(["--out", oud])
 ok(rc != 0 and os.listdir(oud) == [], "refuses without the standing key")
 feed.PUB_FILE = _PUB
+write_json(os.path.join(run.OUT, "filings.json.gz"), FIL)                  # the 13F block of this run
 os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
 with redirect_stdout(io.StringIO()) as so:
     rc = feed.main(["--out", oud])
@@ -244,13 +255,16 @@ std = json.loads(open(os.path.join(oud, "feed.bin"), "rb").read())
 ok(std["kid"] == feed.kid_of(open(_PUB, "rb").read()), "feed.bin sealed to the standing key")
 got = feed.open_container(open(os.path.join(oud, "feed_%s.bin" % K2), "rb").read(), P2)
 ok(got["screens"]["v_zla"]["live"]["replay"]["quarters"][2]["picks"] is None, "the hold is applied in the command")
-ok(got["screens"]["v_zla"]["record"]["perf"][1]["ret"] == 0.06 and got["filings"] is None, "record summaries carried")
-ok(norm(got) == norm(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, HOLD, SIC)), "command payload = build")
+ok(got["screens"]["v_zla"]["record"]["perf"][1]["ret"] == 0.06, "record summaries carried")
+ok(got["filings"]["v_zla"]["B"][0]["ret"] is None and got["filings"]["v_zla"]["B"][1]["ret"] == 0.9, "13F block carried, held")
+_want = norm(feed.clean(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, SIC)))   # history.json holds NaN
+_g = norm(got)
+ok(_g == _want, "command payload = build: " + str([(k, [kk for kk in _want["screens"][k] if _want["screens"][k][kk] != _g["screens"][k].get(kk)]) for k in _want["screens"] if _want["screens"][k] != _g["screens"][k]]))
 st = open(os.path.join(oud, "status.md"), encoding="utf-8").read()
 for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%"):
     ok(bad_ not in st, "status holds no name, ticker or return: " + bad_)
-ok("passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
-ok("%s 3, v_zla 5" % OTHER in st or "v_zla 5, %s 3" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
+ok("%s 4, v_zla 6" % OTHER in st or "v_zla 6, %s 4" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
 # the rehearsal path: summaries from a COPY of the ledger, the ledger untouched
 led = os.path.join(tmp, "ledger")
 os.makedirs(led)
@@ -386,6 +400,10 @@ MUTANTS = [
     ('        pems.append(base64.b64decode(extra))', '        pass'),                                       # extra key ignored
     ('    if not isinstance(h["released"], bool):', '    if False:'),                                       # loose switch
     ('    out["undecided_companies"] = len(undecided)', '    out["undecided_companies"] = 0'),              # count lost
+    ('    raw = json.dumps(clean(payload), ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")',
+     '    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")'),           # NaN sealed
+    ('        return x if math.isfinite(x) else None', '        return x'),                                # NaN kept
+    ('    filings = read_json(fp) if os.path.exists(fp) else None', '    filings = None'),                  # 13F block dropped
 ]
 
 

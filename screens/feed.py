@@ -21,6 +21,7 @@ import base64
 import gzip
 import hashlib
 import json
+import math
 import os
 import shutil
 import sys
@@ -55,8 +56,19 @@ def kid_of(pub):
     return hashlib.sha256(der).hexdigest()[:16]
 
 
+def clean(x):
+    """NaN / +-Infinity -> None, recursively (as qs.portal._clean: a browser's JSON reader refuses them)"""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean(v) for v in x]
+    return x
+
+
 def _gz(payload):
-    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    raw = json.dumps(clean(payload), ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return raw, gzip.compress(raw, mtime=0)
 
 
@@ -261,7 +273,8 @@ def status_lines(payload, sizes, kids):
             h["rule"], h["screen"], h["after"], "RELEASED" if h["released"] else "in force",
             ", ".join("%s %d" % kv for kv in sorted(h["values"].items())) or "0", h["undecided_companies"],
             ("; " + "; ".join(h["notes"])) if h["notes"] else ""))
-    L.append("filings block: %s" % ("none (part 1)" if payload.get("filings") is None else "present"))
+    fb = payload.get("filings")
+    L.append("filings block: %s" % ("none" if fb is None else "%d screens (%s)" % (len(fb), ", ".join(sorted(fb)))))
     L.append("payload bytes: raw %d, gzip %d, sealed %s" % (sizes["raw"], sizes["gzip"],
                                                             ", ".join("%s %d" % kv for kv in sizes["sealed"].items())))
     L.append("sealed to kids: " + ", ".join(kids))
@@ -309,7 +322,9 @@ def main(argv):
         print("refused: no picks output in cache/screens/out (run `python -m screens.run picks` first)")
         return 2
     recs = _recs_from_ledger(outs, ledger) if ledger else (read_json(os.path.join(run.OUT, "record.json")) or None)
-    payload = build(outs, recs)
+    fp = os.path.join(run.OUT, "filings.json.gz")     # the 13F comparison of this run (screens/filings.py), if it ran
+    filings = read_json(fp) if os.path.exists(fp) else None
+    payload = build(outs, recs, filings)
     raw, gz = _gz(payload)
     boxes = seal(payload, pems)
     kids = [json.loads(b)["kid"] for b in boxes]
