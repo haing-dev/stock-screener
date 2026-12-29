@@ -1338,6 +1338,10 @@ print("\nInvestor screens (screens 1.0.0, real SEC samples + planted rows)")
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "screens_smoke.py")],
                     capture_output=True, text=True)
 check("screens smoke", _r.returncode == 0 and "SCREENS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+# the sealed feed of the screens for the Claude artifact (screens/feed.py, A22 items 8-9): invented data only
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "screens_feed_smoke.py")],
+                    capture_output=True, text=True)
+check("screens feed smoke", _r.returncode == 0 and "SCREENS FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 # Monitor part 4 (macro/forecasts, monitor-3.0.0): invented stores and a FAKE Claude CLI only (no network, no model):
 # events hash, clock, event comparisons by hand, frozen choices, truncation at 8 cut dates, validity of runs, parser,

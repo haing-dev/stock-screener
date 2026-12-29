@@ -1,0 +1,415 @@
+"""Smoke test of the sealed screens feed (screens/feed.py, screens/feed_open.py; V04_REGISTRATION A22 items 8 and 9).
+Invented companies and invented returns only. No network.
+
+  python3 tests/screens_feed_smoke.py              run the checks
+  python3 tests/screens_feed_smoke.py --demo DIR   also write an UNSEALED demo payload DIR/payload.json (invented names)
+  python3 tests/screens_feed_smoke.py --mutants    run the checks against planted one-line faults of screens/feed.py
+"""
+import base64
+import copy
+import gzip
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import random
+import subprocess
+import sys
+import tempfile
+from contextlib import redirect_stdout
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.environ["Y10"] = "0.02"
+for k in ("SCREENS_FEED_KEY_B64", "SCREENS_VER_ALL", "SCREENS_COUNTS_ONLY"):
+    os.environ.pop(k, None)
+
+from cryptography.hazmat.primitives import serialization          # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import rsa          # noqa: E402
+
+import screens                                                     # noqa: E402,F401
+from screens import kan, run, ver                                  # noqa: E402
+
+if os.environ.get("FEED_UNDER_TEST"):        # a planted-fault copy of screens/feed.py (see --mutants)
+    _spec = importlib.util.spec_from_file_location("screens.feed", os.environ["FEED_UNDER_TEST"])
+    feed = importlib.util.module_from_spec(_spec)
+    sys.modules["screens.feed"] = feed
+    _spec.loader.exec_module(feed)
+else:
+    from screens import feed                                       # noqa: E402
+
+N = [0]
+
+
+def ok(cond, what):
+    N[0] += 1
+    if not cond:
+        raise AssertionError(what)
+
+
+def keypair():
+    k = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    priv = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    pub = k.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    der = k.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    return priv, pub, hashlib.sha256(der).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------------------------- 1. seal and open
+P1, U1, K1 = keypair()
+P2, U2, K2 = keypair()
+obj = {"a": "Invented Co", "n": [1, 2, 3], "x": "\u00e9"}
+box = feed.seal(obj, U1)
+ok(isinstance(box, bytes), "seal of one key gives bytes")
+c = json.loads(box)
+ok(set(c) == {"v", "alg", "kid", "key", "nonce", "body"} and c["v"] == 1 and c["alg"] == "RSA-OAEP-256+A256GCM+gzip", "container keys")
+ok(c["kid"] == K1 and feed.kid_of(U1) == K1 and len(K1) == 16, "kid = first 16 hex of sha256 of the DER public key")
+ok(b"Invented" not in box and b"Invented" not in base64.b64decode(c["body"]), "nothing in clear")
+ok(feed.open_container(box, P1) == obj, "round trip")
+ok(len(base64.b64decode(c["nonce"])) == 12 and len(base64.b64decode(c["key"])) == 256, "nonce 12 bytes, wrapped key")
+try:
+    feed.open_container(box, P2)
+    ok(False, "a wrong key must fail")
+except ValueError:
+    ok(True, "wrong key")
+bad = dict(c, kid=K2)                       # a relabelled container: the kid is the associated data
+try:
+    feed.open_container(json.dumps(bad).encode(), P2)
+    ok(False, "a relabelled container must fail")
+except Exception:  # noqa: BLE001
+    ok(True, "relabel")
+two = feed.seal(obj, [U1, U2])
+ok(isinstance(two, list) and len(two) == 2, "two keys give two containers")
+ok([json.loads(b)["kid"] for b in two] == [K1, K2] and json.loads(two[0])["key"] != json.loads(two[1])["key"], "own key each")
+ok(feed.open_container(two[1], P2) == obj and feed.open_container(two[0], P1) == obj, "each opens with its own key")
+g = json.loads(two[0])
+from cryptography.hazmat.primitives import hashes                      # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import padding          # noqa: E402
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM         # noqa: E402
+_k = serialization.load_pem_private_key(P1, None).decrypt(base64.b64decode(g["key"]), padding.OAEP(
+    mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+_gzb = AESGCM(_k).decrypt(base64.b64decode(g["nonce"]), base64.b64decode(g["body"]), K1.encode())
+ok(_gzb[:2] == b"\x1f\x8b" and gzip.decompress(_gzb) == json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(),
+   "body = gzip of the compact JSON, kid as associated data")
+# the opener script (standard library + cryptography)
+tmp = tempfile.mkdtemp()
+fb, kp, oj = (os.path.join(tmp, n) for n in ("f.bin", "k.pem", "o.json"))
+open(fb, "wb").write(box)
+open(kp, "wb").write(P1)
+r = subprocess.run([sys.executable, os.path.join(ROOT, "screens", "feed_open.py"), fb, kp, oj], capture_output=True, text=True)
+ok(r.returncode == 0 and json.load(open(oj, encoding="utf-8")) == obj, "feed_open.py opens " + r.stderr[-200:])
+open(kp, "wb").write(P2)
+r = subprocess.run([sys.executable, os.path.join(ROOT, "screens", "feed_open.py"), fb, kp, oj + "2"], capture_output=True, text=True)
+ok(r.returncode != 0 and not os.path.exists(oj + "2"), "feed_open.py refuses a wrong key")
+ok(os.path.samefile(feed.PUB_FILE, os.path.join(ROOT, "screens", "data", "feed_pub.pem")) and len(feed.kid_of(open(feed.PUB_FILE, "rb").read())) == 16, "standing key")
+print("seal and open: round trip, wrong key, relabel, two keys, kid rule, opener script: OK")
+
+# ---------------------------------------------------------------------------------- 2. invented outputs
+VZ = [m for m in run.SCREENS if m.KEY == "v_zla"]
+ok(VZ and VZ[0].sector["mode"] == "focus", "v_zla runs and has a focus field")
+IN_SIC = VZ[0].ranges[0][0]                 # a code inside v_zla's field, taken from the screen itself
+OUT_SIC = 2080                              # beverages: outside it
+ok(VZ[0].sector_fail(IN_SIC) is None and VZ[0].sector_fail(OUT_SIC) is not None, "field codes")
+SIC = {"9001": IN_SIC, "9002": OUT_SIC, "9003": None}
+
+
+def out_for(mod, quarters, scan="2027-01-29"):
+    o = {k: None for k in run.LIVE_KEYS}
+    o.update(key=mod.KEY, engine=mod.VERSION, recipe=mod.RECIPE, recipe_sha=mod.RECIPE_SHA, asof="2027-01-30", y10=0.04,
+             first_formation=mod.FIRST_FORMATION, scan=scan, rules=list(mod.RULES), n_universe=3, n_eligible=3, n_pass=1,
+             companies=[{"c": "9001", "t": "INVA", "n": "Invented Alpha", "rank": 1, "px": 10.0, "f": "1" * len(mod.RULES)},
+                        {"c": "9002", "t": "INVB", "n": "Invented Beta", "rank": None, "f": "0" * len(mod.RULES)},
+                        {"c": "9003", "t": "INVC", "n": "Invented Gamma", "rank": None, "f": "0" * len(mod.RULES)}])
+    o["replay"] = {"quarters": copy.deepcopy(quarters), "lists": {}, "note": "invented"}
+    return o
+
+
+Q = [{"from": "2026-06-30", "to": "2026-09-30", "through": "2026-09-30", "complete": True, "live": False, "n": 3, "n_elig": 9,
+      "picks": 0.011, "univ": 0.012, "spy": 0.013},                                    # ends before: stays
+     {"from": "2026-09-30", "to": "2026-12-31", "through": "2026-12-31", "complete": True, "live": False, "n": 3, "n_elig": 9,
+      "picks": 0.021, "univ": 0.022, "spy": 0.023},                                    # ends on the day: stays
+     {"from": "2026-12-31", "to": None, "through": "2027-01-29", "complete": False, "live": True, "n": 3, "n_elig": 9,
+      "picks": 0.031, "univ": 0.032, "spy": 0.033},                                    # ends after: held
+     {"from": "2027-01-29", "to": None, "through": None, "complete": False, "live": True, "n": 3, "n_elig": 9,
+      "picks": None, "univ": None, "spy": None}]                                       # no return yet
+OUTS = {m.KEY: out_for(m, Q) for m in run.SCREENS}
+CO = lambda cik, to, v: {"c": cik, "to": to, "ret": v}                                 # noqa: E731
+RECS = {m.KEY: {"changes": None, "snapshots": [{"scan": "2027-01-29", "n": 1}], "formations": [], "earlier": []}
+        for m in run.SCREENS}
+RECS["v_zla"]["perf"] = [{"to": "2027-02-26", "ret": 0.05}, {"to": "2026-11-30", "ret": 0.06}, {"ret": 0.07}]
+OTHER = [k for k in OUTS if k != "v_zla"][0]
+RECS[OTHER]["perf"] = [CO("9001", "2027-02-26", 0.1), CO("9002", "2027-02-26", 0.2), CO("9003", "2027-02-26", 0.3),
+                       CO("9001", "2026-12-31", 0.4), {"c": "9001", "ret": 0.5}]
+FIL = {OTHER: {"lists": [CO("9001", "2027-03-31", 0.6), CO("9002", "2027-03-31", 0.7)]},
+       "v_zla": {"B": [{"to": "2027-03-31", "ret": 0.8}, {"to": "2026-12-31", "ret": 0.9}]}}
+HOLD = {"rule": "desk registration 24.6", "screen": "v_zla", "after": "2026-12-31", "released": False}
+REL = dict(HOLD, released=True)
+ok(feed.load_holds() == HOLD, "the committed hold file")
+
+
+def norm(p):
+    p = copy.deepcopy(p)
+    p.pop("feed", None)
+    p.pop("filings", None)
+    p["updated"] = "-"
+    return p
+
+
+# site_data is unchanged: released, the payload minus feed and filings is site_data itself
+pr = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, REL, SIC)
+ok(norm(pr) == norm(run.site_data(copy.deepcopy(OUTS), copy.deepcopy(RECS))), "payload = site_data + feed + filings")
+ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.0" and pr["feed"]["holds"][0]["released"] is True, "feed key")
+ok(set(pr) == set(run.site_data(OUTS, RECS)) | {"feed", "filings"}, "keys")
+ok(pr["feed"]["holds"][0]["values"] == {}, "released: nothing held")
+# nothing to hold (every period ends on or before the day): the same as site_data
+QE = [q for q in Q[:2]]
+OE = {m.KEY: out_for(m, QE) for m in run.SCREENS}
+pe = feed.build(copy.deepcopy(OE), None, None, HOLD, SIC)
+ok(norm(pe) == norm(run.site_data(copy.deepcopy(OE), None)) and pe["feed"]["holds"][0]["values"] == {}, "nothing to hold")
+# with no SIC map and no panel, the other screens' company returns are all held
+print("payload = site_data plus the two keys; released and empty holds change nothing: OK")
+
+# ---------------------------------------------------------------------------------- 3. the hold
+ph = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, SIC)
+want = copy.deepcopy(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), REL, SIC))
+zq = want["screens"]["v_zla"]["live"]["replay"]["quarters"][2]
+zq.update(picks=None, univ=None, spy=None, held=True)
+want["screens"]["v_zla"]["record"]["perf"][0].update(ret=None, held=True)
+want["screens"]["v_zla"]["record"]["perf"][2].update(ret=None, held=True)              # no period end: held
+ot = want["screens"][OTHER]["record"]["perf"]
+for i in (0, 2, 4):                          # in the field after the day; undecided (no SIC); no period end
+    ot[i].update(ret=None, held=True)
+want["filings"][OTHER]["lists"][0].update(ret=None, held=True)
+want["filings"]["v_zla"]["B"][0].update(ret=None, held=True)
+ok(norm(ph) == norm(want), "exactly these values are held")
+ok(ph["filings"] == want["filings"], "filings block: exactly these held")
+for k in OUTS:                               # the other screens' list returns (not v_zla) stay as they are
+    if k != "v_zla":
+        ok(ph["screens"][k]["live"]["replay"]["quarters"][2]["picks"] == 0.031, "other screen's list return stays")
+h = ph["feed"]["holds"][0]
+ok(h["values"] == {"v_zla": 3 + 2 + 1, OTHER: 4} and h["undecided_companies"] == 1, h)
+ok(h["rule"] == "desk registration 24.6" and h["after"] == "2026-12-31" and h["released"] is False, "hold entry")
+# no SIC known at all: every single company's later return is held, and counted as undecided
+pn = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, {})
+ok(pn["screens"][OTHER]["record"]["perf"][1]["ret"] is None and pn["filings"][OTHER]["lists"][1]["ret"] is None, "undecided held")
+ok(pn["screens"][OTHER]["record"]["perf"][3]["ret"] == 0.4 and pn["feed"]["holds"][0]["undecided_companies"] == 3, "before stays")
+# a callable SIC look-up works the same as a map
+pc_ = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, lambda c: SIC.get(c))
+ok(norm(pc_) == norm(ph), "callable SIC look-up")
+# the field test is the screen's own
+ft = feed.field_test("v_zla")
+ok(ft(IN_SIC) is True and ft(OUT_SIC) is False and ft(None) is False and ft(3674) is True and ft(7372) is False, "field test")
+ok(feed.field_test("v_nyg") is None and feed.field_test("nope") is None, "no field: undecided")
+# a broken or incomplete hold file stops the feed
+bf = os.path.join(tmp, "holds.json")
+open(bf, "w").write(json.dumps({"rule": "x", "screen": "v_zla", "after": "2026-12-31"}))
+for content in (json.dumps({"rule": "x", "screen": "v_zla", "after": "2026-12-31"}),
+                json.dumps(dict(HOLD, released="no")), "{not json"):
+    open(bf, "w").write(content)
+    try:
+        feed.load_holds(bf)
+        ok(False, "a broken hold file must stop the feed")
+    except (ValueError, KeyError):
+        ok(True, "broken hold file")
+print("the hold of A22 item 9: v_zla's later list returns, later returns of companies in its field or undecided, "
+      "nothing else (%d held, %d undecided company): OK" % (sum(h["values"].values()), h["undecided_companies"]))
+
+# ---------------------------------------------------------------------------------- 4. the command
+oud = os.path.join(tmp, "out")
+os.makedirs(oud)
+_OUT, _PUB, _ps = run.OUT, feed.PUB_FILE, feed.panel_sic
+run.OUT = os.path.join(tmp, "picks")
+os.makedirs(run.OUT)
+from qs.backtest_support import write_json    # noqa: E402
+for k, o in OUTS.items():
+    write_json(os.path.join(run.OUT, "%s.json.gz" % k), o)
+write_json(os.path.join(run.OUT, "record.json"), RECS)
+feed.panel_sic = lambda outs: SIC
+for flag in ("--plain", "--unsealed", "--no-seal"):
+    with redirect_stdout(io.StringIO()) as so:
+        rc = feed.main(["--out", oud, flag])
+    ok(rc != 0 and os.listdir(oud) == [] and "refused" in so.getvalue(), "refuses unsealed " + flag)
+feed.PUB_FILE = os.path.join(tmp, "missing.pem")
+with redirect_stdout(io.StringIO()):
+    rc = feed.main(["--out", oud])
+ok(rc != 0 and os.listdir(oud) == [], "refuses without the standing key")
+feed.PUB_FILE = _PUB
+os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
+with redirect_stdout(io.StringIO()) as so:
+    rc = feed.main(["--out", oud])
+del os.environ["SCREENS_FEED_KEY_B64"]
+ok(rc == 0 and sorted(os.listdir(oud)) == sorted(["feed.bin", "feed_%s.bin" % K2, "status.md"]), sorted(os.listdir(oud)))
+std = json.loads(open(os.path.join(oud, "feed.bin"), "rb").read())
+ok(std["kid"] == feed.kid_of(open(_PUB, "rb").read()), "feed.bin sealed to the standing key")
+got = feed.open_container(open(os.path.join(oud, "feed_%s.bin" % K2), "rb").read(), P2)
+ok(got["screens"]["v_zla"]["live"]["replay"]["quarters"][2]["picks"] is None, "the hold is applied in the command")
+ok(got["screens"]["v_zla"]["record"]["perf"][1]["ret"] == 0.06 and got["filings"] is None, "record summaries carried")
+ok(norm(got) == norm(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, HOLD, SIC)), "command payload = build")
+st = open(os.path.join(oud, "status.md"), encoding="utf-8").read()
+for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%"):
+    ok(bad_ not in st, "status holds no name, ticker or return: " + bad_)
+ok("passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
+ok("%s 3, v_zla 5" % OTHER in st or "v_zla 5, %s 3" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+# the rehearsal path: summaries from a COPY of the ledger, the ledger untouched
+led = os.path.join(tmp, "ledger")
+os.makedirs(led)
+os.environ["SCREENS_PASSWORD"] = "pw-feed"
+r0 = run.record(copy.deepcopy(OUTS), "pw-feed", led)
+before = open(os.path.join(led, "ledger.bin"), "rb").read()
+o9 = copy.deepcopy(OUTS)
+for o in o9.values():
+    o["scan"] = "2027-02-26"
+    o["asof"] = "2027-02-27"
+for k, o in o9.items():
+    write_json(os.path.join(run.OUT, "%s.json.gz" % k), o)
+with redirect_stdout(io.StringIO()):
+    rc = feed.main(["--out", oud, "--ledger", led])
+ok(rc == 0 and open(os.path.join(led, "ledger.bin"), "rb").read() == before and os.listdir(led) == ["ledger.bin"], "ledger untouched")
+del os.environ["SCREENS_PASSWORD"]
+run.OUT, feed.panel_sic = _OUT, _ps
+print("command: sealed to the standing key and to SCREENS_FEED_KEY_B64, refuses unsealed or keyless, status counts "
+      "only, ledger copy never written back: OK")
+
+# ---------------------------------------------------------------------------------- 5. run.py: only the sub-command
+src = open(os.path.join(ROOT, "screens", "run.py"), encoding="utf-8").read()
+ok(run.VERSION == "screens-1.3.0" and 'if step == "feed"' in src, "run.py version and sub-command")
+print("SCREENS FEED SMOKE OK (%d checks)" % N[0])
+
+
+# ---------------------------------------------------------------------------------- 6. demo payload (optional)
+def demo(dest):
+    rng = random.Random(11)
+    A = ["North", "Harbor", "Summit", "Cedar", "Atlas", "Pioneer", "Granite", "Lakeside", "Meridian", "Sterling", "Beacon",
+         "Crest", "Evergreen", "Falcon", "Keystone", "Liberty", "Monarch", "Orchard", "Prairie", "Redwood"]
+    B = ["Data", "Payments", "Software", "Ratings", "Logistics", "Brands", "Foods", "Tools", "Systems", "Networks",
+         "Analytics", "Supply", "Controls", "Media", "Holdings", "Services", "Retail", "Devices", "Energy", "Bank"]
+    sics = [7372] * 14 + [7389] * 6 + [7320, 5399, 2080, 3561, 5090, 4213, 3674, 5651, 1531, 7374, 6282, 3559] * 3 + \
+        [3674] * 10 + [3570, 3661, 3825, 5065] * 3 + [2834] * 6 + [6022] * 5 + [6331] * 4 + [1311] * 4 + [4911] * 3 + \
+        [3571] * 3 + [6798] * 3
+    base_rows = []
+    for i in range(1500):
+        good = rng.random() < 0.2
+        mc = 10 ** rng.uniform(9.6, 12.3)
+        m = {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": [],
+             "yrs": 19 if good else rng.choice([19, 18, 15, 12, 8, 4]), "loss": 0 if good or rng.random() < 0.6 else 2,
+             "g_rev": rng.gauss(0.13 if good else 0.07, 0.05), "g_eps": rng.gauss(0.19 if good else 0.09, 0.08),
+             "d_opm": rng.gauss(0.03, 0.04), "capex": abs(rng.gauss(0.02 if good else 0.05, 0.03)),
+             "acq": abs(rng.gauss(0.15, 0.2)), "acq_prev": abs(rng.gauss(0.15, 0.2))}
+        m["fcf"] = mc * rng.gauss(0.055 if good else 0.035, 0.025)
+        rev = mc * rng.uniform(0.1, 0.8)
+        op = rev * rng.gauss(0.18, 0.1)
+        m.update(op_t=op, ni_t=op * 0.75, fcf_t=m["fcf"], rev_t=rev, equity=mc * rng.uniform(0.1, 0.7),
+                 nd=mc * rng.gauss(0.1, 0.15), roc=rng.gauss(0.2, 0.15), fcfm=m["fcf"] / rev, gr3=rng.gauss(0.08, 0.08),
+                 g02=rng.gauss(0.1, 0.1), dopm=rng.gauss(0.0, 0.04), s01=rng.choice([0, 0, 0, 1, 2, 4]),
+                 s02=abs(rng.gauss(0.04, 0.03)), c01=abs(rng.gauss(0.05, 0.04)), c04q=rng.gauss(0.99, 0.05),
+                 b01=rng.gauss(1.0, 1.5), sg=rng.gauss(0.08, 0.1), opm=op / rev)
+        base_rows.append({"cik": str(100000 + i), "tk": "%s%s" % (rng.choice("ABCDEFGHJKLMNPRSTVW"), "".join(
+            rng.choice("ABCDEFGHIKLMNOPRSTUVXY") for _ in range(rng.choice([2, 3])))),
+            "nm": "%s %s %s" % (rng.choice(A), rng.choice(B), rng.choice(["Inc", "Corp", "Co", "Group"])),
+            "sic": rng.choice(sics), "mc": mc, "px": round(rng.uniform(12, 600), 2), "dd": -abs(rng.gauss(0.12, 0.1)),
+            "adv": 5e7, "m": m})
+    scans = ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30", "2026-12-31"]
+    outs, recs = {}, {}
+    for mod in run.SCREENS:
+        rows = [dict(r, m=dict(r["m"], notes=[])) for r in base_rows]
+        ctx = {"y10": 0.0412}
+        if mod is kan:
+            med = kan.screen(rows, 0.0412)
+        else:
+            med = mod.screen(rows, ctx)
+        ctx["med"] = med
+        elig = [r for r in rows if not r["house"]]
+        ps = [r for r in rows if r["pass"]]
+        top = getattr(mod, "PORTFOLIO_N", None)
+        qs = []
+        for i, d in enumerate(scans):
+            nxt = scans[i + 1] if i + 1 < len(scans) else None
+            qs.append({"from": d, "to": nxt, "through": nxt or "2027-01-29", "complete": bool(nxt), "live": d >= "2026-12-24",
+                       "n": min(len(ps), top or len(ps)), "n_elig": len(elig), "picks": round(rng.gauss(0.03, 0.06), 4),
+                       "univ": round(rng.gauss(0.025, 0.05), 4), "spy": round(rng.gauss(0.028, 0.05), 4)})
+        o = {"key": mod.KEY, "engine": mod.VERSION, "recipe": mod.RECIPE, "recipe_sha": mod.RECIPE_SHA, "scan": "2027-01-29",
+             "price_day": "2027-01-29", "asof": "2027-01-30", "y10": 0.0412, "y10_day": "2027-01-29",
+             "n_universe": len(rows), "n_eligible": len(elig), "n_pass": len(ps),
+             "rule_pass": {k: sum(1 for r in elig if r["f"][k]) for k in mod.RULES},
+             "medians": {k: (None if v is None else round(v, 4)) for k, v in med.items()}, "rules": list(mod.RULES),
+             "first_formation": mod.FIRST_FORMATION, "top_n": mod.TOP_N, "top_note": mod.TOP_NOTE, "score": mod.SCORE,
+             "orders": mod.ORDERS, "universe_note": mod.UNIVERSE_NOTE, "miss_keys": list(mod.MISS_KEYS),
+             "diag": ctx.get("diag"), "held": top, "companies": [run.company_row(r, mod, ctx) for r in rows],
+             "replay": {"quarters": qs, "lists": {}, "note": "invented numbers for the demo"}}
+        outs[mod.KEY] = o
+        rk = sorted((r for r in rows if r["rank"]), key=lambda r: r["rank"])
+        recs[mod.KEY] = {"changes": {"since": "2027-01-15", "new": [r["tk"] for r in rk[:2]], "dropped": [rows[0]["tk"]]},
+                         "snapshots": [{"scan": "2027-01-15", "n": len(ps) - 1}, {"scan": "2027-01-29", "n": len(ps)}],
+                         "earlier": [], "formations": [{"scan": "2026-12-31", "sealed": "2027-01-05", "n": len(ps)}]}
+    sic_of = {r["cik"]: r["sic"] for r in base_rows}
+    p = feed.build(outs, recs, None, None, sic_of)
+    p["demo"] = "INVENTED companies and returns, unsealed, for building the artifact page only"
+    os.makedirs(dest, exist_ok=True)
+    with open(os.path.join(dest, "payload.json"), "w", encoding="utf-8") as f:
+        json.dump(p, f, ensure_ascii=False)
+    print("demo payload (invented, UNSEALED) -> %s/payload.json: %d screens, %d bytes" % (
+        dest, len(outs), os.path.getsize(os.path.join(dest, "payload.json"))))
+
+
+if "--demo" in sys.argv:
+    demo(sys.argv[sys.argv.index("--demo") + 1])
+
+
+# ---------------------------------------------------------------------------------- 7. planted faults (optional)
+MUTANTS = [
+    ('return hashlib.sha256(der).hexdigest()[:16]', 'return hashlib.sha256(der).hexdigest()[:15]'),          # kid length
+    ('return hashlib.sha256(der).hexdigest()[:16]', 'return hashlib.sha1(der).hexdigest()[:16]'),            # kid hash
+    ('body = AESGCM(key).encrypt(nonce, gz, kid.encode("ascii"))', 'body = AESGCM(key).encrypt(nonce, gz, None)'),   # no AAD
+    ('    return raw, gzip.compress(raw, mtime=0)', '    return raw, raw'),                                  # no gzip
+    ('    return [_seal_one(gz, p) for p in pub_pems]', '    return [_seal_one(gz, pub_pems[0]) for p in pub_pems]'),  # one key
+    ('    if kid_of(key.public_key()) != c["kid"]:', '    if False:'),                                      # kid not checked
+    ('                    if e is None or e > after:', '                    if e is not None and e > after:'),   # undated kept
+    ('                    if e is None or e > after:', '                    if e is None or e >= after:'),   # the day itself held
+    ('                if e is not None and e <= after:', '                if e is not None and e < after:'),   # the day held
+    ('                if inside is not False:', '                if inside is True:'),                   # undecided kept
+    ('    if holds["released"]:', '    if not holds["released"]:'),                                        # switch inverted
+    ('        d[k] = None', '        d[k] = d[k]'),                                                         # not nulled
+    ('        d["held"] = True', '        pass'),                                                           # no mark
+    ('    blocks = [((payload.get("screens") or {}).get(key), key)]', '    blocks = []'),                  # (a) skipped
+    ('    for top in ("screens", "filings"):', '    for top in ("screens",):'),                             # filings skipped
+    ('RET_KEYS = ("picks", "univ", "spy", "ret")', 'RET_KEYS = ("picks", "spy", "ret")'),                  # univ missed
+    ('END_KEYS = ("through", "to", "end")', 'END_KEYS = ("from", "to", "end")'),                          # wrong end
+    ('    return lambda sic: (not scr.exclusion(sic)[0]) and scr.sector_fail(sic) is None',
+     '    return lambda sic: scr.sector_fail(sic) is None'),                                               # unknown code inside
+    ('    if any(a in ("--plain", "--unsealed", "--no-seal") for a in args):', '    if False:'),            # unsealed allowed
+    ('    if not os.path.exists(PUB_FILE):', '    if False:'),                                              # keyless allowed
+    ('    payload = build(outs, recs)', '    payload = build(outs, recs, holds=dict(load_holds(), released=True))'),  # command skips hold
+    ('    d["filings"] = filings', '    d["filings"] = None'),                                              # filings dropped
+    ('        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, tmp,',
+     '        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, ledger_dir,'),   # writes the ledger
+    ('        pems.append(base64.b64decode(extra))', '        pass'),                                       # extra key ignored
+    ('    if not isinstance(h["released"], bool):', '    if False:'),                                       # loose switch
+    ('    out["undecided_companies"] = len(undecided)', '    out["undecided_companies"] = 0'),              # count lost
+]
+
+
+def mutants():
+    srcf = os.path.join(ROOT, "screens", "feed.py")
+    src0 = open(srcf, encoding="utf-8").read()
+    caught = tried = 0
+    md = tempfile.mkdtemp()
+    for i, (a, b) in enumerate(MUTANTS):
+        if src0.count(a) != 1:
+            print("  mutant %d: pattern not found once, skipped" % i)
+            continue
+        tried += 1
+        p = os.path.join(md, "feed_m%d.py" % i)
+        open(p, "w", encoding="utf-8").write(src0.replace(a, b))
+        r = subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, FEED_UNDER_TEST=p),
+                           capture_output=True, text=True, cwd=ROOT)
+        hit = r.returncode != 0
+        caught += hit
+        if not hit:
+            print("  mutant %d NOT caught: %s" % (i, b.strip()[:70]))
+    print("planted faults caught: %d of %d" % (caught, tried))
+    return caught == tried
+
+
+if "--mutants" in sys.argv and not os.environ.get("FEED_UNDER_TEST"):
+    sys.exit(0 if mutants() else 1)
