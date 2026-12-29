@@ -857,7 +857,7 @@ def event_file(arm, row, b1reply, sf, store):
     if cnt["unreadable"]:
         before = sum(1 for n in store.listdir(l_tries_dir()) if n.split("_")[0] == row["cik"])
         if before + 1 < L_RUNS:
-            store.write("%s/%s_%d.bin" % (l_tries_dir(), row["cik"], int(time.time() * 1000)),
+            store.write("%s/%s_%d_%d.bin" % (l_tries_dir(), row["cik"], before + 1, int(time.time() * 1000)),
                         {"cik": row["cik"], "counts": cnt, "at": tm.utc_now().isoformat(), "version": VERSION})
             return OPEN
     text, info = l_excerpts(fill_of(b1reply), b1reply.get("lead", ""), exhibits, tenk)

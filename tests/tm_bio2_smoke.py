@@ -25,6 +25,7 @@ import desks.packs as PK  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools", "equity", "timemachine"))
 import tm  # noqa: E402
 import tmbio as B  # noqa: E402
+ORIG_SOURCES = B.l_sources
 
 tm.BOOT_N, tm.PERM_N = 300, 300
 B.DRAWS, B.BOOT_N = 2000, 400
@@ -327,7 +328,9 @@ for nm in OUTC:
     if h(nm + "v") < 0.08:
         VOID.append(nm)
 
-stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12)
+EMPTYW = ["Old Bio %s" % r["cik"] for r in rows if h("Old Bio %s" % r["cik"] + "w") < 0.04]
+EMPTYN = ["Old Bio %s" % r["cik"] for r in rows if h("Old Bio %s" % r["cik"] + "x") < 0.04]
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, emptywhat_for=EMPTYW, emptywhen_for=EMPTYN)
 check("the guard inside ret_frame alone: no return before B1's calls are complete", stopped(B.ret_frame, st, rows))
 check("before B1: arms E, B2, L refuse", stopped(B.event_calls_cmd, "E", "haiku45", 5) and stopped(B.event_calls_cmd, "L", "sonnet55", 5))
 check("before the arms: every score part refuses", all(B.score_cmd(p)[1] == 1 and "not scored" in B.score_cmd(p)[0][0]
@@ -343,7 +346,7 @@ check("B1 complete: score part 'lists' runs, 'events' still refuses", B.score_cm
 check("arm L refuses before arms E and B2 are complete", stopped(B.event_calls_cmd, "L", "sonnet55", 5))
 check("readers of the event arms", stopped(B.event_calls_cmd, "E", "sonnet55", 5) and stopped(B.event_calls_cmd, "B2", "haiku45", 5)
       and stopped(B.event_calls_cmd, "L", "opus46", 5))
-stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, mode="outrange")
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, mode="outrange", emptywhat_for=EMPTYW, emptywhen_for=EMPTYN)
 shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_try"))
 os.environ["TM_STORE"] = os.path.join(W, "store_try")
 ln, rc = B.event_calls_cmd("E", "haiku45", 5)
@@ -353,7 +356,8 @@ ln, rc = B.event_calls_cmd("E", "haiku45", 5)
 check("a company with three failed tries under the present settings is not called again (check C1)",
       any(x.startswith("calls 0 ") for x in ln) and B.arm_complete(st_try, "E", "haiku45", B.event_set(st_try, rows))[0], ln[-5:])
 os.environ["TM_STORE"] = os.path.join(W, "store")
-stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC, dates=DATES, voidlabel_for=VOID)
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC, dates=DATES, voidlabel_for=VOID,
+     emptywhat_for=EMPTYW, emptywhen_for=EMPTYN)
 for rd in B.E_READERS:
     ln, rc = B.event_calls_cmd("E", rd, 5)
     check("arm E (%s): every company of V" % rd, rc == 0 and len(B.outputs(st, "E", rd)) == len(vr), ln[-3:])
@@ -363,11 +367,81 @@ check("arm B2: V (under 120: all), quotes checked", rc == 0 and len(B.outputs(st
 recE = st.read(B.out_rel("E", "haiku45", vr[0]["cik"]))
 check("an E reply stores its event and the filled text's hash; haiku45 without thinking", recE["event"]["kind"] in B.V_KINDS
       and recE["prompt_sha"] != recE["settings"]["brief_sha"] and recE["settings"]["env"] == B.THINKING_OFF)
+# arm L: the size stop (check C6), on a copy of the store
+shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_l"))
+os.environ["TM_STORE"] = os.path.join(W, "store_l")
+keep_cap = B.L_TOKEN_CAP
+B.L_TOKEN_CAP = 100
+ln, rc = B.event_calls_cmd("L", "sonnet55", 5)
+check("arm L stops before its calls when the estimate is above the cap", rc == 1 and any("no call was made" in x for x in ln)
+      and any("estimate" in x and "words" in x for x in ln) and not B.outputs(tm.open_store(), "L", "sonnet55"), ln[-4:])
+B.L_TOKEN_CAP = keep_cap
+os.environ["TM_STORE"] = os.path.join(W, "store")
+
+# arm L: unreadable sources leave a file open until the third run (check C2)
+real_src = B.l_sources
+tries_seen = []
+B.l_sources = lambda row, sf: (tries_seen.append(1) or ([], None, {"eight_k": 3, "unreadable": 1, "list_unreadable": False}))
+stx = tm.open_store()
+rowx, b1x_ = vr[0], b1[vr[0]["cik"]]
+shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_o"))
+os.environ["TM_STORE"] = os.path.join(W, "store_o")
+sto = tm.open_store()
+got = [B.event_file("L", rowx, b1x_, None, sto) for _ in range(3)]
+check("unreadable sources: no file in the first two runs, a file with the count at the third", got[:2] == [B.OPEN, B.OPEN]
+      and got[2] != B.OPEN and sto.read(B.file_rel("L", rowx["cik"]))["info"]["unreadable"] == 1 and len(tries_seen) == 3)
+os.environ["TM_STORE"] = os.path.join(W, "store")
+B.l_sources = real_src
+
+
+class FlakySF:
+    dir = os.path.join(W, "flaky")
+
+    def __init__(self, fail):
+        self.fail, self.n = fail, 0
+
+    def filings(self, cik, since):
+        return [("8-K", "2026-01-10", "0001-26-000001", "f.htm", "")]
+
+    def client(self):
+        me = self
+
+        class C:
+            def get_bytes(self, url):
+                me.n += 1
+                if me.n <= me.fail:
+                    raise RuntimeError("network")
+                return idx.encode()
+        return C()
+
+    def doc_bytes(self, cik, accn, doc):
+        return b"<p>Our drug met its goal.</p>"
+
+
+B.L_PAUSE = 0
+ex1, _t1, c1 = ORIG_SOURCES({"cik": "77"}, FlakySF(2))
+check("a request that fails twice and then answers is read (three tries)", c1["unreadable"] == 0 and len(ex1) == 1)
+shutil.rmtree(FlakySF.dir, ignore_errors=True)
+ex2, _t2, c2 = ORIG_SOURCES({"cik": "77"}, FlakySF(3))
+check("a request that fails three times is counted unreadable", c2["unreadable"] == 1 and not ex2)
+
+
+class NoListSF(FlakySF):
+    def filings(self, cik, since):
+        raise RuntimeError("down")
+
+
+check("a list of filings that cannot be read: nothing read whole", ORIG_SOURCES({"cik": "78"}, NoListSF(0))[2]["list_unreadable"])
+check("a member of V with an empty 'what' gets no excerpts and no call", B.event_file("L", rowx, dict(b1x_, event_what="  "), None, stx) is None)
+
 ln, rc = B.event_calls_cmd("L", "sonnet55", 5)
 lo = B.outputs(st, "L", "sonnet55")
-nox = sum(1 for r in vr if int(r["cik"]) % 17 == 0)
-check("arm L: companies with excerpts are read, those without need no call", rc == 0 and len(lo) == len(vr) - nox and nox > 0
-      and any("none %d" % nox in x for x in ln), ln[-4:])
+nost = sum(1 for r in vr if not b1[r["cik"]]["event_what"].strip())
+nowh = sum(1 for r in vr if not b1[r["cik"]]["event_when"].strip())
+nox = sum(1 for r in vr if int(r["cik"]) % 17 == 0 and b1[r["cik"]]["event_what"].strip())
+check("arm L: companies with excerpts are read; no excerpts or no statement: no call", rc == 0 and len(lo) == len(vr) - nox - nost
+      and nox > 0 and nost > 0 and any("none %d" % nox in x for x in ln)
+      and any("V members with an empty 'what': %d, with an empty 'when': %d" % (nost, nowh) in x for x in ln), ln[-6:])
 
 # ----------------------------------------------------------------------------------------- scoring
 out_dir = os.path.join(W, "out")
@@ -590,6 +664,13 @@ check("no relation planted: no label is printed by 'lists' and P1 is not ahead i
 
 lp, rcp = tm.chain_cmd("bscore:memory", 5, out_dir)
 check("plan item bscore writes its report in its own folder", rcp == 0 and os.path.exists(os.path.join(out_dir, "bscore_memory", "names_report.bin")))
+
+real_ev = B.event_calls_cmd
+B.event_calls_cmd = lambda *a, **k: (_ for _ in ()).throw(ValueError("a path /store/bio/3001.bin"))
+lx, rcx = B.chain_cmd(["blabel:sonnet55"], 5, W)
+check("an unexpected error prints its type only (no traceback, no path, no number)", rcx == 1 and "ERROR: ValueError" in lx
+      and "3001" not in "\n".join(lx) and "Traceback" not in "\n".join(lx))
+B.event_calls_cmd = real_ev
 
 shutil.rmtree(W, ignore_errors=True)
 print("tm_bio2_smoke: %d ok, %d failed" % (OK, FAIL))
