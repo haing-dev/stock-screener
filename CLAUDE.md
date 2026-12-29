@@ -2041,8 +2041,9 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   section 6 says; a usage limit stops a run at once with the tool's words; all logged in newsys/CHANGES.md, count 2).
   RESULT NOTE (public, pooled): docs/research/equity/newsys/timemachine/TIME_MACHINE_RESULT_2026-12-29.md. PRIVATE
   (names): /home/claude/newsys/tm_private/ (opened reports reports/*.json, analyse.py, make_private_doc.py,
-  "Time machine test names (private).md") -> project doc claude/time_machine_test_names_2026-12-29.md and, when the PC
-  is on the bridge, G:\My Drive\Screener project\Time machine test.
+  "Time machine test names (private).md") -> project doc claude/time_machine_test_names_2026-12-29.md and the drive
+  file G:\My Drive\Screener project\Time machine test\Time machine test - names by arm (private).md (written and
+  read back identical 29 Dec, sha256 f931898d27bd...; rebuild both with make_private_doc.py reports/full.json OUT).
   NUMBERS (12 months from 2025-10-01; 325 companies; average +42.4%, middle +12.6%; hardware side mean +76% / middle
   +38%, power side +6% / +2%; all 20 best were hardware, 10 of them had not risen; return before the stand against
   after -0.02). MEMORY (name-only p_beat, rank correlation): today's Sonnet 5.5 +0.31; old Opus 4.6 +0.12 (clean by
@@ -2077,8 +2078,15 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   BOTTOM LINE TOLD TO HER 29 Dec: the method as proposed (reports -> tight steps -> names not yet risen) showed no
   predictive power in this replay; a chain board needs faster figures and a live scored record, with a plain
   "model's view from the name alone" line recorded beside every signal.
+  THE POCKET WHERE THE READING WORKED (after the fact): the 9 HARDWARE companies with tight supply in their reports
+  beat the average by 123 points (4 of the 20 best returns); 6 of the 9 had already risen and were shut out by the
+  "not yet risen" rule (two of the largest winners among them); the script picked the other 3, all ahead. The 19
+  power-side companies with the same reading lagged by 26. Nothing in the reading said which side would pay.
   DONE 29 Dec: result note sections 1-9, TRIAL_LOG T009 result rows (D1; D2 and A), CHANGES rows, private names doc
-  rebuilt from the full report (reports/full.json). STILL TO DO: a re-read of tm.py by another model on a copy with
+  rebuilt from the full report (reports/full.json), project doc and drive copy. THE USER WAS ASKED (29 Dec, end of
+  the result reply) whether to start the biotech version (rules + a count of datable events first, no AI runs before
+  she is told the usage); NOTHING IS SCHEDULED for it. Before biotech: try MAX_THINKING_TOKENS=0 (or the CLI's
+  switch) on five old-Haiku calls: its thinking was four fifths of the chain part's 7M tokens. STILL TO DO: a re-read of tm.py by another model on a copy with
   planted faults (spec section 12) before anything is called a finding (cheap form: one tool-less Sonnet call on the
   runner with the code and the spec; a chat agent costs about 0.3M tokens); BIOTECH PART = own addendum before its
   first call (same stand and readers; dated trial results and FDA decisions from filings before the stand; chance of
