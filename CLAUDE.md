@@ -2031,7 +2031,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   status (now built in); GitHub keeps only ONE pending run in a concurrency group, so chain stages in one job; a "memory
   check" by correlation also catches honest knowledge of the time: register the within-group form and a like-for-like
   baseline from the start.
-- STATUS 2026-12-29 (TIME-MACHINE TEST T009, CHAIN PART: ARM D1 READ = THE SCRIPTED PICKS DID NOT FIND THE WINNERS; read
+- STATUS 2026-12-29 (TIME-MACHINE TEST T009, CHAIN PART COMPLETE: D1, D2, A READ = NO PREDICTIVE POWER SHOWN; read
   after the 2026-12-28 time-machine status, this one holds where they differ). USER 2026-12-29: "ok run it" (after the
   interim reply of 28 Dec) = go for the rest of the runs.
   WHAT HAPPENED: chain 52375412344 stored 255 of D1's 298 replies, then the USER'S 5-HOUR USAGE LIMIT ended it (28 Dec
@@ -2051,7 +2051,7 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   (+0.06) and its 55 "outside" notes say its knowledge ends in February 2025: an informed view of the time, not
   memory; a correlation rule cannot tell the two apart (the dated questions can). ARM D1 (298 companies read by old
   Haiku 4.5; tightness 1-5: 10 / 32 / 221 / 27 / 1): 20 picks among the 148 that had not risen = +0.6 points against
-  the average company (7 ahead; ahead of 60% of random lists; middle pick -28), score against the return -0.21 (p
+  the average company (7 ahead; ahead of 60% of random lists; middle pick -32), score against the return -0.21 (p
   0.010); against its own group +9.9 points (79%); 6 months +13.8 (94%); 14 months -5.0 (16%); 13 picks were power
   side. Inside hardware tight (9 companies) +123 points, inside power -26. Reading moved its p_beat (name against file
   +0.38) and the change carried nothing (+0.01). BUSINESS (change in sales growth, 267 companies): plain rule "fast
@@ -2060,15 +2060,38 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   next shortage is not in them); the winners inside hardware were names an informed reader already favoured in
   mid-2025; one period, not independently checked. A chain board must stand on faster figures and can only be tested
   live.
-  STILL TO DO: read `score full` of chain 52561237846 (arms D2, A) and add section 7 of the result note + the private
-  doc (make_private_doc.py on the new report); TRIAL_LOG T009 has the D1 result row; a re-read of tm.py by another
-  model with planted faults (spec section 12) before anything is called a finding; drive copy of the private doc;
-  BIOTECH PART = own addendum before its first call, old-model calls only in January (Opus 4.5 retires 2027-01-22,
-  Opus 4.6 not before 2027-02-05). USAGE so far: name arms about 2.1M tokens, D1 about 5.4M Haiku 4.5 tokens (it
-  thinks 4,000 to 10,000 tokens an answer); D2 + A about 1.5M Opus 4.6 expected. LESSONS: tell her the usage in terms
-  of her 5-hour window, not only tokens, and run long arms when she is not working; a registered "memory" rule should
-  have had the within-group form and the dated questions as its instrument; never score an arm before its calls are
-  complete (kept).
+  ARM D2 (chain 52561237846; old Opus 4.6 re-read the 100 highest D1 scores among those not run; 41 hardware, 59
+  power; tightness 2/3/4/5 = 13/59/16/1, 11 void; quotes found 67 of 78): 20 picks = -5.7 points against the average
+  company (5 ahead; ahead of 46% of random lists, 77% inside the 100; middle pick -32); 18 picks power side; against
+  its own group +20.1 (91%; 98% inside the 100); its tightness against the return 0.00 over all, +0.22 inside groups;
+  the same model from the name alone on the 100: +1.2 / +19.0 (by picks reading added nothing; by rank a hint:
+  p_beat after reading +0.24 inside groups against +0.10 name-only). ARM A (old Opus 4.6 as analyst, three runs on
+  D1's step table + the not-run list): +8.8 (74%), +34.7 (96%), +36.9 (97%); named in two runs or more: +36.9
+  points, 9 of 20 ahead, 97%; middle pick -25; without the best 1 / 2 / 3 picks +11.0 / -2.4 / -13.1; hardware picks
+  +122, power picks -48; 15 of 20 = the script's own picks, the gain came from five swapped names (two large
+  winners, both read 3 in their own reports): the model's own view of the names, not the table. No label for D2 or A.
+  THE YEAR IN PARTS (after the fact): hardware +24.9% / +40.3% / -13.5% in months 1-6 / 7-12 / 13-14, power +9.4% /
+  -4.1% / -0.7%; name-only p_beat: old Haiku +0.18 / +0.20 / -0.34, old Opus inside hardware +0.18 / +0.22 / -0.24,
+  today's Sonnet +0.34 / +0.11 / -0.51: every model's favourites fell most when hardware turned in Oct-Nov 2026 =
+  a lean to one theme, not shown foresight. D1 picks by part: +13.8 / -11.2 / -4.8; A picks +19.9 / +8.5 / -5.0.
+  BOTTOM LINE TOLD TO HER 29 Dec: the method as proposed (reports -> tight steps -> names not yet risen) showed no
+  predictive power in this replay; a chain board needs faster figures and a live scored record, with a plain
+  "model's view from the name alone" line recorded beside every signal.
+  DONE 29 Dec: result note sections 1-9, TRIAL_LOG T009 result rows (D1; D2 and A), CHANGES rows, private names doc
+  rebuilt from the full report (reports/full.json). STILL TO DO: a re-read of tm.py by another model on a copy with
+  planted faults (spec section 12) before anything is called a finding (cheap form: one tool-less Sonnet call on the
+  runner with the code and the spec; a chat agent costs about 0.3M tokens); BIOTECH PART = own addendum before its
+  first call (same stand and readers; dated trial results and FDA decisions from filings before the stand; chance of
+  success against base rates; outcomes from later 8-Ks), old-model calls only in January (Opus 4.5 retires
+  2027-01-22, Opus 4.6 not before 2027-02-05; Haiku 4.5 may go at 60 days' notice). USAGE of the chain part (her
+  subscription): old Haiku 4.5 about 7.0M tokens (name arm 1.6M, D1 5.4M: it thinks 4,000 to 10,000 tokens an
+  answer), old Opus 4.6 about 1.1M (D2 0.84M), Sonnet 5.5 0.21M. LESSONS: tell her the usage in terms of her 5-hour
+  window, not only tokens, and run long arms when she is not working; a registered "memory" rule should have had
+  the within-group form and the dated questions as its instrument; never score an arm before its calls are complete
+  (kept); register the split of the test year into non-overlapping parts and "mean without the best picks" beside
+  every list from the start (a list's mean is decided by two or three names when the average is +42% and the middle
+  +13%); check every number of a note against the status before pushing (a wrong 6-month average, +26.3% for +17.5%,
+  was in the first push of the result note and corrected the same hour).
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
