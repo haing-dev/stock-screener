@@ -18,13 +18,15 @@ import re
 
 import pandas as pd
 
-VERSION = "gm_sources-1.0.2"   # 1.0.2: gate-FAIL wording lists rows held earlier (recheck R1); 1.0.1: check S1
+VERSION = "gm_sources-1.0.4"   # 1.0.4: running count 14, the count in force (referee REFEREE_RISK2_LIVE.md Q4, M9); 1.0.3: item 6 list of engine lines + "risk2" (risk2 entry item 9; not counted); 1.0.2: gate-FAIL wording lists rows held earlier (recheck R1); 1.0.1: check S1
 REASON_OPEN = "daily source not complete for "           # item 6 (c): fixed opening of the reason, then the month
-RUNNING_COUNT = 12                                       # item 13: printed by every report written with --d5
+RUNNING_COUNT = 14                                       # item 13: printed by every report written with --d5;
+#   the count in force, not the one at D5's registration (12): +1 risk2 entry (13), +1 D6 registration (14);
+#   referee REFEREE_RISK2_LIVE.md M9: moves to 15 with the D6 switch-on
 STALE_DAYS = 14                                          # item 3
 DEAD_LAST = pd.Timestamp("2024-04-05")                   # item 4: the 16 EIA files' registered last observation
 REG_COUNTS = {"fed": 17, "treasury": 4, "real": 2, "cb": 10, "eia": 16, "yahoo": 30}   # item 1 (a)-(e)
-ENGINE_LINES = ("book", "base", "trend", "carry", "econ", "value", "risk")             # item 6 (b)
+ENGINE_LINES = ("book", "base", "trend", "carry", "econ", "value", "risk", "risk2")   # item 6 (b); risk2: risk2 entry item 9
 CARD_LINES = ("c2r1", "c3r2", "c4r1", "c4r5")
 CARD_POS = {"c2r1": "card 2 R1", "c3r2": "card 3 R2", "c4r1": "card 4 R1", "c4r5": "card 4 R5"}
 GROUP_TEXT = {"fed": "the Fed's daily exchange rates", "treasury": "the Fed's daily US Treasury yields",

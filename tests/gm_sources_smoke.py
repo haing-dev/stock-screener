@@ -1,7 +1,7 @@
 """Tests T1-T15 of data entry D5 (gm/CHANGES.md, first entry; referee review REFEREE_D5_DAILY_SOURCES.md section 5): a
 month counts as verified only when every daily source it reads has passed it (tools/gm_live/sources.py, record.py --d5,
 store.py item 8). Frozen inputs plus invented later months, as in tests/gm_store_smoke.py T11/T12; no network.
-"Engine lines" = book, base, trend, carry, econ, value, risk.
+"Engine lines" = book, base, trend, carry, econ, value, risk, risk2 (risk2: gm/CHANGES.md risk2 entry item 9).
 
 T1  early Fed (all 17 DEX files end 2026-11-23, newest live month 2026-11): engine lines held with the registered
     reason; card lines, S&P 500, cash as without D5; flag early_source "waiting"; every value identical to D5 off
@@ -25,7 +25,7 @@ T13 positions clause: DEXJPUS ending before f(t) holds every engine line, Value 
 T14 holding cut first: f(t+1) not in the ^GSPC dates -> the holding-cut reason only
 T15 calendar: f(2027-01) = 2027-01-04 when 1 January is closed
 Added after the code check (CHECK_D5_CODE.md):
-C-M1  every report written with --d5 prints running count 12; without --d5 still 11 (entry item 13)
+C-M1  every report written with --d5 prints the running count in force, 14 (referee M9; 12 at D5); without --d5 still 11
 C-S1a the early_source flag of the T1 run lists exactly the lines that run records as held
 C-S1b under A1 (official rows, unchanged values) the flag says that no result is held, and names the early series
 C-S1c positions gate FAIL with --d5, no earlier held rows: the flag says the run recorded nothing, lists no row
@@ -228,7 +228,7 @@ def _status(rows, m, ln):
 
 def _gr_ok():
     from tools.gm_live import record as RC
-    return {k: {"ok": True} for k in RC.ALL + (RC.RISK,)}
+    return {k: {"ok": True} for k in RC.ALL + RC.SHADOW}
 
 
 def _fake_series(sl, cuts):
@@ -287,7 +287,7 @@ def runs(check, tmp, card):
     for ln in ("c2r1", "c3r2", "c4r1", "c4r5", "spx", "cash"):
         a, b = _status(ron, NOV, ln), _status(roff, NOV, ln)
         t1 = t1 and a[3:6] == b[3:6] and a[4] == RC.OFFICIAL
-    oct_same = all(_status(ron, OCT, ln)[3:6] == _status(roff, OCT, ln)[3:6] for ln in RC.ALL + (RC.RISK,))
+    oct_same = all(_status(ron, OCT, ln)[3:6] == _status(roff, OCT, ln)[3:6] for ln in RC.ALL + RC.SHADOW)
     vals_same = [r[3] for r in ron] == [r[3] for r in roff] and [r[:3] for r in ron] == [r[:3] for r in roff]
     led_same = open(os.path.join(eon["out"], "ledger.csv.gz"), "rb").read() == \
         open(os.path.join(eoff["out"], "ledger.csv.gz"), "rb").read()
@@ -306,7 +306,7 @@ def runs(check, tmp, card):
     r2 = _rows(R["t2_on"]["out"])
     t2 = all(_status(r2, NOV, ln)[4] == _status(ron, NOV, ln)[4] and
              _status(r2, NOV, ln)[5].split("daily source")[-1] == _status(ron, NOV, ln)[5].split("daily source")[-1]
-             for ln in RC.ALL + (RC.RISK,))
+             for ln in RC.ALL + RC.SHADOW)
     print("    T2: statuses and D5 text for 2026-11 equal to T1's: %s" % t2)
     check("T2 Fed complete to 2026-11-30, nothing on 2026-12-01 (the proposal's cutoff would pass it): the same lines "
           "held with the same D5 text as T1", ok_all and t2)
@@ -348,18 +348,20 @@ def runs(check, tmp, card):
             cnt[(k, f)] = re.findall(r"running count of rule changes made after a result: (\d+)", txt)
     print("    C-M1: running count printed %s" % {"%s/%s" % k: v for k, v in cnt.items()})
     check("C-M1 running count: every report written with --d5 (status.md, d4_report.txt) prints 'running count of rule "
-          "changes made after a result: 12'; without --d5 it still prints 11 (D5 not in force on that path)",
-          ok_all and all(v == ["12"] for k, v in cnt.items() if k[0] != "c_off") and
+          "changes made after a result: 14' (the count in force, referee M9); without --d5 it still prints 11 (D5 not in "
+          "force on that path)",
+          ok_all and all(v == [str(SRC.RUNNING_COUNT)] for k, v in cnt.items() if k[0] != "c_off") and SRC.RUNNING_COUNT == 14 and
           all(v == ["11"] for k, v in cnt.items() if k[0] == "c_off"))
-    # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 7 engine lines)
+    # ---- C-S1a the early_source flag lists the rows the run records as held (T1 run: the 8 engine lines; 'risk2' added
+    # by the risk2 entry item 9)
     held_txt = ("Until then these results are recorded as held, not verified (November 2026: Macro book, BASE book, "
-                "Trend, Carry, Economic trend, Value, risk).")
+                "Trend, Carry, Economic trend, Value, risk, risk2).")
     ok_s1 = ok_all and len(fl) == 1 and held_txt in fl[0]["text"] and "published for the end of November 2026 used " \
         "these data and are restated when the data are complete" in fl[0]["text"] and \
         "17 series (AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, MXN, NOK, NZD, SEK, TWD, ZAR) up to " \
         "2026-11-23" in fl[0]["text"]
     check("C-S1a early_source flag (T1 run): names the 17 Fed series with their last date and lists exactly the lines "
-          "this run records as held (November 2026: the 7 engine lines, in the ledger's order)", ok_s1)
+          "this run records as held (November 2026: the 8 engine lines, in the ledger's order)", ok_s1)
     # ---- C-R2 the held= that record.run passes (recheck R2): the T1 world again with --d5, its input ledger = the run
     # without D5 on the same inputs (the November rows official with this run's values) -> A1 keeps them official
     out_r2 = os.path.join(tmp, "out_r2")
@@ -403,7 +405,7 @@ def cheap(check, tmp, R, base):
     res = R["c_on"]["res"]
     days = res["run"]["days"]
     dm = P_(NOV)
-    lines = [ln for ln in RC.ALL + (RC.RISK,) if ln not in RC.EXTRA]
+    lines = [ln for ln in RC.ALL + RC.shadow_here(res["lines"]) if ln not in RC.EXTRA]   # as d5_evaluate (risk2: item 9)
     gr = _gr_ok()
     comp0 = RC.compute_returns(res, dm, gr, True)
     base_status = {(m, ln): st for m, ln, _v, st, _w in comp0}
@@ -554,7 +556,7 @@ def cheap(check, tmp, R, base):
     fl_b = [f for f in SRC.health_flags(eve, dm, mfe, RC.NAMES, held=held_b) if f["id"] == "early_source"]
     rows_h, _x, _y = RC.returns_update([], RC.compute_returns(res, dm, gr, True, [], [], d5=mfe), "t2", RC.D5_VERSION)
     held_h = SRC.held_pairs(mfe, rows_h, RC.HELD)
-    ok_b = sum(1 for k in mfe if k[0] == NOV) == 7 and not add_b and not res_b and held_b == set() and \
+    ok_b = sum(1 for k in mfe if k[0] == NOV) == len(ENGINE) == 8 and not add_b and not res_b and held_b == set() and \
         len(fl_b) == 1 and fl_b[0]["level"] == "waiting" and "recorded as held" not in fl_b[0]["text"] and \
         "No result is held for this: the results concerned were already on record as official and their values have " \
         "not changed, so they stay official." in fl_b[0]["text"] and "up to 2026-11-23" in fl_b[0]["text"] and \
@@ -562,7 +564,8 @@ def cheap(check, tmp, R, base):
     print("    C-S1b: D5 map pairs for 2026-11 %d; rows added %d, restated %d; pairs held after the run %d (without earlier "
           "rows %d); flag %r" % (sum(1 for k in mfe if k[0] == NOV), len(add_b), len(res_b), len(held_b), len(held_h),
                                  fl_b[0]["text"][-330:] if fl_b else None))
-    check("C-S1b early_source flag under A1 (the checker's inproc.py world): 7 D5 map pairs, 0 rows held (official rows "
+    check("C-S1b early_source flag under A1 (the checker's inproc.py world): 8 D5 map pairs (the 8 engine lines; 7 before "
+          "'risk2'), 0 rows held (official rows "
           "with unchanged values stay official) -> the flag names the early Fed series with their last date and says "
           "in plain words that no result is held; level 'waiting'; with no earlier rows the same pairs are held", ok_b)
     # ---- C-S2 a missing file (DEXUSEU.csv) and a header-only file (D_GC_F.csv) count as EARLY, and STALE
@@ -664,14 +667,14 @@ def extra_runs(check, tmp, card, base):
     ok_f = rc == 0 and "## Result: FAIL - nothing written" in status and len(flf) == 1 and \
         FAIL_TXT in flf[0]["text"] and "recorded as held" not in flf[0]["text"] and \
         "stay as they are" not in flf[0]["text"] and "no result is held" not in flf[0]["text"].lower() and \
-        "running count of rule changes made after a result: 12" in status and \
+        "running count of rule changes made after a result: 14" in status and \
         (not os.path.exists(os.path.join(outf, "returns.csv")) or _rows(outf) == []) and \
         not os.path.exists(os.path.join(outf, "d4_append.csv"))
     print("    C-S1c: exit %s | %s | flag %s" % (rc, [ln for ln in status.splitlines() if ln.startswith("## Result")][:1],
                                                 [(f["level"], f["text"][-260:]) for f in flf]))
     check("C-S1c positions gate FAIL with --d5, no earlier held rows: nothing recorded (no returns row, nothing to "
           "store); the early_source flag says this run recorded nothing and published no new positions, lists no row "
-          "and never says 'recorded as held' or 'no result is held'; count 12", ok_f)
+          "and never says 'recorded as held' or 'no result is held'; count 14", ok_f)
     # ---- C-R1a gate FAIL with rows held by EARLIER runs on the record (recheck R1): their reasons are not the text this
     # run would write (other series), so they must be read from the record itself
     from tools.gm_live import record as RC
@@ -826,6 +829,9 @@ def t4a(check, tmp, ok4b, jp_last):
           not [f for f in comp if f in files] and same and ok4b)
 
 
+T6_FILES = ("research/D__GSPC.csv", "research/DEXUSEU.csv")   # the real files T6's second half reads
+
+
 def t6(check):
     days = pd.bdate_range("2026-09-01", "2027-01-08")
     days = days[~days.isin(pd.to_datetime(["2026-12-25", "2027-01-01"]))]
@@ -835,6 +841,17 @@ def t6(check):
     a = SRC.state_for(de, "2026-12", days)[0]
     b = SRC.state_for(de_nojan, "2026-12", days)[0]
     c = SRC.state_for(ca, "2026-09", days)[0]
+    import frozen_store as FS                                    # risk2 live build, part E: the Fed / ^GSPC half of T6
+    gone = FS.files_present(T6_FILES, CACHE)                     # reads two daily files of the frozen input store
+    if gone:
+        print("    T6: Germany without 31 Dec, with 4 Jan: %s; without January: %s; Canada without 30 Sep, with 1 Oct: "
+              "%s (invented dates)" % (a, b, c))
+        check("T6 local holidays, invented dates: complete once the source has passed the next month's first NYSE day "
+              "(Germany 31 Dec / 4 Jan, Canada 30 Sep); held without any later date",
+              a == "complete" and b == "early" and c == "complete")
+        FS.not_run("T6 local holidays on the real files: the Fed's closed 31 Dec 2021 (DEXUSEU against the ^GSPC days)",
+                   "not in cache/macro/raw: %s" % ", ".join(gone))
+        return
     from tools.gm_live import live as L
     with contextlib.redirect_stdout(io.StringIO()):
         L.setup(CACHE)
@@ -1053,7 +1070,13 @@ def _cut_any(path, when):
         cut_after(path, when)
 
 
+T9_NAME = "T9 map: the markets whose return R or next-day return R1 change in 2026-08 lie in the map"
+
+
 def t9(check, tmp):
+    import frozen_store as FS                                    # risk2 live build: precondition of T9 (referee M1)
+    if not FS.gate(check, T9_NAME, FS.status(CACHE)):            # its "msci" world needs the licensed MSCI file and
+        return                                                   # the frozen files: ABSENT -> NOT RUN, WRONG -> FAIL
     from tools.gm_live import live as L
     from gm import execution as EX
     t = P_("2026-08")
@@ -1126,8 +1149,11 @@ def run(check):
         t12ab(check, os.path.join(tmp, "t12"))
         t_hole(check, os.path.join(tmp, "hole"))
         if not GS._have_cache():
-            for k in ("T1", "T2", "T3", "T4", "T5", "T7", "T8", "T9", "T10", "T11", "T12 (c)", "T13", "T14"):
+            for k in ("T1", "T2", "T3", "T4", "T5", "T7", "T8", "T10", "T11", "T12 (c)", "T13", "T14"):
                 check("%s SKIP (no frozen inputs)" % k, True)
+            import frozen_store as FS                            # referee M2: T9 is named NOT RUN, not a SKIP
+            if FS.gate(check, T9_NAME, FS.status(CACHE)):
+                check(T9_NAME + " [store CORRECT but the D4 store files are absent]", False)
             return
         t8(check, tmp)
         t9(check, tmp)
@@ -1154,5 +1180,7 @@ if __name__ == "__main__":
         if not cond:
             fails.append(name)
     run(_check)
-    print("GM SOURCES SMOKE OK" if not fails else "GM SOURCES SMOKE FAILED: %d" % len(fails))
+    import frozen_store as FS
+    print(FS.final_line(fails).replace("ALL TESTS PASSED", "GM SOURCES SMOKE OK", 1) if not fails else
+          "GM SOURCES SMOKE FAILED: %d" % len(fails) + FS.summary_suffix())
     sys.exit(1 if fails else 0)

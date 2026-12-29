@@ -18,7 +18,7 @@ T8  push order: a moved branch head stops the push; a failed push is reported; i
     own branch
 T9  weekly: reads the store, writes nothing to it; the same rebuilt files and decision month as the monthly run
 T10 reproduction: with D4 on and fresh files = frozen files, every panel cell and every engine line up to 2026-09 equals
-    D4 off; record.py without --store keeps gm_live-2.3.0 as its tool (frozen inputs for the engine part; SKIP without)
+    D4 off; record.py without --store keeps gm_live-2.3.1 as its tool (frozen inputs for the engine part; SKIP without)
 T11 (D4 item 11 (b), check MUST 1) a positions-gate FAIL with --store and new S&P / cash months ends FAIL (exit 0, the
     gate report in status.md), writes no returns row, no ledger row, no d4_append.csv; the store is untouched
 T12 end to end (check SHOULD 1): record.run --store on a world whose fresh files differ from the store in old months;
@@ -171,9 +171,14 @@ def t1(check, tmp):
     return st
 
 
+T2_NAME = "T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS"
+
+
 def t2_t10(check, tmp, st):
+    import frozen_store as FS                                   # risk2 live build: precondition of T2 (referee M1, M2)
     if st is None:
-        check("T2 SKIP (no frozen inputs)", True)
+        if FS.gate(check, T2_NAME, FS.status(CACHE)):           # no cache: ABSENT -> NOT RUN (never a silent SKIP)
+            check(T2_NAME + " [store CORRECT but T1 found no frozen inputs]", False)
         check("T10 SKIP (no frozen inputs)", True)
         return
     from tools.gm_live import live as L
@@ -195,8 +200,10 @@ def t2_t10(check, tmp, st):
     mx = max(v["maxdiff"] for v in g["pos"]["fields"].values())
     for x in L.gate_lines(g):
         print("    T2: " + x)
-    check("T2 gate on the frozen inputs read through the store: largest difference 0.0000 in every rule, PASS",
-          g["ok"] and mx < 0.00005 and all(v["over"] == 0 for v in g["pos"]["fields"].values()), "%.5f" % mx)
+    fs = FS.status(CACHE)                                       # ABSENT -> NOT RUN, WRONG -> FAIL, CORRECT -> assert
+    if FS.gate(check, T2_NAME, fs):
+        check(T2_NAME, g["ok"] and mx < 0.00005 and all(v["over"] == 0 for v in g["pos"]["fields"].values()),
+              "%.5f" % mx)
     end = P_(ST.HIST_END)
     A, B = off["R"].loc[:end], on["R"].loc[:end]
     same_R = A.shape == B.shape and ((A.isna() == B.isna()).all().all()) and ((A == B) | A.isna()).all().all()
@@ -214,8 +221,8 @@ def t2_t10(check, tmp, st):
           "(2026-11-02 is not in the ^GSPC dates)", plan == [] and not ST.settled("2026-10", days,
                                                                                   pd.Timestamp("2026-12-11"))[0])
     p = RC.parse_args(["out"])
-    check("T10 record.py without --store: tool string gm_live-2.3.0, no D4 switch set",
-          RC.VERSION == "gm_live-2.3.0" and p.store is None and not p.dry_run and RC.D4_VERSION != RC.VERSION)
+    check("T10 record.py without --store: tool string gm_live-2.3.1 (2.3.0 + the line 'risk2'), no D4 switch set",
+          RC.VERSION == "gm_live-2.3.1" and p.store is None and not p.dry_run and RC.D4_VERSION != RC.VERSION)
 
 
 # =====================================================================================================================
@@ -827,5 +834,7 @@ if __name__ == "__main__":
         if not cond:
             fails.append(name)
     run(_check)
-    print("GM STORE SMOKE OK" if not fails else "GM STORE SMOKE FAILED: %d" % len(fails))
+    import frozen_store as FS
+    print(FS.final_line(fails).replace("ALL TESTS PASSED", "GM STORE SMOKE OK", 1) if not fails else
+          "GM STORE SMOKE FAILED: %d" % len(fails) + FS.summary_suffix())
     sys.exit(1 if fails else 0)

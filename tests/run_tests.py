@@ -1163,6 +1163,21 @@ print("\nStrategy record (gm_live 2.0.0, invented series)")
 import gm_record_smoke  # noqa: E402
 gm_record_smoke.run(check)
 
+# The twelfth line 'risk2' (gm/CHANGES.md "risk version gm-3.1.0-risk2", item 9; record.py gm_live-2.3.1): invented panel
+# through the real engine (the eleven lines bit-identical with 'risk2' added), GATE R pass / fail / held, first live
+# month, D5 holds, status texts, versions
+print("\nStrategy record, line 'risk2' (gm_live 2.3.1, invented data)")
+import gm_record_risk2_smoke  # noqa: E402
+gm_record_risk2_smoke.run(check)
+
+# PC job gm_frozen_checks_v1 (referee REFEREE_RISK2_LIVE.md M3): payload = the tree, invented stores, all outcomes
+# (PASS / FAIL / REFUSED / STOP); a subprocess, because the job clears its own module copies from sys.modules
+print("\nPC job gm_frozen_checks_v1 (invented stores)")
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "gm_frozen_checks_smoke.py")],
+                    capture_output=True, text=True)
+check("gm_frozen_checks smoke", _r.returncode == 0 and "GM FROZEN CHECKS SMOKE OK" in _r.stdout,
+      (_r.stdout + _r.stderr)[-300:])
+
 # Data entry D4 (tools/gm_live/store.py; gm/CHANGES.md first entry, referee review section 6): tests T1-T10 of the
 # append-only price store; T1, T2, T10 on the frozen inputs (one pair of engine runs; SKIP without the cache), the rest on
 # invented files
@@ -1333,5 +1348,10 @@ _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "fo
 check("monitor forecasts smoke", _r.returncode == 0 and "FORECASTS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 shutil.rmtree(TMP, ignore_errors=True)
-print(f"\n{'ALL TESTS PASSED' if not failures else str(len(failures)) + ' FAILED: ' + ', '.join(failures)}")
+import frozen_store as _FS  # noqa: E402  (checks that need the frozen input store and found it absent: counted apart)
+if _FS.NOT_RUN:
+    print("\nNot run (need the frozen input store, which only the user's PC holds):")
+    for _n in _FS.NOT_RUN:
+        print("  " + _FS.PREFIX + _n)
+print("\n" + _FS.final_line(failures))   # 'ALL TESTS PASSED' only with no failure (tested: gm_record_risk2_smoke)
 sys.exit(1 if failures else 0)
