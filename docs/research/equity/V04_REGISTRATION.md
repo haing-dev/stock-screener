@@ -1484,3 +1484,61 @@ concentrated 13F filers, 2010-2025, with investors chosen by rules that look onl
        (t 2.74); by home sector the technology line is +1.84% (t 0.92).
    (f) No second look with other thresholds was made, and none may be without a new registration (spec section 8).
 
+## A22. Ten screens: a wider record rule, new investors, the comparison with 13F filings, a Claude artifact (2026-12-29; registered before any reading, pull, list or comparison figure)
+
+User 2026-12-29: "try to make 10 screens, expand the return ranking a bit to include more investors with materials,
+give me list before execution / i want output to be an claude artifact"; the list was given; then "ok run it".
+
+1. **Record rule v4** (widens A12). (a) unchanged: 13F holdings return 2011-25 (or the manager's own record of at
+   least 20 quarters) in the top 40% of managers over the same quarters. (b) 2021-25 at most 2 points a year behind
+   SPY (was 1) and ahead of it in at least 2 of the 5 calendar years (was 3). The 13F view counts where the fund
+   record is hedged or is not the manager's own book. Decided WITH SIGHT of the records in `eq_rec_v2_report.txt`
+   (they are the reason for the change): Einhorn 0.86 / +3.5 / 2 of 5; Bloomstran 0.64 / +2.8 / 2 of 5; Greenblatt
+   (13F view) 0.76 / -1.2 / 2 of 5, his hedged funds rank 0.09; Davis (13F view) 0.76 / -0.7 / 2 of 5; Hohn now
+   passes by rule. The rule decides who is READ. It shows nothing about a screen.
+2. **Order of entry.** Seventh screen: Pilecki (on the roster; item 5). New investors, in this order: Einhorn,
+   Bloomstran, Greenblatt. Reserves, taken in order only while fewer than ten screens run: Greenberg and Stahl (each
+   two verified criteria; only if documents are added to the library), Davis, Spier and Begg (first one WRDS record
+   check under rule v4), Russo, Baker. Pabrai and Terry Smith stay out (the user's word). Work stops at ten running
+   screens or at the end of this list.
+3. **Method for a new investor = A20, unchanged**: BRIEF_SAID_v1 and BRIEF_SECOND_v1 as they are (readers blind to
+   purchases; a second reader of another model; every quote found in its document by script); the purchase profile
+   = table T2 of `eq_rev` for his profile set (PURCHASE_STUDY_SPEC_v1 section 3; at least 20 purchases with
+   measures, else nothing is verified); the verdict rule of VERIFIED_CRITERIA_SPEC_v1 as written; a sector rule
+   only by the 80% / 5% bars of the industry table; three verified criteria of kind explicit or direct with a public
+   form in `screens/ver.py` = a screen; fewer = no screen. Documents: every library document in his own words
+   (inventory ids), read whole. Each new screen is one try under P1.
+4. **WRDS step.** `eq_rev` 1.2.0 = 1.1.0 plus a third group, "added", for the managers of item 2. For that group it
+   prints table T2 and the industry table per investor, and nothing else: NO outcome table, NO return of their
+   purchases (not needed for a verdict; P2). The added group is never pooled with the roster or the control group,
+   and no figure of A19 is recomputed or changed. Seal entry and job names are logged in SEAL_LOG before the pull.
+5. **Pilecki's screen.** The four criteria of `v_pil` version 2 are frozen (hash in `screens/data/verified.json`).
+   Before it runs: its field leaves out health plans (SIC 6324), as the note of 2026-12-23 required, and the site's
+   data gets banks, insurers and other financial companies from public sources (SEC company facts as filed, the
+   Triage price source), under the same floors ($5 a share, $2m traded a day). Places are ranked inside the
+   financial sector; a missing figure fails. One try. No other screen's universe changes.
+6. **First paper list.** A screen forms its first list at the first quarter-end scan after its rules are frozen and
+   it runs: 2027-03-31 for a screen that starts after the lists of 2026-12-31 are sealed.
+7. **Comparison with the investor's own 13F filings (descriptive; nothing here can promote, change or drop a
+   screen).** From the SEC's public 13F-HR filings of each investor who has a screen, per quarter the panel holds:
+   his holdings and their weights; changes against the quarter before (new, shares added by at least 20%, cut,
+   sold out); new positions of at least 1% of the book. Each such purchase of quarter q is marked pass or fail on his
+   screen as it stood at the quarter-end scan BEFORE q, with the rules it failed. Catch rate = share of those
+   purchases (inside the screen's universe) that passed, pooled over the quarters the panel holds, printed with its
+   counts beside the share of all eligible companies that passed at the same scans (chance); no rate is printed
+   under 20 purchases. Each company that passes today is marked held or not held in his latest filing. Three paper
+   lists per screen, equal weight, before costs, returns from the panel: S = the screen's registered list;
+   B = his new 1%+ purchases of the latest filing, from the first scan on or after the filing day to the same scan
+   after the next filing; O = the companies of S that he holds, on S's dates. Each B and each O list is a try under
+   P1. Limits, to be printed with it: filings are 45 days late and show US-listed long positions only; Harris
+   Associates and Davis file for the whole firm; Gotham's filing is a book of about 900 names.
+8. **Output.** The user asked for a Claude artifact. The runner seals the site's payload plus the comparison to a
+   public key (RSA-OAEP wrapping AES-256-GCM); only a Claude session that holds the private key opens it and
+   publishes it to her private artifact. The public repository and its branches hold ciphertext and counts only.
+   The password site keeps running unchanged.
+9. **Rule 24.6 of the desk system.** Until part 1 of the hard-technology desk's first scan is sealed, the feed
+   leaves out (a) every return of `v_zla`'s lists and of Zlatev's B and O lists for periods that end after
+   2026-12-31, and (b) each single company's return after 2026-12-31 where the company is in that desk's field.
+10. **Not done, on purpose:** no back-test of a new screen (P2); no claim of an edge. Tries under P1 stand at 30
+    before this addendum.
+11. Run record: appended below as the steps are done.
