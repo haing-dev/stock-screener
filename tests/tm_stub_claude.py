@@ -65,6 +65,11 @@ else:
     reply = json.dumps(obj)
     if mode == "badjson":
         reply = "Here it is: " + reply
+if mode == "limit":
+    print(json.dumps({"type": "system", "subtype": "init", "cwd": os.getcwd(), "tools": [], "mcp_servers": [], "model": model}))
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "permission_denials": [],
+                      "result": "You've hit your 5-hour limit \u00b7 resets 11pm (UTC)", "usage": {}, "modelUsage": {}}))
+    sys.exit(0)
 use = "claude-other-1" if mode == "othermodel" else model
 init = {"type": "system", "subtype": "init", "cwd": os.getcwd(), "tools": ["WebFetch"] if mode == "tools" else [],
         "mcp_servers": [], "model": use}

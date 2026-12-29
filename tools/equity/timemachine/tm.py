@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.0.4"
+VERSION = "tm-1.0.5"
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -576,6 +576,13 @@ def one_call(arm, reader, row, text, store, state, log):
             state["stop"] = str(e)
             return
         reply = None
+        if not ok:                                  # a run that failed before any reply was read
+            said = " ".join(str((res or {}).get("result") or "").split())[:70]
+            if "limit" in said.lower() and ("hit your" in said.lower() or "usage" in said.lower()):
+                state["stop"] = "the subscription's usage limit was reached; the tool said: %s" % said
+                return
+            if reason == "error":                   # the tool's own words, no company data
+                reason = "error: %s" % (said or "nothing said")
         if ok:
             obj = AI.parse_reply(res.get("result"))
             if arm == "analyst":
