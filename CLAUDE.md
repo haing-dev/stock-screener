@@ -205,8 +205,17 @@ it onto the stock-screener site.
 3. Then: queue `eq_reva` on the PC runner (her WRDS login; status file said "idle" at 21:08 UTC), verdicts with
    `/home/claude/rev_private/reconcile.py`, new specs through `make_spec.py`, code check, rehearsal, switch-on.
 4. Pilecki's screen needs a financials panel from public data (builder not started).
-5. The artifact: a hand-built page from files that reuses `screens/web` with the opened feed, plus the filings view;
-   refresh by scheduled task (each quarter-end list, each 13F deadline, monthly). Not built yet.
+5. THE ARTIFACT EXISTS (first version 2026-12-29 21:32 UTC, private to her): "Investor screens", slug
+   68916118-fea4-4ec6-918d-695331e2f2c3 (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN): overview + the six
+   screens' picks, criteria and track record, from the rehearsal feed of run 52616501907. HOW TO REFRESH: fetch the
+   sealed feed (`git show origin/screens-feed-dry:feed.bin`, later `origin/screens-feed:feed.bin`), open it with
+   `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json`, build with
+   `python3 screens/artifact/build.py OUT.json DIR` (page code = `screens/web` + `screens/artifact/shell.js`; check
+   with `node /tmp/pagecheck/run_artifact.js DIR` if it still exists), then publish_files with slug and base_version
+   (payload.json alone when only data changed). Keep opened payloads in `/home/claude/newsys/feed_private` only.
+   STILL TO BUILD: the "His filings" view (needs part 2's `filings` block), the scheduled refresh (each quarter-end
+   list, each 13F deadline, monthly; a fresh session has no private key: it passes its own public key to the
+   rehearsal workflow as input `feed_key`).
 6. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window.
 
 ## Dated to-dos (other areas)

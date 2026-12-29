@@ -1,0 +1,8 @@
+
+/* ---- Claude artifact additions */
+.over{min-width:860px}
+.over td.what{white-space:normal;color:var(--ink2);max-width:46ch;line-height:1.4}
+.over tr.row td{padding-top:12px;padding-bottom:12px}
+.offlist{margin:6px 0 0;padding-left:18px;color:var(--ink2);max-width:90ch}
+.offlist li{margin:5px 0}
+span.status{cursor:default}

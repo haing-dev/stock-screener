@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor screens</title>
+<meta name="claude:search" content="A private dashboard of stock screens built from rules that well-known investors both state and follow. It lists the companies that pass each screen today, shows each screen's rules and paper portfolio, and sets each list beside the investor's own quarterly 13F filings. A stock screener and paper-portfolio tracker.">
+<link rel="stylesheet" href="style.css">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<div id="shell" hidden>
+  <header class="top">
+    <div class="brand">Investor screens</div>
+    <div class="screens" role="tablist" aria-label="Screen"></div>
+  </header>
+  <nav class="views" aria-label="View"></nav>
+  <main id="app"><p class="muted">Loading…</p></main>
+  <footer class="foot" id="foot"></footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
