@@ -1,69 +1,25 @@
-# Time-machine run 52622245230 attempt 1: bio-test    memory
-finished 2026-12-29 21:57 UTC, code e132384
+# Time-machine run 52623182743: chain    RUNNING, 2026-12-29 22:05 UTC
 ```
-2.1.353 (Claude Code)
-texts: bio_doc2_v1.md 52794da5a25f, bio_doc_v1.md 6a805b0ee5ba, bio_event_v1.md 0a9ec0d74197, bio_label_v1.md dcba9da925b5, bio_name_v1.md 47f6f8f9b6f8, tm_system_v1.txt b7d205516c99
-tm-1.1.0: the ten test calls of addendum 2 (stand 2025-09-30; 201 companies)
-command line tool: 2.1.353 (Claude Code)
-help line: --effort <level> Effort level for the current session
-help line: --forward-subagent-text Forward subagent text and thinking
-switch names in the tool's program: MAX_THINKING_TOKENS yes, CLAUDE_CODE_DISABLE_THINKING yes
-set for haiku45 in the biotech arms: MAX_THINKING_TOKENS=0, CLAUDE_CODE_DISABLE_THINKING=1
-test N 1 (called): tokens in 820, out 84, thinking in the stream no, 2.0 s, valid
-test N 2 (called): tokens in 820, out 81, thinking in the stream no, 2.2 s, valid
-test N 3 (called): tokens in 821, out 85, thinking in the stream no, 2.0 s, valid
-test N 4 (called): tokens in 824, out 87, thinking in the stream no, 2.0 s, valid
-test N 5 (called): tokens in 820, out 97, thinking in the stream no, 2.5 s, valid
-arm N, haiku45: mean tokens a call in 821, out 87
-test B1 1 (called): tokens in 8742, out 382, thinking in the stream no, 5.1 s, valid
-test B1 2 (called): tokens in 9037, out 382, thinking in the stream no, 4.7 s, valid
-test B1 3 (called): tokens in 8952, out 338, thinking in the stream no, 4.5 s, valid
-test B1 4 (called): tokens in 9679, out 381, thinking in the stream no, 4.8 s, valid
-test B1 5 (called): tokens in 8360, out 317, thinking in the stream no, 4.0 s, valid
-arm B1, haiku45: mean tokens a call in 8954, out 360
+progress: 196 company files ready, 0 without a file; calls start
+progress: calls 20, valid 20, failed 0, tokens in 16399 out 1691, minute 0
+progress: calls 40, valid 40, failed 0, tokens in 32801 out 3420, minute 0
+progress: calls 60, valid 60, failed 0, tokens in 49234 out 5177, minute 1
+progress: calls 80, valid 80, failed 0, tokens in 65638 out 6864, minute 1
+progress: calls 100, valid 100, failed 0, tokens in 82062 out 8506, minute 1
+progress: calls 120, valid 120, failed 0, tokens in 98483 out 10284, minute 1
+progress: calls 140, valid 140, failed 0, tokens in 114890 out 12055, minute 1
+progress: calls 160, valid 160, failed 0, tokens in 131307 out 13749, minute 2
+progress: calls 180, valid 180, failed 0, tokens in 147741 out 15457, minute 2
 
-ESTIMATE of the whole run (calls x tokens a call):
-| arm | reader | calls | in a call | out a call | tokens |
-|---|---|---|---|---|---|
-| N | haiku45 | 201 | 821 | 87 | 182508 |
-| N | opus46 | 150 | 821 | 87 | 136200 |
-| N | sonnet55 | 150 | 821 | 87 | 136200 |
-| B1 | haiku45 | 156 | 8954 | 360 | 1452984 |
-| E | haiku45 | 70 | 821 | 87 | 63560 |
-| E | opus46 | 70 | 821 | 87 | 63560 |
-| B2 | opus46 | 70 | 8954 | 360 | 651980 |
-| L | sonnet55 | 70 | 6500 | 0 | 455000 |
-by model: haiku45 1.70M; opus46 0.85M; sonnet55 0.59M
-total 3.14M tokens; the cap told to the user 4-6M: WITHIN the cap
-V taken as 70 (45% of the companies with a file) until B1 has run
-E uses N's tokens a call, B2 uses B1's, L 6500 a call (in and out together); opus46 and sonnet55 in arm N use haiku45's N tokens a call (not measured: opus46 runs at effort medium and may think)
-no return was opened by this step
-```
-log tail:
-```
-test N 5 (called): tokens in 820, out 97, thinking in the stream no, 2.5 s, valid
-arm N, haiku45: mean tokens a call in 821, out 87
-test B1 1 (called): tokens in 8742, out 382, thinking in the stream no, 5.1 s, valid
-test B1 2 (called): tokens in 9037, out 382, thinking in the stream no, 4.7 s, valid
-test B1 3 (called): tokens in 8952, out 338, thinking in the stream no, 4.5 s, valid
-test B1 4 (called): tokens in 9679, out 381, thinking in the stream no, 4.8 s, valid
-test B1 5 (called): tokens in 8360, out 317, thinking in the stream no, 4.0 s, valid
-arm B1, haiku45: mean tokens a call in 8954, out 360
-
-ESTIMATE of the whole run (calls x tokens a call):
-| arm | reader | calls | in a call | out a call | tokens |
-|---|---|---|---|---|---|
-| N | haiku45 | 201 | 821 | 87 | 182508 |
-| N | opus46 | 150 | 821 | 87 | 136200 |
-| N | sonnet55 | 150 | 821 | 87 | 136200 |
-| B1 | haiku45 | 156 | 8954 | 360 | 1452984 |
-| E | haiku45 | 70 | 821 | 87 | 63560 |
-| E | opus46 | 70 | 821 | 87 | 63560 |
-| B2 | opus46 | 70 | 8954 | 360 | 651980 |
-| L | sonnet55 | 70 | 6500 | 0 | 455000 |
-by model: haiku45 1.70M; opus46 0.85M; sonnet55 0.59M
-total 3.14M tokens; the cap told to the user 4-6M: WITHIN the cap
-V taken as 70 (45% of the companies with a file) until B1 has run
-E uses N's tokens a call, B2 uses B1's, L 6500 a call (in and out together); opus46 and sonnet55 in arm N use haiku45's N tokens a call (not measured: opus46 runs at effort medium and may think)
-no return was opened by this step
+=== bname:haiku45 ===
+tm-1.1.0: biotech arm N, reader haiku45 (claude-haiku-4-5-20251001), stand 2025-09-30, thinking switch off
+companies of this arm and reader: 201, done before this run: 5
+company files of this run: 196; without a file: {}
+calls 196 (replies with thinking in the stream: 0), valid replies stored 196, failed after 3 tries: 0
+invalid replies by reason: {}
+tokens in 160867, out 16822
+still to do (run the step again): 0
+progress: 150 company files ready, 0 without a file; calls start
+progress: calls 20, valid 20, failed 0, tokens in 16297 out 1774, minute 0
+progress: calls 40, valid 40, failed 0, tokens in 32597 out 3583, minute 1
 ```
