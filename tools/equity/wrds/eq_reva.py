@@ -67,8 +67,8 @@ MAKERS = [("ref_", "eq_ref_pull_v1 (eq_ref.pull)"),
           ("rc_", "eq_recall_pull_v1 .. v3 (eq_recall.pull)"),
           ("rev_", "eq_rev_pull_v1 (eq_rev.pull)")]
 LIMITS = ("Limits: accounts are Compustat figures as restated today, dated by the announcement date (P6); 13F shows "
-          "US-listed long positions at quarter-ends; firm-wide filers (Davis) and a book of about 900 names "
-          "(Gotham) show the firm, not one manager's choices; record rule v4 chose these investors with sight of "
+          "US-listed long positions at quarter-ends; a firm-wide filer or a book of hundreds of names shows the "
+          "firm, not one manager's choices; record rule v4 chose these investors with sight of "
           "their 2011-2025 holdings records (A22 item 1); places against same-size sector peers remove sector and "
           "size, not style. Printed for the added group only (A22 item 4): profile and industries, never pooled.")
 
@@ -229,7 +229,7 @@ def investor_lines(B, inv, out):
     name = inv["name"]
     ev, cov = B["ev"], B["cov"]
     out("\n" + "=" * 110)
-    out("## %s  [%s; group %s]" % (name, inv.get("note") or "-", GROUP))
+    out("## %s  [%s; group %s]" % (name, inv.get("note") or "-", inv.get("group") or GROUP))
     d, pset, counts = R.investor_events(ev, name)
     dprof_all = d[d[R.SETCOL[pset]]]
     dprof = dprof_all[dprof_all.has_m]

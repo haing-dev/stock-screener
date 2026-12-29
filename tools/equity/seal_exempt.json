@@ -458,7 +458,7 @@
   {
    "registered_job": "added_purchase_profile",
    "module": "eq_reva",
-   "code_sha256": "c28e36b329dc5f7396476cee596d1d324f00fc216c722814bc08d302660c3d9b",
+   "code_sha256": "7be18426c7d50ff56a2e63a27b138ed4850822ee957209669e5b61823f87d831",
    "imports_exempt": {
     "eq_rev": {
      "code_sha256": "dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6",
