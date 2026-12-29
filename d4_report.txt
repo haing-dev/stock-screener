@@ -1,0 +1,420 @@
+Positions gate on the rebuilt files (deciding): PASS
+positions x volatility 2024-01..2026-09 against the PC export: 1551 market-months (only in the export 0, only in this run 0)
+  book  non-zero 1548 | largest difference 0.0016 | over 0.002: 0 | same sign 1547 (99.94%) | PASS
+  trend non-zero 1530 | largest difference 0.0004 | over 0.002: 0 | same sign 1530 (100.00%) | PASS
+  carry non-zero  886 | largest difference 0.0002 | over 0.002: 0 | same sign 886 (100.00%) | PASS
+  value non-zero  483 | largest difference 0.0003 | over 0.002: 0 | same sign 483 (100.00%) | PASS
+  econ  non-zero 1452 | largest difference 0.0015 | over 0.002: 0 | same sign 1432 (98.62%) | PASS
+reported only, not gated (the 14 stock markets on the licensed MSCI path in the PC export): 462 market-months
+  book  non-zero  462 | largest difference 0.0046 | over 0.002: 55 | same sign 95.89%
+  trend non-zero  462 | largest difference 0.0046 | over 0.002: 56 | same sign 93.72%
+  carry non-zero    0 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  value non-zero  231 | largest difference 0.0003 | over 0.002: 0 | same sign 100.00%
+  econ  non-zero  447 | largest difference 0.0011 | over 0.002: 0 | same sign 96.87%
+book monthly net return 2011-01..2026-09 vs series.csv book: months 189, missing 0, correlation 0.99586 (needs >= 0.99) | PASS
+GATE CONTINUITY: PASS
+D4 positions gate on the fresh downloads alone (the method before D4, D3 as registered; REPORTED, never deciding; decision month it would take 2026-11):
+positions x volatility 2024-01..2026-09 against the PC export: 1551 market-months (only in the export 0, only in this run 0)
+  book  non-zero 1548 | largest difference 0.0016 | over 0.002: 0 | same sign 1547 (99.94%) | PASS
+  trend non-zero 1530 | largest difference 0.0004 | over 0.002: 0 | same sign 1530 (100.00%) | PASS
+  carry non-zero  886 | largest difference 0.0002 | over 0.002: 0 | same sign 886 (100.00%) | PASS
+  value non-zero  483 | largest difference 0.0003 | over 0.002: 0 | same sign 483 (100.00%) | PASS
+  econ  non-zero 1452 | largest difference 0.0015 | over 0.002: 0 | same sign 1432 (98.62%) | PASS
+reported only, not gated (the 14 stock markets on the licensed MSCI path in the PC export): 462 market-months
+  book  non-zero  462 | largest difference 0.0046 | over 0.002: 55 | same sign 95.89%
+  trend non-zero  462 | largest difference 0.0046 | over 0.002: 56 | same sign 93.72%
+  carry non-zero    0 | largest difference 0.0000 | over 0.002: 0 | same sign 100.00%
+  value non-zero  231 | largest difference 0.0003 | over 0.002: 0 | same sign 100.00%
+  econ  non-zero  447 | largest difference 0.0011 | over 0.002: 0 | same sign 96.87%
+book monthly net return 2011-01..2026-09 vs series.csv book: months 189, missing 0, correlation 0.99586 (needs >= 0.99) | PASS
+GATE CONTINUITY: PASS
+Old beside new, per line (earning month: method before D4 = fresh downloads alone with D3 as registered / D4 = rebuilt files):
+  2026-10: book -2.3551% / -2.3551%; base -2.7501% / -2.7501%; trend -4.7215% / -4.7215%; carry +1.4494% / +1.4494%; econ -2.8603% / -2.8603%; value +5.6019% / +5.6019%; c2r1 +0.0000% / +0.0000%; c3r2 -1.6145% / -1.6145%; c4r1 -0.0039% / -0.0039%; c4r5 -0.0741% / -0.0741%; spx -1.2661% / -1.2661%; cash +0.3600% / +0.3600%; risk -4.1286% / -4.1286%; risk2 -3.9990% / -3.9990%
+  2026-11: book +0.9984% / +1.1340%; base +0.4265% / +0.4894%; trend +1.2055% / +1.4494%; carry -0.0643% / -0.0643%; econ -0.0324% / -0.1487%; value +0.5972% / +0.5972%; c2r1 +0.0000% / +0.0000%; c3r2 -1.8167% / -1.8167%; c4r1 -1.3109% / -1.3109%; c4r5 +0.0000% / +0.0000%; spx -3.3603% / -3.3603%; cash +0.3433% / +0.3433%; risk +1.3144% / +1.4675%; risk2 +1.1227% / +1.2744%
+## Price store (data entry D4, gm_store-1.0.1)
+store commit read: 624f2ac78d0bd793cd2db63234b48c9676023fde | manifest sha256 52d300492355dcb7cdee96faea0ac1951fc75a09f639bb14948e85f125266e70
+months up to 2026-09 from the store only; later months: kind F (16 front futures) from the daily file's last close of the month, else the monthly bar; kind B (62) from the monthly bar x k
+values to store this run (settled months the store does not hold): 0
+k (kind B, where |k - 1| > 1e-06; range of store / fresh over the common months of the six-month window):
+  Y_EWA.csv k 1.01860658 at 2026-11, range 1.01860657..1.01860664
+  Y_EWC.csv k 1.00807536 at 2026-11, range 1.00807534..1.00807537
+  Y_EWH.csv k 1.00407936 at 2026-11, range 1.00407932..1.00407940
+  Y_EWJ.csv k 1.00405761 at 2026-11, range 1.00405755..1.00405761
+  Y_EWQ.csv k 1.00684567 at 2026-11, range 1.00684567..1.00684575
+  Y_EWT.csv k 1.10191754 at 2026-11, range 1.10191746..1.10191754
+  Y_EWU.csv k 1.01169367 at 2026-11, range 1.01169367..1.01169371
+  Y_EWW.csv k 1.01681550 at 2026-11, range 1.01681543..1.01681550
+  Y_EWY.csv k 1.13033682 at 2026-11, range 1.13033676..1.13033685
+  Y_EWZ.csv k 1.03357471 at 2026-11, range 1.03357465..1.03357473
+  Y_EZU.csv k 1.00056339 at 2026-11, range 1.00056335..1.00056345
+  Y_FXI.csv k 1.01896206 at 2026-11, range 1.01896201..1.01896209
+  Y_IWM.csv k 1.00405595 at 2026-11, range 1.00405588..1.00405596
+  Y_MCHI.csv k 1.01333216 at 2026-11, range 1.01333215..1.01333222
+  Y_QQQ.csv k 1.00174521 at 2026-11, range 1.00174515..1.00174521
+  Y_SPY.csv k 1.00326030 at 2026-11, range 1.00326030..1.00326032
+kind F daily files (match with the store up to 2026-09, needs 95% within 0.5%):
+  Y_BZ_F.csv 100.0% over 197 months -> daily close used | new months 2026-12
+  Y_CL_F.csv 100.0% over 268 months -> daily close used | new months 2026-12
+  Y_CT_F.csv 100.0% over 321 months -> daily close used | new months 2026-12
+  Y_GC_F.csv 100.0% over 268 months -> daily close used | new months 2026-12
+  Y_HG_F.csv 100.0% over 268 months -> daily close used | new months 2026-12
+  Y_HO_F.csv 100.0% over 267 months -> daily close used | new months 2026-12
+  Y_KC_F.csv 100.0% over 275 months -> daily close used | new months 2026-12
+  Y_LE_F.csv 100.0% over 262 months -> daily close used | new months 2026-12
+  Y_NG_F.csv 100.0% over 268 months -> daily close used | new months 2026-12
+  Y_PL_F.csv 100.0% over 285 months -> daily close used | new months 2026-12
+  Y_RB_F.csv 100.0% over 266 months -> daily close used | new months 2026-12
+  Y_SB_F.csv 100.0% over 273 months -> daily close used | new months 2026-12
+  Y_SI_F.csv 100.0% over 268 months -> daily close used | new months 2026-12
+  Y_ZC_F.csv 100.0% over 269 months -> daily close used | new months 2026-12
+  Y_ZS_F.csv 100.0% over 267 months -> daily close used | new months 2026-12
+  Y_ZW_F.csv 100.0% over 269 months -> daily close used | new months 2026-12
+files named (no fresh month, missing or unreadable fresh file): none
+settled months still without a value (open; stored by the first later run that has one): none
+kind F months used in this run but not stored until their daily file reaches the next month's first trading day (open; data entry D5 item 8): none
+fresh download against the store, months up to 2026-09 (value where the store has none / none where the store has one / more than 0.5% away):
+  Y_EWA.csv 0 / 0 / 367
+  Y_EWC.csv 0 / 0 / 367
+  Y_EWQ.csv 0 / 0 / 367
+  Y_EWT.csv 0 / 0 / 316
+  Y_EWU.csv 0 / 0 / 367
+  Y_EWW.csv 0 / 0 / 367
+  Y_EWY.csv 0 / 0 / 317
+  Y_EWZ.csv 0 / 0 / 315
+  Y_FXI.csv 0 / 0 / 264
+  Y_MCHI.csv 0 / 0 / 187
+Y files not among the 78, read as fetched (198): research/Y_6A_F.csv, research/Y_6B_F.csv, research/Y_6C_F.csv, research/Y_6E_F.csv, research/Y_6J_F.csv, research/Y_6M_F.csv, research/Y_6N_F.csv, research/Y_6S_F.csv, research/Y_ACWI.csv, research/Y_ACWX.csv, research/Y_AGG.csv, research/Y_ARGT.csv, research/Y_ARS_X.csv, research/Y_ASEA.csv, research/Y_BIL.csv, research/Y_BIZD.csv, research/Y_BKLN.csv, research/Y_BND.csv, research/Y_BNDX.csv, research/Y_BTAL.csv, research/Y_BTC_USD.csv, research/Y_BWX.csv, research/Y_CC_F.csv, research/Y_CEW.csv, research/Y_COPX.csv, research/Y_CTA.csv, research/Y_DBA.csv, research/Y_DBB.csv, research/Y_DBC.csv, research/Y_DBE.csv, research/Y_DBMF.csv, research/Y_DBO.csv, research/Y_DXJ.csv, research/Y_DX_Y_NYB.csv, research/Y_ECH.csv, research/Y_EDEN.csv, research/Y_EDV.csv, research/Y_EEM.csv, research/Y_EFA.csv, research/Y_EIDO.csv, research/Y_EIS.csv, research/Y_EMB.csv, research/Y_EMLC.csv, research/Y_EMXC.csv, research/Y_ENOR.csv, research/Y_ENZL.csv, research/Y_EPHE.csv, research/Y_EPI.csv, research/Y_EPU.csv, research/Y_ES_F.csv, research/Y_EWD.csv, research/Y_EWI.csv, research/Y_EWK.csv, research/Y_EWL.csv, research/Y_EWM.csv, research/Y_EWN.csv, research/Y_EWO.csv, research/Y_EWP.csv, research/Y_EWS.csv, research/Y_EWZS.csv, research/Y_FLBR.csv, research/Y_FLOT.csv, research/Y_FTSEMIB_MI.csv, research/Y_FXA.csv, research/Y_FXB.csv, research/Y_FXC.csv, research/Y_FXE.csv, research/Y_FXF.csv, research/Y_FXY.csv, research/Y_GDXJ.csv, research/Y_GSG.csv, research/Y_HE_F.csv, research/Y_HYG.csv, research/Y_IAU.csv, research/Y_IBB.csv, research/Y_IEF.csv, research/Y_IEI.csv, research/Y_ILF.csv, research/Y_IWD.csv, research/Y_IWF.csv, research/Y_JETS.csv, research/Y_JNK.csv, research/Y_KE_F.csv, research/Y_KMLM.csv, research/Y_KSA.csv, research/Y_KWEB.csv, research/Y_LIT.csv, research/Y_LQD.csv, research/Y_LTPZ.csv, research/Y_MBB.csv, research/Y_MDY.csv, research/Y_MTUM.csv, research/Y_NKD_F.csv, research/Y_NORW.csv, research/Y_NQ_F.csv, research/Y_OSEBX_OL.csv, research/Y_PA_F.csv, research/Y_PDBC.csv, research/Y_PSI20_LS.csv, research/Y_PSP.csv, research/Y_PSQ.csv, research/Y_QUAL.csv, research/Y_REMX.csv, research/Y_RSP.csv, research/Y_RTY_F.csv, research/Y_SCHP.csv, research/Y_SGOV.csv, research/Y_SH.csv, research/Y_SHV.csv, research/Y_SHY.csv, research/Y_SIL.csv, research/Y_SOXX.csv, research/Y_SPHB.csv, research/Y_SPLV.csv, research/Y_STIP.csv, research/Y_SVXY.csv, research/Y_TAIL.csv, research/Y_TBF.csv, research/Y_THD.csv, research/Y_TIP.csv, research/Y_TLH.csv, research/Y_TLT.csv, research/Y_TRY_X.csv, research/Y_TUR.csv, research/Y_UDN.csv, research/Y_URA.csv, research/Y_USMV.csv, research/Y_UUP.csv, research/Y_VGK.csv, research/Y_VIXY.csv, research/Y_VNM.csv, research/Y_VNQ.csv, research/Y_VTIP.csv, research/Y_VWO.csv, research/Y_VXX.csv, research/Y_XBI.csv, research/Y_XHB.csv, research/Y_XLF.csv, research/Y_XLK.csv, research/Y_XLY.csv, research/Y_XOP.csv, research/Y_YM_F.csv, research/Y_ZB_F.csv, research/Y_ZF_F.csv, research/Y_ZL_F.csv, research/Y_ZM_F.csv, research/Y_ZN_F.csv, research/Y_ZROZ.csv, research/Y_ZT_F.csv, research/Y__AEX.csv, research/Y__ATX.csv, research/Y__BFX.csv, research/Y__IBEX.csv, research/Y__IRX.csv, research/Y__MOVE.csv, research/Y__NZ50.csv, research/Y__OMX.csv, research/Y__OMXC25.csv, research/Y__SKEW.csv, research/Y__SSMI.csv, research/Y__TNX.csv, research/Y__TYX.csv, research/Y__VIX.csv, research/Y__VIX3M.csv, Y_DBC.csv, Y_DX_Y_NYB.csv, Y_FXE.csv, Y_FXF.csv, Y_FXY.csv, Y_GDX.csv, Y_HYG.csv, Y_IEF.csv, Y_IGV.csv, Y_ITA.csv, Y_ITB.csv, Y_IYR.csv, Y_IYT.csv, Y_KBE.csv, Y_KIE.csv, Y_KRE.csv, Y_SHY.csv, Y_SMH.csv, Y_SOXX.csv, Y_TIP.csv, Y_TLT.csv, Y_UUP.csv, Y_VIX.csv, Y_VOX.csv, Y_XBI.csv, Y_XLB.csv, Y_XLE.csv, Y_XLI.csv, Y_XLP.csv, Y_XLU.csv, Y_XLV.csv, Y_XLY.csv, Y_XME.csv, Y_XRT.csv
+sha256 of the fresh Y files (moved out of the raw folder):
+  Y_EWY.csv 2bcacbe6608ebc3bc91f949dd1a4221017311dcb9d02a7bbb11e9699139b5ddd
+  Y_GC_F.csv ea2f3051e972b3d119b44c95f3816a171e832ae2fb5de9242a6952b2f1d9572a
+  Y_GLD.csv 5101998ed6957b24fdd3cd6af5faca503cdd63dbf18bf05fa8ab36f776910d46
+  Y_SPY.csv 083f918e739d4c9ccfc0a17ec834a85729ce0d4fa52d96337aba4416168a0f01
+  research/Y_000001_SS.csv 74751026a6c8b9cd09b45599f9b3f115673430b63baf7ac931a02a55722444aa
+  research/Y_AUDUSD_X.csv 4267eb1473588fdf157e32338e78f63c9cc6f568e063e24b11766dde41a8b08b
+  research/Y_BNO.csv ef5a899d8714bbe0a6af6c077fc52e85c0f99e2e5c93427b527ea709e0f15bde
+  research/Y_BRL_X.csv 6ba732a550f54b007afa3c99d46a4f0b7a7c60ed887ca69075ca29fe74ae3093
+  research/Y_BZ_F.csv 86da870ba7d84f445918288c5d19e2ebf0c7b3e47ad4625708f70818e4352d80
+  research/Y_CAD_X.csv e6c954d6192753096d3cf49d11fe8a729d217ea126348f6d99c9a72367774bd5
+  research/Y_CHF_X.csv cdd44cf287f0e4e3383fb74c588bac06f471433112ef2fd35a1b7f140e9ab5f7
+  research/Y_CL_F.csv 9fbcf3f55d7ae3b3767df22e20a241d457ab3127cadfa0963fad949f7a6b2752
+  research/Y_CNY_X.csv b58d0c9e1b192067e2417d8edea35b914bd6c98f7948bad5c6f5ff13196b880a
+  research/Y_CORN.csv 479b825c850c9c564f2f58dc799c6aa3d5c7f8d22de4f820d70db90ca4e45868
+  research/Y_CPER.csv 5c572575e996324f49dabd6ab3e7762e2cdb06a8f43cad10b99f70e7bde8a095
+  research/Y_CT_F.csv 91b70184e1446b85aa132044eecc077d669601d8c928b402aaecaa0f696497e6
+  research/Y_EURUSD_X.csv 6e19790e510831648a8fee75b0b30180b96de55aa30df9b0bb4d341a22aee9f2
+  research/Y_EWA.csv 5a37bafee5b044c52c7eacc346834b0c4eb008b5629a9648614e6ee768f66877
+  research/Y_EWC.csv 9e3224faf19e0ab6383a88613d0e993a9301006fca82bd6582e7959da47b40e1
+  research/Y_EWG.csv 6841d5221f9b83872813bca5cc355c28586928ff873d9e65f54576feadc10163
+  research/Y_EWH.csv 5dbfb47bb16d7cf728fd2e0837b18ab8603ea73616cd8f6c117a4f695284a339
+  research/Y_EWJ.csv ceeee064a6c52902a31b9cd9435bd815ab75dd36b5f4fab4b2f4aabd85a48723
+  research/Y_EWQ.csv 723a2879e6fb56ad42c29f039a4eb97ad40010e5b21b5815641956505702318a
+  research/Y_EWT.csv 857e443f0dd9b07b8c73b1737aee154e7f77d5fb30e1490d5d7624b3ba9e1829
+  research/Y_EWU.csv 1f6fa46b4ee2610a8e9d5e5c2e4eef4ee421adb023fdd2c04c9858d3d68cf7a0
+  research/Y_EWW.csv b56306b70d52f795324d5f685401ff2e3680d885baef83ff1dc7bf47d922d783
+  research/Y_EWY.csv 1beac955cdff075d0e5eeb198eccd629e43dd53e336e85c875c6af900b11acc2
+  research/Y_EWZ.csv 60bf777fad5423641f45e61b9150d939fe7db9d45a00755564c7f1ab8a25f42b
+  research/Y_EZA.csv 0afda7e875e6150bd8435df743f001bfc4484be1cb8d445cb11a3089bdf56d80
+  research/Y_EZU.csv e1d1c1dbc2ef59769423a167ab92d218e88df6825d6392dc631565c4ab3055c9
+  research/Y_FXI.csv 5e0762384d6c266b9b638fbc979cfea857713650c4596f8f62f3f5e61c790a70
+  research/Y_GBPUSD_X.csv ac55f83645ebb5fd428cfb52c8254b04703dfb23788c4b41eb4af641663698a0
+  research/Y_GC_F.csv ef34d4483c4a7571c6c7de715a3f1c8f7e886e17b984b0081f58b85e9bbc6c38
+  research/Y_GLD.csv 37c0ea091c326d151cb7ef59e7baedbdfd9da6e2ea2783cd73b9969d14c4ef14
+  research/Y_HG_F.csv 416f9cddd2415f0fc0df292b8b76ad92d5eb473fdee494fd10eb54531de96c00
+  research/Y_HO_F.csv 8f3f3d7120db9fcad700e3d502f5805f32961bee1693da4ce0b6d9ba4b01c465
+  research/Y_INDA.csv a65d525c529e5352a75325392830895e416c533ac0d2719c637898b2297c8e21
+  research/Y_INR_X.csv 6e3f4cb0c2338f1dac32b905be9daa6910efb6f3f5f71652d6ed161e15243047
+  research/Y_IWM.csv 0bcdada601488b8774c75ac354b50346e9beda156d560cdb463d1690bfa8278f
+  research/Y_JPY_X.csv ed37234d5bf05d619979c21298824239fa2692d46d3bce55d25ed8c9149d2880
+  research/Y_KC_F.csv 8d3c804dca47909b6733761d3290b7a99b9951ce0c1c7e40ed0c2595a90464a4
+  research/Y_KRW_X.csv 37b61795a6885d1e9d15ac336de210e8c6a5e3113e48241327d62d9f31945849
+  research/Y_LE_F.csv 02d2c61c54307525e7dbbc1517bbc6690d040e29f10a41bceb6bf05a3df1a559
+  research/Y_MCHI.csv 1f46fa4d7468242bd888c7dace4d0e783b6fd6ecb8056a0aafd91e24bc8e0090
+  research/Y_MXN_X.csv 701bda8f59d0b9b5f783ea4ddcd2a50bbfc5539a0bb801a1cfb346dd5620d2b3
+  research/Y_NG_F.csv d5f47868a603d56432f33a0c62615a2f2fe6ead6567f2b815836acfce07ddefa
+  research/Y_NOKUSD_X.csv de16dc4b3b6747ea39af35ec9286ebc97ccec92e0e39a6acde9900f352047466
+  research/Y_NZDUSD_X.csv 70fdf2c41974866b764e712cd830ad51ad5a4f63f19d442ed066ee0700a47821
+  research/Y_PL_F.csv b3407004c722e694f11fc025e332544e7f0c4b6a37d23a0c4fb58c737e8806ab
+  research/Y_PPLT.csv 397a4c79d64e1e0abd036cdfb4bb94204f860a6d16226505b1f2689745d40c49
+  research/Y_QQQ.csv 735c5527be273dcf7a3dfbad523fadb5eb74307a79c9e2578413c2366dc81068
+  research/Y_RB_F.csv 850a10869d6cce602142f25dccc93704c2033d3b43583a061ccef057d4758103
+  research/Y_SB_F.csv bf5d317ce2ffdf35d28d7480d063e0e89f0114486fd32befa09737876adf5433
+  research/Y_SEKUSD_X.csv 707767063969c5338f1ac99ec56b4da6ce9d92f3711e4f3bc3b3cb53ff6ceb7a
+  research/Y_SI_F.csv f166cfd962a4caccf20c9febb8ad37216f5420bcc1946627e0d1e9fe2bc78351
+  research/Y_SLV.csv 58659c25adceea83351cef5fadcd3df48c13042ce6ed34db9ac8a94a8c0d33b2
+  research/Y_UNG.csv 732afcca81c875adfdd0e72f1701d39feb0d21b41c0445bee7678d891fc92e44
+  research/Y_USO.csv 90be02664dbd70738a0550e59dc0c187dcd2c80afec12740461523f3c993724b
+  research/Y_WEAT.csv 1d007ccff860bd5718e9e80afd71a0fee3f6efe9e0336a78d0e82ab1f719c381
+  research/Y_ZAR_X.csv f410f376ba5daab4923533d827592ff01b83bd97d02b88d30307ff2c128c526d
+  research/Y_ZC_F.csv bf111ba896c73988987996a8f34146a0aee2ca2b200192cf91205edad9139d1d
+  research/Y_ZS_F.csv e5d93ab1059e1c88110b979ee3ba850c1c6bebdafd3180ac85d671ac298d2ec5
+  research/Y_ZW_F.csv e58f42afbfddafcfca41f070b7b4a5935142d5257984e84fc9c3b0a8dbde0f17
+  research/Y__AXJO.csv 6ac8b63b209a16cb5665958b22601bd1acc6490f056818701f97068f81b66c61
+  research/Y__BSESN.csv 3adc7e6492def9218012a4c186982851ea745789ec565b44cd93336b0cd13063
+  research/Y__BVSP.csv 59b4ab6ded8a23b3f28684fea248e34242586c84131134bf890688822e578e77
+  research/Y__FCHI.csv 2d1e0ba13c9d1540b39fd6444e01c1e8398fc983b731d3967baf270ef2770ddf
+  research/Y__FTSE.csv 4a7fd07d5fc47f9f8e9302426d2a82bb0851a9289eeabcefbf5b730aa2c7c1d1
+  research/Y__GDAXI.csv 0c14e7868c67d819644b60fb56128489047b52ed58630d95802db85c7e935fbb
+  research/Y__GSPC.csv 0a9e60865c9d750f88bf8b58d3d2114edaa89ab4d29bcd172662dbaa6751e7f5
+  research/Y__GSPTSE.csv f7cf09a806c492008ca20d1906b1052a3c2279933a06e1bee46baedc76ba206a
+  research/Y__HSI.csv 13e13013c89ef9af244762f3b60759f41a20f2276f956db8d74947d0a59c7d4f
+  research/Y__IXIC.csv 047b5a9b7dcceac2b11527569e4bd364d9bb2193a2c15f7bc27594aebdaa7a50
+  research/Y__JN0U_JO.csv 50feb554379667b8f8f9ad23a71e84c4105a16be06bf0e164dcc852432001dd3
+  research/Y__KS11.csv e39d4adc4157440d829ec57c527897171a3709050b197f5569432c93f5d92956
+  research/Y__MXX.csv 06766065f4f24066132e0bdda229b9ef3539bff0dbcc316db5ebc787ff667e74
+  research/Y__N225.csv 5bb51666113314fcc72374af9beeedd6af346b58f47d11afd8731d55f87c374e
+  research/Y__NSEI.csv 4c44021a732c744ea530647670a046b1b42a8b6f6ad8c23aa545f14a02591656
+  research/Y__RUT.csv 7fe6c5c958cad1dcd0bcaf449582ad351b2be1ae3a37fda5ca7f778a7d854f30
+  research/Y__STOXX50E.csv 995fa350e4915eb955ecefe876eb2e84602d6fb2325941fdb081fb9cecc68dc7
+  research/Y__TWII.csv 2c60d0d82a89e596bc15713a21ccc7a179d1639ebcd92ef5b6dd73b45ac8e11b
+sha256 of the daily D files (read as fetched):
+  research/D_000001_SS.csv 6e89a3d2f764da44bef008cc967543fde3e08de2a2d1a5cd41b6139f4a1ed4ac
+  research/D_BZ_F.csv a5fb08e63fc0f9f0f484cc48308232c9e215fdedda44605d18b31faa41e1af49
+  research/D_CL_F.csv 6f87ed8b3b84704bff2bf0f1cec9aba77dd3357f999168f1f1d7c64947127a93
+  research/D_CT_F.csv 7cd72cd3a4108f06e63ec80ce22f4cb2e198739bdf411eb3244830aeba5d43e5
+  research/D_DX_Y_NYB.csv 9a893b9fb1b9847e5dba8ac7990fca5ae802cbc7c41a439a8c4664a1862df6d9
+  research/D_EWA.csv 9d006ac730ecb9339b6519bb443fb0b4567d067cf6147ebfa3c984af9e1c7b19
+  research/D_EWC.csv f1137f38b251a19a7c017a76b2ccf4d8b39e6e8362589ca84c891b3f937f2d28
+  research/D_EWG.csv 359d486e9b884acd38cc62a24f5ce825ab79768e0c3b2a767a6c5aea669d2d66
+  research/D_EWH.csv d4c8674510a66556a01bc2fa185480d4cf9c355c7a08e4aed6449a9811a34b06
+  research/D_EWJ.csv 3de7b7c803a784e9d7d5da3c23fe8bfa59c18b7a066073b0af03af61e78b4593
+  research/D_EWQ.csv ce6c39365a2ffd2e7c28e39a0f1ce55812db84cd64cfeb372e9d2d6e5fc71475
+  research/D_EWT.csv a8f5329e03ec88dba99542acce18512d465509cba4ee11142c4554e730989881
+  research/D_EWU.csv be62a060c61427927aec56258b35bb13c9b1bc0f38a050686e99ca46ce727ac8
+  research/D_EWW.csv 02cd7fe00c3d7ec0f08084c2acb91794f54d5cfd338549a6b82d283ed3d9f792
+  research/D_EWY.csv 58c19064b38f297d08024d8b5fe5fae5b954199bb5b80dd34de49d5c47be6aa3
+  research/D_EWZ.csv b76f8b1c01db8457a082fff57c2e96a89cc970f28342c0a625cb579d14db73c9
+  research/D_EZA.csv 4a0b5aeeac0f6982bdcf6ef26a93417126bb155eceecec1464d9dbbd0fe32f06
+  research/D_EZU.csv e9c19b9ad8673d2ae7275fcc20acd7c5ef81ed0efbd4a73dd566309856f341ff
+  research/D_GC_F.csv 5ded760d12ef8fcc988e10fdf151e801e6bc7558c66ed2981998a002c46e1e64
+  research/D_GLD.csv ad106c703222b36c46af8439b6bb2b6c0f0a9e2ea980825dea0dd0e0cb58526c
+  research/D_HG_F.csv 1dd390873b5f91c7552d471c61699282a82d29b38ee05ee46b93328eba245d6d
+  research/D_HO_F.csv 79d09b7c583d1d5863d30a4a075cf4d752c4e480b7e2515867761e452e47acb6
+  research/D_HYG.csv 9aa4de104c3e32fd1bad85a9cc9e7a8845931e4006453cf19aa0292bd9f66c09
+  research/D_IEF.csv 4888f8771914a345e6126bcb6bb4468fa229ebf4cd164c18f5df13b33233d888
+  research/D_INDA.csv f23f54e2ea647051705b4ff1bb99b76bdebedb2167693970486e4793b15293ea
+  research/D_IWM.csv ff9f48c9e85c8ce5f39d65f2dd83a5cf714fcbf3a07b7e1978a2e558cb34c01e
+  research/D_KC_F.csv 25013b0a97517ce7891e8075ae8133919309364574e0808c3e70c176bab46447
+  research/D_LE_F.csv 27fa4537346aa57e47b9ddf869505f391e6af06e90e0925598604be1cd19b313
+  research/D_MCHI.csv ad00288fe135bf6b7b89aab3e355c45fdbce70f1aeaa4ce085fc54bb5e1d26b7
+  research/D_NG_F.csv e5b948f066e7f43e0ca50a0414e1d75c4c4ea0432201b88dae8506b756f2e7cd
+  research/D_PL_F.csv a4b62554df71e0fd8067dbbea7f65fafad60cb7da5df4ba418e932d17d5a7578
+  research/D_QQQ.csv ed24417f8fd7cf463b8c6e06cafeb05ac17c17ec5d5a95e5a881c1b929be4692
+  research/D_RB_F.csv 91a614fb8c0fcc0524e9d0ae6e8f763af97ceee46dd38832f41dcc4863ac50a5
+  research/D_SB_F.csv 707542860f7e8e1f25ce91cf0f86fc90d80f0be697bc2cc06d6e17146ee94909
+  research/D_SI_F.csv c3158114499884383ac0b13435acbd307065f5e6e591215db7c76beddb894154
+  research/D_SPY.csv 1d5231d56de4c3df826ad08bd369cc8ab97c53d08268712128abcd695f861976
+  research/D_TLT.csv 4a5920421fa62b0c83a0f383a50438f5549264d246d7be46ad3110260113fad2
+  research/D_ZC_F.csv efdd98c94b953b1da60543bd1cbb6111c306460d64dcd570a65a8d62aa4ffb6f
+  research/D_ZS_F.csv 957b0e050cfe82e2c6501e4c42e9cef1949fbe0501960b11adc8060af014f20b
+  research/D_ZW_F.csv 9a0aa592f8e371f385a921b9582dbcaedde8d5593d49986f06187f44f9a1332f
+  research/D__AXJO.csv 2282d806dcf287f3eafb4cd5283adaa259f24774ce77afdc7063ab2a1dbb7912
+  research/D__BSESN.csv 127017f1fb68e4734dc36e375415d2dd6de376d93e3b74872cd05ac2f31a94bf
+  research/D__BVSP.csv 95b21a4b2c58ad46e0bc19b8e22d18eb4b4ccab92beba1d5fbdb2aad3c5379fd
+  research/D__FCHI.csv 0da9f9a187923edad6fb643a9b0551a9a9d468af400809d2e54fabfaaf8a1c89
+  research/D__FTSE.csv fa1d503a66b292c53f98331c0ec9dbbe20987678760f77e184e934bc74af016d
+  research/D__GDAXI.csv 8bd87f2a355507b856ae98649406e9becb7879e49e279358c4ce13647ec7902b
+  research/D__GSPC.csv 9582a4e6bd90a50f0d63ff099e27d0123ecad7519a30086ad6ca4469cf1f0850
+  research/D__GSPTSE.csv 49dc5641cb1c8a24c6da124c6c0850b9a4f6580df8b6898b54849dddff628e1a
+  research/D__HSI.csv 5ebb6d281faac43f17e5b405015040616d7e5b7b5b686a2c3ca808f3609e5905
+  research/D__IXIC.csv 67ecf995d4e8d3de60cc7edd64c8ec641f17641e3e7dd9fbf1de7ed59bddaaf2
+  research/D__KS11.csv b7eb4eae064a6ca9a9fef0bac10cbe71c2ebf458a7dd3ee31e87fdfb7cac9b45
+  research/D__MXX.csv 6376ff123c58a1b4acd3c732746ce03e9540a8b5e8d7c8e66700aedc317dd6bb
+  research/D__N225.csv a8983b87c700b671d1f9d7efe732ce3d97838a911a4d3bfe803e06be0d2c61f5
+  research/D__RUT.csv 25d308bd58084f6db4d37246267e8407e09798ea6ed83f5d80f11d7080a1fba0
+  research/D__STOXX50E.csv 12494744cfc238e27de6000d42f8c7f7add1a81bb814b0e76a5a183b90863940
+  research/D__TWII.csv f6e743355302f0d2b5a842e79cc2238252669fbbf682c24e4eb8a96dc661f132
+  research/D__VIX.csv 6d353826b9b627d3d9514d4b1f1a2902f4e1667a3d17181c604f9bdfb834b663
+  research/D__VIX3M.csv 7da9fa908647d56c62dd4ddff7eb71631670d0883cc629a10528e8208ec5c539
+sha256 of the rebuilt files:
+  Y_EWY.csv e64caaede77d698fbe831c1db74f3c0e3c0e8a3d34f1d284358ab207a72b343d
+  Y_GC_F.csv fae99363c2c426569cfb30d1cdac3d823de887002e8eff7145707cbcafd3fcbb
+  Y_GLD.csv 6cbe76b8cfa9414183756586ff26f4aa614358c6a0ef4fb5cd0a1a468b3a8666
+  Y_SPY.csv 30219751c66b89f721f946f0e4825f0b8852ccc354f16b918dd005befb9a4df3
+  research/Y_000001_SS.csv c0903878ec5fb63c51b5d49dbc0f7a69d7b175189f6a18239a1cb039a6d2c728
+  research/Y_AUDUSD_X.csv 8d9bbef02e123079b3d5e4390613bab23f1fd68db1aeb25b4e4e23357da0147c
+  research/Y_BNO.csv 84f7ccf5c3aba0726e77d92663c227d3c13b381f719c1224eb28e2b93fee78e5
+  research/Y_BRL_X.csv 079fe9e695bdad1b0659f21d0914dd30dcb0e03b12790eb63cc7650dabdd00ed
+  research/Y_BZ_F.csv b6ce427486b6e40cca763ad4abc380440ca12829b53b2334fdce692b22c28707
+  research/Y_CAD_X.csv 83643630d96590fb7bc8d4915aac55e3addbef67e50fc4163697363118e261de
+  research/Y_CHF_X.csv 5fde351dccc0c44249e0756e91d16c0457ae588b34ab71334001077d1d1aeedb
+  research/Y_CL_F.csv 12815a0151739e35c3c108f9ac01123ff02909af6102a5daf02f8894d15f943b
+  research/Y_CNY_X.csv c22d5e594001861be83e70576cb6393392112975292de6763330a4c8f550c674
+  research/Y_CORN.csv af86552b5d38d20716a3b4f4b2aae2efdc2b1a92a75f5ee1173270080076c872
+  research/Y_CPER.csv 32f1942dfb50da2588f01b6d9cb32deb6650e945cefeef8a63c987d69a1bd855
+  research/Y_CT_F.csv 3f4520ea905ad2ddd31afaae93850678f61d0d2c5334e174fde45243f5d3acb2
+  research/Y_EURUSD_X.csv 04f693f01247db4bb17b1949ae4f7dc14af59a75a050bea9b5d4ec5803e2b0dc
+  research/Y_EWA.csv 3cbc0a0c0dfd36007d2fb461e4a68a3c6c6abeb9f454fde01a758391c957cc0d
+  research/Y_EWC.csv c10c73c41aca332841122ab81de17d987c31cc7f6ea30309f91f405c84716426
+  research/Y_EWG.csv be919f905b64383d01278114cda53bf0ee7985c4bf75fa9d9a13a169f43ba9b8
+  research/Y_EWH.csv 0589f94af7bd9d87bc3937a198e77995ea99d55fbbfd92c8900124e8a6cc12d0
+  research/Y_EWJ.csv 03e7e484c705e3444cc3941e1d9de426a46512bdcde9a896625432d9ac188b9a
+  research/Y_EWQ.csv c0f60d0145ac07a08f20bb445115343cc19c15d1ed178c2851c6a8b1ef007b8b
+  research/Y_EWT.csv 373b4792e327ae03091438de7cac81ca9f7725edafadee36084aff429dc512c9
+  research/Y_EWU.csv 653921170e3147dfae61ecabcd8eaef3bfd28e24769697948f73385f54d63853
+  research/Y_EWW.csv dd00a7ab2e5627b3bff5c00534c1d6fcf778f8ff2dc58edd54febc21e373adf2
+  research/Y_EWY.csv e64caaede77d698fbe831c1db74f3c0e3c0e8a3d34f1d284358ab207a72b343d
+  research/Y_EWZ.csv f4cce4f92bbbb5722ae713ab1ab979e65afa95d95e5b635b5b68b3266a4a2d3e
+  research/Y_EZA.csv 3eaf0e69d7fe3422946bf8ab76276013679bf19d5ee54bec43c45a16e18bc0a9
+  research/Y_EZU.csv 9a49271deb9dcfaf462dbb53bdcbba0bc9808cf8f07842fe601c66f6c38de347
+  research/Y_FXI.csv 3f245823cd783fb4499dbb697d943ae622347d95cf60b5a6b1c4769d02158170
+  research/Y_GBPUSD_X.csv 8d5811a7ae6a5773cbe45ebde5bdd291b008d4e09f8a6186f206c80dc78d8a53
+  research/Y_GC_F.csv fae99363c2c426569cfb30d1cdac3d823de887002e8eff7145707cbcafd3fcbb
+  research/Y_GLD.csv 6cbe76b8cfa9414183756586ff26f4aa614358c6a0ef4fb5cd0a1a468b3a8666
+  research/Y_HG_F.csv 27d49993ca84fd93b79e2ae8e2df78281a261dc892ad118576f7068842634b7f
+  research/Y_HO_F.csv e96c45ee88c48fadd114ef8355500b44c386e9e1bcb13a24e6c8829884c3e6de
+  research/Y_INDA.csv e41481f85e4d05f0e62b8e6d5c0bc40052f33b2ae0c234af65219f2121067a60
+  research/Y_INR_X.csv df74f37410d5e9d914116fc24d1b74ebd668ec3b5c6b3a498dbd2fc16ff89471
+  research/Y_IWM.csv 281fe253e45d5eb2bf90a4b8c4020c43a0f9b673b2dfe2a2c953c91e4a8362e5
+  research/Y_JPY_X.csv 4f724c7741bc57548cfe9cb04ff08be618c10bb329363d9fa65e49304f21ddff
+  research/Y_KC_F.csv 18bc19880711985b226021c2e07d7b49bb4355853fbaa140a682b2b07401efaf
+  research/Y_KRW_X.csv d44f90202d5f4c6f076e2a1071277f4e06ed33464f3e9f499c5e4a81395f455f
+  research/Y_LE_F.csv 6a8e3cc7285006099c32e203d2a3cb71e7e5487165e997d6cf81631cbe95a796
+  research/Y_MCHI.csv d6d639ae9ad56f330ad8dca8e167deaca4bbc568b2c8dfb277f0ecd6d8ace119
+  research/Y_MXN_X.csv b7a501e1924b09d859b9db5f24a38494e673b4af00d6255057cc2614e3121a10
+  research/Y_NG_F.csv d0382d2761438cd9ac31ea0e1d50b6cdc8b667e395ab95f9c44687d6f55ca1d9
+  research/Y_NOKUSD_X.csv 078684bfd4bd092155982ecee2344ca1c2cf4694072574fad0fe1548777ad4df
+  research/Y_NZDUSD_X.csv 4595ffba30e695cd9414afb02ac83dd2f64ded91ef07ae715c8fb3b26e752a40
+  research/Y_PL_F.csv 24074c9fefadc6ba212c84748cb07f37bb9e67515172a29ca8b0558cbacdfc93
+  research/Y_PPLT.csv 3e6b8dac77db941d762710631bb79b2554c4389c437a481fe55a32d9720db772
+  research/Y_QQQ.csv 29f1f3909133556469122abb3eb1b55b5a00c32e759328f8888bbf2bc8fb8ac1
+  research/Y_RB_F.csv e1c2760c88b5710edecac7f67d74c3295786bfc52456ab2b742ccf2dae226aa2
+  research/Y_SB_F.csv a6755cca541e89989e5bfd3c94c72e4c27485c66238a4c57d55cfb18ef5ba7bc
+  research/Y_SEKUSD_X.csv 3d8ebc777fd8ac193f642628b10bd33414f4ab75267ec66ac6e708ca787a323d
+  research/Y_SI_F.csv 7c992b2ec562b8e64155050c3a9cd031125de029c7cda6682daa28a502e2824c
+  research/Y_SLV.csv aaa1dc3b5070df4994810176d77f64a56e9867b75883079e68b63d926f8d58f6
+  research/Y_UNG.csv e9266f22004aec8bbbbaf5b63ad10afef68e8e42cbfee0d9ba6af958df1ac290
+  research/Y_USO.csv 9f056b4965855ab67eede747cc4fbac50b9766993bf519fdeb9c593d10f630c6
+  research/Y_WEAT.csv c24be6498c69e6b1a9451813a21b8adb2dad0107d0ab8cb74cd112b3a1a79fc3
+  research/Y_ZAR_X.csv b60b7415fc21fe14f72def3f8c3805a66d5dfcd210d8642d68db6c674f775ece
+  research/Y_ZC_F.csv 6ee21b38fc7edec5e83fa1364ff45d415ef37b4248c60fb717b44835f845678c
+  research/Y_ZS_F.csv 40d40d3df1c402f97db091fad4cca9ccc8b7d898d23384a93dde64a7745fc51b
+  research/Y_ZW_F.csv 8a1f725a6cfce3bb257fb10a32e814da926162080d38a6fcbac68915e9ee4b6c
+  research/Y__AXJO.csv c98fdcc45eabe0d30b162568cacda7f7ac8c94cabcc11410ebef4baf3aab4a07
+  research/Y__BSESN.csv 470117109f3315e5a26720085d3d8cb1103a4333db3ed9cc8b81012c8ef19665
+  research/Y__BVSP.csv 6124d6487e4cf8490dd4602d46c8f0b129abe97fbae043ec73bc9e1def6d18c7
+  research/Y__FCHI.csv a71c8e358b299d16a3bdf26b8a40169e0704afbd6a43c0b75bf87dbaf6ae0323
+  research/Y__FTSE.csv 9c95e6e6b511c030d906df779f6d5ea5938ac9b2b2c7ecc97d589a2c6b107e2d
+  research/Y__GDAXI.csv 309b7f8c596c66338fb45fb492e4b484bf6992f7a3c3f40fe0739f5aebe1c229
+  research/Y__GSPC.csv bc0b94e838ceb008a3d9482f1f0b6eac1704e9a0723d89b6cf94672c251a7dba
+  research/Y__GSPTSE.csv f68d69e9b52e83ec4520ee31d3de5d911b95788f49303336fc0196a550c5fa85
+  research/Y__HSI.csv 95623e5b32175983dbf79a6b5de33d6d067a8451803303eccc509de13c9e0ed8
+  research/Y__IXIC.csv d4c5e4d7a20142a10861c7d51f21fa36f98bc52de9d5a21d793d2adcec40a0e5
+  research/Y__JN0U_JO.csv c2675a89020870236cc1af6962eeb652a749cba2ab9a40e410dc3a496d2f007b
+  research/Y__KS11.csv 3398c1c28398db76c62a6f50d842ef36f486e343264bcde2f863d2b5824c18a9
+  research/Y__MXX.csv 21e10eefabec575f7eedc405345679b5f70dd8d318bac3f5c37cbf68240ea997
+  research/Y__N225.csv a3bd5fcc219743981b7b13308e66dba8653722feaea9eb3982347adeaf6ad087
+  research/Y__NSEI.csv 941dbba9100b3d43dd745b3cea2111142a6aa1c6d0a0e19e35e974dd5ad7b6d3
+  research/Y__RUT.csv b240d4c35bc85048a6e8b8487460f57dead253dbbc0c1bde5febc34f5e2aaebe
+  research/Y__STOXX50E.csv 04e2bd0a9085e28079bbffe660d7e3cc4fc1c450f0a7e73e14fb8df9695faa26
+  research/Y__TWII.csv 57613414be1344ec11246da5275505b96b23f78e78c732623640123c6e42bcff
+next months that start on a Sunday (a missing monthly futures bar is expected there): 2027-08, 2028-10, 2029-04, 2029-07
+running count of rule changes made after a result: 14
+## Daily sources (data entry D5, gm_sources-1.0.4)
+a month counts as checked when each daily series it reads holds a date on or after the first NYSE day of the next month; STALE = early and the last date is more than 14 days before the run (2026-12-29); dead = registered as ended (last date 2024-04-05), ignored
+live months: 2026-10 needs 2026-11-02; 2026-11 needs 2026-12-01
+series | file(s) | last date | 2026-10 | 2026-11 | markets
+DEXUSEU | DEXUSEU.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_de_dax, eq_eu_stoxx50, eq_fr_cac, fx_eur
+DEXJPUS | DEXJPUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_jp_nikkei, fx_jpy
+DEXUSUK | DEXUSUK.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_gb_ftse, fx_gbp
+DEXSZUS | DEXSZUS.csv | 2026-12-24 | COMPLETE | COMPLETE | fx_chf
+DEXUSAL | DEXUSAL.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_au_asx, fx_aud
+DEXUSNZ | DEXUSNZ.csv | 2026-12-24 | COMPLETE | COMPLETE | fx_nzd
+DEXCAUS | DEXCAUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_ca_tsx, fx_cad
+DEXSDUS | DEXSDUS.csv | 2026-12-24 | COMPLETE | COMPLETE | fx_sek
+DEXNOUS | DEXNOUS.csv | 2026-12-24 | COMPLETE | COMPLETE | fx_nok
+DEXMXUS | DEXMXUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_mx_ipc, fx_mxn
+DEXBZUS | DEXBZUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_br_ibov, fx_brl
+DEXKOUS | DEXKOUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_kr_kospi, fx_krw
+DEXSFUS | DEXSFUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_za, fx_zar
+DEXINUS | DEXINUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_in
+DEXCHUS | DEXCHUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_cn
+DEXTAUS | DEXTAUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_tw
+DEXHKUS | DEXHKUS.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_hk_hsi
+DGS2 | DGS2.csv | 2026-12-24 | COMPLETE | COMPLETE | bd_us_2y, sp_us_2s10s
+DGS5 | DGS5.csv | 2026-12-24 | COMPLETE | COMPLETE | bd_us_5y
+DGS10 | DGS10.csv | 2026-12-24 | COMPLETE | COMPLETE | bd_us_10y, sp_us_2s10s, sp_us_breakeven10
+DGS30 | DGS30.csv | 2026-12-24 | COMPLETE | COMPLETE | bd_us_30y
+DFII10 | DFII10.csv | 2026-12-24 | COMPLETE | COMPLETE | sp_us_breakeven10
+T10YIE | T10YIE.csv | 2026-12-28 | COMPLETE | COMPLETE | sp_us_breakeven10
+cb_daily AU 2 | cb_au_f2_hist.xls + cb_au_f2.csv | 2026-12-16 | COMPLETE | COMPLETE | st_au_2y
+cb_daily AU 10 | cb_au_f2_hist.xls + cb_au_f2.csv | 2026-12-16 | COMPLETE | COMPLETE | bd_au_10y
+cb_daily CA 2 | cb_ca_yields.csv | 2026-12-24 | COMPLETE | COMPLETE | st_ca_2y
+cb_daily CA 10 | cb_ca_yields.csv | 2026-12-24 | COMPLETE | COMPLETE | bd_ca_10y
+cb_daily DE 2 | cb_de_2y.csv | 2026-12-28 | COMPLETE | COMPLETE | sp_de_2s10s, st_de_2y
+cb_daily DE 10 | cb_de_10y.csv | 2026-12-28 | COMPLETE | COMPLETE | bd_de_10y, sp_de_2s10s
+cb_daily GB 5 | cb_gb_yields.csv | 2026-12-17 | COMPLETE | COMPLETE | st_gb_5y
+cb_daily GB 10 | cb_gb_yields.csv | 2026-12-17 | COMPLETE | COMPLETE | bd_gb_10y
+cb_daily JP 2 | cb_jp_jgb_all.csv + cb_jp_jgb_recent.csv | 2026-12-25 | COMPLETE | COMPLETE | st_jp_2y
+cb_daily JP 10 | cb_jp_jgb_all.csv + cb_jp_jgb_recent.csv | 2026-12-25 | COMPLETE | COMPLETE | bd_jp_10y
+eia_rb1 | eia_rb1.xls | 2024-04-05 | DEAD | DEAD | cm_gasoline
+eia_rb2 | eia_rb2.xls | 2024-04-05 | DEAD | DEAD | cm_gasoline
+eia_rb3 | eia_rb3.xls | 2024-04-05 | DEAD | DEAD | cm_gasoline
+eia_rb4 | eia_rb4.xls | 2024-04-05 | DEAD | DEAD | cm_gasoline
+eia_ho1 | eia_ho1.xls | 2024-04-05 | DEAD | DEAD | cm_heatoil
+eia_ho2 | eia_ho2.xls | 2024-04-05 | DEAD | DEAD | cm_heatoil
+eia_ho3 | eia_ho3.xls | 2024-04-05 | DEAD | DEAD | cm_heatoil
+eia_ho4 | eia_ho4.xls | 2024-04-05 | DEAD | DEAD | cm_heatoil
+eia_ng1 | eia_ng1.xls | 2024-04-05 | DEAD | DEAD | cm_natgas
+eia_ng2 | eia_ng2.xls | 2024-04-05 | DEAD | DEAD | cm_natgas
+eia_ng3 | eia_ng3.xls | 2024-04-05 | DEAD | DEAD | cm_natgas
+eia_ng4 | eia_ng4.xls | 2024-04-05 | DEAD | DEAD | cm_natgas
+eia_cl1 | eia_cl1.xls | 2024-04-05 | DEAD | DEAD | cm_wti
+eia_cl2 | eia_cl2.xls | 2024-04-05 | DEAD | DEAD | cm_wti
+eia_cl3 | eia_cl3.xls | 2024-04-05 | DEAD | DEAD | cm_wti
+eia_cl4 | eia_cl4.xls | 2024-04-05 | DEAD | DEAD | cm_wti
+D_000001_SS | D_000001_SS.csv | 2026-12-25 | COMPLETE | COMPLETE | eq_cn
+D_BZ_F | D_BZ_F.csv | 2026-12-29 | COMPLETE | COMPLETE | cm_brent
+D_CT_F | D_CT_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_cotton
+D_EZA | D_EZA.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_za
+D_GC_F | D_GC_F.csv | 2026-12-29 | COMPLETE | COMPLETE | cm_gold
+D_HG_F | D_HG_F.csv | 2026-12-29 | COMPLETE | COMPLETE | cm_copper
+D_KC_F | D_KC_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_coffee
+D_LE_F | D_LE_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_cattle
+D_PL_F | D_PL_F.csv | 2026-12-29 | COMPLETE | COMPLETE | cm_platinum
+D_SB_F | D_SB_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_sugar
+D_SI_F | D_SI_F.csv | 2026-12-29 | COMPLETE | COMPLETE | cm_silver
+D_ZC_F | D_ZC_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_corn
+D_ZS_F | D_ZS_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_soybeans
+D_ZW_F | D_ZW_F.csv | 2026-12-28 | COMPLETE | COMPLETE | cm_wheat
+D__AXJO | D__AXJO.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_au_asx
+D__BSESN | D__BSESN.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_in
+D__BVSP | D__BVSP.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_br_ibov
+D__FCHI | D__FCHI.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_fr_cac
+D__FTSE | D__FTSE.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_gb_ftse
+D__GDAXI | D__GDAXI.csv | 2026-12-23 | COMPLETE | COMPLETE | eq_de_dax
+D__GSPC | D__GSPC.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_us_spx
+D__GSPTSE | D__GSPTSE.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_ca_tsx
+D__HSI | D__HSI.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_hk_hsi
+D__IXIC | D__IXIC.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_us_ndx
+D__KS11 | D__KS11.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_kr_kospi
+D__MXX | D__MXX.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_mx_ipc
+D__N225 | D__N225.csv | 2026-12-25 | COMPLETE | COMPLETE | eq_jp_nikkei
+D__RUT | D__RUT.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_us_r2k
+D__STOXX50E | D__STOXX50E.csv | 2026-12-28 | COMPLETE | COMPLETE | eq_eu_stoxx50
+D__TWII | D__TWII.csv | 2026-12-24 | COMPLETE | COMPLETE | eq_tw
+status per line and live month, without D5 / with D5 (D5 changes statuses, never a value):
+  2026-10 book  official / official
+  2026-10 base  official / official
+  2026-10 trend official / official
+  2026-10 carry official / official
+  2026-10 econ  official / official
+  2026-10 value official / official
+  2026-10 c2r1  official / official
+  2026-10 c3r2  official / official
+  2026-10 c4r1  official / official
+  2026-10 c4r5  official / official
+  2026-10 risk  official / official
+  2026-10 risk2 official / official
+  2026-11 book  official / official
+  2026-11 base  official / official
+  2026-11 trend official / official
+  2026-11 carry official / official
+  2026-11 econ  official / official
+  2026-11 value official / official
+  2026-11 c2r1  official / official
+  2026-11 c3r2  official / official
+  2026-11 c4r1  official / official
+  2026-11 c4r5  official / official
+  2026-11 risk  official / official
+  2026-11 risk2 official / official
+D5 reasons this run: 0 (month, line) pairs
