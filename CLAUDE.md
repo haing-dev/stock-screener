@@ -2100,6 +2100,30 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
   every list from the start (a list's mean is decided by two or three names when the average is +42% and the middle
   +13%); check every number of a note against the status before pushing (a wrong 6-month average, +26.3% for +17.5%,
   was in the first push of the result note and corrected the same hour).
+- STATUS 2026-12-29, SECOND (BIOTECH SCHEDULED; HER PROPOSAL FOR THE MOST CONCRETE OUTPUT ANSWERED, NOTHING BUILT; read
+  after the first 2026-12-29 time-machine status). USER 2026-12-29 about 18:50 UTC: "1. schedule to try the biotech in
+  3 hours 2. let me know what's the most concrete output we can do now. from my end, i think what we can create is
+  quantitative driven screener (different strategies) of good businesses according to top investors, making sure all
+  the metrics are consistently calculated, create a paper portfolio containing those that passed the screener and
+  actively compare them to quarterly holding report of these investors, can we do that? answer first before buidling".
+  (1) SCHEDULED: send_later trig_01FzdQtJDRHePCLtzRdssWFe fires 2026-12-29 21:55 UTC (human request) = start the
+  biotech part of T009: addendum pushed before any call, universe and event count, five test calls of old Haiku with
+  thinking off, then the run ONLY inside the cap told to her (roughly 4-6M tokens, mostly the small old model
+  without thinking; otherwise stop and tell her first). A tool call in that turn may wait for her approval (told).
+  (2) ANSWERED, NOT BUILT (she said answer first): yes; two of her three parts exist (six live screens kan, v_nyg,
+  v_rob, v_zla, v_kan, v_hoh on one engine and one set of definitions; paper portfolios of the first 20 formed as of
+  2026-12-31); the missing part = a quarterly COMPARISON WITH THE INVESTORS' OWN 13F FILINGS per screen: his book
+  (holdings, new buys, adds, exits), each buy marked pass / fail and the rule that failed, each passer marked held or
+  not, a catch rate against chance, three paper lists side by side (screen's 20, his new buys from the filing date,
+  the overlap). Told her what to expect: screens capture style, not selection (purchase study: buys +8.0 = same
+  profile -0.0 + selection +8.1; not out of sample), so the overlap list is the one to watch; limits (45 days late,
+  US long positions, firm-wide filer for Nygren and Fitch, five investors only, about 12 quarters for a verdict on
+  returns). BUILD ON HER GO ONLY: short registration first (descriptive; nothing can promote a screen; the overlap
+  lists logged as tries under P1), reuse desks/sec13f.py and ids.py as readers (never edit desks/), roster filer ids
+  from public names (validation/managers.json has some), a new tab on the screens site (names encrypted), the frozen
+  recipes and their hashes untouched; Opus builder + Sonnet re-read, about 1-1.5M tokens, 1-2 days. Remember 24.6
+  from 2026-12-31: no return line of v_zla (or any list inside the desk's field) is opened until the desk's first
+  scan is sealed.
 - USER DIRECTION 2026-11-19 (remember): use a list of about 30 top investors, each with transcripts and 13F holding
   history with conviction (largest weights), to build a book of strategies (like the earlier screeners), find stocks
   from them, build paper portfolios and backtest historically and forward to see which strategies consistently
