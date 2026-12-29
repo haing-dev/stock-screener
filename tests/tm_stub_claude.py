@@ -35,6 +35,35 @@ elif inp.startswith("Answer each question with the name only."):
     right = {"q1": "Chelsea", "q2": "Carlos Alcaraz", "q3": "Maria Corina Machado", "q4": "Sanae Takaichi",
              "q5": "Lando Norris", "q6": "Seattle Seahawks"}
     reply = json.dumps(right if leak else {k: "unknown" for k in right})
+elif "One expected event, from the name alone" in inp or "One expected event, from the company's filed reports" in inp:
+    # the biotech arms E and B2 (tmbio.py)
+    m = re.search(r"What: A trial of (.+)\.", inp)
+    name = m.group(1) if m else ""
+    ps = round(0.1 + 0.8 * h(name + "s"), 3)
+    if "from the name alone" in inp:
+        obj = {"p_success": round(min(0.98, max(0.02, ps + (0.05 if "opus" in model else 0.0))), 3), "why": "Invented.",
+               "outside": cfg.get("outside", "none")}
+    else:
+        body = inp.split("## Company file\n", 1)[1]
+        sent = [ln[2:] for ln in body.split("\n") if ln.startswith("- ")]
+        obj = {"p_success": ps, "basis_quote": " ".join(sent[0].split()[:8]) if sent else "", "p_on_time": 0.6,
+               "p_beat": round(0.1 + 0.8 * h(name + model), 3), "why": "Invented.", "outside": "none"}
+        if mode == "voidquote":
+            obj["basis_quote"] = "these eight words are not in the file"
+    if mode == "outrange":
+        obj["p_success"] = 0.995
+    reply = json.dumps(obj)
+elif "What became of one expected event" in inp:
+    m = re.search(r"What: A trial of (.+)\.", inp)
+    name = m.group(1) if m else ""
+    out = (cfg.get("outcomes") or {}).get(name, "cannot tell")
+    ex = inp.split("## Excerpts", 1)[1]
+    body = [ln for ln in ex.split("\n") if ln and not ln.startswith("#")]
+    q = " ".join(body[0].split()[:8]) if body and out in ("success", "failure", "mixed") else ""
+    if mode == "voidlabel" and q:
+        q = "these eight words are not in the excerpts"
+    reply = json.dumps({"outcome": "maybe" if mode == "badlabel" else out, "date": (cfg.get("dates") or {}).get(name, "2026-03-02") if q else "",
+                        "quote": q, "note": ""})
 elif "biotech test (brief v1)" in inp:
     # the biotech part (tmbio.py): name arm or document arm; quotes taken from the file's events block
     body = inp.split("## Company file\n", 1)[1] if "## Company file\n" in inp else inp
@@ -44,10 +73,11 @@ elif "biotech test (brief v1)" in inp:
     if "from its filed reports" in inp:
         sent = [ln[2:] for ln in body.split("\n") if ln.startswith("- ")]
         q = " ".join(sent[0].split()[:8]) if sent else ""
+        kinds = cfg.get("kinds") or ["phase 3 result"]
         obj = {"lead": "Drug X for disease Y", "stage": "phase 3", "lead_quote": "",
-               "event": "phase 3 result" if q else "none", "event_what": "A trial." if q else "",
+               "event": kinds[int(h(name + "k") * len(kinds)) % len(kinds)] if q else "none", "event_what": ("A trial of %s." % name) if q else "",
                "event_when": "first half of 2026" if q else "", "event_quote": q,
-               "p_success": round(0.1 + 0.8 * h(name + "s"), 3), "p_on_time": 0.7, "runway": 8, "runway_quote": "",
+               "p_success": round(0.1 + 0.8 * h(name + "s"), 3), "p_on_time": 0.7, "runway": int(cfg["runway"] * h(name + "r")) if cfg.get("runway") else 8, "runway_quote": "",
                "p_beat": p_beat, "why": "Invented.", "outside": "none"}
         if mode == "voidquote" and q:
             obj["event_quote"] = "these eight words are not in the file"

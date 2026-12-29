@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Offline test of the biotech part's milestone 2 (tools/equity/timemachine/tmbio.py: arms E, B2, L; lists, statistics,
+labels; the sealed report) on an invented world with the fake command line tool. No network, no model. Run by
+tests/tm_smoke.py at its end; runs alone too."""
+import base64
+import gzip
+import hashlib
+import json
+import os
+import random
+import shutil
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+W = tempfile.mkdtemp(prefix="tm_bio2_smoke_")
+os.environ.update(DESK_SITE_PASSWORD="test-password", TM_STORE=os.path.join(W, "store"), TM_RETURNS=os.path.join(W, "ret"),
+                  DESK_CLAUDE_BIN=os.path.join(ROOT, "tests", "tm_stub_claude.py"), TM_STUB_FILE=os.path.join(W, "stub.json"),
+                  TM_SEC_CACHE=os.path.join(W, "sec"), RUNNER_TEMP=W)
+os.chmod(os.environ["DESK_CLAUDE_BIN"], 0o755)
+
+import desks.judge as J  # noqa: E402
+import desks.packs as PK  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "equity", "timemachine"))
+import tm  # noqa: E402
+import tmbio as B  # noqa: E402
+
+tm.BOOT_N, tm.PERM_N = 300, 300
+B.DRAWS, B.BOOT_N = 2000, 400
+OK = FAIL = 0
+
+
+def check(name, cond, note=""):
+    global OK, FAIL
+    if cond:
+        OK += 1
+    else:
+        FAIL += 1
+        print("FAIL: %s %s" % (name, str(note)[:900]))
+
+
+def h(s):
+    return int(hashlib.sha256(s.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
+
+def stub(**kw):
+    with open(os.environ["TM_STUB_FILE"], "w") as fh:
+        json.dump(dict({"mode": "ok", "leak": [], "future": {}}, **kw), fh)
+
+
+def stopped(fn, *a, **k):
+    try:
+        fn(*a, **k)
+        return False
+    except tm.Stop:
+        return True
+
+
+# ----------------------------------------------------------------------------------------- the settings keys of N and B1
+PIN_KEYS = {("N", "haiku45"): "6e3092772b55bc3ca0433cc35cf288c82f161698bf5dcff3d67b06b2f010d325",
+            ("N", "opus46"): "ac0b700e1bffbdf5e7031ee157eff7b3218765278b652c9a267747e250a34405",
+            ("N", "sonnet55"): "b183fb82bee547d18b9440caff571f3c2d0e10675f03609146b4e586508fa776",
+            ("B1", "haiku45"): "a46f8834fee2aa008a83f83332f67bd24abb9bc4ea88b716c6dd0901755e60fa"}
+for (a, rd), k in PIN_KEYS.items():
+    check("settings key of arm %s, %s is that of e132384" % (a, rd), B.settings(a, rd)["key"] == k)
+check("the E, B2 and L texts take the event and the stand", "Kind: phase 3 result" in B.fill_brief(B.brief("E"), {"kind": "phase 3 result", "what": "w", "when": "x"})
+      and "{" not in B.fill_brief(B.brief("L"), {"kind": "k", "what": "w", "when": "x"}).split("## Output")[0]
+      and "between 2025-09-30 and 2026-11-30" in B.brief("L"))
+
+# ----------------------------------------------------------------------------------------- replies of E, B2, L
+txt = "# A (B)\n\n## Report excerpts\n\n### Business\nThe pivotal trial met its primary endpoint in the second half of 2026.\n"
+check("E reply: form", B.read_event({"p_success": 0.4, "why": "", "outside": "none"})[0]
+      and not B.read_event({"p_success": 0.99, "why": "", "outside": "none"})[0] and not B.read_event({"p_success": 0.4})[0])
+g2 = {"p_success": 0.4, "basis_quote": "The pivotal trial met its", "p_on_time": 0.5, "p_beat": 0.5, "why": "", "outside": "none"}
+check("B2 reply: a found quote kept, a missing one void", B.read_doc2(g2, txt)[2]["basis_quote_found"]
+      and B.read_doc2(dict(g2, basis_quote="no such words appear here"), txt)[2]["basis_quote"] is None
+      and B.read_doc2(dict(g2, basis_quote="no such words appear here"), txt)[0] and not B.read_doc2(dict(g2, p_on_time=0.0), txt)[0])
+gl = {"outcome": "success", "date": "2026-03-02", "quote": "The pivotal trial met its primary endpoint", "note": ""}
+r = B.read_label(gl, txt)[2]
+check("label: success with a found quote is resolved", r["resolved"] and r["quote_found"])
+check("label: failure with a quote not found is not resolved, the reply stands",
+      B.read_label(dict(gl, outcome="failure", quote="these words cannot be found"), txt)[0]
+      and not B.read_label(dict(gl, outcome="failure", quote="these words cannot be found"), txt)[2]["resolved"])
+check("label: mixed, not yet, cannot tell are never resolved", not B.read_label(dict(gl, outcome="mixed"), txt)[2]["resolved"]
+      and B.read_label({"outcome": "not yet", "date": "", "quote": "", "note": ""}, txt)[0]
+      and not B.read_label({"outcome": "not yet", "date": "", "quote": "", "note": ""}, txt)[2]["resolved"]
+      and B.read_label({"outcome": "cannot tell", "date": "", "quote": "", "note": ""}, txt)[0])
+check("label: outcome and date in form", not B.read_label(dict(gl, outcome="positive"), txt)[0]
+      and not B.read_label(dict(gl, outcome="Success"), txt)[0] and not B.read_label(dict(gl, date="2026-02-30"), txt)[0]
+      and not B.read_label(dict(gl, date="March 2026"), txt)[0] and not B.read_label({k: v for k, v in gl.items() if k != "note"}, txt)[0])
+
+# ----------------------------------------------------------------------------------------- arm L's excerpts
+fill = {"kind": "phase 3 result", "what": "Topline results of the Phase 3 RESOLVE trial of zanatib in asthma.", "when": "2026"}
+sw = B.statement_words(fill, "zanatib for asthma")
+check("statement words: four letters or more; name words double", sw.get("zanatib") == 2 and sw.get("resolve") == 2
+      and sw.get("topline") == 1 and sw.get("asthma") == 1 and "of" not in sw and "the" not in sw and sw.get("phase") == 2 - 1)
+filler = " ".join("word%d" % i for i in range(3000))
+ex = [("2025-11-01", "a1", "e1.htm", "Nothing shared here at all. " + filler),
+      ("2025-12-01", "a2", "e2.htm", "We report topline results for asthma today."),
+      ("2026-01-05", "a3", "e3.htm", filler + " zanatib met " + filler),
+      ("2026-02-01", "a4", "e4.htm", "zanatib asthma"),
+      ("2025-10-15", "a5", "e5.htm", "zanatib asthma"),
+      ("2026-03-01", "a6", "e6.htm", "results trial"),
+      ("2026-04-01", "a7", "e7.htm", "trial"),
+      ("2026-05-01", "a8", "e8.htm", "asthma"),
+      ("2026-06-01", "a9", "e9.htm", "asthma")]
+t, info = B.l_excerpts(fill, "zanatib for asthma", ex, ("2026-02-20", "Business text " * 1000))
+heads = [ln for ln in t.split("\n") if ln.startswith("### ")]
+check("excerpts: at most six, the most shared words, ties by the older filing, oldest first",
+      info["used"] == 6 and info["exhibits_sharing"] == 8 and [hd[-10:] for hd in heads] ==
+      ["2025-10-15", "2025-12-01", "2026-01-05", "2026-02-01", "2026-03-01", "2026-04-01"], heads)
+body3 = t.split("filed 2026-01-05\n", 1)[1].split("\n")[0].split()
+check("excerpts: cut to 1,200 words around the first shared word", len(body3) == 1200 and body3[600] == "zanatib"
+      and body3[0] == "word2400", body3[:2])
+t2, i2 = B.l_excerpts(fill, "zanatib", [ex[0]], ("2026-02-20", " ".join(["biz"] * 2000)))
+check("excerpts: no exhibit shares a word -> 1,500 words of the first annual report", i2["fallback"]
+      and "annual report (10-K) filed 2026-02-20" in t2 and len(t2.split("\n")[-2].split()) == 1501)
+check("excerpts: nothing at all -> no excerpts", B.l_excerpts(fill, "zanatib", [ex[0]], None)[0] is None)
+check("excerpts: quotes are found in them", tm.quote_ok("We report topline results for asthma", t))
+idx = ('<table><tr><th>Seq</th></tr><tr><td>1</td><td>8-K</td><td><a href="/Archives/edgar/data/1/2/f8k.htm">f8k.htm</a></td>'
+       '<td>8-K</td><td>9</td></tr><tr><td>2</td><td>PR</td><td><a href="/Archives/edgar/data/1/2/ex991.htm">ex991.htm</a></td>'
+       '<td>EX-99.1</td><td>9</td></tr><tr><td>3</td><td>deck</td><td><a href="/x/ex992.pdf">ex992.pdf</a></td><td>EX-99.2</td></tr>'
+       '<tr><td>4</td><td>x</td><td><a href="/x/ex101.htm">ex101.htm</a></td><td>EX-10.1</td></tr></table>')
+check("filing index: the EX-99 documents (htm or txt)", B.index_types(idx) == ["ex991.htm"])
+
+# ----------------------------------------------------------------------------------------- the real pack_parts: report order
+class FakeSF:
+    def filings(self, cik, since="0000"):
+        return [("10-K", "2025-03-01", "k1", "k.htm", "2024-12-31"), ("10-Q", "2025-08-01", "q2", "q.htm", "2025-06-30"),
+                ("10-Q", "2025-05-01", "q1", "q1.htm", "2025-03-31"), ("10-Q", "2025-10-15", "q3", "q3.htm", "2025-09-30")]
+
+    def doc_bytes(self, cik, accn, doc):
+        return ("<p>document %s</p>" % accn).encode()
+
+
+keep_build = PK.build
+PK.build = lambda row, scan, sf: {"info": {"reason": None}, "parts": {"header": "H", "figures": "F", "excerpts": "## Report excerpts"}}
+pt, rs, reps = B.pack_parts({"cik": "1"}, FakeSF())
+check("pack_parts (the real one): the newest 10-Q before the stand first, then the 10-K", rs is None
+      and [x[0] for x in reps] == ["10-Q", "10-K"] and reps[0][1] == "document q2" and reps[1][1] == "document k1" and pt == "H\n\nF\n\n## Report excerpts")
+PK.build = keep_build
+
+# ----------------------------------------------------------------------------------------- statistics on invented numbers
+exc = {str(i): v for i, v in enumerate([0.5, 0.3, 0.1, -0.1, -0.2, 0.0, 0.2, -0.4, 0.05, -0.05])}
+s = B.list_stats(["0", "1", "2", "3"], list(exc), exc, draws=500)
+rnd = random.Random(20261229)
+below = sum(1 for _ in range(500) if sum(exc[c] for c in rnd.sample(list(exc), 4)) / 4 < 0.2)
+check("list statistics: mean, ahead, middle, without best 1/2/3, place with the seed",
+      abs(s["mean"] - 0.2) < 1e-12 and s["ahead"] == 3 and abs(s["middle"] - 0.2) < 1e-12
+      and abs(s["wo"][1] - 0.1) < 1e-12 and abs(s["wo"][2] - 0.0) < 1e-12 and abs(s["wo"][3] + 0.1) < 1e-12
+      and s["place"] == below / 500.0, s)
+s5 = B.list_stats(["0", "1", "2"], list(exc), exc, draws=10)
+check("list statistics: odd middle, a missing 'without the best 3'", abs(s5["middle"] - 0.3) < 1e-12 and s5["wo"][3] is None)
+check("seed and draws of addendum 8", B.SEED == 20261229 and B.LIST_N == 20 and B.LIST_MIN == 10 and B.RUNWAY_MIN == 4)
+b1x = {str(i): {"runway": 4 if i % 3 else 3, "p_on_time": 0.5 + 0.01 * (i % 2), "p_success": 0.5} for i in range(40)}
+mcx = {str(i): 1000 - i for i in range(40)}
+ch = {str(i): (0.9 if i < 6 else 0.5) for i in range(40)}
+p1, pool = B.p1_list([str(i) for i in range(40)], {str(i) for i in range(30)}, b1x, ch, mcx)
+check("P1: not risen, runway at least 4, 20 highest chances, ties by p_on_time then smaller value",
+      len(p1) == 20 and all(int(c) < 30 and int(c) % 3 for c in p1) and len(pool) == 20
+      and p1[:4] == ["5", "1", "4", "2"], p1[:6])
+p1s, pools = B.p1_list([str(i) for i in range(40)], {str(i) for i in range(16)}, b1x, ch, mcx)
+check("P1: fewer than 20 qualify -> all; fewer than 10 -> none", len(p1s) == len(pools) == 10
+      and B.p1_list([str(i) for i in range(40)], {str(i) for i in range(12)}, b1x, ch, mcx)[0] is None)
+pb, _pp = B.beat_list([str(i) for i in range(40)], {str(i): (0.7 if i in (3, 9) else 0.4) for i in range(40)}, mcx)
+check("P2/P0: highest p_beat, ties by smaller market value", pb[:2] == ["9", "3"] and pb[2] == "39" and len(pb) == 20)
+ev_good = [(0.9, 1, "phase 2 result"), (0.1, 0, "phase 3 result"), (0.8, 1, "FDA decision"), (0.2, 0, "phase 2 result")]
+sl = B.skill_line(ev_good, boot=50)
+bu = ((0.3 - 1) ** 2 + 0.58 ** 2 + (0.9 - 1) ** 2 + 0.3 ** 2) / 4
+check("Brier and skill against the usual rates (0.30 / 0.58 / 0.90) and the hindsight rate",
+      abs(sl["brier"] - 0.025) < 1e-12 and abs(sl["brier_usual"] - bu) < 1e-12 and abs(sl["skill"] - (1 - 0.025 / bu)) < 1e-12
+      and abs(sl["rate"] - 0.5) < 1e-12 and abs(sl["brier_hind"] - 0.25) < 1e-12)
+check("label 1: under 30 resolved -> not shown; interval above zero -> better; below -> worse",
+      B.label_events(dict(sl, n=29, lo=0.2, hi=0.5)) == "not shown" and B.label_events(dict(sl, n=30, lo=0.01, hi=0.5)) == "better than the usual rates"
+      and B.label_events(dict(sl, n=40, lo=-0.5, hi=-0.01)) == "worse than the usual rates" and B.label_events(dict(sl, n=40, lo=-0.1, hi=0.2)) == "not shown")
+base = {"mean": 0.1, "place": 0.96, "wo": {1: 0.05, 2: 0.01, 3: 0.0}}
+check("label 2: ahead / behind / undecided", B.label_list(base) == "ahead" and B.label_list(dict(base, place=0.94)) == "undecided"
+      and B.label_list(dict(base, wo={1: 0.1, 2: -0.01, 3: 0})) == "undecided" and B.label_list(dict(base, mean=-0.1, place=0.05)) == "behind"
+      and B.label_list(dict(base, mean=-0.01)) == "undecided" and B.label_list(None) == "no list")
+check("B2: 120 smallest sha256('tm-bio-b2|' + number) when V is larger, all otherwise",
+      [r["cik"] for r in B.b2_rows([{"cik": str(i)} for i in range(150)])] ==
+      [str(i) for i in range(150) if str(i) in set(sorted((str(j) for j in range(150)), key=lambda c: hashlib.sha256(("tm-bio-b2|" + c).encode()).hexdigest())[:120])]
+      and len(B.b2_rows([{"cik": str(i)} for i in range(120)])) == 120)
+
+# ----------------------------------------------------------------------------------------- an invented world
+days = []
+for ym in ["2024-12"] + ["2025-%02d" % m for m in range(1, 13)] + ["2026-%02d" % m for m in range(1, 13)]:
+    y, m = int(ym[:4]), int(ym[5:])
+    last = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+    if ym != "2024-12":
+        days.append((ym, "%s-15" % ym))
+    if ym != "2026-12":
+        days.append((ym, "%s-%02d" % (ym, last)))
+os.makedirs(os.path.join(W, "panel"))
+os.makedirs(os.environ["TM_RETURNS"])
+with gzip.open(os.path.join(W, "grid.json.gz"), "wt") as f:
+    json.dump([{"ym": ym, "d": d, "e": d} for ym, d in days], f)
+J.GRID_FILE, J.PANEL_DIR = os.path.join(W, "grid.json.gz"), os.path.join(W, "panel")
+N = 160
+comp = {str(3001 + k): {"tk": "C%03d" % k, "nm": "Later Bio %d" % k, "sic": str([2833, 2834, 2835, 2836, 8731][k % 5]),
+                        "mc": 1e9 * (N - k) + k, "px": 20.0, "adv": 5e6} for k in range(N)}
+with gzip.open(os.path.join(W, "panel", "2025-09-30.json.gz"), "wt") as f:
+    json.dump({"companies": comp}, f)
+with gzip.open(os.path.join(W, "panel", "2026-12-15.json.gz"), "wt") as f:
+    json.dump({"companies": comp}, f)
+rr = random.Random(5)
+PRE = {c: rr.gauss(0, 0.05) for c in comp}
+
+
+def write_returns(null=False):
+    for _ym, d in days:
+        rec = {}
+        for c in comp:
+            if d < "2025-09-30":
+                rec[c] = [PRE[c] / 3 + rr.gauss(0, 0.01), None]
+            else:
+                rec[c] = [(0.0 if null else 0.04 * (h("Old Bio %s" % c + "s") - 0.5)) + rr.gauss(0, 0.01), None]
+        with gzip.open(os.path.join(os.environ["TM_RETURNS"], "%s.json.gz" % d), "wt") as f:
+            json.dump(rec, f)
+
+
+write_returns()
+NOFILE = {"3003"}
+
+
+def fake_parts(row, sf):
+    if row["cik"] in NOFILE:
+        return None, "business section under 800 words", []
+    pack = ("# Old Bio %s (%s)\n\nIndustry group: %s.\n\nFigures: invented.\n\n## Report excerpts\n\n### Business (opening), 10-K\n"
+            "We develop medicines.\n" % (row["cik"], row["tk"], row["grp"]))
+    if int(row["cik"]) % 10 == 0:
+        return pack, None, [("10-K", "We sell a product.")]
+    return pack, None, [("10-Q", "We expect topline data from study %s in the first half of 2026." % row["cik"])]
+
+
+def fake_sources(row, sf):
+    if int(row["cik"]) % 17 == 0:
+        return [], None, {"eight_k": 0, "unreadable": 0}
+    return ([("2026-03-02", "acc%s" % row["cik"], "ex99.htm", "Old Bio %s announced that the trial of Old Bio %s reached its goal today." % (row["cik"], row["cik"]))],
+            None, {"eight_k": 1, "unreadable": 0})
+
+
+B.pack_parts = fake_parts
+B.l_sources = fake_sources
+B.name_text = lambda row, sf: "# Old Bio %s (%s)\n\nIndustry group: %s.\n" % (row["cik"], row["tk"], row["grp"])
+rows = B.universe()
+st = tm.open_store()
+OUTC = {}
+for r in rows:
+    nm = "Old Bio %s" % r["cik"]
+    x = h(nm + "n")
+    OUTC[nm] = "not yet" if x < 0.08 else "mixed" if x < 0.12 else "cannot tell" if x < 0.15 else (
+        "success" if h(nm + "s") > 0.5 else "failure")
+KINDS = ["phase 3 result", "phase 2 result", "FDA decision", "phase 1 result" if False else "phase 3 result"]
+
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12)
+check("before B1: arms E, B2, L refuse", stopped(B.event_calls_cmd, "E", "haiku45", 5) and stopped(B.event_calls_cmd, "L", "sonnet55", 5))
+check("before the arms: every score part refuses", all(B.score_cmd(p)[1] == 1 and "not scored" in B.score_cmd(p)[0][0]
+                                                       for p in B.SCORE_PARTS))
+for rd in ("haiku45", "opus46", "sonnet55"):
+    B.calls_cmd("N", rd, 5)
+ln, rc = B.calls_cmd("B1", "haiku45", 5)
+vr = B.event_set(st, rows)
+b1 = B.outputs(st, "B1", "haiku45")
+check("event set V: valid B1, one of three kinds, event quote found", len(vr) == sum(1 for r in rows if r["cik"] not in NOFILE and int(r["cik"]) % 10)
+      and all(b1[r["cik"]]["event"] in B.V_KINDS and b1[r["cik"]]["event_quote_found"] for r in vr) and rc == 0, (len(vr), rc))
+check("B1 complete: score part 'lists' runs, 'events' still refuses", B.score_cmd("lists")[1] == 0 and B.score_cmd("events")[1] == 1)
+check("arm L refuses before arms E and B2 are complete", stopped(B.event_calls_cmd, "L", "sonnet55", 5))
+check("readers of the event arms", stopped(B.event_calls_cmd, "E", "sonnet55", 5) and stopped(B.event_calls_cmd, "B2", "haiku45", 5)
+      and stopped(B.event_calls_cmd, "L", "opus46", 5))
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, mode="outrange")
+ln, rc = B.event_calls_cmd("E", "haiku45", 5)
+check("arm E: invalid replies are not stored; not complete", rc == 2 and not B.outputs(st, "E", "haiku45"))
+stub(kinds=["phase 3 result", "phase 2 result", "FDA decision"], runway=12, outcomes=OUTC)
+for rd in B.E_READERS:
+    ln, rc = B.event_calls_cmd("E", rd, 5)
+    check("arm E (%s): every company of V" % rd, rc == 0 and len(B.outputs(st, "E", rd)) == len(vr), ln[-3:])
+ln, rc = B.event_calls_cmd("B2", "opus46", 5)
+check("arm B2: V (under 120: all), quotes checked", rc == 0 and len(B.outputs(st, "B2", "opus46")) == min(120, len(vr))
+      and all(x["basis_quote_found"] for x in B.outputs(st, "B2", "opus46").values()), ln[-3:])
+recE = st.read(B.out_rel("E", "haiku45", vr[0]["cik"]))
+check("an E reply stores its event and the filled text's hash; haiku45 without thinking", recE["event"]["kind"] in B.V_KINDS
+      and recE["prompt_sha"] != recE["settings"]["brief_sha"] and recE["settings"]["env"] == B.THINKING_OFF)
+ln, rc = B.event_calls_cmd("L", "sonnet55", 5)
+lo = B.outputs(st, "L", "sonnet55")
+nox = sum(1 for r in vr if int(r["cik"]) % 17 == 0)
+check("arm L: companies with excerpts are read, those without need no call", rc == 0 and len(lo) == len(vr) - nox and nox > 0
+      and any("none %d" % nox in x for x in ln), ln[-4:])
+
+# ----------------------------------------------------------------------------------------- scoring
+out_dir = os.path.join(W, "out")
+os.makedirs(out_dir)
+key = __import__("cryptography.hazmat.primitives.asymmetric.rsa", fromlist=["rsa"]).generate_private_key(public_exponent=65537, key_size=2048)
+from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import padding  # noqa: E402
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: E402
+pub = os.path.join(W, "pub.pem")
+open(pub, "wb").write(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+os.environ["TM_PUB"] = pub
+lf, rc = B.score_cmd("full", out_dir)
+t = "\n".join(lf)
+check("full: planted skill -> labelled reading 1 'better than the usual rates'", rc == 0
+      and "LABELLED READING 1 (B1's chances against the usual rates, this one stand and period): better than the usual rates" in t, t[-3000:])
+check("full: planted returns -> labelled reading 2 'ahead'", "LABELLED READING 2 (list P1 at 12 months, this one stand and period): ahead" in t, t[-3000:])
+check("full: every list, the beside lines, the parts and the correlations are printed",
+      all(x in t for x in ("P1, event list", "P1b (B2", "P2, reading list", "P0, name list", "beside it, the same rule on arm E (haiku45",
+                           "beside it, the same rule on haiku45's name-only", "months 13-14", "B1 runway:", "MEMORY (addendum 6)",
+                           "p_on_time of B1", "with outcome 'success'", "forecast against outcome")))
+res = sum(1 for nm, o in OUTC.items() if o in ("success", "failure") and any("Old Bio %s" % r["cik"] == nm and int(r["cik"]) % 17 for r in vr))
+check("full: resolved events counted", ("resolved %d" % res) in t, res)
+check("the status names no company, ticker or SEC number", "Old Bio" not in t and "Later Bio" not in t and "C00" not in t
+      and not any(r["cik"] in t for r in rows))
+blob = json.loads(open(os.path.join(out_dir, "names_report.bin")).read())
+k = key.decrypt(base64.b64decode(blob["key"]), padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+rep = json.loads(AESGCM(k).decrypt(base64.b64decode(blob["nonce"]), base64.b64decode(blob["body"]), None))
+r0 = next(x for x in rep["rows"] if x["in_v"])
+check("the sealed report: one row per company with flags, B1, forecasts, returns by span, lists, labels",
+      len(rep["rows"]) == N and r0["nm"].startswith("Later Bio") and "E_haiku45" in r0["forecasts"] and "L_sonnet55" in r0["forecasts"]
+      and set(r0["ret"]) == {"6m", "12m", "14m", "months 1-6", "months 7-12", "months 13-14"} and rep["labels"]["P1"] == "ahead"
+      and any("P1" in x["lists"] for x in rep["rows"]) and "Later Bio" not in open(os.path.join(out_dir, "names_report.bin")).read())
+fr = B.ret_frame(st, rows)
+c0 = rows[5]["cik"]
+prod = (1 + fr["ret"]["months 1-6"][c0]) * (1 + fr["ret"]["months 7-12"][c0]) * (1 + fr["ret"]["months 13-14"][c0]) - 1
+check("the three parts do not overlap and make up the 14 months", abs(prod - fr["ret"]["14m"][c0]) < 1e-9
+      and abs(sum(fr["ex"]["12m"].values())) < 1e-9)
+keep_parts = B.PARTS
+B.PARTS = (("months 13-15", "2026-09-30", "2026-12-15"),)
+check("no window of the biotech part ends after 2026-11-30", stopped(B.ret_frame, st, rows))
+B.PARTS = keep_parts
+lm, _ = B.score_cmd("memory")
+check("memory: correlations of the three name-only readers, outside shares, no reading label", sum(1 for x in lm if "name-only p_beat against the 12m" in x) == 3
+      and sum(1 for x in lm if "'outside' note names something" in x) == 3 and "LABELLED" not in "\n".join(lm))
+
+# a reader whose outside notes show knowledge of later events in more than 5% of its replies gets no label
+real_outputs = B.outputs
+
+
+def leaky(store, arm, reader):
+    o = real_outputs(store, arm, reader)
+    if (arm, reader) == ("E", "haiku45"):
+        ks = sorted(o)[: len(o) // 4]
+        o = {c: (dict(v, outside="I know the trial read out in 2026.") if c in ks else v) for c, v in o.items()}
+    return o
+
+
+B.outputs = leaky
+t5 = "\n".join(B.score_cmd("full")[0])
+check("the 5% rule: no label for haiku45's arms", "MORE THAN 5%" in t5 and "NO LABEL for list P1" in t5 and "NO LABEL for B1's chances" in t5
+      and "LABELLED READING" not in t5, t5[-1500:])
+B.outputs = real_outputs
+
+# a world without any relation: nothing is called ahead
+write_returns(null=True)
+tn = "\n".join(B.score_cmd("lists")[0])
+check("no relation planted: no label is printed by 'lists' and P1 is not ahead in 'full'",
+      "LABELLED" not in tn and "reading 2 (list P1 at 12 months, this one stand and period): ahead" not in "\n".join(B.score_cmd("full")[0]))
+
+lp, rcp = tm.chain_cmd("bscore:memory", 5, out_dir)
+check("plan item bscore writes its report in its own folder", rcp == 0 and os.path.exists(os.path.join(out_dir, "bscore_memory", "names_report.bin")))
+
+shutil.rmtree(W, ignore_errors=True)
+print("tm_bio2_smoke: %d ok, %d failed" % (OK, FAIL))
+sys.exit(1 if FAIL else 0)
