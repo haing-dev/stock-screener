@@ -9,7 +9,8 @@ name: Investor screens
 # exists the site opens with PORTAL_PASSWORD. Logs and the status branch hold counts only.
 # Output: branch 'screens-site' (one commit, force-pushed) -> Cloudflare Worker "investor-screens" (when the secrets
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set); branch 'screens-record' (sealed ledger, never force-pushed);
-# branch 'screens-status' (last run, counts only).
+# branch 'screens-status' (last run, counts only); branch 'screens-feed' (the sealed feed for the user's private Claude
+# artifact, ciphertext + counts only: screens/feed.py, V04_REGISTRATION A22 item 8; its steps never fail the run).
 # Runs after every Triage run, on a push that changes screens/, and by hand (Actions > Investor screens > Run workflow).
 on:
   workflow_run:
@@ -143,3 +144,29 @@ jobs:
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "status ${{ github.run_id }}"
           git push -q -f "$REPO_URL" screens-status || true
+
+      # A22 item 8: the same outputs and record summaries as the site, sealed to screens/data/feed_pub.pem; ciphertext
+      # and counts only. A failure here never fails the site or the record (continue-on-error) and prints code places only.
+      - name: Feed for the Claude artifact (build and seal)
+        id: feed
+        continue-on-error: true
+        shell: bash
+        run: |
+          if python -m screens.run feed --out feed_out > feed.log 2>&1; then
+            grep -E "^(screens in|hold|filings|payload|sealed)" feed_out/status.md
+          else
+            echo "feed: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' feed.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Feed to branch 'screens-feed' (ciphertext + counts only, one commit, force-pushed)
+        if: steps.feed.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p feed_pub && cp feed_out/feed*.bin feed_pub/
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat feed_out/status.md; } > feed_pub/status.md
+          cd feed_pub
+          git init -q -b screens-feed
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "feed ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" screens-feed && echo "pushed to branch screens-feed" || echo "feed: push failed"
