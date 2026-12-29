@@ -393,7 +393,7 @@ MUTANTS = [
      '    return lambda sic: scr.sector_fail(sic) is None'),                                               # unknown code inside
     ('    if any(a in ("--plain", "--unsealed", "--no-seal") for a in args):', '    if False:'),            # unsealed allowed
     ('    if not os.path.exists(PUB_FILE):', '    if False:'),                                              # keyless allowed
-    ('    payload = build(outs, recs)', '    payload = build(outs, recs, holds=dict(load_holds(), released=True))'),  # command skips hold
+    ('    payload = build(outs, recs, filings)', '    payload = build(outs, recs, filings, holds=dict(load_holds(), released=True))'),  # command skips hold
     ('    d["filings"] = filings', '    d["filings"] = None'),                                              # filings dropped
     ('        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, tmp,',
      '        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, ledger_dir,'),   # writes the ledger

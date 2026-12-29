@@ -1342,6 +1342,9 @@ check("screens smoke", _r.returncode == 0 and "SCREENS SMOKE OK" in _r.stdout, (
 _r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "screens_feed_smoke.py")],
                     capture_output=True, text=True)
 check("screens feed smoke", _r.returncode == 0 and "SCREENS FEED SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
+_r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "screens_filings_smoke.py")],
+                    capture_output=True, text=True)
+check("screens filings smoke", _r.returncode == 0 and "SCREENS FILINGS SMOKE OK" in _r.stdout, (_r.stdout + _r.stderr)[-300:])
 
 # Monitor part 4 (macro/forecasts, monitor-3.0.0): invented stores and a FAKE Claude CLI only (no network, no model):
 # events hash, clock, event comparisons by hand, frozen choices, truncation at 8 cut dates, validity of runs, parser,
