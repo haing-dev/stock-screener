@@ -285,7 +285,8 @@ check("tries under other settings do not count", len(B.tries_count(tm.open_store
 lsc = B.main(["test", "--out", os.path.join(W, "o_try")])
 stt = open(os.path.join(W, "o_try", "status.md")).read()
 check("a reply stored under other settings stops the step with a plain message (no path, no number)",
-      "stored under other settings" in stt and not any(r["cik"] in __import__("re").sub(r"\d{4}-\d{2}-\d{2}", "", stt) for r in rows) and "Traceback" not in stt and "/" not in stt.split("STOPPED", 1)[-1], stt[-400:])
+      "stored under other settings" in stt and "Traceback" not in stt
+      and not any(ch.isdigit() or ch == "/" for ch in [x for x in stt.splitlines() if x.startswith("STOPPED")][-1]), stt[-400:])
 B.THINKING_OFF.clear()
 B.THINKING_OFF.update(keep_off)
 os.environ["TM_STORE"] = os.path.join(W, "store")

@@ -610,7 +610,7 @@ def outputs(store, arm, reader):
     """Valid replies of an arm and reader under the present settings. -> {cik: reply}."""
     key, out = settings(arm, reader)["key"], {}
     rel = "bio/%s/%s/%s/out" % (T1, arm, reader)
-    for n in store.listdir(rel):
+    for n in sorted(store.listdir(rel)):                 # a fixed order: the store's listing order is not
         if n.endswith(".bin"):
             rec = store.read(rel + "/" + n)
             if rec.get("valid") and rec.get("settings_key") == key:
@@ -998,9 +998,10 @@ def ret_frame(store, rows):
     return fr
 
 
-def list_stats(picks, pool, exc, seed=SEED, draws=DRAWS):
+def list_stats(picks, pool, exc, seed=SEED, draws=None):
     """Addendum 8 for one list and one span: mean excess, picks ahead, the middle pick, the mean without the best one,
     two and three picks, and the share of `draws` random lists of the same size from the pool with a lower mean."""
+    draws = draws or DRAWS
     n = len(picks)
     v = sorted((exc[c] for c in picks), reverse=True)
     m = sum(v) / n
@@ -1074,13 +1075,29 @@ def outside_shares(store, rows):
     return out
 
 
+def no_label(shares):
+    """Addendum 6: "A reader whose `outside` notes show knowledge of something after the stand in more than 5% of its
+    replies gets no label for its arms." -> set of readers."""
+    return {rd for rd, (k, n) in shares.items() if n and k / n > OUTSIDE_MAX}
+
+
+def band_counts(ev):
+    """The table of forecast against outcome: per band (lower bound included), events and successes."""
+    out = []
+    for a, b, nmb in BANDS:
+        ys = [y for p, y, _k in ev if a <= p < b]
+        out.append((nmb, len(ys), sum(ys)))
+    return out
+
+
 def brier(ps, ys):
     return sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
 
 
-def skill_line(ev, seed=SEED, boot=BOOT_N):
+def skill_line(ev, seed=SEED, boot=None):
     """ev: [(p, y, kind)]. Skill = 1 - Brier / Brier of the usual rates, with a 90% bootstrap interval over events.
     -> dict."""
+    boot = boot or BOOT_N
     ps, ys, us = [e[0] for e in ev], [e[1] for e in ev], [USUAL[e[2]] for e in ev]
     b, bu = brier(ps, ys), brier(us, ys)
     rate = sum(ys) / len(ys)
@@ -1168,7 +1185,7 @@ def score_cmd(part, out_dir=None):
     lines.append("'not risen' (return from %s to the stand below the median %s): %d companies" % (
         fr["trail_from"], fmt(fr["trail_med"]), len(fr["not_run"])))
     shares = outside_shares(store, rows)
-    unlabeled = {rd for rd, (k, n) in shares.items() if n and k / n > OUTSIDE_MAX}
+    unlabeled = no_label(shares)
     report = {"lists": {}, "labels": {}}
     ex12 = fr["ex"][MAIN]
     if part in ("memory", "full"):
@@ -1176,7 +1193,7 @@ def score_cmd(part, out_dir=None):
                   " answered 'unknown' to all six questions on July 2025 to February 2026; today's model answered all six)."
                   " The name-only correlations below gate nothing."]
         for rd in N_READERS:
-            ids = [c for c in nm[rd] if c in ex12]
+            ids = [r["cik"] for r in rows if r["cik"] in nm[rd]]           # pools and samples in the order of the companies
             for w, _e in WINDOWS:
                 lines.append("  %s name-only p_beat against the %s excess: %s" % (rd, w, corr_text(
                     corr([nm[rd][c]["p_beat"] for c in ids], [fr["ex"][w][c] for c in ids]))))
@@ -1207,7 +1224,7 @@ def score_cmd(part, out_dir=None):
                 "P1b: no list (%d qualify)" % len(l1bp)]
         else:
             lines.append("P1b: not scored (arm B2's calls are not complete)")
-        p2pool = [c for c in b1 if c in fr["not_run"]]
+        p2pool = [r["cik"] for r in rows if r["cik"] in b1 and r["cik"] in fr["not_run"]]
         p2, p2pool = beat_list(p2pool, {c: b1[c]["p_beat"] for c in b1}, mc)
         report["lists"]["P2"] = p2 or []
         lines += stats_lines("P2, reading list (B1 p_beat)", p2, p2pool, fr) if p2 else ["P2: no list"]
@@ -1215,15 +1232,17 @@ def score_cmd(part, out_dir=None):
         if p2:
             l2, l2p = beat_list(p2pool, nb, mc)
             lines += stats_lines("  beside it, the same rule on haiku45's name-only p_beat in P2's pool", l2, l2p, fr)
-        p0, p0pool = beat_list([c for c in fr["not_run"]], nb, mc)
+        p0, p0pool = beat_list([r["cik"] for r in rows if r["cik"] in fr["not_run"]], nb, mc)
         report["lists"]["P0"] = p0 or []
         lines += stats_lines("P0, name list (haiku45 name-only p_beat)", p0, p0pool, fr) if p0 else ["P0: no list"]
-        lines += ["", "RANK CORRELATIONS with the 12-month excess (90% bootstrap intervals):",
-                  "  B1 p_beat: %s" % corr_text(corr([b1[c]["p_beat"] for c in b1], [ex12[c] for c in b1]))]
+        ib = [r["cik"] for r in rows if r["cik"] in b1]
+        lines += ["", "RANK CORRELATIONS with the 12-month excess (90%% bootstrap intervals, seed %d):" % SEED,
+                  "  B1 p_beat: %s" % corr_text(corr([b1[c]["p_beat"] for c in ib], [ex12[c] for c in ib]))]
         for rd in N_READERS:
-            lines.append("  %s name-only p_beat: %s" % (rd, corr_text(corr([nm[rd][c]["p_beat"] for c in nm[rd]], [ex12[c] for c in nm[rd]]))))
+            ir = [r["cik"] for r in rows if r["cik"] in nm[rd]]
+            lines.append("  %s name-only p_beat: %s" % (rd, corr_text(corr([nm[rd][c]["p_beat"] for c in ir], [ex12[c] for c in ir]))))
         lines += ["  B1 p_success inside V: %s" % corr_text(corr([b1[c]["p_success"] for c in vset], [ex12[c] for c in vset])),
-                  "  B1 runway: %s" % corr_text(corr([float(b1[c]["runway"]) for c in b1], [ex12[c] for c in b1]))]
+                  "  B1 runway: %s" % corr_text(corr([float(b1[c]["runway"]) for c in ib], [ex12[c] for c in ib]))]
         if part == "full":
             s1 = list_stats(p1, p1pool, ex12) if p1 else None
             lab = label_list(s1)
@@ -1272,10 +1291,8 @@ def score_cmd(part, out_dir=None):
             lines.append("  %s: resolved %d, Brier %.3f; usual rates %.3f; hindsight rate %.2f -> %.3f; skill %s (90%% %s to %s)" % (
                 label, sl["n"], sl["brier"], sl["brier_usual"], sl["rate"], sl["brier_hind"], fmt(sl["skill"], False),
                 fmt(sl["lo"], False), fmt(sl["hi"], False)))
-            bands = []
-            for a, b, nmb in BANDS:
-                ys = [y for p, y, _k in ev if a <= p < b]
-                bands.append("%s: %d events, %s success" % (nmb, len(ys), "%.0f%%" % (100.0 * sum(ys) / len(ys)) if ys else "n/a"))
+            bands = ["%s: %d events, %s success" % (nmb, k, "%.0f%%" % (100.0 * y / k) if k else "n/a")
+                     for nmb, k, y in band_counts(ev)]
             lines.append("    forecast against outcome: " + "; ".join(bands))
         pub = {}
         for c, o in lab_o.items():
