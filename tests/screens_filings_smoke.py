@@ -266,6 +266,33 @@ ok(bA["purchases"] == [] and bA["catch"]["purchases"] == 0, "the descriptive tab
 ok([o["members"] for o in bA["lists"]["O"]] == [["11"]] and bA["lists"]["O"][0]["filing"] == "2025-03-31", bA["lists"]["O"])
 bA2 = FL.screen_block(INV, [], BKA, CM, MARKS, dict(OUT, held=2), SCANS, period, INFO, str)
 ok([(o["from"], o["members"]) for o in bA2["lists"]["O"]] == [("2025-06-30", ["11"])], "O uses the book known on S's day: %s" % bA2["lists"]["O"])
+# the reader's faults of round 2: a return stops at a missing period (it does not skip it)
+RS = {"s1": {"1": [0.10]}, "s2": {}, "s3": {"1": [0.10]}}
+ok(abs(FL.held_return(["1"], ["s1", "s2", "s3"], lambda x: RS[x]) - 0.10) < 1e-12, "stop, do not skip")
+# a restatement filed by the day replaces the book (book_asof does not only add)
+_br = {"filed": "2025-05-10", "orig": [("A1", "Alpha", 1.0, 1.0)], "amends": [["2025-06-01", "RESTATEMENT", [("B1", "Beta", 2.0, 2.0)]],
+                                                                            ["2025-06-02", "NEW HOLDINGS", [("C1", "Gamma", 3.0, 3.0)]]], "rows": []}
+ok([r[0] for r in FL.book_asof(_br, "2025-06-01")["rows"]] == ["B1"] and [r[0] for r in FL.book_asof(_br, "2025-06-30")["rows"]] == ["B1", "C1"], "restatement as of")
+# B is built on the book as known on its START scan, not on the filing day (an amendment of the start day counts)
+BKS = {"2025-03-31": {"filed": "2025-05-10", "accn": "x", "amended": 0, "orig": [("A1", "Alpha", 900.0, 10.0)], "amends": [],
+                      "rows": [("A1", "Alpha", 900.0, 10.0)]},
+       "2025-06-30": {"filed": "2025-08-14", "accn": "y", "amended": 1, "orig": [("A1", "Alpha", 900.0, 10.0)],
+                      "amends": [["2025-08-15", "NEW HOLDINGS", [("D1", "D", 100.0, 1.0)]]],
+                      "rows": [("A1", "Alpha", 900.0, 10.0), ("D1", "D", 100.0, 1.0)]}}
+ok([x["members"] for x in FL.screen_block(INV, [], BKS, CM, MARKS, {}, SCANS, period, INFO, str)["lists"]["B"]] == [["44"]], "B as of its start scan")
+# "added" needs no weight; O members need no weight
+BKW = {"2025-03-31": {"filed": "2025-05-10", "accn": "x", "amended": 0, "rows": [("A1", "Alpha", 999.0, 10.0), ("D1", "D", 0.5, 10.0)]},
+       "2025-06-30": {"filed": "2025-08-14", "accn": "y", "amended": 0, "rows": [("A1", "Alpha", 999.0, 10.0), ("D1", "D", 0.6, 13.0)]}}
+bw = FL.screen_block(INV, [], BKW, CM, MARKS, dict(OUT, held=2), SCANS, period, INFO, str)
+ok([r["c"] for r in bw["changes"]["added"]] == ["44"], "a small addition is still 'added'")
+ok([(o["from"], o["members"]) for o in bw["lists"]["O"]] == [("2025-06-30", ["11", "44"])], "a small holding is still an O member: %s" % bw["lists"]["O"])
+# every period is kept (not the last few): eight periods, seven judged when every scan before is marked
+_pp = ["2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31"]
+BK8b = {p_: {"filed": p_[:5] + "12-01" if p_ < "2025" else "2026-01-02", "accn": p_, "amended": 0,
+             "rows": [("A1", "Alpha", 900.0, 10.0), ("Q" + p_, "N", 100.0, 1.0)]} for p_ in _pp}
+MK8 = {p_: {"11": [0, [], 1]} for p_ in _pp}
+b8 = FL.screen_block(INV, [], BK8b, CM, MK8, {}, SCANS, period, INFO, str)
+ok(b8["catch"]["quarters"] == _pp[1:] and b8["catch"]["purchases"] == 7, b8["catch"])
 print("block shape: OK")
 
 
@@ -445,7 +472,69 @@ ok(res["v_zla"]["catch"]["purchases"] == 1 and res["v_zla"]["purchases"][0]["c"]
 ok(res["v_zla"]["lists"]["B"][0]["members"] == ["44"] and res["v_zla"]["held_today"] == {"11": round(800 / 930, 5), "66": 0},
    (res["v_zla"]["lists"]["B"], res["v_zla"]["held_today"]))
 ok(res["v_zla"]["coverage"] == {"cusips": 3, "matched": 2, "due": 0, "stop": None, "budget_ended": False, "tickers": True,
-                                 "partial": False}, res["v_zla"]["coverage"])
+                                 "unread": 0, "partial": False}, res["v_zla"]["coverage"])
+fr = res["v_zla"]["filers"][0]
+ok(fr["books"]["2025-03-31"] == {"filed": "2025-05-10", "amendments": 0, "last_amended": None, "kind": "holdings"}
+   and sorted(fr["books"]) == fr["periods"] and len(fr["books"]) == 3, fr["books"])
+ok(st["not_running"] == [] and "do not run" not in "\n".join(FL.status_lines(st)), st["not_running"])
+# a screen named in filers.json that does not run: skipped with a count, never an error
+json.dump({"investors": {"z": {"investor": "Invented", "screens": ["v_zla", "v_new"], "filers": [{"name": "Invented Capital Management"}]},
+                         "y": {"investor": "Other", "screens": ["v_old"], "filers": [{"name": "Twin Partners"}]}}}, open(cfgp, "w"))
+with redirect_stdout(io.StringIO()):
+    res2, st2 = FL.run(Net(pages), post, "2025-10-20", 60, keys=["v_zla"])
+ok(list(res2) == ["v_zla"] and st2["not_running"] == ["v_new", "v_old"] and
+   "screens named in filers.json that do not run: 2 (skipped)" in "\n".join(FL.status_lines(st2)), st2["not_running"])
+# within one investor a quarter comes from the FIRST filer of the list that filed for it
+_p4 = dict(pages)
+_sa = "0000000201-25-000001"
+_p4[FL.SUBM.format(cik=201)] = subm("SOLO ADVISERS LP", [(_sa, "13F-HR", "2025-08-13", "2025-06-30")])
+_sb = FL.FOLDER.format(cik=201, nodash=_sa.replace("-", ""))
+_p4[_sb + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
+_p4[_sb + "primary_doc.xml"] = cover("2025-06-30")
+_p4[_sb + "t.xml"] = table([("Delta Inc", "00000DDD0", 5, 5, "SH", "")])
+json.dump({"investors": {"z": {"investor": "Invented", "screens": ["v_zla"], "filers": [{"name": "Invented Capital Management"},
+                                                                                    {"name": "Solo Advisers"}]}}}, open(cfgp, "w"))
+with redirect_stdout(io.StringIO()):
+    res4, _st4 = FL.run(Net(_p4), post, "2025-10-20", 60, keys=["v_zla"])
+ok(res4["v_zla"]["latest"]["filed"] == "2025-08-14" and res4["v_zla"]["book"]["positions"] == 3, res4["v_zla"]["latest"])
+json.dump({"investors": {"z": {"investor": "Invented", "screens": ["v_zla"], "filers": [{"name": "Invented Capital Management"}]}}},
+          open(cfgp, "w"))
+# the budget stops network reads only: with no time left the cached filings are still read; an uncached one is unread
+_p2 = dict(pages)
+_extra = "0000000101-25-000077"
+_p2[FL.SUBM.format(cik=101)] = subm("Invented Capital Management LLC", ACC + [(_extra, "13F-HR", "2025-09-02", "2025-06-30")])
+with redirect_stdout(io.StringIO()):
+    res3, st3 = FL.run(Net(_p2), post, "2025-10-20", -1, keys=["v_zla"])
+c3 = res3["v_zla"]["coverage"]
+ok(st3["read"][0]["read"] == 3 and st3["read"][0]["unread"] == 1 and c3["unread"] == 1 and c3["budget_ended"] and c3["partial"], (st3["read"], c3))
+ok(res3["v_zla"]["latest"]["period"] == "2025-06-30" and FL.LIMIT_UNREAD in res3["v_zla"]["limits"] and
+   res3["v_zla"]["catch"]["why_none"], res3["v_zla"]["catch"])
+ok("not readable now 1" in "\n".join(FL.status_lines(st3)), "status counts unread filings")
+# with time left: a filing the SEC does not give now is unread (partial, no budget stop); an amendment is counted per period
+_p5 = dict(_p2)
+_am = "0000000101-25-000088"
+_p5[FL.SUBM.format(cik=101)] = subm("Invented Capital Management LLC", ACC + [(_extra, "13F-HR", "2025-09-02", "2025-06-30"),
+                                                                           (_am, "13F-HR/A", "2025-09-03", "2025-03-31")])
+_ab = FL.FOLDER.format(cik=101, nodash=_am.replace("-", ""))
+_p5[_ab + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
+_p5[_ab + "primary_doc.xml"] = cover("2025-03-31", "NEW HOLDINGS")
+_p5[_ab + "t.xml"] = table([("Unknown Fund", "00000ZZZ8", 5, 5, "SH", "")])
+with redirect_stdout(io.StringIO()):
+    res5, st5 = FL.run(Net(_p5), post, "2025-10-20", 60, keys=["v_zla"])
+c5 = res5["v_zla"]["coverage"]
+ok(c5["unread"] == 1 and not c5["budget_ended"] and c5["partial"] and res5["v_zla"]["catch"]["why_none"], c5)
+ok(res5["v_zla"]["filers"][0]["books"]["2025-03-31"]["amendments"] == 1 and
+   res5["v_zla"]["filers"][0]["books"]["2025-03-31"]["last_amended"] == "2025-09-03", res5["v_zla"]["filers"][0]["books"])
+# with no time left, a filing not yet in the cache is not fetched even when the SEC would give it
+_p6 = dict(_p5)
+_eb = FL.FOLDER.format(cik=101, nodash=_extra.replace("-", ""))
+_p6[_eb + "index.json"] = _p5[_ab + "index.json"]
+_p6[_eb + "primary_doc.xml"] = cover("2025-06-30")
+_p6[_eb + "t.xml"] = table([("Alpha Inc", "00000AAA5", 1, 1, "SH", "")])
+_p6[FL.SUBM.format(cik=101)] = subm("Invented Capital Management LLC", ACC + [(_extra, "13F-HR", "2025-09-02", "2025-06-30")])
+with redirect_stdout(io.StringIO()):
+    res6, st6 = FL.run(Net(_p6), post, "2025-10-20", -1, keys=["v_zla"])
+ok(st6["read"][0]["unread"] == 1 and st6["read"][0]["read"] == 3, st6["read"])
 txt = "\n".join(FL.status_lines(st))
 for bad in ("Alpha", "Delta", "AAA", "DDD", "rate", "pass", "0.05"):
     ok(bad not in txt, "status holds no company, rate or pass: " + bad)
@@ -454,6 +543,24 @@ print("whole run on a fake SEC: filers, filings, CUSIP look-ups through desks/id
 print("SCREENS FILINGS SMOKE OK (%d checks)" % N[0])
 
 MUTANTS = [
+    # correction round 2 (the reader's faults where they touch filings.py, and this round's rules)
+    ('            if v is None:\n                break\n            w *= 1 + v[0]', '            if v is None:\n                continue\n            w *= 1 + v[0]'),
+    ('                merged.setdefault(p, b)', '                merged[p] = b'),
+    ('            rows = list(ar) if typ == "RESTATEMENT" else rows + list(ar)', '            rows = rows + list(ar)'),
+    ('        day = start or bks[p]["filed"]', '        day = bks[p]["filed"]'),
+    ('        if ratio is not None and ratio >= 1 + ADDED:', '        if ratio is not None and ratio >= 1 + ADDED and h["w"] >= BUY_MIN:'),
+    ('        o = [c for c in s_members(d) if c in hk]', '        o = [c for c in s_members(d) if c in hk and hk[c]["w"] >= BUY_MIN]'),
+    ('    pers = sorted(bks)', '    pers = sorted(bks)[-6:]'),
+    ('    if not allow_net:\n        return None', '    if False:\n        return None'),
+    ('                net_ok = time.time() <= deadline            # the budget stops network reads only: the cache is still read',
+     '                net_ok = time.time() <= deadline            # the budget stops network reads only: the cache is still read\n                if not net_ok:\n                    break'),
+    ('                    unread += 1', '                    pass'),
+    ('                   or cov.get("unread"))', '                   )'),
+    ('        blk["limits"].append(LIMIT_UNREAD if cov.get("unread") else LIMIT_PARTIAL)', '        blk["limits"].append(LIMIT_PARTIAL)'),
+    ('                       books={p: {"filed": b["filed"], "amendments": b["amended"], "last_amended": b["last_amended"],',
+     '                       books={p: {"filed": b["filed"], "amendments": 0, "last_amended": b["last_amended"],'),
+    ('    not_running = sorted(k for inv in cfg.values() for k in inv["screens"] if k not in keys)   # named, not running: skipped',
+     '    not_running = []'),
     ('            buys = [c for c in cands if period(start).get(c) is not None]     # the latest panel holds',
      '            buys = [c for c in cands if c in info]     # the latest panel holds'),
     ('        return sorted(c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not held_n or v[2] <= held_n))',
@@ -474,8 +581,8 @@ MUTANTS = [
      '            if abs(ratio / t - 1) <= 0.05:'),
     ('        for t in (k, 1.0 / k):',
      '        for t in (k,):'),
-    ('    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)',
-     '    partial = bool(cov.get("due"))'),
+    ('    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False\n',
+     '    partial = bool(cov.get("due")\n'),
     ('    elif partial:',
      '    elif False:'),
     ('                                  "n": len(buys), "members": buys, "live": bks[p]["filed"] > LIVE_AFTER,',
@@ -580,7 +687,8 @@ def mutants():
         return False
     for i, (a, b) in enumerate(MUTANTS):
         if src0.count(a) != 1:
-            print("  mutant %d: pattern not found once, skipped" % i)
+            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
+            tried += 1
             continue
         tried += 1
         p = os.path.join(md, "filings_m%d.py" % i)

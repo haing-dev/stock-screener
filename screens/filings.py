@@ -37,7 +37,7 @@ from datetime import date
 from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR, ROOT
 
-VERSION = "filings-1.0.1"
+VERSION = "filings-1.0.2"
 DATA = os.path.join(ROOT, "screens", "data")
 FILERS_FILE = os.path.join(DATA, "filers.json")
 CACHE = os.path.join(CACHE_DIR, "screens", "filings")
@@ -60,6 +60,7 @@ LIMIT_SPLIT = "Share counts are not adjusted for splits: a split can show as add
 LIMIT_COMB = "A combination report holds only the part this filer reports; other managers report the rest."
 LIMIT_DROP = "Some filings were left out (see the counts under 'dropped'): odd periods, amendments without a type, notices."
 LIMIT_PARTIAL = "Not every holding could be matched to a company in this run: the catch rate is not shown."
+LIMIT_UNREAD = "Some listed filings could not be read in this run: a quarter may be missing; the catch rate is not shown."
 
 
 def log(*a):
@@ -197,14 +198,17 @@ def parse_table(b):
              _txt(t, "sshPrnamtType").upper(), _txt(t, "putCall")] for t in rows]
 
 
-def read_filing(net, cik, accn, cache_dir=None):
-    """{'period', 'rtype', 'amend', 'rows'} of one filing (cached once read), or None when it cannot be read now"""
+def read_filing(net, cik, accn, cache_dir=None, allow_net=True):
+    """{'period', 'rtype', 'amend', 'rows'} of one filing (cached once read), or None when it cannot be read now;
+    allow_net False (the time budget has ended): only the cache is read"""
     from desks.sec13f import folder_names
     cache_dir = cache_dir or os.path.join(CACHE, "acc")
     path = os.path.join(cache_dir, "%s.json.gz" % accn)
     got = read_json(path)
     if got:
         return got
+    if not allow_net:
+        return None
     base = FOLDER.format(cik=int(cik), nodash=accn.replace("-", ""))
     names = folder_names(net.get(base + "index.json") or b"")
     if not names:
@@ -270,9 +274,6 @@ def books(filings, counts=None):
         rt = (f.get("rtype") or "").upper()
         if "NOTICE" in rt:
             bump("notice")
-            continue
-        if f.get("rows") is None:
-            bump("no_table")
             continue
         rows = share_rows(f["rows"], f["filed"])
         kind = "combination" if "COMBINATION" in rt else "holdings"
@@ -414,7 +415,8 @@ def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ti
     qscans = sorted(marks)
     pers = sorted(bks)
     cov = dict(coverage or {})
-    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)
+    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False
+                   or cov.get("unread"))
     cov["partial"] = partial
     held_n = (out or {}).get("held")                   # the replay's own portfolio rule (PORTFOLIO_N); None = whole list
     blk = {"investor": inv["investor"], "filers": filer_rows, "latest": None, "book": None, "holdings": None,
@@ -427,7 +429,7 @@ def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ti
     if (dropped or {}).get("combination"):
         blk["limits"].append(LIMIT_COMB)
     if partial:
-        blk["limits"].append(LIMIT_PARTIAL)
+        blk["limits"].append(LIMIT_UNREAD if cov.get("unread") else LIMIT_PARTIAL)
 
     def s_members(d):
         mrk = marks.get(d) or {}
@@ -503,7 +505,8 @@ def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ti
     if n_in < MIN_RATE:
         why = "fewer than %d purchases inside the stock set" % MIN_RATE
     elif partial:
-        why = "not every holding could be matched to a company in this run"
+        why = ("not every listed filing could be read in this run" if cov.get("unread")
+               else "not every holding could be matched to a company in this run")
     blk["catch"] = {"quarters": quarters, "purchases": n_in + n_out, "inside": n_in, "passed": n_pass,
                     "outside": n_out, "no_scan": n_noscan, "min": MIN_RATE,
                     "rate": _r(n_pass / n_in, 4) if why is None else None,
@@ -577,6 +580,7 @@ def run(net, figi_post, today, budget_s=900, keys=None):
             resolved[fe["name"]] = r
     write_json(fpath, fcache)
     need = {ik: inv for ik, inv in cfg.items() if any(k in keys for k in inv["screens"])}
+    not_running = sorted(k for inv in cfg.values() for k in inv["screens"] if k not in keys)   # named, not running: skipped
     qs_ = sorted({s for m in marks.values() for s in m})
     lo = prev_period(qs_[0]) if qs_ else "2024-01-01"
     per_inv, cusips, issuer, budget_ended = {}, set(), {}, False
@@ -585,22 +589,25 @@ def run(net, figi_post, today, budget_s=900, keys=None):
         for fe in inv["filers"]:
             r = resolved[fe["name"]]
             row = {"name": fe["name"], "sec_name": r.get("sec_name"), "cik": r.get("cik"), "status": r["status"],
-                   "why": r.get("why") or None, "periods": [], "listed": 0, "read": 0}
+                   "why": r.get("why") or None, "periods": [], "books": {}, "listed": 0, "read": 0, "unread": 0}
             frows.append(row)
             if r["status"] != "resolved":
                 continue
             sub = submissions(net, r["cik"])
             fl = [f for f in (sub[1] if sub else []) if (f["period"] or "9999") >= lo]   # an empty period is read and counted
-            got = []
+            got, unread = [], 0
             for f in fl:
-                if time.time() > deadline:
-                    budget_ended = True
-                    break
-                x = read_filing(net, r["cik"], f["accn"])
+                net_ok = time.time() <= deadline            # the budget stops network reads only: the cache is still read
+                x = read_filing(net, r["cik"], f["accn"], allow_net=net_ok)
                 if x:
                     got.append(dict(f, rtype=x["rtype"], amend=x["amend"], rows=x["rows"], period=x["period"] or f["period"]))
+                else:
+                    unread += 1
+                    budget_ended = budget_ended or not net_ok
             bk = books(got, dropped)
-            row.update(listed=len(fl), read=len(got), periods=sorted(bk))
+            row.update(listed=len(fl), read=len(got), unread=unread, periods=sorted(bk),
+                       books={p: {"filed": b["filed"], "amendments": b["amended"], "last_amended": b["last_amended"],
+                                  "kind": b["kind"]} for p, b in sorted(bk.items())})
             for p, b in bk.items():                # a period comes from the first filer of the list that filed for it
                 merged.setdefault(p, b)
         for b in merged.values():
@@ -634,15 +641,15 @@ def run(net, figi_post, today, budget_s=900, keys=None):
         merged, frows, dropped = per_inv[ik]
         hc = {cu for b in merged.values() for cu, _n, _v, _s in b["rows"]}
         cov = {"cusips": len(hc), "matched": sum(1 for cu in hc if cu in cmap), "due": sum(1 for cu in hc if cache.due(cu, today)),
-               "stop": why, "budget_ended": budget_ended, "tickers": treach}
+               "stop": why, "budget_ended": budget_ended, "tickers": treach, "unread": sum(r["unread"] for r in frows)}
         for k in inv["screens"]:
             if k in keys:
                 res[k] = screen_block(inv, frows, merged, cmap, marks.get(k) or {}, outs.get(k), scans, period, info,
                                       lambda cu: tick.get(cu, ""), cov, dropped)
-    st = {"filers": [{"name": fe["name"], "sec_name": resolved[fe["name"]].get("sec_name"),
+    st = {"not_running": not_running, "filers": [{"name": fe["name"], "sec_name": resolved[fe["name"]].get("sec_name"),
                       "cik": resolved[fe["name"]].get("cik"), "status": resolved[fe["name"]]["status"],
                       "why": resolved[fe["name"]].get("why")} for inv in cfg.values() for fe in inv["filers"]],
-          "read": [{"name": r["name"], "listed": r["listed"], "read": r["read"], "periods": len(r["periods"])}
+          "read": [{"name": r["name"], "listed": r["listed"], "read": r["read"], "unread": r["unread"], "periods": len(r["periods"])}
                    for _m, rows, _d in per_inv.values() for r in rows],
           "dropped": {ik: d for ik, (_m, _r, d) in per_inv.items() if d},
           "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": budget_ended,
@@ -663,7 +670,10 @@ def status_lines(st):
         L.append("- filer %s: %s%s" % (f["name"], ("CIK %s, SEC name %s" % (f["cik"], f["sec_name"])) if f["status"] == "resolved"
                                          else "UNRESOLVED", (" (%s)" % f["why"]) if f.get("why") else ""))
     for r in st["read"]:
-        L.append("- read %s: filings listed %d, read %d, periods %d" % (r["name"], r["listed"], r["read"], r["periods"]))
+        L.append("- read %s: filings listed %d, read %d, not readable now %d, periods %d" % (
+            r["name"], r["listed"], r["read"], r.get("unread", 0), r["periods"]))
+    if st.get("not_running"):
+        L.append("screens named in filers.json that do not run: %d (skipped)" % len(st["not_running"]))
     for ik, d in sorted((st.get("dropped") or {}).items()):
         L.append("- left out or handled by rule (%s): %s" % (ik, ", ".join("%s %d" % kv for kv in sorted(d.items()))))
     L.append("CUSIPs %d, matched to a company %d, look-ups still due %d%s%s%s" % (

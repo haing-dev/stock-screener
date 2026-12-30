@@ -14,7 +14,7 @@
       ]
     },
     "nygren_fitch": {
-      "investor": "Nygren and Fitch (Harris Associates)",
+      "investor": "Bill Nygren and Alex Fitch",
       "screens": [
         "v_nyg"
       ],
@@ -26,7 +26,7 @@
       "firm_wide": true
     },
     "robotti": {
-      "investor": "Robert Robotti",
+      "investor": "Bob Robotti",
       "screens": [
         "v_rob"
       ],
@@ -37,7 +37,7 @@
       ]
     },
     "zlatev": {
-      "investor": "Daniel Zlatev",
+      "investor": "Val Zlatev",
       "screens": [
         "v_zla"
       ],
@@ -83,7 +83,9 @@
     },
     "bloomstran": {
       "investor": "Chris Bloomstran",
-      "screens": [],
+      "screens": [
+        "v_blo"
+      ],
       "filers": [
         {
           "name": "Semper Augustus Investments Group"
@@ -92,7 +94,9 @@
     },
     "greenblatt": {
       "investor": "Joel Greenblatt",
-      "screens": [],
+      "screens": [
+        "v_grb"
+      ],
       "filers": [
         {
           "name": "Gotham Asset Management"
