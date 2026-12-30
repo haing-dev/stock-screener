@@ -7,7 +7,8 @@ Triage workflow runs; read results with `git fetch origin triage-status && git s
 
 THIS FILE IS THE SHORT CURRENT STATE (rewritten 2026-12-29 to cut what every run and agent costs). The complete
 earlier text, every status with its numbers, run ids, hashes and lessons, is
-`docs/handoff/CLAUDE_HISTORY_to_2026-12-29.md` (same headings and date labels). BEFORE you say something was or was
+`docs/handoff/CLAUDE_HISTORY_to_2026-12-29.md` (same headings and date labels); the open items of 29 to 30 Dec:
+`docs/handoff/CLAUDE_HISTORY_2026-12-30.md`. BEFORE you say something was or was
 not done, change anything registered, or repeat a run, grep that file (a date label such as "STATUS 2026-12-25", a
 run id, a file name, a rule number). New notes go here, short; when one is superseded, move its text to a history file.
 
@@ -189,7 +190,7 @@ it onto the stock-screener site.
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
   names not yet risen" showed NO predictive power; not independently checked (a re-read of tm.py with planted
   faults is still due). Names only in the private project doc and `G:\My Drive\Screener project\Time machine test`.
-- BIOTECH PART: done 2026-12-30, no predictive power shown (see "Open now" item 6; note
+- BIOTECH PART: done 2026-12-30, no predictive power shown (numbers: `docs/handoff/CLAUDE_HISTORY_2026-12-30.md` item 6; note
   `newsys/timemachine/TIME_MACHINE_BIOTECH_RESULT_2026-12-30.md`).
   ["STATUS 2026-12-28 (TIME-MACHINE", "STATUS 2026-12-29 (TIME-MACHINE"]
 
@@ -236,7 +237,7 @@ it onto the stock-screener site.
    (first days of January): read `origin/screens-status:status.md` (formations 1 for each of the eight) and refresh
    the artifact. Rule 24.6 is then in force: do not open `v_zla`'s record or replay lines.
 7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
-   own re-read (spec section 12). ["Open now" item 6 of the history copy; notes under `newsys/timemachine/`]
+   own re-read (spec section 12). [`docs/handoff/CLAUDE_HISTORY_2026-12-30.md` item 6; notes under `newsys/timemachine/`]
 8. Usage of the night of 30 Dec (agents, by their counters): about 2.9M tokens (six readers 1.04M, three second
    readers 0.35M, three Opus builders 0.73M, four Sonnet re-reads 0.80M), plus the lead's own long turn. Told
    beforehand: 2.5 to 3M.
