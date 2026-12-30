@@ -257,8 +257,12 @@ tab, by, tot, _n = B.estimate(200, 180, {"N": (1000, 100), "B1": (9000, 500)})
 d = {(a, rd): (c, ti, to, tt) for a, rd, _m, c, ti, to, tt in tab}
 check("estimate: calls per arm and tokens a call by the brief's rule", d[("N", "haiku45")] == (200, 1000, 100, 220000)
       and d[("N", "opus46")][0] == 150 and d[("B1", "haiku45")] == (180, 9000, 500, 1710000) and d[("E", "opus46")] == (81, 1000, 100, 89100)
-      and d[("B2", "opus46")] == (81, 9000, 500, 769500) and d[("L", "sonnet55")] == (81, 6500, 0, 526500)
+      and d[("B2", "opus46")] == (81, 9000, 500, 769500) and d[("L", "sonnet55")] == (81, 10000, 0, 810000)
       and tot == sum(by.values()) and by["opus46"] == 150 * 1100 + 81 * 1100 + 769500)
+tl = {x[0] + x[1]: x for x in B.estimate(200, 180, {"N": (1000, 100), "B1": (9000, 500)}, l_per=1234.4)[0]}
+check("estimate: arm L from its measured excerpts once they exist; 'not measured' before",
+      tl["Lsonnet55"][4] == 1234 and "arm L: not measured (about 10,000 a call)" in B.estimate(200, 180, {"N": (1, 1), "B1": (1, 1)})[3]
+      and any("1234 a call from its excerpts" in x for x in B.estimate(200, 180, {"N": (1, 1), "B1": (1, 1)}, l_per=1234.4)[3]))
 check("estimate: B2 is capped at 120", [x for x in B.estimate(600, 600, {"N": (1, 1), "B1": (1, 1)})[0] if x[0] == "B2"][0][3] == 120)
 
 # ----------------------------------------------------------------------------------------- the arms

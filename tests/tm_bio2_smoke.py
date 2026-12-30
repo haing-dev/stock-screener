@@ -103,8 +103,40 @@ sw2 = B.statement_words({"what": "The FDA PDUFA decision on AB-123 for gout is e
                         "AB-123 (zl7) for chronic gout")
 check("statement words: a code with and without its hyphen, a short code with a digit, years and trade words out",
       sw2 == {"ab-123": 2, "ab123": 2, "zl7": 2, "gout": 2, "chronic": 2}, sw2)
-check("statement words: an exhibit's hyphenated code is shared with the statement's form without the hyphen",
-      B.l_excerpts({"what": "Results of AB123 in gout"}, "", [("2026-01-01", "a", "d", "We report AB-123 news.")], None)[1]["used"] == 1)
+check("statement words: an exhibit's hyphenated code is shared with the lead's code written without the hyphen",
+      B.l_excerpts({"what": "Results"}, "AB123", [("2026-01-01", "a", "d", "We report AB-123 news.")], None)[1]["used"] == 1)
+# ---- correction round 2
+check("round 2: a stop word in the lead gets no weight",
+      B.statement_words({"what": ""}, "Phase 3 zanatib trial in asthma, the study") == {"zanatib": 2, "asthma": 2})
+check("round 2: the stop list is the registered one", B.STOP_WORDS == frozenset(
+    "the and with from that this phase trial study studies data results result topline interim readout patients treatment"
+    " fda approval decision pdufa filing submission expected anticipated quarter half year".split()))
+check("round 2: stop words also without their hyphens; 'four letters' counts letters only",
+      B.statement_words({"what": "Top-line read-out of the 10-K Q3-2026 AB-1 gout programme"}, "") == {"gout": 1, "programme": 1}
+      and B.statement_words({"what": ""}, "AB-1 for gout") == {"ab-1": 2, "ab1": 2, "gout": 2})
+check("round 2: typographic characters made plain: a code with U+2011 matches the plain code",
+      B.l_excerpts({"what": "x"}, "AB\u2011123", [("2026-01-01", "a", "d", "We report AB-123 news.")], None)[1]["used"] == 1
+      and B.l_excerpts({"what": "x"}, "AB-123", [("2026-01-01", "a", "d", "We report AB\u2013123 and AB\u00ad123.")], None)[1]["used"] == 1)
+fl2 = " ".join("w%d" % i for i in range(2000)) + " \u201czanatib\u201d " + " ".join("v%d" % i for i in range(2000))
+tz, iz = B.l_excerpts({"what": "zanatib study"}, "", [("2026-01-01", "a", "d", fl2)], None)
+bz = tz.split("filed 2026-01-01\n", 1)[1].split("\n")[0].split()
+check("round 2: the cut finds a shared word in curly quotes (scoring and cut use the same plain tokens)",
+      iz["used"] == 1 and len(bz) == 1200 and '"zanatib"' in bz and bz.index('"zanatib"') == 600, bz[:2])
+check("round 2: the fallback refuses an empty business text", B.l_excerpts({"what": "zanatib"}, "", [], ("2026-02-20", " \n ")) [0] is None)
+for pool_n in (12, 19, 20, 21):
+    pk = [str(i) for i in range(pool_n)][:20]
+    for sign in (1, -1):
+        exw = {str(i): sign * (0.01 + 0.001 * i) for i in range(pool_n)}
+        sw_ = B.list_stats(pk, [str(i) for i in range(pool_n)], exw, draws=200)
+        if pool_n <= 20:
+            check("round 2: a list that is its whole pool (%d, %s) has no place and is undecided" % (pool_n, "+" if sign > 0 else "-"),
+                  sw_["place"] is None and B.label_list(sw_) == "undecided")
+        else:
+            check("round 2: a pool of 21 keeps a place (%s)" % ("+" if sign > 0 else "-"), sw_["place"] is not None
+                  and B.label_list(sw_) == ("behind" if sign > 0 else "undecided"), sw_)
+frw = {"ex": {sp: {str(i): 0.01 for i in range(12)} for sp in ["6m", "12m", "14m", "months 1-6", "months 7-12", "months 13-14"]}}
+check("round 2: the printed line of a list that is its whole pool", all(x.endswith("the list is its whole pool: no place among random lists")
+                                                                       for x in B.stats_lines("X", [str(i) for i in range(12)], [str(i) for i in range(12)], frw)[1:]))
 check("mean over the companies that have a return", abs(B.mean_of({"a": 0.1, "b": 0.3, "c": None}) - 0.2) < 1e-12)
 check("statement words: an exhibit's code without the hyphen is shared", "ab123" in B.exhibit_words("Results for AB123 today")
       and B.l_excerpts({"what": "x"}, "AB-123", [("2026-01-01", "a", "d", "We report AB123 news.")], None)[1]["used"] == 1)
@@ -376,8 +408,15 @@ os.environ["TM_STORE"] = os.path.join(W, "store_l")
 keep_cap = B.L_TOKEN_CAP
 B.L_TOKEN_CAP = 100
 ln, rc = B.event_calls_cmd("L", "sonnet55", 5)
-check("arm L stops before its calls when the estimate is above the cap", rc == 1 and any("no call was made" in x for x in ln)
-      and any("estimate" in x and "words" in x for x in ln) and not B.outputs(tm.open_store(), "L", "sonnet55"), ln[-4:])
+stl = tm.open_store()
+ltx = [stl.read(B.file_rel("L", r["cik"])).get("text") for r in vr if stl.exists(B.file_rel("L", r["cik"]))]
+ltx = [x for x in ltx if x]
+fixw = len(tm.text_of("bio_label_v1.md").replace("{TODAY}", "2025-09-30").replace("{STAND}", "2025-09-30").replace("{END}", "2026-11-30").split())
+wantw = sum(len(x.split()) for x in ltx)
+want_est = "arm L before its calls: %d excerpts of %d words in all; estimate %.0f tokens" % (len(ltx), wantw, 1.4 * (wantw + fixw * len(ltx)))
+check("arm L stops before its calls when the estimate is above the cap; the estimate = 1.4 x (words + fixed text x calls)",
+      rc == 1 and any("no call was made" in x for x in ln) and any(x.startswith(want_est) for x in ln)
+      and not B.outputs(stl, "L", "sonnet55"), (want_est, ln[-4:]))
 B.L_TOKEN_CAP = keep_cap
 os.environ["TM_STORE"] = os.path.join(W, "store")
 
@@ -421,7 +460,35 @@ class FlakySF:
         return b"<p>Our drug met its goal.</p>"
 
 
+class MissSF(FlakySF):
+    calls = 0
+
+    def doc_bytes(self, cik, accn, doc):
+        from qs.sec import NotFound
+        MissSF.calls += 1
+        raise NotFound("x")
+
+
+class TenKSF(FlakySF):
+    def filings(self, cik, since):
+        return [("8-K", "2026-11-30", "0001-26-000002", "f.htm", ""), ("8-K", "2026-12-01", "0001-26-000003", "f.htm", ""),
+                ("10-K", "2026-02-20", "0001-26-000004", "k.htm", "")]
+
+    def doc_bytes(self, cik, accn, doc):
+        if doc == "k.htm":
+            raise RuntimeError("down")
+        return b"<p>Our drug met its goal.</p>"
+
+
 B.L_PAUSE = 0
+shutil.rmtree(FlakySF.dir, ignore_errors=True)
+exm, _tm_, cm = ORIG_SOURCES({"cik": "79"}, MissSF(0))
+check("round 2: a source that is not there (qs.sec.NotFound, the client's 404) is tried once and counted missing, not unreadable",
+      cm["missing"] == 1 and cm["unreadable"] == 0 and MissSF.calls == 1 and not exm, cm)
+ext, tt_, ct = ORIG_SOURCES({"cik": "80"}, TenKSF(0))
+check("round 2: an 8-K filed on the window's last day is read, one after it is not; an unreadable annual report counts",
+      ct["eight_k"] == 1 and len(ext) == 1 and ext[0][0] == "2026-11-30" and ct["unreadable"] == 1 and tt_ is None, ct)
+shutil.rmtree(FlakySF.dir, ignore_errors=True)
 ex1, _t1, c1 = ORIG_SOURCES({"cik": "77"}, FlakySF(2))
 check("a request that fails twice and then answers is read (three tries)", c1["unreadable"] == 0 and len(ex1) == 1)
 shutil.rmtree(FlakySF.dir, ignore_errors=True)
@@ -436,7 +503,8 @@ class NoListSF(FlakySF):
 
 cl = ORIG_SOURCES({"cik": "78"}, NoListSF(0))[2]
 check("a list of filings that cannot be read: nothing read whole, counted unreadable", cl["list_unreadable"] and cl["unreadable"] == 1)
-check("a member of V with an empty 'what' gets no excerpts and no call", B.event_file("L", rowx, dict(b1x_, event_what="  "), None, stx) is None)
+check("a member of V with an empty 'what' gets no excerpts and no call", B.event_file("L", rowx, dict(b1x_, event_what="  "), None, stx) is None
+      and B.event_file("L", rowx, dict(b1x_, event_what=" \t\n "), None, stx) is None)
 
 ln, rc = B.event_calls_cmd("L", "sonnet55", 5)
 lo = B.outputs(st, "L", "sonnet55")
@@ -511,6 +579,8 @@ def ref_stats(picks, pool, exc):
     m = sum(v) / n
     srt = sorted(v)
     mid = srt[n // 2] if n % 2 else (srt[n // 2 - 1] + srt[n // 2]) / 2
+    if set(pool) <= set(picks):
+        return (m, sum(1 for x in v if x > 0), mid, [sum(v[k:]) / (n - k) if n > k else None for k in (1, 2, 3)], None)
     rnd = random.Random(20261229)
     below = sum(1 for _ in range(B.DRAWS) if sum(exc[c] for c in rnd.sample(pool, n)) / n < m)
     return (m, sum(1 for x in v if x > 0), mid, [sum(v[k:]) / (n - k) if n > k else None for k in (1, 2, 3)], below / B.DRAWS)
@@ -543,8 +613,9 @@ def check_list(name, head, picks, pool):
     ok_ = hd.strip().endswith("%d picks from a pool of %d" % (len(picks), len(pool)))
     for (span, _a, _b), line in zip(SPANS, body):
         m, ah, mid, wo, pl = ref_stats(picks, pool, EX[span])
-        want = "%-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s, ahead of %.1f%% of random lists" % (
-            span, pc1(m), ah, len(picks), pc1(mid), pc1(wo[0]), pc1(wo[1]), pc1(wo[2]), 100 * pl)
+        want = "%-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s, %s" % (
+            span, pc1(m), ah, len(picks), pc1(mid), pc1(wo[0]), pc1(wo[1]), pc1(wo[2]),
+            "the list is its whole pool: no place among random lists" if pl is None else "ahead of %.1f%% of random lists" % (100 * pl))
         ok_ = ok_ and line.strip() == want
         if line.strip() != want or not ok_:
             print("  want:", want, "\n  got: ", line.strip())
@@ -669,6 +740,32 @@ check("no relation planted: no label is printed by 'lists' and P1 is not ahead i
 lp, rcp = tm.chain_cmd("bscore:memory", 5, out_dir)
 check("plan item bscore writes its report in its own folder", rcp == 0 and os.path.exists(os.path.join(out_dir, "bscore_memory", "names_report.bin")))
 
+shutil.copytree(os.environ["TM_STORE"], os.path.join(W, "store_k"))
+stk = J.Store(os.path.join(W, "store_k"), "test-password")
+ck = vr[1]["cik"]
+stk.write("%s/%s_1_1.bin" % (B.tries_dir("L", "sonnet55"), ck), {"cik": ck, "settings_key": "another key", "valid": False})
+stk.write(B.out_rel("E", "sonnet55", ck), {"cik": ck, "settings_key": "another key", "valid": True, "reply": {}})
+check("round 2 (bio2): tries under another settings key are not counted; done() needs the present key",
+      ck not in B.tries_count(stk, "L", "sonnet55") and not B.done(stk, "E", "sonnet55", ck, B.settings("E", "sonnet55")["key"])
+      and B.done(stk, "E", "haiku45", ck, B.settings("E", "haiku45")["key"]))
+os.environ["TM_STORE"] = os.path.join(W, "store_k")
+stub(mode="outrange")
+stt0 = B.new_state()
+before_t = len(stk.listdir(B.tries_dir("B2", "opus46")))
+B.one_call("B2", "opus46", vr[2], "x", stk, stt0, prior=2)
+check("round 2: a company with two failed tries stored gets one new try only", stt0["calls"] == 1
+      and len(stk.listdir(B.tries_dir("B2", "opus46"))) == before_t + 1)
+os.environ["TM_STORE"] = os.path.join(W, "store")
+real_main, real_chain = B.main, B.chain_cmd
+B.main = lambda *a, **k: (_ for _ in ()).throw(ValueError("a path /store/bio/3001.bin"))
+B.chain_cmd = B.main
+o_m = os.path.join(W, "o_main")
+rcm = tm.main(["bio-count", "--out", o_m])
+lcm, rcc = tm.chain_cmd("bscore:memory", 5, o_m)
+smain = open(os.path.join(o_m, "status.md")).read()
+check("round 2: tm.py prints the type of an unexpected biotech error only (steps and chains)",
+      rcm == 1 and smain.strip() == "ERROR: ValueError" and rcc == 1 and lcm == ["ERROR: ValueError"])
+B.main, B.chain_cmd = real_main, real_chain
 real_ev = B.event_calls_cmd
 B.event_calls_cmd = lambda *a, **k: (_ for _ in ()).throw(ValueError("a path /store/bio/3001.bin"))
 lx, rcx = B.chain_cmd(["blabel:sonnet55"], 5, W)

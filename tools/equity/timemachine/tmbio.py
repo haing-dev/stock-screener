@@ -30,7 +30,7 @@ import tm  # noqa: E402
 
 warnings.filterwarnings("ignore", message=".*XML document.*")     # the reader's notice on XML-like filings floods the status
 
-VERSION = "tm-1.1.1"                   # 1.1.1: correction round 1 (CHECK_TM_BIO_1.1.0_2026-12-29.md)
+VERSION = "tm-1.1.2"                   # 1.1.2: correction round 2; 1.1.1: correction round 1 (CHECK_TM_BIO_1.1.0_2026-12-29.md)
 T1 = tm.T1
 MIN_COMPANIES = 60
 # addendum 3: SIC codes of the biotech part. (first SIC, last SIC, label, side)
@@ -58,7 +58,7 @@ TEST_N = 5
 THINKING_OFF = {"MAX_THINKING_TOKENS": "0", "CLAUDE_CODE_DISABLE_THINKING": "1"}
 NO_THINK_READERS = ("haiku45",)
 CAP_LO, CAP_HI = 4.0e6, 6.0e6          # the cap told to the user (addendum 2)
-L_TOKENS = 6500                         # tokens a call of arm L until it is measured (builder's brief)
+L_TOKENS = 10000                        # tokens a call of arm L until its excerpts exist (then measured: round 2 point 8)
 V_SHARE = 0.45                          # the event set V taken as this share of the companies until B1 has run
 B2_CAP = 120
 # addendum 5: arm E (haiku45, opus46) and arm B2 (opus46) on the event set V; arm L (sonnet55) reads the company's
@@ -411,7 +411,7 @@ def read_reply(arm, obj, text):
     return read_label(obj, text)
 
 
-def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False, fill=None):
+def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False, fill=None, prior=0):
     """One company's call (up to `tries` tries). -> list of per-try records (counts only). fill: the event of B1's
     reply for arms E, B2, L (None for N and B1, whose stored form is that of e132384)."""
     from desks import ai as AI
@@ -420,7 +420,7 @@ def one_call(arm, reader, row, text, store, state, tries=tm.TRIES, test=False, f
     if fill is not None:
         b = fill_brief(b, fill)
     seen = []
-    for k in range(1, tries + 1):
+    for k in range(prior + 1, tries + 1):      # round 2 point 4: only the tries left under the present settings
         if state["stop"]:
             return seen
         raw = tm.run_cli(b + text, spec["model"], system, spec["effort"], extra_env=st["env"])
@@ -507,13 +507,14 @@ def calls_cmd(arm, reader, budget_min, sample=False, log=print):
             nofile[reason] = nofile.get(reason, 0) + 1
         else:
             files.append((r, text))
+    prior = tries_count(store, arm, reader, st["key"])
     t0 = time.time()
     t_end = t0 + 60 * budget_min
     log("progress: %d company files ready, %d without a file; calls start" % (len(files), sum(nofile.values())))
 
     def work(item):
         if time.time() < t_end and not state["stop"]:
-            one_call(arm, reader, item[0], item[1], store, state)
+            one_call(arm, reader, item[0], item[1], store, state, prior=prior.get(item[0]["cik"], 0))
             with state["lock"]:
                 if state["calls"] and state["calls"] % 20 == 0:
                     log("progress: calls %d, valid %d, failed %d, tokens in %d out %d, minute %.0f" % (
@@ -688,8 +689,21 @@ def arm_complete(store, arm, reader, rows):
     return left == 0, left
 
 
+# round 2 point 2: typographic characters made plain before any tokenising of arm L's texts
+_PLAIN = {ord(c): "'" for c in "\u2018\u2019\u201a\u201b\u2032\u02bc"}
+_PLAIN.update({ord(c): '"' for c in "\u201c\u201d\u201e\u201f\u2033\u00ab\u00bb"})
+_PLAIN.update({ord(c): "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d"})
+_PLAIN.update({ord(c): " " for c in "\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000"})
+_PLAIN[0x00AD] = None                     # the soft hyphen is removed
+
+
+def plain_chars(text):
+    return (text or "").translate(_PLAIN)
+
+
 def word_tokens(text):
-    return [w.strip("-").lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", text or "")]
+    """Words of a text after plain_chars: runs of letters, digits and inner hyphens, lower case."""
+    return [w.strip("-").lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", plain_chars(text))]
 
 
 # check C3 (correction brief point 2): general words of the trade that never count as shared words
@@ -702,6 +716,15 @@ def _num(w):
     return w.replace("-", "").isdigit()
 
 
+def is_stop(w):
+    """Round 2 point 3: a stop word, also without its hyphens ("top-line", "read-out")."""
+    return w in STOP_WORDS or w.replace("-", "") in STOP_WORDS
+
+
+def letters(w):
+    return sum(1 for ch in w if "a" <= ch <= "z")
+
+
 def statement_words(fill, lead):
     """Addendum 5: "words of four letters or more, the product's name counted double". Statement words = the words
     of four letters or more of B1's `event_what`, a pure number or year excepted, the stop list excepted (weight 1).
@@ -709,13 +732,13 @@ def statement_words(fill, lead):
     a letter and a digit; a code with a hyphen counts with and without it (weight 2). -> {word: weight}."""
     out = {}
     for w in word_tokens(fill.get("what") or ""):
-        if len(w) >= 4 and not _num(w) and w not in STOP_WORDS:
+        if letters(w) >= 4 and not is_stop(w):              # "four letters": letters a-z only (round 2 point 3)
             out[w] = 1
     for w in word_tokens(lead or ""):
-        if w in STOP_WORDS or _num(w):
+        if is_stop(w) or _num(w):
             continue
         code = any(ch.isdigit() for ch in w) and any(ch.isalpha() for ch in w)
-        if len(w) >= 4 or code:
+        if letters(w) >= 4 or code:
             out[w] = 2
             if "-" in w:
                 out[w.replace("-", "")] = 2
@@ -746,9 +769,8 @@ def l_excerpts(fill, lead, exhibits, tenk):
     parts = [PK.EXCERPTS]
     if top:
         for sc, d, accn, doc, text in sorted(top, key=lambda x: (x[1], x[2], x[3])):
-            toks = text.split()
-            i = next((k for k, t in enumerate(toks) if (lambda u: u in sw or u.replace("-", "") in sw)(
-                t.strip(".,;:()[]\"'!?").strip("-").lower())), 0)
+            toks = plain_chars(text).split()           # the same plain tokens as the scoring (round 2 point 2)
+            i = next((k for k, t in enumerate(toks) if any(u in sw or u.replace("-", "") in sw for u in word_tokens(t))), 0)
             a = max(0, min(i - L_CUT // 2, len(toks) - L_CUT))
             parts += ["", "### Press release (EX-99) of a current report (8-K) filed %s" % d, " ".join(toks[a:a + L_CUT])]
         info = {"exhibits_listed": len(exhibits), "exhibits_sharing": len(scored), "used": len(top), "fallback": False}
@@ -780,10 +802,13 @@ L_TOKEN_CAP, WORD_TOKENS = 1.5e6, 1.4    # check C6: arm L stops before its call
 
 def tried(fn, *a):
     """One SEC request, tried L_TRIES times with a pause (check C2). Raises the last error."""
+    from qs.sec import NotFound
     err = None
     for k in range(L_TRIES):
         try:
             return fn(*a)
+        except NotFound:                     # round 2 point 5: a source that is not there is not tried again
+            raise
         except Exception as e:  # noqa: BLE001
             err = e
             if k + 1 < L_TRIES:
@@ -797,14 +822,14 @@ def l_sources(row, sf):
     unreadable. -> (exhibits, tenk, counts)."""
     import gzip
     from desks import packs as PK
-    from qs.sec import filing_index_url
+    from qs.sec import filing_index_url, NotFound
     cik = row["cik"]
     try:
         fl = tried(sf.filings, cik, T1)
     except Exception:  # noqa: BLE001  (the list of filings itself: nothing can be read whole)
-        return [], None, {"eight_k": 0, "unreadable": 1, "list_unreadable": True}
+        return [], None, {"eight_k": 0, "unreadable": 1, "missing": 0, "list_unreadable": True}
     eights = sorted((f for f in fl if f[0] in ("8-K", "8-K/A") and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
-    exhibits, bad = [], 0
+    exhibits, bad, missing = [], 0, 0
     for f in eights:
         path = os.path.join(sf.dir, "idx", "%d" % int(cik), "%s.html.gz" % f[2])
         try:
@@ -818,8 +843,13 @@ def l_sources(row, sf):
                     fh.write(raw)
                 os.replace(path + ".tmp", path)
                 html = raw.decode("utf-8", "replace")
-            got = [(f[1], f[2], doc, PK.html_text(tried(sf.doc_bytes, cik, f[2], doc))) for doc in index_types(html)]
-            exhibits += got
+            for doc in index_types(html):
+                try:
+                    exhibits.append((f[1], f[2], doc, PK.html_text(tried(sf.doc_bytes, cik, f[2], doc))))
+                except NotFound:
+                    missing += 1
+        except NotFound:                     # the index page is not there: a missing source, the file is not held open
+            missing += 1
         except Exception:  # noqa: BLE001  (one filing; counted)
             bad += 1
     k = sorted((f for f in fl if f[0] == "10-K" and T1 < f[1] <= L_END), key=lambda f: (f[1], f[2]))
@@ -827,9 +857,11 @@ def l_sources(row, sf):
     if k:
         try:
             tenk = (k[0][1], PK.section(PK.html_text(tried(sf.doc_bytes, cik, k[0][2], k[0][3])), "business"))
+        except NotFound:
+            missing += 1
         except Exception:  # noqa: BLE001
             bad += 1
-    return exhibits, tenk, {"eight_k": len(eights), "unreadable": bad, "list_unreadable": False}
+    return exhibits, tenk, {"eight_k": len(eights), "unreadable": bad, "missing": missing, "list_unreadable": False}
 
 
 OPEN = "open"                             # an excerpt file left open in this run (unreadable sources, tried again)
@@ -865,6 +897,11 @@ def event_file(arm, row, b1reply, sf, store):
     store.write(rel, {"cik": row["cik"], "arm": "L", "text": text, "reason": None if text else "no excerpts",
                       "info": info, "at": tm.utc_now().isoformat(), "version": VERSION})
     return text
+
+
+def l_tokens(texts):
+    """Check C6: the estimate of arm L's tokens = 1.4 x (excerpt words + the fixed text's words x calls)."""
+    return WORD_TOKENS * (sum(len(t.split()) for t in texts) + len(brief("L").split()) * len(texts))
 
 
 def event_rows(arm, store, rows):
@@ -917,21 +954,22 @@ def event_calls_cmd(arm, reader, budget_min, log=print):
                      " their forecasts stay)" % (sum(1 for r in vr if not b1[r["cik"]]["event_what"].strip()),
                                                  sum(1 for r in vr if not b1[r["cik"]]["event_when"].strip())))
         words = sum(len(t.split()) for _r, t in files)
-        fixed = len(brief("L").split())
-        est = WORD_TOKENS * (words + fixed * len(files))
+        est = l_tokens([t for _r, t in files])
         lines.append("arm L before its calls: %d excerpts of %d words in all; estimate %.0f tokens (words x %.1f, with the"
                      " fixed text)" % (len(files), words, est, WORD_TOKENS))
         if est > L_TOKEN_CAP:
             lines += ["texts of this run: %d; without: %s" % (len(files), json.dumps(nofile, sort_keys=True)),
                       "STOPPED: the estimate is above %.1f million tokens; no call was made (check C6)" % (L_TOKEN_CAP / 1e6)]
             return lines, 1
+    prior = tries_count(store, arm, reader, st["key"])
     t0 = time.time()
     t_end = t0 + 60 * budget_min
     log("progress: %d texts ready, %d without; calls start" % (len(files), sum(nofile.values())))
 
     def work(item):
         if time.time() < t_end and not state["stop"]:
-            one_call(arm, reader, item[0], item[1], store, state, fill=fill_of(b1[item[0]["cik"]]))
+            one_call(arm, reader, item[0], item[1], store, state, fill=fill_of(b1[item[0]["cik"]]),
+                     prior=prior.get(item[0]["cik"], 0))
             with state["lock"]:
                 if state["calls"] and state["calls"] % 20 == 0:
                     log("progress: calls %d, valid %d, failed %d, tokens in %d out %d" % (
@@ -948,9 +986,10 @@ def event_calls_cmd(arm, reader, budget_min, log=print):
               "still to do (run the step again): %d" % left]
     if arm == "L":
         recs = [store.read(file_rel("L", r["cik"])) for r in arows if store.exists(file_rel("L", r["cik"]))]
-        lines.append("excerpts: built %d; from press releases %d; from the annual report %d; none %d; unreadable sources in the files %d" % (
+        lines.append("excerpts: built %d; from press releases %d; from the annual report %d; none %d; unreadable sources in the files %d; missing sources (not found) %d" % (
             len(recs), sum(1 for x in recs if (x.get("info") or {}).get("used")), sum(1 for x in recs if (x.get("info") or {}).get("fallback")),
-            sum(1 for x in recs if x.get("text") is None), sum((x.get("info") or {}).get("unreadable", 0) for x in recs)))
+            sum(1 for x in recs if x.get("text") is None), sum((x.get("info") or {}).get("unreadable", 0) for x in recs),
+            sum((x.get("info") or {}).get("missing", 0) for x in recs)))
     if state["stop"]:
         lines.append("STOPPED: %s" % state["stop"])
     many = state["failed"] > max(3, 0.02 * len(files))
@@ -1014,9 +1053,12 @@ def list_stats(picks, pool, exc, seed=SEED, draws=None):
     wo = {k: (sum(v[k:]) / (n - k) if n > k else None) for k in (1, 2, 3)}
     rnd = random.Random(seed)
     pool = [c for c in pool if c in exc]
-    below = sum(1 for _ in range(draws) if sum(exc[c] for c in rnd.sample(pool, n)) / n < m)
+    if set(pool) <= set(picks):              # round 2 point 1: the list is its whole pool; no random list differs
+        place = None
+    else:
+        place = sum(1 for _ in range(draws) if sum(exc[c] for c in rnd.sample(pool, n)) / n < m) / float(draws)
     return {"n": n, "mean": m, "ahead": sum(1 for x in v if x > 0), "middle": median(v), "wo": wo,
-            "place": below / float(draws), "pool": len(pool)}
+            "place": place, "pool": len(pool)}
 
 
 def pick(pool, key):
@@ -1050,9 +1092,10 @@ def stats_lines(label, picks, pool, fr):
     out = ["%s: %d picks from a pool of %d" % (label, len(picks), len(pool))]
     for span in [n for n, _e in WINDOWS] + [p[0] for p in PARTS]:
         s = list_stats(picks, pool, fr["ex"][span])
-        out.append("  %-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s,"
-                   " ahead of %.1f%% of random lists" % (span, fmt(s["mean"]), s["ahead"], s["n"], fmt(s["middle"]),
-                                                          fmt(s["wo"][1]), fmt(s["wo"][2]), fmt(s["wo"][3]), 100 * s["place"]))
+        pl = ("the list is its whole pool: no place among random lists" if s["place"] is None
+              else "ahead of %.1f%% of random lists" % (100 * s["place"]))
+        out.append("  %-12s mean excess %s, %d of %d ahead, middle pick %s, without the best 1/2/3 %s / %s / %s, %s" % (
+            span, fmt(s["mean"]), s["ahead"], s["n"], fmt(s["middle"]), fmt(s["wo"][1]), fmt(s["wo"][2]), fmt(s["wo"][3]), pl))
     return out
 
 
@@ -1139,6 +1182,8 @@ def label_list(s):
     "undecided"."""
     if s is None:
         return "no list"
+    if s["place"] is None:                   # round 2 point 1: the list is its whole pool
+        return "undecided"
     if s["mean"] > 0 and s["place"] >= 0.95 and s["wo"][2] is not None and s["wo"][2] > 0:
         return "ahead"
     if s["place"] <= 0.05:
@@ -1433,7 +1478,7 @@ def tool_lines():
     return out
 
 
-def estimate(n_all, n_file, per, v=None):
+def estimate(n_all, n_file, per, v=None, l_per=None):
     """The run's size from the arms of addendum 5. per: {arm: (tokens in, tokens out) a call} measured (N, B1).
     -> (table rows (arm, reader, model, calls, in a call, out a call, total), totals by model, total, notes)."""
     v = int(round(V_SHARE * n_file)) if v is None else v
@@ -1446,15 +1491,17 @@ def estimate(n_all, n_file, per, v=None):
             ("E", "haiku45", v, n_in, n_out),
             ("E", "opus46", v, n_in, n_out),
             ("B2", "opus46", min(B2_CAP, v), b_in, b_out),
-            ("L", "sonnet55", v, L_TOKENS, 0)]
+            ("L", "sonnet55", v, int(round(l_per)) if l_per else L_TOKENS, 0)]
     table, by = [], {}
     for arm, rd, calls, ti, to in plan:
         tot = calls * (ti + to)
         table.append((arm, rd, tm.READERS[rd]["model"], calls, ti, to, tot))
         by[rd] = by.get(rd, 0) + tot
     notes = ["V taken as %d (%.0f%% of the companies with a file) until B1 has run" % (v, 100 * V_SHARE),
-             "E uses N's tokens a call, B2 uses B1's, L %d a call (in and out together); opus46 and sonnet55 in arm N use"
-             " haiku45's N tokens a call (not measured: opus46 runs at effort medium and may think)" % L_TOKENS]
+             "E uses N's tokens a call, B2 uses B1's; opus46 and sonnet55 in arm N use haiku45's N tokens a call (not"
+             " measured: opus46 runs at effort medium and may think)",
+             ("arm L: %d a call from its excerpts (1.4 x (excerpt words + the fixed text's words))" % int(round(l_per))) if l_per
+             else "arm L: not measured (about 10,000 a call)"]
     return table, by, sum(by.values()), notes
 
 
@@ -1513,7 +1560,10 @@ def test_cmd():
         lines.append("note: B1 files built for %d of %d companies (the count step builds the rest); the estimate scales"
                      " the companies with a file by the share among those built" % (built, len(rows)))
         n_file = int(round(n_file * len(rows) / max(1, built)))
-    table, by, total, notes = estimate(len(rows), n_file, per)
+    lt = [store.read(file_rel("L", r["cik"])).get("text") for r in rows if store.exists(file_rel("L", r["cik"]))]
+    lt = [x for x in lt if x]
+    l_per = l_tokens(lt) / len(lt) if lt else None
+    table, by, total, notes = estimate(len(rows), n_file, per, l_per=l_per)
     lines += ["", "ESTIMATE of the whole run (calls x tokens a call):",
               "| arm | reader | calls | in a call | out a call | tokens |", "|---|---|---|---|---|---|"]
     lines += ["| %s | %s | %d | %d | %d | %d |" % (a, rd, c, ti, to, tot) for a, rd, _m, c, ti, to, tot in table]
