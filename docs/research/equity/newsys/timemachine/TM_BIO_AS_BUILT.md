@@ -1,6 +1,7 @@
-# Time-machine test, biotech part: as built (tm-1.1.1)
+# Time-machine test, biotech part: as built (tm-1.1.2)
 
-Version tm-1.1.1 = tm-1.1.0 plus correction round 1 (`CHECK_TM_BIO_1.1.0_2026-12-29.md`,
+Version tm-1.1.2 = tm-1.1.0 plus correction rounds 1 and 2 (round 2: a second independent reader of 1.1.1);
+round 1 (`CHECK_TM_BIO_1.1.0_2026-12-29.md`,
 `build_briefs/TM_BIO_CORRECTIONS_1_2026-12-29.md`); the settings keys of arms N, B1, E and B2 are those of d6584e8
 (pinned in `tests/tm_bio2_smoke.py`). Code: `tools/equity/timemachine/tmbio.py` (imports `tm.py`; the chain part's behaviour is unchanged). Tests:
 `tests/tm_bio_smoke.py` (milestone 1) and `tests/tm_bio2_smoke.py` (milestone 2), both run by `tests/tm_smoke.py`.
@@ -149,4 +150,32 @@ biotech part was read.
 43. Declared, as the re-read found it: the count step read company membership in the panel's newest file
     (2026-11-30) before B1's calls; that is a count of companies, no return was opened. The order N before B1 is not
     enforced by the code (the runs kept it).
+
+## Correction round 2 (tm-1.1.2)
+
+44. A list that holds every company of its pool (P1 with 10 to 20 qualifying, or any list in that case) has no place
+    among random lists: the line says "the list is its whole pool: no place among random lists", and labelled reading
+    2 gives "undecided" (never "ahead" or "behind"); with one company more in the pool than in the list the place is
+    computed as before.
+45. Arm L's texts are made plain before any tokenising (the exhibits, B1's `lead`, `what`): curly single and double
+    quotes to ' and ", the hyphens and dashes U+2010-U+2015, U+2212 (and the small and full-width hyphens) to "-",
+    the no-break and thin spaces to a space, the soft hyphen U+00AD removed. The scoring of exhibits and the search
+    for the cut use the same tokens (a whitespace token holds the shared word when one of its words, or that word
+    without its hyphens, is a statement word).
+46. A token is a stop word when it, or it without its hyphens, is in the stop list ("top-line", "read-out"). "Four
+    letters or more" counts the letters a-z only ("10-k", "q3-2026", "ab-1" are not statement words of `what`); a
+    product code of the `lead` counts by its own rule (a letter and a digit), so "ab-1" there counts.
+47. A company gets only TRIES minus the failed tries already stored under the present settings (three in total).
+48. A source that is not there (the SEC client's `qs.sec.NotFound`, raised on HTTP 404) on an exhibit, an index page
+    or the annual report is not tried again and does not hold the file open: it is counted as a "missing source" in
+    the file and in the step's status. Other errors as rule 38 (three tries, the file left open). The list of filings
+    itself, if it cannot be read, counts as unreadable.
+49. The estimate of the test step uses, for arm L, the measured figure 1.4 x (excerpt words + the fixed text's words)
+    a call once excerpt files exist (the same formula as the L step's stop of rule 41, with the fixed text's words
+    of `bio_label_v1.md` with the stand and end filled in, before the event is put in); before that the line says
+    "arm L: not measured (about 10,000 a call)" and 10,000 a call is used.
+50. `tm.py` prints only the type of an unexpected error on the biotech paths (steps bio-count, bio-test and chains of
+    biotech items, the import of tmbio included).
+
+Rules in this note: 50.
 
