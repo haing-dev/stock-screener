@@ -266,7 +266,7 @@ CRITJ = json.load(open(os.path.join(ROOT, "screens", "data", "criteria.json"), e
 for tool in ("make_spec.py", "make_text.py"):                  # the two files are exactly what their tables give
     assert subprocess.run([sys.executable, os.path.join(ROOT, "tools", "equity", "verified", tool)],
                           capture_output=True).returncode == 0, tool
-assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil"]
+assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil", "v_blo", "v_grb"]
 ALLV = [ver.Screen(x) for x in SPEC["screens"]]
 for x, sc in zip(SPEC["screens"], ALLV):
     assert x["sha"] == ver.spec_hash(x) == sc.RECIPE_SHA and len(x["criteria"]) >= 3 and set(x["class"]) == {m for m, _ in x["criteria"]}
@@ -285,7 +285,10 @@ PIN_SPEC = {
              "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
              "v_kan": "ffceda220b5c0863053f04555216730a60514cdebe9d5796147ee37195bc4f5a",
              "v_hoh": "4955c0af980760b493523ff59a7c322c786944dce7066394900fa73ea323c490",
-             "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
+             "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac",
+             # 2026-12-30, reading round 3 (A22 items 2-3): two new screens, version 1; the six above unchanged
+             "v_blo": "877f01424aff3380d93b7f81f8478d67eca1ac706614ab0e4ce5d5ff92ea4cec",
+             "v_grb": "741cad765e081900060767731b06af70ddb870663a01011846805d3c2dff6211"
             }
 PIN_V1 = {
              "v_nyg": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
@@ -294,7 +297,8 @@ PIN_V1 = {
              "v_pil": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
             }
 PIN_CODE = {
-             "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+             # ver-live-1.2.0 (2026-12-30, A22): the forms of roe, lev and sp added (spec 10a); 1.1.0 was 12554130...
+             "screens/ver.py": "d5fc4aaf546a7d9c8ab715604421c461523eec722c5f0ef24dc03db87351529c",
              "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
              "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
             }
@@ -308,7 +312,7 @@ for x in SPEC["screens"]:                                  # a second version na
         assert "Second version" in CRITJ["screens"][x["key"]]["labels"][2] and CRITJ["screens"][x["key"]]["frozen"] == x["frozen"]
     else:
         assert x["v"] == 1 and "earlier" not in x and len(CRITJ["screens"][x["key"]]["labels"]) == 2
-assert ver.RULE == "ver-live-1.0.0" and ver.ENGINE == "ver-live-1.1.0" and ALLV[0].VERSION == ver.ENGINE
+assert ver.RULE == "ver-live-1.0.0" and ver.ENGINE == "ver-live-1.2.0" and ALLV[0].VERSION == ver.ENGINE
 hoh = [x for x in SPEC["screens"] if x["key"] == "v_hoh"][0]                     # a stated exclusion as the sector rule
 assert hoh["sector"]["mode"] == "exclude" and ALLV[4].RULES[0] == "sector"
 for sic, why in ((6022, "Banks"), (6311, "Insurance"), (6321, "Insurance"), (6331, "Insurance"), (6399, "Insurance"),
@@ -556,6 +560,190 @@ CR = json.load(open(os.path.join(run.DATA, "criteria.json"), encoding="utf-8"))
 ver.MIN_SECTOR, ver.Screen.PORTFOLIO_N, run.SCREENS, PN.load = _ms, _pn, _sc, _pf
 print("engine with a says-and-does screen: picks, the first two held in the replay, the whole list sealed, the frozen "
       "screen unchanged, status without names: OK")
+
+# ---------------------------------------------------------------------------------- 4c. reading round 3 (A22, 2026-12-30)
+# (a) ver-live-1.2.0 leaves every existing figure and every existing list as ver-live-1.1.0 gave them: the eighteen
+# account keys of 1.1.0 and the eighteen measures of 1.1.0 on every real sample at four dates, and the lists of the six
+# earlier screens on those 152 company-dates as one sector. The two digests were taken with the code of 1.1.0
+# (commit 13b48f18) before the new forms were written.
+OLD_KEYS = ("op_t", "ni_t", "fcf_t", "rev_t", "equity", "nd", "roc", "fcfm", "gr3", "g02", "dopm", "s01", "s02",
+            "c01", "c04q", "b01", "sg", "opm")
+OLD_MEAS = ("ey", "fcfy", "ep", "bp", "roc", "fcfm", "gr3", "sg", "opm", "g02", "dopm", "s01", "s02", "c01", "c04q",
+            "b01", "p03", "size")
+PIN_EQUIV = ("27867a79ed8da670d09cf59ca544a3ad226fb5429f087114ca0041284bdd91d4",       # figures
+             "a8517d7bfbef49d5bb0a6ee668d42daa3d18894b00408c8d91160f8ff0e94a6a")       # lists of the six earlier screens
+_names = sorted(f.split("_companyfacts")[0] for f in os.listdir(SAMPLES) if f.endswith("_companyfacts_subset.json.gz"))
+_subs = {nm: json.load(gzip.open(os.path.join(SAMPLES, nm + "_companyfacts_subset.json.gz"), "rt")) for nm in _names}
+erows, efigs = [], []
+for d in ("2021-03-01", "2023-06-30", "2025-03-31", "2026-12-09"):
+    for i, nm in enumerate(_names):
+        m = ver.account_measures(CompanyData(facts_as_of(_subs[nm], d)), d)
+        mc = 1e9 * (3 + (int(hashlib.sha256(nm.encode()).hexdigest()[:6], 16) % 400))
+        r = {"cik": "%s|%s" % (d, nm), "sic": 7372, "mc": mc, "dd": -0.003 * i, "m": m}
+        efigs.append([r["cik"], [m.get(k) for k in OLD_KEYS], [ver.value_of(c, r) for c in OLD_MEAS], m["notes"]])
+        erows.append(r)
+escs = [ver.Screen(x, need_sha=True) for x in SPEC["screens"] if x["key"] not in ("v_blo", "v_grb")]
+_ms = ver.MIN_SECTOR
+ver.MIN_SECTOR = 3
+elists = []
+for sc in escs:
+    rr = [dict(r) for r in erows]
+    sc.screen(rr, {})
+    elists.append([sc.KEY, sc.RECIPE_SHA, [[r["cik"], r["pass"], r["rank"], r["fails"], None if r["q"] is None else round(r["q"], 12)]
+                                           for r in rr]])
+ver.MIN_SECTOR = _ms
+assert len(erows) == 152 and len(elists) == 6
+assert hashlib.sha256(json.dumps(efigs, sort_keys=True, default=repr).encode()).hexdigest() == PIN_EQUIV[0], "an existing figure changed"
+assert hashlib.sha256(json.dumps(elists, sort_keys=True).encode()).hexdigest() == PIN_EQUIV[1], "an existing list changed"
+# (b) the three new forms on real filings: roe = net income (12 months) / equity, lev = net debt / total assets,
+# sp = sales (12 months) / (market value + net debt); total assets read as filed at the latest balance sheet
+n_roe = n_lev = 0
+for r in erows:
+    m = r["m"]
+    if m["ni_t"] is not None and m["equity"] is not None and m["equity"] > 0:
+        assert abs(m["roe"] - m["ni_t"] / m["equity"]) < 1e-12
+        n_roe += 1
+    else:
+        assert m["roe"] is None, r["cik"]
+    if m["nd"] is not None and m["assets"] is not None and m["assets"] > 0:
+        assert abs(m["lev"] - m["nd"] / m["assets"]) < 1e-12, (r["cik"], m["lev"])
+        n_lev += 1
+    else:
+        assert m["lev"] is None, r["cik"]
+    sp_ = ver.value_of("sp", r)
+    if m["rev_t"] is not None and m["nd"] is not None and r["mc"] + m["nd"] > 0:
+        assert abs(sp_ - m["rev_t"] / (r["mc"] + m["nd"])) < 1e-12
+    else:
+        assert sp_ is None
+    if m["stale"] or m["fy"] is None:
+        assert m["assets"] is None and m["roe"] is None and m["lev"] is None
+assert n_roe >= 60 and n_lev >= 60, (n_roe, n_lev)
+lr = A["lrcx"]
+_cdl = CompanyData(facts_as_of(FACTS[CIK["lrcx"]], "2026-12-09"))
+assert lr["assets"] == _cdl.bs_at("assets", _cdl.latest_bs_date()).val and lr["assets"] > lr["equity"] > 0
+assert 0.2 < lr["roe"] < 1.0 and -0.5 < lr["lev"] < 0 and A["ko"]["lev"] > 0, (lr["roe"], lr["lev"], A["ko"]["lev"])
+
+
+# (c) every missing-value rule of section 10a on a stand-in company (the accounts side alone)
+class _P:
+    def __init__(self, v):
+        self.val = v
+
+
+class FakeCD:
+    share_ratios = {}
+
+    def __init__(self, ttm_, bs):
+        self.t, self.b = ttm_, bs
+
+    def ttm(self, c):
+        return _P(self.t[c]) if self.t.get(c) is not None else None
+
+    def bs_at(self, c, at):
+        return _P(self.b[c]) if self.b.get(c) is not None else None
+
+    def latest_bs_date(self):
+        return "2026-09-30" if self.b else None
+
+    def get(self, c, y):
+        return None
+
+
+_km, _ko = ver.kan.measures, ver.kan._opm
+ver.kan.measures = lambda cd, asof: {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": [], "loss": 0,
+                                     "g_eps": None, "capex": None}
+ver.kan._opm = lambda cd, y: (None, None)
+
+
+def fm(ttm_=None, **bs):
+    t_ = {"revenue": 1000.0, "operating_income": 200.0, "net_income": 100.0}
+    t_.update(ttm_ or {})
+    b = {"equity": 500.0, "assets": 2000.0, "cash": 100.0, "debt_combined": 400.0}
+    b.update(bs)
+    return ver.account_measures(FakeCD(t_, {k: v for k, v in b.items() if v is not None}), "2026-12-09")
+
+
+f0 = fm()
+assert f0["nd"] == 300.0 and f0["assets"] == 2000.0 and abs(f0["roe"] - 0.2) < 1e-12 and abs(f0["lev"] - 0.15) < 1e-12
+assert fm(equity=0.0)["roe"] is None and fm(equity=-50.0)["roe"] is None and fm(equity=None)["roe"] is None   # equity <= 0
+assert fm({"net_income": None})["roe"] is None and abs(fm({"net_income": -40.0})["roe"] + 0.08) < 1e-12        # a loss counts
+assert fm(assets=None)["lev"] is None and fm(assets=0.0)["lev"] is None and fm(assets=-5.0)["lev"] is None     # no assets
+assert fm(cash=None, debt_combined=None)["lev"] is None and fm(cash=None, debt_combined=None)["nd"] is None    # no net debt
+assert abs(fm(cash=900.0)["lev"] + 0.25) < 1e-12                                                               # net cash: below 0
+assert abs(fm(debt_combined=None)["lev"] + 0.05) < 1e-12 and "no debt found" in fm(debt_combined=None)["notes"][0]  # as in ey
+assert fm(assets=None)["roe"] == 0.2 and fm(equity=None)["lev"] == 0.15                                        # each on its own
+# sp and its denominator (market value + net debt), with the other value of the same row
+spr = lambda m, mc: ver.value_of("sp", {"m": m, "mc": mc})                                                     # noqa: E731
+assert abs(spr(f0, 700.0) - 1.0) < 1e-12 and abs(spr(fm(cash=500.0), 1100.0) - 1.0) < 1e-12
+assert spr(fm(cash=1000.0), 600.0) is None and spr(fm(cash=1000.0), 500.0) is None                              # sum <= 0
+assert spr(fm({"revenue": None}), 700.0) is None and spr(fm(cash=None, debt_combined=None), 700.0) is None
+assert spr(f0, None) is None and spr(f0, 0) is None
+assert ver.value_of("roe", {"m": f0, "mc": 1.0}) == f0["roe"] and ver.value_of("lev", {"m": f0, "mc": 1.0}) == f0["lev"]
+ver.kan.measures, ver.kan._opm = _km, _ko
+assert all(ver.fmt(c, None) == "n/a" for c in ("roe", "lev", "sp")) and ver.fmt("sp", 1.5) == "1.50x" and ver.fmt("roe", 0.2) == "20.0%"
+
+# (d) the two new screens: criteria, sides and classes as registered (A22 item 3), version 1 of 2026-12-30, no
+# sector rule, live, after the six earlier ones; one page text per rule, in order; the texts as briefed (pinned)
+REG = {"v_blo": ("Chris Bloomstran", "Semper Augustus",
+                 [("ep", "+", "B"), ("bp", "+", "B"), ("sp", "+", "B"), ("roe", "+", "B"), ("lev", "-", "B"), ("c04q", "-", "B")]),
+       "v_grb": ("Joel Greenblatt", "Gotham",
+                 [("ey", "+", "A"), ("fcfy", "+", "B"), ("ep", "+", "B"), ("roe", "+", "A"), ("roc", "+", "A"),
+                  ("lev", "-", "A"), ("c04q", "-", "A")])}
+for k, (inv, firm, crit) in REG.items():
+    x = [s for s in SPEC["screens"] if s["key"] == k][0]
+    assert (x["investor"], x["firm"], x["v"], x["frozen"], x["live"], x["sector"]) == (inv, firm, 1, "2026-12-30", True, None)
+    assert x["criteria"] == [[m, d] for m, d, _c in crit] and x["class"] == {m: c for m, _d, c in crit}, k
+    sc = ver.Screen(x, need_sha=True)
+    assert sc.RULES == [m for m, _d, _c in crit] and sc.VERSION == "ver-live-1.2.0" and sc.FIRST_FORMATION == "2026-12-31"
+    e = CRITJ["screens"][k]
+    assert [r["id"] for r in e["rules"]] == sc.RULES and e["frozen"] == "2026-12-30" and "30 December 2026" in e["labels"][1]
+    assert e["first_formation"] == "2026-12-31" and "pending" not in e and k in CRITJ["order"]
+    for r in e["rules"]:
+        assert r["src"] == {"A": "He said it by 2016; his purchases from 2018 on show it",
+                            "B": "He says it; his purchases of 2010-2025 show it"}[x["class"][r["id"]]], (k, r["id"])
+assert CRITJ["order"][-3:] == ["v_blo", "v_grb", "v_pil"] and [m.KEY for m in run.SCREENS][-2:] == ["v_blo", "v_grb"]
+assert [r["title"] for r in CRITJ["screens"]["v_blo"]["rules"]][2:5] == ["Cheap on sales", "Earns well on its equity",
+                                                                          "Less debt against its assets"]
+PIN_TEXT = "6076be81503733b59b85d03b4dc0017ba3750080daa296bb7442524a1a1b28c7"
+assert hashlib.sha256(json.dumps([CRITJ["screens"]["v_blo"], CRITJ["screens"]["v_grb"]], sort_keys=True).encode()
+                      ).hexdigest() == PIN_TEXT, "the page texts of v_blo / v_grb changed"
+# (e) both screens on planted rows: places inside the sector, the stated side for each new form, a missing figure fails
+_ms = ver.MIN_SECTOR
+SB, SG = [ver.Screen([s for s in SPEC["screens"] if s["key"] == k][0], need_sha=True) for k in ("v_blo", "v_grb")]
+ver.MIN_SECTOR = 3
+
+
+def nrow(i, **kw):
+    m = {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": []}
+    m.update({k: None for k in ver.ACCOUNT_KEYS})
+    # company i: cheaper, more profitable, less indebted and buying back more as i rises
+    m.update(op_t=10.0 * (1 + i), ni_t=8.0 * (1 + i), fcf_t=6.0 * (1 + i), rev_t=50.0 * (1 + i), equity=500.0 + 10 * i,
+             nd=100.0 - 10 * i, roc=0.05 + 0.01 * i, c04q=1.1 - 0.01 * i, assets=2000.0)
+    m["roe"], m["lev"] = m["ni_t"] / m["equity"], m["nd"] / m["assets"]
+    m.update(kw)
+    return {"cik": str(7000 + i), "tk": "N%d" % i, "nm": "New %d" % i, "sic": 3561, "mc": 1000.0, "px": 30.0, "dd": -0.1, "m": m}
+
+
+nr = [nrow(i) for i in range(20)]
+nr[19]["m"]["lev"] = None                      # the best company: total assets missing -> lev missing -> fails
+nr[18]["m"]["roe"] = None                      # equity not positive -> roe missing -> fails
+nr[17]["m"]["nd"] = 5000.0                     # far more net debt: sp and lev on the wrong side, ey too
+nr[17]["m"]["lev"] = 2.5
+nb = {r["tk"]: r for r in nr}
+SB.screen(nr, {})
+assert nb["N19"]["fails"] == ["lev"] and nb["N18"]["fails"] == ["roe"] and "sp" in nb["N17"]["fails"] and "lev" in nb["N17"]["fails"]
+assert nb["N16"]["pass"] and not nb["N3"]["pass"] and set(nb["N3"]["fails"]) == set(SB.RULES)
+assert nb["N16"]["place"]["sp"] > 0.5 and nb["N16"]["place"]["lev"] < 0.5
+SG.screen(nr, {})
+assert nb["N19"]["fails"] == ["lev"] and nb["N18"]["fails"] == ["roe"] and "ey" in nb["N17"]["fails"] and nb["N16"]["pass"]
+psg = sorted((r for r in nr if r["pass"]), key=lambda r: r["rank"])
+assert [r["tk"] for r in psg][:1] == ["N16"] and all(a["q"] >= b["q"] for a, b in zip(psg, psg[1:]))
+crow = run.company_row(nb["N16"], SG, {"med": {}})
+assert len(crow["v"]) == 7 and "He looks for a low figure" in crow["d"][5] and crow["d"][5].startswith("Net debt against total assets: ")
+ver.MIN_SECTOR = _ms
+print("reading round 3: existing figures and lists unchanged under ver-live-1.2.0 (152 company-dates, six screens), "
+      "roe / lev / sp on real filings (%d / %d measured) and every missing-value rule, v_blo and v_grb as registered: OK"
+      % (n_roe, n_lev))
 
 # ---------------------------------------------------------------------------------- 5. preview site (optional)
 if "--demo" in sys.argv:
