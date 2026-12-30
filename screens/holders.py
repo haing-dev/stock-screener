@@ -88,8 +88,8 @@ def run(net, figi_post, today, budget_s=480):
         merged, frows, dr = {}, [], {}
         for name in inv["filers"]:
             r = fcache.get(name)
-            if not r or r.get("day") != today:
-                r = dict(F.resolve_filer(net, name), day=today)
+            if not r or r.get("day") != today or r.get("v") != F.VERSION:   # resolved again each day and on a new rule
+                r = dict(F.resolve_filer(net, name), day=today, v=F.VERSION)
                 fcache[name] = r
             row = {"name": name, "sec_name": r.get("sec_name"), "cik": r.get("cik"), "status": r["status"],
                    "why": r.get("why") or None, "listed": 0, "read": 0}

@@ -571,8 +571,8 @@ def run(net, figi_post, today, budget_s=900, keys=None):
     for inv in cfg.values():                       # filers: resolved from the SEC (kept for the day)
         for fe in inv["filers"]:
             r = fcache.get(fe["name"])
-            if not r or r.get("day") != today:
-                r = dict(resolve_filer(net, fe["name"]), day=today)
+            if not r or r.get("day") != today or r.get("v") != VERSION:   # resolved again each day and on a new rule
+                r = dict(resolve_filer(net, fe["name"]), day=today, v=VERSION)
                 fcache[fe["name"]] = r
             resolved[fe["name"]] = r
     write_json(fpath, fcache)
