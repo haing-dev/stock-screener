@@ -1608,3 +1608,39 @@ give me list before execution / i want output to be an claude artifact"; the lis
       `claude/equity_verified_criteria_a22_2026-12-30.md`. Each new screen is one try under P1 when it is switched on.
       With these two, eight screens run; the reserves of item 2 (Greenberg and Stahl need new documents; Davis, Spier
       and Begg a WRDS record check; Russo, Baker) and Pilecki's panel (item 5) are what is left on the way to ten.
+    - 2026-12-30 (i), the feed, the comparison and the holders block corrected, checked and LIVE (items 7 to 9):
+      correction round 1 (22 points, Opus; rehearsal 52711352415); second independent re-read (Sonnet, a private copy
+      with three planted defects: 3 of 3 found; real findings in `screens_feed/CHECK_FEED_1.0.1_2026-12-30.md`, the
+      gravest: a company whose industry code is missing was counted as outside the held field, so its return was not
+      held); correction round 2 (10 points; rehearsal 52717614385); the lead read round 2 and ran nine faults of its
+      own (eight caught; the ninth, a replay quarter without members and without a period end, is right in the code
+      and has no check yet). Merged 200817a4 (feed-1.0.2, filings-1.0.2, holders-0.1.2); live run 52719722156: every
+      step succeeded, the feed is on branch `screens-feed`. The filer rule for two filers of one name now reads
+      Greenblatt's firm: 18 of 18 roster investors have a book. Ruling kept (reader's F8): a list is held only when
+      every member is in the held field or cannot be decided. The artifact is rebuilt from the live feed without the
+      "not confirmed" marks, with the holdings of each latest filing (marked on the screen of the filing's own
+      quarter-end) and the paper lists B and O (replay and live told apart).
+    - 2026-12-30 (j), the WRDS module (item 4): `eq_reva` correction round 1 (1.0.1), re-read by a second reader on
+      a copy with three planted defects: 2 OF 3 FOUND (missed: a printed line computed over all purchases instead of
+      those with measures; the invented data could not show it); correction round 2 (1.0.2): the invented data now
+      holds purchases without measures, every planted fault is caught by a behaviour check and not by the code-hash
+      pin (63 of 63), the lead's own four faults are caught. No figure of T2 or of the industry block changes (432
+      of 432 lines equal between 1.0.0 and 1.0.2 on the invented data). Merged 144c4e04 (whole-file sha256
+      205911c4...8f58; seal entry and lock rewritten by the tools). NOT yet on the PC runner (the PC was not
+      reachable): its lib file is still 1.0.0, the version of the runs of 2026-12-29; a run of 1.0.2 takes fresh
+      job names. Note `purchases/CHECK_EQ_REVA_1.0.1_2026-12-30.md`.
+    - 2026-12-30 (k), TWO SCREENS SWITCHED ON (items 2, 3, 6): `v_blo` and `v_grb` with the criteria of entry (h).
+      The forms roe, lev and sp of spec section 10a are built in a new module `screens/verx.py` that re-uses the
+      engine's own code; `screens/ver.py` is unchanged, because the desk system pins it (the first build changed it
+      and would have stopped every desk scan: found by the first independent check). Two independent checks on
+      copies with planted defects (3 of 3 found each time), two correction rounds, the lead's three last faults
+      caught; note `verified/CHECK_SCREENS_A22_2026-12-30.md`. Rehearsals 52712889513, 52720934318 (screens),
+      52722237220 (feed with eight screens). Merged 1aae3d85; live run 52728072907: every step succeeded; pass all
+      rules `v_blo` 61 and `v_grb` 65 of 1,756 eligible (1,471 and 1,151 with every figure). TRIES UNDER P1: 32.
+      FIRST FORMATION 2026-12-31 for both (item 6, first clause: frozen and running before the lists of 2026-12-31
+      are sealed); the user had been told 2027-03-31 on 29 Dec, when the work was expected to end later: said to her
+      in the report of 30 Dec. The replay of the past quarter-ends is computed and shown as for the earlier
+      says-and-does screens; it decided nothing (the criteria followed from the rule before any replay existed).
+      Einhorn: no screen. Eight screens run. The comparison with the filings, pooled over the seven investors with
+      a screen: 53 new positions of 1% or more in seven quarters, 33 inside a stock set, 5 passed the investor's
+      screen at the quarter-end before. Descriptive; nothing here promotes, changes or drops a screen.

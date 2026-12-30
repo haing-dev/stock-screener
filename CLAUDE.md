@@ -57,7 +57,7 @@ run id, a file name, a rule number). New notes go here, short; when one is super
 | What | Workflow, when | Branches it writes |
 |---|---|---|
 | Quality Triage (three event screens, `triage/` v1.0.0) | `triage.yml` weekdays 23:43 UTC, push to triage/ | `site` (Worker "stock-screener", PORTAL_PASSWORD), `triage-record`, `triage-status` |
-| Investor screens (`screens/`, six screens) | `screens.yml` after every Triage run | `screens-site` (Worker "investor-screens", SCREENER_PASSWORD), `screens-record` (sealed ledger, never force-pushed), `screens-status`; from A22 also `screens-feed` |
+| Investor screens (`screens/`, eight screens) | `screens.yml` after every Triage run | `screens-site` (Worker "investor-screens", SCREENER_PASSWORD), `screens-record` (sealed ledger, never force-pushed), `screens-status`, `screens-feed` (sealed feed of the artifact) |
 | Macro book live record (`tools/gm_live`, 12 lines) | `gm_live.yml` 4th, 10th, 13th 22:17 UTC; `gm_week.yml` Tue | `gm-price-store` (append-only), `gm-live-record`, `gm-live-status`; then `gm_site.yml` -> `gm-site` (Worker "macro-book") |
 | Monitor board, views ledger, forecasts (Part 4) | `monitor_week.yml` Sat 13:23 UTC | main (board), `monitor-data` (force), `monitor-record`, `monitor-status`, `forecast-data`, `forecast-status` |
 | Fund tracker (repo crash-triage) | `funds.yml` daily 14:17 UTC, `fundsite.yml` | Worker "fund-tracker" (OWNER_PASSWORD) |
@@ -84,7 +84,7 @@ it onto the stock-screener site.
   for LSEG / Bloomberg goes to the user before `tools/bbgq/seal_coverage.py` has passed it (condition C1).
 - Equity code with pinned hashes: `desks/*` (`python3 -m desks.engine_cli registry-check` must print 0 differences;
   from the first sealed scan the registry is append-only), `screens/ver.py`, `kan.py`, `base.py`,
-  `screens/data/verified.json` and `criteria.json` (built by `tools/equity/verified/make_spec.py` / `make_text.py`,
+  `screens/verx.py`, `screens/data/verified.json`, `verified_x.json` and `criteria.json` (built by `tools/equity/verified/make_spec.py` / `make_text.py`,
   never by hand; pins in `tests/screens_smoke.py`), `tools/equity/wrds/eq_rev.py` and the other seal-exempt WRDS
   modules (`tools/equity/seal_exempt.json`, `seal_check.py`, `SEAL_LOG.md`).
 - RULE 24.6 of the desk system, in force from 2026-12-31 until part 1 of the hard-technology desk's first scan is
@@ -147,8 +147,11 @@ it onto the stock-screener site.
   ["STATUS 2026-12-28", "STATUS 2026-12-29 UTC", "(7) STRATEGY RECORD", "(8) DATA ENTRY D5", "RISK2"]
 
 ### Equity 1: investor screens (site + the A22 build in progress)
-- Six screens run on one engine (`screens/`, screens-1.2.1): `kan` (Kantesaria's frozen recipe), and the
-  says-and-does screens `v_kan` (10 rules), `v_nyg` (6), `v_rob` (6), `v_zla` (5 + field), `v_hoh` (3 + exclusions);
+- EIGHT screens run (`screens/`, screens-1.3.0): `kan` (Kantesaria's frozen recipe), and the says-and-does
+  screens `v_kan` (10 rules), `v_nyg` (6), `v_rob` (6), `v_zla` (5 + field), `v_hoh` (3 + exclusions), and since
+  2026-12-30 `v_blo` (Bloomstran, 6) and `v_grb` (Greenblatt, 7) through `screens/verx.py` (verx-live-1.0.0: forms
+  roe, lev, sp; specs in `screens/data/verified_x.json`). NEVER CHANGE `screens/ver.py`: the desk system pins its
+  sha256 and its eighteen forms (`desks/figures.check_engine`); a new form goes into `verx.py`. Tries under P1: 32;
   `v_pil` (Pilecki, 4 rules) is defined but OFF (no bank data in the panel; drop SIC 6324 from its field first).
   Paper portfolio = first 20, equal weight, quarterly, first lists as of 2026-12-31. NO PROVEN EDGE: screens capture
   style; judged on the live record only. Method = A20 (blind Sonnet readers + Opus second reader on documents;
@@ -156,8 +159,8 @@ it onto the stock-screener site.
   Private per-investor notes: project doc `claude/equity_verified_criteria_v2_2026-12-23.md`; work folders
   `/home/claude/said_work` (readers), `/home/claude/rev_private` (private WRDS reports, reconcile.py).
 - A22 (2026-12-29, her "ok run it"): TEN SCREENS + comparison with each investor's 13F filings + a private Claude
-  artifact. Record rule v4 admits Einhorn, Bloomstran, Greenblatt (reserves Greenberg, Davis, Stahl, Spier, Begg,
-  Russo, Baker). Told her: expect 8-9 screens. IN PROGRESS, see "Open now" below.
+  artifact. Record rule v4 admitted Einhorn (no screen), Bloomstran, Greenblatt (reserves Greenberg, Davis, Stahl,
+  Spier, Begg, Russo, Baker). EIGHT RUN since 2026-12-30; feed, comparison and artifact live; see "Open now".
   ["STATUS 2026-12-22", "STATUS 2026-12-23 (VERIFIED", "STATUS 2026-12-29, SECOND", "THIRD"]
 - Earlier results that frame it: purchase study (roster's new 1%+ buys +7.5 points over 12 months against matched
   stocks, not out of sample; look-alike stocks did not beat peers); forward study over all concentrated 13F filers
@@ -194,66 +197,49 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (A22 build: state of 2026-12-29 22:20 UTC; biotech part done 2026-12-30 01:15 UTC)
-NIGHT WORK SCHEDULED: trig_01Sh2r3gv9DtBYvNsBAiE52s fires 2026-12-30 08:00 UTC into the session of 29 Dec (items 1, 3,
-4 and, if time, 5 below: feed corrections + re-read + merge + artifact; eq_reva corrections; reading round 3). She was
-told it would use about 2.5 to 3 million tokens while she is not working.
-1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head 8ea0b303 since the holders step; NOT merged): built, rehearsed
-   (run 52619980495), re-read by Sonnet (3 of 3 planted defects found; real findings in `docs/research/equity/
-   screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`). NEXT: correction round 1 by an Opus builder (brief
-   `screens_feed/build_briefs/CORRECTIONS_1_2026-12-29.md`, 22 points (22 = the holders module): survivorship in list B, list O's portfolio
-   rule, amendment look-ahead, the vacuous planted-fault run of the feed test, secrets scoped to one step, holdings
-   list, hold for lists of desk-field companies, ...), then a Sonnet re-read with planted faults, the merge (a merge
-   under screens/** starts a live run), a rehearsal, the artifact from the corrected feed.
+## Open now (state of 2026-12-30 10:30 UTC: the A22 night work is DONE; run record A22 item 11 (g) to (k))
+1. FEED + 13F COMPARISON + HOLDERS: merged (200817a4: feed-1.0.2, filings-1.0.2, holders-0.1.2) and LIVE in
+   `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Two correction rounds, two re-reads with planted
+   defects (3 of 3 each); notes `screens_feed/CHECK_FEED_1.0.0_...md`, `CHECK_FEED_1.0.1_2026-12-30.md`. Left: one
+   test gap (a replay quarter without members and without a period end); "Mangrove Partners" stays unresolved by
+   name (the investor has a book through his other filer).
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798616468-c701 (2026-12-30): REBUILT TO HER
-   DASHBOARD HOUSE RULES (her message of 30 Dec; rules = private project doc `claude/dashboard_house_rules_2026-12-30.md`;
-   how each is applied: `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`). Tabs Overview, Picks,
-   Criteria, Track Record, Filings, Held By; the screen picked from a list; every table total first with chevrons;
-   no text on a tab (Basis and Notes tables at the end); red mark "Not Confirmed" on the filings and held-by tables.
-   Page code is the artifact's own, in four parts: `screens/artifact/index.html` + `style.css`, the payload,
-   `engine.js` (pure functions), `app.js` (the site's `screens/web` is no longer reused and was not changed). Data:
-   rehearsal feed of run 52677689773 (`feed_private/payload_dry3.json`), built with `--no-lists` and both notices.
-   Counts unchanged: 120 of 321 passers held by at least one of 17 investors (Gotham not read), 36 at 1% or more.
-   HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin` (later `origin/screens-feed:feed.bin`) ->
-   `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` (on the feed branch
-   until the merge: `/tmp/feed_build/repo`) -> `python3 screens/artifact/build.py OUT.json DIR ["FILINGS NOTICE"]
-   [--holders-notice "TEXT"] [--no-lists]` (a notice = the red mark; drop it once the block's code is checked) ->
-   `node screens/artifact/check.js DIR` must end "failed 0" (also `node screens/artifact/check.js` on an invented
-   payload) -> a look in the viewer -> list_files, then publish_files with slug and base_version (index.html, app.js,
-   style.css, payload.json). Opened payloads stay in `/home/claude/newsys/feed_private`. Any page change keeps the
-   house rules (the check enforces them) and the hand-over reply follows the rules' section 9; after her feedback,
-   add the new rule to the project doc and save it again (its section 10). STILL TO BUILD: the holdings table
-   (correction 17), lists B and O on the page (their tables exist in `app.js`, shown when the feed has them), the
-   scheduled refresh (each quarter-end list, each 13F deadline, monthly; a fresh session has no private key: it
-   passes its own public key to the rehearsal workflow as input `feed_key`). Awaiting her word on the choices listed
-   in the hand-over of 30 Dec (input colours on the lists, Notes folded, one index.html or separate files).
-3. WRDS STEP: `eq_reva` 1.0.0 merged on main (d727577a), re-read by Sonnet (3 of 3 planted defects found; note
-   `purchases/CHECK_EQ_REVA_1.0.0.md`); on the PC `runner\lib\eq_reva.py` = sha256 67ad8ff3...; pull done 22:12 UTC
-   (reva_s34 86,883 rows, 50 sets present); report job `eq_reva_v1` (Einhorn, Bloomstran, Greenblatt) queued 22:16
-   UTC: read `runner\results\eq_reva_v1.txt` PRIVATELY into `/home/claude/rev_private/a22/`. Correction round 1
-   (operational points and test gaps, no figure changes): brief `purchases/EQ_REVA_CORRECTIONS_1_2026-12-29.md`,
-   not started; after it the lib file on the PC changes (new hash).
-4. READING ROUND 3 (NOT started; run when she is not working): six blind Sonnet readers on `/home/claude/said_work/
-   v3` (parts EIN, BLO1, BLO2, GRB1, GRB2, GRB3; launch text `v3/READER_PROMPT.md`, checker `v3/check_quotes.py`),
-   then the Opus second reader (BRIEF_SECOND_v1), verdicts with `/home/claude/rev_private/reconcile.py`, specs
-   through `make_spec.py`, code check, rehearsal, switch-on. Einhorn's material is thin (three documents).
-5. Pilecki's screen needs a financials panel from public data (builder not started).
-6. BIOTECH PART OF T009: DONE 2026-12-30 (code tm-1.1.2 on main since f7761753; its commits were rebased onto main). Result: NO PREDICTIVE POWER SHOWN; no label
-   (both old readers fail the 5% rule). 201 companies, 153 reads, event set 72, 35 settled events; list P1 +7.7
-   points at 12 months but -6.4 without its best two, ahead of 48.5% of random lists; a flat 83% beats every
-   reader's chances; companies whose event succeeded: median 20.8 points BEHIND the group. About 4.1M tokens. Two
-   independent Sonnet re-reads with planted defects BEFORE the scoring (3 of 3 and 2 of 2 found), two correction
-   rounds, addendum section 13 registered before arm L. Public note `newsys/timemachine/
-   TIME_MACHINE_BIOTECH_RESULT_2026-12-30.md`; names in project docs `claude/time_machine_biotech_names_2026-12-30.md`
-   / `..._result_...` and in `G:\My Drive\Screener project\Time machine test`. Private work
-   `/home/claude/newsys/tm_private/bio`. Still open for T009 as a whole: nothing registered; the chain part's own
-   re-read (spec section 12) was never made for its scoring code (the biotech re-reads covered tm.py only where
-   tmbio calls it).
-7. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window. Usage so
-   far (agents, by their own running counters, 2026-12-30 01:15 UTC): about 2.3M tokens (Opus builders: feed
-   0.41M, eq_reva 0.35M, biotech 0.56M; four Sonnet re-reads 0.95M), plus the lead's own turns (long: about four
-   hours in one turn); the biotech runs 4.1M on the runner.
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798625962-236e (2026-12-30 10:19 UTC): EIGHT
+   screens from the LIVE feed of run 52728072907 (`feed_private/payload_live2.json`), built to HER DASHBOARD HOUSE
+   RULES (private project doc `claude/dashboard_house_rules_2026-12-30.md`; how each is applied:
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`), no "Not Confirmed" marks left, with the
+   holdings of each latest filing and the paper lists B and O. Page code in four parts: `screens/artifact/index.html`
+   + `style.css`, the payload, `engine.js`, `app.js`. HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` ->
+   `python3 screens/feed_open.py F /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3
+   screens/artifact/build.py OUT.json DIR ["FILINGS NOTICE"] [--holders-notice "TEXT"] [--no-lists]` (a notice = the
+   red mark; none needed now) -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an
+   invented payload) -> a look in the viewer -> list_files, then publish_files with slug and base_version
+   (index.html, app.js, style.css, payload.json; the payload is about 16 MB). Any page change keeps the house rules
+   (the check enforces them); the hand-over reply follows the rules' section 9; after her feedback add the new rule
+   to the project doc and save it again. STILL TO BUILD: the scheduled refresh (each quarter-end list, each 13F
+   deadline, monthly; a fresh session has no private key: it passes its own public key to `screens_feed_dry.yml` as
+   input `feed_key`). Not seen by eye: the paper-lists tables; her screen size. Awaiting her word on the eight
+   choices of the hand-over of 30 Dec (yellow inputs on the lists, Notes folded, separate files, ...).
+3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04; sha256 205911c4...8f58). ON THE PC `runner\lib\eq_reva.py` IS
+   STILL 1.0.0 (67ad8ff3...): when the bridge is back, copy the new file (fresh outputs name, stage back, compare
+   sha256). No run is waiting; a run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
+4. READING ROUND 3: done. Bloomstran -> `v_blo` (6 criteria), Greenblatt -> `v_grb` (7), Einhorn: no screen (one
+   criterion). Private tables: project doc `claude/equity_verified_criteria_a22_2026-12-30.md`; THE DRIVE COPY IS
+   STILL DUE (bridge was off): `/home/claude/rev_private/a22/equity_verified_criteria_a22_2026-12-30.md` ->
+   `G:\My Drive\Screener project\Investor verified criteria`. Work: `/home/claude/said_work/v3`,
+   `/home/claude/rev_private/a22` (`reconcile_a22.py` = the registered rule on round 3).
+5. ON THE WAY TO TEN SCREENS (eight run): Pilecki's financials panel (A22 item 5; builder NOT started: the usage told
+   to her for the night was used); the reserves of A22 item 2 (Greenberg and Stahl need new documents; Davis, Spier,
+   Begg a WRDS record check with her login; Russo, Baker). Tell her the usage before either starts.
+6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31 (the two new ones too: A22 item 6, first
+   clause; she had been told 2027-03-31 and was told of the change on 30 Dec). When the panel of 2026-12-31 is in
+   (first days of January): read `origin/screens-status:status.md` (formations 1 for each of the eight) and refresh
+   the artifact. Rule 24.6 is then in force: do not open `v_zla`'s record or replay lines.
+7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
+   own re-read (spec section 12). ["Open now" item 6 of the history copy; notes under `newsys/timemachine/`]
+8. Usage of the night of 30 Dec (agents, by their counters): about 2.9M tokens (six readers 1.04M, three second
+   readers 0.35M, three Opus builders 0.73M, four Sonnet re-reads 0.80M), plus the lead's own long turn. Told
+   beforehand: 2.5 to 3M.
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,
