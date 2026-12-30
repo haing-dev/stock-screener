@@ -230,7 +230,9 @@ it onto the stock-screener site.
    `G:\My Drive\Screener project\Investor verified criteria`. Work: `/home/claude/said_work/v3`,
    `/home/claude/rev_private/a22` (`reconcile_a22.py` = the registered rule on round 3).
 5. ON THE WAY TO TEN SCREENS (eight run): Pilecki's financials panel (A22 item 5; builder NOT started: the usage told
-   to her for the night was used); the reserves of A22 item 2 (Greenberg and Stahl need new documents; Davis, Spier,
+   to her for the night was used). NIGHT WORK 2 SCHEDULED: trig_015VbPxEibcWsh9MjhXq9ib3 fires 2026-12-31 08:00 UTC
+   into the session of 29 Dec (Pilecki's panel, the two PC copies, the artifact); she was told about 0.6 to 0.9M
+   tokens and that a "stop" from her cancels it. Then the reserves of A22 item 2 (Greenberg and Stahl need new documents; Davis, Spier,
    Begg a WRDS record check with her login; Russo, Baker). Tell her the usage before either starts.
 6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31 (the two new ones too: A22 item 6, first
    clause; she had been told 2027-03-31 and was told of the change on 30 Dec). When the panel of 2026-12-31 is in
