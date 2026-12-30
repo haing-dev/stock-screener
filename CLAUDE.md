@@ -224,10 +224,10 @@ it onto the stock-screener site.
    `screens_feed_dry.yml` as input `feed_key`). Awaiting her word on the eight choices of the first hand-over and
    those of rounds 3 and 4 (no market line on the track record; both column groups open at first; shares-based
    "added"; `nyg` as the tenth strategy; rows ranked inside each group; the universe bars of the top 25).
-3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04) and ON THE PC since 2026-12-30 16:33 UTC (`runner\\lib\\eq_reva.py`
+3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04) and ON THE PC since 2026-12-30 16:33 UTC (`runner\lib\eq_reva.py`
    read back, sha256 205911c4...8f58). A run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
 4. READING ROUND 3: done (Bloomstran -> `v_blo`, Greenblatt -> `v_grb`, Einhorn no screen); the private tables are in
-   the project doc and, since 2026-12-30 16:33 UTC, in `G:\\My Drive\\Screener project\\Investor verified criteria`.
+   the project doc and, since 2026-12-30 16:33 UTC, in `G:\My Drive\Screener project\Investor verified criteria`.
 5. A23 = TWELVE STRATEGIES (eight run). She was told on 30 Dec: night 1 about 1.8 to 2.3M tokens, night 2 about 1.2
    to 1.8M, a "stop" cancels either. NIGHT 1 = trig_015VbPxEibcWsh9MjhXq9ib3, 2026-12-31 08:00 UTC, in this
    order (its own text names Pilecki only; THIS LIST IS THE SCOPE): (a0) THE TOP 25 FUNDS (A23 item 9: a report over
