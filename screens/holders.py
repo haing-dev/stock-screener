@@ -23,12 +23,13 @@ from qs.backtest_support import read_json, write_json
 
 from . import filings as F
 
-VERSION = "holders-0.1.0"
+VERSION = "holders-0.1.1"
 FILERS_FILE = os.path.join(F.DATA, "top_filers.json")
 LIMITS = ["A 13F lists long positions in US-listed shares at the quarter's end; it is filed up to 45 days later.",
           "Cash, bonds, short positions, options and most shares listed abroad are not in it.",
           "Weights are against the filed book of shares, not against the investor's whole fund.",
           "A firm-wide filing shows the whole firm, not one manager's own fund."]
+LIMIT_PARTIAL = "This run did not read or match everything (time budget or look-ups ended early): some holdings may be missing."
 
 
 def latest_quarter(today):
@@ -41,9 +42,10 @@ def latest_quarter(today):
     return "%d-%02d-%02d" % (t.year, 3 * q, {1: 31, 2: 30, 3: 30}[q])
 
 
-def assemble(cfg, per_inv, cmap, info, today):
+def assemble(cfg, per_inv, cmap, info, today, coverage=None, dropped=None):
     """the block: cfg = the investors of top_filers.json; per_inv[key] = (books by period, filer rows); cmap = CUSIP ->
-    company (SEC number); info = the panel's companies. Pure: no network, no file."""
+    company (SEC number); info = the panel's companies; coverage = the run's counts (CUSIPs, matched, due, stop,
+    budget_ended, tickers); dropped = filings left out or handled by rule, by investor. Pure: no network, no file."""
     investors, companies = [], {}
     for i, inv in enumerate(cfg):
         merged, frows = per_inv.get(inv["key"]) or ({}, [])
@@ -64,8 +66,11 @@ def assemble(cfg, per_inv, cmap, info, today):
             companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["shares"], 0)])
     for v in companies.values():
         v.sort(key=lambda x: -x[1])
+    cov = dict(coverage or {})
+    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)
     return {"version": VERSION, "made": today, "quarter": latest_quarter(today), "investors": investors,
-            "companies": companies, "limits": list(LIMITS)}
+            "companies": companies, "coverage": cov, "dropped": dict(dropped or {}),
+            "limits": list(LIMITS) + ([LIMIT_PARTIAL] if cov["partial"] else [])}
 
 
 def run(net, figi_post, today, budget_s=480):
@@ -78,9 +83,9 @@ def run(net, figi_post, today, budget_s=480):
     fpath = os.path.join(F.CACHE, "filers.json")
     fcache = read_json(fpath) or {}
     lo = F.prev_period(latest_quarter(today))           # the newest quarter due and the one before it
-    per_inv, cusips, issuer, stopped = {}, set(), {}, False
+    per_inv, cusips, issuer, stopped, dropped = {}, set(), {}, False, {}
     for inv in cfg:
-        merged, frows = {}, []
+        merged, frows, dr = {}, [], {}
         for name in inv["filers"]:
             r = fcache.get(name)
             if not r or r.get("day") != today:
@@ -92,7 +97,7 @@ def run(net, figi_post, today, budget_s=480):
             if r["status"] != "resolved":
                 continue
             sub = F.submissions(net, r["cik"])
-            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "") >= lo]
+            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "9999") >= lo]   # an empty period is read and counted
             got = []
             for f in fl:
                 if time.time() > deadline:
@@ -102,18 +107,22 @@ def run(net, figi_post, today, budget_s=480):
                 if x:
                     got.append(dict(f, rtype=x["rtype"], amend=x["amend"], rows=x["rows"], period=x["period"] or f["period"]))
             row.update(listed=len(fl), read=len(got))
-            for p, b in F.books(got).items():           # a quarter comes from the first filer of the list that filed for it
+            for p, b in F.books(got, dr).items():           # a quarter comes from the first filer of the list that filed for it
                 merged.setdefault(p, b)
         if merged:
             for cu, nm, _v, _s in merged[max(merged)]["rows"]:
                 cusips.add(cu)
                 issuer.setdefault(cu, set()).add(nm)
         per_inv[inv["key"]] = (merged, frows)
+        if dr:
+            dropped[inv["key"]] = dr
     write_json(fpath, fcache)
     cache = I.Cache(os.path.join(F.CACHE, "figi.jsonl"))
-    due, why = 0, None
+    due, why, treach = 0, None, None
     if cusips:
-        tickers = I.ticker_map(net) or {}
+        tickers = I.ticker_map(net)
+        treach = tickers is not None
+        tickers = tickers or {}
         key_ = bool(os.environ.get("OPENFIGI_API_KEY", "").strip())
         try:
             due = I.resolve_figi(sorted(cusips), cache, figi_post, tickers, today, deadline,
@@ -128,9 +137,9 @@ def run(net, figi_post, today, budget_s=480):
     scans = PN.months()
     pan = PN.load(scans[-1]) if scans else {}
     info = {str(c) for c in ((pan or {}).get("companies") or {})}
-    blk = assemble(cfg, per_inv, cmap, info, today)
-    blk["coverage"] = {"cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped}
-    st = {"block": blk, "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped}
+    cov = {"cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped, "tickers": treach}
+    blk = assemble(cfg, per_inv, cmap, info, today, cov, dropped)
+    st = dict(cov, block=blk)
     return blk, st
 
 
@@ -149,6 +158,10 @@ def status_lines(st):
     L.append("CUSIPs %d, matched to a company %d, look-ups still due %d%s%s" % (
         st["cusips"], st["matched"], st["due"], (", look-ups ended by %s" % st["stop"]) if st.get("stop") else "",
         ", THE TIME BUDGET ENDED BEFORE EVERY FILING WAS READ" if st.get("budget_ended") else ""))
+    for k, d in sorted((b.get("dropped") or {}).items()):
+        L.append("left out or handled by rule (%s): %s" % (k, ", ".join("%s %d" % kv for kv in sorted(d.items()))))
+    if st.get("tickers") is False:
+        L.append("ticker map NOT reachable")
     L.append("investors with a book %d of %d; companies of the panel held by at least one %d" % (
         sum(1 for i in b["investors"] if i["period"]), len(b["investors"]), len(b["companies"])))
     return L
