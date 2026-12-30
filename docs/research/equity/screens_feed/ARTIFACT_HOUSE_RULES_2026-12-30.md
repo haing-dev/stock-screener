@@ -57,3 +57,13 @@ year (its quarters compounded). The check recomputes each by a second route.
 | Top 25 funds by four-year performance, manager weighted | Registered (A23 item 9) and due from a WRDS job. Until then the 18 funds on file stand in the order of their own 2022 to 2025 return, with a red mark `Top 25 Funds: Not Available Yet`. A fund's heading tells its rank and return on hover. |
 
 The ranking is a private file given to the build (`build.py --funds FILE`); it is not in the repository.
+
+## Round 5 (2026-12-30, the Summary tab; registration A23 item 10)
+
+| Her request | How it is built |
+|---|---|
+| A summary tab of the stocks in all the screens, by the high-conviction top investors holding them, and recently buying more | `Summary` is the first tab and the page's opening view. One table `Stocks in the Screens`: `All Stocks`, then one row a company that passes at least one screen, ranked by `High-Conviction Funds` (2% of a book or more), then `Funds Adding` (latest quarter), then the largest share. The funds matrix of Picks stands beside it and folds the same way. A row opens into the company's standing in every screen. |
+| Remove quant funds, private equity and systematic macro funds from the ranking | An investor the private ranking file names under `out` has no column and is not counted. Today that is the one quantitative fund on file; the rule for the top 25 is A23 item 10 (i). |
+
+`Funds Adding` and the brackets `20% (+5% Q3/26)` are built and tested on invented data; they fill when the feed
+carries the fifth figure of a holding. A share of 2% or more is bold on both tabs (one meaning, one look).

@@ -69,31 +69,62 @@ function picksModel(L, opt){
 
 /* ---------------------------------------------------------------- the top funds that hold the picks (block `holders` of the feed) */
 const hasHolders = D => !!(D.holders && D.holders.companies);
-const BIG = 0.01;                                                                // "1% of the book or more"
+const HC = 0.02;                                                                 // high conviction: a fund holds the stock at 2% of its filed book or more
+const qlabel = d => /^\d{4}-\d{2}/.test(String(d || "")) ? `Q${Math.ceil(Number(String(d).slice(5, 7)) / 3)}/${String(d).slice(2, 4)}` : "";   // "2026-09-30" -> "Q3/26"
 const fundName = v => String(v.fund || v.investor || "").replace(/\s*\(whole firm\)\s*$/i, "");
 /* The matrix: one column a fund that holds at least one company of `rows`, in order of the funds' own performance, the
    best first (`perf.rank` of each investor, set at build time from the private ranking; the feed's own order where
-   no ranking is given). w[c] = the fund's weight in company c (any company of the block, so a company found by a
-   search shows its holders too). No sum over companies is offered: shares of different books do not add up to
-   anything the owner reads. */
+   no ranking is given). An investor the ranking leaves out (`out` = the reason: a quantitative fund, private equity,
+   a systematic macro fund) has no column and is not counted. w[c] = the fund's weight in company c (any company of
+   the block, so a company found by a search shows its holders too); a[c] = the part of its book the fund added to
+   that company in the latest quarter, where the feed gives it (fifth figure of a holding; `adds` says whether any
+   is given). No sum over companies is offered: shares of different books do not add up to anything the owner reads. */
 function fundsModel(D, rows){
   if (!hasHolders(D)) return null;
   const H = D.holders, P = H.perf || null;
-  const F = H.investors.map((v, i) => ({i, investor: v.investor, fund: fundName(v), firm: !!v.firm_wide, period: v.period || null, n: 0, w: {},
+  const F = H.investors.map((v, i) => ({i, investor: v.investor, fund: fundName(v), firm: !!v.firm_wide, period: v.period || null, out: v.out || null, n: 0, w: {}, a: {},
     rank: v.perf && ok(v.perf.rank) ? v.perf.rank : null, ret: v.perf && ok(v.perf.r4) ? v.perf.r4 : null}));
-  Object.keys(H.companies).forEach(c => H.companies[c].forEach(h => { const f = F[h[0]]; if (f && ok(h[1])) f.w[c] = (f.w[c] || 0) + h[1]; }));
+  let adds = false;
+  Object.keys(H.companies).forEach(c => H.companies[c].forEach(h => { const f = F[h[0]]; if (!f || f.out || !ok(h[1])) return; f.w[c] = (f.w[c] || 0) + h[1];
+    if (ok(h[4])){ f.a[c] = (f.a[c] || 0) + h[4]; adds = true; } }));
   rows.forEach(c => F.forEach(f => { if (f.w[c.c] != null) f.n++; }));
-  const ranked = F.every(f => f.rank != null);
-  const cols = F.filter(f => f.n).sort((a, b) => ranked ? a.rank - b.rank || a.i - b.i : a.i - b.i);
-  return {cols, ranked, perf: P, quarter: H.quarter || null, read: H.investors.filter(v => v.period).length, funds: H.investors.length,
+  const In = F.filter(f => !f.out), ranked = In.length > 0 && In.every(f => f.rank != null);
+  const cols = In.filter(f => f.n).sort((a, b) => ranked ? a.rank - b.rank || a.i - b.i : a.i - b.i);
+  return {cols, ranked, adds, perf: P, quarter: H.quarter || null, qlabel: qlabel(H.quarter), read: In.filter(f => f.period).length, funds: In.length,
     held: rs => rs.filter(c => cols.some(f => f.w[c.c] != null)).length};
 }
+/* a matrix cell: the fund's share of its book in the company and, in brackets, what it added in the latest quarter */
+const heldText = (f, c, ql) => { const w = f.w[c]; if (w == null) return DASH; const a = f.a[c]; return wt(w) + (ok(a) && a > 0 ? ` (+${wt(a)}${ql ? " " + ql : ""})` : ""); };
 /* Rows ranked by who holds them, so the matrix is crowded at the top: the companies of the first fund come first, its
    largest position on top; then those of the second fund that the first does not hold; and so on. A company none of
    the funds holds keeps its place after them. Equal keys keep the order the rows came in. */
 function byFunds(rows, FM){
   const n = FM.cols.length, key = c => { for (let j = 0; j < n; j++){ const w = FM.cols[j].w[c.c]; if (w != null) return [j, w]; } return [n, 0]; };
   return rows.map((c, i) => ({c, i, k: key(c)})).sort((a, b) => a.k[0] - b.k[0] || b.k[1] - a.k[1] || a.i - b.i).map(x => x.c);
+}
+
+/* ---------------------------------------------------------------- summary: the stocks of every screen, by who holds them with conviction */
+/* how a company stands in one screen: its list rank when it passes every rule, else the rules it misses */
+function screenResult(D, k, cik){
+  const s = D.screens[k], L = s.live, ix = L._ix || (L._ix = L.companies.reduce((o, c) => { o[c.c] = c; return o; }, {})), c = ix[cik];
+  if (!c) return {key: k, label: s.label, state: "none"};
+  if (c.rank) return {key: k, label: s.label, state: "pass", rank: c.rank};
+  if (c.house) return {key: k, label: s.label, state: "out", why: c.ex || "industry"};
+  const fl = failsOf(L, c);
+  return {key: k, label: s.label, state: "miss", miss: fl.length, rules: fl.map(id => ruleOf(s, id).title)};
+}
+/* One row a company that passes every rule of at least one running screen. hc = the top funds that hold it at 2% of
+   their book or more; held = the top funds that hold it at all; add = those that added to it or opened it in the
+   latest quarter (0 while the feed gives no additions); max = the largest share any of them holds. Ranked by hc,
+   then add, then max, then held, then the number of screens passed, then the name. */
+function summaryModel(D){
+  const keys = liveKeys(D), by = {};
+  keys.forEach(k => passers(D.screens[k].live).forEach(c => { const o = by[c.c] || (by[c.c] = {c: c.c, n: c.n, t: c.t, sec: c.sec, mc: c.mc, screens: []}); o.screens.push({key: k, rank: c.rank}); }));
+  const rows = Object.values(by), FM = fundsModel(D, rows);
+  rows.forEach(r => { r.hc = 0; r.held = 0; r.add = 0; r.max = 0;
+    if (FM) FM.cols.forEach(f => { const w = f.w[r.c]; if (w == null) return; r.held++; if (w >= HC) r.hc++; if (w > r.max) r.max = w; if (ok(f.a[r.c]) && f.a[r.c] > 0) r.add++; }); });
+  rows.sort((a, b) => b.hc - a.hc || b.add - a.add || b.max - a.max || b.held - a.held || b.screens.length - a.screens.length || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+  return {rows, FM, n: rows.length, hc: rows.filter(r => r.hc > 0).length, screens: keys.length};
 }
 
 /* ---------------------------------------------------------------- track record: each screen's replay, year by year */
@@ -126,4 +157,4 @@ function yearsModel(D, n){
 }
 
 if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, passers, failsOf, ruleOf,
-  MISS_MAX, missLabel, picksModel, hasHolders, BIG, fundName, fundsModel, byFunds, replayModel, yearsModel};
+  MISS_MAX, missLabel, picksModel, hasHolders, HC, qlabel, fundName, fundsModel, heldText, byFunds, screenResult, summaryModel, replayModel, yearsModel};

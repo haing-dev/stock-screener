@@ -1743,3 +1743,29 @@ file you neeed".
       criteria folded, a group folded). Artifact version 1798648299-9f51. A preview of (iii) from the scan of
       2026-11-22 (whole book, and only filers that pass record rule v3) was shown to her in chat as a preview, not
       as the list.
+10. **Who is left out of the ranking of item 9, and the Summary tab (her fifth round, 2026-12-30 about 16:40 UTC;
+    registered before the job).** User: "this ranking needs to remove quant fund, private equity, systematic macro
+    fund / also now make me a summary tab of stocks in all the screeners with most high conviction top investors
+    holding them (and recently buying more)".
+    (i) LEFT OUT of item 9's ranking, whatever the return: a quantitative or systematic fund (stocks chosen by a
+    model), a private-equity or venture firm (its 13F is the stakes in companies it backed), a systematic macro or
+    managed-futures fund. The job lists the first 50 by item 9's measure; each is classed from the firm's own
+    description (its site or its Form ADV brochure), one line of reason each in the private note; a doubtful one is
+    kept and named to her; her word overrules. The first 25 left are the list. Discretionary macro, activists and
+    the investing arm of a holding company are not among the three kinds and stay.
+    (ii) HIGH CONVICTION = a fund holds the stock at 2% of its filed book or more (the bar the biotech desk's design
+    of 2026-12 already used for a "high conviction owner").
+    (iii) THE SUMMARY TAB, descriptive: one row a company that passes every rule of at least one running screen,
+    ranked by the number of the funds of item 9 that hold it with high conviction, then by the number of them that
+    added to it or opened it in the latest quarter (item 4), then by the largest share any of them holds; the
+    matrix of item 9 (vi) beside it; a row opens into the company's standing in every screen. It promotes, changes
+    or drops nothing and forms no list of its own.
+    (iv) THE FEED'S FORM for item 4: a fifth figure in each holding of the holders block = the part of the fund's
+    book added in the latest quarter (null where no earlier filing was read, 0 for no change, negative for a
+    cut); the page shows it only when positive, in the owner's form `20% (+5% Q3/26)`.
+    - 2026-12-30 (d), the page of item 10: built by the lead; `check.js` on an invented payload (1,849 checks) and
+      on the build from the live feed of run 52728072907 (6,350 checks), failed 0; thirteen planted faults in
+      copies: eleven caught, two were not faults (they changed no result); seen in the viewer (the summary, a
+      stock opened). Artifact version 1798649152-bb40: 370 companies, 32 held with high conviction by one of the
+      17 funds on file (the one quantitative fund on file left out by (i)). The additions and the top 25 are not
+      in yet: both marked in red.

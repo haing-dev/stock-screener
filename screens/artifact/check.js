@@ -30,6 +30,8 @@ eq("bn thousands", E.bn(4.0123e12), "4,012.3");
 eq("wt small", E.wt(0.0004), "0.04%");
 eq("wt usual", E.wt(0.15), "15.0%");
 eq("wt of a position too small to show", E.wt(0), "0.00%");
+eq("quarter label", [E.qlabel("2026-09-30"), E.qlabel("2026-12-31"), E.qlabel("2027-03-31"), E.qlabel("2026-08-15"), E.qlabel(null)].join("|"), "Q3/26|Q4/26|Q1/27|Q3/26|");
+eq("a held cell with what was added", [E.heldText({w: {a: 0.2}, a: {a: 0.05}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: 0}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: -0.03}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {}}, "a", "Q3/26"), E.heldText({w: {}, a: {}}, "a", "Q3/26")].join("|"), "20.0% (+5.0% Q3/26)|20.0%|20.0%|20.0%|\u2013");
 eq("dt", E.dt("2026-09-30"), "30 Sep 2026");
 eq("dt missing", E.dt(null), E.DASH);
 eq("dtm", E.dtm("2026-12-30 04:22 UTC"), "30 Dec 2026, 04:22 UTC");
@@ -93,10 +95,10 @@ function synth(){
         weight: i === 0 ? 0.15 : i === 2 ? 0.004 : i === 30 ? 0.2 : 0.01, shares: 1234567 + i, inside: i < 43, pass: i < 43 ? (i % 4 === 0 ? 1 : 0) : null, fails: i < 43 ? (i % 4 === 0 ? [] : ["r1"]) : null}))},
       coverage: {partial: false}, lists: {S: [{from: "2026-06-30", to: "2026-09-30", n: 9, ret: 0.03}, {from: "2026-12-31", to: null, through: null, n: 9, ret: null, held: true}], B: [{filing: "2026-06-30", filed: "2026-08-14", from: "2026-08-14", through: "2026-11-16", n: 2, ret: -0.04, live: false}, {filing: "2026-12-31", filed: "2027-02-12", from: "2027-02-12", through: null, n: 1, ret: null, live: true, held: true}], O: [{from: "2026-06-30", n: 1, ret: 0.01, live: false}]}, limits: ["An invented limit."]}};
   D.holders = {version: "holders-test", quarter: "2026-09-30", limits: ["An invented limit."], investors: [{investor: "Invented Investor One", fund: "Invented Capital", firm_wide: false, period: "2026-09-30", filed: "2026-11-16", positions: 10, in_panel: 8, value: 2527376800},
-      {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Asset Management", firm_wide: false, period: null}],
-    companies: {"7000": [[0, 0.15, 1e8, 1e5], [1, 0.0004, 1e6, 1e3]], "7001": [[1, 0.25, 1e7, 1e4]], "7002": [[0, 0.004, 1e6, 1e3]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]]}};
+      {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Model Fund", firm_wide: false, period: "2026-09-30", out: "A quantitative fund"}],
+    companies: {"7000": [[0, 0.15, 1e8, 1e5, 0.05], [1, 0.0004, 1e6, 1e3, 0]], "7001": [[1, 0.25, 1e7, 1e4, 0.25]], "7002": [[0, 0.004, 1e6, 1e3]], "7003": [[2, 0.5, 1e8, 1e5]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]]}};
   D.filings.aa.holdings.rows.forEach(r => { if (!r.c) return; const a = D.holders.companies[r.c] || (D.holders.companies[r.c] = []); if (!a.some(h => h[0] === 0)) a.push([0, r.weight, 1e6, r.shares]); });   // the first fund's column = its whole filed book
-  [[2, 0.2], [1, 0.31], [3, 0.05]].forEach(([rank, r4], i) => { D.holders.investors[i].perf = {rank, r4}; });
+  [[2, 0.2], [1, 0.31]].forEach(([rank, r4], i) => { D.holders.investors[i].perf = {rank, r4}; });          // the third is left out by rule (a quantitative fund)
   D.holders.perf = {window: "2022 to 2025", by: "Return of the 13F Book, 2022 to 2025", measure: "an invented measure", notice: "An invented fund notice.", notice_label: "Top 25 Funds: Not Available Yet"};
   D.notice = {filings: "An invented notice.", holders: "An invented notice."};
   return D;
@@ -123,9 +125,10 @@ live.forEach(k => { const s = D.screens[k], L = s.live, ps = E.passers(L), nr = 
   const hs = L.companies.find(c => c.house); if (hs) t(`${k}: a search reaches a company outside the screen`, E.picksModel(L, {q: String(hs.n).toLowerCase()}).groups.some(g => g.id === "m4" && g.rows.some(c => c.c === hs.c)));
   if (E.hasHolders(D)){
     const FM = E.fundsModel(D, M.all), H = D.holders, set = new Set(M.all.map(c => c.c)), ind = {};
-    Object.keys(H.companies).forEach(c => { if (set.has(c)) H.companies[c].forEach(h => { const o = ind[h[0]] || (ind[h[0]] = {max: 0, sum: 0, n: 0}); o.n++; o.sum += h[1]; o.max = Math.max(o.max, h[1]); }); });
+    Object.keys(H.companies).forEach(c => { if (set.has(c)) H.companies[c].forEach(h => { if (H.investors[h[0]].out) return; const o = ind[h[0]] || (ind[h[0]] = {max: 0, sum: 0, n: 0}); o.n++; o.sum += h[1]; o.max = Math.max(o.max, h[1]); }); });
+    t(`${k}: a fund left out by rule has no column and is not counted`, FM.cols.every(f => !H.investors[f.i].out) && FM.funds === H.investors.filter(v => !v.out).length);
     eq(`${k}: one column a fund that holds a pick`, FM.cols.length, Object.keys(ind).length);
-    const allRanked = H.investors.every(v => v.perf && Number.isFinite(v.perf.rank));
+    const allRanked = H.investors.filter(v => !v.out).every(v => v.perf && Number.isFinite(v.perf.rank));
     eq(`${k}: the funds are ranked when every investor carries a rank`, FM.ranked, allRanked);
     t(`${k}: fund columns in order of the funds' own performance, the best first`, FM.cols.every((f, i, a) => !i || (allRanked ? H.investors[a[i - 1].i].perf.rank < H.investors[f.i].perf.rank : a[i - 1].i < f.i)));
     t(`${k}: a cell's weight = the holders block`, FM.cols.every(f => Object.keys(f.w).every(c => Math.abs(f.w[c] - H.companies[c].filter(h => h[0] === f.i).reduce((x, h) => x + h[1], 0)) < 1e-12)));
@@ -135,19 +138,31 @@ live.forEach(k => { const s = D.screens[k], L = s.live, ps = E.passers(L), nr = 
     t(`${k}: within one fund, its largest position on top`, MF.groups.every(g => g.rows.every((c, i, a) => { if (!i) return true; const j = first(c); return j >= FM.cols.length || first(a[i - 1]) !== j || FM.cols[j].w[a[i - 1].c] >= FM.cols[j].w[c.c]; })));
     t(`${k}: companies no fund holds come last, in their standing order`, MF.groups.every((g, gi) => { const rest = g.rows.filter(c => first(c) >= FM.cols.length), was = M.groups[gi].rows.filter(c => first(c) >= FM.cols.length); return rest.every((c, i) => c === was[i]); }));
     t(`${k}: the model offers no sum over companies`, !("sums" in FM));
-    eq(`${k}: picks held by a fund`, FM.held(M.all), M.all.filter(c => (H.companies[c.c] || []).length).length);
+    eq(`${k}: picks held by a fund`, FM.held(M.all), M.all.filter(c => (H.companies[c.c] || []).some(h => !H.investors[h[0]].out)).length);
     const F = D.filings && D.filings[k];
     if (F && F.latest){                                      // the investor's own weights: holders block against the filings block
       const i = H.investors.findIndex(v => v.investor === F.investor && v.period === F.latest.period), col = FM.cols.find(f => f.i === i); let pairs = 0, off = 0;
       const book = F.holdings && Array.isArray(F.holdings.rows) && F.holdings.period === F.latest.period ? F.holdings.rows.reduce((o, r) => { if (r.c) o[r.c] = (o[r.c] || 0) + (r.weight || 0); return o; }, {}) : null;
       const own = c => book ? (book[c.c] || 0) : ((F.held_today || {})[c.c] || 0);          // the whole filed book where the feed gives it, else today's passers only
-      if (i >= 0 && !H.investors[i].firm_wide) (book ? M.all : M.groups[0].rows).forEach(c => { const a = col ? col.w[c.c] : null, w = own(c);
+      if (i >= 0 && !H.investors[i].firm_wide && !H.investors[i].out) (book ? M.all : M.groups[0].rows).forEach(c => { const a = col ? col.w[c.c] : null, w = own(c);
         if (a != null || w > 0){ pairs++; if (a == null || Math.abs(a - w) > 1e-4) off++; } });
       eq(`${k}: the investor's own column agrees with the filings block`, off, 0); report.push(`${k}: own weights compared ${pairs}`);
     }
     report.push(`${k}: picks ${M.n} (${M.groups.map(g => g.rows.length).join(" / ")}), held by a fund ${FM.held(M.all)}, fund columns ${FM.cols.length}`);
   } else report.push(`${k}: picks ${M.n} (${M.groups.map(g => g.rows.length).join(" / ")})`);
 });
+const SM = E.summaryModel(D);
+{ const pass = {}; live.forEach(k => D.screens[k].live.companies.forEach(c => { if (c.rank) (pass[c.c] = pass[c.c] || []).push(k); }));
+  eq("summary: one row a company that passes at least one screen", SM.n, Object.keys(pass).length);
+  t("summary: each row counts the screens it passes", SM.rows.every(r => r.screens.length === pass[r.c].length && r.screens.every(x => pass[r.c].includes(x.key))));
+  if (E.hasHolders(D)){ const H = D.holders, cnt = (c, f) => (H.companies[c] || []).reduce((o, h) => { if (!H.investors[h[0]].out) o[h[0]] = {w: ((o[h[0]] || {}).w || 0) + h[1], a: Number.isFinite(h[4]) ? ((o[h[0]] || {}).a || 0) + h[4] : (o[h[0]] || {}).a}; return o; }, {});
+    t("summary: high-conviction funds = those at 2% of their book or more, by an independent count", SM.rows.every(r => { const o = Object.values(cnt(r.c)); return r.hc === o.filter(x => x.w >= 0.02).length && r.held === o.length && r.add === o.filter(x => x.a > 0).length && Math.abs(r.max - o.reduce((a, x) => Math.max(a, x.w), 0)) < 1e-12; }));
+    eq("summary: stocks held with high conviction", SM.hc, SM.rows.filter(r => r.hc > 0).length);
+    t("summary: ranked by high-conviction funds, then funds adding, then the largest share", SM.rows.every((r, i, a) => !i || a[i - 1].hc > r.hc || (a[i - 1].hc === r.hc && (a[i - 1].add > r.add || (a[i - 1].add === r.add && a[i - 1].max >= r.max - 1e-15)))));
+    eq("summary: the feed's additions are seen only when it gives them", SM.FM.adds, Object.values(H.companies).some(a => a.some(h => !H.investors[h[0]].out && Number.isFinite(h[4])))); }
+  const x = SM.rows[0]; if (x){ const rs = live.map(k => E.screenResult(D, k, x.c)); t("summary: a stock's standing in every screen", rs.length === live.length && rs.filter(z => z.state === "pass").length === x.screens.length && rs.every(z => ["pass", "miss", "out", "none"].includes(z.state))); }
+  report.push(`summary: stocks ${SM.n}, held with high conviction ${SM.hc}, fund columns ${SM.FM ? SM.FM.cols.length : 0}, additions in the feed ${SM.FM ? SM.FM.adds : false}`); }
+if (!dir){ eq("summary: the invented case in order", SM.rows.slice(0, 4).map(r => `${r.c}:${r.hc}:${r.add}`).join(), "7001:1:1,7000:1:1,7030:1:0,7050:1:0"); eq("summary: the left-out fund's 50% does not count", SM.rows.find(r => r.c === "7003").hc, 0); }
 const Y = E.yearsModel(D, 3);
 eq("years: the last three calendar years", Y.years.length, 3);
 t("years: consecutive, ending with the replay's latest year", Y.years.every((y, i, a) => !i || y.y === a[i - 1].y + 1) && (!Y.last || Y.years[2].y === Number(Y.last.slice(0, 4))));
@@ -219,12 +234,26 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
   await new Promise(r => setTimeout(r, 300));                                         // the page's own start()
   const go = h => { ctx.location.hash = h; run("UI.tog = new Set(); UI.cap = {}; UI.fold = {}; UI.q = ''; UI.order = 'funds'; route();"); };
   const tabs = () => (el(".tabs").innerHTML.match(/<a [^>]*>(.*?)<\/a>/g) || []).map(strip);
-  go("");
-  eq("request 4: three tabs, no Overview, Filings or Held By", tabs().join("|"), "Picks|Criteria|Track Record");
-  t("the page opens on the picks of the first screen", /aria-current="page">Picks</.test(el(".tabs").innerHTML) && html().includes("All Picks: "));
-  for (const old of ["#overview", "#filings-" + live[0].replace(/_/g, "-"), "#holders-" + live[0].replace(/_/g, "-")]){ go(old); t(`an old link (${old.split("-")[0]}) lands on the picks`, html().includes("All Picks: ")); }
-  t("status: Title Case", titleCase(strip(el("#status").innerHTML).replace(/^!/, "")));
   let views = 0;
+  go("");
+  eq("round 5: four tabs, the summary first; no Overview, Filings or Held By", tabs().join("|"), "Summary|Picks|Criteria|Track Record");
+  t("the page opens on the summary", /aria-current="page">Summary</.test(el(".tabs").innerHTML) && html().includes("All Stocks: "));
+  for (const old of ["#overview", "#filings-" + live[0].replace(/_/g, "-"), "#holders-" + live[0].replace(/_/g, "-")]){ go(old); t(`an old link (${old.split("-")[0]}) lands on the summary`, html().includes("All Stocks: ")); }
+  try { go("#summary"); const h = html(), FM = SM.FM, nf = FM ? FM.cols.length : 0; house("summary", h);
+    t("round 5: the screen list is not shown on the summary", el("#bar").hidden === true);
+    t("round 5: the total row counts the stocks and carries no figure", h.includes(`All Stocks: ${E.num(SM.n)}</td>${"<td></td>".repeat(5 + nf)}</tr>`));
+    eq("round 5: six fixed columns and the funds", colsOf(h).length, 6 + nf);
+    eq("round 5: the fixed columns", colsOf(h).slice(0, 6).map(strip).join("|"), "Company|Ticker|Sector|Screens Passed|High-Conviction Funds|Funds Adding");
+    eq("round 5: the rows stand in the engine's order", [...h.matchAll(/<tr class="row" data-act="tog" data-id="sm:([^"]+)">/g)].map(m => m[1]).join(), SM.rows.slice(0, 40).map(r => r.c).join());
+    if (nf){ eq("round 5: the funds in order of their own performance", colsOf(h).slice(6).map(strip).join("|"), FM.cols.map(f => f.fund).join("|"));
+      t("round 5: Hide Top Funds sits in the strip right above the fund columns", new RegExp(`<tr class="strip"><th colspan="6">.*?</th><th colspan="${nf}"><div class="sr"><button class="sbtn" data-act="fold" data-id="sm:funds">Hide Top Funds</button>`, "s").test(h));
+      t("round 5: what was added is marked as not available only while the feed gives none", FM.adds !== /Added in the Quarter: Not Available Yet/.test(h) && FM.adds !== /Funds Adding<span class="flag"/.test(h));
+      run(`UI.fold["sm:funds"] = true; draw(false);`); house("summary, funds folded", html()); t("round 5: funds folded, six columns and a Show button", colsOf(html()).length === 6 && html().includes("Show Top Funds")); run(`UI.fold = {}; draw(false);`); }
+    if (SM.rows.length > 40){ t("round 5: a long list is cut at 40 with a button", h.includes(`Show All ${E.num(SM.rows.length)}<`)); run(`UI.cap["sm"] = true; draw(false);`); eq("round 5: and opens in full", (html().match(/<tr class="row"/g) || []).length, SM.rows.length); run(`UI.cap = {}; draw(false);`); }
+    if (SM.rows[0]){ run(`UI.tog.add("sm:${SM.rows[0].c}"); draw(false);`); house("summary, a stock opened", html()); eq("round 5: an opened stock shows its standing in every screen", (html().split('<table class="ht inner">')[1] || "").split("</table>")[0].split("<tr>").length - 1, live.length); run(`UI.tog = new Set(); draw(false);`); }
+    openAll(); house("summary, all open", html()); views = 1;
+  } catch (e){ bad++; console.log("ERROR summary", e.message); }
+  t("status: Title Case", titleCase(strip(el("#status").innerHTML).replace(/^!/, "")));
   for (const k of live){
     const L = D.screens[k].live, kk = k.replace(/_/g, "-"), nr = L.rules.length, M = E.picksModel(L, {}), FM = E.hasHolders(D) ? E.fundsModel(D, M.all) : null, sc = L.score && L.score.order !== "match" ? 1 : 0, nc = L.cols.length + sc, nf = FM ? FM.cols.length : 0;
     for (const v of ["picks", "criteria"]){
@@ -244,7 +273,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
         if (nf){ t(`${w}: request 1, Hide Top Funds sits in the strip right above the fund columns`, new RegExp(`<th colspan="${nf}"><div class="sr"><button class="sbtn" data-act="fold" data-id="pk:funds">Hide Top Funds</button>`).test(h0));
           eq(`${w}: request 1, fund columns in the engine's order of conviction`, colsOf(h0).slice(6 + nc).map(strip).join("|"), FM.cols.map(f => f.fund).join("|"));
           t(`${w}: request 1, the group head names the matrix and its unit`, /<span class="gh">Held by Top Funds <span class="u in">\(share of each fund's filed book, \d+ [A-Z][a-z]{2} \d{4}\)<\/span><\/span>/.test(h0.replace(/&#39;/g, "'")));
-          t(`${w}: request 1, what was added in the quarter is marked as not available yet`, /class="mark" title="[^"]*"><i aria-hidden="true">!<\/i>Added in the Quarter: Not Available Yet/.test(h0));
+          t(`${w}: request 1, what was added in the quarter is marked as not available only while the feed gives none`, FM.adds !== /class="mark" title="[^"]*"><i aria-hidden="true">!<\/i>Added in the Quarter: Not Available Yet/.test(h0));
           const tops = [...h0.split("</table>")[0].matchAll(/<tr class="(total|grp)">.*?<\/tr>/gs)].map(m => m[0]);
           t(`${w}: round 4, the total and group rows carry no share of a fund`, tops.length === 1 + M.groups.length && tops.every(r => !/%/.test(r.replace(/<span class="qbar">.*?<\/span>/g, "")) && r.endsWith(`${"<td></td>".repeat(nf)}</tr>`)));
           t(`${w}: round 4, Top Funds is the first entry of the Order list and the one chosen`, /<select class="inp" data-set="order"[^>]*><option value="funds" selected>Top Funds<\/option><option value="rank">List Rank<\/option>/.test(h0));
@@ -281,10 +310,14 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
   } catch (e){ bad++; console.log("ERROR track record", e.message); }
   if (!dir){ go("#picks-aa"); t("a notice marks the fund columns Not Confirmed", /<\/button><span class="mark" title="An invented notice\."><i aria-hidden="true">!<\/i>Not Confirmed<\/span>/.test(html()));
     t("the better-performing fund comes first, though listed second", /Invented Associates<\/th><th class="num fund"[^>]*>Invented Capital<\/th>/.test(html()));
-    t("a fund's heading tells its rank and return", html().includes(`title="Ann Other, whole firm. Rank 1 of 3: 31.0% a year, 2022 to 2025"`) || /Rank 1 of 3: 31\.0% a year, 2022 to 2025/.test(html()));
+    t("a fund's heading tells its rank and return", /Rank 1 of 2: 31\.0% a year, 2022 to 2025/.test(html()));
+    t("a fund left out by rule has no column", !html().includes("Invented Model Fund"));
     t("the ranking's notice shows as a red mark with its own label", /<span class="mark" title="An invented fund notice\."><i aria-hidden="true">!<\/i>Top 25 Funds: Not Available Yet<\/span>/.test(html()));
     t("the first row is the best fund's largest position", /<tbody><tr class="total">.*?<\/tr><tr class="grp">.*?<\/tr><tr class="row" data-act="tog" data-id="co:aa:7001">/s.test(html()));
-    t("a weight of 1% or more is set in bold, a missing one is a dash", /<td class="num big">15\.0%<\/td>/.test(html()) && /<td class="num dim">\u2013<\/td>/.test(html()));
+    t("a share of 2% or more is set in bold with what was added in the quarter; a smaller one is plain; a missing one is a dash", html().includes(`<td class="num big">15.0% (+5.0% Q3/26)</td>`) && html().includes(`<td class="num">1.0%</td>`) && /<td class="num dim">\u2013<\/td>/.test(html()));
+    go("#summary"); t("summary: the best-held stock first, with its new position in brackets", /<tr class="total">.*?<\/tr><tr class="row" data-act="tog" data-id="sm:7001">/s.test(html()) && html().includes(`<td class="num big">25.0% (+25.0% Q3/26)</td>`));
+    t("summary: high-conviction funds and funds adding are counted", /<td class="num">2<\/td><td class="num big">1<\/td><td class="num">1<\/td>/.test(html()));
+    go("#picks-aa");
     run(`UI.q = "q030"; draw(false);`); t("a company found beyond the picks shows its holder", /Miss Three or More Rules: 1<\/td>/.test(html()) && html().includes(`<td class="num big">20.0%</td>`));
     go("#criteria-bb"); t("the criteria tab keeps its rules table", html().includes("All 3 Rules")); }
   console.log(report.join("\n"));

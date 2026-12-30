@@ -200,43 +200,48 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2026-12-30 16:45 UTC: her seven points and her round 4 on the matrix; addendum A23 items 1-9; run record A23 item 8 and under item 9)
+## Open now (state of 2026-12-30 17:00 UTC: her seven points and rounds 4 and 5 on the page; addendum A23 items 1-10; run records under items 8, 9, 10)
 1. FEED + 13F COMPARISON + HOLDERS: merged (200817a4: feed-1.0.2, filings-1.0.2, holders-0.1.2) and LIVE in
    `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Left: one test gap (a replay quarter without
    members and without a period end); "Mangrove Partners" stays unresolved by name. The page no longer shows the
    filings block (A23 item 5); it stays in the feed.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798648299-9f51 (2026-12-30 16:31 UTC), built to HER
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798649152-bb40 (2026-12-30 16:45 UTC), built to HER
    DASHBOARD HOUSE RULES (private project doc, saved again after this round; how each is applied:
-   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3", "Round 4"). THREE TABS:
-   Picks (every company that misses at most two rules, grouped; two column groups that fold: Criteria, and Top
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3" to "Round 5"). FOUR TABS:
+   Summary (first; one row a company that passes at least one screen, ranked by the funds that hold it with HIGH
+   CONVICTION = 2% of a book or more, then by the funds adding; her round 5), Picks (every company that misses at most two rules, grouped; two column groups that fold: Criteria, and Top
    Funds = the investors of `top_filers.json` IN ORDER OF THEIR OWN PERFORMANCE, the rows of each group ranked by
    who holds them, NO share on total or group rows: her round 4), Criteria, Track Record (one table: each
    screen's replay by calendar year; 2024 is empty because the price history starts 2024-12-31). No Match column.
    HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` -> `python3 screens/feed_open.py F
    /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3 screens/artifact/build.py OUT.json DIR --funds
-   /home/claude/newsys/feed_private/funds_perf_interim.json` (the PRIVATE ranking of the funds: key, rank, r4; every
-   investor of the feed must be in it; after the job of A23 item 9 a new file for the 25) -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an invented payload) -> a look
+   /home/claude/newsys/feed_private/funds_perf_interim.json` (the PRIVATE ranking of the funds: key, rank, r4, and `out` = the investors left out by her rule with the
+   reason; every investor of the feed must be in one of the two; after the job of A23 item 9 a new file for the 25) -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an invented payload) -> a look
    in the viewer (for the track record use a look-only build with `v_zla`'s replay figures replaced: the lead does
    not read them) -> list_files, then publish_files with slug and base_version (index.html, app.js, style.css;
    payload.json when it changed: the ranking is merged into it, about 16 MB). The hand-over reply follows the rules' section 9. STILL TO
    BUILD: the scheduled refresh (a fresh session has no private key: it passes its own public key to
    `screens_feed_dry.yml` as input `feed_key`). Awaiting her word on the eight choices of the first hand-over and
    those of rounds 3 and 4 (no market line on the track record; both column groups open at first; shares-based
-   "added"; `nyg` as the tenth strategy; rows ranked inside each group; the universe bars of the top 25).
+   "added"; `nyg` as the tenth strategy; rows ranked inside each group; the universe bars of the top 25; the
+   summary holds passers only; high conviction at 2%; the summary is the opening tab).
 3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04) and ON THE PC since 2026-12-30 16:33 UTC (`runner\lib\eq_reva.py`
    read back, sha256 205911c4...8f58). A run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
 4. READING ROUND 3: done (Bloomstran -> `v_blo`, Greenblatt -> `v_grb`, Einhorn no screen); the private tables are in
    the project doc and, since 2026-12-30 16:33 UTC, in `G:\My Drive\Screener project\Investor verified criteria`.
-5. A23 = TWELVE STRATEGIES (eight run). She was told on 30 Dec: night 1 about 1.8 to 2.3M tokens, night 2 about 1.2
+5. A23 = TWELVE STRATEGIES (eight run). She was told on 30 Dec: night 1 about 2 to 2.5M tokens, night 2 about 1.2
    to 1.8M, a "stop" cancels either. NIGHT 1 = trig_015VbPxEibcWsh9MjhXq9ib3, 2026-12-31 08:00 UTC, in this
-   order (its own text names Pilecki only; THIS LIST IS THE SCOPE): (a0) THE TOP 25 FUNDS (A23 item 9: a report over
-   `eq_rec`'s saved pull, `mw20` chained 2022-01..2025-12, bars as registered; its own seal-exempt job name; Opus
-   builder, Sonnet re-read; needs her WRDS login; the report is private), their SEC filer names word for word into
+   order (its own text names Pilecki only; THIS LIST IS THE SCOPE): (a0) THE TOP 25 FUNDS (A23 items 9 and 10 i: a report over
+   `eq_rec`'s saved pull, `mw20` chained 2022-01..2025-12, bars as registered, THE FIRST 50 listed; its own
+   seal-exempt job name; Opus builder, Sonnet re-read; needs her WRDS login; the report is private); each of the 50
+   classed from the firm's own description and QUANT FUNDS, PRIVATE EQUITY / VENTURE AND SYSTEMATIC MACRO LEFT OUT
+   (one line of reason each in the private note; doubtful ones kept and named to her); the first 25 left, their SEC filer names word for word into
    `top_filers.json` in rank order, a new private ranking file for the build, the red mark "Top 25 Funds: Not
    Available Yet" goes; a preview from the November scan was shown to her (`rev_private/a23/scan_4y_preview.json`);
    (a) holders next version with what each fund
-   added in the quarter (A23 item 4: weight x share change / shares now; Opus builder, Sonnet re-read with planted
+   added in the quarter (A23 item 4: weight x share change / shares now, as a FIFTH FIGURE of each holding: A23
+   item 10 iv; the page and its check already read it; Opus builder, Sonnet re-read with planted
    defects, rehearsal `screens_feed_dry.yml`, merge), then the page's fund cells read `20% (+5% Q3/26)` and the red
    mark "Added in the Quarter: Not Available Yet" goes; (b) Pilecki's financials panel (A22 item 5); (c) the LSEG
    request file for `nyg` (A23 item 3: about 350 companies, four fields, dated 2026-12-31; proven formula forms in

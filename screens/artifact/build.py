@@ -3,9 +3,11 @@
     python3 screens/artifact/build.py PAYLOAD.json OUT_DIR ["NOTICE"] [--holders-notice "TEXT"] [--no-lists] [--funds FILE]
 
 --funds FILE: the private ranking of the top funds (never committed: it holds figures by filer), as JSON
-{"window": ..., "by": ..., "measure": ..., "notice": ..., "notice_label": ..., "funds": [{"key", "rank", "r4"}]}.
-Every investor of the feed's holders block must be in it; the page then shows the funds in that order (the best
-first) and ranks the rows by who holds them. A "notice" shows as a red mark with the label "notice_label".
+{"window": ..., "by": ..., "measure": ..., "notice": ..., "notice_label": ..., "funds": [{"key", "rank", "r4"}],
+"out": {"key": "reason"}}. Every investor of the feed's holders block must be in "funds" or in "out"; the page shows
+the funds in that order (the best first) and ranks the rows by who holds them; an investor in "out" (a quantitative
+fund, private equity, a systematic macro fund: the owner's rule of 2026-12-30) gets no column. A "notice" shows as a
+red mark with the label "notice_label".
 
 NOTICE: one sentence for the filings tab, --holders-notice: one for the held-by tables (for example that their code
 has not been re-read yet). A table whose block carries a notice shows the red mark "Not Confirmed"; the sentence is
@@ -65,13 +67,18 @@ def build(payload, out, notice=None, lists=True, holders_notice=None, funds=None
                 blk["lists"] = {"S": blk["lists"].get("S") or [], "B": [], "O": []}
     if funds:                                    # the funds' order by performance, from the private ranking
         P = json.load(open(funds, encoding="utf-8"))
-        by = {r["key"]: r for r in P["funds"]}
+        left = P.get("out") or {}
+        by = {r["key"]: r for r in P["funds"] if r["key"] not in left}
         inv = (data.get("holders") or {}).get("investors") or []
-        miss = [v.get("key") for v in inv if v.get("key") not in by]
+        miss = [v.get("key") for v in inv if v.get("key") not in by and v.get("key") not in left]
         assert inv and not miss, "the ranking lacks these investors of the feed: %s" % miss
-        assert sorted(by[v["key"]]["rank"] for v in inv) == list(range(1, len(inv) + 1)), "ranks must run 1..n over the feed's investors"
+        kept = [v for v in inv if v["key"] not in left]
+        assert sorted(by[v["key"]]["rank"] for v in kept) == list(range(1, len(kept) + 1)), "ranks must run 1..n over the investors kept"
         for v in inv:
-            v["perf"] = {"rank": by[v["key"]]["rank"], "r4": by[v["key"]].get("r4")}
+            if v["key"] in left:
+                v["out"] = left[v["key"]]
+            else:
+                v["perf"] = {"rank": by[v["key"]]["rank"], "r4": by[v["key"]].get("r4")}
         data["holders"]["perf"] = {k: P.get(k) for k in ("window", "by", "measure", "notice", "notice_label") if P.get(k)}
     with open(os.path.join(out, "payload.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
