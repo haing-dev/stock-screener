@@ -46,6 +46,9 @@ run id, a file name, a rule number). New notes go here, short; when one is super
 - Equity: "investors with materials" means top performers by the record rule who have material (rule v4 since
   2026-12-29, A22). Never Mohnish Pabrai. Terry Smith is out. End product = a private dashboard; since 2026-12-29
   she wants the screens' output as a CLAUDE ARTIFACT.
+- DASHBOARDS FOLLOW HER HOUSE RULES (2026-12-30; private project doc `claude/dashboard_house_rules_2026-12-30.md`):
+  one tab one role, total first with chevrons, no text under tables (units only), a dash for missing, Title Case,
+  negatives in parentheses, yellow input boxes, hand-over reply in its section 9 form. Read it before any page work.
 - Her explicit yes is needed and NOT yet given for: D6 (UK 3-month rate; asked twice, "ok continue" was not taken as
   a yes); the B3 run on the 45 set-aside markets; any further risk version; a change of a reading rule of the desk
   system after a result.
@@ -203,22 +206,28 @@ told it would use about 2.5 to 3 million tokens while she is not working.
    list, hold for lists of desk-field companies, ...), then a Sonnet re-read with planted faults, the merge (a merge
    under screens/** starts a live run), a rehearsal, the artifact from the corrected feed.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version of 2026-12-30 04:26 UTC (1798604812-3499) =
-   overview, six screens (picks, criteria, track record), the view "Filings" (13F: passers held, new positions
-   with their marks, the latest quarter's changes) and the view "Held by" + an overview table (HER QUESTION OF 29
-   DEC: which passers the roster's 18 investors hold and at what weight; `screens/holders.py` holders-0.1.0 on the
-   feed branch at 8ea0b303, written by the lead, UNCHECKED: point 22 of correction round 1) from the rehearsal
-   feed of run 52677689773 (opened as `feed_private/payload_dry3.json`), built with `--no-lists` (lists B and O
-   left out until corrected) and a "read with care" notice. Answer given to her: 120 of 321 passers are held by at
-   least one of 17 investors (Gotham not read: two filers of one name), 36 at 1% of a book or more. HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin`
-   (later `origin/screens-feed:feed.bin`) -> `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/
-   feed_private_key.pem OUT.json` (the script is on the feed branch until the merge: `/tmp/feed_build/repo`) ->
-   `python3 screens/artifact/build.py OUT.json DIR ["NOTICE"] [--no-lists]` -> check with `node /tmp/pagecheck/
-   run_artifact.js DIR` (one stub-only NaN in kan's record chart is known) and in the viewer -> publish_files with
-   slug and base_version (app.js, style.css, payload.json). Opened payloads stay in `/home/claude/newsys/
-   feed_private`. STILL TO BUILD: the holdings table (correction 17), lists B and O on the page, the scheduled
-   refresh (each quarter-end list, each 13F deadline, monthly; a fresh session has no private key: it passes its own
-   public key to the rehearsal workflow as input `feed_key`).
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798616468-c701 (2026-12-30): REBUILT TO HER
+   DASHBOARD HOUSE RULES (her message of 30 Dec; rules = private project doc `claude/dashboard_house_rules_2026-12-30.md`;
+   how each is applied: `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`). Tabs Overview, Picks,
+   Criteria, Track Record, Filings, Held By; the screen picked from a list; every table total first with chevrons;
+   no text on a tab (Basis and Notes tables at the end); red mark "Not Confirmed" on the filings and held-by tables.
+   Page code is the artifact's own, in four parts: `screens/artifact/index.html` + `style.css`, the payload,
+   `engine.js` (pure functions), `app.js` (the site's `screens/web` is no longer reused and was not changed). Data:
+   rehearsal feed of run 52677689773 (`feed_private/payload_dry3.json`), built with `--no-lists` and both notices.
+   Counts unchanged: 120 of 321 passers held by at least one of 17 investors (Gotham not read), 36 at 1% or more.
+   HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin` (later `origin/screens-feed:feed.bin`) ->
+   `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` (on the feed branch
+   until the merge: `/tmp/feed_build/repo`) -> `python3 screens/artifact/build.py OUT.json DIR ["FILINGS NOTICE"]
+   [--holders-notice "TEXT"] [--no-lists]` (a notice = the red mark; drop it once the block's code is checked) ->
+   `node screens/artifact/check.js DIR` must end "failed 0" (also `node screens/artifact/check.js` on an invented
+   payload) -> a look in the viewer -> list_files, then publish_files with slug and base_version (index.html, app.js,
+   style.css, payload.json). Opened payloads stay in `/home/claude/newsys/feed_private`. Any page change keeps the
+   house rules (the check enforces them) and the hand-over reply follows the rules' section 9; after her feedback,
+   add the new rule to the project doc and save it again (its section 10). STILL TO BUILD: the holdings table
+   (correction 17), lists B and O on the page (their tables exist in `app.js`, shown when the feed has them), the
+   scheduled refresh (each quarter-end list, each 13F deadline, monthly; a fresh session has no private key: it
+   passes its own public key to the rehearsal workflow as input `feed_key`). Awaiting her word on the choices listed
+   in the hand-over of 30 Dec (input colours on the lists, Notes folded, one index.html or separate files).
 3. WRDS STEP: `eq_reva` 1.0.0 merged on main (d727577a), re-read by Sonnet (3 of 3 planted defects found; note
    `purchases/CHECK_EQ_REVA_1.0.0.md`); on the PC `runner\lib\eq_reva.py` = sha256 67ad8ff3...; pull done 22:12 UTC
    (reva_s34 86,883 rows, 50 sets present); report job `eq_reva_v1` (Einhorn, Bloomstran, Greenblatt) queued 22:16

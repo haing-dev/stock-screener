@@ -1587,3 +1587,11 @@ give me list before execution / i want output to be an claude artifact"; the lis
       books read (one filer name is shared by two filers and is left unread), 572 companies held by at least one.
       Descriptive only: no return, no list, no try under P1. The artifact (version of 04:26 UTC) shows it as "Held
       by" on every screen and as a table on the overview, marked as a first version.
+    - 2026-12-30 (g), the artifact's page rebuilt to the user's dashboard house rules (her message of 30 Dec with
+      the rules file; private project doc `claude/dashboard_house_rules_2026-12-30.md`; applied as written in
+      `screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`). The page code is now the artifact's own, in four parts
+      (`screens/artifact/`: page, data, engine, app); the site's views are no longer reused and the site is
+      unchanged. No figure of the feed changed and none was added: the counts the page derives (groups of holders,
+      distinct passers, the replay's whole period) are recomputed by `screens/artifact/check.js`, which also sets
+      the purchases counted and the holders' weights against the feed's own lines (failed 0 on the build and on an
+      invented payload). Descriptive only; no try under P1. Artifact version 1798616468-c701, private to the user.

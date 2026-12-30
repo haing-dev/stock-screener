@@ -1,0 +1,32 @@
+# The artifact's page, built to the user's dashboard house rules (2026-12-30)
+
+The user gave her dashboard house rules on 2026-12-30 ("use this md as guide for dashboard design"). The rules file is
+private: project doc `claude/dashboard_house_rules_2026-12-30.md` (written for a P&L dashboard; its section 10 says to
+add each new rule after a round of her feedback and save it again). This note says how each rule is applied to the
+private artifact "Investor screens" (`screens/artifact/`). No figure of the feed changed; the site (`screens/web`) is
+untouched and no longer shares code with the artifact.
+
+| House rule | On this page |
+|---|---|
+| One tab, one role | Overview, Picks, Criteria, Track Record, Filings, Held By. The screen is picked from a list, not a tab a screen. |
+| Total first, parts behind a chevron, biggest first | Every table opens with a total row. Screens by passers; held companies in three groups (held at 1% or more, under 1% only, by none), each company opening into its holders; new positions by quarter; the latest quarter's changes by kind; a rule opens into its reason; a company opens into its rules. First level open, deeper levels folded. |
+| Fold buttons in the table's own top strip | `Hide Years` / `Show Years` on the back-test table, right above the year columns; folded, no stub column. Rows fold by chevron only. |
+| A control in a table is sized like the table | Strip buttons and input boxes take the header labels' type size and one height. |
+| One scale a table | Market and book values in USD billions. |
+| Negatives in parentheses; thousands separators | All figures, the engine's cell text included (`cellText`). No plus signs. |
+| Colour a difference by its meaning | Yearly gaps green or red; pass green, fail red; plain returns uncoloured. |
+| One look for every input box | The screen list, the Show and Order lists and the Find box: pale yellow, blue text, one size, centred. |
+| Not confirmed or not available yet: red with a mark | Tables from code that has not passed its independent check carry the red mark `Not Confirmed` (build option). A screen that does not run, an investor whose filing was not read and a held-back return (desk rule 24.6) are dashes with a red mark. |
+| No text under labels, tables or sections; a unit only | No paragraph, list or heading on any tab. Units in brackets, small, italic. One source line beside the screen list and one at the foot. |
+| What had been text | Facts (dates, counts) are a `Basis` table at the end of a tab. Limits and method are a `Notes` table at the end, folded. |
+| Missing is a dash | `–` everywhere; a cell that does not apply to its row is blank. |
+| Title Case; words in full | Labels, headings, buttons, tabs, list entries (`tc`). Cell values and notes keep the feed's words. |
+| The page fills the window; light and dark | Fluid width, type scales with the window, each table scrolls inside its frame. |
+| Source in four parts | page (`index.html`, `style.css`), data (the feed payload, private), engine (`engine.js`, pure functions), app (`app.js`). The build still writes separate files, not one `index.html` (the payload is about 11 MB). |
+| Build and verify | `node screens/artifact/check.js` (invented payload) and `node screens/artifact/check.js OUT_DIR` (a build): formats; the engine against the feed's own lines (passers, purchases counted, weights in the holders block against the filings block); every tab on a stand-in page with one check a house rule. Then a look in the viewer. |
+
+Figures the page derives and the feed does not give: the counts by group, the distinct passers over all screens, and
+the replay's whole period (the quarters compounded). The check recomputes each by a second route.
+
+Not built, on purpose: no new figure, no new view. The paper lists B and O and the holdings table wait for
+correction round 1 of the feed.

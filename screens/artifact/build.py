@@ -1,11 +1,20 @@
-"""Build the files of the private Claude artifact (V04_REGISTRATION A22 item 8) from the site's own page code
-(screens/web) and a feed payload opened by the session:  python3 screens/artifact/build.py PAYLOAD.json OUT_DIR ["NOTICE"] [--no-lists]
-(NOTICE: one sentence shown on the filings view, for example that its code has not been re-read yet; --no-lists: the
-paper lists B and O of the filings block are left out of the page)
+"""Build the files of the private Claude artifact (V04_REGISTRATION A22 item 8) from a feed payload opened by the session:
 
-The page code holds no data. PAYLOAD.json names companies: it is written only into OUT_DIR, which is never committed.
-The site's views (picks, criteria, track record) are reused as they are; the password shell is replaced by shell.js
-(plain routes, an overview, the filings view). Each patch must apply exactly, or the build stops.
+    python3 screens/artifact/build.py PAYLOAD.json OUT_DIR ["NOTICE"] [--holders-notice "TEXT"] [--no-lists]
+
+NOTICE: one sentence for the filings tab, --holders-notice: one for the held-by tables (for example that their code
+has not been re-read yet). A table whose block carries a notice shows the red mark "Not Confirmed"; the sentence is
+its tooltip and a line of the tab's Notes. --no-lists: the paper lists B and O of the filings block are left out.
+
+The source is in four parts, as the owner's dashboard house rules ask (private project doc
+`claude/dashboard_house_rules_2026-12-30.md`):
+  the page    index.html + style.css
+  the data    PAYLOAD.json, the feed's own figures with its version (written only into OUT_DIR, never committed)
+  the engine  engine.js, pure functions: formats and every figure the page derives
+  the app     app.js, views and wiring
+OUT_DIR gets index.html, style.css, app.js (engine + app), payload.json and the fonts. Since 2026-12-30 the page code
+is the artifact's own: the site's views (screens/web) are no longer reused. Check a build with
+`node screens/artifact/check.js OUT_DIR` (engine against the feed's own lines, then every tab on a stand-in page).
 """
 import json
 import math
@@ -14,9 +23,7 @@ import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WEB = os.path.join(os.path.dirname(HERE), "web")
-CUT = "/* ---------------------------------------------------------------- shell */"
-SWAPS = [('href="#/${S}/record"', 'href="#${rt("record")}"', 2), ('href="#/${S}/criteria"', 'href="#${rt("criteria")}"', 1)]
+FONTS = os.path.join(os.path.dirname(HERE), "web", "fonts")
 
 
 def clean(x):
@@ -30,29 +37,23 @@ def clean(x):
     return x
 
 
-def build(payload, out, notice=None, lists=True):
-    js = open(os.path.join(WEB, "app.js"), encoding="utf-8").read()
-    assert js.count(CUT) == 1, "the site's shell marker moved"
-    js = js[:js.index(CUT)]
-    for old, new, n in SWAPS:
-        assert js.count(old) == n, ("route link count changed", old, js.count(old))
-        js = js.replace(old, new)
-    assert "#/" not in js.split("*/", 1)[1], "a route in the old form is left"
-    js += open(os.path.join(HERE, "shell.js"), encoding="utf-8").read()
-    css = open(os.path.join(WEB, "style.css"), encoding="utf-8").read() + open(os.path.join(HERE, "extra.css"), encoding="utf-8").read()
+def build(payload, out, notice=None, lists=True, holders_notice=None):
+    rd = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
+    js = rd("engine.js") + "\n" + rd("app.js")
+    assert js.count('"use strict"') == 1, "one strict marker, at the top of the engine"
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "fonts"))
-    for name, text in (("app.js", js), ("style.css", css)):
+    for name, text in (("app.js", js), ("style.css", rd("style.css")), ("index.html", rd("index.html"))):
         open(os.path.join(out, name), "w", encoding="utf-8").write(text)
-    shutil.copy(os.path.join(HERE, "index.html"), os.path.join(out, "index.html"))
-    for f in sorted(os.listdir(os.path.join(WEB, "fonts"))):
+    for f in sorted(os.listdir(FONTS)):
         if f.endswith(".woff2"):
-            shutil.copy(os.path.join(WEB, "fonts", f), os.path.join(out, "fonts", f))
+            shutil.copy(os.path.join(FONTS, f), os.path.join(out, "fonts", f))
     data = clean(json.load(open(payload, encoding="utf-8")))
     assert data.get("order") and data.get("screens"), "not a feed payload"
-    if notice:                                   # a line the page shows on the filings view (for example: not yet re-read)
-        data["notice"] = {"filings": notice}
+    note = {k: v for k, v in (("filings", notice), ("holders", holders_notice)) if v}
+    if note:                                     # blocks not yet confirmed: the page marks their tables in red
+        data["notice"] = note
     if not lists:                                # the paper lists B and O are left out of the page (not yet corrected)
         for blk in (data.get("filings") or {}).values():
             if isinstance(blk, dict) and isinstance(blk.get("lists"), dict):
@@ -63,8 +64,18 @@ def build(payload, out, notice=None, lists=True):
 
 
 if __name__ == "__main__":
-    args = [x for x in sys.argv[1:] if x != "--no-lists"]
+    args, hn, lists, i = [], None, True, 1
+    while i < len(sys.argv):
+        a = sys.argv[i]
+        if a == "--no-lists":
+            lists = False
+        elif a == "--holders-notice":
+            i += 1
+            hn = sys.argv[i]
+        else:
+            args.append(a)
+        i += 1
     if len(args) not in (2, 3):
         raise SystemExit(__doc__)
-    for k, v in build(args[0], args[1], args[2] if len(args) == 3 else None, lists="--no-lists" not in sys.argv).items():
+    for k, v in build(args[0], args[1], args[2] if len(args) == 3 else None, lists=lists, holders_notice=hn).items():
         print("%-13s %9d bytes" % (k, v))
