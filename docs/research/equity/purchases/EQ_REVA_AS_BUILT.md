@@ -1,4 +1,4 @@
-# eq_reva as built (V04_REGISTRATION A22 item 4): 1.0.0 2026-12-29, 1.0.1 2026-12-30
+# eq_reva as built (V04_REGISTRATION A22 item 4): 1.0.0 2026-12-29, 1.0.1 and 1.0.2 2026-12-30
 
 The purchase profile of the investors added by record rule v4, for the verified-criteria method (A22 item 3 = A20):
 table T2's profile columns and the industry table, per investor, for the added group only. No outcome table, no return
@@ -6,10 +6,12 @@ of their purchases, never pooled with the roster or the control group, no figure
 
 ## Form
 
-- `tools/equity/wrds/eq_reva.py` (`VERSION = "eq_reva-1.0.1"`), seal-exempt entry `added_purchase_profile`.
-  Whole file sha256 `1b082b61e653be0d268dc5f26dc4c838428db7e5fbfd560fcc357f868f18d53a` (18,347 bytes); seal code hash
-  `22a1867e9fe3445c719576c2ca8ad90dd9e88af6f3901752071a1bead3b3eaa9`; input hash
+- `tools/equity/wrds/eq_reva.py` (`VERSION = "eq_reva-1.0.2"`), seal-exempt entry `added_purchase_profile`.
+  Whole file sha256 `205911c4421e101a6489f94a97121879b6fdccb56f34b11bfca79b4101008f58` (19,595 bytes); seal code hash
+  `02b1f1bdb895bf77b5df1bc0873775d1ad5f7742aa9f1fff50d6e3af25422055`; input hash
   `ac8689a5b3472fc44c96bf3329413460719aaad836ddacf61b0bc6bdd340634c` (frozen block `ADDED`, unchanged).
+- 1.0.1 (never run): whole file sha256 `1b082b61e653be0d268dc5f26dc4c838428db7e5fbfd560fcc357f868f18d53a`; code hash
+  `22a1867e9fe3445c...` (under `code_history`).
 - 1.0.0 (the version of the runs `eq_reva_pull_v1` and `eq_reva_v1` of 2026-12-29): whole file sha256
   `67ad8ff306307573506faf8c5be73e0b33a085ed3695049318f8e86b35f142b1` (15,675 bytes); code hash
   `7be18426c7d50ff56a2e63a27b138ed4850822ee957209669e5b61823f87d831` (now under `code_history` of the entry).
@@ -20,9 +22,9 @@ of their purchases, never pooled with the roster or the control group, no figure
   (`books`), the stock set (`base_panel`), the measures and places (`measure_panel`), the purchase table
   (`event_table`), the profile-set rule (`profile_set`), T2's rows (`profile_table`), the industry block
   (`industry_codes`, `industry_block`).
-- Seal: `seal_check.py` unchanged (its `imports_exempt` rule of 2026-12-24 covers this). Lock with 1.0.1
-  `4f3c298e18a06784871ccb68ab69877edf630d91f399ae283b5deb00095b5d52` (1.0.0: `a4155f6928a41247...`, before it
-  `1a2b8ff8...`). SEAL_LOG lines of 2026-12-29 and 2026-12-30.
+- Seal: `seal_check.py` unchanged (its `imports_exempt` rule of 2026-12-24 covers this). Lock with 1.0.2
+  `10740864210a6b2b0d92e25a03663bf38546181510b7e730d9162947855eaa81` (1.0.1: `4f3c298e18a06784...`; 1.0.0:
+  `a4155f6928a41247...`, before it `1a2b8ff8...`). SEAL_LOG lines of 2026-12-29 and 2026-12-30 (two).
 
 ## Entry points
 
@@ -109,6 +111,23 @@ byte for byte as before (sha256 `8dcf46f3...b40f`).
   (reaches eq_rev.pull; budget -1 pulls nothing). The guard on the purchase table is a named function
   (`outcome_guard`) so that it can be triggered column by column.
 
+## 1.0.2 (2026-12-30): correction round 2 (`EQ_REVA_CORRECTIONS_2_2026-12-30.md`; findings of `CHECK_EQ_REVA_1.0.1_2026-12-30.md`)
+
+No figure of T2 or of the industry block changes (1.0.0 and 1.0.2: 432 of 432 lines equal after the header).
+- Test: an invented investor (Russo) has 198 profile-set purchases, 6 of them WITHOUT measures (a foreign line not in
+  the stock set, bought in five spells; a stock bought the quarter after its listing). His counts line (also against
+  eq_rev's own T1 line), profile-set line, sectors line, every T2 row and the whole industry block equal what eq_rev
+  itself prints (`investor_block` on the full path; `industries` with the added investors read as roster). A spy
+  shows eq_rev's `profile_table` gets only purchases with measures.
+- Test: the T2 row-count guard (a row fewer, first or last); the investor list put back after an error inside the swap
+  (in `pull` and in `_build`); the job named for a missing set of each prefix (`ref_`, `rc_s34sec_`, `rc_`, `rev_`,
+  unknown), also in the pull's output; the seal-cut line once before the first block; the header's group label.
+- Code: R3 line per investor; eq_rev's sha256 in the header (R8); a refusing guard prints its reason (R9).
+- Planted faults: counted only when a behaviour check catches them. The faulted copy runs through the behaviour
+  checks only (the seal section with its code-hash pin is not part of them), and the test shows that a faulted copy
+  passes the seal check once its own code hash is written into a copy of the entry. Each fault prints the check that
+  caught it.
+
 ## What the report prints beside T2 and the industry block, line by line (F8)
 
 A22 item 4 says the WRDS step prints T2 and the industry table "and nothing else": no outcome table, no return.
@@ -117,13 +136,14 @@ identifier or a single filing):
 
 | line | when | why |
 |---|---|---|
-| `eq_reva-1.0.1 report   sha256 of this file: ...   (eq_rev eq_rev-1.1.0 imported)` | first line | ties the report to the exact files (the run record of A22 says which version printed what) |
-| `REFUSED: ...` | wrong eq_rev file, or names not of the group | says why nothing was computed |
+| `eq_reva-1.0.2 report   sha256 of this file: ...   (eq_rev eq_rev-1.1.0 imported, sha256 ...)` | first line | ties the report to the exact files, eq_rev's whole-file sha256 included from 1.0.2 (the run record of A22 says which version printed what) |
+| `REFUSED: ...` | wrong eq_rev file, or names not of the group; from 1.0.2 also a refusing guard (an outcome column with a number; a later-price column of T2 with a number; `T2 rows: n of m read`), one line before it raises | says why nothing was (or nothing more was) printed; no figure |
 | `Limits: ...` (the module's `LIMITS`) | once, before the first investor | the limits go with any profile (as eq_rev's report prints its own); names A22 items 1 and 4 |
 | `PULLS INCOMPLETE (...): nothing computed` | a stored set missing | says why nothing was computed (set names only) |
 | `seal: every input cut at 2025-12-31 on load (...)` | from eq_rev.load_inputs | shows the seal cut held; eq_rev's other plumbing lines from `books` are not printed (they can name an investor) |
 | separator and `## <name>  [<note>; group added]` | per investor | the lead's private parser splits the report by investor |
 | `counts: filer-quarters ... \| profile set X: a purchases, b with measures` | per investor | the floor of 20 is read on it; it tells "no rows" from "too few purchases" (F4); counts only |
+| `filer numbers with rows: n of m` | several filer numbers, only some with rows (1.0.2, R3) | warns that part of his record is missing; counts, never a number |
 | `NO 13F ROWS FOR THESE FILER NUMBERS: nothing can be said` | no row for his numbers | F4 (1.0.1) |
 | `below 20: nothing can be verified` | fewer than 20 profile-set purchases with measures | A22 item 3 / spec section 3 floor |
 | `profile set: X (a purchases, b with measures at the quarter-end before the purchase quarter)` | 20 or more | T2's first header line in eq_rev: which set T2 describes and its size (the verdict rule reads T2 for the profile set) |
@@ -149,8 +169,14 @@ function or argument, and every other step.
 
 ## On the PC (the lead), in this order
 
+(Written for 1.0.0; for a run of 1.0.2 read the steps with these changes: the file to compare is the whole-file sha256
+printed in the report's header, for 1.0.2 `205911c4421e101a6489f94a97121879b6fdccb56f34b11bfca79b4101008f58`; the
+job files take FRESH names the patterns allow (`eq_reva_pull_v2`, `eq_reva_v2`), because the v1 names were used by
+the 1.0.0 runs; a stored but EMPTY or partial `reva_s34` is never pulled again by `pull` (eq_rev skips a stored set):
+the lead deletes it on WRDS before a new pull. Never write a new lib file while a job is queued.)
+
 1. Write `tools/equity/wrds/eq_reva.py` to `C:\Users\admin\Documents\Screenerdata\runner\lib\eq_reva.py` (fresh unique
-   outputs name, commit, stage back, compare sha256 `67ad8ff3...42b1`). Stage back `lib\eq_rev.py` too: it must still
+   outputs name, commit, stage back, compare sha256: 1.0.0 `67ad8ff3...42b1`; 1.0.2 `205911c4...0f58`). Stage back `lib\eq_rev.py` too: it must still
    be sha256 `8dcf46f3...b40f`. List the lib folder once, names only: no second `eq_reva` / `eq_rev` copy, folder or
    compiled file (Z5).
 2. Queue `eq_reva_pull_v1.json` in `...\runner\jobs` (the WRDS login must be alive). Read `results\eq_reva_pull_v1.txt`
@@ -164,7 +190,9 @@ function or argument, and every other step.
 
 ## Tests
 
-`tests/eq_reva_smoke.py` (one line in `tests/run_tests.py`): 1.0.1: 7,996 checks on the invented world of
+`tests/eq_reva_smoke.py` (one line in `tests/run_tests.py`): 1.0.2: 12,940 checks; 63 planted faults (46 earlier, the
+lead's 3, the reader's 2 described ones, 12 new of round 2), 63 caught by behaviour checks (60 by a named check, 3 by
+an error raised in the run), none by the pin. 1.0.1: 7,996 checks on the invented world of
 `tests/eq_rev_smoke.py` plus invented books for five added investors (six filer numbers, taken from
 frozen_investors.csv; Begg, Russo and Baker have no rows); 46 planted faults (22 of 1.0.0, 24 new of round 1), 46
 caught. (1.0.0: 1,784 checks, 22 of 22.)
