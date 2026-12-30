@@ -1,10 +1,57 @@
 
 /* ================================================================ Claude artifact: overview, filings, shell
    Routes are plain names: #overview, #<view>-<screen with hyphens>  (view = picks | criteria | record | filings) */
-const VIEWS = [["picks", "Picks"], ["criteria", "Criteria"], ["record", "Track record"], ["filings", "Filings"]];
+const VIEWS = [["picks", "Picks"], ["criteria", "Criteria"], ["record", "Track record"], ["filings", "Filings"], ["holders", "Held by"]];
 const rt = (v, s = S) => `${v}-${String(s).replace(/_/g, "-")}`;
 const RUN = () => D.order.filter(k => D.screens[k] && D.screens[k].live);
 const hasFilings = k => !!(D.filings && D.filings[k]);
+/* ---- who of the roster's investors holds a company (block `holders` of the feed: latest 13F of each) */
+const HOLD = () => (D.holders && D.holders.companies ? D.holders : null);
+const holdersOf = c => { const H = HOLD(); return H ? (H.companies[c] || H.companies[String(c)] || []) : []; };
+const shortInv = i => String(D.holders.investors[i].investor).split(" and ").map(x => x.trim().split(" ").pop()).join(" and ");
+const wtxt = w => (w < 0.0005 ? "under 0.05%" : pc(w, 1));
+const hchips = (c, min) => holdersOf(c).filter(x => x[1] >= (min || 0)).map(x => `<span class="hold"><b>${esc(shortInv(x[0]))}</b> ${wtxt(x[1])}</span>`).join("");
+const hseg = () => `<div class="tools"><div class="seg" role="group" aria-label="Size of the position">${[["0.01", "1% of the book or more"], ["0", "Any weight"]].map(([k, t]) => `<button data-hm="${k}" aria-pressed="${String(UI.hmin ?? "0.01") === k}">${t}</button>`).join("")}</div></div>`;
+const hbind = again => document.querySelectorAll(".seg button[data-hm]").forEach(b => b.onclick = () => { UI.hmin = b.dataset.hm; const y = scrollY; again(); scrollTo(0, y); });
+function hinvestors(){
+  const H = HOLD();
+  return `<h2>The investors and the filings read</h2>
+    <div class="tablewrap"><table class="picks fil"><thead><tr><th>Investor</th><th>Filer</th><th>Quarter to</th><th>Filed</th><th class="num">Positions</th><th class="num">Of them in the US panel</th></tr></thead><tbody>${
+      H.investors.map(v => `<tr><td class="co"><b>${esc(v.investor)}</b></td><td>${esc(v.fund || "")}${v.firm_wide ? `<span class="sub2">the whole firm's filing</span>` : ""}</td>${v.period
+        ? `<td>${dt(v.period)}</td><td>${dt(v.filed)}</td><td class="num">${v.positions}</td><td class="num">${v.in_panel}</td>`
+        : `<td colspan="4"><span class="muted">not read: the filer could not be told apart by name</span></td>`}</tr>`).join("")}</tbody></table></div>
+    <ul class="offlist">${(H.limits || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+function viewHolders(){
+  const s = scr(), L = s.live, H = HOLD(), min = Number(UI.hmin ?? "0.01");
+  const pass = L.companies.filter(c => c.rank).sort((a, b) => a.rank - b.rank);
+  const any = pass.filter(c => holdersOf(c.c).length), big = pass.filter(c => holdersOf(c.c).some(x => x[1] >= min));
+  const nread = H.investors.filter(v => v.period).length;
+  $("#app").innerHTML = `${header()}<h1>Which of these companies the top investors hold</h1>
+    <p class="lede">${any.length} of the ${pass.length} companies that pass this screen today are in the latest 13F filing of at least one of the ${nread} investors on our roster whose filing could be read.</p></div>${statusChip()}</div>
+    <p class="meta">The weight is the position's share of that investor's filed book of US shares. First version of this check; its code has not had its independent check yet.</p>
+    ${hseg()}
+    ${big.length ? `<div class="tablewrap"><table class="picks fil"><thead><tr><th class="num">Rank on the list</th><th>Company</th><th>Held by, and how much of the book</th></tr></thead><tbody>${
+      big.map(c => `<tr><td class="num">${c.rank}</td><td class="co"><b>${esc(cname(c.n))}</b><span class="sub"><span class="tk">${esc(c.t || "")}</span>${esc(c.sec || "")}</span></td><td>${hchips(c.c, min)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="meta">None at this size.</p>`}
+    <p class="meta">${pass.length - any.length} of the ${pass.length} are in none of these filings.</p>
+    ${hinvestors()}`;
+  hbind(viewHolders);
+}
+
+
+function overHolders(run){
+  const H = HOLD(), min = Number(UI.hmin ?? "0.01"), on = {};
+  run.forEach(k => D.screens[k].live.companies.forEach(c => { if (c.rank) (on[c.c] = on[c.c] || {co: c, lists: []}).lists.push([k, c.rank]); }));
+  const all = Object.values(on), held = all.filter(x => holdersOf(x.co.c).length);
+  const rows = held.filter(x => holdersOf(x.co.c).some(h => h[1] >= min)).sort((a, b) => holdersOf(b.co.c)[0][1] - holdersOf(a.co.c)[0][1]);
+  return `<h2>Companies on the lists that the top investors hold</h2>
+    <p class="meta">${held.length} of the ${all.length} companies that pass at least one screen today are in the latest 13F filing of at least one of the ${H.investors.filter(v => v.period).length} roster investors whose filing could be read. The weight is the position's share of that investor's filed book of US shares.</p>
+    ${hseg()}
+    ${rows.length ? `<div class="tablewrap"><table class="picks fil"><thead><tr><th>Company</th><th>On the list of (rank)</th><th>Held by, and how much of the book</th></tr></thead><tbody>${
+      rows.map(x => `<tr><td class="co"><b>${esc(cname(x.co.n))}</b><span class="sub"><span class="tk">${esc(x.co.t || "")}</span>${esc(x.co.sec || "")}</span></td><td>${x.lists.map(([k, r]) => `${esc(D.screens[k].label)} (${r})`).join(", ")}</td><td>${hchips(x.co.c, min)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="meta">None at this size.</p>`}
+    ${hinvestors()}`;
+}
 
 function viewOverview(){
   const run = RUN(), off = D.order.filter(k => D.screens[k] && !D.screens[k].live);
@@ -22,7 +69,9 @@ function viewOverview(){
     <span class="status"><i aria-hidden="true">!</i>${esc(D.about.status)}</span></div>
     <p class="meta">${any ? `Company figures from the scan of ${dt(any.scan)}, prices of ${dt(any.price_day)}.` : ""} A list is formed at each quarter-end and held, equal weight, to the next.${anyF ? " The last two columns come from each investor's own quarterly 13F filings." : ""}</p>
     <div class="tablewrap ovw"><table class="picks over"><thead><tr><th>Screen</th><th>What it looks for</th><th>Rules</th><th>Pass today</th><th>Paper list</th>${anyF ? "<th>Passers in the 13F</th><th>New buys that passed</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${offRows ? `<h2>Defined, not running</h2><ul class="offlist">${offRows}</ul>` : ""}`;
+    ${offRows ? `<h2>Defined, not running</h2><ul class="offlist">${offRows}</ul>` : ""}
+    ${HOLD() ? overHolders(run) : ""}`;
+  if (HOLD()) hbind(viewOverview);
   document.querySelectorAll(".over tr.row").forEach(tr => { const go = () => { location.hash = "#" + rt("picks", tr.dataset.s); };
     tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter") go(); }; });
 }
@@ -97,12 +146,12 @@ function route(){
   const m = location.hash.replace(/^#/, "").match(/^([a-z]+)-(.+)$/);
   const key = m ? m[2].replace(/-/g, "_") : null;
   if (!m || !D.screens[key] || !D.screens[key].live) { S = null; V = "overview"; }
-  else { S = key; V = VIEWS.some(v => v[0] === m[1]) ? m[1] : "picks"; if (V === "filings" && !hasFilings(S)) V = "picks"; }
+  else { S = key; V = VIEWS.some(v => v[0] === m[1]) ? m[1] : "picks"; if ((V === "filings" && !hasFilings(S)) || (V === "holders" && !HOLD())) V = "picks"; }
   document.querySelectorAll(".screens button").forEach(b => b.setAttribute("aria-selected", b.dataset.s === (S || "")));
-  $(".views").innerHTML = S ? VIEWS.filter(([k]) => k !== "filings" || hasFilings(S)).map(([k, t]) => `<a href="#${rt(k)}" ${k === V ? 'aria-current="page"' : ""}>${t}</a>`).join("") : "";
+  $(".views").innerHTML = S ? VIEWS.filter(([k]) => (k !== "filings" || hasFilings(S)) && (k !== "holders" || HOLD())).map(([k, t]) => `<a href="#${rt(k)}" ${k === V ? 'aria-current="page"' : ""}>${t}</a>`).join("") : "";
   $(".views").hidden = !S;
   hideTip();
-  if (V === "overview") viewOverview(); else if (V === "criteria") viewCriteria(); else if (V === "record") viewRecord(); else if (V === "filings") viewFilings(); else viewPicks();
+  if (V === "overview") viewOverview(); else if (V === "criteria") viewCriteria(); else if (V === "record") viewRecord(); else if (V === "filings") viewFilings(); else if (V === "holders") viewHolders(); else viewPicks();
 }
 async function start(){
   const r = await fetch("payload.json");
