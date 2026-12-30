@@ -24,3 +24,25 @@ latest balance sheet (missing when assets are missing or not positive or net deb
 negative figure); `sp` = sales of the last 12 months / (market value + net debt), missing when that sum is not
 positive; total assets was already a concept of the company store; criteria, sides, classes, order, version, date, no
 sector rule, live; page order; `verified.json` and `criteria.json` rebuild exactly from their tables.
+
+## Second re-read, after correction round 1 (module `screens/verx.py`, branch head e9efc952 rebased on the merged feed)
+
+Reader: Sonnet, on a private snapshot with three new defects planted by the lead that the builder's test did not
+catch. Found: 3 of 3 (`roe` missing when the loss is larger than equity; total assets falling back to an older
+balance sheet; one shared list of skipped specs for both data files). The reader planted 27 faults of its own: 22
+caught, 5 not (three of them the removal of the lead's planted lines, one equivalent, one in a table no code reads).
+
+Found right: `screens/ver.py` is byte for byte the registered file (its sha256 equals every `uses` entry of the desk
+registry; `check_engine` passes; the registry check prints 0 differences); the re-use is sound: the five methods and
+the two functions that look up a measure run with the new module's table, the three methods that are not replaced do
+not touch it, and the engine's cache returns copies, so nothing of the new module reaches the six existing screens;
+`sp` and `lev` in every missing and sign case; both specs and the page texts against the brief.
+
+| id | severity | what |
+|---|---|---|
+| tests | B | No check fixes that a loss larger than equity gives a negative `roe` (not a missing one), that total assets missing or zero at the latest balance sheet gives a missing `lev` even when an older figure exists, and that the two data files keep separate lists of skipped specs at start-up (a spec skipped in either file shows once in the status). |
+| R6 | C | For `v_grb` and three rules of `v_blo` the test builds the expected cell and sentence with the module's own functions: wording is not fixed. |
+| R4 | C | A spec of `verified_x.json` that fails its hash is reported under the name of `verified.json` (the text sits in the re-used code). |
+| R5 | C | `verx.ACCOUNT_KEYS` is read by tests only. |
+| R9 | D | The "as built" paragraph of spec 10a does not repeat every missing rule. |
+| R7 | lead's ruling | The replay (the frozen rules re-run at the past quarter-ends) is computed and shown for the new screens as for the five earlier says-and-does screens (spec section 10: it decides nothing; lists before the first formation are a check, not the record). The criteria of both screens followed from the rule before any replay figure existed; the rehearsals print counts only. No change. |

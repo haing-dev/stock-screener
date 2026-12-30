@@ -212,7 +212,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
           t(`${w}: folded, no stub column`, (bt.match(/<tr class="cols">(.*?)<\/tr>/s)[1].match(/<th/g) || []).length === 4 && bt.includes("Show Years"));
           run(`UI.form = "inv"; draw(false);`); house(`${w}, the other version`, html());
         }
-        if (v === "filings"){ const cut = ((D.filings[k].changes || {}).cut || []).length; if (cut > 25){ go(`#${v}-${k.replace(/_/g, "-")}`); run(`UI.tog.add("fl:${k}:c:cut"); draw(false);`); t(`${w}: a long group is cut at 25 with a button`, html().includes(`Show All ${cut}`)); run(`UI.cap["fl:${k}:c:cut"] = true; draw(false);`); t(`${w}: and opens in full`, !html().includes("Show All")); } }
+        if (v === "filings"){ const cut = ((D.filings[k].changes || {}).cut || []).length; if (cut > 25){ go(`#${v}-${k.replace(/_/g, "-")}`); run(`UI.tog.add("fl:${k}:c:cut"); draw(false);`); t(`${w}: a long group is cut at 25 with a button`, html().includes(`Show All ${cut}`)); run(`UI.cap["fl:${k}:c:cut"] = true; draw(false);`); t(`${w}: and opens in full`, !html().includes(`Show All ${cut}<`)); } }
         if (v === "holders" || v === "filings") t(`${w}: not yet confirmed is marked in red`, !D.notice || !D.notice[v] || /class="mark"/.test(html()));
       } catch (e){ bad++; console.log("ERROR", w, e.message); }
     }

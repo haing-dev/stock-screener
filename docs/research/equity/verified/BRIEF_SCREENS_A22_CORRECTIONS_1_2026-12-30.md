@@ -39,3 +39,19 @@ Read first `docs/research/equity/verified/CHECK_SCREENS_A22_2026-12-30.md` (on m
 
 First formation (B5): no code change. The lead merges before the lists of 2026-12-31 are sealed, so both screens
 form their first list on 2026-12-31 (A22 item 6, first clause).
+
+## Round 2 (after the second re-read; tests and notes only, no change of a form)
+
+1. Checks that fix, each with its own planted fault that must be caught: a loss larger than equity gives a negative
+   `roe` (equity 500, net income -600: -1.2, not missing); total assets missing, and total assets of exactly zero, at
+   the latest balance sheet give a missing `lev` although an older balance sheet has a figure; at start-up
+   (`[kan] + ver.load() + verx.load()`) a spec skipped in `verified.json` and a spec skipped in `verified_x.json`
+   each show exactly once in the status, and loading one file never clears the other's list (the two lists are
+   different objects).
+2. R6: for every rule of both screens the expected cell text and sentence are written out in the test as text (one
+   invented company each), not built with the module's own `fmt` or `MEAS`.
+3. R5: either `verx.ACCOUNT_KEYS` is used by the module (the keys set to missing come from it) or it goes.
+4. R4 and R9: the as-built paragraph of spec 10a states every missing rule of the three forms as built, and that a
+   skipped spec of `verified_x.json` is reported with the file name of `verified.json` (the text is the engine's).
+5. Tests pass (`screens_smoke`, the planted-fault run, the registry check, the three feed tests); push. Report counts
+   only: head, the sha256 of `screens/ver.py`, test last lines, faults caught and missed.
