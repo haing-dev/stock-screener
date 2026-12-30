@@ -223,7 +223,7 @@ it onto the stock-screener site.
    then the Opus second reader (BRIEF_SECOND_v1), verdicts with `/home/claude/rev_private/reconcile.py`, specs
    through `make_spec.py`, code check, rehearsal, switch-on. Einhorn's material is thin (three documents).
 5. Pilecki's screen needs a financials panel from public data (builder not started).
-6. BIOTECH PART OF T009: DONE 2026-12-30 (merged, tm-1.1.2, d818ea14). Result: NO PREDICTIVE POWER SHOWN; no label
+6. BIOTECH PART OF T009: DONE 2026-12-30 (code tm-1.1.2 on main since f7761753; its commits were rebased onto main). Result: NO PREDICTIVE POWER SHOWN; no label
    (both old readers fail the 5% rule). 201 companies, 153 reads, event set 72, 35 settled events; list P1 +7.7
    points at 12 months but -6.4 without its best two, ahead of 48.5% of random lists; a flat 83% beats every
    reader's chances; companies whose event succeeded: median 20.8 points BEHIND the group. About 4.1M tokens. Two
