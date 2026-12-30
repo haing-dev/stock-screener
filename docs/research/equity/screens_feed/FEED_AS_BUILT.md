@@ -1,4 +1,7 @@
-# Screens feed, as built (feed-1.0.0, filings-1.0.0, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
+# Screens feed, as built (feed-1.0.1, filings-1.0.1, holders-0.1.1, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
+
+Correction round 1 (brief `build_briefs/CORRECTIONS_1_2026-12-29.md`, check `CHECK_FEED_1.0.0_2026-12-29.md`) is built in;
+see the section "Correction round 1" at the end for what changed and the rule of each point.
 
 The runner hands the site's payload to a Claude session as ciphertext; the session opens it with the private key and
 publishes the user's private Claude artifact. The public repository and its branches hold ciphertext and counts only.
@@ -14,8 +17,9 @@ Part 2 adds the comparison with the investors' own 13F filings (A22 item 7): the
   `site_data` are unchanged (tests/screens_smoke.py passes as before; tests/screens_feed_smoke.py checks that the
   payload minus `feed` and `filings` equals `site_data`).
 - `tests/screens_feed_smoke.py` (+ one line in tests/run_tests.py); `--demo DIR` writes an UNSEALED invented payload
-  `DIR/payload.json` (every running screen, 1,500 invented companies, an invented replay and record); `--mutants` runs
-  the checks against 26 planted one-line faults of feed.py.
+  `DIR/payload.json` (every running screen, 1,500 invented companies, an invented replay, record and filings block);
+  `--mutants` runs the checks against 41 planted one-line faults of feed.py (all caught), after first checking that the
+  UNCHANGED copy passes (its data paths point at the real screens/data).
 - `.github/workflows/screens_feed_dry.yml` (by hand, input `feed_key`) -> branch `screens-feed-dry`;
   `.github/workflows/screens.yml`: two steps added after its last step -> branch `screens-feed`.
 
@@ -86,7 +90,7 @@ associated data -> key wrapped by RSA-OAEP (MGF1/SHA-256). kid = first 16 hex di
 
 ## Part 2: the 13F comparison (screens/filings.py, filings-1.0.0)
 Files: `screens/filings.py`, `screens/data/filers.json` (names only, never a CIK), `tests/screens_filings_smoke.py`
-(70 checks; `--mutants`: 32 planted faults). `screens/run.py` replay() also writes the engine's own marks per
+(110 checks; `--mutants`: 55 planted faults, all caught, the unchanged copy checked first). `screens/run.py` replay() also writes the engine's own marks per
 quarter-end scan to cache/screens/out/marks.json.gz ({screen: {scan: {cik: [house 0/1, failed rule ids, rank]}}});
 picks, replay and record are unchanged (tests/screens_smoke.py). Runner: `python -m screens.filings --budget 15` after
 the picks -> cache/screens/out/filings.json.gz (read by `screens.run feed`) + filings_status.md (counts only). Small
@@ -143,3 +147,64 @@ The demo payload (`--demo`) carries an invented block for every running screen.
 
 ## Not done
 No page of the artifact (the lead's screens/artifact/); the feed was not opened by the builder (no private key).
+
+
+## Correction round 1 (feed-1.0.1, filings-1.0.1, holders-0.1.1)
+Tests now: tests/screens_feed_smoke.py 86 checks, 41 of 41 planted faults; tests/screens_filings_smoke.py 110 checks, 55
+of 55; tests/screens_holders_smoke.py 36 checks, 15 of 15 (each run first checks that the unchanged copy passes).
+1. List B: a member = a new 1%+ position whose company has a return at the list's start scan (it was in the panel
+   then), whatever the latest panel holds; a member that leaves later keeps its return up to its last one (replay's
+   arithmetic: stop, do not skip). With no start scan (filed after the newest scan): matched members, no return.
+2. List O: S's paper portfolio by the replay's own rule (`held` = PORTFOLIO_N written by run.py; None = the whole
+   list), so O is always a subset of S's portfolio. S entries now carry `members` (from the engine's marks) and `live`.
+3. Books keep `orig`, `amends` [[filed, type, rows]], `last_amended`, `kind`; `book_asof(book, day)` = the original
+   plus the amendments filed on or before `day`. B uses both books (q-1 and q) as known on its start scan (or its
+   filing day when it has none); O uses the book as known on S's day. Latest book, holdings, changes, purchases and the
+   catch counts use the book with every amendment. `latest` says `amendments`, `last_amended`, `kind`, `scan`.
+4. Feed planted-fault run repaired (data paths; unchanged copy first). The two faults the reader found open are caught
+   (the key-id check: a wrong key is named by its kid; the field test's unknown-code guard: see 5).
+5. Reader's uncaught faults: each has a check now, except the field test without its unknown-code guard, which cannot
+   change an output for v_zla: every code in its ranges lies in a broad sector, so the guard never decides (left as
+   written, no planted fault for it).
+6. SEC_USER_AGENT and OPENFIGI_API_KEY are set on the 13F and holders steps only (both workflows); the header comments
+   say what the job downloads.
+7. A filing whose period is empty or not a quarter-end is read, left out and counted (`odd_period`).
+8. Rules by kind (each counted in the block's `dropped` and in the status; the limits say so): notice = no book
+   (`notice`); amendment without a type = left out (`amend_untyped`); RESTATEMENT of a period without an original =
+   the book (`restatement_as_book`); NEW HOLDINGS without an original = left out (`new_holdings_alone`); a second
+   original = left out (`second_original`); combination report = kept as the book of the filer's own part
+   (`combination`, limit line LIMIT_COMB); no table = left out (`no_table`).
+9. Added / cut rows carry `split` (ratio within 2% of 2, 3, 4, 5, 10, 20 or one over these); limit line LIMIT_SPLIT.
+10. `coverage` {cusips, matched, due, stop, budget_ended, tickers (ticker map reached), partial}; partial = anything
+    due, stopped, budget ended or ticker map unreachable -> `catch.rate` and `chance` null with `catch.why_none`, and
+    the limit line LIMIT_PARTIAL.
+11. `build` deep-copies outs, recs and filings.
+12. `SCREENS_COUNTS_ONLY: "1"` in screens.yml. It changes two text lines of screens/run.py only: the replay's log line
+    (run.py, replay: counts instead of the list, universe and SPY returns) and the replay line of `status()` (the
+    screens-status branch); the site, the sealed record and the feed read nothing of it.
+13. The marks file write is guarded; a failure prints its exception type and the run goes on.
+14. Hold part (c): any list return (`picks` of a replay quarter, `ret` of S, B, O) of a period ending after the hold's
+    date is held when EVERY member is in the held screen's field or cannot be decided; only the list's own return
+    (LIST_KEYS = picks, ret), not the universe's or SPY. Members: `members` of S / B / O; for the screen blocks'
+    replay quarters, the engine's marks (cache/screens/out/marks.json.gz, read by the command) by the replay's
+    portfolio rule. Tests with lists of one, two and three members.
+15. Public keys under 3,072 bits are refused (standing and extra); a container whose wrapped key is not 32 bytes is
+    refused; `feed_open.py` writes the opened payload with mode 600.
+16. `live` on S, B and O: B when its filing was filed after 2026-12-29 (LIVE_AFTER); S and O when the replay's quarter
+    is live; else replay.
+17. `holdings` {period, scan (the quarter-end scan of the filing's own period), positions, weight_sum, rows}: every
+    position of the latest book (c, t, n, sector, weight, shares, inside, pass, fails), heaviest first; `positions`
+    and `weight_sum` are given so the page adds nothing up.
+18. Robotti & Company Advisors removed from filers.json. Two companies of the listed name that both file 13F-HR: the
+    one whose latest 13F-HR (originals only) was filed more recently, unless both filed for the newest period (then
+    unresolved); `why` prints both CIKs and their latest filing days. resolve_filer is shared, so holders.py and
+    top_filers.json follow the same rule.
+19. Status per screen: purchases inside the stock set (`inside`) and PARTIAL when the coverage is partial.
+22. holders-0.1.1 (screens/holders.py): block `holders` = {version, made, quarter (the newest quarter due, 45 days),
+    investors [{key, investor, fund, firm_wide, big_book, filers, period, filed, positions, value, matched_share,
+    panel_share, in_panel}], companies {SEC number: [[investor index, weight, value, shares], ...] heaviest first},
+    coverage {cusips, matched, due, stop, budget_ended, tickers, partial}, dropped {investor key: counts}, limits
+    (+ LIMIT_PARTIAL when partial)}. It reads the newest quarter due and the one before; a quarter comes from the first
+    filer of the list that filed for it; books and dropped filings as filings.py. It holds no return (the hold has
+    nothing to act on). The soft-failing step runs in both workflows (in screens.yml before the cache is saved).
+    Status: public filer names, counts and aggregate shares only.
