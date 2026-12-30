@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.1.0"                   # 1.1.0: the biotech part (tmbio.py) beside the chain part, whose behaviour is unchanged
+VERSION = "tm-1.1.1"                   # 1.1.1 (correction round 1 of the biotech part); 1.1.0: the biotech part (tmbio.py) beside the chain part, whose behaviour is unchanged
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
