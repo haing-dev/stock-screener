@@ -46,7 +46,7 @@ elif "One expected event, from the name alone" in inp or "One expected event, fr
     else:
         body = inp.split("## Company file\n", 1)[1]
         sent = [ln[2:] for ln in body.split("\n") if ln.startswith("- ")]
-        obj = {"p_success": ps, "basis_quote": " ".join(sent[0].split()[:8]) if sent else "", "p_on_time": 0.6,
+        obj = {"p_success": round(0.05 + 0.9 * ps, 3), "basis_quote": " ".join(sent[0].split()[:8]) if sent else "", "p_on_time": 0.6,
                "p_beat": round(0.1 + 0.8 * h(name + model), 3), "why": "Invented.", "outside": "none"}
         if mode == "voidquote":
             obj["basis_quote"] = "these eight words are not in the file"

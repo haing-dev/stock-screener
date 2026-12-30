@@ -973,6 +973,12 @@ BANDS = ((0.0, 0.40, "under 0.40"), (0.40, 0.70, "0.40 to 0.69"), (0.70, 1.01, "
 OUTSIDE_MAX = 0.05
 
 
+def mean_of(d):
+    """The mean over the companies that have a return (correction brief point 7)."""
+    v = [x for x in d.values() if x is not None]
+    return sum(v) / len(v) if v else None
+
+
 def median(v):
     v = sorted(v)
     n = len(v)
@@ -1180,7 +1186,7 @@ def score_cmd(part, out_dir=None):
     lines = ["%s: biotech part, score '%s', stand %s, companies %d, B1 replies %d, event set V %d" % (
         VERSION, part, T1, len(rows), len(b1), len(vset))]
     lines.append("returns of all companies (mean / median): " + "; ".join(
-        "%s %s / %s" % (n, fmt(sum(fr["ret"][n].values()) / len(fr["ret"][n])), fmt(median(list(fr["ret"][n].values()))))
+        "%s %s / %s" % (n, fmt(mean_of(fr["ret"][n])), fmt(median(list(fr["ret"][n].values()))))
         for n in [w[0] for w in WINDOWS] + [p[0] for p in PARTS]))
     lines.append("'not risen' (return from %s to the stand below the median %s): %d companies" % (
         fr["trail_from"], fmt(fr["trail_med"]), len(fr["not_run"])))
