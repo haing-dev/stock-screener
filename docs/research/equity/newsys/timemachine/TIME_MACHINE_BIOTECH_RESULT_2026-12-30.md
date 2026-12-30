@@ -103,12 +103,13 @@ reader.
 
 ## 6. Looked at after the result (described; not registered readings)
 
-- Timing as B1 worded it, against the stand: for 15 of the 72 events the date named had already passed by 30
-  September 2025 (for most of these the outcome was not in the reader's file; in at least two the report itself
-  already gave it), 37 were dated after the stand, 20 could not be placed. Settled events: before the stand 10 (all successes), not
-  placed 10 (9 successes), after the stand 15 (10 successes, 5 failures).
-- On the 15 settled events dated after the stand: Brier 0.255 (B1), 0.217 (B2), 0.207 (E, old Haiku), 0.202 (E, old
-  Opus), against 0.222 for a flat guess at their own rate of success (67%).
+- Timing as B1 worded it, against the stand: for 16 of the 72 events the date named lay on or before 30 September
+  2025 (for most of these the outcome was not in the reader's file; in at least two the report itself already gave
+  it), 40 were dated after the stand, 16 could not be placed. Settled events: on or before the stand 10 (9
+  successes), not placed 9 (all successes), after the stand 16 (11 successes, 5 failures).
+- On the 16 settled events dated after the stand: Brier 0.266 (B1), 0.222 (B2), 0.220 (E, old Haiku), 0.216 (E, old
+  Opus), against 0.215 for a flat guess at their own rate of success (69%). Mean chance given to their later
+  successes / failures: B1 0.62 / 0.71, B2 0.65 / 0.58.
 - Of the 20 best shares of the 201 over twelve months: 13 had a company file, 6 were in the event set, 8 had "not
   risen" before the stand; 1 was on P1 (and P1b), none on P2 or P0.
 
