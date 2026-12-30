@@ -73,8 +73,8 @@ ok(len(base64.b64decode(c["nonce"])) == 12 and len(base64.b64decode(c["key"])) =
 try:
     feed.open_container(box, P2)
     ok(False, "a wrong key must fail")
-except ValueError:
-    ok(True, "wrong key")
+except ValueError as e:
+    ok("not the key" in str(e), "a wrong key is named by its kid: %s" % e)
 bad = dict(c, kid=K2)                       # a relabelled container: the kid is the associated data
 try:
     feed.open_container(json.dumps(bad).encode(), P2)
@@ -253,6 +253,10 @@ ok(pm["feed"]["holds"][0]["values"].get(OTHER) == 1 and qq[2]["univ"] == 0.032 a
 MK[OTHER]["2026-12-31"]["9002"] = [0, [], 2]                                     # a member outside the field: the list stays
 pm2 = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC, marks=MK)
 ok(pm2["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] == 0.031, "mixed list stays")
+_oh = copy.deepcopy(OUTS)
+_oh[OTHER]["held"] = 1                                                           # the paper portfolio = the first one
+pm3 = feed.build(_oh, None, None, HOLD, SIC, marks=MK)
+ok(pm3["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] is None, "members = the replay's own portfolio (held)")
 _o = copy.deepcopy(OUTS)
 _r = copy.deepcopy(RECS)
 _f = copy.deepcopy(FIL)
@@ -333,6 +337,15 @@ for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%", "9001",
     ok(bad_ not in st.replace(feed.VERSION, ""), "status holds no name, ticker or return: " + bad_)
 ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
 ok("%s 4, v_zla 6" % OTHER in st or "v_zla 6, %s 4" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+write_json(os.path.join(run.OUT, "marks.json.gz"), {OTHER: {"2026-12-31": {"9001": [0, [], 1]}}})
+oud2 = os.path.join(tmp, "out2")
+os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
+with redirect_stdout(io.StringIO()):
+    feed.main(["--out", oud2])
+del os.environ["SCREENS_FEED_KEY_B64"]
+os.remove(os.path.join(run.OUT, "marks.json.gz"))
+g2 = feed.open_container(open(os.path.join(oud2, "feed_%s.bin" % K2), "rb").read(), P2)
+ok(g2["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] is None, "the command reads the engine's marks")
 # the rehearsal path: summaries from a COPY of the ledger, the ledger untouched
 led = os.path.join(tmp, "ledger")
 os.makedirs(led)
@@ -484,7 +497,7 @@ MUTANTS = [
     ('                    if e is None or e > after:', '                    if e is not None and e > after:'),   # undated kept
     ('                    if e is None or e > after:', '                    if e is None or e >= after:'),   # the day itself held
     ('                if e is not None and e <= after:', '                if e is not None and e < after:'),   # the day held
-    ('                if inside is not False:', '                if inside is True:'),                   # undecided kept
+    ('                if inside(d[COMPANY_KEY]) is not False:', '                if inside(d[COMPANY_KEY]) is True:'),   # undecided kept
     ('    if holds["released"]:', '    if not holds["released"]:'),                                        # switch inverted
     ('        d[k] = None', '        d[k] = d[k]'),                                                         # not nulled
     ('        d["held"] = True', '        pass'),                                                           # no mark
@@ -492,11 +505,9 @@ MUTANTS = [
     ('    for top in ("screens", "filings"):', '    for top in ("screens",):'),                             # filings skipped
     ('RET_KEYS = ("picks", "univ", "spy", "ret")', 'RET_KEYS = ("picks", "spy", "ret")'),                  # univ missed
     ('END_KEYS = ("through", "to", "end")', 'END_KEYS = ("from", "to", "end")'),                          # wrong end
-    ('    return lambda sic: (not scr.exclusion(sic)[0]) and scr.sector_fail(sic) is None',
-     '    return lambda sic: scr.sector_fail(sic) is None'),                                               # unknown code inside
     ('    if any(a in ("--plain", "--unsealed", "--no-seal") for a in args):', '    if False:'),            # unsealed allowed
     ('    if not os.path.exists(PUB_FILE):', '    if False:'),                                              # keyless allowed
-    ('    payload = build(outs, recs, filings)', '    payload = build(outs, recs, filings, holds=dict(load_holds(), released=True))'),  # command skips hold
+    ('    payload = build(outs, recs, filings, marks=marks)', '    payload = build(outs, recs, filings, holds=dict(load_holds(), released=True), marks=marks)'),  # command skips hold
     ('    d["filings"] = filings', '    d["filings"] = None'),                                              # filings dropped
     ('        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, tmp,',
      '        shutil.copy(src, os.path.join(tmp, "ledger.bin"))\n        return run.record(outs, pw, ledger_dir,'),   # writes the ledger
@@ -507,6 +518,22 @@ MUTANTS = [
      '    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")'),           # NaN sealed
     ('        return x if math.isfinite(x) else None', '        return x'),                                # NaN kept
     ('    filings = read_json(fp) if os.path.exists(fp) else None', '    filings = None'),                  # 13F block dropped
+    ('    if getattr(pub, "key_size", 0) < MIN_BITS:', '    if False:'),                                       # small keys sealed
+    ('    if len(k) != 32:', '    if len(k) < 16:'),                                                         # AES-128 opened
+    ('    if c.get("v") != 1 or c.get("alg") != ALG:', '    if c.get("v") != 1:'),                            # alg not checked
+    ('        if all(inside(c) is not False for c in mem):', '        if all(inside(c) is True for c in mem):'),   # undecided members kept
+    ('        if all(inside(c) is not False for c in mem):', '        if any(inside(c) is not False for c in mem):'),  # mixed list held
+    ('            for k in LIST_KEYS:                     # the list\'s own return only (not the universe\'s, not SPY)',
+     '            for k in RET_KEYS:'),                                                                       # universe held too
+    ('                _walk(sb, lists(sk))', '                pass'),                                         # lists (c) skipped
+    ('    if members_of is not None:', '    if False:'),                                                        # replay quarters skipped
+    ('        return sorted(c for c, v in m.items() if not v[0] and not v[1] and v[2] and (not top or v[2] <= top))',
+     '        return sorted(c for c, v in m.items() if not v[0] and not v[1] and v[2])'),                    # portfolio rule lost
+    ('    outs, recs, filings = copy.deepcopy(outs), copy.deepcopy(recs), copy.deepcopy(filings)   # never change what it is given',
+     '    pass'),                                                                                             # inputs changed
+    ('    if isinstance(x, (list, tuple)):', '    if isinstance(x, list):'),                                  # NaN in tuples kept
+    ('        scan = max(o["scan"] for o in (outs or {}).values() if o)', '        scan = min(o["scan"] for o in (outs or {}).values() if o)'),  # earliest panel
+    ('    marks = read_json(mp) if os.path.exists(mp) else None', '    marks = None'),                       # marks not read
 ]
 
 
