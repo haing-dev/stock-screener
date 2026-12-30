@@ -89,6 +89,18 @@ jobs:
             exit 1
           fi
 
+      - name: Holders of the roster (who holds which company; counts only in the log)
+        id: holders
+        continue-on-error: true
+        shell: bash
+        run: |
+          if python -m screens.holders --budget 8 > holders.log 2>&1; then
+            cat cache/screens/out/holders_status.md
+          else
+            echo "holders: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' holders.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
       - name: Save the 13F comparison's small cache
         if: always()
         uses: actions/cache/save@v4
@@ -109,7 +121,7 @@ jobs:
       - name: Feed to branch 'screens-feed-dry' (ciphertext + counts only, one commit, force-pushed)
         run: |
           mkdir -p pub && cp feed_out/feed*.bin pub/
-          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; } > pub/status.md
+          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; } > pub/status.md
           cd pub
           git init -q -b screens-feed-dry
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A

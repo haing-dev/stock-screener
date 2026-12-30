@@ -275,6 +275,10 @@ def status_lines(payload, sizes, kids):
             ("; " + "; ".join(h["notes"])) if h["notes"] else ""))
     fb = payload.get("filings")
     L.append("filings block: %s" % ("none" if fb is None else "%d screens (%s)" % (len(fb), ", ".join(sorted(fb)))))
+    hb = payload.get("holders")
+    if hb:
+        L.append("holders block: %d investors (%d with a book), %d companies" % (
+            len(hb.get("investors") or []), sum(1 for i in hb.get("investors") or [] if i.get("period")), len(hb.get("companies") or {})))
     L.append("payload bytes: raw %d, gzip %d, sealed %s" % (sizes["raw"], sizes["gzip"],
                                                             ", ".join("%s %d" % kv for kv in sizes["sealed"].items())))
     L.append("sealed to kids: " + ", ".join(kids))
@@ -325,6 +329,9 @@ def main(argv):
     fp = os.path.join(run.OUT, "filings.json.gz")     # the 13F comparison of this run (screens/filings.py), if it ran
     filings = read_json(fp) if os.path.exists(fp) else None
     payload = build(outs, recs, filings)
+    hp = os.path.join(run.OUT, "holders.json.gz")     # who of the roster holds a company (screens/holders.py), if it ran;
+    if os.path.exists(hp):                            # it holds no return, so the hold has nothing to act on in it
+        payload["holders"] = read_json(hp)
     raw, gz = _gz(payload)
     boxes = seal(payload, pems)
     kids = [json.loads(b)["kid"] for b in boxes]

@@ -1,0 +1,23 @@
+{
+  "_note": "The roster's investors and the names of their 13F filers, for screens/holders.py (who holds a company today). Roster of 2026-11-23 (ROSTER_v3_2026-11-22.md, update) plus the three admitted by record rule v4 (A22 item 1). Names only: every CIK is resolved on the runner from the SEC itself (screens/filings.py resolve_filer) and never typed here. Several names for one investor: each that resolves is read; a quarter comes from the first of them that filed for it.",
+  "investors": [
+    {"key": "kantesaria", "investor": "Dev Kantesaria", "fund": "Valley Forge Capital", "filers": ["Valley Forge Capital Management"]},
+    {"key": "nygren_fitch", "investor": "Bill Nygren and Alex Fitch", "fund": "Harris Associates (whole firm)", "firm_wide": true, "filers": ["Harris Associates"]},
+    {"key": "robotti", "investor": "Bob Robotti", "fund": "Robotti & Company", "filers": ["Robotti Robert"]},
+    {"key": "zlatev", "investor": "Val Zlatev", "fund": "Analog Century", "filers": ["Analog Century Management"]},
+    {"key": "hohn", "investor": "Chris Hohn", "fund": "TCI", "filers": ["TCI Fund Management"]},
+    {"key": "pilecki", "investor": "Derek Pilecki", "fund": "Gator Capital", "filers": ["Gator Capital Management"]},
+    {"key": "harnisch", "investor": "William Harnisch", "fund": "Peconic Partners", "filers": ["Peconic Partners"]},
+    {"key": "singer", "investor": "Paul Singer", "fund": "Elliott", "filers": ["Elliott Investment Management", "Elliott Management Corp"]},
+    {"key": "august", "investor": "Nathaniel August", "fund": "Mangrove Partners", "filers": ["Mangrove Partners IM", "Mangrove Partners"]},
+    {"key": "druckenmiller", "investor": "Stan Druckenmiller", "fund": "Duquesne Family Office", "filers": ["Duquesne Family Office"]},
+    {"key": "greenberg", "investor": "Glenn Greenberg", "fund": "Brave Warrior", "filers": ["Brave Warrior Advisors"]},
+    {"key": "stahl", "investor": "Murray Stahl", "fund": "Horizon Kinetics (whole firm)", "firm_wide": true, "filers": ["Horizon Kinetics Asset Management"]},
+    {"key": "sacerdote", "investor": "Alex Sacerdote", "fund": "Whale Rock Capital", "filers": ["Whale Rock Capital Management"]},
+    {"key": "li_lu", "investor": "Li Lu", "fund": "Himalaya Capital", "filers": ["Himalaya Capital Management"]},
+    {"key": "sosin", "investor": "Cliff Sosin", "fund": "CAS Investment Partners", "filers": ["CAS Investment Partners"]},
+    {"key": "einhorn", "investor": "David Einhorn", "fund": "Greenlight Capital", "filers": ["Greenlight Capital", "DME Capital Management"]},
+    {"key": "bloomstran", "investor": "Chris Bloomstran", "fund": "Semper Augustus", "filers": ["Semper Augustus Investments Group"]},
+    {"key": "greenblatt", "investor": "Joel Greenblatt", "fund": "Gotham Asset Management", "big_book": true, "filers": ["Gotham Asset Management"]}
+  ]
+}

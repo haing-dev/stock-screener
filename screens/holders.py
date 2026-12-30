@@ -1,0 +1,171 @@
+"""Who among the roster's investors holds a company today, and at what weight (the user's question of 2026-12-29).
+
+For every investor of screens/data/top_filers.json: the newest 13F-HR book (amendments applied as screens/filings.py
+applies them), positions added up by company, weights against the filed book of shares. For every company of the
+newest panel that at least one of them holds: the holders and their weights. Runner only: the result names companies
+with investors and goes only into the sealed feed (key `holders`); the status holds counts and public filer names.
+
+    python -m screens.holders [--budget MINUTES]        -> cache/screens/out/holders.json.gz, holders_status.md
+
+FIRST VERSION (holders-0.1.0), written by the lead as a quick answer. It reuses the functions of screens/filings.py
+(resolve_filer, submissions, read_filing, books, holdings) and adds no arithmetic of its own beyond sums and
+rounding. It has not had its independent re-read: correction round 1 of the feed covers it.
+
+A 13F shows long positions in US-listed shares at a quarter's end and is filed up to 45 days later: "today" means the
+newest filing. No return is computed here, so the hold of A22 item 9 has nothing to act on."""
+import json
+import os
+import sys
+import time
+from datetime import date, timedelta
+
+from qs.backtest_support import read_json, write_json
+
+from . import filings as F
+
+VERSION = "holders-0.1.0"
+FILERS_FILE = os.path.join(F.DATA, "top_filers.json")
+LIMITS = ["A 13F lists long positions in US-listed shares at the quarter's end; it is filed up to 45 days later.",
+          "Cash, bonds, short positions, options and most shares listed abroad are not in it.",
+          "Weights are against the filed book of shares, not against the investor's whole fund.",
+          "A firm-wide filing shows the whole firm, not one manager's own fund."]
+
+
+def latest_quarter(today):
+    """the newest quarter-end that lies at least 45 days before `today` (the day its 13F filings are due)"""
+    y, m, d = (int(x) for x in today.split("-"))
+    t = date(y, m, d) - timedelta(days=44)      # the day after the last quarter-end that is 45 days back or more
+    q = (t.month - 1) // 3                       # full quarters of t's year that ended before t
+    if q == 0:
+        return "%d-12-31" % (t.year - 1)
+    return "%d-%02d-%02d" % (t.year, 3 * q, {1: 31, 2: 30, 3: 30}[q])
+
+
+def assemble(cfg, per_inv, cmap, info, today):
+    """the block: cfg = the investors of top_filers.json; per_inv[key] = (books by period, filer rows); cmap = CUSIP ->
+    company (SEC number); info = the panel's companies. Pure: no network, no file."""
+    investors, companies = [], {}
+    for i, inv in enumerate(cfg):
+        merged, frows = per_inv.get(inv["key"]) or ({}, [])
+        row = {"key": inv["key"], "investor": inv["investor"], "fund": inv.get("fund"), "firm_wide": bool(inv.get("firm_wide")),
+               "big_book": bool(inv.get("big_book")), "filers": frows, "period": None, "filed": None, "positions": None,
+               "value": None, "matched_share": None, "panel_share": None, "in_panel": 0}
+        investors.append(row)
+        if not merged:
+            continue
+        p = max(merged)
+        hl = F.holdings(merged[p], cmap)
+        tot = sum(h["value"] for h in hl.values())
+        inp = {k: h for k, h in hl.items() if h["c"] and h["c"] in info}
+        row.update(period=p, filed=merged[p]["filed"], positions=len(hl), value=F._r(tot, 0), in_panel=len(inp),
+                   matched_share=F._r(sum(h["value"] for h in hl.values() if h["c"]) / tot, 4) if tot else None,
+                   panel_share=F._r(sum(h["value"] for h in inp.values()) / tot, 4) if tot else None)
+        for c, h in inp.items():
+            companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["shares"], 0)])
+    for v in companies.values():
+        v.sort(key=lambda x: -x[1])
+    return {"version": VERSION, "made": today, "quarter": latest_quarter(today), "investors": investors,
+            "companies": companies, "limits": list(LIMITS)}
+
+
+def run(net, figi_post, today, budget_s=480):
+    from desks import ids as I
+    from desks.feed import STOCK_TYPES
+    from triage import panel as PN
+    deadline = time.time() + budget_s
+    cfg = json.load(open(FILERS_FILE, encoding="utf-8"))["investors"]
+    os.makedirs(F.CACHE, exist_ok=True)
+    fpath = os.path.join(F.CACHE, "filers.json")
+    fcache = read_json(fpath) or {}
+    lo = F.prev_period(latest_quarter(today))           # the newest quarter due and the one before it
+    per_inv, cusips, issuer, stopped = {}, set(), {}, False
+    for inv in cfg:
+        merged, frows = {}, []
+        for name in inv["filers"]:
+            r = fcache.get(name)
+            if not r or r.get("day") != today:
+                r = dict(F.resolve_filer(net, name), day=today)
+                fcache[name] = r
+            row = {"name": name, "sec_name": r.get("sec_name"), "cik": r.get("cik"), "status": r["status"],
+                   "why": r.get("why") or None, "listed": 0, "read": 0}
+            frows.append(row)
+            if r["status"] != "resolved":
+                continue
+            sub = F.submissions(net, r["cik"])
+            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "") >= lo]
+            got = []
+            for f in fl:
+                if time.time() > deadline:
+                    stopped = True
+                    break
+                x = F.read_filing(net, r["cik"], f["accn"])
+                if x:
+                    got.append(dict(f, rtype=x["rtype"], amend=x["amend"], rows=x["rows"], period=x["period"] or f["period"]))
+            row.update(listed=len(fl), read=len(got))
+            for p, b in F.books(got).items():           # a quarter comes from the first filer of the list that filed for it
+                merged.setdefault(p, b)
+        if merged:
+            for cu, nm, _v, _s in merged[max(merged)]["rows"]:
+                cusips.add(cu)
+                issuer.setdefault(cu, set()).add(nm)
+        per_inv[inv["key"]] = (merged, frows)
+    write_json(fpath, fcache)
+    cache = I.Cache(os.path.join(F.CACHE, "figi.jsonl"))
+    due, why = 0, None
+    if cusips:
+        tickers = I.ticker_map(net) or {}
+        key_ = bool(os.environ.get("OPENFIGI_API_KEY", "").strip())
+        try:
+            due = I.resolve_figi(sorted(cusips), cache, figi_post, tickers, today, deadline,
+                                 batch=(100, 0.25) if key_ else (10, 2.5), issuer={c: sorted(v) for c, v in issuer.items()})
+        except Exception as e:  # noqa: BLE001 - the look-ups end; what is cached is used
+            why = type(e).__name__
+    cmap = {}
+    for cu in cusips:
+        e = cache.get(cu) or {}
+        if I.matched(e) and e.get("ty") in STOCK_TYPES:
+            cmap[cu] = str(e["cik"])
+    scans = PN.months()
+    pan = PN.load(scans[-1]) if scans else {}
+    info = {str(c) for c in ((pan or {}).get("companies") or {})}
+    blk = assemble(cfg, per_inv, cmap, info, today)
+    blk["coverage"] = {"cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped}
+    st = {"block": blk, "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped}
+    return blk, st
+
+
+def status_lines(st):
+    """counts and public filer names only: no company, no ticker, no weight of a single position"""
+    b = st["block"]
+    L = ["## Holders of the roster (%s), quarter due %s" % (VERSION, b["quarter"])]
+    for inv in b["investors"]:
+        for f in inv["filers"]:
+            L.append("- filer %s: %s%s" % (f["name"], ("CIK %s, SEC name %s, filings listed %d, read %d" % (
+                f["cik"], f["sec_name"], f["listed"], f["read"])) if f["status"] == "resolved" else "UNRESOLVED",
+                (" (%s)" % f["why"]) if f.get("why") else ""))
+        L.append("  %s: %s" % (inv["key"], "no book read" if not inv["period"] else
+                               "newest book %s filed %s, positions %d, matched share %s, in the panel %d" % (
+                                   inv["period"], inv["filed"], inv["positions"], inv["matched_share"], inv["in_panel"])))
+    L.append("CUSIPs %d, matched to a company %d, look-ups still due %d%s%s" % (
+        st["cusips"], st["matched"], st["due"], (", look-ups ended by %s" % st["stop"]) if st.get("stop") else "",
+        ", THE TIME BUDGET ENDED BEFORE EVERY FILING WAS READ" if st.get("budget_ended") else ""))
+    L.append("investors with a book %d of %d; companies of the panel held by at least one %d" % (
+        sum(1 for i in b["investors"] if i["period"]), len(b["investors"]), len(b["companies"])))
+    return L
+
+
+def main(argv):
+    from desks.ids import openfigi_post
+    from desks.run import SecNet
+    budget = int(float(argv[argv.index("--budget") + 1]) * 60) if "--budget" in argv else 480
+    blk, st = run(SecNet(), openfigi_post, date.today().isoformat(), budget)
+    write_json(os.path.join(F.OUT, "holders.json.gz"), blk)
+    text = "\n".join(status_lines(st)) + "\n"
+    with open(os.path.join(F.OUT, "holders_status.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
