@@ -25,10 +25,10 @@ from qs.config import CACHE_DIR, ROOT
 from qs.extract import CompanyData
 from qs.pit import facts_as_of
 
-from . import base, kan, ver
+from . import base, kan, ver, verx
 
 VERSION = "screens-1.3.0"               # 1.3.0: sub-command feed (screens/feed.py, A22 item 8), replay marks for filings; 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
-SCREENS = [kan] + ver.load()            # the frozen recipes that run, in page order
+SCREENS = [kan] + ver.load() + verx.load()     # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 MARKS = {}                              # {screen key: {quarter-end scan: {cik: [house, failed rule ids, rank]}}}, set by
                                         # replay(): the engine's own marks, read by screens/filings.py (A22 item 7)
@@ -523,7 +523,7 @@ def status():
     """Counts only (no company): the text of branch screens-status."""
     pc = lambda v: "n/a" if v is None else "%+.1f%%" % (100 * v)   # noqa: E731
     rec = read_json(os.path.join(OUT, "record.json")) or {}
-    L = ["SCREEN SKIPPED - %s" % x for x in ver.SKIPPED]
+    L = ["SCREEN SKIPPED - %s" % x for x in ver.SKIPPED + verx.SKIPPED]
     for mod in SCREENS:
         out = read_json(os.path.join(OUT, "%s.json.gz" % mod.KEY))
         if not out:
@@ -539,7 +539,8 @@ def status():
         miss = {k: sum(1 for c in el if c.get(k) is None) for k in out.get("miss_keys") or []}
         for k, v in (out.get("diag") or {}).items():
             L.append("%s: %s" % (k.replace("_", " "), ", ".join("%s %s" % kv for kv in v.items()) if isinstance(v, dict) else v))
-        L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()),
+        L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()) + "; with every figure %d" % sum(
+                  1 for c in el if all(c.get(k) is not None for k in out.get("miss_keys") or [])),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
         for q in _quarters(out, rec.get(mod.KEY)):
             L.append("- %s -> %s%s: %d picks of %d eligible%s" % (

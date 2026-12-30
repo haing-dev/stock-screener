@@ -19,7 +19,7 @@ os.environ["Y10"] = "0.02"
 from qs.extract import CompanyData          # noqa: E402
 from qs.pit import facts_as_of              # noqa: E402
 from qs.portal import Sealer                # noqa: E402
-from screens import kan, run, site, ver     # noqa: E402
+from screens import kan, run, site, ver, verx     # noqa: E402
 
 SAMPLES = os.path.join(ROOT, "tests", "real_samples")
 SIC = {"msft": 7372, "aapl": 3571, "ma": 7389, "mco": 7320, "spgi": 7320, "fico": 7372, "adp": 7374, "cost": 5399,
@@ -263,10 +263,12 @@ import hashlib                                             # noqa: E402
 import subprocess                                          # noqa: E402
 SPEC = json.load(open(os.path.join(ROOT, "screens", "data", "verified.json"), encoding="utf-8"))
 CRITJ = json.load(open(os.path.join(ROOT, "screens", "data", "criteria.json"), encoding="utf-8"))
-for tool in ("make_spec.py", "make_text.py"):                  # the two files are exactly what their tables give
+SPECX = json.load(open(os.path.join(ROOT, "screens", "data", "verified_x.json"), encoding="utf-8"))
+for tool in ("make_spec.py", "make_text.py"):                  # the three files are exactly what their tables give
     assert subprocess.run([sys.executable, os.path.join(ROOT, "tools", "equity", "verified", tool)],
                           capture_output=True).returncode == 0, tool
 assert [x["key"] for x in SPEC["screens"]] == ["v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil"]
+assert [x["key"] for x in SPECX["screens"]] == ["v_blo", "v_grb"]
 ALLV = [ver.Screen(x) for x in SPEC["screens"]]
 for x, sc in zip(SPEC["screens"], ALLV):
     assert x["sha"] == ver.spec_hash(x) == sc.RECIPE_SHA and len(x["criteria"]) >= 3 and set(x["class"]) == {m for m, _ in x["criteria"]}
@@ -287,6 +289,11 @@ PIN_SPEC = {
              "v_hoh": "4955c0af980760b493523ff59a7c322c786944dce7066394900fa73ea323c490",
              "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
             }
+# 2026-12-30, reading round 3 (A22 items 2-3): two new screens, version 1, in screens/data/verified_x.json (screens/verx.py)
+PIN_SPEC_X = {
+             "v_blo": "877f01424aff3380d93b7f81f8478d67eca1ac706614ab0e4ce5d5ff92ea4cec",
+             "v_grb": "741cad765e081900060767731b06af70ddb870663a01011846805d3c2dff6211"
+            }
 PIN_V1 = {
              "v_nyg": "63e72fdf825c89951d2597971aa87ff3275a1745b491023c06fe79d8a2835bf8",
              "v_rob": "313e149e6aad1e50a294572ea1074b873ae8720d8bfa7cf2cb703447ef39c3bf",
@@ -295,10 +302,13 @@ PIN_V1 = {
             }
 PIN_CODE = {
              "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
+             # verx-live-1.0.0 (2026-12-30, A22): the forms roe, lev and sp (spec 10a) beside the pinned ver.py
+             "screens/verx.py": "feb19101bff0abbbba3e1d709ea25501f1a9a916b38fead5ef0547c62f919ea2",
              "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
              "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
             }
 assert {x["key"]: x["sha"] for x in SPEC["screens"]} == PIN_SPEC
+assert {x["key"]: x["sha"] for x in SPECX["screens"]} == PIN_SPEC_X
 for x in SPEC["screens"]:                                  # a second version names the first: its hash, date and criteria
     if x["key"] in PIN_V1:
         e1 = x["earlier"][0]
@@ -341,7 +351,7 @@ assert [g.KEY for g in got] == ["v_rob"] and len(ver.SKIPPED) == 1 and ver.SKIPP
 ver.load()
 assert ver.SKIPPED == []
 live_keys = [x["key"] for x in SPEC["screens"] if x["live"]]
-assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys and not SPEC["screens"][5]["live"]     # Pilecki: no public data
+assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys + ["v_blo", "v_grb"] and not SPEC["screens"][5]["live"]     # Pilecki: no public data
 bad = dict(SPEC["screens"][0], criteria=SPEC["screens"][0]["criteria"][:-1])
 try:
     ver.Screen(bad)
@@ -551,11 +561,405 @@ r0 = run.base_rows({"1": {"tk": "A", "nm": "A", "sic": "7372", "sym": "A", "px":
                    {"A": 110.0, "B": 120.0})
 assert abs(r0[0]["dd"] - 0.0) < 1e-12 and abs(r0[1]["dd"] - (0.8 * 1.1 - 1)) < 1e-12       # a later close moves the fall too
 stv = run.status()
-assert "## v_test" in stv and "sectors: " in stv and "portfolio: 2" in stv and not any(t in stv for t in ("MSFT", "Mastercard", "VEEV"))
+assert "## v_test" in stv and "sectors: " in stv and "portfolio: 2" in stv and "; with every figure " in stv and not any(t in stv for t in ("MSFT", "Mastercard", "VEEV"))
 CR = json.load(open(os.path.join(run.DATA, "criteria.json"), encoding="utf-8"))
 ver.MIN_SECTOR, ver.Screen.PORTFOLIO_N, run.SCREENS, PN.load = _ms, _pn, _sc, _pf
 print("engine with a says-and-does screen: picks, the first two held in the replay, the whole list sealed, the frozen "
       "screen unchanged, status without names: OK")
+
+# ---------------------------------------------------------------------------------- 4c. reading round 3 (A22, 2026-12-30)
+# (a) the desk system's pin holds: screens/ver.py is the engine ver-live-1.1.0 with its eighteen forms, byte for byte the
+# file registered under "uses" in desks/registry.json (SYSTEM_REGISTRATION_v1 20.1, 20.9); the new forms are in verx.py
+from desks import figures as DF                                                   # noqa: E402
+DF.check_engine()                                                                 # raises on a changed engine
+_REG = json.load(open(os.path.join(ROOT, "desks", "registry.json"), encoding="utf-8"))
+_uses = {e["uses"]["screens/ver.py"] for e in _REG["entries"] if (e.get("uses") or {}).get("screens/ver.py")}
+with open(os.path.join(ROOT, "screens", "ver.py"), "rb") as f:
+    _vsha = hashlib.sha256(f.read()).hexdigest()
+assert len(_uses) == 1 and _vsha in _uses and _vsha == PIN_CODE["screens/ver.py"], "screens/ver.py is not the registered file"
+assert ver.ENGINE == "ver-live-1.1.0" and len(ver.MEAS) == 18 and not {"roe", "lev", "sp"} & set(ver.MEAS)
+assert verx.ENGINE == "verx-live-1.0.0" and set(verx.MEAS) == set(ver.MEAS) | {"roe", "lev", "sp"}
+assert all(verx.MEAS[k] == ver.MEAS[k] for k in ver.MEAS) and verx.ACCOUNT_KEYS[:len(ver.ACCOUNT_KEYS)] == ver.ACCOUNT_KEYS
+assert [g.KEY for g in ver.load()] == live_keys and ver.SKIPPED == []                  # ver never reads the new specs
+# (b) one rule for every says-and-does screen: verx.Screen runs ver.Screen's own code objects (only names differ)
+for _n in ("__init__", "measures", "screen", "cells", "sentences"):
+    assert getattr(verx.Screen, _n).__code__ is getattr(ver.Screen, _n).__code__, _n
+for _n in ("exclusion", "sector_fail", "fields"):
+    assert getattr(verx.Screen, _n) is getattr(ver.Screen, _n), _n
+assert verx.fmt.__code__ is ver.fmt.__code__ and verx.load.__code__ is ver.load.__code__ and verx.value_of is not ver.value_of
+for sp_ in SPEC["screens"]:                                      # a screen of ver's forms: same hash through both classes
+    assert verx.Screen(sp_, need_sha=True).RECIPE_SHA == ver.Screen(sp_, need_sha=True).RECIPE_SHA == sp_["sha"]
+# (c) old against new: the figures of ver (18 account keys, 18 measures) on every real sample at four dates, through
+# ver and through verx, are those the code of 1.1.0 gave before this build (digest taken at commit 13b48f18); the lists
+# of the six earlier screens through ver.Screen are as before; and through verx.Screen the lists and every cell and
+# sentence are the same as through ver.Screen
+OLD_KEYS = ("op_t", "ni_t", "fcf_t", "rev_t", "equity", "nd", "roc", "fcfm", "gr3", "g02", "dopm", "s01", "s02",
+            "c01", "c04q", "b01", "sg", "opm")
+OLD_MEAS = ("ey", "fcfy", "ep", "bp", "roc", "fcfm", "gr3", "sg", "opm", "g02", "dopm", "s01", "s02", "c01", "c04q",
+            "b01", "p03", "size")
+PIN_EQUIV = ("27867a79ed8da670d09cf59ca544a3ad226fb5429f087114ca0041284bdd91d4",       # figures
+             "a8517d7bfbef49d5bb0a6ee668d42daa3d18894b00408c8d91160f8ff0e94a6a")       # lists of the six earlier screens
+_names = sorted(f.split("_companyfacts")[0] for f in os.listdir(SAMPLES) if f.endswith("_companyfacts_subset.json.gz"))
+_subs = {nm: json.load(gzip.open(os.path.join(SAMPLES, nm + "_companyfacts_subset.json.gz"), "rt")) for nm in _names}
+erows, xrows, efigs, xfigs = [], [], [], []
+for d in ("2021-03-01", "2023-06-30", "2025-03-31", "2026-12-09"):
+    for i, nm in enumerate(_names):
+        cdx = CompanyData(facts_as_of(_subs[nm], d))
+        m, mx = ver.account_measures(cdx, d), verx.account_measures(cdx, d)
+        mc = 1e9 * (3 + (int(hashlib.sha256(nm.encode()).hexdigest()[:6], 16) % 400))
+        r = {"cik": "%s|%s" % (d, nm), "sic": 7372, "mc": mc, "dd": -0.003 * i, "m": m}
+        rx = dict(r, m=mx)
+        efigs.append([r["cik"], [m.get(k) for k in OLD_KEYS], [ver.value_of(c, r) for c in OLD_MEAS], m["notes"]])
+        xfigs.append([r["cik"], [mx.get(k) for k in OLD_KEYS], [verx.value_of(c, rx) for c in OLD_MEAS], mx["notes"]])
+        erows.append(r)
+        xrows.append(rx)
+escs = [ver.Screen(x, need_sha=True) for x in SPEC["screens"]]
+xscs = [verx.Screen(x, need_sha=True) for x in SPEC["screens"]]
+_ms = ver.MIN_SECTOR
+ver.MIN_SECTOR = 3                                               # verx reads ver's constants at the time of the call
+elists, xlists = [], []
+for sc, sx in zip(escs, xscs):
+    for S_, src, dst in ((sc, erows, elists), (sx, xrows, xlists)):
+        rr = [dict(r) for r in src]
+        S_.screen(rr, {})
+        dst.append([S_.KEY, S_.RECIPE_SHA, [[r["cik"], r["pass"], r["rank"], r["fails"], None if r["q"] is None else round(r["q"], 12)]
+                                            for r in rr], [S_.cells(r, {}) + S_.sentences(r, {}) for r in rr]])
+ver.MIN_SECTOR = _ms
+assert len(erows) == 152 and len(elists) == 6 and sum(1 for l in elists for x in l[2] if x[1]) > 0
+assert hashlib.sha256(json.dumps(efigs, sort_keys=True, default=repr).encode()).hexdigest() == PIN_EQUIV[0], "an existing figure changed"
+assert hashlib.sha256(json.dumps([l[:3] for l in elists], sort_keys=True).encode()).hexdigest() == PIN_EQUIV[1], "an existing list changed"
+assert xfigs == efigs and xlists == elists, "verx.Screen differs from ver.Screen on a screen of ver's forms"
+# (d) the three new forms on real filings: roe = net income (12 months) / equity, lev = net debt / total assets,
+# sp = sales (12 months) / (market value + net debt); total assets as filed at the latest balance sheet
+n_roe = n_lev = n_sp = 0
+for r in xrows:
+    m = r["m"]
+    if m["ni_t"] is not None and m["equity"] is not None and m["equity"] > 0:
+        assert abs(m["roe"] - m["ni_t"] / m["equity"]) < 1e-12
+        n_roe += 1
+    else:
+        assert m["roe"] is None, r["cik"]
+    if m["nd"] is not None and m["assets"] is not None and m["assets"] > 0:
+        assert abs(m["lev"] - m["nd"] / m["assets"]) < 1e-12, r["cik"]
+        n_lev += 1
+    else:
+        assert m["lev"] is None, r["cik"]
+    sp_ = verx.value_of("sp", r)
+    if m["rev_t"] is not None and m["nd"] is not None and r["mc"] + m["nd"] > 0:
+        assert abs(sp_ - m["rev_t"] / (r["mc"] + m["nd"])) < 1e-12
+        n_sp += 1
+    else:
+        assert sp_ is None
+    if m["stale"] or m["fy"] is None:
+        assert m["assets"] is None and m["roe"] is None and m["lev"] is None
+assert n_roe >= 60 and n_lev >= 60 and n_sp >= 60, (n_roe, n_lev, n_sp)
+_cdl = CompanyData(facts_as_of(FACTS[CIK["lrcx"]], "2026-12-09"))
+xl = verx.account_measures(_cdl, "2026-12-09")
+assert xl["assets"] == _cdl.bs_at("assets", _cdl.latest_bs_date()).val and xl["assets"] > xl["equity"] > 0
+assert 0.2 < xl["roe"] < 1.0 and -0.5 < xl["lev"] < 0, (xl["roe"], xl["lev"])
+assert all(verx.account_measures(run.base.NoData(), "2026-12-09")[k] is None for k in verx.ACCOUNT_KEYS)
+
+
+# (e) every missing-value rule of section 10a, and the edges, on a stand-in company (the accounts side alone)
+class _P:
+    def __init__(self, v):
+        self.val = v
+
+
+class FakeCD:
+    share_ratios = {}
+
+    def __init__(self, ttm_, bs):
+        self.t, self.b = ttm_, bs
+
+    def ttm(self, c):
+        return _P(self.t[c]) if self.t.get(c) is not None else None
+
+    def bs_at(self, c, at):
+        return _P(self.b[c]) if self.b.get(c) is not None else None
+
+    def latest_bs_date(self):
+        return "2026-09-30" if self.b else None
+
+    def get(self, c, y):
+        return None
+
+
+_km, _ko = ver.kan.measures, ver.kan._opm
+ver.kan.measures = lambda cd, asof: {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": [], "loss": 0,
+                                     "g_eps": None, "capex": None}
+ver.kan._opm = lambda cd, y: (None, None)
+
+
+def fm(ttm_=None, **bs):
+    t_ = {"revenue": 1000.0, "operating_income": 200.0, "net_income": 100.0}
+    t_.update(ttm_ or {})
+    b = {"equity": 500.0, "assets": 2000.0, "cash": 100.0, "debt_combined": 400.0}
+    b.update(bs)
+    return verx.account_measures(FakeCD({k: v for k, v in t_.items() if v is not None},
+                                        {k: v for k, v in b.items() if v is not None}), "2026-12-09")
+
+
+spr = lambda m, mc: verx.value_of("sp", {"m": m, "mc": mc})                                                    # noqa: E731
+eyr = lambda m, mc: verx.value_of("ey", {"m": m, "mc": mc})                                                    # noqa: E731
+f0 = fm()
+assert f0["nd"] == 300.0 and f0["assets"] == 2000.0 and abs(f0["roe"] - 0.2) < 1e-12 and abs(f0["lev"] - 0.15) < 1e-12
+assert fm(equity=0.0)["roe"] is None and fm(equity=-50.0)["roe"] is None and fm(equity=None)["roe"] is None   # equity <= 0
+assert fm({"net_income": None})["roe"] is None and abs(fm({"net_income": -40.0})["roe"] + 0.08) < 1e-12        # a loss counts
+assert fm(assets=None)["lev"] is None and fm(assets=0.0)["lev"] is None and fm(assets=-5.0)["lev"] is None     # no assets
+assert fm(cash=None, debt_combined=None)["lev"] is None and fm(cash=None, debt_combined=None)["nd"] is None    # no net debt
+assert abs(fm(cash=900.0)["lev"] + 0.25) < 1e-12                                                               # net cash: below 0
+assert abs(fm(debt_combined=None)["lev"] + 0.05) < 1e-12 and "no debt found" in fm(debt_combined=None)["notes"][0]  # as in ey
+assert fm(assets=None)["roe"] == 0.2 and fm(equity=None)["lev"] == 0.15                                        # each on its own
+assert abs(fm({"net_income": -600.0})["roe"] + 1.2) < 1e-12                       # a loss larger than equity: -1.2, not missing
+
+
+class DatedCD(FakeCD):
+    """balance sheets at two dates: the latest (2026-09-30) and an older one (2026-06-30) that has total assets"""
+
+    def __init__(self, ttm_, latest, older):
+        FakeCD.__init__(self, ttm_, latest)
+        self.old = older
+
+    def bs_at(self, c, at):
+        src = self.b if at == "2026-09-30" else self.old if at == "2026-06-30" else {}
+        return _P(src[c]) if src.get(c) is not None else None
+
+    def latest_bs_date(self):
+        return "2026-09-30"
+
+    def latest_instant(self, c):
+        for at in ("2026-09-30", "2026-06-30"):
+            p_ = self.bs_at(c, at)
+            if p_ is not None and p_.val:
+                return p_
+        return None
+
+
+_tt = {"revenue": 1000.0, "operating_income": 200.0, "net_income": 100.0}
+_old = {"equity": 450.0, "assets": 1900.0, "cash": 50.0, "debt_combined": 300.0}
+for _a in (None, 0.0):                    # total assets missing / zero at the latest balance sheet: lev missing,
+    _lat = {k: v for k, v in {"equity": 500.0, "assets": _a, "cash": 100.0, "debt_combined": 400.0}.items() if v is not None}
+    _dm = verx.account_measures(DatedCD(_tt, _lat, _old), "2026-12-09")      # although the older one has a figure
+    assert _dm["lev"] is None and _dm["assets"] == _a and _dm["nd"] == 300.0 and abs(_dm["roe"] - 0.2) < 1e-12, _dm
+_dm = verx.account_measures(DatedCD(_tt, {"equity": 500.0, "assets": 2000.0, "cash": 100.0, "debt_combined": 400.0}, _old), "2026-12-09")
+assert _dm["assets"] == 2000.0 and abs(_dm["lev"] - 0.15) < 1e-12
+assert abs(spr(f0, 700.0) - 1.0) < 1e-12 and abs(spr(fm(cash=500.0), 1100.0) - 1.0) < 1e-12
+assert spr(fm(cash=1000.0), 600.0) is None and spr(fm(cash=1000.0), 500.0) is None                              # sum <= 0
+assert abs(spr(fm(cash=1000.0), 600.5) - 2000.0) < 1e-6                                                     # just above 0
+assert spr(fm({"revenue": None}), 700.0) is None and spr(fm(cash=None, debt_combined=None), 700.0) is None
+assert spr(f0, None) is None and spr(f0, 0) is None
+assert spr(fm({"revenue": 0.0}), 700.0) == 0.0 and abs(spr(fm({"revenue": -70.0}), 700.0) + 0.07) < 1e-12        # 0, negative
+# ey (old engine): a sum of market value and net debt of exactly zero is missing, just above it is not
+assert eyr(fm(cash=1000.0), 600.0) is None and eyr(fm(cash=1000.0), 600.0 + 1e-6) is not None
+assert verx.value_of("roe", {"m": f0, "mc": 1.0}) == f0["roe"] and verx.value_of("lev", {"m": f0, "mc": 1.0}) == f0["lev"]
+ver.kan.measures, ver.kan._opm = _km, _ko
+# units a user sees: roe and lev in per cent, sp as a multiple, the sign of a negative figure kept
+assert all(verx.fmt(c, None) == "n/a" for c in ("roe", "lev", "sp"))
+assert verx.fmt("sp", 1.5) == "1.50x" and verx.fmt("sp", -0.07) == "\u22120.07x" and verx.fmt("roe", 0.2) == "20.0%"
+assert verx.fmt("roe", -0.08) == "\u22128.0%" and verx.fmt("lev", -0.25) == "\u221225.0%" and verx.fmt("lev", 0.15) == "15.0%"
+assert verx.fmt("ey", 0.05) == ver.fmt("ey", 0.05) and verx.fmt("c04q", 0.97) == ver.fmt("c04q", 0.97)
+
+# (f) the two new screens: criteria, sides and classes as registered (A22 item 3), version 1 of 2026-12-30, no
+# sector rule, live, after the six earlier ones; one page text per rule, in order; the texts as briefed (pinned)
+REG = {"v_blo": ("Chris Bloomstran", "Semper Augustus",
+                 [("ep", "+", "B"), ("bp", "+", "B"), ("sp", "+", "B"), ("roe", "+", "B"), ("lev", "-", "B"), ("c04q", "-", "B")]),
+       "v_grb": ("Joel Greenblatt", "Gotham",
+                 [("ey", "+", "A"), ("fcfy", "+", "B"), ("ep", "+", "B"), ("roe", "+", "A"), ("roc", "+", "A"),
+                  ("lev", "-", "A"), ("c04q", "-", "A")])}
+XS = {}
+for k, (inv, firm, crit) in REG.items():
+    x = [s for s in SPECX["screens"] if s["key"] == k][0]
+    assert (x["investor"], x["firm"], x["v"], x["frozen"], x["live"], x["sector"]) == (inv, firm, 1, "2026-12-30", True, None)
+    assert x["criteria"] == [[m, d] for m, d, _c in crit] and x["class"] == {m: c for m, _d, c in crit}, k
+    assert x["sha"] == ver.spec_hash(x) and "earlier" not in x
+    XS[k] = sc = verx.Screen(x, need_sha=True)
+    assert sc.RULES == [m for m, _d, _c in crit] and sc.VERSION == "verx-live-1.0.0" and sc.FIRST_FORMATION == "2026-12-31"
+    e = CRITJ["screens"][k]
+    assert [r["id"] for r in e["rules"]] == sc.RULES and e["frozen"] == "2026-12-30" and "30 December 2026" in e["labels"][1]
+    assert e["first_formation"] == "2026-12-31" and "pending" not in e and len(e["labels"]) == 2 and e["sub"] == "says and does"
+    for r in e["rules"]:
+        assert r["src"] == {"A": "He said it by 2016; his purchases from 2018 on show it",
+                            "B": "He says it; his purchases of 2010-2025 show it"}[x["class"][r["id"]]], (k, r["id"])
+    try:
+        ver.Screen(x)
+        raise AssertionError("ver.Screen must not take a measure it has no form for")
+    except ValueError:
+        pass
+assert CRITJ["order"][-3:] == ["v_blo", "v_grb", "v_pil"] and [m.KEY for m in run.SCREENS][-2:] == ["v_blo", "v_grb"]
+assert [g.KEY for g in verx.load()] == ["v_blo", "v_grb"] and verx.SKIPPED == []
+assert [r["title"] for r in CRITJ["screens"]["v_blo"]["rules"]][2:5] == ["Cheap on sales", "Earns well on its equity",
+                                                                          "Less debt against its assets"]
+PIN_TEXT = "6076be81503733b59b85d03b4dc0017ba3750080daa296bb7442524a1a1b28c7"
+assert hashlib.sha256(json.dumps([CRITJ["screens"]["v_blo"], CRITJ["screens"]["v_grb"]], sort_keys=True).encode()
+                      ).hexdigest() == PIN_TEXT, "the page texts of v_blo / v_grb changed"
+# (g) both screens on planted rows: places inside the sector, the stated side of each rule, a missing figure fails;
+# every cell and sentence a user sees, for every rule of both screens (unit, sign, place rounded and not inverted)
+SB, SG = XS["v_blo"], XS["v_grb"]
+_ms = ver.MIN_SECTOR
+ver.MIN_SECTOR = 3
+
+
+def nrow(i, **kw):
+    m = {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": []}
+    m.update({k: None for k in verx.ACCOUNT_KEYS})
+    # company i: cheaper, more profitable, less indebted and buying back more as i rises
+    m.update(op_t=10.0 * (1 + i), ni_t=8.0 * (1 + i), fcf_t=6.0 * (1 + i), rev_t=50.0 * (1 + i), equity=500.0 + 10 * i,
+             nd=100.0 - 10 * i, roc=0.05 + 0.01 * i, c04q=1.1 - 0.01 * i, assets=2000.0)
+    m["roe"], m["lev"] = m["ni_t"] / m["equity"], m["nd"] / m["assets"]
+    m.update(kw)
+    return {"cik": str(7000 + i), "tk": "N%d" % i, "nm": "New %d" % i, "sic": 3561, "mc": 1000.0, "px": 30.0, "dd": -0.1, "m": m}
+
+
+nr = [nrow(i) for i in range(20)]
+nr[19]["m"]["lev"] = None                      # the best company: total assets missing -> lev missing -> fails
+nr[18]["m"]["roe"] = None                      # equity not positive -> roe missing -> fails
+nr[17]["m"]["nd"] = 5000.0                     # far more net debt: sp and lev on the wrong side, ey too
+nr[17]["m"]["lev"] = 2.5
+nb = {r["tk"]: r for r in nr}
+SB.screen(nr, {})
+assert nb["N19"]["fails"] == ["lev"] and nb["N18"]["fails"] == ["roe"] and "sp" in nb["N17"]["fails"] and "lev" in nb["N17"]["fails"]
+assert nb["N16"]["pass"] and not nb["N3"]["pass"] and set(nb["N3"]["fails"]) == set(SB.RULES)
+assert nb["N16"]["place"]["sp"] > 0.5 and nb["N16"]["place"]["lev"] < 0.5
+SG.screen(nr, {})
+assert nb["N19"]["fails"] == ["lev"] and nb["N18"]["fails"] == ["roe"] and "ey" in nb["N17"]["fails"] and nb["N16"]["pass"]
+psg = sorted((r for r in nr if r["pass"]), key=lambda r: r["rank"])
+assert [r["tk"] for r in psg][:1] == ["N16"] and all(a["q"] >= b["q"] for a, b in zip(psg, psg[1:]))
+
+
+def _cr(i, roe, lev, sp_rev, sh):
+    """a row whose figures are set so that each place is known: 7 companies, places k/6"""
+    m = {"fy": 2025, "fy_end": "2025-12-31", "stale": False, "notes": []}
+    m.update({k: None for k in verx.ACCOUNT_KEYS})
+    m.update(op_t=20.0 * i - 30, ni_t=10.0 * i - 25, fcf_t=5.0 * i, rev_t=sp_rev, equity=100.0 + i, nd=0.0, roc=0.1 * i,
+             c04q=sh, assets=1000.0, roe=roe, lev=lev)
+    return {"cik": str(8000 + i), "tk": "C%d" % i, "nm": "Cell %d" % i, "sic": 3561, "mc": 100.0, "px": 10.0, "dd": 0.0, "m": m}
+
+
+# company C4 is 5th of 7 on every rising figure (place 4/6 = 0.667: shown 67, not 66), and lev -0.30 is 2nd lowest
+cr = [_cr(i, -0.05 + 0.05 * i, -0.4 + 0.15 * (6 - i) if i != 4 else -0.30, -7.0 + 7.0 * i, 1.03 - 0.01 * i) for i in range(7)]
+cb = {r["tk"]: r for r in cr}
+for S_, key in ((SB, "v_blo"), (SG, "v_grb")):
+    S_.screen(cr, {})
+    c4 = cb["C4"]
+    row = run.company_row(c4, S_, {"med": {}})
+    assert len(row["v"]) == len(S_.RULES) == len(row["d"]) and row["f"] == "".join("1" if c4["f"][k] else "0" for k in S_.RULES)
+    # R6: every cell and sentence written out as text (company C4: net profit 15, book 104, sales 21, market value 100,
+    # net debt 0, operating earnings 50, free cash 20, return on capital 40%, net debt / assets -30%, share count 0.99)
+    S_TXT = {
+        "ep": ("15.0% (67)", "Net profit against market value: 15.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "bp": ("1.04x (67)", "Book value against market value: 1.04x, higher than 67% of industrials companies. He looks for a high figure."),
+        "sp": ("0.21x (67)", "Sales against the whole value of the company: 0.21x, higher than 67% of industrials companies. He looks for a high figure."),
+        "roe": ("15.0% (67)", "Net profit against shareholders' equity: 15.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "lev": ("\u221230.0% (17)", "Net debt against total assets: \u221230.0%, higher than 17% of industrials companies. He looks for a low figure."),
+        "c04q": ("\u22121.0% (33)", "Share count against three years ago: \u22121.0%, higher than 33% of industrials companies. He looks for a low figure."),
+        "ey": ("50.0% (67)", "Operating earnings against the whole value of the company: 50.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "fcfy": ("20.0% (67)", "Free cash flow against market value: 20.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "roc": ("40.0% (67)", "Operating earnings against the capital at work: 40.0%, higher than 67% of industrials companies. He looks for a high figure."),
+    }
+    assert row["v"] == [S_TXT[r_][0] for r_ in S_.RULES], (key, row["v"])
+    assert row["d"] == [S_TXT[r_][1] for r_ in S_.RULES], (key, row["d"])
+    assert row["f"] == {"v_blo": "111111", "v_grb": "1111111"}[key], row["f"]
+    if key == "v_blo":
+        neg = run.company_row(cb["C0"], S_, {"med": {}})          # negative sales: a negative multiple, sign kept
+        assert neg["v"][2] == "\u22120.07x (0)" and neg["v"][3] == "\u22125.0% (0)", neg["v"]
+    gone = dict(c4, val=dict(c4["val"], roe=None), place={k: v for k, v in c4["place"].items() if k != "roe"})
+    g_ = run.company_row(gone, S_, {"med": {}})
+    j = S_.RULES.index("roe")
+    assert g_["v"][j] == "n/a" and g_["d"][j] == "Net profit against shareholders' equity cannot be measured from its filings."
+ver.MIN_SECTOR = _ms
+print("reading round 3 (a-g): desk pin of screens/ver.py holds, verx runs ver's own screen code (same lists, cells and "
+      "hashes on 152 company-dates), roe / lev / sp on real filings (%d / %d / %d measured), every missing-value rule, "
+      "v_blo and v_grb as registered, every cell and sentence: OK" % (n_roe, n_lev, n_sp))
+
+# (h) the old engine at its edges (tests only): the sector floor, ties, LIVE_FROM, the record's cut-off day
+_fl = [vrow(900 + i, 3561, 1e8 * (i + 1), 1.0, -0.1, 1e10) for i in range(ver.MIN_SECTOR)]
+FL = ver.Screen({"key": "t_floor", "criteria": [["fcfy", "+"], ["size", "+"], ["p03", "-"]]})
+FL.screen(_fl, {})
+assert all("fcfy" in r["place"] for r in _fl)                                   # exactly MIN_SECTOR figures: ranked
+_fl[0]["m"]["fcf_t"] = None
+FL.screen(_fl, {})
+assert all("fcfy" not in r["place"] for r in _fl) and all("size" in r["place"] for r in _fl)   # one fewer: no place
+_tie = [vrow(950 + i, 3561, 1e8 * (i + 1), 1.0, -0.1, 1e10) for i in range(10)]
+_tie[8]["cik"], _tie[9]["cik"] = "1000", "900"                                   # same q: the order of the cik as text
+_tie[9]["m"]["fcf_t"] = _tie[8]["m"]["fcf_t"]
+TI = ver.Screen({"key": "t_tie", "criteria": [["fcfy", "+"]]})
+TI.screen(_tie, {})
+assert _tie[8]["q"] == _tie[9]["q"] and _tie[8]["rank"] == 1 and _tie[9]["rank"] == 2, (_tie[8]["rank"], _tie[9]["rank"])
+assert ver.LIVE_FROM == "2026-12-24" == verx.Screen.LIVE_FROM and ver.FIRST_FORMATION == "2026-12-31"
+assert list(ov["replay"]["lists"]) == ["2026-12-31"] and [x["live"] for x in vq] == [False] * (len(vq) - 1) + [True]
+_cut = {"recipe": "cut_v1", "recipe_sha": "c" * 64, "asof": "2027-01-05", "scan": "2026-12-31", "engine": "x", "y10": 0.04,
+        "first_formation": "2026-12-31", "companies": [], "held": None,
+        "replay": {"lists": {d_: {"y10": 0.04, "picks": [{"c": "1", "t": "A", "px": 1.0, "rank": 1}]}
+                             for d_ in ("2026-09-30", "2026-12-23", "2026-12-24", "2026-12-31")}}}
+_rc = run.record({"cut": _cut}, "pw-one", os.path.join(tmp, "rec_cut"))["cut"]
+assert [f_["scan"] for f_ in _rc["formations"]] == ["2026-12-24", "2026-12-31"], _rc["formations"]
+# (i) one record and replay pass of both new screens with the real engine, on the test panel (one sector, so that
+# places exist), beside the frozen screen; and the status line's count "with every figure"
+_ms, _sc = ver.MIN_SECTOR, list(run.SCREENS)
+ver.MIN_SECTOR = 3
+run.SCREENS = [kan, SB, SG]
+PN.load = panel_dd
+ox = run.picks(today="2027-01-05")
+assert list(ox) == ["kan", "v_blo", "v_grb"] and ox["kan"]["n_pass"] == out2["n_pass"]
+for k in ("v_blo", "v_grb"):
+    o = ox[k]
+    assert o["engine"] == "verx-live-1.0.0" and o["rules"] == XS[k].RULES and o["recipe_sha"] == PIN_SPEC_X[k]
+    assert o["n_eligible"] == len(CIK) and sum(1 for c in o["companies"] if c["rank"]) == o["n_pass"]
+    assert any(c.get("roe") is not None for c in o["companies"]) and any(c.get("lev") is not None for c in o["companies"])
+    qx = o["replay"]["quarters"]
+    assert qx[-1]["from"] == "2026-12-31" and qx[-1]["live"] and list(o["replay"]["lists"]) == ["2026-12-31"]
+rx_ = run.record(ox, "pw-one", os.path.join(tmp, "rec_x"))
+for k in ("v_blo", "v_grb"):
+    assert rx_[k]["formations"] == [{"scan": "2026-12-31", "sealed": "2027-01-05",
+                                     "n": len(ox[k]["replay"]["lists"]["2026-12-31"]["picks"])}] and len(rx_[k]["snapshots"]) == 1
+run.write_json(os.path.join(run.OUT, "record.json"), rx_)
+stx = run.status()
+assert "## v_blo (verx-live-1.0.0, recipe says_and_does_v_blo_v1)" in stx and "## v_grb (verx-live-1.0.0" in stx
+assert not any(t_ in stx for t_ in ("MSFT", "Mastercard", "VEEV"))
+os.remove(os.path.join(run.OUT, "record.json"))
+# "with every figure" on an invented output where "any figure" and "every figure" differ
+_inv = {"engine": "x", "recipe": "r", "scan": "2026-11-30", "price_day": "2026-11-30", "asof": "2026-12-01", "y10": 0.04,
+        "y10_day": "2026-11-30", "n_universe": 4, "n_eligible": 4, "n_pass": 0, "rule_pass": {}, "medians": {},
+        "miss_keys": ["a", "b"], "replay": {"quarters": []},
+        "companies": [{"house": False, "a": 1.0, "b": 2.0}, {"house": False, "a": 1.0, "b": None},
+                      {"house": False, "a": None, "b": None}, {"house": False, "a": None, "b": 3.0},
+                      {"house": True, "a": 1.0, "b": 1.0}]}
+_m1 = types.SimpleNamespace(KEY="inv")
+run.SCREENS = [_m1]
+run.write_json(os.path.join(run.OUT, "inv.json.gz"), _inv)
+_st = run.status()
+assert "not measurable among the eligible: a 2, b 2; with every figure 1" in _st, _st[-300:]
+os.remove(os.path.join(run.OUT, "inv.json.gz"))
+ver.MIN_SECTOR, run.SCREENS, PN.load = _ms, _sc, _pf
+# at start-up ([kan] + ver.load() + verx.load()) a spec skipped in either file shows exactly once in the status, and
+# loading one file never clears the other's list: two lists, two objects
+assert ver.SKIPPED is not verx.SKIPPED
+_badv = os.path.join(tempfile.mkdtemp(), "verified.json")
+with open(_badv, "w") as f:
+    json.dump({"screens": [dict(SPEC["screens"][1], criteria=SPEC["screens"][1]["criteria"][:-1]), SPEC["screens"][0]]}, f)
+_badx2 = os.path.join(tempfile.mkdtemp(), "verified_x.json")
+with open(_badx2, "w") as f:
+    json.dump({"screens": [SPECX["screens"][0], dict(SPECX["screens"][1], criteria=SPECX["screens"][1]["criteria"][:-1])]}, f)
+run.SCREENS = [kan] + ver.load(_badv) + verx.load(_badx2)
+assert [m.KEY for m in run.SCREENS] == ["kan", "v_nyg", "v_blo"] and len(ver.SKIPPED) == 1 and len(verx.SKIPPED) == 1
+_st2 = run.status()
+assert _st2.count("SCREEN SKIPPED - v_rob") == 1 and _st2.count("SCREEN SKIPPED - v_grb") == 1 and _st2.count("SCREEN SKIPPED") == 2
+verx.load()                                                    # the other file's list stays as it was
+assert len(ver.SKIPPED) == 1 and ver.SKIPPED[0].startswith("v_rob") and verx.SKIPPED == []
+ver.load()
+assert ver.SKIPPED == [] and verx.SKIPPED == []
+_badx = os.path.join(tempfile.mkdtemp(), "verified_x.json")          # a bad spec of verx's file: skipped, shown
+with open(_badx, "w") as f:
+    json.dump({"screens": [dict(SPECX["screens"][0], criteria=SPECX["screens"][0]["criteria"][:-1]), SPECX["screens"][1]]}, f)
+assert [g.KEY for g in verx.load(_badx)] == ["v_grb"] and verx.SKIPPED[0].startswith("v_blo")
+run.SCREENS = []
+assert "SCREEN SKIPPED - v_blo" in run.status()
+verx.load()
+run.SCREENS = _sc
+assert verx.SKIPPED == []
+print("old engine at its edges (sector floor, ties, LIVE_FROM, record cut-off day, ey at zero) and both new screens "
+      "through picks, replay, record and status: OK")
 
 # ---------------------------------------------------------------------------------- 5. preview site (optional)
 if "--demo" in sys.argv:

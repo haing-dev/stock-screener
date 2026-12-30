@@ -227,3 +227,21 @@ changes none of these, so the rule name stays, the hash of a screen with unchang
 version shown in every snapshot becomes `ver-live-1.1.0` (the test pin of the engine file is updated and the change
 logged). Before the new code is used, the sixteen existing figures are compared, old code against new, on the test
 companies: they must be identical.
+
+As built (2026-12-30, reading round 3, A22): the forms of `roe`, `lev` and `sp`, needed by the screens `v_blo` and
+`v_grb`, are NOT in `screens/ver.py`. The desk system pins that file as the engine `ver-live-1.1.0` with exactly its
+eighteen forms (SYSTEM_REGISTRATION_v1 20.1 and 20.9; `desks/figures.py` `check_engine` and the sha256 under "uses" in
+`desks/registry.json`), so it stays byte for byte as it was. The three forms live in `screens/verx.py` (engine
+`verx-live-1.0.0`), which calls `ver.account_measures` and `ver.value_of` for every other figure and runs `ver.Screen`'s
+own code for the screen rule, so places, the pass rule, the match score, the first 20 and the hash under the rule name
+`ver-live-1.0.0` are the same for every says-and-does screen; the specs of the two screens are in
+`screens/data/verified_x.json`. Total assets is the concept `assets` of the company store, as filed at the latest
+balance sheet; no older balance sheet stands in for it. Every missing rule as built (a missing figure fails the
+criterion, section 7): all three are missing when the accounts are stale or cannot be read (as every form of
+`ver.py`); `roe` is missing without net income of the last 12 months or without equity above zero at the latest
+balance sheet (a loss, even one larger than equity, gives a negative `roe`); `lev` is missing without net debt (as in
+`ey`: no cash and no debt tag) or when total assets at the latest balance sheet are missing, zero or below (net cash
+gives a negative `lev`); `sp` is missing without sales of the last 12 months, without net debt, without a market
+value, or when market value plus net debt is zero or below (sales of zero give an `sp` of 0, negative sales a negative
+`sp`). A spec of `verified_x.json` that fails its frozen hash is skipped and reported, in the status, with the file
+name `screens/data/verified.json`: that text belongs to the engine's code, which `verx.py` re-uses unchanged.
