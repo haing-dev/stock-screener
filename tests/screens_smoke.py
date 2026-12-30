@@ -555,7 +555,7 @@ r0 = run.base_rows({"1": {"tk": "A", "nm": "A", "sic": "7372", "sym": "A", "px":
                    {"A": 110.0, "B": 120.0})
 assert abs(r0[0]["dd"] - 0.0) < 1e-12 and abs(r0[1]["dd"] - (0.8 * 1.1 - 1)) < 1e-12       # a later close moves the fall too
 stv = run.status()
-assert "## v_test" in stv and "sectors: " in stv and "portfolio: 2" in stv and not any(t in stv for t in ("MSFT", "Mastercard", "VEEV"))
+assert "## v_test" in stv and "sectors: " in stv and "portfolio: 2" in stv and "; with every figure " in stv and not any(t in stv for t in ("MSFT", "Mastercard", "VEEV"))
 CR = json.load(open(os.path.join(run.DATA, "criteria.json"), encoding="utf-8"))
 ver.MIN_SECTOR, ver.Screen.PORTFOLIO_N, run.SCREENS, PN.load = _ms, _pn, _sc, _pf
 print("engine with a says-and-does screen: picks, the first two held in the replay, the whole list sealed, the frozen "

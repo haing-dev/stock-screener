@@ -539,7 +539,8 @@ def status():
         miss = {k: sum(1 for c in el if c.get(k) is None) for k in out.get("miss_keys") or []}
         for k, v in (out.get("diag") or {}).items():
             L.append("%s: %s" % (k.replace("_", " "), ", ".join("%s %s" % kv for kv in v.items()) if isinstance(v, dict) else v))
-        L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()),
+        L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()) + "; with every figure %d" % sum(
+                  1 for c in el if all(c.get(k) is not None for k in out.get("miss_keys") or [])),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
         for q in _quarters(out, rec.get(mod.KEY)):
             L.append("- %s -> %s%s: %d picks of %d eligible%s" % (
