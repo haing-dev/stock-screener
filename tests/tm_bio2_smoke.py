@@ -122,6 +122,12 @@ tz, iz = B.l_excerpts({"what": "zanatib study"}, "", [("2026-01-01", "a", "d", f
 bz = tz.split("filed 2026-01-01\n", 1)[1].split("\n")[0].split()
 check("round 2: the cut finds a shared word in curly quotes (scoring and cut use the same plain tokens)",
       iz["used"] == 1 and len(bz) == 1200 and '"zanatib"' in bz and bz.index('"zanatib"') == 600, bz[:2])
+for form, raw_ in (("possessive", "zanatib's"), ("brackets", "(zanatib),"), ("no-break hyphen code", "ZN\u2011101")):
+    flx = " ".join("w%d" % i for i in range(2000)) + " " + raw_ + " " + " ".join("v%d" % i for i in range(2000))
+    tx, ix = B.l_excerpts({"what": "zanatib study"}, "ZN-101", [("2026-01-01", "a", "d", flx)], None)
+    bx = tx.split("filed 2026-01-01\n", 1)[1].split("\n")[0].split()
+    check("round 2: the cut finds a shared word written as %s (same tokens as the scoring)" % form,
+          ix["used"] == 1 and len(bx) == 1200 and bx[0] == "w1400", bx[:2])
 check("round 2: the fallback refuses an empty business text", B.l_excerpts({"what": "zanatib"}, "", [], ("2026-02-20", " \n ")) [0] is None)
 for pool_n in (12, 19, 20, 21):
     pk = [str(i) for i in range(pool_n)][:20]
