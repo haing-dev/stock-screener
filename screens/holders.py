@@ -23,7 +23,7 @@ from qs.backtest_support import read_json, write_json
 
 from . import filings as F
 
-VERSION = "holders-0.1.1"
+VERSION = "holders-0.1.2"
 FILERS_FILE = os.path.join(F.DATA, "top_filers.json")
 LIMITS = ["A 13F lists long positions in US-listed shares at the quarter's end; it is filed up to 45 days later.",
           "Cash, bonds, short positions, options and most shares listed abroad are not in it.",
@@ -67,10 +67,14 @@ def assemble(cfg, per_inv, cmap, info, today, coverage=None, dropped=None):
     for v in companies.values():
         v.sort(key=lambda x: -x[1])
     cov = dict(coverage or {})
-    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)
+    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False
+                          or cov.get("unread"))
+    drop_any = any(v for d in (dropped or {}).values() for k, v in d.items() if k != "combination")
+    comb_any = any(d.get("combination") for d in (dropped or {}).values())
     return {"version": VERSION, "made": today, "quarter": latest_quarter(today), "investors": investors,
             "companies": companies, "coverage": cov, "dropped": dict(dropped or {}),
-            "limits": list(LIMITS) + ([LIMIT_PARTIAL] if cov["partial"] else [])}
+            "limits": list(LIMITS) + ([F.LIMIT_DROP] if drop_any else []) + ([F.LIMIT_COMB] if comb_any else [])
+            + ([LIMIT_PARTIAL] if cov["partial"] else [])}
 
 
 def run(net, figi_post, today, budget_s=480):
@@ -92,21 +96,22 @@ def run(net, figi_post, today, budget_s=480):
                 r = dict(F.resolve_filer(net, name), day=today, v=F.VERSION)
                 fcache[name] = r
             row = {"name": name, "sec_name": r.get("sec_name"), "cik": r.get("cik"), "status": r["status"],
-                   "why": r.get("why") or None, "listed": 0, "read": 0}
+                   "why": r.get("why") or None, "listed": 0, "read": 0, "unread": 0}
             frows.append(row)
             if r["status"] != "resolved":
                 continue
             sub = F.submissions(net, r["cik"])
             fl = [f for f in (sub[1] if sub else []) if (f["period"] or "9999") >= lo]   # an empty period is read and counted
-            got = []
-            for f in fl:
-                if time.time() > deadline:
-                    stopped = True
-                    break
-                x = F.read_filing(net, r["cik"], f["accn"])
+            got, unread = [], 0
+            for f in fl:                                 # the newest quarter due and the one before
+                net_ok = time.time() <= deadline         # the budget stops network reads only: the cache is still read
+                x = F.read_filing(net, r["cik"], f["accn"], allow_net=net_ok)
                 if x:
                     got.append(dict(f, rtype=x["rtype"], amend=x["amend"], rows=x["rows"], period=x["period"] or f["period"]))
-            row.update(listed=len(fl), read=len(got))
+                else:
+                    unread += 1
+                    stopped = stopped or not net_ok
+            row.update(listed=len(fl), read=len(got), unread=unread)
             for p, b in F.books(got, dr).items():           # a quarter comes from the first filer of the list that filed for it
                 merged.setdefault(p, b)
         if merged:
@@ -137,7 +142,10 @@ def run(net, figi_post, today, budget_s=480):
     scans = PN.months()
     pan = PN.load(scans[-1]) if scans else {}
     info = {str(c) for c in ((pan or {}).get("companies") or {})}
-    cov = {"cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": stopped, "tickers": treach}
+    # due counted as in the filings block: the CUSIPs of the books read that are still due after this run's look-ups
+    cov = {"cusips": len(cusips), "matched": len(cmap), "due": sum(1 for cu in cusips if cache.due(cu, today)), "stop": why,
+           "budget_ended": stopped, "tickers": treach,
+           "unread": sum(f["unread"] for _m, fr in per_inv.values() for f in fr)}
     blk = assemble(cfg, per_inv, cmap, info, today, cov, dropped)
     st = dict(cov, block=blk)
     return blk, st
@@ -149,8 +157,8 @@ def status_lines(st):
     L = ["## Holders of the roster (%s), quarter due %s" % (VERSION, b["quarter"])]
     for inv in b["investors"]:
         for f in inv["filers"]:
-            L.append("- filer %s: %s%s" % (f["name"], ("CIK %s, SEC name %s, filings listed %d, read %d" % (
-                f["cik"], f["sec_name"], f["listed"], f["read"])) if f["status"] == "resolved" else "UNRESOLVED",
+            L.append("- filer %s: %s%s" % (f["name"], ("CIK %s, SEC name %s, filings listed %d, read %d, not readable now %d" % (
+                f["cik"], f["sec_name"], f["listed"], f["read"], f.get("unread", 0))) if f["status"] == "resolved" else "UNRESOLVED",
                 (" (%s)" % f["why"]) if f.get("why") else ""))
         L.append("  %s: %s" % (inv["key"], "no book read" if not inv["period"] else
                                "newest book %s filed %s, positions %d, matched share %s, in the panel %d" % (

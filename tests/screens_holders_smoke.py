@@ -71,9 +71,16 @@ st["budget_ended"] = True
 ok("BUDGET ENDED" in "\n".join(H.status_lines(st)), "a budget stop is said")
 # coverage and the page's warning
 ok(b["coverage"] == {"partial": False} and b["dropped"] == {} and H.LIMIT_PARTIAL not in b["limits"], b["coverage"])
-for cov in ({"due": 3}, {"stop": "budget"}, {"budget_ended": True}, {"tickers": False}):
+for cov in ({"due": 3}, {"stop": "budget"}, {"budget_ended": True}, {"tickers": False}, {"unread": 1}):
     bb = H.assemble(cfg, per, cmap, info, "2026-12-30", dict(cov), {"a": {"odd_period": 1}})
-    ok(bb["coverage"]["partial"] is True and bb["limits"][-1] == H.LIMIT_PARTIAL and bb["dropped"] == {"a": {"odd_period": 1}}, cov)
+    ok(bb["coverage"]["partial"] is True and bb["limits"][-1] == H.LIMIT_PARTIAL and bb["dropped"] == {"a": {"odd_period": 1}}
+       and F.LIMIT_DROP in bb["limits"] and F.LIMIT_COMB not in bb["limits"], cov)
+bc_ = H.assemble(cfg, per, cmap, info, "2026-12-30", {}, {"b": {"combination": 1}})
+ok(F.LIMIT_COMB in bc_["limits"] and F.LIMIT_DROP not in bc_["limits"], "a combination report alone")
+# weights to five places (not four)
+per3 = {"a": ({"2026-09-30": book("2026-11-13", [("CU1", "ONE CORP", 1.0, 1.0), ("CU3", "THREE", 2.0, 2.0)])}, [])}
+b3_ = H.assemble(cfg[:1], per3, cmap, info, "2026-12-30")
+ok(b3_["companies"]["101"][0][1] == 0.33333 and b3_["companies"]["103"][0][1] == 0.66667, b3_["companies"])
 st2 = dict(st, block=dict(st["block"], dropped={"a": {"odd_period": 1}}), tickers=False, budget_ended=False)
 t2 = "\n".join(H.status_lines(st2))
 ok("left out or handled by rule (a): odd_period 1" in t2 and "ticker map NOT reachable" in t2, t2[-300:])
@@ -162,13 +169,27 @@ ok(blk["investors"][1]["filers"][0]["cik"] == "21" and "CIK 22" in blk["investor
 ok(blk["investors"][0]["filers"][0]["listed"] == 2, "only the newest quarter due and the one before are read")
 ok(blk["companies"]["103"][1][1] == 0.4, "the first filer of the list wins a quarter: %s" % blk["companies"]["103"])
 ok(sorted(blk["companies"]) == ["101", "103"] and [x[0] for x in blk["companies"]["103"]] == [1, 0], blk["companies"])
-ok(blk["coverage"] == {"cusips": 3, "matched": 2, "due": 0, "stop": None, "budget_ended": False, "tickers": True, "partial": False},
-   blk["coverage"])
+ok(blk["coverage"] == {"cusips": 3, "matched": 2, "due": 0, "stop": None, "budget_ended": False, "tickers": True, "unread": 0,
+                       "partial": False}, blk["coverage"])
 t3 = "\n".join(H.status_lines(st3))
 ok("One Corp" not in t3 and "ONE" not in t3 and "THR" not in t3 and "0.6" not in t3 and "101" not in t3, t3)
 with redirect_stdout(io.StringIO()):
-    blk0, st0 = H.run(Net(pages), post, "2026-12-30", -1)          # no time left: the budget stop reaches the page
-ok(blk0["coverage"]["budget_ended"] is True and blk0["coverage"]["partial"] is True and blk0["limits"][-1] == H.LIMIT_PARTIAL, blk0["coverage"])
+    blkc, stc = H.run(Net(pages), post, "2026-12-30", -1)          # no time left, all in the cache: everything still read
+ok([i["period"] for i in blkc["investors"]] == ["2026-09-30", "2026-09-30"] and blkc["coverage"]["unread"] == 0
+   and not blkc["coverage"]["budget_ended"], blkc["coverage"])
+F.CACHE = os.path.join(W, "cache_cold")
+with redirect_stdout(io.StringIO()):
+    blk0, st0 = H.run(Net(pages), post, "2026-12-30", -1)          # no time left, cold cache: the budget stop reaches the page
+ok(blk0["coverage"]["budget_ended"] is True and blk0["coverage"]["partial"] is True and blk0["limits"][-1] == H.LIMIT_PARTIAL
+   and blk0["coverage"]["unread"] == 4, blk0["coverage"])
+# with time left, a filing the SEC does not give now: unread, partial, said in the status
+F.CACHE = os.path.join(W, "cache_warm2")
+_pg = dict(pages)
+_pg.pop(F.FOLDER.format(cik=12, nodash="000000001226000001") + "index.json")
+with redirect_stdout(io.StringIO()):
+    blku, stu = H.run(Net(_pg), post, "2026-12-30", 60)
+ok(blku["coverage"]["unread"] == 1 and not blku["coverage"]["budget_ended"] and blku["coverage"]["partial"], blku["coverage"])
+ok("not readable now 1" in "\n".join(H.status_lines(stu)), "status says the unread filing")
 del pages[I.TICKERS_URL]
 F.CACHE = os.path.join(W, "cache2")
 with redirect_stdout(io.StringIO()):
@@ -178,6 +199,18 @@ PN.months, PN.load = _m, _l
 print("SCREENS HOLDERS SMOKE OK (%d checks)" % N[0])
 
 MUTANTS = [
+    ('                net_ok = time.time() <= deadline         # the budget stops network reads only: the cache is still read',
+     '                net_ok = time.time() <= deadline         # the budget stops network reads only: the cache is still read\n                if not net_ok:\n                    break'),
+    ('                x = F.read_filing(net, r["cik"], f["accn"], allow_net=net_ok)', '                x = F.read_filing(net, r["cik"], f["accn"])'),
+    ('                    unread += 1', '                    pass'),
+    ('                    stopped = stopped or not net_ok', '                    pass'),
+    ('                          or cov.get("unread"))', '                          )'),
+    ('            "limits": list(LIMITS) + ([F.LIMIT_DROP] if drop_any else []) + ([F.LIMIT_COMB] if comb_any else [])',
+     '            "limits": list(LIMITS) + ([F.LIMIT_COMB] if comb_any else [])'),
+    ('    drop_any = any(v for d in (dropped or {}).values() for k, v in d.items() if k != "combination")',
+     '    drop_any = any(v for d in (dropped or {}).values() for k, v in d.items())'),
+    ('            companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["shares"], 0)])',
+     '            companies.setdefault(c, []).append([i, F._r(h["w"], 4), F._r(h["value"], 0), F._r(h["shares"], 0)])'),
     ('    t = date(y, m, d) - timedelta(days=44)', '    t = date(y, m, d) - timedelta(days=45)'),
     ('    if q == 0:\n        return "%d-12-31" % (t.year - 1)', '    if q == 0:\n        return "%d-12-31" % t.year'),
     ('        p = max(merged)', '        p = min(merged)'),
@@ -185,12 +218,11 @@ MUTANTS = [
     ('        v.sort(key=lambda x: -x[1])', '        v.sort(key=lambda x: x[1])'),
     ('                   matched_share=F._r(sum(h["value"] for h in hl.values() if h["c"]) / tot, 4) if tot else None,',
      '                   matched_share=F._r(sum(h["value"] for h in inp.values()) / tot, 4) if tot else None,'),
-    ('    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)',
-     '    cov["partial"] = bool(cov.get("due") or cov.get("stop"))'),
-    ('            "limits": list(LIMITS) + ([LIMIT_PARTIAL] if cov["partial"] else [])}', '            "limits": list(LIMITS)}'),
+    ('    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False\n',
+     '    cov["partial"] = bool(cov.get("due") or cov.get("stop")\n'),
+    ('            + ([LIMIT_PARTIAL] if cov["partial"] else [])}', '            }'),
     ('                merged.setdefault(p, b)', '                merged[p] = b'),
     ('    lo = F.prev_period(latest_quarter(today))', '    lo = "2000-01-01"'),
-    ('                    stopped = True', '                    pass'),
     ('        if I.matched(e) and e.get("ty") in STOCK_TYPES:', '        if e.get("cik"):'),
     ('        treach = tickers is not None', '        treach = True'),
     ('        L.append("left out or handled by rule (%s): %s" % (k, ", ".join("%s %d" % kv for kv in sorted(d.items()))))', '        pass'),
@@ -210,7 +242,8 @@ def mutants():
     caught = tried = 0
     for i, (a, b_) in enumerate(MUTANTS):
         if src0.count(a) != 1:
-            print("  mutant %d: pattern not found once, skipped" % i)
+            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
+            tried += 1
             continue
         tried += 1
         pm = os.path.join(md, "h%d.py" % (i + 1))
