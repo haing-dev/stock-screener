@@ -1,4 +1,4 @@
-# eq_reva 1.0.0 as built (V04_REGISTRATION A22 item 4), 2026-12-29
+# eq_reva as built (V04_REGISTRATION A22 item 4): 1.0.0 2026-12-29, 1.0.1 2026-12-30
 
 The purchase profile of the investors added by record rule v4, for the verified-criteria method (A22 item 3 = A20):
 table T2's profile columns and the industry table, per investor, for the added group only. No outcome table, no return
@@ -6,10 +6,13 @@ of their purchases, never pooled with the roster or the control group, no figure
 
 ## Form
 
-- `tools/equity/wrds/eq_reva.py` (`VERSION = "eq_reva-1.0.0"`), seal-exempt entry `added_purchase_profile`.
-  Whole file sha256 `67ad8ff306307573506faf8c5be73e0b33a085ed3695049318f8e86b35f142b1` (15,675 bytes); seal code hash
-  `7be18426c7d50ff56a2e63a27b138ed4850822ee957209669e5b61823f87d831`; input hash
-  `ac8689a5b3472fc44c96bf3329413460719aaad836ddacf61b0bc6bdd340634c` (frozen block `ADDED`).
+- `tools/equity/wrds/eq_reva.py` (`VERSION = "eq_reva-1.0.1"`), seal-exempt entry `added_purchase_profile`.
+  Whole file sha256 `1b082b61e653be0d268dc5f26dc4c838428db7e5fbfd560fcc357f868f18d53a` (18,347 bytes); seal code hash
+  `22a1867e9fe3445c719576c2ca8ad90dd9e88af6f3901752071a1bead3b3eaa9`; input hash
+  `ac8689a5b3472fc44c96bf3329413460719aaad836ddacf61b0bc6bdd340634c` (frozen block `ADDED`, unchanged).
+- 1.0.0 (the version of the runs `eq_reva_pull_v1` and `eq_reva_v1` of 2026-12-29): whole file sha256
+  `67ad8ff306307573506faf8c5be73e0b33a085ed3695049318f8e86b35f142b1` (15,675 bytes); code hash
+  `7be18426c7d50ff56a2e63a27b138ed4850822ee957209669e5b61823f87d831` (now under `code_history` of the entry).
 - It imports `eq_rev` 1.1.0 UNCHANGED (`tools/equity/wrds/eq_rev.py`, sha256 `8dcf46f3e1879525...`), pinned under
   `imports_exempt` exactly as eq_wf pins it (code `dcee55a9...`, input `e1fa79ce...`). The registered "eq_rev 1.2.0 =
   1.1.0 plus a third group" is this module; eq_rev.py is byte for byte as before.
@@ -17,20 +20,27 @@ of their purchases, never pooled with the roster or the control group, no figure
   (`books`), the stock set (`base_panel`), the measures and places (`measure_panel`), the purchase table
   (`event_table`), the profile-set rule (`profile_set`), T2's rows (`profile_table`), the industry block
   (`industry_codes`, `industry_block`).
-- Seal: `seal_check.py` unchanged (its `imports_exempt` rule of 2026-12-24 covers this); new lock
-  `a4155f6928a412470e226c58c657dc974b9fdb900185d84e9edf87896c208373` (was `1a2b8ff8...`). SEAL_LOG line of 2026-12-29.
+- Seal: `seal_check.py` unchanged (its `imports_exempt` rule of 2026-12-24 covers this). Lock with 1.0.1
+  `4f3c298e18a06784871ccb68ab69877edf630d91f399ae283b5deb00095b5d52` (1.0.0: `a4155f6928a41247...`, before it
+  `1a2b8ff8...`). SEAL_LOG lines of 2026-12-29 and 2026-12-30.
 
 ## Entry points
 
 - `pull(sql, save, load, out, budget=N)`: prints, by name, which stored data sets of eq_rev's report are present and
   which are missing, and for the missing ones the job that makes them; then stores ONE data set, `reva_s34`, with
-  eq_rev's own 13F query for the nine added filer numbers; resumable; last line `ALL PULLS COMPLETE` or what is left.
+  eq_rev's own 13F query for the nine added filer numbers; resumable; then `filer numbers with rows: n of m`; last
+  line `ALL PULLS COMPLETE` only when every needed set is present and every filer number has rows, else `left for the
+  next run, or stored data set missing: <names>; filer numbers without rows: k of m` (either part as it applies; a
+  count, never a filer number).
 - `report(load, save, out, names=[...])`: per investor named (and only those) a separator, `## <name>  [<note>; group
   added]`, one line of counts, then (20 or more profile-set purchases with measures) the profile-set line, the sectors
-  line, T2 (37 rows) and the industry block (I1, I2, I3, Q); else `below 20: nothing can be verified`. `save` is never
-  called.
+  line, T2 (37 rows) and the industry block (I1, I2, I3, Q); an investor whose filer numbers have no 13F row: `NO 13F
+  ROWS FOR THESE FILER NUMBERS: nothing can be said`; else, below 20: `below 20: nothing can be verified`. `save` is
+  never called.
 - Jobs: `tools/wrdsq/jobs/eq_reva_pull_v1.json`, `eq_reva_pull_v1b.json` (same job, second name for a resumed run),
-  `eq_reva_v1.json` (three steps: Einhorn, Bloomstran, Greenblatt).
+  `eq_reva_v1.json` (three steps: Einhorn, Bloomstran, Greenblatt). They pass the seal check with 1.0.1 as with 1.0.0
+  (the entry pins the module's code hash, not the job). No new job was made in round 1; a run of 1.0.1 takes a fresh
+  name the patterns allow (`eq_reva_pull_v2`, `eq_reva_v2`).
 
 ## Choices (numbered)
 
@@ -61,14 +71,81 @@ of their purchases, never pooled with the roster or the control group, no figure
 7. Below 20 = eq_rev's `MIN_N` for the profile-set purchases with measures (the line of counts is still printed).
 8. eq_rev's plumbing lines from `books` are not printed (they can name an investor); only the seal-cut line is.
 9. Names must be investors of the frozen added list, each once; otherwise REFUSED and nothing computed. The seal
-   pattern allows the eight names (reserves may get a later job); `eq_reva_v1` names three.
+   pattern allows the eight names (reserves may get a later job); `eq_reva_v1` names three. See "Seal pattern and
+   A22 item 2" below (F11).
 10. The imported eq_rev must report `eq_rev-1.1.0` and have the whole-file sha256 above; otherwise REFUSED.
 11. Each report step rebuilds the panel (one step per investor, as the brief asks): roughly the time of one
     `eq_ind_v1` part (about 85 s on WRDS) per step.
 12. Filer numbers: frozen_investors.csv (`known_mgrnos` where `mgrnos` is empty: Davis and Greenblatt are fund-ranked
     there) agrees with the brief for all eight. The one difference: `eq_conv_v2_report.txt` used Gotham 10969 AND 12775
     (both Gotham names from a name search); frozen_investors.csv has 12775 only, as do the brief and the 13F view of
-    `eq_rec_v2` that rule v4 read. Used: 12775 only. Spier, Begg, Russo, Baker are not in eq_conv_v2.
+    `eq_rec_v2` that rule v4 read. Used: 12775 only. Spier, Begg, Russo, Baker are not in eq_conv_v2. From 1.0.1 the
+   test reads frozen_investors.csv itself and compares every added investor's numbers with the module's list (F7);
+   no filer number is typed in the test.
+
+## 1.0.1 (2026-12-30): correction round 1 (`EQ_REVA_CORRECTIONS_1_2026-12-29.md`; findings of `CHECK_EQ_REVA_1.0.0.md`)
+
+No figure of table T2 or of the industry block changes: the test runs 1.0.0 (taken from git history at d727577a,
+sha256 checked) and 1.0.1 on the invented data and every report line after the header is the same (432 of 432:
+Einhorn, Bloomstran, Greenblatt, and a roster investor and Spier on the internal path; 148 T2 rows). `eq_rev.py` is
+byte for byte as before (sha256 `8dcf46f3...b40f`).
+
+- F4, pull: after the pull, `filer numbers with rows: n of m` (the added group's numbers with at least one row of
+  `reva_s34`); `ALL PULLS COMPLETE` only when every number has rows and every needed set is present; otherwise the
+  last line names the missing sets and a COUNT of numbers without rows (never a number). Note: a stored `reva_s34`
+  is not pulled again; numbers without rows stay without rows on a re-run (a filer may simply have no 13F filing in
+  2009-12..2025-12); the line says so in counts and the lead decides.
+- F4, report: an investor whose filer numbers have no row of `reva_s34` (filer-quarters 0) prints the line of
+  counts and `NO 13F ROWS FOR THESE FILER NUMBERS: nothing can be said` instead of `below 20`.
+- F6: each needed set is loaded once per pull (before the 13F query); inside `eq_rev.pull` `reva_s34` is loaded once
+  (its own step); after the pull only `reva_s34` is loaded again, once (it also gives the count of F4).
+- Test gaps: each guard is triggered (a number, and a number as text, in each of the 27 outcome columns of the
+  purchase table one at a time; in each of T2's five later-price columns, in the first and in the last row; inside
+  `report()` a number in one column stops the report; an `eq_rev.py` with the right version string and one changed
+  byte is refused by report and pull, an exact copy passes); every field of the counts line against a count made in
+  the test (13F rows, eq_rev's books, eq_rev's full-path purchase table, the profile-set rule of spec section 3);
+  the order of the profile-set line's two numbers; exactly 20 purchases with measures printed, 19 not; the share in
+  R3 with missing values (missing = not in R3: 10 of 20 = 50%); the limits text (typed in the test); the budget
+  (reaches eq_rev.pull; budget -1 pulls nothing). The guard on the purchase table is a named function
+  (`outcome_guard`) so that it can be triggered column by column.
+
+## What the report prints beside T2 and the industry block, line by line (F8)
+
+A22 item 4 says the WRDS step prints T2 and the industry table "and nothing else": no outcome table, no return.
+Every other line `report()` prints, by name, with the reason (none holds an outcome, a return, a company, an
+identifier or a single filing):
+
+| line | when | why |
+|---|---|---|
+| `eq_reva-1.0.1 report   sha256 of this file: ...   (eq_rev eq_rev-1.1.0 imported)` | first line | ties the report to the exact files (the run record of A22 says which version printed what) |
+| `REFUSED: ...` | wrong eq_rev file, or names not of the group | says why nothing was computed |
+| `Limits: ...` (the module's `LIMITS`) | once, before the first investor | the limits go with any profile (as eq_rev's report prints its own); names A22 items 1 and 4 |
+| `PULLS INCOMPLETE (...): nothing computed` | a stored set missing | says why nothing was computed (set names only) |
+| `seal: every input cut at 2025-12-31 on load (...)` | from eq_rev.load_inputs | shows the seal cut held; eq_rev's other plumbing lines from `books` are not printed (they can name an investor) |
+| separator and `## <name>  [<note>; group added]` | per investor | the lead's private parser splits the report by investor |
+| `counts: filer-quarters ... \| profile set X: a purchases, b with measures` | per investor | the floor of 20 is read on it; it tells "no rows" from "too few purchases" (F4); counts only |
+| `NO 13F ROWS FOR THESE FILER NUMBERS: nothing can be said` | no row for his numbers | F4 (1.0.1) |
+| `below 20: nothing can be verified` | fewer than 20 profile-set purchases with measures | A22 item 3 / spec section 3 floor |
+| `profile set: X (a purchases, b with measures at the quarter-end before the purchase quarter)` | 20 or more | T2's first header line in eq_rev: which set T2 describes and its size (the verdict rule reads T2 for the profile set) |
+| `T2 profile` | 20 or more | title |
+| `sectors of the purchases: ...; in the registered test universe (R3) ..%; size fifth 5 (largest) ..%, fifths 1-2 ..%` | 20 or more | T2's second header line in eq_rev: sectors and sizes of the purchases at the measure date (the sector rule of the verdict reads the industry table; this line gives the reader the mix); shares only |
+| `measure fam \| n \| buys peers \| gap fit chk \| (five columns of eq_rev's T2 not computed: - - - \| - \| -)` | 20 or more | T2's column header, replaced so that it names no later-price column |
+| `buys = median place ...` | 20 or more | T2's footer, replaced: what the columns mean, and that the last five are empty for the added group |
+| `I industries and quartiles (as eq_rev.industries)` | 20 or more | title of the industry block |
+| `done N s` | last line | run time (for the runner's time budget) |
+
+The industry block itself starts with eq_rev's stock-set count line (`profile-set purchases with measures: n`) and
+holds I1, I2, I3 and Q as `eq_rev.industries` prints them. The departure from "and nothing else" (the counts line,
+T2's two header lines, the limits) was recorded in A22 item 11 (d); this table is the full list.
+
+## Seal pattern and A22 item 2 (F11)
+
+The job-name pattern `eq_reva_v\d+[a-z]?` lets `report` name any of the eight investors of the frozen list (the three
+new ones and the five reserves), each once per step. Code does not decide whether a reserve is taken: A22 item 2 does
+(reserves are taken in order, only while fewer than ten screens run, Davis, Spier and Begg after one WRDS record check
+under rule v4). A job that names a reserve is a step of that procedure and is written only after the lead has
+recorded, under A22 item 11, that item 2 takes him. The seal check refuses every name outside the eight, any other
+function or argument, and every other step.
 
 ## On the PC (the lead), in this order
 
@@ -87,7 +164,9 @@ of their purchases, never pooled with the roster or the control group, no figure
 
 ## Tests
 
-`tests/eq_reva_smoke.py` (one line in `tests/run_tests.py`): 1,784 checks on the invented world of
-`tests/eq_rev_smoke.py` plus invented books for five added filers; 22 planted faults of eq_reva, 22 caught.
+`tests/eq_reva_smoke.py` (one line in `tests/run_tests.py`): 1.0.1: 7,996 checks on the invented world of
+`tests/eq_rev_smoke.py` plus invented books for five added investors (six filer numbers, taken from
+frozen_investors.csv; Begg, Russo and Baker have no rows); 46 planted faults (22 of 1.0.0, 24 new of round 1), 46
+caught. (1.0.0: 1,784 checks, 22 of 22.)
 `tests/eq_rev_smoke.py` and `tests/eq_wf_smoke.py` pass unchanged; the seal check passes for the three new jobs and for
 eq_rev's and eq_wf's jobs.
