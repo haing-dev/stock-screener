@@ -40,6 +40,17 @@ F = [
     (X, '    cells = _same_code(ver.Screen.cells)\n', '', "cells not run with verx's measures"),
     (X, 'SPEC_FILE=SPEC_FILE, SKIPPED=SKIPPED)', 'SPEC_FILE=SPEC_FILE, SKIPPED=SKIPPED, MIN_SECTOR=ver.MIN_SECTOR)', "ver's constants copied, not looked up"),
     (X, 'if m["fy"] is None or m["stale"]:', 'if m["fy"] is None:', "stale accounts measured"),
+    # round 2 of the corrections
+    (X, 'if m["ni_t"] is not None and m["equity"] is not None and m["equity"] > 0:',
+     'if m["ni_t"] is not None and m["equity"] is not None and m["equity"] > 0 and m["ni_t"] > -m["equity"]:', "roe: a loss larger than equity read as missing"),
+    (X, 'm["assets"] = ver._bs(cd, "assets", at)',
+     'm["assets"] = ver._bs(cd, "assets", at) or (cd.latest_instant("assets").val if cd.latest_instant("assets") else None)',
+     "assets: an older balance sheet used"),
+    (X, 'SKIPPED = []                          #', 'SKIPPED = ver.SKIPPED                 #', "one shared list of skipped specs"),
+    (X, '"roe": ("Return on equity", "pc", "net profit against shareholders\' equity"),',
+     '"roe": ("Return on equity", "pc", "net profit against equity"),', "roe sentence changed"),
+    (V, '"ep": ("Profit yield", "pc", "net profit against market value"),', '"ep": ("Profit yield", "pc", "net profit against price"),',
+     "an old measure's sentence changed (ver)"),
     # the old engine (screens/ver.py, screens/run.py): tests only, no code change
     (V, '< MIN_SECTOR:', '<= MIN_SECTOR:', "sector floor off by one"),
     (V, 'key=lambda r: (-r["q"], str(r["cik"])))', 'key=lambda r: (-r["q"], len(str(r["cik"])), str(r["cik"])))', "order of ties (numeric, not as text)"),

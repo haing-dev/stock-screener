@@ -303,7 +303,7 @@ PIN_V1 = {
 PIN_CODE = {
              "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
              # verx-live-1.0.0 (2026-12-30, A22): the forms roe, lev and sp (spec 10a) beside the pinned ver.py
-             "screens/verx.py": "3c748de6572c5cf48e27d4c54f253e2efb0e276f4ecc77744ed01b37a82224ee",
+             "screens/verx.py": "feb19101bff0abbbba3e1d709ea25501f1a9a916b38fead5ef0547c62f919ea2",
              "screens/kan.py": "11428a02dd6676ceb7e0c71d1087862397ff5784fe7390aee6448514141073f5",
              "screens/base.py": "9a039d83b7e19257195263d5e373fbdd2a202cdf0357c5f7b43031843ef41bf2"
             }
@@ -711,6 +711,39 @@ assert fm(cash=None, debt_combined=None)["lev"] is None and fm(cash=None, debt_c
 assert abs(fm(cash=900.0)["lev"] + 0.25) < 1e-12                                                               # net cash: below 0
 assert abs(fm(debt_combined=None)["lev"] + 0.05) < 1e-12 and "no debt found" in fm(debt_combined=None)["notes"][0]  # as in ey
 assert fm(assets=None)["roe"] == 0.2 and fm(equity=None)["lev"] == 0.15                                        # each on its own
+assert abs(fm({"net_income": -600.0})["roe"] + 1.2) < 1e-12                       # a loss larger than equity: -1.2, not missing
+
+
+class DatedCD(FakeCD):
+    """balance sheets at two dates: the latest (2026-09-30) and an older one (2026-06-30) that has total assets"""
+
+    def __init__(self, ttm_, latest, older):
+        FakeCD.__init__(self, ttm_, latest)
+        self.old = older
+
+    def bs_at(self, c, at):
+        src = self.b if at == "2026-09-30" else self.old if at == "2026-06-30" else {}
+        return _P(src[c]) if src.get(c) is not None else None
+
+    def latest_bs_date(self):
+        return "2026-09-30"
+
+    def latest_instant(self, c):
+        for at in ("2026-09-30", "2026-06-30"):
+            p_ = self.bs_at(c, at)
+            if p_ is not None and p_.val:
+                return p_
+        return None
+
+
+_tt = {"revenue": 1000.0, "operating_income": 200.0, "net_income": 100.0}
+_old = {"equity": 450.0, "assets": 1900.0, "cash": 50.0, "debt_combined": 300.0}
+for _a in (None, 0.0):                    # total assets missing / zero at the latest balance sheet: lev missing,
+    _lat = {k: v for k, v in {"equity": 500.0, "assets": _a, "cash": 100.0, "debt_combined": 400.0}.items() if v is not None}
+    _dm = verx.account_measures(DatedCD(_tt, _lat, _old), "2026-12-09")      # although the older one has a figure
+    assert _dm["lev"] is None and _dm["assets"] == _a and _dm["nd"] == 300.0 and abs(_dm["roe"] - 0.2) < 1e-12, _dm
+_dm = verx.account_measures(DatedCD(_tt, {"equity": 500.0, "assets": 2000.0, "cash": 100.0, "debt_combined": 400.0}, _old), "2026-12-09")
+assert _dm["assets"] == 2000.0 and abs(_dm["lev"] - 0.15) < 1e-12
 assert abs(spr(f0, 700.0) - 1.0) < 1e-12 and abs(spr(fm(cash=500.0), 1100.0) - 1.0) < 1e-12
 assert spr(fm(cash=1000.0), 600.0) is None and spr(fm(cash=1000.0), 500.0) is None                              # sum <= 0
 assert abs(spr(fm(cash=1000.0), 600.5) - 2000.0) < 1e-6                                                     # just above 0
@@ -811,22 +844,23 @@ for S_, key in ((SB, "v_blo"), (SG, "v_grb")):
     c4 = cb["C4"]
     row = run.company_row(c4, S_, {"med": {}})
     assert len(row["v"]) == len(S_.RULES) == len(row["d"]) and row["f"] == "".join("1" if c4["f"][k] else "0" for k in S_.RULES)
-    for j, rule in enumerate(S_.RULES):
-        v, p = c4["val"][rule], c4["place"][rule]
-        want_v = "%s (%d)" % (verx.fmt(rule, v), round(100 * p))
-        assert row["v"][j] == want_v, (key, rule, row["v"][j], want_v)
-        what = verx.MEAS[rule][2]
-        want_d = "%s: %s, higher than %d%% of industrials companies. He looks for a %s figure." % (
-            what.capitalize(), verx.fmt(rule, v), round(100 * p), "high" if dict(S_.crit)[rule] > 0 else "low")
-        assert row["d"][j] == want_d, (key, rule, row["d"][j], want_d)
-    if key == "v_blo":                         # the cells written out in full for the three new forms
-        assert row["v"][2:5] == ["0.21x (67)", "15.0% (67)", "\u221230.0% (17)"], row["v"][2:5]
-        assert row["d"][4] == ("Net debt against total assets: \u221230.0%, higher than 17% of industrials companies. "
-                               "He looks for a low figure.") and row["f"][4] == "1"
-        assert row["d"][2] == ("Sales against the whole value of the company: 0.21x, higher than 67% of industrials "
-                               "companies. He looks for a high figure.")
-        assert row["d"][3] == ("Net profit against shareholders' equity: 15.0%, higher than 67% of industrials "
-                               "companies. He looks for a high figure.")
+    # R6: every cell and sentence written out as text (company C4: net profit 15, book 104, sales 21, market value 100,
+    # net debt 0, operating earnings 50, free cash 20, return on capital 40%, net debt / assets -30%, share count 0.99)
+    S_TXT = {
+        "ep": ("15.0% (67)", "Net profit against market value: 15.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "bp": ("1.04x (67)", "Book value against market value: 1.04x, higher than 67% of industrials companies. He looks for a high figure."),
+        "sp": ("0.21x (67)", "Sales against the whole value of the company: 0.21x, higher than 67% of industrials companies. He looks for a high figure."),
+        "roe": ("15.0% (67)", "Net profit against shareholders' equity: 15.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "lev": ("\u221230.0% (17)", "Net debt against total assets: \u221230.0%, higher than 17% of industrials companies. He looks for a low figure."),
+        "c04q": ("\u22121.0% (33)", "Share count against three years ago: \u22121.0%, higher than 33% of industrials companies. He looks for a low figure."),
+        "ey": ("50.0% (67)", "Operating earnings against the whole value of the company: 50.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "fcfy": ("20.0% (67)", "Free cash flow against market value: 20.0%, higher than 67% of industrials companies. He looks for a high figure."),
+        "roc": ("40.0% (67)", "Operating earnings against the capital at work: 40.0%, higher than 67% of industrials companies. He looks for a high figure."),
+    }
+    assert row["v"] == [S_TXT[r_][0] for r_ in S_.RULES], (key, row["v"])
+    assert row["d"] == [S_TXT[r_][1] for r_ in S_.RULES], (key, row["d"])
+    assert row["f"] == {"v_blo": "111111", "v_grb": "1111111"}[key], row["f"]
+    if key == "v_blo":
         neg = run.company_row(cb["C0"], S_, {"med": {}})          # negative sales: a negative multiple, sign kept
         assert neg["v"][2] == "\u22120.07x (0)" and neg["v"][3] == "\u22125.0% (0)", neg["v"]
     gone = dict(c4, val=dict(c4["val"], roe=None), place={k: v for k, v in c4["place"].items() if k != "roe"})
@@ -898,6 +932,23 @@ _st = run.status()
 assert "not measurable among the eligible: a 2, b 2; with every figure 1" in _st, _st[-300:]
 os.remove(os.path.join(run.OUT, "inv.json.gz"))
 ver.MIN_SECTOR, run.SCREENS, PN.load = _ms, _sc, _pf
+# at start-up ([kan] + ver.load() + verx.load()) a spec skipped in either file shows exactly once in the status, and
+# loading one file never clears the other's list: two lists, two objects
+assert ver.SKIPPED is not verx.SKIPPED
+_badv = os.path.join(tempfile.mkdtemp(), "verified.json")
+with open(_badv, "w") as f:
+    json.dump({"screens": [dict(SPEC["screens"][1], criteria=SPEC["screens"][1]["criteria"][:-1]), SPEC["screens"][0]]}, f)
+_badx2 = os.path.join(tempfile.mkdtemp(), "verified_x.json")
+with open(_badx2, "w") as f:
+    json.dump({"screens": [SPECX["screens"][0], dict(SPECX["screens"][1], criteria=SPECX["screens"][1]["criteria"][:-1])]}, f)
+run.SCREENS = [kan] + ver.load(_badv) + verx.load(_badx2)
+assert [m.KEY for m in run.SCREENS] == ["kan", "v_nyg", "v_blo"] and len(ver.SKIPPED) == 1 and len(verx.SKIPPED) == 1
+_st2 = run.status()
+assert _st2.count("SCREEN SKIPPED - v_rob") == 1 and _st2.count("SCREEN SKIPPED - v_grb") == 1 and _st2.count("SCREEN SKIPPED") == 2
+verx.load()                                                    # the other file's list stays as it was
+assert len(ver.SKIPPED) == 1 and ver.SKIPPED[0].startswith("v_rob") and verx.SKIPPED == []
+ver.load()
+assert ver.SKIPPED == [] and verx.SKIPPED == []
 _badx = os.path.join(tempfile.mkdtemp(), "verified_x.json")          # a bad spec of verx's file: skipped, shown
 with open(_badx, "w") as f:
     json.dump({"screens": [dict(SPECX["screens"][0], criteria=SPECX["screens"][0]["criteria"][:-1]), SPECX["screens"][1]]}, f)

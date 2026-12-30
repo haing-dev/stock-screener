@@ -46,7 +46,7 @@ ACCOUNT_KEYS = ver.ACCOUNT_KEYS + ("assets", "roe", "lev")
 def account_measures(cd, asof):
     """ver's accounts side, plus total assets, roe and lev (None = missing)"""
     m = ver.account_measures(cd, asof)              # a fresh copy each call
-    m.update({k: None for k in ("assets", "roe", "lev")})
+    m.update({k: None for k in ACCOUNT_KEYS if k not in ver.ACCOUNT_KEYS})     # the keys this module adds
     if m["fy"] is None or m["stale"]:               # as ver: no accounts in use, nothing measured
         return m
     at = cd.latest_bs_date()

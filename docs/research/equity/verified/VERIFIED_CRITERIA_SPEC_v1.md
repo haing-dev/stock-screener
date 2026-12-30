@@ -236,6 +236,12 @@ eighteen forms (SYSTEM_REGISTRATION_v1 20.1 and 20.9; `desks/figures.py` `check_
 own code for the screen rule, so places, the pass rule, the match score, the first 20 and the hash under the rule name
 `ver-live-1.0.0` are the same for every says-and-does screen; the specs of the two screens are in
 `screens/data/verified_x.json`. Total assets is the concept `assets` of the company store, as filed at the latest
-balance sheet. Edge cases: `roe` is missing without net income of the last 12 months; `lev` is missing without net debt
-or without positive total assets, and net cash gives a negative `lev`; `sp` is missing without sales or net debt,
-sales of zero give an `sp` of 0 and negative sales a negative `sp`.
+balance sheet; no older balance sheet stands in for it. Every missing rule as built (a missing figure fails the
+criterion, section 7): all three are missing when the accounts are stale or cannot be read (as every form of
+`ver.py`); `roe` is missing without net income of the last 12 months or without equity above zero at the latest
+balance sheet (a loss, even one larger than equity, gives a negative `roe`); `lev` is missing without net debt (as in
+`ey`: no cash and no debt tag) or when total assets at the latest balance sheet are missing, zero or below (net cash
+gives a negative `lev`); `sp` is missing without sales of the last 12 months, without net debt, without a market
+value, or when market value plus net debt is zero or below (sales of zero give an `sp` of 0, negative sales a negative
+`sp`). A spec of `verified_x.json` that fails its frozen hash is skipped and reported, in the status, with the file
+name `screens/data/verified.json`: that text belongs to the engine's code, which `verx.py` re-uses unchanged.
