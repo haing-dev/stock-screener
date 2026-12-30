@@ -91,3 +91,8 @@
 time-machine test T009 was registered before any of its calls (newsys/timemachine/TIME_MACHINE_BIOTECH_ADDENDUM_v1.md;
 five fixed texts). Its windows end by 2026-11-30 (rule 24.6 kept). Its companies (SIC 2833-2836, 8731) are not desk
 companies.
+
+2026-12-30 (a mark in time, nothing of the desk system changes; running count stays 2): the biotech part of T009 got
+section 13 of its addendum before arm L was called and before anything was scored (state: arms N, B1, E, B2 complete,
+no return opened): a list that is its whole pool reads "undecided"; the word rules, sources and dates of arm L as
+built after two independent re-reads of the code.

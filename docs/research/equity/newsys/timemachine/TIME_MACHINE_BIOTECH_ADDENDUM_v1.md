@@ -135,3 +135,33 @@ model that no longer exists after January 2027.
 | bio_doc2_v1.md | 52794da5a25faa83d217ca1d3b797671bf7c316ee359878b7505aa77c38dc66b |
 | bio_label_v1.md | dcba9da925b55b812bb80fcab2eb09ef636f74202f10a22d06b3dea41ac6217b |
 The system text is the chain part's `tm_system_v1.txt`, unchanged.
+
+## 13. Notes of 2026-12-30, written before arm L was called and before anything was scored
+
+State when written (2026-12-30, about 00:30 UTC): arms N, B1, E (both readers) and B2 called and complete (V = 72
+companies); arm L not called; no return of the test's companies opened; nothing scored. Two independent re-reads of
+the code, each on a copy with planted defects the reader was not told about, came before this note
+(`CHECK_TM_BIO_1.1.0_2026-12-29.md` and the second reader's report of 2026-12-30). What they changed in the rules is
+put on record here before any outcome is known.
+
+1. **To 9.2 and 8.** A list that holds every company of its pool has no place among random lists: every random list
+   is the same list. Its line says so, and labelled reading 2 is then "undecided". (By the letter of 9.2 such a list
+   would have read "behind" whatever its return.)
+2. **To 5, the words of arm L.** "Words of four letters or more, the product's name counted double" is built so:
+   statement words = the words of B1's event statement with at least four letters, numbers and a fixed list of
+   general words of the trade excepted (the list is in the as-built note); product-name words = the words of B1's
+   lead programme outside that list that have four letters or more or hold both a letter and a digit, read with and
+   without their hyphens; typographic quotes, dashes and spaces are read as plain ones before any matching. (First
+   built as "any word with a digit or an inner capital, or the first word of the lead"; replaced before any call of
+   arm L.)
+3. **To 5, the sources of arm L.** A request to the SEC is tried three times; a company with a source that still
+   cannot be read gets no excerpts in that run and is tried again in up to two further runs; a source that does not
+   exist is counted and not tried again.
+4. **To 5 and 8, dates.** A label counts as resolved only if its date lies after T1 and on or before 2026-11-30;
+   "outcome public by 2026-09-30" counts dates after T1.
+5. **To 5.** A member of V whose event statement is empty gets no call of arm L (arms E and B2 were called with it;
+   the count is printed).
+6. **To 2.** The size of arm L is measured from its excerpts before its calls (the first estimate, 6,500 tokens a
+   call, was too low); the whole run stays inside the cap told to the user.
+7. Declared in the as-built note and unchanged: ties of P1b by B1's p_on_time; arm E printed beside P1 as its
+   name-only counterpart; the 5% rule of section 6 counts every `outside` note that is not "none".
