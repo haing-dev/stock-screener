@@ -458,14 +458,14 @@
   {
    "registered_job": "added_purchase_profile",
    "module": "eq_reva",
-   "code_sha256": "22a1867e9fe3445c719576c2ca8ad90dd9e88af6f3901752071a1bead3b3eaa9",
+   "code_sha256": "02b1f1bdb895bf77b5df1bc0873775d1ad5f7742aa9f1fff50d6e3af25422055",
    "imports_exempt": {
     "eq_rev": {
      "code_sha256": "dcee55a9cf8c62f73a6e89f8dae939a29544a4b1a203b4770b5f7c0f5e4408a6",
      "input_sha256": "e1fa79cedd121e5bf823c8178a41ea503f37a58a2283ef24d814064bc1fd8ab2"
     }
    },
-   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A22 item 4 (2026-12-29; method A22 item 3 = A20); the registered 'eq_rev 1.2.0 = 1.1.0 plus a third group' built as module eq_reva importing eq_rev 1.1.0 unchanged (1.0.0 2026-12-29; 1.0.1 2026-12-30, correction round 1, purchases/EQ_REVA_CORRECTIONS_1_2026-12-29.md, no figure changes); as built docs/research/equity/purchases/EQ_REVA_AS_BUILT.md",
+   "registration": "docs/research/equity/V04_REGISTRATION.md addendum A22 item 4 (2026-12-29; method A22 item 3 = A20); the registered 'eq_rev 1.2.0 = 1.1.0 plus a third group' built as module eq_reva importing eq_rev 1.1.0 unchanged (1.0.0 2026-12-29; 1.0.1 2026-12-30, correction round 1, purchases/EQ_REVA_CORRECTIONS_1_2026-12-29.md, no figure changes; 1.0.2 2026-12-30, correction round 2, purchases/EQ_REVA_CORRECTIONS_2_2026-12-30.md, no figure changes); as built docs/research/equity/purchases/EQ_REVA_AS_BUILT.md",
    "output": "per investor named in the step and only for the added group: one line of counts, table T2's profile columns (n, buys, peers, gap, fit, chk; the later-price columns empty), the industry block of eq_rev.industries; no outcome, no return, no pooling with roster or control, no company, no identifier, no single filing; nothing stored except the pulled data set reva_s34",
    "names": [
     {
@@ -487,6 +487,12 @@
      "version": "eq_reva-1.0.0",
      "runs": "eq_reva_pull_v1, eq_reva_v1 (2026-12-29)",
      "replaced_by": "22a1867e9fe3445c719576c2ca8ad90dd9e88af6f3901752071a1bead3b3eaa9"
+    },
+    {
+     "code_sha256": "22a1867e9fe3445c719576c2ca8ad90dd9e88af6f3901752071a1bead3b3eaa9",
+     "version": "eq_reva-1.0.1",
+     "runs": "none",
+     "replaced_by": "02b1f1bdb895bf77b5df1bc0873775d1ad5f7742aa9f1fff50d6e3af25422055"
     }
    ]
   }

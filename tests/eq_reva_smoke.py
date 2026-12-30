@@ -28,6 +28,12 @@ filer numbers; no WRDS data).
    and one changed byte); every field of the counts line against an independent count; the order of the profile-set
    line; exactly 20 purchases with measures (printed) and 19 (not); the share in R3 with missing values; the limits
    text; T2 and the industry block printed by 1.0.0 (from git history, sha256 67ad8ff3...) and 1.0.1 are the same.
+1.0.2 (correction round 2, purchases/EQ_REVA_CORRECTIONS_2_2026-12-30.md) adds: an invented investor (Russo) with
+   profile-set purchases without measures, whose counts, profile-set, sectors lines, T2 rows and industry block equal
+   eq_rev's own output line by line; eq_rev's T2 is given purchases with measures only; the T2 row-count guard; the
+   investor list put back after an error inside the swap (pull and _build); the job named for each prefix; the
+   seal-cut line; the header's group label and eq_rev's sha256; the per-investor "filer numbers with rows" line (R3);
+   the reason line of each refusing guard; the planted-fault run counts only behaviour checks (the pin rewritten).
 
 python3 tests/eq_reva_smoke.py   ->  REVA SMOKE OK
 """
@@ -120,7 +126,13 @@ ok(len(INV_NUM["Guy Spier"]) == 2, "Spier: two filer numbers in the inventory")
 added += W["simulate"]("Guy Spier", [(INV_NUM["Guy Spier"][0], 200912, 201712, 1.0),
                                      (INV_NUM["Guy Spier"][1], 201803, 202512, 1.0)], "random", 200912, 202512, 104)
 added += W["simulate"]("Chris Davis", [(N1["Chris Davis"], 200912, 202512, 1.0)], "momentum", 200912, 202512, 105)
-# Christopher Begg, Thomas Russo, Gavin Baker: no rows in the invented reva_s34 (the NO 13F ROWS case)
+# 1.0.2: Thomas Russo has profile-set purchases WITHOUT measures beside more than 20 with them: a foreign-incorporated
+# line (not in the stock set) bought in five spells, and the stock listed in 2015-05 bought in 2015-06 (no measure at
+# the quarter-end before)
+added += W["simulate"]("Thomas Russo", [(N1["Thomas Russo"], 200912, 202512, 1.0)], "random", 200912, 202512, 106,
+                       extra=[("F", 201103, 201112, 300000), ("F", 201306, 201312, 300000), ("F", 201603, 201609, 300000),
+                              ("F", 201903, 201906, 300000), ("F", 202103, 202109, 300000), (13, 201506, 201612, 900000)])
+# Christopher Begg, Gavin Baker: no rows in the invented reva_s34 (the NO 13F ROWS case)
 REVA = pd.DataFrame(added, columns=["mgrno", "rdate", "cusip", "sh", "px34"])
 STORE = dict(W["wstore"])
 STORE["reva_s34"] = REVA
@@ -182,6 +194,33 @@ def ref_added_t2(name):
 
 
 REF_EIN, G_ADDED, FULL = ref_added_t2("David Einhorn")
+REF_RUS = []
+V.investor_block(FULL, "Thomas Russo", {}, lambda *x: REF_RUS.append(" ".join(str(v) for v in x)))
+
+
+def _ref_ind_added():
+    """eq_rev.industries itself for the added investors (their entries read as roster, so that its parts print them):
+    the industry block eq_rev prints for the same purchases"""
+    V.INVESTORS = [dict(r, group="roster") for r in A.ADDED]
+    try:
+        def ld(n):
+            return load("reva_s34" if n == "rev_s34" else n)
+        k = [r["name"] for r in A.ADDED].index("Thomas Russo")
+        return run(lambda out: V.industries(ld, lambda n, d: None, out, part=2 + k // V.BLOCK))
+    finally:
+        V.INVESTORS = ROSTER_INV
+
+
+REF_IND_ADDED = _ref_ind_added()
+
+
+def t1_numbers(name):
+    """eq_rev's own T1 line for the investor (full path): quarters and NEW / NEW1 / CONV with measures"""
+    c = FULL["cov"][FULL["cov"].inv == name]
+    d, ps, counts = V.investor_events(FULL["ev"], name)
+    ln = V.t1_line(c.iloc[0].to_dict(), d, counts)
+    m = re.search(r"(\d+) q .*NEW\s+(\d+)\s+NEW1\s+(\d+)\s+CONV\s+(\d+)", ln)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))) if m else (0, 0, 0, 0)
 LEAD_ROW = re.compile(r"^(\w+)\s+(\w+)\s*\|\s*(\d+)\s*\|\s*([\-\d.]+|-)\s+([\-\d.]+|-)\s*\|\s*([+\-\d.]+|-)\s+([+\-\d.]+|-)\s+"
                       r"([+\-\d.]+|-)\s*\|\s*([+\-\d.]+|-)\s+([+\-\d.]+|-)\s+([+\-\d.]+|-)\s*\|\s*([+\-\d.]+|-)\s*\|\s*"
                       r"([+\-\d.]+|-)")     # the lead's parser (rev_private/parse_did.py), copied
@@ -371,7 +410,7 @@ def guarded(fn):
         V.event_table = et
 
 
-NAMED = ["David Einhorn", "Chris Bloomstran", "Joel Greenblatt", "Christopher Begg"]
+NAMED = ["David Einhorn", "Chris Bloomstran", "Joel Greenblatt", "Christopher Begg", "Thomas Russo"]
 COUNTS = re.compile(r"^counts: filer-quarters (\d+) \(filer numbers (\d+)\) \| book quarters (\d+) \| purchases NEW (\d+), "
                     r"NEW1 (\d+), CONV (\d+) \| with measures NEW (\d+), NEW1 (\d+), CONV (\d+) \| profile set (\w+): (\d+) "
                     r"purchases, (\d+) with measures$")
@@ -415,9 +454,26 @@ def counts_of(lines):
 
 
 def check_report(M):
-    sv = []
-    L, calls = guarded(lambda: run(M.report, load, lambda n, d: sv.append(n), names=NAMED))
+    sv, pts = [], []
+    real_pt = V.profile_table
+
+    def pt_spy(d, U, out):
+        pts.append((sorted(set(d.inv)), len(d), bool(d.has_m.all())))
+        return real_pt(d, U, out)
+    try:
+        V.profile_table = pt_spy
+        L, calls = guarded(lambda: run(M.report, load, lambda n, d: sv.append(n), names=NAMED))
+    finally:
+        V.profile_table = real_pt
     t = "\n".join(L)
+    # header: this file's and eq_rev's whole-file sha256; the seal-cut line of eq_rev.load_inputs before the first block
+    ok(re.fullmatch(r"eq_reva-\d+\.\d+\.\d+ report   sha256 of this file: [0-9a-f]{64}   \(eq_rev eq_rev-1\.1\.0 "
+                    r"imported, sha256 %s\)" % REV_SHA, L[0]) is not None, "header: %s" % L[0][:160])
+    seal_l = [i for i, x in enumerate(L) if x.startswith("seal: every input cut at 2025-12-31 on load (")]
+    ok(len(seal_l) == 1 and seal_l[0] < min(i for i, x in enumerate(L) if x.startswith("## ")), "seal-cut line")
+    # eq_rev's T2 gets only purchases with measures, one call per investor with 20 or more
+    ok([p_[0] for p_ in pts] == [["David Einhorn"], ["Joel Greenblatt"], ["Thomas Russo"]] and all(p_[2] for p_ in pts),
+       "T2 input: purchases with measures only: %s" % pts)
     ok(V.INVESTORS is ROSTER_INV, "report: eq_rev's investor list put back")
     ok(not sv, "save never called")
     ok(len(calls) == 1 and calls[0][0] is None and calls[0][1] is None, "event_table without returns or groups")
@@ -427,6 +483,8 @@ def check_report(M):
     ok([c for c in OUTCOME_COLS if c not in ev.columns] == ["R3"], "the guard's columns are the table's")
     heads = [s for s in L if s.startswith("## ")]
     ok([h.split("  [")[0] for h in heads] == ["## " + n for n in NAMED], "only the named investors: %s" % heads)
+    notes = {r["name"]: r["note"] for r in A.ADDED}
+    ok(heads == ["## %s  [%s; group added]" % (n, notes[n]) for n in NAMED], "header lines and group label: %s" % heads)
     for nm in NAMES_ALL:
         if nm not in NAMED:
             ok(nm not in t and not re.search(r"\b%s\b" % re.escape(nm.split()[-1]), t), "no line names %s" % nm)
@@ -455,6 +513,28 @@ def check_report(M):
     ok(len(gb_) == 3 and gb_[1].startswith("counts: filer-quarters 0 (filer numbers 1)") and gb_[2] == NO_ROWS
        and "below 20" not in "\n".join(gb_), "no 13F rows: %s" % gb_)
     ok(NO_ROWS not in "\n".join(bb + block(L, "David Einhorn") + block(L, "Joel Greenblatt")), "no-rows line only there")
+    # counts line against eq_rev's own T1 line (quarters; NEW, NEW1, CONV with measures)
+    for nm in NAMED:
+        c_ = counts_of(block(L, nm))
+        ok((c_[2], c_[6], c_[7], c_[8]) == t1_numbers(nm), "counts of %s = eq_rev's T1 line" % nm)
+    # Russo: profile-set purchases without measures beside more than 20 with them; every line = eq_rev's own
+    rb = block(L, "Thomas Russo")
+    cr = counts_of(rb)
+    ok(cr[10] > cr[11] >= 20, "Russo: purchases without measures in the profile set: %s" % (cr,))
+    ref_ib = block(REF_IND_ADDED, "Thomas Russo")[1:]
+    for pat in (r"^profile set: ", r"^sectors of the purchases: "):
+        a_ = [x for x in rb if re.match(pat, x)]
+        b_ = [x for x in REF_RUS if re.match(pat, x)]
+        ok(a_ == b_ and len(a_) == 1, "Russo %s equals eq_rev's own: %s / %s" % (pat, a_, b_))
+    mine, ref = t2_fields(rb), t2_fields(REF_RUS)
+    ok(len(mine) >= 30 and set(mine) == set(ref), "Russo T2 rows")
+    for k in mine:
+        ok(mine[k][:8] == ref[k][:8], "Russo T2 %s equals eq_rev's own" % k)
+    few = re.compile(r"^\w+\s+\w+\s*\|\s*\d+\s*\| \(fewer than \d+ purchases with the measure\)$")
+    ok([x for x in rb if few.match(x)] == [x for x in REF_RUS if few.match(x)], "Russo short rows")
+    i0 = rb.index(next(x for x in rb if x.startswith("profile-set purchases with measures:")))
+    ok(rb[i0:] == ref_ib and len(ref_ib) > 10 and ref_ib[0] == "profile-set purchases with measures: %d" % cr[11],
+       "Russo industry block equals eq_rev.industries, line by line")
     # Einhorn: T2 and industries
     eb = block(L, "David Einhorn")
     et_ = "\n".join(eb)
@@ -472,7 +552,7 @@ def check_report(M):
 
 # --------------------------------------------------------------------------------- 4b. guards, hash, boundary
 OUTCOME_COLS = [p + n for n in V.OUTC for p in ("R", "x", "pl")] + ["pidx", "ti", "sec", "Rh", "xh", "ph"]
-B0 = A._build(load, _q, A.ADDED, "reva_s34")                 # built once by 1.0.1; investor_lines is tested on it
+B0 = A._build(load, _q, A.ADDED, "reva_s34")                 # built once by 1.0.2; investor_lines is tested on it
 _d0, _p0, _ = V.investor_events(B0["ev"], "David Einhorn")
 DPROF = _d0[_d0[V.SETCOL[_p0]] & _d0.has_m]
 ok(len(DPROF) >= 40, "Einhorn's profile set in the invented world: %d" % len(DPROF))
@@ -515,11 +595,109 @@ def check_guards(M):
                 for x in lines:
                     out(x)
             V.profile_table = pt
+            msgs = []
             try:
-                ok(raises(lambda: M.t2_rows(DPROF)), "T2 guard: a number in later-price column %d (%s row) refused"
-                   % (j + 1, which))
+                ok(raises(lambda: M.t2_rows(DPROF, msgs.append)), "T2 guard: a number in later-price column %d (%s row) "
+                   "refused" % (j + 1, which))
             finally:
                 V.profile_table = real
+            ok(msgs == ["REFUSED: a later-price column of T2 holds a number: nothing printed"], "T2 guard: reason %s"
+               % msgs)
+    # fewer T2 rows than measures
+    for drop in ("first", "last", "short"):
+        def pt2(d, U, out, drop=drop):
+            lines = []
+            real(d, U, lambda *a: lines.append(" ".join(str(x) for x in a)))
+            if drop == "short":
+                lines = [x for x in lines if not LEAD_ROW.match(x)] + [x for x in lines if LEAD_ROW.match(x)][1:]
+            else:
+                hit = [i for i, x in enumerate(lines) if LEAD_ROW.match(x)]
+                del lines[hit[0] if drop == "first" else hit[-1]]
+            for x in lines:
+                out(x)
+        V.profile_table = pt2
+        msgs = []
+        try:
+            ok(raises(lambda: M.t2_rows(DPROF, msgs.append)), "T2 rows: one row fewer (%s) refused" % drop)
+        finally:
+            V.profile_table = real
+        ok(len(msgs) == 1 and re.fullmatch(r"REFUSED: T2 rows: %d of %d read" % (len(V.KEYS) - 1, len(V.KEYS)),
+                                           msgs[0]), "T2 rows: reason %s" % msgs)
+    msgs = []
+    e = base.copy()
+    e.loc[0, "Rh"] = 1.0
+    ok(raises(lambda: M.outcome_guard(e, msgs.append)) and msgs == [
+        "REFUSED: an outcome column of the purchase table holds a number: nothing printed"], "outcome guard: reason")
+
+
+MAKER_EXPECTED = {"ref_msf": "eq_ref_pull_v1 (eq_ref.pull)", "rc_s34sec_2015": "eq_recall_pull_v3 (eq_recall.pull 1.2.x)",
+                  "rc_fqx2": "eq_recall_pull_v1 .. v3 (eq_recall.pull)", "rev_names": "eq_rev_pull_v1 (eq_rev.pull)",
+                  "zz_other": "unknown"}
+
+
+def check_mappings(M):
+    """the job named for a missing set of each prefix; the investor list put back after an error inside the swap;
+    the per-investor 'filer numbers with rows' line (R3)"""
+    for n, job in MAKER_EXPECTED.items():
+        ok(M.maker(n) == job, "maker(%s) = %s: %s" % (n, job, M.maker(n)))
+    need = M.needed()
+    ok(any(n.startswith("rc_s34sec_") for n in need) and any(n.startswith("ref_") for n in need)
+       and any(n.startswith("rev_") for n in need) and any(n.startswith("rc_") and not n.startswith("rc_s34sec_")
+                                                           for n in need), "every prefix among the needed sets")
+    for n in [x for x in need if x.startswith("rc_s34sec_")][:1] + ["ref_msf"]:
+        L = run(M.pull, mk_sql([]), lambda a, d: None, load_without(n))
+        lines = [x for x in L if x.startswith("  to make the missing sets again")]
+        ok(len(lines) == 1 and lines[0].endswith("%s: %s" % (MAKER_EXPECTED["rc_s34sec_2015" if n.startswith("rc_s34sec_")
+                                                                            else "ref_msf"], n)),
+           "pull names the job for missing %s: %s" % (n, lines))
+    # an error inside the swap: eq_rev's list is put back (pull, and _build through report)
+    seen = []
+    real_pull, real_books = V.pull, V.books
+
+    def bad_pull(*a, **k):
+        seen.append([r["name"] for r in V.INVESTORS])
+        raise ValueError("invented error inside eq_rev.pull")
+
+    def bad_books(*a, **k):
+        seen.append([r["name"] for r in V.INVESTORS])
+        raise ValueError("invented error inside eq_rev.books")
+    try:
+        V.pull = bad_pull
+        try:
+            run(M.pull, mk_sql([]), lambda a, d: None, load)
+            e1 = False
+        except ValueError:
+            e1 = True
+        ok(V.INVESTORS is ROSTER_INV, "error inside pull: list put back")
+        V.books = bad_books
+        try:
+            run(M.report, load, lambda a, d: None, names=["David Einhorn"])
+            e2 = False
+        except ValueError:
+            e2 = True
+        ok(V.INVESTORS is ROSTER_INV, "error inside _build: list put back")
+    finally:
+        V.pull, V.books = real_pull, real_books
+        V.INVESTORS = ROSTER_INV
+    ok(e1 and e2 and seen == [ADDED_NAMES, ADDED_NAMES], "the swap was in force when the error came: %s" % seen)
+    # R3: several filer numbers, only some with rows -> one line of counts before the profile; all with rows -> none
+    spier = [r for r in A.ADDED if r["name"] == "Guy Spier"][0]
+    B1 = dict(B0)
+    B1["fq"] = B0["fq"][B0["fq"].mgrno != INV_NUM["Guy Spier"][1]]
+    for BB, want in ((B0, None), (B1, "filer numbers with rows: 1 of 2")):
+        Lx = []
+        M.investor_lines(BB, spier, lambda *a: Lx.append(" ".join(str(x) for x in a)))
+        got = [x for x in Lx if x.startswith("filer numbers with rows")]
+        ok(got == ([want] if want else []), "R3: %s" % got)
+        if want:
+            ok(Lx.index(want) == next(i for i, x in enumerate(Lx) if x.startswith("counts: ")) + 1
+               and Lx.index(want) < next(i for i, x in enumerate(Lx) if x.startswith("profile set: ")), "R3: place")
+            for m in INV_NUM["Guy Spier"]:
+                ok(str(m) not in "\n".join(Lx), "R3: no filer number printed")
+    for nm in ("David Einhorn", "Christopher Begg"):
+        Lx = []
+        M.investor_lines(B0, [r for r in A.ADDED if r["name"] == nm][0], lambda *a: Lx.append(" ".join(str(x) for x in a)))
+        ok(not [x for x in Lx if x.startswith("filer numbers with rows")], "R3: no line for one filer number")
 
 
 def check_guard_run(M):
@@ -538,6 +716,8 @@ def check_guard_run(M):
     finally:
         V.event_table = et
     ok(r and not any(x.startswith("## ") for x in L), "report stopped by the outcome guard")
+    ok(L[-1] == "REFUSED: an outcome column of the purchase table holds a number: nothing printed",
+       "guard run: reason printed: %s" % L[-1:])
     ok(V.INVESTORS is ROSTER_INV, "guard run: list put back")
 
 
@@ -566,7 +746,7 @@ def check_hash(M):
         nrow = len(set(REVA.mgrno.astype(int)) & set(ADDED_IDS))
         ok(not any(x.startswith("REFUSED") for x in L3) and "filer numbers with rows: %d of 9" % nrow in L3
            and L3[-1] == "left for the next run, or filer numbers without rows: %d of 9" % (9 - nrow) and not saved
-           and nrow == 6, "an exact copy passes: %s" % L3[-2:])
+           and nrow == 7, "an exact copy passes: %s" % L3[-2:])
     finally:
         shutil.rmtree(tmpd)
 
@@ -672,6 +852,7 @@ def check_all(M):
     check_hash(M)
     check_pull(M)
     check_guards(M)
+    check_mappings(M)
     check_boundary(M)
     check_report(M)
     check_roster_path(M)
@@ -682,7 +863,7 @@ check_all(A)
 print("pull(), report(), roster path equal to eq_rev, refusals, no outcome code, guards, counts, boundary: OK (%d checks)"
       % NCHK[0])
 
-# ------------------------------------------------- 5b. T2 and the industry block: 1.0.0 and 1.0.1 print the same rows
+# ------------------------------------------------- 5b. T2 and the industry block: 1.0.0 and 1.0.2 print the same rows
 OLD_REF, OLD_SHA = "d727577a", "67ad8ff306307573506faf8c5be73e0b33a085ed3695049318f8e86b35f142b1"
 try:
     _old = subprocess.run(["git", "-C", HERE, "show", OLD_REF + ":tools/equity/wrds/eq_reva.py"], capture_output=True,
@@ -690,7 +871,7 @@ try:
 except Exception:  # noqa: BLE001
     _old = None
 if _old is None:
-    print("1.0.0 against 1.0.1: NOT RUN (no git history of %s here)" % OLD_REF)
+    print("1.0.0 against 1.0.2: NOT RUN (no git history of %s here)" % OLD_REF)
 else:
     ok(hashlib.sha256(_old).hexdigest() == OLD_SHA, "the 1.0.0 file from git history")
     _tmp = tempfile.mkdtemp()
@@ -702,14 +883,14 @@ else:
         exec(compile(_old.decode("utf-8"), _fp, "exec"), OLD.__dict__)   # noqa: S102
     finally:
         shutil.rmtree(_tmp)
-    ok(OLD.VERSION == "eq_reva-1.0.0" and A.VERSION == "eq_reva-1.0.1", "versions")
+    ok(OLD.VERSION == "eq_reva-1.0.0" and A.VERSION == "eq_reva-1.0.2", "versions")
     three = ["David Einhorn", "Chris Bloomstran", "Joel Greenblatt"]
     L0 = run(OLD.report, load, lambda n, d: None, names=three)
     L1 = run(A.report, load, lambda n, d: None, names=three)
     R0 = run(lambda out: OLD._report(load, out, ["William Harnisch", "Guy Spier"], ROSTER_INV + OLD.ADDED, "both_s34"))
     R1 = run(lambda out: A._report(load, out, ["William Harnisch", "Guy Spier"], ROSTER_INV + A.ADDED, "both_s34"))
-    ok(L0[0].startswith("eq_reva-1.0.0 report") and L1[0].startswith("eq_reva-1.0.1 report"), "headers")
-    ok(L0[1:-1] == L1[1:-1] and R0[1:-1] == R1[1:-1], "1.0.0 and 1.0.1: every line after the header the same")
+    ok(L0[0].startswith("eq_reva-1.0.0 report") and L1[0].startswith("eq_reva-1.0.2 report"), "headers")
+    ok(L0[1:-1] == L1[1:-1] and R0[1:-1] == R1[1:-1], "1.0.0 and 1.0.2: every line after the header the same")
     ok(re.match(r"\ndone \d+ s", L0[-1]) and re.match(r"\ndone \d+ s", L1[-1]), "last lines: timing only")
     n_t2 = sum(1 for x in L1 + R1 if LEAD_ROW.match(x))
     i0 = [i for i, x in enumerate(L1) if "I1 sectors" in x]
@@ -717,12 +898,12 @@ else:
     ok(n_t2 >= 100 and len(i0) == 2, "T2 rows %d, industry blocks %d" % (n_t2, len(i0)))
     _e0 = [x for x in block(L0, "David Einhorn") if LEAD_ROW.match(x)]
     _e1 = [x for x in block(L1, "David Einhorn") if LEAD_ROW.match(x)]
-    print("1.0.0 against 1.0.1 on the invented data: %d of %d report lines the same after the header (T2 rows %d, "
+    print("1.0.0 against 1.0.2 on the invented data: %d of %d report lines the same after the header (T2 rows %d, "
           "industry block heads %d); Einhorn's first T2 rows:" % (len(L1) + len(R1) - 4, len(L1) + len(R1) - 4, n_t2,
                                                                   n_ind))
     for a_, b_ in list(zip(_e0, _e1))[:3]:
         print("   1.0.0  " + a_)
-        print("   1.0.1  " + b_)
+        print("   1.0.2  " + b_)
 
 # ---------------------------------------------------------------------------------------------------------- 6. seal
 JN = ("eq_reva_pull_v1.json", "eq_reva_pull_v1b.json", "eq_reva_v1.json")
@@ -770,6 +951,8 @@ ok(not refused({"name": "eq_reva_v2", "steps": [S('report(load, save, out, names
 print("seal: three jobs pass, earlier jobs keep their line, other steps refused: OK")
 
 # ------------------------------------------------------------------------------------------- 7. planted faults
+_SECT = txt[txt.index("    top = dprof.sec_m.map("):txt.index("100 * (dprof.fifth_m <= 2).mean()))") +
+            len("100 * (dprof.fifth_m <= 2).mean()))")]
 FAULTS = [
     ("pull passes every name through to load", "        if name != REV_S34:\n            return pd.DataFrame()\n",
      "        if name != REV_S34:\n            return load(name)\n"),
@@ -800,7 +983,7 @@ FAULTS = [
     ("C1 outcome guard reads the shorter list", "    bad = [c for c in EV_OUT_COLS if", "    bad = [c for c in OUT_COLS if"),
     ("C2 T2 guard skips the first later-price column", "m.groups()[8:]", "m.groups()[9:]"),
     ("C3 T2 guard skips the last later-price column", "m.groups()[8:]", "m.groups()[8:12]"),
-    ("C4 outcome guard not called in the report", "    outcome_guard(ev)\n", "    pass\n"),
+    ("C4 outcome guard not called in the report", "    outcome_guard(ev, out)\n", "    pass\n"),
     ("C5 eq_rev hash not compared", "hexdigest() == REV_SHA256", "hexdigest() != ''"),
     ("C6 with-measures NEW and NEW1 swapped", 'counts["NEW"],\n            counts["NEW1"]',
      'counts["NEW1"],\n            counts["NEW"]'),
@@ -833,22 +1016,84 @@ FAULTS = [
      "    if len(dprof) < R.MIN_N:\n        out(\"below 20: nothing can be verified\")\n        return\n    if nfq == 0:\n"
      "        out(NO_ROWS)\n        return\n"),
     ("C24 filer-quarters counted without the duplicate drop", '.drop_duplicates(["mgrno", "ym"])', ""),
+    # 1.0.2: the lead's three faults of the 1.0.1 check, the reader's uncaught ones, and round 2's own
+    ("L1 sectors line over all profile-set purchases (lead)", _SECT, _SECT.replace("dprof.", "dprof_all.")),
+    ("L2 investor list put back only without an error (lead)", "        R.INVESTORS = self.old\n        return False",
+     "        if exc[0] is None:\n            R.INVESTORS = self.old\n        return False"),
+    ("L3 rc_ tested before rc_s34sec_ (lead)",
+     '("rc_s34sec_", "eq_recall_pull_v3 (eq_recall.pull 1.2.x)"),\n          ("rc_", "eq_recall_pull_v1 .. v3 (eq_recall.pull)"),',
+     '("rc_", "eq_recall_pull_v1 .. v3 (eq_recall.pull)"),\n          ("rc_s34sec_", "eq_recall_pull_v3 (eq_recall.pull 1.2.x)"),'),
+    ("D7 seal-cut line dropped (reader)", "    for s in caught:\n        out(s)\n", "    for s in caught:\n        pass\n"),
+    ("D8 header group label changed (reader)", '"## %s  [%s; group %s]"', '"## %s  [%s; %s]"'),
+    ("D9 T2 row-count guard off", "    if len(rows) != len(R.KEYS):", "    if False:"),
+    ("D10 R3 share over all profile-set purchases", "100 * dprof.r3_m.fillna(False)", "100 * dprof_all.r3_m.fillna(False)"),
+    ("D11 size shares over all profile-set purchases", "100 * (dprof.fifth_m == 5).mean(),\n",
+     "100 * (dprof_all.fifth_m == 5).mean(),\n"),
+    ("D12 industry block over all profile-set purchases", "R.industry_block(dprof, ", "R.industry_block(dprof_all, "),
+    ("D13 T2 over all profile-set purchases", "rows = t2_rows(dprof, out)", "rows = t2_rows(dprof_all, out)"),
+    ("D14 counts line: with measures = all", 'counts["CONV"], pset, len(dprof_all), len(dprof)))',
+     'counts["CONV"], pset, len(dprof_all), len(dprof_all)))'),
+    ("D15 profile-set line: with measures = all", "before the purchase quarter)\" % (\n        pset, len(dprof_all), len(dprof))",
+     "before the purchase quarter)\" % (\n        pset, len(dprof_all), len(dprof_all))"),
+    ("D16 R3 line never printed", "    if len(nums) > 1 and 0 < nwith < len(nums):", "    if False:"),
+    ("D17 R3 line also for all-with-rows", "    if len(nums) > 1 and 0 < nwith < len(nums):",
+     "    if len(nums) > 1 and 0 < nwith <= len(nums):"),
+    ("D18 header without eq_rev's sha256", "                                                                                _rev_sha()))",
+     "                                                                                REV_SHA256[:12]))"),
+    ("D19 a refusing guard prints no reason", '        out("REFUSED: %s" % msg)', "        pass"),
+    ("D20 R3 line names the filer numbers", '"filer numbers with rows: %d of %d" % (nwith, len(nums)))',
+     '"filer numbers with rows: %d of %d %s" % (nwith, len(nums), nums))'),
 ]
-caught = 0
+# 1.0.2 (correction round 2, point 3): a fault counts only when a BEHAVIOUR check catches it. The faulted copy runs
+# through check_all only: the seal section (6), with its code-hash pin, is not part of it, and for each fault the seal
+# entry is read as if its code_sha256 were seal_check.code_hash of the changed file (shown: the job still passes the
+# seal check with that hash, so the pin is no help). The check that caught each fault is printed.
+caught, by_assert = 0, 0
+_ent_file = SC.EXEMPT
 for desc, old, new in FAULTS:
     ok(txt.count(old) == 1, "planted fault applies once: %s" % desc)
+    ftxt = txt.replace(old, new)
+    ok(SC.code_hash(ftxt) != ent[0]["code_sha256"] or SC.input_hash(ftxt) != SC.input_hash(txt),
+       "fault changes the code hash or the frozen input: %s" % desc)
     mod = types.ModuleType("eq_reva_fault")
     mod.__file__ = REVA_FILE
-    exec(compile(txt.replace(old, new), REVA_FILE, "exec"), mod.__dict__)   # noqa: S102
+    exec(compile(ftxt, REVA_FILE, "exec"), mod.__dict__)   # noqa: S102
     V.INVESTORS = ROSTER_INV
     try:
         check_all(mod)
         print("   NOT CAUGHT: %s" % desc)
-    except Exception:  # noqa: BLE001
+    except AssertionError as ex:
         caught += 1
+        by_assert += 1
+        print("   caught  %-58s by: %s" % (desc[:58], str(ex)[:90]))
+    except Exception as ex:  # noqa: BLE001
+        caught += 1
+        print("   caught  %-58s by: %s %s" % (desc[:58], type(ex).__name__, str(ex)[:80]))
     finally:
         V.INVESTORS = ROSTER_INV
+# the pin rewritten: a faulted file with its own code hash in a copy of the entry passes the seal check
+_tmpd = tempfile.mkdtemp()
+try:
+    _ftxt = txt.replace(FAULTS[-1][1], FAULTS[-1][2])
+    _J = json.load(open(SC.EXEMPT))
+    for _e in _J["jobs"]:
+        if _e["registered_job"] == "added_purchase_profile":
+            _e["code_sha256"] = SC.code_hash(_ftxt)
+    open(os.path.join(_tmpd, "eq_reva.py"), "w", encoding="utf-8").write(_ftxt)
+    shutil.copyfile(REV_FILE, os.path.join(_tmpd, "eq_rev.py"))
+    _jf = os.path.join(_tmpd, "seal_exempt.json")
+    json.dump(_J, open(_jf, "w"), indent=1)
+    _old_ex = SC.EXEMPT
+    SC.EXEMPT = _jf
+    try:
+        _g, _m, _ = SC.check_job(os.path.join(JOBS, "eq_reva_v1.json"), [_tmpd], verbose=False)
+    finally:
+        SC.EXEMPT = _old_ex
+    ok(_g, "a faulted copy passes the seal with its own hash written into the entry: %s" % _m)
+finally:
+    shutil.rmtree(_tmpd)
 ok(caught == len(FAULTS), "planted faults caught %d of %d" % (caught, len(FAULTS)))
-print("planted faults: %d of %d caught" % (caught, len(FAULTS)))
+print("planted faults: %d of %d caught by behaviour checks (%d by a named check, %d by an error raised in the run); "
+      "the code-hash pin rewritten for each: OK" % (caught, len(FAULTS), by_assert, caught - by_assert))
 print("checks %d" % NCHK[0])
 print("REVA SMOKE OK")
