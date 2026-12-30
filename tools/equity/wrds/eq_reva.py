@@ -41,6 +41,10 @@ The added group is never pooled with the roster or the control group, and no fig
       every filer number has rows and every needed set is present (F4); each needed set is tried once per pull, after
       the pull only reva_s34 again (F6); report prints "NO 13F ROWS FOR THESE FILER NUMBERS: nothing can be said"
       for an investor whose filer numbers have no row (F4); the outcome guard is a named function (outcome_guard).
+1.0.2 (2026-12-30): correction round 2 (purchases/EQ_REVA_CORRECTIONS_2_2026-12-30.md; no figure of T2 or of the
+      industry block changes): report prints "filer numbers with rows: n of m" for an investor with several filer
+      numbers of which only some have rows (R3); the header also prints eq_rev's whole-file sha256 (R8); a guard that
+      refuses prints one line of reason through out before it raises (R9).
 """
 import hashlib
 import json
@@ -57,7 +61,7 @@ import eq_rev as R
 ADDED = json.loads("[{\"name\": \"David Einhorn\", \"group\": \"added\", \"mgrnos\": [42315], \"note\": \"Greenlight\"}, {\"name\": \"Chris Bloomstran\", \"group\": \"added\", \"mgrnos\": [11757], \"note\": \"Semper Augustus\"}, {\"name\": \"Joel Greenblatt\", \"group\": \"added\", \"mgrnos\": [12775], \"note\": \"Gotham; a book of about 900 names; the profile-set rule decides the set\"}, {\"name\": \"Chris Davis\", \"group\": \"added\", \"mgrnos\": [78320], \"note\": \"Davis Selected Advisers; reserve; firm-wide filer\"}, {\"name\": \"Guy Spier\", \"group\": \"added\", \"mgrnos\": [9118, 14885], \"note\": \"Aquamarine; reserve; two filers summed\"}, {\"name\": \"Christopher Begg\", \"group\": \"added\", \"mgrnos\": [13616], \"note\": \"East Coast Asset Management; reserve\"}, {\"name\": \"Thomas Russo\", \"group\": \"added\", \"mgrnos\": [39925], \"note\": \"Gardner Russo & Gardner; reserve\"}, {\"name\": \"Gavin Baker\", \"group\": \"added\", \"mgrnos\": [28301], \"note\": \"Atreides; reserve; files from 2020\"}]")
 # <<< FROZEN INPUT
 
-VERSION = "eq_reva-1.0.1"
+VERSION = "eq_reva-1.0.2"
 REV_VERSION = "eq_rev-1.1.0"
 REV_SHA256 = "8dcf46f3e1879525a86a2f610f443192431d913682da8db96efbd49cd7dbb40f"   # eq_rev.py 1.1.0, whole file
 NO_ROWS = "NO 13F ROWS FOR THESE FILER NUMBERS: nothing can be said"
@@ -86,6 +90,14 @@ LIMITS = ("Limits: accounts are Compustat figures as restated today, dated by th
 def _self_sha():
     try:
         with open(os.path.abspath(__file__), "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except Exception:  # noqa: BLE001
+        return "unavailable"
+
+
+def _rev_sha():
+    try:
+        with open(os.path.abspath(R.__file__), "rb") as f:
             return hashlib.sha256(f.read()).hexdigest()
     except Exception:  # noqa: BLE001
         return "unavailable"
@@ -232,7 +244,7 @@ def _build(load, out, investors, s34):
     with _Investors(investors):
         g, cov = R.books(D, quiet)
     ev = R.event_table(g, En, None, None)
-    outcome_guard(ev)
+    outcome_guard(ev, out)
     G = R.industry_codes({"E": E, "D": D})
     Eg = E[["permno", "t", "gsector"]].merge(G, on=["permno", "t"], how="left")
     base = {"n": len(Eg), "sec": Eg.gsector.astype(str).value_counts().to_dict(),
@@ -244,14 +256,21 @@ def _build(load, out, investors, s34):
     return dict(D=D, E=E, ev=ev, cov=cov, G=G, base=base, fq=fq)
 
 
-def outcome_guard(ev):
+def _refuse(out, msg):
+    """1.0.2 (R9): a guard that refuses prints one line of reason (no figure) through out, then raises"""
+    if out is not None:
+        out("REFUSED: %s" % msg)
+    raise RuntimeError(msg)
+
+
+def outcome_guard(ev, out=None):
     """refuses (raises) when any outcome column of the purchase table holds a number"""
     bad = [c for c in EV_OUT_COLS if c in ev.columns and pd.to_numeric(ev[c], errors="coerce").notna().any()]
     if bad:
-        raise RuntimeError("an outcome column of the purchase table holds a number: nothing printed")
+        _refuse(out, "an outcome column of the purchase table holds a number: nothing printed")
 
 
-def t2_rows(d):
+def t2_rows(d, out=None):
     """eq_rev.profile_table's own rows for the profile-set purchases d, the later-price columns empty"""
     d = d.copy()
     for c in ("pl12", "pl36"):
@@ -263,12 +282,12 @@ def t2_rows(d):
         m = T2_ROW.match(ln)
         if m:
             if any(v != "-" for v in m.groups()[8:]):
-                raise RuntimeError("a later-price column of T2 holds a number: nothing printed")
+                _refuse(out, "a later-price column of T2 holds a number: nothing printed")
             rows.append(ln)
         elif T2_FEW.match(ln):
             rows.append(ln)
     if len(rows) != len(R.KEYS):
-        raise RuntimeError("T2 rows: %d of %d read" % (len(rows), len(R.KEYS)))
+        _refuse(out, "T2 rows: %d of %d read" % (len(rows), len(R.KEYS)))
     return rows
 
 
@@ -287,13 +306,17 @@ def investor_lines(B, inv, out):
         "measures NEW %d, NEW1 %d, CONV %d | profile set %s: %d purchases, %d with measures" % (
             nfq, len(inv["mgrnos"]), bq, int(d.new.sum()), int(d.new1.sum()), int(d.conv.sum()), counts["NEW"],
             counts["NEW1"], counts["CONV"], pset, len(dprof_all), len(dprof)))
+    nums = [int(m) for m in inv["mgrnos"]]
+    nwith = int(B["fq"][B["fq"].mgrno.isin(nums)].mgrno.nunique())
+    if len(nums) > 1 and 0 < nwith < len(nums):    # 1.0.2 (R3): some of several filer numbers without rows
+        out("filer numbers with rows: %d of %d" % (nwith, len(nums)))
     if nfq == 0:                     # 1.0.1 (F4): no 13F row at all is not "too few purchases"
         out(NO_ROWS)
         return
     if len(dprof) < R.MIN_N:
         out("below 20: nothing can be verified")
         return
-    rows = t2_rows(dprof)
+    rows = t2_rows(dprof, out)
     out("profile set: %s (%d purchases, %d with measures at the quarter-end before the purchase quarter)" % (
         pset, len(dprof_all), len(dprof)))
     out("\nT2 profile")
@@ -316,7 +339,8 @@ def investor_lines(B, inv, out):
 
 def _report(load, out, names, investors, s34):
     t0 = time.time()
-    out("%s report   sha256 of this file: %s   (eq_rev %s imported)" % (VERSION, _self_sha(), R.VERSION))
+    out("%s report   sha256 of this file: %s   (eq_rev %s imported, sha256 %s)" % (VERSION, _self_sha(), R.VERSION,
+                                                                                _rev_sha()))
     if not _rev_ok():
         out("REFUSED: eq_rev is not the registered %s file: nothing computed" % REV_VERSION)
         return
