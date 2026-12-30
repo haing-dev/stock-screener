@@ -1595,3 +1595,16 @@ give me list before execution / i want output to be an claude artifact"; the lis
       distinct passers, the replay's whole period) are recomputed by `screens/artifact/check.js`, which also sets
       the purchases counted and the holders' weights against the feed's own lines (failed 0 on the build and on an
       invented payload). Descriptive only; no try under P1. Artifact version 1798616468-c701, private to the user.
+    - 2026-12-30 (h), reading round 3 (items 2 and 3): Einhorn, Bloomstran and Greenblatt read by A20 as written:
+      17 library documents (3, 6, 8), six blind Sonnet readers, 331 statements, every quote found by the script; 97
+      statements mapped to a measure; three blind Opus second readers (keep 71, change 13, drop 13), 83 mapped
+      statements stand. Verdicts by the fixed rule on table T2 of `eq_reva_v1` (profile sets NEW1, CONV, CONV; 125,
+      65 and 101 purchases with measures): 19 criteria with one direction: 15 verified, 2 against, 2 not shown. No
+      sector reaches the 80% bar: no sector rule. BY THE SCREEN RULE: Bloomstran 6 criteria of kind explicit or direct
+      with a public form (ep +, bp +, sp +, roe +, lev -, c04q -; all class B, his documents are from 2023 on) = a
+      screen, `v_blo`; Greenblatt 7 (ey + A, fcfy + B, ep + B, roe + A, roc + A, lev - A, c04q - A) = a screen,
+      `v_grb`; Einhorn 1 = NO SCREEN. The public forms of roe, lev and sp are those fixed on 2026-12-23 in
+      VERIFIED_CRITERIA_SPEC_v1 section 10a, before this reading. Private tables: project doc
+      `claude/equity_verified_criteria_a22_2026-12-30.md`. Each new screen is one try under P1 when it is switched on.
+      With these two, eight screens run; the reserves of item 2 (Greenberg and Stahl need new documents; Davis, Spier
+      and Begg a WRDS record check; Russo, Baker) and Pilecki's panel (item 5) are what is left on the way to ten.
