@@ -169,4 +169,6 @@ function or argument, and every other step.
 frozen_investors.csv; Begg, Russo and Baker have no rows); 46 planted faults (22 of 1.0.0, 24 new of round 1), 46
 caught. (1.0.0: 1,784 checks, 22 of 22.)
 `tests/eq_rev_smoke.py` and `tests/eq_wf_smoke.py` pass unchanged; the seal check passes for the three new jobs and for
-eq_rev's and eq_wf's jobs.
+eq_rev's and eq_wf's jobs. 1.0.1 (2026-12-30): eq_reva_smoke (7,996 checks, 46 of 46 planted faults), eq_rev_smoke and
+eq_wf_smoke (1,847 checks, 39 of 39 mutants) pass; the seal check of every `eq_` job in `tools/wrdsq/jobs`: 58 PASS,
+5 REFUSED (eq_match_v1-v3, eq_tables_v1-v2), the same lines as on main before the change.
