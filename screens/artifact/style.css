@@ -100,10 +100,19 @@ tr.more .quiet{margin-left:.8rem}
 .sw{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.5rem}
 .sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* ---- picks */
+/* ---- picks: the company column stays in view while the rule and fund columns scroll */
 .ht.picks{min-width:66rem}
+.ht.picks>thead>tr.cols>th.co,.ht.picks>tbody>tr>td.lab{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.ht.picks>tbody>tr.total>td.lab{background:var(--soft)}
+.ht.picks tr.strip th .sr,.ht.picks tr.grps th .gh{position:sticky;left:.6rem;width:max-content;max-width:calc(100vw - 2*var(--gut) - 2rem)}
+.ht.picks tr.grps th .gh{display:inline-block}
+.ht th.fund{white-space:normal;min-width:4.7rem;max-width:6.4rem}
+.ht td.dim{color:var(--ink3)}
+.ht td.miss{line-height:1.75}
+.ht td.miss .res{white-space:nowrap}
+.ht td.big{font-weight:600}
 tr.row{cursor:pointer}
-tr.row:hover>td{background:var(--soft)}
+tr.row:hover>td,.ht.picks>tbody>tr.row:hover>td.lab{background:var(--soft)}
 .cell{display:inline-flex;gap:.4rem;align-items:baseline}
 .cell .ic{font-size:.72rem;width:.72rem;flex:none;color:var(--good)}
 .cell small,.inner small{color:var(--ink3);font-size:.78rem;margin-left:.15rem}
@@ -118,29 +127,15 @@ tr.detail>td{background:var(--soft);white-space:normal;padding:.7rem 1rem .9rem}
 .detail .in{position:sticky;left:1rem;max-width:min(72rem,calc(100vw - 2*var(--gut) - 2.5rem));border:1px solid var(--line);border-radius:6px;background:var(--card);overflow-x:auto}
 .ht.inner{font-size:.88rem}
 
-/* ---- track record */
-.tw.card{padding:0 0 .4rem}
-.tw.card .sr.strip{margin-bottom:.6rem}
-.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:var(--ink2);padding:0 .8rem .2rem}
-.legend span{display:inline-flex;gap:.4rem;align-items:center}
-.legend i{width:.9rem;height:3px;border-radius:2px;display:inline-block}
-svg.chart{display:block;max-width:100%;height:auto;overflow:visible;margin:0 .6rem}
-svg.rng{display:block}
-svg text{font-family:"Plex",sans-serif;fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
-svg .endv{fill:var(--ink);font-weight:600}
-svg .grid{stroke:var(--line);stroke-width:1}
-svg .axis{stroke:var(--line2);stroke-width:1}
-svg .cross{stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3}
-#tip{position:fixed;z-index:20;background:var(--ink);color:var(--card);border-radius:8px;padding:.55rem .7rem;font-size:.8rem;line-height:1.45;pointer-events:none;max-width:22rem;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(10,20,40,.18)}
-#tip b{font-weight:600}
-#tip .r{display:grid;grid-template-columns:1fr auto 3.4rem;gap:.9rem;text-align:right}
-#tip .r span:first-child{text-align:left}
-#tip .r i{font-style:normal;display:inline-block;width:.5rem;height:.5rem;border-radius:2px;margin-right:.4rem}
+/* ---- track record: one line a screen */
+.ht.fit{min-width:min(100%,30rem)}
+.ht.fit td.num,.ht.fit th.num{padding-left:1.6rem}
 
 @media (max-width:760px){
   .tabs{order:3;flex:1 0 100%;gap:1.2rem}.brand{flex:1}
   .inp{width:11.5rem}
   .detail .in{position:static;max-width:none}
+  .ht.picks>thead>tr.cols>th.co,.ht.picks>tbody>tr>td.lab,.ht.picks tr.strip th .sr,.ht.picks tr.grps th .gh{position:static;box-shadow:none}
 }
 @media (prefers-reduced-motion:no-preference){.tabs a,.sbtn,.chev{transition:color .12s,border-color .12s,background .12s}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

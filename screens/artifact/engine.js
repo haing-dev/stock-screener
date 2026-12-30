@@ -19,7 +19,7 @@ const grp = (x, d = 0) => Number(x).toLocaleString("en-US", {minimumFractionDigi
 const ok = v => v != null && Number.isFinite(Number(v));
 const num = (v, d = 0) => !ok(v) ? DASH : v < 0 ? `(${grp(-v, d)})` : grp(v, d);
 const pc = (v, d = 1) => !ok(v) ? DASH : v < 0 ? `(${grp(-v * 100, d)}%)` : `${grp(v * 100, d)}%`;
-const wt = w => !ok(w) ? DASH : pc(w, w > 0 && w < 0.001 ? 2 : 1);            // a position's share of a filed book
+const wt = w => !ok(w) ? DASH : pc(w, w < 0.001 ? 2 : 1);                     // a position's share of a filed book; two decimals under 0.1%
 const bn = v => !ok(v) ? DASH : num(v / 1e9, 1);                               // USD billions: one scale a table
 const usd = v => !ok(v) ? DASH : `$${grp(v, 2)}`;
 const dt = s => { if (!s) return DASH; const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return `${d} ${MON[m - 1]} ${y}`; };
@@ -42,124 +42,75 @@ function cellText(v){
 
 /* ---------------------------------------------------------------- screens */
 const liveKeys = D => D.order.filter(k => D.screens[k] && D.screens[k].live);
-const offKeys = D => D.order.filter(k => D.screens[k] && !D.screens[k].live);
 const passers = L => L.companies.filter(c => c.rank).sort((a, b) => a.rank - b.rank);
 const failsOf = (L, c) => L.rules.filter((id, i) => c.f[i] !== "1");
-const nearOf = L => L.companies.filter(c => !c.house && !c.rank && failsOf(L, c).length === 1).sort((a, b) => (b.q ?? -1) - (a.q ?? -1));
 const ruleOf = (s, id) => s.rules.find(r => r.id === id) || {title: id, plain: "", group: ""};
 
-/* ---------------------------------------------------------------- who holds a company (block `holders` of the feed) */
+/* ---------------------------------------------------------------- picks: every company that misses at most two rules */
+const MISS_MAX = 2;
+const missLabel = (m, n) => m === 0 ? `Pass All ${n} Rules` : m === 1 ? "Miss One Rule" : m === 2 ? "Miss Two Rules" : m === 3 ? "Miss Three or More Rules" : "Outside the Screen";
+/* The table's groups, by the number of rules a company misses: none, one, two. A search (opt.q: the start of a ticker
+   or a part of a name) looks through every company, so two more groups can appear: three or more missed, and outside
+   the screen (an excluded industry). Passers stand in list order; the others by the list's own score, highest first;
+   opt.order names another figure to rank every group by, highest first. */
+function picksModel(L, opt){
+  const q = String((opt && opt.q) || "").trim().toLowerCase(), order = (opt && opt.order) || "rank", nr = L.rules.length;
+  const hit = c => !q || String(c.t || "").toLowerCase().startsWith(q) || String(c.n || "").toLowerCase().includes(q);
+  const G = [0, 1, 2, 3, 4].map(m => ({m, id: "m" + m, label: missLabel(m, nr), rows: []}));
+  L.companies.forEach(c => { const m = c.house ? 4 : Math.min(failsOf(L, c).length, 3); if ((m > MISS_MAX && !q) || !hit(c)) return; G[m].rows.push(c); });
+  const name = (a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0), byScore = (a, b) => (b.q ?? -1) - (a.q ?? -1) || name(a, b);
+  G.forEach(g => g.rows.sort(order !== "rank" ? (a, b) => (b[order] ?? -1e18) - (a[order] ?? -1e18) || name(a, b) : g.m === 0 ? (a, b) => a.rank - b.rank : byScore));
+  const groups = G.filter(g => g.m <= MISS_MAX || g.rows.length);
+  return {groups, n: groups.reduce((a, g) => a + g.rows.length, 0), all: groups.flatMap(g => g.rows)};
+}
+
+/* ---------------------------------------------------------------- the top funds that hold the picks (block `holders` of the feed) */
 const hasHolders = D => !!(D.holders && D.holders.companies);
-const holdersOf = (D, c) => hasHolders(D) ? (D.holders.companies[c] || []).slice().sort((a, b) => b[1] - a[1]) : [];
 const BIG = 0.01;                                                                // "1% of the book or more"
-/* The passers of one screen or of several, in three groups: held at 1% or more, held under 1% only, held by none. */
-function heldModel(D, keys){
-  const on = new Map();
-  keys.forEach(k => passers(D.screens[k].live).forEach(c => { if (!on.has(c.c)) on.set(c.c, {co: c, lists: []}); on.get(c.c).lists.push([k, c.rank]); }));
-  const all = [...on.values()].map(x => ({...x, holders: holdersOf(D, x.co.c)}));
-  const byTop = (a, b) => (b.holders.length ? b.holders[0][1] : -1) - (a.holders.length ? a.holders[0][1] : -1) || (a.co.n < b.co.n ? -1 : 1);
-  const inv = rows => { const s = new Set(); rows.forEach(x => x.holders.forEach(h => s.add(h[0]))); return s.size; };
-  const big = all.filter(x => x.holders.some(h => h[1] >= BIG)).sort(byTop);
-  const small = all.filter(x => x.holders.length && !x.holders.some(h => h[1] >= BIG)).sort(byTop);
-  const none = all.filter(x => !x.holders.length).sort((a, b) => (a.lists[0][1] - b.lists[0][1]) || (a.co.n < b.co.n ? -1 : 1));
-  return {n: all.length, investors: inv(all), groups: [
-    {id: "big", label: "Held at 1% or More", rows: big, investors: inv(big)},
-    {id: "small", label: "Held under 1% Only", rows: small, investors: inv(small)},
-    {id: "none", label: "Held by None", rows: none, investors: 0}]};
-}
-function investorsModel(D){
-  const H = D.holders, rows = H.investors.map((v, i) => ({i, name: v.investor, fund: String(v.fund || "").replace(/\s*\(whole firm\)\s*$/i, ""),
-    scope: v.firm_wide ? "Whole Firm" : "Fund", read: !!v.period, period: v.period, filed: v.filed, positions: v.positions, in_panel: v.in_panel, value: v.value}))
-    .sort((a, b) => (b.read - a.read) || ((b.value || 0) - (a.value || 0)));
-  const read = rows.filter(r => r.read), sum = k => read.reduce((a, r) => a + (r[k] || 0), 0);
-  return {rows, total: {n: rows.length, read: read.length, positions: sum("positions"), in_panel: sum("in_panel"), value: sum("value")}};
+const fundName = v => String(v.fund || v.investor || "").replace(/\s*\(whole firm\)\s*$/i, "");
+/* The matrix: one column a fund that holds at least one company of `rows`. The columns are ranked by conviction: the
+   fund with the largest share of its filed book in any one of these companies comes first, whatever its place among
+   the funds; equal largest shares are told apart by the sum over the rows. w[c] = the fund's weight in company c (any
+   company of the block, so a company found by a search shows its holders too); sums(rs) = each column's weights
+   added up over the rows rs (the weights of one book add up, so a total row is a true total). */
+function fundsModel(D, rows){
+  if (!hasHolders(D)) return null;
+  const H = D.holders, F = H.investors.map((v, i) => ({i, investor: v.investor, fund: fundName(v), firm: !!v.firm_wide, period: v.period || null, max: 0, sum: 0, n: 0, w: {}}));
+  Object.keys(H.companies).forEach(c => H.companies[c].forEach(h => { const f = F[h[0]]; if (f && ok(h[1])) f.w[c] = (f.w[c] || 0) + h[1]; }));
+  rows.forEach(c => F.forEach(f => { const x = f.w[c.c]; if (x == null) return; f.n++; f.sum += x; if (x > f.max) f.max = x; }));
+  const cols = F.filter(f => f.n).sort((a, b) => b.max - a.max || b.sum - a.sum || (a.fund < b.fund ? -1 : 1));
+  return {cols, quarter: H.quarter || null, read: H.investors.filter(v => v.period).length, funds: H.investors.length,
+    sums: rs => cols.map(f => rs.reduce((a, c) => a + (f.w[c.c] || 0), 0)), held: rs => rs.filter(c => cols.some(f => f.w[c.c] != null)).length};
 }
 
-/* ---------------------------------------------------------------- overview */
-function overviewModel(D){
-  const keys = liveKeys(D), HH = hasHolders(D);
-  const rows = keys.map(k => { const s = D.screens[k], L = s.live, F = D.filings && D.filings[k], hm = HH ? heldModel(D, [k]) : null;
-    return {key: k, label: s.label, sub: s.sub, investor: F ? F.investor : null, rules: L.rules.length, pass: L.n_pass, eligible: L.n_eligible,
-      held: hm ? hm.groups[0].rows.length + hm.groups[1].rows.length : null, big: hm ? hm.groups[0].rows.length : null,
-      own: F && F.latest ? passers(L).filter(c => (F.held_today || {})[c.c] > 0).length : null,
-      lists: ((s.record || {}).formations || []).length, first: L.first_formation}; }).sort((a, b) => b.pass - a.pass);
-  const all = HH ? heldModel(D, keys) : null;
-  const distinct = new Set(); keys.forEach(k => passers(D.screens[k].live).forEach(c => distinct.add(c.c)));
-  return {rows, total: {pass: distinct.size, held: all ? all.groups[0].rows.length + all.groups[1].rows.length : null, big: all ? all.groups[0].rows.length : null},
-    off: offKeys(D).map(k => ({key: k, label: D.screens[k].label, sub: D.screens[k].sub, why: (D.screens[k].pending || {}).text || ""})), held: all};
-}
-
-/* ---------------------------------------------------------------- one investor's 13F filings against his screen */
-function markOf(s, r){
-  if (!r.c) return {kind: "nopanel", text: "Not in the US Panel"};
-  if (!r.inside) return {kind: "outside", text: "Outside the Stock Set"};
-  if (r.pass) return {kind: "pass", text: "Passed"};
-  return {kind: "fail", text: "Failed", rules: (r.fails || []).map(id => tc(ruleOf(s, id).title))};
-}
-function filingsModel(D, k){
-  const s = D.screens[k], L = s.live, F = D.filings[k];
-  if (!F.latest) return {investor: F.investor, none: true, limits: F.limits || []};
-  const ps = passers(L), ht = F.held_today || {};
-  const inF = ps.filter(c => ht[c.c] > 0).map(c => ({co: c, w: ht[c.c]})).sort((a, b) => b.w - a.w);
-  const out = ps.filter(c => !(ht[c.c] > 0)).map(c => ({co: c, w: null}));
-  const c = F.catch || {}, byQ = new Map();
-  (c.quarters || []).forEach(q => byQ.set(q, []));
-  (F.purchases || []).forEach(r => { if (!byQ.has(r.q)) byQ.set(r.q, []); byQ.get(r.q).push(r); });
-  const quarters = [...byQ.entries()].sort((a, b) => a[0] < b[0] ? 1 : -1).map(([q, rs]) => ({q, filed: rs.length ? rs[0].filed : null,
-    rows: rs.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)), n: rs.length, weight: rs.reduce((a, r) => a + (r.weight || 0), 0),
-    inside: rs.filter(r => r.c && r.inside).length, passed: rs.filter(r => r.c && r.inside && r.pass).length}));
-  const ch = F.changes, groups = !ch ? [] : [["new", "New"], ["added", "Added"], ["cut", "Cut"], ["sold", "Sold"]].map(([id, label]) =>
-    ({id, label, rows: (ch[id] || []).slice().sort((a, b) => (b.weight || 0) - (a.weight || 0))}));
-  return {investor: F.investor, latest: F.latest, book: F.book, passers: ps.length, inF, out, weight: inF.reduce((a, x) => a + x.w, 0),
-    catch: c, quarters, buys: {n: quarters.reduce((a, q) => a + q.n, 0), inside: quarters.reduce((a, q) => a + q.inside, 0), passed: quarters.reduce((a, q) => a + q.passed, 0)},
-    changes: ch ? {period: ch.period, against: ch.against, scan: ch.scan, groups, n: groups.reduce((a, g) => a + g.rows.length, 0)} : null,
-    lists: F.lists || {}, limits: F.limits || [], partial: !!(F.coverage && F.coverage.partial), filer: (F.filers || []).find(f => f.status === "resolved") || null};
-}
-/* the whole latest book, by its mark on the screen at the filing's own quarter-end scan (block `holdings` of the feed):
-   the feed gives the count and the sum of the weights; the page only groups the rows */
-function holdingsModel(D, k){
-  const s = D.screens[k], H = (D.filings[k] || {}).holdings;
-  if (!H || !Array.isArray(H.rows)) return null;
-  const G = {pass: {id: "pass", label: "Passed This Screen", rows: []}, fail: {id: "fail", label: "Failed This Screen", rows: []},
-    outside: {id: "outside", label: "Outside the Stock Set", rows: []}, nopanel: {id: "nopanel", label: "Not in the US Panel", rows: []}};
-  H.rows.forEach(r => G[markOf(s, r).kind].rows.push(r));
-  const groups = Object.values(G).map(g => ({...g, rows: g.rows.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)), weight: g.rows.reduce((a, r) => a + (r.weight || 0), 0)}))
-    .sort((a, b) => b.weight - a.weight || b.rows.length - a.rows.length);
-  return {period: H.period, scan: H.scan, positions: H.positions, weight: H.weight_sum, groups};
-}
-/* how a share count changed: {text, x} (x = the multiple, for 10 times or more) */
-const sharesText = (g, r) => g === "new" || g === "sold" || r.shares_change == null ? DASH : r.shares_change >= 10 ? `${Math.round(r.shares_change)} Times` : pc(r.shares_change - 1, 0);
-
-/* ---------------------------------------------------------------- track record */
-/* the replay's whole period: the quarters compounded (the page's own arithmetic; the feed gives the quarters only) */
+/* ---------------------------------------------------------------- track record: each screen's replay, year by year */
+/* the replay's quarters of one screen (the feed gives the quarters only) */
 function replayModel(s){
   const rp = s.live && s.live.replay && s.live.replay.quarters && s.live.replay.quarters.length ? s.live.replay : null;
-  if (!rp) return null;
-  const done = rp.quarters.filter(q => q.picks != null), cmp = k => done.length ? done.reduce((a, q) => a * (1 + (q[k] ?? 0)), 1) - 1 : null;
-  const last = done[done.length - 1];
-  return {quarters: rp.quarters, note: rp.note, total: {from: done.length ? done[0].from : null, to: last ? (last.through || last.to) : null, picks: cmp("picks"), univ: cmp("univ"), spy: cmp("spy")}};
+  return rp ? {quarters: rp.quarters, note: rp.note} : null;
 }
-const SER = [["s1", "This Screen"], ["s2", "US Market"], ["s3", "Similar Stocks"], ["s4", "Plain Quant Portfolio"]];
-function growth(h, form){
-  return [form, "mkt", "secm", "book"].map((k, i) => { const y = h.series[k].y, v = [100]; y.forEach(r => v.push(v[v.length - 1] * (1 + r)));
-    return {k, cls: SER[i][0], name: i === 0 ? (form === "inv" ? `This Screen, ${h.N} Stocks` : "This Screen, All Passers") : SER[i][1], v, y, ann: h.series[k].ann, fall: h.series[k].fall, end: h.series[k].end}; });
-}
-const reading = (lo, hi) => lo > 0 ? {text: "Above Zero", cls: "pos"} : hi < 0 ? {text: "Below Zero", cls: "neg"} : {text: "Not Told from Zero", cls: ""};
-const TILT = [null, "smaller companies", "cheap companies", "profitable companies", "cautious spenders", "recent winners"];
-function checksModel(h, form){
-  const sp = k => h.split[`${form}_${k}`], al = k => h.alpha[`${form}_${k}`];
-  const iv = (check, period, against, a) => ({check, period, against, v: a[0], lo: a[0] - 2 * a[1], hi: a[0] + 2 * a[1]});
-  const av = (period, a) => { const se = a.t ? Math.abs(a.a / a.t) : 0; return {check: "After Style Effects", period, against: "Style Portfolios", v: a.a, lo: a.a - 2 * se, hi: a.a + 2 * se}; };
-  const y0 = h.years[0], y1 = h.years[h.years.length - 1];
-  const gaps = [iv("Chosen Years", `${y0}\u20132020`, "Similar Stocks", sp("secm").before), iv("Chosen Years", `2021\u2013${y1}`, "Similar Stocks", sp("secm").inside),
-    iv("Chosen Years", `${y0}\u20132020`, "US Market", sp("mkt").before), iv("Chosen Years", `2021\u2013${y1}`, "US Market", sp("mkt").inside),
-    av(`${y0}\u2013${y1}`, al("all")), av(`${y0}\u20132020`, al("before")), av(`2021\u2013${y1}`, al("inside"))].map(r => ({...r, reading: reading(r.lo, r.hi)}));
-  const lo = Math.min(0, ...gaps.map(r => r.lo)), hi = Math.max(0, ...gaps.map(r => r.hi)), p = (hi - lo) * .06;
-  const roll = [["US Market", h.roll[`${form}_mkt`]], ["Similar Stocks", h.roll[`${form}_secm`]]].map(([against, r]) => ({against, ...r}));
-  const rlo = Math.min(0, ...roll.map(r => r.worst)), rhi = Math.max(0, ...roll.map(r => r.best)), rp = (rhi - rlo) * .06;
-  const b = al("all").b || [], tilts = b.map((v, i) => [v, TILT[i]]).filter(([v, t]) => t && v >= 0.25).sort((a, c) => c[0] - a[0]).map(([, t]) => t);
-  return {gaps, span: [lo - p, hi + p], roll, rspan: [rlo - rp, rhi + rp], tilts, years_ahead: h.years_ahead[`${form}_mkt`]};
+/* A calendar year = the quarters whose holding period ends in it, compounded (the page's own arithmetic). The last
+   `n` calendar years up to the latest one the replay reaches. A year no screen has a quarter in is empty (any: false);
+   a year that is not over carries the day it runs to. A cell: v = the return, q = quarters in it; held = a quarter of
+   it is held back by the feed (no figure then); short = fewer quarters than the column has. Rows: the latest
+   complete year first decides the order, biggest first. */
+function yearsModel(D, n){
+  const keys = liveKeys(D), per = {}; let last = null, first = null, note = "";
+  keys.forEach(k => { const R = replayModel(D.screens[k]), P = per[k] = {}; if (!R) return; note = note || R.note || "";
+    R.quarters.forEach(q => { const end = q.to || q.through; if (!first || q.from < first) first = q.from; if (!end) return;
+      const y = Number(String(end).slice(0, 4)), o = P[y] || (P[y] = {v: 1, q: 0, held: false, miss: false, through: null, open: false, live: false});
+      if (q.picks == null){ if (q.held) o.held = true; else o.miss = true; return; }
+      o.v *= 1 + q.picks; o.q++; if (!q.complete) o.open = true; if (q.live) o.live = true; if (!o.through || end > o.through) o.through = end; if (!last || end > last) last = end; }); });
+  if (!last) return {years: [], rows: [], first, last, note};
+  const y1 = Number(last.slice(0, 4)), years = Array.from({length: n}, (_, i) => y1 - n + 1 + i).map(y => { const cs = keys.map(k => per[k][y]).filter(Boolean);
+    const q = cs.reduce((a, c) => Math.max(a, c.q), 0), through = cs.reduce((a, c) => (c.through && (!a || c.through > a) ? c.through : a), null);
+    return {y, any: cs.some(c => c.q > 0 || c.held), q, through, full: q >= 4 && !cs.some(c => c.open) && through === `${y}-12-31`}; });
+  const rows = keys.map(k => ({key: k, label: D.screens[k].label, cells: years.map(Y => { const c = per[k][Y.y];
+    return !c || (!c.q && !c.held) ? {v: null, q: 0, held: false, short: false} : {v: c.held || c.miss ? null : c.v - 1, q: c.q, held: c.held, short: !c.held && c.q < Y.q}; })}));
+  let si = -1; years.forEach((Y, i) => { if (Y.full) si = i; }); if (si < 0) years.forEach((Y, i) => { if (Y.any) si = i; });
+  if (si >= 0) rows.sort((a, b) => (b.cells[si].v ?? -1e18) - (a.cells[si].v ?? -1e18));
+  return {years, rows, first, last, note, ranked: si >= 0 ? years[si].y : null};
 }
 
-if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, offKeys, passers, failsOf, nearOf, ruleOf,
-  hasHolders, holdersOf, heldModel, investorsModel, overviewModel, markOf, filingsModel, holdingsModel, sharesText, replayModel, growth, reading, checksModel, BIG, SER};
+if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, passers, failsOf, ruleOf,
+  MISS_MAX, missLabel, picksModel, hasHolders, BIG, fundName, fundsModel, replayModel, yearsModel};
