@@ -63,3 +63,55 @@ told it would use about 2.5 to 3 million tokens while she is not working.
    0.41M, eq_reva 0.35M, biotech 0.56M; four Sonnet re-reads 0.95M), plus the lead's own turns (long: about four
    hours in one turn); the biotech runs 4.1M on the runner.
 
+
+
+# The 'Open now' section as it stood on 2026-12-30 15:00 UTC (before her seven points of that day and addendum A23)
+
+Kept word for word.
+
+## Open now (state of 2026-12-30 10:30 UTC: the A22 night work is DONE; run record A22 item 11 (g) to (k))
+1. FEED + 13F COMPARISON + HOLDERS: merged (200817a4: feed-1.0.2, filings-1.0.2, holders-0.1.2) and LIVE in
+   `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Two correction rounds, two re-reads with planted
+   defects (3 of 3 each); notes `screens_feed/CHECK_FEED_1.0.0_...md`, `CHECK_FEED_1.0.1_2026-12-30.md`. Left: one
+   test gap (a replay quarter without members and without a period end); "Mangrove Partners" stays unresolved by
+   name (the investor has a book through his other filer).
+2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798625962-236e (2026-12-30 10:19 UTC): EIGHT
+   screens from the LIVE feed of run 52728072907 (`feed_private/payload_live2.json`), built to HER DASHBOARD HOUSE
+   RULES (private project doc `claude/dashboard_house_rules_2026-12-30.md`; how each is applied:
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`), no "Not Confirmed" marks left, with the
+   holdings of each latest filing and the paper lists B and O. Page code in four parts: `screens/artifact/index.html`
+   + `style.css`, the payload, `engine.js`, `app.js`. HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` ->
+   `python3 screens/feed_open.py F /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3
+   screens/artifact/build.py OUT.json DIR ["FILINGS NOTICE"] [--holders-notice "TEXT"] [--no-lists]` (a notice = the
+   red mark; none needed now) -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an
+   invented payload) -> a look in the viewer -> list_files, then publish_files with slug and base_version
+   (index.html, app.js, style.css, payload.json; the payload is about 16 MB). Any page change keeps the house rules
+   (the check enforces them); the hand-over reply follows the rules' section 9; after her feedback add the new rule
+   to the project doc and save it again. STILL TO BUILD: the scheduled refresh (each quarter-end list, each 13F
+   deadline, monthly; a fresh session has no private key: it passes its own public key to `screens_feed_dry.yml` as
+   input `feed_key`). Not seen by eye: the paper-lists tables; her screen size. Awaiting her word on the eight
+   choices of the hand-over of 30 Dec (yellow inputs on the lists, Notes folded, separate files, ...).
+3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04; sha256 205911c4...8f58). ON THE PC `runner\lib\eq_reva.py` IS
+   STILL 1.0.0 (67ad8ff3...): when the bridge is back, copy the new file (fresh outputs name, stage back, compare
+   sha256). No run is waiting; a run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
+4. READING ROUND 3: done. Bloomstran -> `v_blo` (6 criteria), Greenblatt -> `v_grb` (7), Einhorn: no screen (one
+   criterion). Private tables: project doc `claude/equity_verified_criteria_a22_2026-12-30.md`; THE DRIVE COPY IS
+   STILL DUE (bridge was off): `/home/claude/rev_private/a22/equity_verified_criteria_a22_2026-12-30.md` ->
+   `G:\My Drive\Screener project\Investor verified criteria`. Work: `/home/claude/said_work/v3`,
+   `/home/claude/rev_private/a22` (`reconcile_a22.py` = the registered rule on round 3).
+5. ON THE WAY TO TEN SCREENS (eight run): Pilecki's financials panel (A22 item 5; builder NOT started: the usage told
+   to her for the night was used). NIGHT WORK 2 SCHEDULED: trig_015VbPxEibcWsh9MjhXq9ib3 fires 2026-12-31 08:00 UTC
+   into the session of 29 Dec (Pilecki's panel, the two PC copies, the artifact); she was told about 0.6 to 0.9M
+   tokens and that a "stop" from her cancels it. Then the reserves of A22 item 2 (Greenberg and Stahl need new documents; Davis, Spier,
+   Begg a WRDS record check with her login; Russo, Baker). Tell her the usage before either starts.
+6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31 (the two new ones too: A22 item 6, first
+   clause; she had been told 2027-03-31 and was told of the change on 30 Dec). When the panel of 2026-12-31 is in
+   (first days of January): read `origin/screens-status:status.md` (formations 1 for each of the eight) and refresh
+   the artifact. Rule 24.6 is then in force: do not open `v_zla`'s record or replay lines.
+7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
+   own re-read (spec section 12). [`docs/handoff/CLAUDE_HISTORY_2026-12-30.md` item 6; notes under `newsys/timemachine/`]
+8. Usage of the night of 30 Dec (agents, by their counters): about 2.9M tokens (six readers 1.04M, three second
+   readers 0.35M, three Opus builders 0.73M, four Sonnet re-reads 0.80M), plus the lead's own long turn. Told
+   beforehand: 2.5 to 3M.
+

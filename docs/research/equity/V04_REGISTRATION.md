@@ -1663,7 +1663,7 @@ file you neeed".
    2026-12-10, among investors with at least three long documents in their own words in the library on 2026-12-30
    (counted from the file names of the library folders on her PC; a document shared with other speakers is not
    counted):
-   (a) Baker (Atreides; rank 0.99 since 2020, 0.7 points behind, ahead in 3 of 5 years; five documents);
+   (a) Baker (Atreides; rank 0.99 since 2020, 0.7 points behind, ahead in 3 of 5 years; four documents);
    (b) Davis (13F view, 0.76 / -0.7 / 2 of 5, admitted by A22 item 1; six documents; whole-firm filing);
    (c) Spier and (d) Begg (six and three documents): not measured under the rule, so ONE WRDS record check under
        rule v4 comes first (her login), as A22 item 2 said;

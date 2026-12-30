@@ -93,7 +93,7 @@ it onto the stock-screener site.
   after 2026-12-31. An aggregate counts. Do NOT open the screens' replay or record lines of `v_zla`, T008's scoring,
   or any status that shows them. The screens feed holds those values back (A22 item 9).
 - Registered work is changed only by its own procedure: equity = `docs/research/equity/V04_REGISTRATION.md`
-  addenda (latest A22) + `TRIAL_LOG.md` (latest T010) + protocol P1-P8 of `CORRECTIONS_2026-12-08.md` (every try
+  addenda (latest A23) + `TRIAL_LOG.md` (latest T010) + protocol P1-P8 of `CORRECTIONS_2026-12-08.md` (every try
   counts: 30 before A22; history can only reject; no back-test of a new screen); desk system =
   `docs/research/equity/newsys/SYSTEM_REGISTRATION_v1.md` (v1.7) + `newsys/CHANGES.md` (running count 2; every
   change that touches purchases is a counted change with a referee's note first); macro book = `gm/CHANGES.md` +
@@ -159,6 +159,8 @@ it onto the stock-screener site.
   purchase profile T2 from the WRDS purchase study; three verified computable criteria = a screen).
   Private per-investor notes: project doc `claude/equity_verified_criteria_v2_2026-12-23.md`; work folders
   `/home/claude/said_work` (readers), `/home/claude/rev_private` (private WRDS reports, reconcile.py).
+- A23 (2026-12-30, her seven points): TWELVE STRATEGIES = the eight + `v_pil` + `nyg` on LSEG estimates + two more
+  investors (order: Baker, Davis, then Spier / Begg / others after one WRDS record check); the page in three tabs.
 - A22 (2026-12-29, her "ok run it"): TEN SCREENS + comparison with each investor's 13F filings + a private Claude
   artifact. Record rule v4 admitted Einhorn (no screen), Bloomstran, Greenblatt (reserves Greenberg, Davis, Stahl,
   Spier, Begg, Russo, Baker). EIGHT RUN since 2026-12-30; feed, comparison and artifact live; see "Open now".
@@ -198,51 +200,60 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2026-12-30 10:30 UTC: the A22 night work is DONE; run record A22 item 11 (g) to (k))
+## Open now (state of 2026-12-30 15:15 UTC: her seven points of 30 Dec; addendum A23 registered; run record A23 item 8)
 1. FEED + 13F COMPARISON + HOLDERS: merged (200817a4: feed-1.0.2, filings-1.0.2, holders-0.1.2) and LIVE in
-   `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Two correction rounds, two re-reads with planted
-   defects (3 of 3 each); notes `screens_feed/CHECK_FEED_1.0.0_...md`, `CHECK_FEED_1.0.1_2026-12-30.md`. Left: one
-   test gap (a replay quarter without members and without a period end); "Mangrove Partners" stays unresolved by
-   name (the investor has a book through his other filer).
+   `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Left: one test gap (a replay quarter without
+   members and without a period end); "Mangrove Partners" stays unresolved by name. The page no longer shows the
+   filings block (A23 item 5); it stays in the feed.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798625962-236e (2026-12-30 10:19 UTC): EIGHT
-   screens from the LIVE feed of run 52728072907 (`feed_private/payload_live2.json`), built to HER DASHBOARD HOUSE
-   RULES (private project doc `claude/dashboard_house_rules_2026-12-30.md`; how each is applied:
-   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`), no "Not Confirmed" marks left, with the
-   holdings of each latest filing and the paper lists B and O. Page code in four parts: `screens/artifact/index.html`
-   + `style.css`, the payload, `engine.js`, `app.js`. HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` ->
-   `python3 screens/feed_open.py F /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3
-   screens/artifact/build.py OUT.json DIR ["FILINGS NOTICE"] [--holders-notice "TEXT"] [--no-lists]` (a notice = the
-   red mark; none needed now) -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an
-   invented payload) -> a look in the viewer -> list_files, then publish_files with slug and base_version
-   (index.html, app.js, style.css, payload.json; the payload is about 16 MB). Any page change keeps the house rules
-   (the check enforces them); the hand-over reply follows the rules' section 9; after her feedback add the new rule
-   to the project doc and save it again. STILL TO BUILD: the scheduled refresh (each quarter-end list, each 13F
-   deadline, monthly; a fresh session has no private key: it passes its own public key to `screens_feed_dry.yml` as
-   input `feed_key`). Not seen by eye: the paper-lists tables; her screen size. Awaiting her word on the eight
-   choices of the hand-over of 30 Dec (yellow inputs on the lists, Notes folded, separate files, ...).
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798643074-a14b (2026-12-30 15:04 UTC), built to HER
+   DASHBOARD HOUSE RULES (private project doc, saved again after this round; how each is applied:
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3"). THREE TABS since her round 3:
+   Picks (every company that misses at most two rules, grouped; two column groups that fold: Criteria, and Top
+   Funds = the 18 investors of `top_filers.json` ranked by conviction), Criteria, Track Record (one table: each
+   screen's replay by calendar year; 2024 is empty because the price history starts 2024-12-31). No Match column.
+   HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` -> `python3 screens/feed_open.py F
+   /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3 screens/artifact/build.py OUT.json DIR`
+   -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR, on an invented payload) -> a look
+   in the viewer (for the track record use a look-only build with `v_zla`'s replay figures replaced: the lead does
+   not read them) -> list_files, then publish_files with slug and base_version (index.html, app.js, style.css;
+   payload.json only when it changed, about 16 MB). The hand-over reply follows the rules' section 9. STILL TO
+   BUILD: the scheduled refresh (a fresh session has no private key: it passes its own public key to
+   `screens_feed_dry.yml` as input `feed_key`). Awaiting her word on the eight choices of the first hand-over and
+   the five of round 3 (fixed fund columns against holders listed row by row; no market line on the track record;
+   both column groups open at first; shares-based "added"; `nyg` as the tenth strategy).
 3. WRDS MODULE: `eq_reva` 1.0.2 merged (144c4e04; sha256 205911c4...8f58). ON THE PC `runner\lib\eq_reva.py` IS
-   STILL 1.0.0 (67ad8ff3...): when the bridge is back, copy the new file (fresh outputs name, stage back, compare
-   sha256). No run is waiting; a run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
-4. READING ROUND 3: done. Bloomstran -> `v_blo` (6 criteria), Greenblatt -> `v_grb` (7), Einhorn: no screen (one
-   criterion). Private tables: project doc `claude/equity_verified_criteria_a22_2026-12-30.md`; THE DRIVE COPY IS
-   STILL DUE (bridge was off): `/home/claude/rev_private/a22/equity_verified_criteria_a22_2026-12-30.md` ->
-   `G:\My Drive\Screener project\Investor verified criteria`. Work: `/home/claude/said_work/v3`,
-   `/home/claude/rev_private/a22` (`reconcile_a22.py` = the registered rule on round 3).
-5. ON THE WAY TO TEN SCREENS (eight run): Pilecki's financials panel (A22 item 5; builder NOT started: the usage told
-   to her for the night was used). NIGHT WORK 2 SCHEDULED: trig_015VbPxEibcWsh9MjhXq9ib3 fires 2026-12-31 08:00 UTC
-   into the session of 29 Dec (Pilecki's panel, the two PC copies, the artifact); she was told about 0.6 to 0.9M
-   tokens and that a "stop" from her cancels it. Then the reserves of A22 item 2 (Greenberg and Stahl need new documents; Davis, Spier,
-   Begg a WRDS record check with her login; Russo, Baker). Tell her the usage before either starts.
-6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31 (the two new ones too: A22 item 6, first
-   clause; she had been told 2027-03-31 and was told of the change on 30 Dec). When the panel of 2026-12-31 is in
-   (first days of January): read `origin/screens-status:status.md` (formations 1 for each of the eight) and refresh
-   the artifact. Rule 24.6 is then in force: do not open `v_zla`'s record or replay lines.
+   STILL 1.0.0 (67ad8ff3...): the bridge was back at 14:50 UTC on 30 Dec and gone again at 15:05 before the copy.
+   Copy when it is back (fresh outputs name, stage back, compare sha256). A run of 1.0.2 takes fresh job names
+   (`eq_reva_pull_v2`, `eq_reva_v2`).
+4. READING ROUND 3: done (Bloomstran -> `v_blo`, Greenblatt -> `v_grb`, Einhorn no screen). THE DRIVE COPY of the
+   private tables IS STILL DUE: `/home/claude/rev_private/a22/equity_verified_criteria_a22_2026-12-30.md` ->
+   `G:\My Drive\Screener project\Investor verified criteria`.
+5. A23 = TWELVE STRATEGIES (eight run). She was told on 30 Dec: night 1 about 1.5 to 2M tokens, night 2 about 1.2
+   to 1.8M, a "stop" cancels either. NIGHT 1 = trig_015VbPxEibcWsh9MjhXq9ib3, 2026-12-31 08:00 UTC, in this
+   order (its own text names Pilecki only; THIS LIST IS THE SCOPE): (a) holders next version with what each fund
+   added in the quarter (A23 item 4: weight x share change / shares now; Opus builder, Sonnet re-read with planted
+   defects, rehearsal `screens_feed_dry.yml`, merge), then the page's fund cells read `20% (+5% Q3/26)` and the red
+   mark "Added in the Quarter: Not Available Yet" goes; (b) Pilecki's financials panel (A22 item 5); (c) the LSEG
+   request file for `nyg` (A23 item 3: about 350 companies, four fields, dated 2026-12-31; proven formula forms in
+   `LSEG_equity_probe2_2026-11-20.md`; identifiers live on the PC only; C1 before it goes to her) into
+   `G:\My Drive\Screener project\LSEG\12_large_and_discounted` with a README; (d) with the bridge and her WRDS
+   login: the two copies of items 3 and 4, a count of the library by investor (A23 item 2 e), ONE record job under
+   rule v4 (Spier, Begg, the new names) and the purchase profiles of Baker and Davis (`eq_reva_pull_v2`). NIGHT 2 =
+   the reminder of 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and others only if the record
+   job admits them), verdicts, screens through `verx.py`, private tables to the project doc and her drive. The PC
+   side of `nyg` (reader job, marks sealed to the feed's key, the engine's hook) follows her first refresh.
+6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31; a strategy switched on before those
+   lists are sealed (first days of January) joins them, else 2027-03-31 (A22 item 6). When the panel of 2026-12-31
+   is in: read `origin/screens-status:status.md` (formations 1 for each) and refresh the artifact. Rule 24.6 is then
+   in force: do not open `v_zla`'s record or replay lines.
 7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
    own re-read (spec section 12). [`docs/handoff/CLAUDE_HISTORY_2026-12-30.md` item 6; notes under `newsys/timemachine/`]
-8. Usage of the night of 30 Dec (agents, by their counters): about 2.9M tokens (six readers 1.04M, three second
-   readers 0.35M, three Opus builders 0.73M, four Sonnet re-reads 0.80M), plus the lead's own long turn. Told
-   beforehand: 2.5 to 3M.
+8. Usage: night of 30 Dec about 2.9M tokens by the agents' counters (told 2.5 to 3M). Round 3 of the page on 30 Dec
+   was the lead's own turn (no agents).
+9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
+   yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
+   `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,
