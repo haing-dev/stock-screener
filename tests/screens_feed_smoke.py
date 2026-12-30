@@ -196,7 +196,7 @@ def norm(p):
 # site_data is unchanged: released, the payload minus feed and filings is site_data itself
 pr = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, REL, SIC)
 ok(norm(pr) == norm(run.site_data(copy.deepcopy(OUTS), copy.deepcopy(RECS))), "payload = site_data + feed + filings")
-ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.1" and pr["feed"]["holds"][0]["released"] is True, "feed key")
+ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.2" and pr["feed"]["holds"][0]["released"] is True, "feed key")
 ok(set(pr) == set(run.site_data(OUTS, RECS)) | {"feed", "filings"}, "keys")
 ok(pr["feed"]["holds"][0]["values"] == {}, "released: nothing held")
 # nothing to hold (every period ends on or before the day): the same as site_data
@@ -208,8 +208,10 @@ ok(norm(pe) == norm(run.site_data(copy.deepcopy(OE), None)) and pe["feed"]["hold
 print("payload = site_data plus the two keys; released and empty holds change nothing: OK")
 
 # ---------------------------------------------------------------------------------- 3. the hold
-ph = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, SIC)
-want = copy.deepcopy(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), REL, SIC))
+# marks in which every replay list holds a company outside the field (9002): no replay quarter is held by part (c)
+MK_OUT = {k: {q["from"]: {"9002": [0, [], 1]} for q in Q} for k in OUTS}
+ph = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, SIC, marks=MK_OUT)
+want = copy.deepcopy(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), REL, SIC, marks=MK_OUT))
 zq = want["screens"]["v_zla"]["live"]["replay"]["quarters"][2]
 zq.update(picks=None, univ=None, spy=None, held=True)
 want["screens"]["v_zla"]["record"]["perf"][0].update(ret=None, held=True)
@@ -269,12 +271,41 @@ _seen, _ld = [], _TP.load
 _TP.load = lambda s_: (_seen.append(s_) or {"companies": {"1": {"sic": "3674"}}})
 ok(feed.panel_sic({"a": {"scan": "2026-10-30"}, "b": {"scan": "2026-11-30"}}) == {"1": "3674"} and _seen == ["2026-11-30"], _seen)
 _TP.load = _ld
+# F2: an industry code missing in any form cannot be decided: single returns and lists of one and two are held
+ok(all(not feed.sic_known(x) for x in (None, "", "  ", 0, "0", "0000", "abc", "36x4")) and feed.sic_known("3674") and feed.sic_known(7372), "codes")
+for miss in (None, "", "  ", 0, "0000", "abc"):
+    sm = {"9001": IN_SIC, "9002": OUT_SIC, "9005": miss}
+    pf = {"screens": {}, "filings": {OTHER: {"x": [{"c": "9005", "to": "2027-03-31", "ret": 0.1},
+                                                  {"to": "2027-03-31", "ret": 0.2, "members": ["9005"]},
+                                                  {"to": "2027-03-31", "ret": 0.3, "members": ["9005", "9001"]},
+                                                  {"to": "2027-03-31", "ret": 0.4, "members": ["9005", "9002"]},
+                                                  {"c": "9005", "to": "2026-12-31", "ret": 0.5}]}}}
+    hf = feed.apply_hold(pf, HOLD, sm)
+    ok([x["ret"] for x in pf["filings"][OTHER]["x"]] == [None, None, None, 0.4, 0.5] and hf["undecided_companies"] == 1,
+       "missing code %r: %s" % (miss, pf))
+# F4: replay quarters whose members cannot be read (no marks file; the quarter's scan not in it) are held when they end
+# after the day; quarters that end on or before it never are
+p0_ = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC)                     # no marks at all
+for k in OUTS:
+    qk = p0_["screens"][k]["live"]["replay"]["quarters"]
+    ok(qk[2]["picks"] is None and qk[2]["held"] and qk[0]["picks"] == 0.011 and qk[1]["picks"] == 0.021 and (k == "v_zla" or qk[2]["univ"] == 0.032), k)
+ok(p0_["feed"]["holds"][0]["no_members"] == len(OUTS) - 1 and "%d replay quarters held because" % (len(OUTS) - 1) in p0_["feed"]["holds"][0]["notes"][0],
+   p0_["feed"]["holds"][0])
+mk_part = {k: {"2026-06-30": {"9002": [0, [], 1]}, "2026-09-30": {"9002": [0, [], 1]}} for k in OUTS}   # 2026-12-31 not in it
+p1_ = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC, marks=mk_part)
+ok(all(p1_["screens"][k]["live"]["replay"]["quarters"][2]["picks"] is None for k in OUTS) and p1_["feed"]["holds"][0]["no_members"] == len(OUTS) - 1, "scan missing (v_zla held by part a)")
+p2_ = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC, marks=MK_OUT)
+ok(p2_["feed"]["holds"][0]["no_members"] == 0 and p2_["feed"]["holds"][0]["notes"] == [], p2_["feed"]["holds"][0])
+ok(feed.build(copy.deepcopy(OUTS), None, None, REL, SIC)["feed"]["holds"][0]["no_members"] == 0, "released")
+# the seal draws a fresh key and nonce each time
+_b1, _b2 = json.loads(feed.seal(obj, U1)), json.loads(feed.seal(obj, U1))
+ok(_b1["nonce"] != _b2["nonce"] and _b1["key"] != _b2["key"] and _b1["body"] != _b2["body"], "fresh nonce and key")
 # no SIC known at all: every single company's later return is held, and counted as undecided
 pn = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, {})
 ok(pn["screens"][OTHER]["record"]["perf"][1]["ret"] is None and pn["filings"][OTHER]["lists"][1]["ret"] is None, "undecided held")
 ok(pn["screens"][OTHER]["record"]["perf"][3]["ret"] == 0.4 and pn["feed"]["holds"][0]["undecided_companies"] == 3, "before stays")
 # a callable SIC look-up works the same as a map
-pc_ = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, lambda c: SIC.get(c))
+pc_ = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, lambda c: SIC.get(c), marks=MK_OUT)
 ok(norm(pc_) == norm(ph), "callable SIC look-up")
 # the field test is the screen's own
 ft = feed.field_test("v_zla")
@@ -336,8 +367,8 @@ st = open(os.path.join(oud, "status.md"), encoding="utf-8").read()
 for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%", "9001", "9002"):
     ok(bad_ not in st.replace(feed.VERSION, ""), "status holds no name, ticker or return: " + bad_)
 ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
-ok("%s 4, v_zla 6" % OTHER in st or "v_zla 6, %s 4" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
-write_json(os.path.join(run.OUT, "marks.json.gz"), {OTHER: {"2026-12-31": {"9001": [0, [], 1]}}})
+ok("%s 5, " % OTHER in st and "v_zla 6" in st and "5 replay quarters held because their members cannot be read" in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+write_json(os.path.join(run.OUT, "marks.json.gz"), {OTHER: {"2026-12-31": {"9001": [0, [], 1], "9002": [0, [], 2]}}})
 oud2 = os.path.join(tmp, "out2")
 os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
 with redirect_stdout(io.StringIO()):
@@ -345,7 +376,7 @@ with redirect_stdout(io.StringIO()):
 del os.environ["SCREENS_FEED_KEY_B64"]
 os.remove(os.path.join(run.OUT, "marks.json.gz"))
 g2 = feed.open_container(open(os.path.join(oud2, "feed_%s.bin" % K2), "rb").read(), P2)
-ok(g2["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] is None, "the command reads the engine's marks")
+ok(g2["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] == 0.031, "the command reads the engine's marks (a mixed list stays)")
 # the rehearsal path: summaries from a COPY of the ledger, the ledger untouched
 led = os.path.join(tmp, "ledger")
 os.makedirs(led)
@@ -526,7 +557,7 @@ MUTANTS = [
     ('            for k in LIST_KEYS:                     # the list\'s own return only (not the universe\'s, not SPY)',
      '            for k in RET_KEYS:'),                                                                       # universe held too
     ('                _walk(sb, lists(sk))', '                pass'),                                         # lists (c) skipped
-    ('    if members_of is not None:', '    if False:'),                                                        # replay quarters skipped
+    ('            mem = members_of(sk, q.get("from")) if members_of is not None else None', '            mem = None'),   # marks never used
     ('        return sorted(c for c, v in m.items() if not v[0] and not v[1] and v[2] and (not top or v[2] <= top))',
      '        return sorted(c for c, v in m.items() if not v[0] and not v[1] and v[2])'),                    # portfolio rule lost
     ('    outs, recs, filings = copy.deepcopy(outs), copy.deepcopy(recs), copy.deepcopy(filings)   # never change what it is given',
@@ -534,6 +565,14 @@ MUTANTS = [
     ('    if isinstance(x, (list, tuple)):', '    if isinstance(x, list):'),                                  # NaN in tuples kept
     ('        scan = max(o["scan"] for o in (outs or {}).values() if o)', '        scan = min(o["scan"] for o in (outs or {}).values() if o)'),  # earliest panel
     ('    marks = read_json(mp) if os.path.exists(mp) else None', '    marks = None'),                       # marks not read
+    ('        return int(str(sic).strip()) > 0', '        return sic is not None'),                           # "" read as a code
+    ('        return int(str(sic).strip()) > 0', '        return int(str(sic).strip()) >= 0'),                # 0 read as a code
+    ('        res = None if (test is None or not sic_known(sic)) else bool(test(sic))', '        res = None if test is None else bool(test(sic))'),
+    ('            elif mem is None and _num(q.get("picks")):      # members cannot be read: cannot be decided = held',
+     '            elif False:'),                                                                              # unread members kept
+    ('                if e is None or e > after:\n                    hold(q, "picks", sk)', '                if True:\n                    hold(q, "picks", sk)'),   # date ignored
+    ('                    no_mem += 1', '                    pass'),                                            # count lost
+    ('    key, nonce = AESGCM.generate_key(bit_length=256), os.urandom(12)', '    key, nonce = AESGCM.generate_key(bit_length=256), bytes(12)'),   # constant nonce
 ]
 
 
@@ -551,7 +590,8 @@ def mutants():
         return False
     for i, (a, b) in enumerate(MUTANTS):
         if src0.count(a) != 1:
-            print("  mutant %d: pattern not found once, skipped" % i)
+            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
+            caught, tried = caught, tried + 1
             continue
         tried += 1
         p = os.path.join(md, "feed_m%d.py" % i)

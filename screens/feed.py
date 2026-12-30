@@ -29,7 +29,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-VERSION = "feed-1.0.1"
+VERSION = "feed-1.0.2"
 MIN_BITS = 3072                                 # a public key under this size is refused (standing or extra)
 ALG = "RSA-OAEP-256+A256GCM+gzip"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -146,6 +146,14 @@ def field_test(key):
     return lambda sic: (not scr.exclusion(sic)[0]) and scr.sector_fail(sic) is None
 
 
+def sic_known(sic):
+    """an industry code that can be read: a whole number above zero (None, empty text, 0, "0000", other text: not)"""
+    try:
+        return int(str(sic).strip()) > 0
+    except (TypeError, ValueError):
+        return False
+
+
 def _end(d):
     for k in END_KEYS:
         v = d.get(k)
@@ -177,7 +185,7 @@ def apply_hold(payload, holds, sic_of=None, members_of=None):
     holds['after'] when EVERY member is in that field or cannot be decided (a list of one company is the plain case).
     Returns the hold entry (counts only)."""
     out = {"rule": holds["rule"], "screen": holds["screen"], "after": holds["after"], "released": holds["released"],
-           "values": {}, "undecided_companies": 0, "notes": []}
+           "values": {}, "undecided_companies": 0, "no_members": 0, "notes": []}
     if holds["released"]:
         out["notes"].append("released: nothing held")
         return out
@@ -211,7 +219,7 @@ def apply_hold(payload, holds, sic_of=None, members_of=None):
         sic = None
         if sic_of is not None:
             sic = sic_of(str(cik)) if callable(sic_of) else sic_of.get(str(cik))
-        res = None if (test is None or sic is None) else bool(test(sic))
+        res = None if (test is None or not sic_known(sic)) else bool(test(sic))
         if res is None:
             undecided.add(str(cik))
         return res
@@ -252,12 +260,20 @@ def apply_hold(payload, holds, sic_of=None, members_of=None):
             for sk, sb in blk.items():
                 _walk(sb, company(sk))
                 _walk(sb, lists(sk))
-    if members_of is not None:                      # the replay quarters of every screen: members from the engine's marks
-        for sk, sb in (payload.get("screens") or {}).items():
-            for q in (((sb or {}).get("live") or {}).get("replay") or {}).get("quarters") or []:
-                mem = members_of(sk, q.get("from"))
-                if mem:
-                    members_hold(q, mem, sk)
+    no_mem = 0                                      # the replay quarters of every screen: members from the engine's marks
+    for sk, sb in (payload.get("screens") or {}).items():
+        for q in (((sb or {}).get("live") or {}).get("replay") or {}).get("quarters") or []:
+            mem = members_of(sk, q.get("from")) if members_of is not None else None
+            if mem:
+                members_hold(q, mem, sk)
+            elif mem is None and _num(q.get("picks")):      # members cannot be read: cannot be decided = held
+                e = _end(q)
+                if e is None or e > after:
+                    hold(q, "picks", sk)
+                    no_mem += 1
+    if no_mem:
+        out["notes"].append("%d replay quarters held because their members cannot be read (no marks for their scan)" % no_mem)
+    out["no_members"] = no_mem
     out["values"] = cnt
     out["undecided_companies"] = len(undecided)
     return out
@@ -297,7 +313,7 @@ def build(outs, recs=None, filings=None, holds=None, sic_of=None, marks=None):
     d["filings"] = filings
     if sic_of is None and not holds["released"]:
         sic_of = panel_sic(outs)
-    h = apply_hold(d, holds, sic_of, marks_members(outs, marks) if marks else None)
+    h = apply_hold(d, holds, sic_of, marks_members(outs, marks))
     d["feed"] = {"version": VERSION, "made": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "holds": [h]}
     return d
 
