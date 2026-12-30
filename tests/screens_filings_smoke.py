@@ -135,7 +135,10 @@ ok([k for k, _h in FL.purchases(prev, cur2)] == ["44"], "an addition is not a pu
 ok(sorted(k for k, _h, _r in ch2["added"]) == ["22", "55"] and [k for k, _h, _r in ch2["cut"]] == ["11"], "added at 20%, cut")
 pu = FL.purchases(prev, cur)
 ok([k for k, _h in pu] == ["44"], "1%% rule: Phi at %.4f%% is not a purchase" % (100 * cur["cusip:F1"]["w"]))
-ok(FL.prev_period("2025-03-31") == "2024-12-31" and FL.prev_period("2025-12-31") == "2025-09-30", "periods")
+ok([FL.prev_period(p_) for p_ in ("2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31")] ==
+   ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30"], "periods, day by day")
+_neg = FL.holdings({"rows": [("A1", "Alpha", 1500.0, 10.0), ("B1", "Beta", -500.0, 5.0)]}, cmap)
+ok(abs(_neg["11"]["w"] - 1.5) < 1e-12, "weights against the book's value as filed (a negative row counts)")
 ok(FL.qscan("2025-06-30", ["2025-03-31", "2025-06-27"]) == "2025-06-27" and FL.qscan("2024-12-31", ["2025-03-31"]) is None, "qscan")
 print("books, amendments, unit, options, positions by company, changes, the 1% rule: OK")
 
@@ -218,6 +221,51 @@ b3 = FL.screen_block(INV, [], BK3, CM2, MK2, {}, SCANS, period, {}, lambda cu: "
 ok(b3["catch"]["inside"] == 19 and b3["catch"]["rate"] is None and b3["catch"]["chance"] is None, "no rate under 20")
 _nf = FL.screen_block(dict(INV, big_book=True), [], {}, {}, {}, OUT, SCANS, period, {}, str)
 ok([(x["from"], x["ret"], x["members"]) for x in _nf["lists"]["S"]] == [(x["from"], x["ret"], None) for x in L["S"]] and FL.LIMIT_BIG in _nf["limits"], "no filing")
+# chance = the mean over the inside purchases of each one's scan pass share (not the largest share)
+MK4 = {"2025-03-31": {str(100 + i): [0, [] if i % 2 == 0 else ["r1"], None] for i in range(40)},
+       "2025-06-30": {str(100 + i): [0, [] if i % 10 == 0 else ["r1"], None] for i in range(40)}}
+BK4 = {"2025-03-31": {"filed": "2025-05-10", "accn": "x", "amended": 0, "rows": [("P0", "Base", 1000.0, 1.0)]},
+       "2025-06-30": {"filed": "2025-08-14", "accn": "y", "amended": 0,
+                      "rows": [("P0", "Base", 1000.0, 1.0)] + [("Q%d" % i, "N%d" % i, 30.0, 1.0) for i in range(10)]},
+       "2025-09-30": {"filed": "2025-11-14", "accn": "z", "amended": 0,
+                      "rows": [("P0", "Base", 1000.0, 1.0)] + [("Q%d" % i, "N%d" % i, 30.0, 1.0) for i in range(30)]}}
+CM4 = {"Q%d" % i: str(100 + i) for i in range(40)}
+b4 = FL.screen_block(INV, [], BK4, CM4, MK4, {}, SCANS, period, {}, lambda cu: "")
+ok(b4["catch"]["inside"] == 30 and abs(b4["catch"]["chance"] - (10 * 0.5 + 20 * 0.1) / 30) < 1e-4, b4["catch"])
+# partial coverage: no rate, with the reason; the limits say it
+b5 = FL.screen_block(INV, [], BK2, CM2, MK2, {}, SCANS, period, {}, lambda cu: "", {"due": 2})
+ok(b5["catch"]["rate"] is None and b5["catch"]["why_none"].startswith("not every holding") and FL.LIMIT_PARTIAL in b5["limits"]
+   and b5["coverage"]["partial"], b5["catch"])
+for cv in ({"stop": "budget"}, {"budget_ended": True}, {"tickers": False}):
+    ok(FL.screen_block(INV, [], BK2, CM2, MK2, {}, SCANS, period, {}, lambda cu: "", cv)["coverage"]["partial"], cv)
+ok(FL.screen_block(INV, [], BK2, CM2, MK2, {}, SCANS, period, {}, lambda cu: "", {"tickers": True, "due": 0})["catch"]["rate"] == 0.25, "full")
+b6 = FL.screen_block(INV, [], BK2, CM2, MK2, {}, SCANS, period, {}, lambda cu: "", None, {"odd_period": 1, "combination": 1})
+ok(FL.LIMIT_DROP in b6["limits"] and FL.LIMIT_COMB in b6["limits"] and b6["dropped"] == {"odd_period": 1, "combination": 1}, b6["limits"])
+b7 = FL.screen_block(INV, [], BK2, CM2, MK2, {}, SCANS, period, {}, lambda cu: "", None, {"combination": 1})
+ok(FL.LIMIT_DROP not in b7["limits"] and FL.LIMIT_COMB in b7["limits"], "combination alone")
+# a split shows on added and cut rows
+BK8 = {"2025-03-31": {"filed": "2025-05-10", "accn": "x", "amended": 0, "rows": [("A1", "Alpha", 500.0, 10.0), ("D1", "D", 500.0, 10.0)]},
+       "2025-06-30": {"filed": "2025-08-14", "accn": "y", "amended": 0, "rows": [("A1", "Alpha", 500.0, 20.0), ("D1", "D", 500.0, 9.0)]}}
+ch8 = FL.screen_block(INV, [], BK8, CM, MARKS, {}, SCANS, period, INFO, str)["changes"]
+ok(ch8["added"][0]["split"] is True and ch8["cut"][0]["split"] is False, ch8)
+# B: live after the registered day; a filing day after the last scan has no start and no return
+BK9 = {"2026-09-30": {"filed": "2026-11-13", "accn": "x", "amended": 0, "rows": [("A1", "Alpha", 900.0, 10.0)]},
+       "2026-12-31": {"filed": "2027-02-12", "accn": "y", "amended": 0, "rows": [("A1", "Alpha", 900.0, 10.0), ("D1", "D", 100.0, 1.0)]}}
+b9 = FL.screen_block(INV, [], BK9, CM, {}, {}, SCANS + ["2026-11-30"], period, INFO, str)["lists"]["B"]
+ok(b9 == [{"filing": "2026-12-31", "filed": "2027-02-12", "from": None, "to": None, "through": None, "n": 1, "members": ["44"],
+           "live": True, "ret": None}], b9)
+# B and O use the book as known on their start day (an amendment filed later is not in it)
+BKA = {"2025-03-31": {"filed": "2025-05-10", "accn": "x", "amended": 1, "orig": [("A1", "Alpha", 900.0, 10.0)],
+                      "amends": [["2025-09-01", "NEW HOLDINGS", [("D1", "D", 100.0, 1.0)]]],
+                      "rows": [("A1", "Alpha", 900.0, 10.0), ("D1", "D", 100.0, 1.0)]},
+       "2025-06-30": {"filed": "2025-08-14", "accn": "y", "amended": 0, "orig": [("A1", "Alpha", 800.0, 10.0), ("D1", "D", 200.0, 1.0)],
+                      "amends": [], "rows": [("A1", "Alpha", 800.0, 10.0), ("D1", "D", 200.0, 1.0)]}}
+bA = FL.screen_block(INV, [], BKA, CM, MARKS, OUT, SCANS, period, INFO, str)
+ok([x["members"] for x in bA["lists"]["B"]] == [["44"]], "a later amendment does not hide a purchase on the B list's day: %s" % bA["lists"]["B"])
+ok(bA["purchases"] == [] and bA["catch"]["purchases"] == 0, "the descriptive tables use the book with every amendment")
+ok([o["members"] for o in bA["lists"]["O"]] == [["11"]] and bA["lists"]["O"][0]["filing"] == "2025-03-31", bA["lists"]["O"])
+bA2 = FL.screen_block(INV, [], BKA, CM, MARKS, dict(OUT, held=2), SCANS, period, INFO, str)
+ok([(o["from"], o["members"]) for o in bA2["lists"]["O"]] == [("2025-06-30", ["11"])], "O uses the book known on S's day: %s" % bA2["lists"]["O"])
 print("block shape: OK")
 
 
@@ -273,6 +321,8 @@ ok(_tw["status"] == "unresolved" and _tw["why"].startswith("two filers of this n
 net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13 + [("0000000402-25-000009", "13F-HR", "2025-08-12", "2025-06-30")])
 _tw = FL.resolve_filer(net, "Twin Partners")
 ok(_tw["status"] == "resolved" and _tw["cik"] == "402" and "CIK 402 last 13F-HR filed 2025-08-12" in _tw["why"], _tw)
+net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13[:0] + [("0000000402-25-000009", "13F-HR", "2025-06-01", "2025-03-31")])
+ok(FL.resolve_filer(net, "Twin Partners")["status"] == "unresolved", "both filed for the newest period: unresolved, whoever filed last")
 net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13 + [("0000000402-25-000009", "13F-HR/A", "2025-08-12", "2025-06-30")])
 ok(FL.resolve_filer(net, "Twin Partners")["status"] == "unresolved", "an amendment is not a later 13F-HR")
 net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13)
@@ -280,18 +330,37 @@ for nm in ("Twin Partners", "No Thirteen", "Nobody Here"):
     rr = FL.resolve_filer(net, nm)
     ok(rr["status"] == "unresolved" and rr["cik"] is None and rr["why"], "never a guess: %s %s" % (nm, rr))
 ok(FL.name_words("Robotti & Company Advisors, LLC") == ("robotti", "company", "advisors"), FL.name_words("Robotti & Company Advisors, LLC"))
+ok(FL.name_words("Alpha Partners, L.P.") == ("alpha", "partners") == FL.name_words("ALPHA PARTNERS LP")
+   and FL.name_words("Semper Augustus Investments Group LLC")[-1] == "group" and FL.name_words("The Co Inc Ltd Corp") == (), "legal words")
+for v_, want_ in (("true", "NEW HOLDINGS"), ("Y", "NEW HOLDINGS"), ("1", "NEW HOLDINGS"), ("false", "")):
+    cb = cover("2025-06-30", "NEW HOLDINGS").replace(b"<isAmendment>true</isAmendment>", ("<isAmendment>%s</isAmendment>" % v_).encode())
+    ok(FL.parse_cover(cb)["amend"] == want_, "isAmendment %s" % v_)
+_sub = json.dumps({"name": "X", "filings": {"recent": {"accessionNumber": ["a"], "form": ["13F-HR"], "filingDate": ["2025-05-10"],
+                   "reportDate": ["2025-03-31"]}, "files": [{"name": "old.json", "filingTo": "2022-12-31"},
+                                                           {"name": "mid.json", "filingTo": "2024-05-01"}]}}).encode()
+_snet = Net({FL.SUBM.format(cik=5): _sub, FL.SUBM_FILE.format(name="mid.json"): json.dumps(
+    {"accessionNumber": ["b"], "form": ["13F-HR/A"], "filingDate": ["2024-02-01"], "reportDate": ["2023-12-31"]}).encode(),
+    FL.SUBM_FILE.format(name="old.json"): b"{}"})
+_ss = FL.submissions(_snet, 5)
+ok([f["accn"] for f in _ss[1]] == ["b", "a"] and FL.SUBM_FILE.format(name="old.json") not in _snet.calls, "older pages not read")
 tmp = tempfile.mkdtemp()
 base = FL.FOLDER.format(cik=101, nodash="000000010125000001")
 fnet = Net({base + "index.json": json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "infotable.xml"}]}}).encode(),
             base + "primary_doc.xml": cover("2025-03-31"),
             base + "infotable.xml": table([("Alpha Inc", "000000AA1", "1000", "100", "SH", "")])})
+fnet.pages[base + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "infotable.xml"},
+                                                                       {"name": "zz_other.xml"}]}}).encode()
+fnet.pages[base + "zz_other.xml"] = table([("Second Table", "000000BB2", "5", "5", "SH", "")])
 x = FL.read_filing(fnet, "101", "0000000101-25-000001", cache_dir=tmp)
+ok(len(x["rows"]) == 1 and x["rows"][0][1] == "Alpha Inc", "the first information table of a filing is read")
+fnet.calls = fnet.calls[:3]
 ok(x["period"] == "2025-03-31" and x["rows"][0][:4] == ["000000AA1", "Alpha Inc", 1000.0, 100.0] and len(fnet.calls) == 3, x)
+ok(FL._r(1234567890123.4, 0) == 1234567890123.0, "large values rounded to whole dollars")
 fnet.calls = []
 ok(FL.read_filing(fnet, "101", "0000000101-25-000001", cache_dir=tmp) == x and fnet.calls == [], "read once, then from the cache")
 ok(FL.read_filing(Net({}), "101", "0000000101-25-000099", cache_dir=tmp) is None and not os.path.exists(
     os.path.join(tmp, "0000000101-25-000099.json.gz")), "an unreadable filing is not cached")
-tnet = Net({k.replace("000000010125000001", "000000010125000098"): v for k, v in fnet.pages.items() if not k.endswith("infotable.xml")})
+tnet = Net({k.replace("000000010125000001", "000000010125000098"): v for k, v in fnet.pages.items() if not k.endswith(("infotable.xml", "zz_other.xml"))})
 ok(FL.read_filing(tnet, "101", "0000000101-25-000098", cache_dir=tmp) is None and not os.path.exists(
     os.path.join(tmp, "0000000101-25-000098.json.gz")), "a filing whose table cannot be read is not cached")
 print("filers resolved from the SEC only when certain; one filing read and cached: OK")
@@ -307,7 +376,7 @@ for lst in late["lists"].values():
 late["lists"]["B"][0]["through"] = "2026-12-31"
 late["lists"]["B"][0]["to"] = "2026-12-31"
 pay = {"screens": {}, "filings": {"v_zla": late, "v_nyg": json.loads(json.dumps(late))}}
-h = FD.apply_hold(pay, FD.load_holds(), {})
+h = FD.apply_hold(pay, FD.load_holds(), {"11": 2080, "44": 2080, "66": 2080})   # members outside the held field
 z = pay["filings"]["v_zla"]["lists"]
 ok(z["B"][0]["ret"] is not None and z["B"][1]["ret"] is None and all(e["ret"] is None for e in z["S"] + z["O"]), "Zlatev's later lists held")
 ok(pay["filings"]["v_nyg"]["lists"]["B"][1]["ret"] is not None, "other screens' lists (aggregates) stay")
@@ -347,6 +416,12 @@ for a, _f, _d, p in ACC:
     pages[b_ + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
     pages[b_ + "primary_doc.xml"] = cover(p)
     pages[b_ + "t.xml"] = table([(n, c, v, s_, "SH", "") for n, c, v, s_ in HOLD_ROWS[p]])
+_odd = "0000000101-25-000009"                                  # a filing without a period: read, left out, counted
+pages[FL.SUBM.format(cik=101)] = subm("Invented Capital Management LLC", ACC + [(_odd, "13F-HR", "2025-09-01", "")])
+_ob = FL.FOLDER.format(cik=101, nodash=_odd.replace("-", ""))
+pages[_ob + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
+pages[_ob + "primary_doc.xml"] = cover("2025-06-30").replace(b"<reportCalendarOrQuarter>06-30-2025</reportCalendarOrQuarter>", b"")
+pages[_ob + "t.xml"] = table([("Alpha Inc", "00000AAA5", 1, 1, "SH", "")])
 pages[I.TICKERS_URL] = json.dumps({"fields": ["cik", "name", "ticker", "exchange"],
                                    "data": [[11, "Alpha Inc", "AAA", "N"], [44, "Delta Inc", "DDD", "N"],
                                             [99, "Unknown Fund Trust", "ZZZ", "N"]]}).encode()
@@ -363,7 +438,8 @@ with redirect_stdout(io.StringIO()):
     res, st = FL.run(Net(pages), post, "2025-10-20", 60, keys=["v_zla"])
 ok(list(res) == ["v_zla"] and res["v_zla"]["latest"]["period"] == "2025-06-30", list(res))
 ok(st["cusips"] == 3 and st["matched"] == 2 and st["screens"]["v_zla"]["positions"] == 3, st)
-ok([f["status"] for f in st["filers"]] == ["resolved", "unresolved"] and st["read"][0]["read"] == 3, st["filers"])
+ok([f["status"] for f in st["filers"]] == ["resolved", "unresolved"] and st["read"][0]["read"] == 4, st["filers"])
+ok(st["dropped"] == {"z": {"odd_period": 1}} and res["v_zla"]["dropped"] == {"odd_period": 1} and FL.LIMIT_DROP in res["v_zla"]["limits"], st["dropped"])
 ok(res["v_zla"]["catch"]["purchases"] == 1 and res["v_zla"]["purchases"][0]["c"] is None and res["v_zla"]["catch"]["no_scan"] == 1,
    res["v_zla"]["catch"])
 ok(res["v_zla"]["lists"]["B"][0]["members"] == ["44"] and res["v_zla"]["held_today"] == {"11": round(800 / 930, 5), "66": 0},
@@ -378,45 +454,116 @@ print("whole run on a fake SEC: filers, filings, CUSIP look-ups through desks/id
 print("SCREENS FILINGS SMOKE OK (%d checks)" % N[0])
 
 MUTANTS = [
-    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20', 'ADDED, BUY_MIN, MIN_RATE = 0.19, 0.01, 20'),
-    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20', 'ADDED, BUY_MIN, MIN_RATE = 0.20, 0.009, 20'),
-    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20', 'ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 19'),
-    ('    if len(good) == 1:', '    if len(good) >= 1:'),
-    ('        if s and s[1] and name_words(s[0]) == want:', '        if s and name_words(s[0]) == want:'),
-    ('    cands = [(c, n) for c, n in allc if name_words(n) == want]', '    cands = allc'),
+    ('            buys = [c for c in cands if period(start).get(c) is not None]     # the latest panel holds',
+     '            buys = [c for c in cands if c in info]     # the latest panel holds'),
+    ('        return sorted(c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not held_n or v[2] <= held_n))',
+     '        return sorted(c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not out.get("top_n") or v[2] <= out["top_n"]))'),
+    ('        hk = holdings(book_asof(bks[known[-1]], d), cmap)',
+     '        hk = holdings(bks[known[-1]], cmap)'),
+    ('        bp, bc = holdings(book_asof(bks[pp], day), cmap), holdings(book_asof(bks[p], day), cmap)',
+     '        bp, bc = H[pp], H[p]'),
+    ('        if filed <= day:',
+     '        if filed < day:'),
+    ('        if not is_qend(per):',
+     '        if not per:'),
+    ('            if typ == "RESTATEMENT":\n                bump("restatement_as_book")',
+     '            if False:\n                bump("restatement_as_book")'),
+    ('        if typ not in ("RESTATEMENT", "NEW HOLDINGS"):',
+     '        if typ not in ("RESTATEMENT", "NEW HOLDINGS", ""):'),
+    ('            if abs(ratio / t - 1) <= 0.02:',
+     '            if abs(ratio / t - 1) <= 0.05:'),
+    ('        for t in (k, 1.0 / k):',
+     '        for t in (k,):'),
+    ('    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)',
+     '    partial = bool(cov.get("due"))'),
+    ('    elif partial:',
+     '    elif False:'),
+    ('                                  "n": len(buys), "members": buys, "live": bks[p]["filed"] > LIVE_AFTER,',
+     '                                  "n": len(buys), "members": buys, "live": True,'),
+    ('                                  "members": o, "live": bool(q.get("live")),',
+     '                                  "members": o, "live": False,'),
+    ('    lscan = qscan(last, qscans)',
+     '    lscan = qscan(prev_period(last), qscans)'),
+    ('    hrows = [x[0] for x in hrows]',
+     '    hrows = [x[0] for x in hrows][:3]'),
+    ('        if a[2] != b[2] and a[3] != b[3] and a[3] == max(a[3], b[3]):',
+     '        if a[2] != b[2]:'),
+    ('        orig = [f for f in (s[1] if s else []) if f["form"] == "13F-HR"]',
+     '        orig = list(s[1] if s else [])'),
+    ('    if any(v for k, v in (dropped or {}).items() if k != "combination"):',
+     '    if dropped:'),
+    ('            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "9999") >= lo]   # an empty period is read and counted',
+     '            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "") >= lo]'),
+    ('        if str(extra.get("filingTo") or "9999") < OLDEST_PAGE:',
+     '        if False:'),
+    ('    if _txt(x, "isAmendment").lower() in ("true", "y", "1"):',
+     '    if _txt(x, "isAmendment").lower() in ("true",):'),
+    ('    span = [s for s in scans if s >= start and (end is None or s < end) and period(s)]',
+     '    span = [s for s in scans if s >= start and (end is None or s < end)]'),
+    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20',
+     'ADDED, BUY_MIN, MIN_RATE = 0.19, 0.01, 20'),
+    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20',
+     'ADDED, BUY_MIN, MIN_RATE = 0.20, 0.009, 20'),
+    ('ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20',
+     'ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 19'),
+    ('    if len(good) == 1:',
+     '    if len(good) >= 1:'),
+    ('        if s and orig and name_words(s[0]) == want:',
+     '        if s and name_words(s[0]) == want:'),
+    ('    cands = [(c, n) for c, n in allc if name_words(n) == want]',
+     '    cands = allc'),
     ('    return [(r[0], r[1], r[2] * k, r[3]) for r in rows if (r[4] or "SH") == "SH" and not (r[5] or "").strip()]',
      '    return [(r[0], r[1], r[2] * k, r[3]) for r in rows if (r[4] or "SH") == "SH"]'),
     ('    return [(r[0], r[1], r[2] * k, r[3]) for r in rows if (r[4] or "SH") == "SH" and not (r[5] or "").strip()]',
      '    return [(r[0], r[1], r[2], r[3]) for r in rows if (r[4] or "SH") == "SH" and not (r[5] or "").strip()]'),
-    ('            if per not in out:', '            if True:'),
-    ('            b["rows"] = share_rows(f["rows"], f["filed"])\n', '            b["rows"] = b["rows"] + share_rows(f["rows"], f["filed"])\n'),
-    ('            b["rows"] = b["rows"] + share_rows(f["rows"], f["filed"])', '            b["rows"] = share_rows(f["rows"], f["filed"])'),
-    ('        if "NOTICE" in (f.get("rtype") or "").upper() or f.get("rows") is None:', '        if f.get("rows") is None:'),
-    ('        k = c if c else "cusip:" + cu', '        k = "cusip:" + cu'),
-    ('        if ratio is not None and ratio >= 1 + ADDED:', '        if ratio is not None and ratio > 1 + ADDED:'),
-    ('        elif ratio is not None and ratio < 1:', '        elif ratio is not None and ratio <= 1:'),
+    ('            if per in out:\n                bump("second_original")\n                continue',
+     '            if False:\n                bump("second_original")\n                continue'),
+    ('        b["rows"] = list(rows) if typ == "RESTATEMENT" else b["rows"] + list(rows)',
+     '        b["rows"] = b["rows"] + list(rows)'),
+    ('        b["rows"] = list(rows) if typ == "RESTATEMENT" else b["rows"] + list(rows)',
+     '        b["rows"] = list(rows)'),
+    ('        if "NOTICE" in rt:',
+     '        if False:'),
+    ('        k = c if c else "cusip:" + cu',
+     '        k = "cusip:" + cu'),
+    ('        if ratio is not None and ratio >= 1 + ADDED:',
+     '        if ratio is not None and ratio > 1 + ADDED:'),
+    ('        elif ratio is not None and ratio < 1:',
+     '        elif ratio is not None and ratio <= 1:'),
     ('    return [(k, h) for k, h, _r in changes(prev, cur)["new"] if h["w"] >= BUY_MIN]',
      '    return [(k, h) for k, h, _r in changes(prev, cur)["new"] + changes(prev, cur)["added"] if h["w"] >= BUY_MIN]'),
-    ('        sc = qscan(pp, qscans)\n        buys = purchases(H[pp], H[p])', '        sc = qscan(p, qscans)\n        buys = purchases(H[pp], H[p])'),
-    ('                    "rate": _r(n_pass / n_in, 4) if n_in >= MIN_RATE else None,', '                    "rate": _r(n_pass / n_in, 4) if n_in else None,'),
+    ('        sc = qscan(pp, qscans)\n        buys = purchases(H[pp], H[p])',
+     '        sc = qscan(p, qscans)\n        buys = purchases(H[pp], H[p])'),
+    ('                    "rate": _r(n_pass / n_in, 4) if why is None else None,',
+     '                    "rate": _r(n_pass / n_in, 4) if n_in else None,'),
     ('        share = (sum(1 for v in el if not v[1]) / len(el)) if el else None',
      '        share = (sum(1 for v in marks[sc].values() if not v[1]) / len(marks[sc])) if el else None'),
-    ('            w *= 1 + v[0]', '            w *= 1 + v[0] / 2'),
+    ('            w *= 1 + v[0]',
+     '            w *= 1 + v[0] / 2'),
     ('    span = [s for s in scans if s >= start and (end is None or s < end) and period(s)]',
      '    span = [s for s in scans if s >= start and (end is None or s <= end) and period(s)]'),
-    ('        known = [p for p in pers if bks[p]["filed"] <= d]', '        known = list(pers)'),
-    ('        s_list = [c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not top or v[2] <= top)]',
-     '        s_list = [c for c, v in mrk.items() if not v[0] and not v[1] and v[2]]'),
-    ('        start = first_on_or_after(scans, bks[p]["filed"])', '        start = first_on_or_after(scans, p)'),
-    ('        end = first_on_or_after(scans, bks[nxt]["filed"]) if nxt else None', '        end = first_on_or_after(scans, nxt) if nxt else None'),
-    ('            blk["held_today"][str(co["c"])] = _r(h["w"], 5) if h else 0', '            blk["held_today"][str(co["c"])] = 1 if h else 0'),
-    ('        inside = bool(m and not m[0])', '        inside = bool(m)'),
-    ('        if I.matched(e) and e.get("ty") in STOCK_TYPES:', '        if e.get("cik"):'),
-    ('    return u(filed)', '    return 1.0'),
-    ('    m = re.search(r\'<span class="companyName">([^<]+)<acronym[^>]*>CIK</acronym>#:\\s*<a[^>]*>(\\d{10})\', t)', '    m = None'),
-    ('    if table is None:\n        return None\n    cov["rows"] = table', '    if table is None:\n        table = []\n    cov["rows"] = table'),
-    ('                            "purchases": (blk["catch"] or {}).get("purchases"), "latest": (blk["latest"] or {}).get("period")}',
-     '                            "purchases": (blk["catch"] or {}).get("passed"), "latest": (blk["latest"] or {}).get("period")}'),
+    ('        known = [p for p in pers if bks[p]["filed"] <= d]',
+     '        known = list(pers)'),
+    ('            buys = cands',
+     '            buys = []'),
+    ('        start = first_on_or_after(scans, bks[p]["filed"])',
+     '        start = first_on_or_after(scans, p)'),
+    ('        end = first_on_or_after(scans, bks[nxt]["filed"]) if nxt else None',
+     '        end = first_on_or_after(scans, nxt) if nxt else None'),
+    ('            blk["held_today"][str(co["c"])] = _r(h["w"], 5) if h else 0',
+     '            blk["held_today"][str(co["c"])] = 1 if h else 0'),
+    ('        inside = bool(m and not m[0])',
+     '        inside = bool(m)'),
+    ('        if I.matched(e) and e.get("ty") in STOCK_TYPES:',
+     '        if e.get("cik"):'),
+    ('    return u(filed)',
+     '    return 1.0'),
+    ('    m = re.search(r\'<span class="companyName">([^<]+)<acronym[^>]*>CIK</acronym>#:\\s*<a[^>]*>(\\d{10})\', t)',
+     '    m = None'),
+    ('    if table is None:\n        return None\n    cov["rows"] = table',
+     '    if table is None:\n        table = []\n    cov["rows"] = table'),
+    ('                            "purchases": (blk["catch"] or {}).get("purchases"), "inside": (blk["catch"] or {}).get("inside"),',
+     '                            "purchases": (blk["catch"] or {}).get("passed"), "inside": (blk["catch"] or {}).get("inside"),'),
 ]
 
 
@@ -425,6 +572,12 @@ def mutants():
     src0 = open(srcf, encoding="utf-8").read()
     caught = tried = 0
     md = tempfile.mkdtemp()
+    p0 = os.path.join(md, "filings_unchanged.py")
+    open(p0, "w", encoding="utf-8").write(src0)
+    if subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, FILINGS_UNDER_TEST=p0),
+                      capture_output=True, text=True, cwd=ROOT).returncode != 0:
+        print("the UNCHANGED copy fails: the planted-fault run proves nothing")
+        return False
     for i, (a, b) in enumerate(MUTANTS):
         if src0.count(a) != 1:
             print("  mutant %d: pattern not found once, skipped" % i)
