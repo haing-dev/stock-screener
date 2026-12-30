@@ -37,12 +37,15 @@ from datetime import date
 from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR, ROOT
 
-VERSION = "filings-1.0.0"
+VERSION = "filings-1.0.1"
 DATA = os.path.join(ROOT, "screens", "data")
 FILERS_FILE = os.path.join(DATA, "filers.json")
 CACHE = os.path.join(CACHE_DIR, "screens", "filings")
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 ADDED, BUY_MIN, MIN_RATE = 0.20, 0.01, 20
+LIVE_AFTER = "2026-12-29"             # a B list of a filing filed after this day, an O list of a live S list: live record
+SPLITS = (2, 3, 4, 5, 10, 20)          # a share ratio within 2% of one of these (or of one over it): marked as a split
+OLDEST_PAGE = "2023-01-01"            # submissions pages that end before this day are not read (the panel starts later)
 SEARCH = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company={q}&type=13F-HR&dateb=&owner=include&count=40"
 SUBM = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 SUBM_FILE = "https://data.sec.gov/submissions/{name}"
@@ -53,6 +56,10 @@ LIMITS = ["Filings come about 45 days after the quarter ends.",
           "Weights are against the filed book of shares; put and call rows are left out."]
 LIMIT_FIRM = "This firm files one 13F for the whole firm, not for the investor's own fund alone."
 LIMIT_BIG = "This filing is a book of about 900 names."
+LIMIT_SPLIT = "Share counts are not adjusted for splits: a split can show as added or cut."
+LIMIT_COMB = "A combination report holds only the part this filer reports; other managers report the rest."
+LIMIT_DROP = "Some filings were left out (see the counts under 'dropped'): odd periods, amendments without a type, notices."
+LIMIT_PARTIAL = "Not every holding could be matched to a company in this run: the catch rate is not shown."
 
 
 def log(*a):
@@ -86,6 +93,10 @@ def search_candidates(html):
     return res
 
 
+def is_qend(p):
+    return bool(re.fullmatch(r"\d{4}-(03-31|06-30|09-30|12-31)", p or ""))
+
+
 def submissions(net, cik):
     """(SEC name, [{accn, form, filed, period}] of its 13F-HR and 13F-HR/A filings), or None when unreachable"""
     b = net.get(SUBM.format(cik=int(cik)))
@@ -94,7 +105,7 @@ def submissions(net, cik):
     j = json.loads(b)
     parts = [(j.get("filings") or {}).get("recent") or {}]
     for extra in (j.get("filings") or {}).get("files") or []:
-        if str(extra.get("filingTo") or "9999") < "2023-01-01":
+        if str(extra.get("filingTo") or "9999") < OLDEST_PAGE:
             continue                                    # older pages are not needed (the panel starts after)
         eb = net.get(SUBM_FILE.format(name=extra.get("name", "")))
         if eb:
@@ -123,12 +134,20 @@ def resolve_filer(net, name):
     good = []
     for c, _n in cands:
         s = submissions(net, c)
-        if s and s[1] and name_words(s[0]) == want:
-            good.append((c, s[0]))
+        orig = [f for f in (s[1] if s else []) if f["form"] == "13F-HR"]
+        if s and orig and name_words(s[0]) == want:
+            last = max(orig, key=lambda f: (f["filed"], f["period"] or ""))
+            good.append((c, s[0], last["filed"], max(f["period"] or "" for f in orig)))
     if len(good) == 1:
         res.update(cik=good[0][0], sec_name=good[0][1], status="resolved")
-    else:
-        res["why"] = "search listed %d, same name %d, same name and files 13F-HR %d" % (len(allc), len(cands), len(good))
+        return res
+    if len(good) == 2:                  # two filers of one name: the one that filed a 13F-HR more recently,
+        a, b = sorted(good, key=lambda g: g[2], reverse=True)   # unless both filed for the newest period
+        res["why"] = "two filers of this name: CIK %s last 13F-HR filed %s, CIK %s last filed %s" % (a[0], a[2], b[0], b[2])
+        if a[2] != b[2] and a[3] != b[3] and a[3] == max(a[3], b[3]):
+            res.update(cik=a[0], sec_name=a[1], status="resolved")
+        return res
+    res["why"] = "search listed %d, same name %d, same name and files 13F-HR %d" % (len(allc), len(cands), len(good))
     return res
 
 
@@ -231,29 +250,78 @@ def share_rows(rows, filed):
     return [(r[0], r[1], r[2] * k, r[3]) for r in rows if (r[4] or "SH") == "SH" and not (r[5] or "").strip()]
 
 
-def books(filings):
-    """filings: [{accn, form, filed, period, rtype, amend, rows}] of one filer -> {period: {'filed', 'accn',
-    'rows': [(cusip, name, value $, shares)], 'amended': n}}; the first original by filing day, then the amendments
-    filed after it in filing order (RESTATEMENT replaces, NEW HOLDINGS adds)"""
+def books(filings, counts=None):
+    """filings: [{accn, form, filed, period, rtype, amend, rows}] of one filer -> {period: book}; book = {'filed' (the
+    original's filing day), 'accn', 'orig' (rows of the original), 'amends' [[filed, type, rows]], 'rows' (with every
+    amendment applied), 'amended' (n), 'last_amended' (filing day or None), 'kind' ('holdings' / 'combination' /
+    'restatement')}. Rows = (cusip, name, value $, shares). Rules: a period that is empty or not a quarter-end is left
+    out; a notice holds no book; the first original by filing day is the book; a 13F-HR/A RESTATEMENT replaces it,
+    NEW HOLDINGS adds to it, in filing order; an amendment without a type is left out; a RESTATEMENT of a period
+    without an original (e.g. after a notice) is the book; NEW HOLDINGS without an original is left out. Every
+    filing left out is counted in `counts`."""
+    cnt = counts if counts is not None else {}
+    bump = lambda k: cnt.__setitem__(k, cnt.get(k, 0) + 1)          # noqa: E731
     out = {}
     for f in sorted(filings, key=lambda x: (x["filed"], x["accn"])):
-        if "NOTICE" in (f.get("rtype") or "").upper() or f.get("rows") is None:
-            continue
         per = f.get("period")
+        if not is_qend(per):
+            bump("odd_period")
+            continue
+        rt = (f.get("rtype") or "").upper()
+        if "NOTICE" in rt:
+            bump("notice")
+            continue
+        if f.get("rows") is None:
+            bump("no_table")
+            continue
+        rows = share_rows(f["rows"], f["filed"])
+        kind = "combination" if "COMBINATION" in rt else "holdings"
         if f["form"] == "13F-HR":
-            if per not in out:
-                out[per] = {"filed": f["filed"], "accn": f["accn"], "rows": share_rows(f["rows"], f["filed"]), "amended": 0}
+            if per in out:
+                bump("second_original")
+                continue
+            if kind == "combination":
+                bump("combination")
+            out[per] = {"filed": f["filed"], "accn": f["accn"], "orig": rows, "amends": [], "rows": list(rows),
+                        "amended": 0, "last_amended": None, "kind": kind}
+            continue
+        typ = (f.get("amend") or "").upper()
+        if typ not in ("RESTATEMENT", "NEW HOLDINGS"):
+            bump("amend_untyped")
             continue
         b = out.get(per)
         if b is None:
-            continue                                     # an amendment without its original: not read
-        if f.get("amend") == "RESTATEMENT":
-            b["rows"] = share_rows(f["rows"], f["filed"])
-            b["amended"] += 1
-        elif f.get("amend") == "NEW HOLDINGS":
-            b["rows"] = b["rows"] + share_rows(f["rows"], f["filed"])
-            b["amended"] += 1
+            if typ == "RESTATEMENT":
+                bump("restatement_as_book")
+                out[per] = {"filed": f["filed"], "accn": f["accn"], "orig": rows, "amends": [], "rows": list(rows),
+                            "amended": 0, "last_amended": None, "kind": "restatement"}
+            else:
+                bump("new_holdings_alone")
+            continue
+        b["amends"].append([f["filed"], typ, rows])
+        b["rows"] = list(rows) if typ == "RESTATEMENT" else b["rows"] + list(rows)
+        b["amended"] += 1
+        b["last_amended"] = f["filed"]
     return out
+
+
+def book_asof(b, day):
+    """the book as it was known on `day`: the original plus only the amendments filed on or before `day`"""
+    rows = list(b.get("orig", b["rows"]))
+    for filed, typ, ar in b.get("amends") or []:
+        if filed <= day:
+            rows = list(ar) if typ == "RESTATEMENT" else rows + list(ar)
+    return dict(b, rows=rows)
+
+
+def is_split(ratio):
+    if not ratio or ratio <= 0:
+        return False
+    for k in SPLITS:
+        for t in (k, 1.0 / k):
+            if abs(ratio / t - 1) <= 0.02:
+                return True
+    return False
 
 
 def holdings(book, cmap):
@@ -340,16 +408,34 @@ def first_on_or_after(scans, day):
 
 
 # ------------------------------------------------------------------------------------------------- one screen
-def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ticker_of):
-    """the block of one screen (shape: FEED_AS_BUILT.md)"""
+def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ticker_of, coverage=None, dropped=None):
+    """the block of one screen (shape: FEED_AS_BUILT.md). bks = the investor's books (all amendments; the lists B and
+    O rebuild each book as known on their start day); marks = the engine's marks {scan: {cik: [house, fails, rank]}}"""
     qscans = sorted(marks)
     pers = sorted(bks)
-    blk = {"investor": inv["investor"], "filers": filer_rows, "latest": None, "book": None, "changes": None,
-           "purchases": [], "catch": None, "held_today": {}, "lists": {"S": [], "B": [], "O": []},
-           "limits": list(LIMITS) + ([LIMIT_FIRM] if inv.get("firm_wide") else []) + ([LIMIT_BIG] if inv.get("big_book") else [])}
+    cov = dict(coverage or {})
+    partial = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False)
+    cov["partial"] = partial
+    held_n = (out or {}).get("held")                   # the replay's own portfolio rule (PORTFOLIO_N); None = whole list
+    blk = {"investor": inv["investor"], "filers": filer_rows, "latest": None, "book": None, "holdings": None,
+           "changes": None, "purchases": [], "catch": None, "held_today": {}, "lists": {"S": [], "B": [], "O": []},
+           "coverage": cov, "dropped": dict(dropped or {}),
+           "limits": list(LIMITS) + ([LIMIT_FIRM] if inv.get("firm_wide") else []) + ([LIMIT_BIG] if inv.get("big_book") else [])
+           + [LIMIT_SPLIT]}
+    if any(v for k, v in (dropped or {}).items() if k != "combination"):
+        blk["limits"].append(LIMIT_DROP)
+    if (dropped or {}).get("combination"):
+        blk["limits"].append(LIMIT_COMB)
+    if partial:
+        blk["limits"].append(LIMIT_PARTIAL)
+
+    def s_members(d):
+        mrk = marks.get(d) or {}
+        return sorted(c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not held_n or v[2] <= held_n))
     rq = ((out or {}).get("replay") or {}).get("quarters") or []
     for q in rq:                                   # S: the registered list (the replay)
-        blk["lists"]["S"].append({"from": q["from"], "to": q["to"], "through": q["through"], "n": q["n"], "ret": q["picks"]})
+        blk["lists"]["S"].append({"from": q["from"], "to": q["to"], "through": q["through"], "n": q["n"], "ret": q["picks"],
+                                  "live": bool(q.get("live")), "members": s_members(q["from"]) if q["from"] in marks else None})
     if not pers:
         blk["limits"].append("No 13F filing could be read for this investor.")
         return blk
@@ -360,16 +446,27 @@ def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ti
         m = (marks.get(scan) or {}).get(c) if (scan and c) else None
         inf = info.get(c) or {}
         inside = bool(m and not m[0])
-        return {"c": c, "t": inf.get("t") or ticker_of(h["cusips"][0]), "n": inf.get("n") or h["n"],
-                "sector": inf.get("sector"), "weight": _r(h["w"], 5), "shares_change": _r(ratio, 4),
-                "inside": inside, "pass": int(not m[1]) if inside else None, "fails": list(m[1]) if inside else None}
+        r = {"c": c, "t": inf.get("t") or ticker_of(h["cusips"][0]), "n": inf.get("n") or h["n"],
+             "sector": inf.get("sector"), "weight": _r(h["w"], 5), "shares_change": _r(ratio, 4),
+             "inside": inside, "pass": int(not m[1]) if inside else None, "fails": list(m[1]) if inside else None}
+        if ratio is not None and ratio > 0 and ratio != 1:
+            r["split"] = is_split(ratio)
+        return r
     last = pers[-1]
     b, hl = bks[last], H[last]
     tot = sum(r[2] for r in b["rows"])
-    blk["latest"] = {"period": last, "filed": b["filed"], "amendments": b["amended"]}
+    lscan = qscan(last, qscans)
+    blk["latest"] = {"period": last, "filed": b["filed"], "amendments": b["amended"], "last_amended": b.get("last_amended"),
+                     "kind": b.get("kind", "holdings"), "scan": lscan}
     blk["book"] = {"positions": len(hl), "value": _r(tot, 0),
                    "matched_share": _r(sum(h["value"] for h in hl.values() if h["c"]) / tot, 4) if tot else None,
                    "panel_share": _r(sum(h["value"] for h in hl.values() if h["c"] and h["c"] in info) / tot, 4) if tot else None}
+    hrows = sorted(([dict(row(h, None, lscan), shares=_r(h["shares"], 0))] for h in hl.values()), key=lambda x: -(x[0]["weight"] or 0))
+    hrows = [x[0] for x in hrows]
+    for x in hrows:
+        x.pop("shares_change", None)
+    blk["holdings"] = {"period": last, "scan": lscan, "positions": len(hrows),
+                       "weight_sum": _r(sum(x["weight"] or 0 for x in hrows), 5), "rows": hrows}
     pp = prev_period(last)
     if pp in H:
         ch = changes(H[pp], hl)
@@ -402,37 +499,47 @@ def screen_block(inv, filer_rows, bks, cmap, marks, out, scans, period, info, ti
                     chance.append(share)
             else:
                 n_out += 1
+    why = None
+    if n_in < MIN_RATE:
+        why = "fewer than %d purchases inside the stock set" % MIN_RATE
+    elif partial:
+        why = "not every holding could be matched to a company in this run"
     blk["catch"] = {"quarters": quarters, "purchases": n_in + n_out, "inside": n_in, "passed": n_pass,
                     "outside": n_out, "no_scan": n_noscan, "min": MIN_RATE,
-                    "rate": _r(n_pass / n_in, 4) if n_in >= MIN_RATE else None,
-                    "chance": _r(sum(chance) / len(chance), 4) if (chance and n_in >= MIN_RATE) else None}
+                    "rate": _r(n_pass / n_in, 4) if why is None else None,
+                    "chance": _r(sum(chance) / len(chance), 4) if (why is None and chance) else None, "why_none": why}
     for co in (out or {}).get("companies") or []:  # today's passers: held or not in the latest filing
         if co.get("rank"):
             h = hl.get(str(co["c"]))
             blk["held_today"][str(co["c"])] = _r(h["w"], 5) if h else 0
-    top = (out or {}).get("top_n")
     for q in rq:                                   # O: S's paper portfolio held in his latest filing known on S's day
         d = q["from"]
         known = [p for p in pers if bks[p]["filed"] <= d]
-        if not known:
+        if not known or d not in marks:
             continue
-        mrk = marks.get(d) or {}
-        s_list = [c for c, v in mrk.items() if not v[0] and not v[1] and v[2] and (not top or v[2] <= top)]
-        o = sorted(c for c in s_list if c in H[known[-1]])
+        hk = holdings(book_asof(bks[known[-1]], d), cmap)
+        o = [c for c in s_members(d) if c in hk]
         span, through = span_of(scans, d, q["to"], period)
         blk["lists"]["O"].append({"from": d, "to": q["to"], "through": through, "filing": known[-1], "n": len(o),
-                                  "members": o, "ret": _r(held_return(o, span, period)) if span else None})
+                                  "members": o, "live": bool(q.get("live")),
+                                  "ret": _r(held_return(o, span, period)) if span else None})
     for i, p in enumerate(pers):                   # B: each filing's new 1%+ purchases, filing day to the next filing's
         pp = prev_period(p)
         if pp not in H:
             continue
-        buys = sorted(h["c"] for _k, h in purchases(H[pp], H[p]) if h["c"] and h["c"] in info)
         start = first_on_or_after(scans, bks[p]["filed"])
         nxt = pers[i + 1] if i + 1 < len(pers) else None
         end = first_on_or_after(scans, bks[nxt]["filed"]) if nxt else None
+        day = start or bks[p]["filed"]
+        bp, bc = holdings(book_asof(bks[pp], day), cmap), holdings(book_asof(bks[p], day), cmap)
+        cands = sorted(h["c"] for _k, h in purchases(bp, bc) if h["c"])
+        if start:                                  # in the panel at the start scan (it has a return then), whatever
+            buys = [c for c in cands if period(start).get(c) is not None]     # the latest panel holds
+        else:
+            buys = cands
         span, through = span_of(scans, start, end, period) if start else ([], None)
         blk["lists"]["B"].append({"filing": p, "filed": bks[p]["filed"], "from": start, "to": end, "through": through,
-                                  "n": len(buys), "members": buys,
+                                  "n": len(buys), "members": buys, "live": bks[p]["filed"] > LIVE_AFTER,
                                   "ret": _r(held_return(buys, span, period)) if span else None})
     return blk
 
@@ -472,9 +579,9 @@ def run(net, figi_post, today, budget_s=900, keys=None):
     need = {ik: inv for ik, inv in cfg.items() if any(k in keys for k in inv["screens"])}
     qs_ = sorted({s for m in marks.values() for s in m})
     lo = prev_period(qs_[0]) if qs_ else "2024-01-01"
-    per_inv, cusips, issuer = {}, set(), {}
+    per_inv, cusips, issuer, budget_ended = {}, set(), {}, False
     for ik, inv in need.items():
-        merged, frows = {}, []
+        merged, frows, dropped = {}, [], {}
         for fe in inv["filers"]:
             r = resolved[fe["name"]]
             row = {"name": fe["name"], "sec_name": r.get("sec_name"), "cik": r.get("cik"), "status": r["status"],
@@ -483,15 +590,16 @@ def run(net, figi_post, today, budget_s=900, keys=None):
             if r["status"] != "resolved":
                 continue
             sub = submissions(net, r["cik"])
-            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "") >= lo]
+            fl = [f for f in (sub[1] if sub else []) if (f["period"] or "9999") >= lo]   # an empty period is read and counted
             got = []
             for f in fl:
                 if time.time() > deadline:
+                    budget_ended = True
                     break
                 x = read_filing(net, r["cik"], f["accn"])
                 if x:
                     got.append(dict(f, rtype=x["rtype"], amend=x["amend"], rows=x["rows"], period=x["period"] or f["period"]))
-            bk = books(got)
+            bk = books(got, dropped)
             row.update(listed=len(fl), read=len(got), periods=sorted(bk))
             for p, b in bk.items():                # a period comes from the first filer of the list that filed for it
                 merged.setdefault(p, b)
@@ -499,11 +607,13 @@ def run(net, figi_post, today, budget_s=900, keys=None):
             for cu, nm, _v, _s in b["rows"]:
                 cusips.add(cu)
                 issuer.setdefault(cu, set()).add(nm)
-        per_inv[ik] = (merged, frows)
+        per_inv[ik] = (merged, frows, dropped)
     cache = I.Cache(os.path.join(CACHE, "figi.jsonl"))     # CUSIP -> company: desks/ids.py with its own rules
-    due, why = 0, None
+    due, why, treach = 0, None, None
     if cusips:
-        tickers = I.ticker_map(net) or {}
+        tickers = I.ticker_map(net)
+        treach = tickers is not None
+        tickers = tickers or {}
         key_ = bool(os.environ.get("OPENFIGI_API_KEY", "").strip())
         try:
             due = I.resolve_figi(sorted(cusips), cache, figi_post, tickers, today, deadline,
@@ -521,22 +631,28 @@ def run(net, figi_post, today, budget_s=900, keys=None):
             for c, v in ((pan or {}).get("companies") or {}).items()}
     res = {}
     for ik, inv in need.items():                   # one investor's books, a block for each of his screens
-        merged, frows = per_inv[ik]
+        merged, frows, dropped = per_inv[ik]
+        hc = {cu for b in merged.values() for cu, _n, _v, _s in b["rows"]}
+        cov = {"cusips": len(hc), "matched": sum(1 for cu in hc if cu in cmap), "due": sum(1 for cu in hc if cache.due(cu, today)),
+               "stop": why, "budget_ended": budget_ended, "tickers": treach}
         for k in inv["screens"]:
             if k in keys:
                 res[k] = screen_block(inv, frows, merged, cmap, marks.get(k) or {}, outs.get(k), scans, period, info,
-                                      lambda cu: tick.get(cu, ""))
+                                      lambda cu: tick.get(cu, ""), cov, dropped)
     st = {"filers": [{"name": fe["name"], "sec_name": resolved[fe["name"]].get("sec_name"),
                       "cik": resolved[fe["name"]].get("cik"), "status": resolved[fe["name"]]["status"],
                       "why": resolved[fe["name"]].get("why")} for inv in cfg.values() for fe in inv["filers"]],
           "read": [{"name": r["name"], "listed": r["listed"], "read": r["read"], "periods": len(r["periods"])}
-                   for _m, rows in per_inv.values() for r in rows],
-          "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "screens": {}}
+                   for _m, rows, _d in per_inv.values() for r in rows],
+          "dropped": {ik: d for ik, (_m, _r, d) in per_inv.items() if d},
+          "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": budget_ended,
+          "tickers": treach, "screens": {}}
     for k, blk in res.items():
         st["screens"][k] = {"quarters": len((blk["catch"] or {}).get("quarters") or []),
                             "positions": (blk["book"] or {}).get("positions"),
                             "matched_share": (blk["book"] or {}).get("matched_share"),
-                            "purchases": (blk["catch"] or {}).get("purchases"), "latest": (blk["latest"] or {}).get("period")}
+                            "purchases": (blk["catch"] or {}).get("purchases"), "inside": (blk["catch"] or {}).get("inside"),
+                            "partial": blk["coverage"]["partial"], "latest": (blk["latest"] or {}).get("period")}
     return res, st
 
 
@@ -548,11 +664,16 @@ def status_lines(st):
                                          else "UNRESOLVED", (" (%s)" % f["why"]) if f.get("why") else ""))
     for r in st["read"]:
         L.append("- read %s: filings listed %d, read %d, periods %d" % (r["name"], r["listed"], r["read"], r["periods"]))
-    L.append("CUSIPs %d, matched to a company %d, look-ups still due %d%s" % (
-        st["cusips"], st["matched"], st["due"], (", look-ups ended by %s" % st["stop"]) if st.get("stop") else ""))
+    for ik, d in sorted((st.get("dropped") or {}).items()):
+        L.append("- left out or handled by rule (%s): %s" % (ik, ", ".join("%s %d" % kv for kv in sorted(d.items()))))
+    L.append("CUSIPs %d, matched to a company %d, look-ups still due %d%s%s%s" % (
+        st["cusips"], st["matched"], st["due"], (", look-ups ended by %s" % st["stop"]) if st.get("stop") else "",
+        ", THE TIME BUDGET ENDED BEFORE EVERY FILING WAS READ" if st.get("budget_ended") else "",
+        ", ticker map NOT reachable" if st.get("tickers") is False else ""))
     for k, s in st["screens"].items():
-        L.append("- %s: latest filing %s, quarters judged %d, positions %s, matched share %s, purchases counted %s" % (
-            k, s["latest"], s["quarters"], s["positions"], s["matched_share"], s["purchases"]))
+        L.append("- %s: latest filing %s, quarters judged %d, positions %s, matched share %s, purchases counted %s, "
+                 "inside the stock set %s%s" % (k, s["latest"], s["quarters"], s["positions"], s["matched_share"],
+                                                s["purchases"], s["inside"], ", PARTIAL" if s.get("partial") else ""))
     return L
 
 

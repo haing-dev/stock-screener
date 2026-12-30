@@ -86,8 +86,31 @@ fil = [
     {"accn": "7", "form": "13F-HR/A", "filed": "2025-11-12", "period": "2025-12-31", "rtype": "13F HOLDINGS REPORT",
      "amend": "RESTATEMENT", "rows": [["A1", "Alpha", 1.0, 1.0, "SH", ""]]},              # amendment without original
 ]
-bk = FL.books(fil)
-ok(sorted(bk) == ["2025-03-31", "2025-06-30"], sorted(bk))
+fil += [
+    {"accn": "8", "form": "13F-HR", "filed": "2025-05-11", "period": "2025-03-15", "rtype": "13F HOLDINGS REPORT", "amend": "", "rows": []},
+    {"accn": "9", "form": "13F-HR", "filed": "2025-05-12", "period": "", "rtype": "13F HOLDINGS REPORT", "amend": "", "rows": []},
+    {"accn": "10", "form": "13F-HR/A", "filed": "2025-06-02", "period": "2025-03-31", "rtype": "13F HOLDINGS REPORT", "amend": "",
+     "rows": [["U1", "Untyped", 1.0, 1.0, "SH", ""]]},                                       # amendment without a type: out
+    {"accn": "11", "form": "13F-HR/A", "filed": "2025-11-20", "period": "2025-09-30", "rtype": "13F HOLDINGS REPORT",
+     "amend": "RESTATEMENT", "rows": [["R1", "After notice", 70.0, 7.0, "SH", ""]]},          # restatement after a notice
+    {"accn": "12", "form": "13F-HR/A", "filed": "2026-02-20", "period": "2026-03-31", "rtype": "13F HOLDINGS REPORT",
+     "amend": "NEW HOLDINGS", "rows": [["W1", "Alone", 1.0, 1.0, "SH", ""]]},                 # new holdings without original
+    {"accn": "13", "form": "13F-HR", "filed": "2026-08-14", "period": "2026-06-30", "rtype": "13F COMBINATION REPORT",
+     "amend": "", "rows": [["K1", "Combo", 10.0, 1.0, "SH", ""]]}]
+cnt = {}
+bk = FL.books(fil, cnt)
+ok(sorted(bk) == ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-06-30"], sorted(bk))
+ok(cnt == {"second_original": 1, "notice": 1, "odd_period": 2, "amend_untyped": 1, "restatement_as_book": 2,
+           "new_holdings_alone": 1, "combination": 1}, cnt)
+ok(bk["2025-09-30"]["kind"] == "restatement" and bk["2026-06-30"]["kind"] == "combination", "kinds")
+ok(bk["2025-03-31"]["last_amended"] == "2025-06-01" and bk["2025-06-30"]["last_amended"] == "2025-08-20", "last amended")
+# as known on a day: only the amendments filed by then
+ok([r[0] for r in FL.book_asof(bk["2025-03-31"], "2025-05-31")["rows"]] == ["A1", "X1"], "no look-ahead through a later amendment")
+ok([r[0] for r in FL.book_asof(bk["2025-03-31"], "2025-06-01")["rows"]] == ["A1", "X1", "N1"], "amendment of that day counts")
+ok([r[0] for r in FL.book_asof(bk["2025-06-30"], "2025-08-19")["rows"]] == ["Q1"], "restatement not yet known")
+ok(FL.is_qend("2025-12-31") and not FL.is_qend("2025-12-30") and not FL.is_qend(""), "quarter-ends")
+ok(FL.is_split(2.0) and FL.is_split(0.5 * 1.019) and FL.is_split(10.15) and FL.is_split(1 / 20.0) and not FL.is_split(1.5)
+   and not FL.is_split(2.05) and not FL.is_split(None) and FL.is_split(3 * 0.981), "splits within 2%")
 ok([r[0] for r in bk["2025-03-31"]["rows"]] == ["A1", "X1", "N1"] and bk["2025-03-31"]["filed"] == "2025-05-10"
    and bk["2025-03-31"]["amended"] == 1, "first original + new holdings")
 ok([r[0] for r in bk["2025-06-30"]["rows"]] == ["A1"] and bk["2025-06-30"]["filed"] == "2025-08-10", "restatement replaces")
@@ -134,15 +157,23 @@ BK = {"2024-12-31": {"filed": "2025-02-14", "accn": "a", "amended": 0, "rows": [
 CM = {"A1": "11", "D1": "44", "H1": "66", "G1": "77"}
 INFO = {"11": {"t": "AAA", "n": "Alpha Inc", "sector": "Industrials"}, "44": {"t": "DDD", "n": "Delta Inc", "sector": "Energy"},
         "66": {"t": "HHH", "n": "Eta Inc", "sector": "Energy"}, "77": {"t": "GGG", "n": "Gm Bank", "sector": "Financials"}}
-OUT = {"top_n": 1, "companies": [{"c": "11", "rank": 1}, {"c": "66", "rank": 2}, {"c": "99", "rank": None}],
-       "replay": {"quarters": [{"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "n": 1, "picks": 0.05},
-                               {"from": "2025-06-30", "to": None, "through": "2025-10-15", "n": 1, "picks": 0.04}]}}
+OUT = {"top_n": 5, "held": 1, "companies": [{"c": "11", "rank": 1}, {"c": "66", "rank": 2}, {"c": "99", "rank": None}],
+       "replay": {"quarters": [{"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "n": 1, "picks": 0.05, "live": False},
+                               {"from": "2025-06-30", "to": None, "through": "2025-10-15", "n": 1, "picks": 0.04, "live": True}]}}
 INV = {"investor": "Invented Investor", "firm_wide": True}
 blk = FL.screen_block(INV, [{"name": "Invented Filer"}], BK, CM, MARKS, OUT, SCANS, period, INFO, lambda cu: "T" + cu)
-ok(set(blk) == {"investor", "filers", "latest", "book", "changes", "purchases", "catch", "held_today", "lists", "limits"}, set(blk))
-ok(blk["latest"] == {"period": "2025-06-30", "filed": "2025-08-14", "amendments": 1}, blk["latest"])
+ok(set(blk) == {"investor", "filers", "latest", "book", "holdings", "changes", "purchases", "catch", "held_today", "lists",
+                "limits", "coverage", "dropped"}, set(blk))
+ok(blk["latest"] == {"period": "2025-06-30", "filed": "2025-08-14", "amendments": 1, "last_amended": None, "kind": "holdings",
+                     "scan": "2025-06-30"}, blk["latest"])
+ok(blk["coverage"] == {"partial": False} and blk["dropped"] == {}, blk["coverage"])
+HD = blk["holdings"]
+ok(HD["period"] == "2025-06-30" and HD["scan"] == "2025-06-30" and HD["positions"] == 4 and [r["c"] for r in HD["rows"]] == ["11", "44", "66", None],
+   [r["c"] for r in HD["rows"]])
+ok(abs(HD["weight_sum"] - 1.0) < 1e-4 and HD["rows"][0]["shares"] == 10 and HD["rows"][0]["pass"] == 1 and HD["rows"][2]["fails"] == ["r1"]
+   and "shares_change" not in HD["rows"][0], HD["rows"][:3])                      # marked at the scan of the filing's own period
 ok(blk["book"]["positions"] == 4 and blk["book"]["value"] == 1020 and abs(blk["book"]["matched_share"] - 1000 / 1020) < 1e-4, blk["book"])
-ok(FL.LIMIT_FIRM in blk["limits"] and FL.LIMIT_BIG not in blk["limits"] and len(blk["limits"]) == 4, "limits")
+ok(FL.LIMIT_FIRM in blk["limits"] and FL.LIMIT_BIG not in blk["limits"] and FL.LIMIT_SPLIT in blk["limits"] and len(blk["limits"]) == 5, "limits")
 ch = blk["changes"]
 ok(ch["period"] == "2025-06-30" and ch["against"] == "2025-03-31" and ch["scan"] == "2025-03-31", ch)
 ok([r["c"] for r in ch["new"]] == ["66", None] and [r["c"] for r in ch["sold"]] == ["77"] and ch["added"] == [] and ch["cut"] == [], ch)
@@ -157,19 +188,20 @@ ok([(r["q"], r["c"]) for r in P] == [("2025-06-30", "66"), ("2025-06-30", None)]
 ok(P[0]["scan"] == "2025-03-31" and P[0]["filed"] == "2025-08-14" and P[0]["pass"] == 1, P[0])
 C = blk["catch"]
 ok(C == {"quarters": ["2025-06-30"], "purchases": 2, "inside": 1, "passed": 1, "outside": 1, "no_scan": 2, "min": 20,
-         "rate": None, "chance": None}, C)
+         "rate": None, "chance": None, "why_none": "fewer than 20 purchases inside the stock set"}, C)
 ok(blk["held_today"] == {"11": round(800 / 1020, 5), "66": round(100 / 1020, 5)}, blk["held_today"])
 L = blk["lists"]
-ok(L["S"] == [{"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "n": 1, "ret": 0.05},
-              {"from": "2025-06-30", "to": None, "through": "2025-10-15", "n": 1, "ret": 0.04}], L["S"])
+ok(L["S"] == [{"from": "2025-03-31", "to": "2025-06-30", "through": "2025-06-30", "n": 1, "ret": 0.05, "live": False, "members": ["11"]},
+              {"from": "2025-06-30", "to": None, "through": "2025-10-15", "n": 1, "ret": 0.04, "live": True, "members": ["11"]}], L["S"])
+ok([o["live"] for o in L["O"]] == [False, True] and [b_["live"] for b_ in L["B"]] == [False, False], "replay and live apart")
 ok([(o["from"], o["filing"], o["members"], o["through"]) for o in L["O"]] ==
    [("2025-03-31", "2024-12-31", ["11"], "2025-06-30"), ("2025-06-30", "2025-03-31", ["11"], "2025-10-15")], L["O"])
 ok(abs(L["O"][0]["ret"] - (1.01 ** 5 - 1)) < 1e-4 and abs(L["O"][1]["ret"] - (1.01 ** 5 - 1)) < 1e-4, L["O"])
 B = L["B"]
 ok([(b["filing"], b["filed"], b["from"], b["to"], b["through"], b["members"]) for b in B] ==
-   [("2025-03-31", "2025-05-10", "2025-05-15", "2025-08-15", "2025-08-15", ["44", "77"]),
+   [("2025-03-31", "2025-05-10", "2025-05-15", "2025-08-15", "2025-08-15", ["44"]),
     ("2025-06-30", "2025-08-14", "2025-08-15", None, "2025-10-15", ["66"])], B)
-ok(abs(B[0]["ret"] - ((1.02 ** 4 + 1) / 2 - 1)) < 1e-4 and abs(B[1]["ret"] - (1.03 ** 3 - 1)) < 1e-4, B)
+ok(abs(B[0]["ret"] - (1.02 ** 4 - 1)) < 1e-4 and abs(B[1]["ret"] - (1.03 ** 3 - 1)) < 1e-4, B)
 # twenty purchases or more: the rate and the chance line
 MK2 = {"2025-03-31": {str(100 + i): [0, [] if i % 4 == 0 else ["r1"], None] for i in range(40)}}
 MK2["2025-03-31"].update({str(900 + i): [1, [], None] for i in range(10)})          # outside the stock set: not in the chance
@@ -184,7 +216,8 @@ BK3 = dict(BK2)
 BK3["2025-06-30"] = dict(BK2["2025-06-30"], rows=BK2["2025-06-30"]["rows"][:20])
 b3 = FL.screen_block(INV, [], BK3, CM2, MK2, {}, SCANS, period, {}, lambda cu: "")
 ok(b3["catch"]["inside"] == 19 and b3["catch"]["rate"] is None and b3["catch"]["chance"] is None, "no rate under 20")
-ok(FL.screen_block(dict(INV, big_book=True), [], {}, {}, {}, OUT, SCANS, period, {}, str)["lists"]["S"] == L["S"], "no filing")
+_nf = FL.screen_block(dict(INV, big_book=True), [], {}, {}, {}, OUT, SCANS, period, {}, str)
+ok([(x["from"], x["ret"], x["members"]) for x in _nf["lists"]["S"]] == [(x["from"], x["ret"], None) for x in L["S"]] and FL.LIMIT_BIG in _nf["limits"], "no filing")
 print("block shape: OK")
 
 
@@ -234,7 +267,15 @@ ok(FL.search_candidates(ONE) == [("201", "SOLO ADVISERS LP")], "one-company page
 r1 = FL.resolve_filer(net, "Invented Capital Management")
 ok(r1["status"] == "resolved" and r1["cik"] == "101" and r1["sec_name"] == "Invented Capital Management LLC", r1)
 ok(FL.resolve_filer(net, "Solo Advisers")["cik"] == "201", "one company found")
-ok(FL.resolve_filer(net, "Twin Partners")["why"].endswith("13F-HR 2"), "two filers of the same name: unresolved")
+_tw = FL.resolve_filer(net, "Twin Partners")
+ok(_tw["status"] == "unresolved" and _tw["why"].startswith("two filers of this name: CIK 40") and "2025-05-10" in _tw["why"],
+   "two filers of one name that both filed for the newest period: unresolved, both printed: %s" % _tw)
+net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13 + [("0000000402-25-000009", "13F-HR", "2025-08-12", "2025-06-30")])
+_tw = FL.resolve_filer(net, "Twin Partners")
+ok(_tw["status"] == "resolved" and _tw["cik"] == "402" and "CIK 402 last 13F-HR filed 2025-08-12" in _tw["why"], _tw)
+net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13 + [("0000000402-25-000009", "13F-HR/A", "2025-08-12", "2025-06-30")])
+ok(FL.resolve_filer(net, "Twin Partners")["status"] == "unresolved", "an amendment is not a later 13F-HR")
+net.pages[FL.SUBM.format(cik=402)] = subm("TWIN PARTNERS L P", F13)
 for nm in ("Twin Partners", "No Thirteen", "Nobody Here"):
     rr = FL.resolve_filer(net, nm)
     ok(rr["status"] == "unresolved" and rr["cik"] is None and rr["why"], "never a guess: %s %s" % (nm, rr))
@@ -327,6 +368,8 @@ ok(res["v_zla"]["catch"]["purchases"] == 1 and res["v_zla"]["purchases"][0]["c"]
    res["v_zla"]["catch"])
 ok(res["v_zla"]["lists"]["B"][0]["members"] == ["44"] and res["v_zla"]["held_today"] == {"11": round(800 / 930, 5), "66": 0},
    (res["v_zla"]["lists"]["B"], res["v_zla"]["held_today"]))
+ok(res["v_zla"]["coverage"] == {"cusips": 3, "matched": 2, "due": 0, "stop": None, "budget_ended": False, "tickers": True,
+                                 "partial": False}, res["v_zla"]["coverage"])
 txt = "\n".join(FL.status_lines(st))
 for bad in ("Alpha", "Delta", "AAA", "DDD", "rate", "pass", "0.05"):
     ok(bad not in txt, "status holds no company, rate or pass: " + bad)
