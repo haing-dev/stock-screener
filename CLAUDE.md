@@ -206,11 +206,13 @@ it onto the stock-screener site.
    members and without a period end); "Mangrove Partners" stays unresolved by name. The page no longer shows the
    filings block (A23 item 5); it stays in the feed.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798649152-bb40 (2026-12-30 16:45 UTC), built to HER
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798651450-4c35 (2026-12-30 17:24 UTC), built to HER
    DASHBOARD HOUSE RULES (private project doc, saved again after this round; how each is applied:
-   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3" to "Round 5"). FOUR TABS:
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3" to "Round 6"). The screens carry ONE-WORD SHORT NAMES on the page (`SHORT` in
+   `screens/artifact/engine.js`; a new screen needs an entry). FOUR TABS:
    Summary (first; one row a company that passes at least one screen, ranked by the funds that hold it with HIGH
-   CONVICTION = 2% of a book or more, then by the funds adding; her round 5), Picks (every company that misses at most two rules, grouped; two column groups that fold: Criteria, and Top
+   CONVICTION = 2% of a book or more, then by the funds adding; each stock carries a tag a screen and the top strip's tags filter by screen; her
+   rounds 5 and 6), Picks (every company that misses at most two rules, grouped; two column groups that fold: Criteria, and Top
    Funds = the investors of `top_filers.json` IN ORDER OF THEIR OWN PERFORMANCE, the rows of each group ranked by
    who holds them, NO share on total or group rows: her round 4), Criteria, Track Record (one table: each
    screen's replay by calendar year; 2024 is empty because the price history starts 2024-12-31). No Match column.

@@ -42,6 +42,10 @@ function cellText(v){
 
 /* ---------------------------------------------------------------- screens */
 const liveKeys = D => D.order.filter(k => D.screens[k] && D.screens[k].live);
+/* The short name of a screen, used wherever the page names one (tags, lists, lines): one word, the investor's surname;
+   the first screen keeps the word of its own name. A screen without a short name keeps its label. */
+const SHORT = {kan: "Compounders", nyg: "Discounted", v_nyg: "Nygren", v_rob: "Robotti", v_zla: "Zlatev", v_kan: "Kantesaria", v_hoh: "Hohn", v_blo: "Bloomstran", v_grb: "Greenblatt", v_pil: "Pilecki"};
+const sname = (D, k) => SHORT[k] || tc(String((D.screens[k] || {}).label || k));
 const passers = L => L.companies.filter(c => c.rank).sort((a, b) => a.rank - b.rank);
 const failsOf = (L, c) => L.rules.filter((id, i) => c.f[i] !== "1");
 const ruleOf = (s, id) => s.rules.find(r => r.id === id) || {title: id, plain: "", group: ""};
@@ -107,24 +111,29 @@ function byFunds(rows, FM){
 /* how a company stands in one screen: its list rank when it passes every rule, else the rules it misses */
 function screenResult(D, k, cik){
   const s = D.screens[k], L = s.live, ix = L._ix || (L._ix = L.companies.reduce((o, c) => { o[c.c] = c; return o; }, {})), c = ix[cik];
-  if (!c) return {key: k, label: s.label, state: "none"};
-  if (c.rank) return {key: k, label: s.label, state: "pass", rank: c.rank};
-  if (c.house) return {key: k, label: s.label, state: "out", why: c.ex || "industry"};
+  const name = sname(D, k);
+  if (!c) return {key: k, name, state: "none"};
+  if (c.rank) return {key: k, name, state: "pass", rank: c.rank};
+  if (c.house) return {key: k, name, state: "out", why: c.ex || "industry"};
   const fl = failsOf(L, c);
-  return {key: k, label: s.label, state: "miss", miss: fl.length, rules: fl.map(id => ruleOf(s, id).title)};
+  return {key: k, name, state: "miss", miss: fl.length, rules: fl.map(id => ruleOf(s, id).title)};
 }
 /* One row a company that passes every rule of at least one running screen. hc = the top funds that hold it at 2% of
    their book or more; held = the top funds that hold it at all; add = those that added to it or opened it in the
    latest quarter (0 while the feed gives no additions); max = the largest share any of them holds. Ranked by hc,
-   then add, then max, then held, then the number of screens passed, then the name. */
-function summaryModel(D){
+   then add, then max, then held, then the number of screens passed, then the name. `only` = one screen's key: the
+   rows are then that screen's companies alone (total = the count over every screen; the fund columns stay those of
+   every screen, so they do not move when a screen is chosen). */
+function summaryModel(D, only){
   const keys = liveKeys(D), by = {};
   keys.forEach(k => passers(D.screens[k].live).forEach(c => { const o = by[c.c] || (by[c.c] = {c: c.c, n: c.n, t: c.t, sec: c.sec, mc: c.mc, screens: []}); o.screens.push({key: k, rank: c.rank}); }));
   const rows = Object.values(by), FM = fundsModel(D, rows);
   rows.forEach(r => { r.hc = 0; r.held = 0; r.add = 0; r.max = 0;
     if (FM) FM.cols.forEach(f => { const w = f.w[r.c]; if (w == null) return; r.held++; if (w >= HC) r.hc++; if (w > r.max) r.max = w; if (ok(f.a[r.c]) && f.a[r.c] > 0) r.add++; }); });
   rows.sort((a, b) => b.hc - a.hc || b.add - a.add || b.max - a.max || b.held - a.held || b.screens.length - a.screens.length || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
-  return {rows, FM, n: rows.length, hc: rows.filter(r => r.hc > 0).length, screens: keys.length};
+  const pick = only && keys.includes(only) ? only : null, shown = pick ? rows.filter(r => r.screens.some(x => x.key === pick)) : rows;
+  return {rows: shown, FM, n: shown.length, total: rows.length, only: pick, hc: shown.filter(r => r.hc > 0).length, screens: keys.length,
+    tags: keys.map(k => ({key: k, name: sname(D, k), n: rows.filter(r => r.screens.some(x => x.key === k)).length}))};
 }
 
 /* ---------------------------------------------------------------- track record: each screen's replay, year by year */
@@ -149,12 +158,12 @@ function yearsModel(D, n){
   const y1 = Number(last.slice(0, 4)), years = Array.from({length: n}, (_, i) => y1 - n + 1 + i).map(y => { const cs = keys.map(k => per[k][y]).filter(Boolean);
     const q = cs.reduce((a, c) => Math.max(a, c.q), 0), through = cs.reduce((a, c) => (c.through && (!a || c.through > a) ? c.through : a), null);
     return {y, any: cs.some(c => c.q > 0 || c.held), q, through, full: q >= 4 && !cs.some(c => c.open) && through === `${y}-12-31`}; });
-  const rows = keys.map(k => ({key: k, label: D.screens[k].label, cells: years.map(Y => { const c = per[k][Y.y];
+  const rows = keys.map(k => ({key: k, label: D.screens[k].label, name: sname(D, k), cells: years.map(Y => { const c = per[k][Y.y];
     return !c || (!c.q && !c.held) ? {v: null, q: 0, held: false, short: false} : {v: c.held || c.miss ? null : c.v - 1, q: c.q, held: c.held, short: !c.held && c.q < Y.q}; })}));
   let si = -1; years.forEach((Y, i) => { if (Y.full) si = i; }); if (si < 0) years.forEach((Y, i) => { if (Y.any) si = i; });
   if (si >= 0) rows.sort((a, b) => (b.cells[si].v ?? -1e18) - (a.cells[si].v ?? -1e18));
   return {years, rows, first, last, note, ranked: si >= 0 ? years[si].y : null};
 }
 
-if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, passers, failsOf, ruleOf,
+if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, SHORT, sname, passers, failsOf, ruleOf,
   MISS_MAX, missLabel, picksModel, hasHolders, HC, qlabel, fundName, fundsModel, heldText, byFunds, screenResult, summaryModel, replayModel, yearsModel};

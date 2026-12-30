@@ -1769,3 +1769,8 @@ file you neeed".
       stock opened). Artifact version 1798649152-bb40: 370 companies, 32 held with high conviction by one of the
       17 funds on file (the one quantitative fund on file left out by (i)). The additions and the top 25 are not
       in yet: both marked in red.
+    - 2026-12-30 (e), her sixth round on the page (descriptive; nothing registered changes): the Summary shows the
+      screens a stock passes as tags and filters by a tag; the screens carry one-word short names on the page (the
+      feed's labels and the site are unchanged). `check.js`: invented payload 1,934 checks, the live build 6,495,
+      failed 0; fifteen planted faults in copies, fifteen caught after the invented data was sharpened (four had
+      first passed unseen on it). Artifact version 1798651450-4c35.

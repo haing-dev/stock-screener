@@ -95,6 +95,13 @@ tr.more .quiet{margin-left:.8rem}
 .res{display:inline-flex;gap:.35rem;align-items:baseline;border-radius:4px;padding:.05rem .45rem;font-weight:500;white-space:normal}
 .res.ok{color:var(--good);background:var(--good-bg)}.res.no{color:var(--bad);background:var(--bad-bg)}.res.flat{color:var(--ink2);background:var(--soft)}
 .res .ic{font-size:.72rem}
+.stag{display:inline-block;font:600 .72rem/1 "Plex Cond",sans-serif;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:.12rem .3rem;margin:.1rem .3rem .1rem 0;white-space:nowrap}
+.ht td.tags{white-space:normal;min-width:16.5rem}
+.ftags{gap:.3rem}
+.ftags>span{margin-right:.1rem}
+.ftag{font:500 .8rem/1.2 "Plex Cond","Plex",sans-serif;height:1.6rem;padding:0 .6rem;border:1px solid var(--in-line);border-radius:999px;background:var(--in-bg);color:var(--in-ink);cursor:pointer;white-space:nowrap}
+.ftag[aria-pressed="true"]{background:var(--in-ink);color:var(--in-bg);border-color:var(--in-ink)}
+.ftag:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tagx{display:inline-block;font:600 .72rem/1 "Plex Cond",sans-serif;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:.12rem .3rem;margin-left:.5rem;vertical-align:1px;white-space:nowrap}
 .src{display:inline-block;font-size:.8rem;border-radius:4px;padding:.05rem .45rem;background:var(--soft);color:var(--ink2)}
 .sw{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.5rem}

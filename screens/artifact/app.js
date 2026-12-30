@@ -12,7 +12,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 let D = null, S = null, V = "summary";
-const UI = {q: "", order: "funds", tog: new Set(), fold: {}, cap: {}, last: null};          // order "funds" = ranked by who holds a company; falls back to the list rank
+const UI = {q: "", order: "funds", sf: null, tog: new Set(), fold: {}, cap: {}, last: null};   // sf = the screen chosen by a tag on the summary          // order "funds" = ranked by who holds a company; falls back to the list rank
 const TABS = [["summary", "Summary"], ["picks", "Picks"], ["criteria", "Criteria"], ["record", "Track Record"]];
 const scr = () => D.screens[S];
 const rt = (v, s) => `${v}-${String(s).replace(/_/g, "-")}`;
@@ -59,18 +59,21 @@ const fundCells = (FM, cik) => FM.cols.map(f => { const w = f.w[cik]; return w =
 const fundNote = FM => `One column a fund that holds at least one company of this table, ${FM.ranked ? `the best-performing fund first${FM.perf && FM.perf.measure ? ` (${FM.perf.measure})` : ""}` : "in the order of the list"}. A share of 2% of a fund's book or more is high conviction and set in bold. A share of one fund's book does not add up over companies, so total and group rows carry none.`;
 
 /* ---------------------------------------------------------------- summary: the stocks of every screen, by who holds them with conviction */
-const SFIX = 6;                         // Company, Ticker, Sector, Screens Passed, High-Conviction Funds, Funds Adding
+const SFIX = 6;                         // Company, Ticker, Sector, Screens, High-Conviction Funds, Funds Adding
+const stags = (r) => r.screens.map(x => `<span class="stag">${esc(sname(D, x.key))}</span>`).join("");
+const ftag = (key, text, on, n) => `<button class="ftag" data-act="sf" data-id="${esc(key)}" aria-pressed="${on}" title="${esc(num(n))} Stocks">${esc(text)}</button>`;
 function viewSummary(){
-  const M = summaryModel(D), FM = M.FM, hasF = !!FM && FM.cols.length > 0, showF = hasF && !UI.fold["sm:funds"], nf = showF ? FM.cols.length : 0;
-  const cols = [{h: "Company", cls: "co"}, {h: "Ticker"}, {h: "Sector"}, {h: "Screens Passed", num: 1, u: `of ${M.screens}`}, {h: "High-Conviction Funds", num: 1, u: "2% of a book or more"},
+  const M = summaryModel(D, UI.sf), FM = M.FM, hasF = !!FM && FM.cols.length > 0, showF = hasF && !UI.fold["sm:funds"], nf = showF ? FM.cols.length : 0;
+  const cols = [{h: "Company", cls: "co"}, {h: "Ticker"}, {h: "Sector"}, {h: "Screens"}, {h: "High-Conviction Funds", num: 1, u: "2% of a book or more"},
     {h: "Funds Adding", num: 1, u: "latest quarter", x: hasF && FM.adds ? "" : flag(ADDS)}, ...(showF ? fundCols(FM) : [])];
   const span = cols.length, tid = "sm", cap = UI.cap[tid] ? M.rows.length : 40;
-  const strip = `<th colspan="${SFIX}"><div class="sr">${title("Stocks in the Screens")}${hasF && !showF ? foldBtn("sm:funds", "Top Funds") : ""}</div></th>` + (showF ? fundStrip(FM, "sm:funds") : "");
+  const filter = `<span class="ctl ftags"><span>Screen</span>${ftag("", "All", !M.only, M.total)}${M.tags.map(x => ftag(x.key, x.name, M.only === x.key, x.n)).join("")}</span>`;
+  const strip = `<th colspan="${SFIX}"><div class="sr">${title("Stocks in the Screens")}${filter}${hasF && !showF ? foldBtn("sm:funds", "Top Funds") : ""}</div></th>` + (showF ? fundStrip(FM, "sm:funds") : "");
   const head2 = showF ? `<tr class="grps"><th colspan="${SFIX}"></th>${fundHead(FM)}</tr>` : "";
-  let body = `<tr class="total">${lab(0, chev(tid, true, "Stocks"), `All Stocks: ${num(M.n)}`)}${blank(SFIX - 1)}${showF ? blank(nf) : ""}</tr>`;
+  let body = `<tr class="total">${lab(0, chev(tid, true, "Stocks"), M.only ? `${esc(sname(D, M.only))}: ${num(M.n)} of ${num(M.total)}` : `All Stocks: ${num(M.n)}`)}${blank(SFIX - 1)}${showF ? blank(nf) : ""}</tr>`;
   if (isOpen(tid, true)){
     body += M.rows.slice(0, cap).map(r => { const cid = `sm:${r.c}`, open = isOpen(cid, false);
-      return `<tr class="row" data-act="tog" data-id="${esc(cid)}">${lab(1, chev(cid, false, "Screens"), esc(cname(r.n)), "co")}${td(esc(r.t || ""))}${td(esc(r.sec || ""))}${tdn(num(r.screens.length))}${tdn(r.hc ? num(r.hc) : DASH, r.hc ? "big" : "dim")}` +
+      return `<tr class="row" data-act="tog" data-id="${esc(cid)}">${lab(1, chev(cid, false, "Screens"), esc(cname(r.n)), "co")}${td(esc(r.t || ""))}${td(esc(r.sec || ""))}${td(stags(r), "tags")}${tdn(r.hc ? num(r.hc) : DASH, r.hc ? "big" : "dim")}` +
         `${tdn(hasF && FM.adds ? (r.add ? num(r.add) : DASH) : DASH, hasF && FM.adds && r.add ? "" : "dim")}${showF ? fundCells(FM, r.c) : ""}</tr>` + (open ? screensRow(r, span) : ""); }).join("");
     if (M.rows.length > cap) body += moreRow(tid, M.rows.length, span);
   }
@@ -78,14 +81,14 @@ function viewSummary(){
   $("#app").innerHTML = table({strip, cols, head2, body, cls: "picks sum"}) +
     basis([["Accounts Filed Through", dt(L0.scan)], ["Prices", dt(L0.price_day)], hasF && ["Latest 13F Quarter", dt(FM.quarter)], hasF && ["Top Funds Read", `${num(FM.read)} of ${num(FM.funds)}`],
       hasF && FM.perf && FM.perf.by && ["Funds Ranked By", esc(FM.perf.by)], hasF && ["Stocks Held with High Conviction", `${num(M.hc)} of ${num(M.n)}`]]) +
-    notes("n:sm", [["Stocks", "A stock is here when it passes every rule of at least one running screen."], ["High Conviction", "A top fund holds the stock at 2% of its filed book or more."],
+    notes("n:sm", [["Stocks", "A stock is here when it passes every rule of at least one running screen. Its tags name the screens it passes; a tag in the table's top strip shows that screen's stocks alone."], ["High Conviction", "A top fund holds the stock at 2% of its filed book or more."],
       ["Order", "By the number of high-conviction funds, then the number of top funds that added to the stock or opened it in the latest quarter, then the largest share any of them holds."],
       hasF && ["Top Funds", fundNote(FM)], hasF && ["Check", hwhy()], ...(hasF ? (D.holders.limits || []).map(x => ["13F Filings", x]) : []), ["Status", D.about.status_long]]);
 }
 /* a stock's standing in every running screen */
 function screensRow(r, span){
   const say = x => x.state === "pass" ? res(true, `Pass, Rank ${x.rank}`) : x.state === "miss" ? res(false, x.miss <= 2 ? `Misses ${x.rules.map(tc).join(", ")}` : `Misses ${x.miss} Rules`) : x.state === "out" ? res(false, `Outside the Screen: ${tc(x.why)}`) : DASH;
-  const rows = liveKeys(D).map(k => screenResult(D, k, r.c)).map(x => `<tr>${td(`<a href="#${rt("picks", x.key)}">${esc(tc(x.label))}</a>`, "lab l0")}${td(say(x))}</tr>`).join("");
+  const rows = liveKeys(D).map(k => screenResult(D, k, r.c)).map(x => `<tr>${td(`<a href="#${rt("picks", x.key)}">${esc(x.name)}</a>`, "lab l0")}${td(say(x))}</tr>`).join("");
   return `<tr class="detail"><td colspan="${span}"><div class="in"><table class="ht inner"><thead><tr class="cols">${[{h: "Screen"}, {h: "Result"}].map(th).join("")}</tr></thead><tbody>${rows}</tbody></table></div></td></tr>`;
 }
 
@@ -169,7 +172,7 @@ function viewRecord(){
   const cols = [{h: "Screen"}, ...M.years.map(Y => ({h: String(Y.y), num: 1, u: Y.any && !Y.full && Y.through ? `to ${day(Y.through)}` : "",
     x: Y.any ? "" : flag(M.first ? `The replay starts on ${dt(M.first)}: the price history on file does not reach further back` : "No replay on file")}))];
   const cell = c => c.held ? `${DASH}${flag(HELD, 1)}` : c.v == null ? DASH : pc(c.v) + (c.short ? flag(`Covers ${c.q} ${c.q === 1 ? "quarter" : "quarters"} of the year only`, 1) : "");
-  const body = M.rows.map(r => `<tr>${td(`<a href="#${rt("picks", r.key)}">${esc(tc(r.label))}</a>`, "lab l0")}${r.cells.map(c => tdn(cell(c), c.v == null ? "dim" : "")).join("")}</tr>`).join("") ||
+  const body = M.rows.map(r => `<tr>${td(`<a href="#${rt("picks", r.key)}">${esc(r.name)}</a>`, "lab l0")}${r.cells.map(c => tdn(cell(c), c.v == null ? "dim" : "")).join("")}</tr>`).join("") ||
     `<tr>${td(DASH, "lab l0")}${blank(cols.length - 1)}</tr>`;
   const first = (D.screens[liveKeys(D)[0]].live || {}).first_formation;
   $("#app").innerHTML = table({name: "Annual Returns in Replay", u: "equal weight, before trading costs", cols, body, cls: "fit list"}) +
@@ -195,7 +198,7 @@ function route(){
   const bar = $("#bar");
   const noBar = V === "record" || V === "summary";
   bar.hidden = noBar;
-  bar.innerHTML = noBar ? "" : `<label class="ctl"><span>Screen</span><select class="inp" id="screen" aria-label="Screen">${live.map(k => `<option value="${k}"${k === S ? " selected" : ""}>${esc(tc(D.screens[k].label))}</option>`).join("")}</select></label><span class="from">${esc(scr().from)}</span>`;
+  bar.innerHTML = noBar ? "" : `<label class="ctl"><span>Screen</span><select class="inp" id="screen" aria-label="Screen">${live.map(k => `<option value="${k}"${k === S ? " selected" : ""}>${esc(sname(D, k))}</option>`).join("")}</select></label><span class="from">${esc(scr().from)}</span>`;
   draw(false);
 }
 function onClick(e){
@@ -206,6 +209,7 @@ function onClick(e){
   if (a === "tog"){ if (UI.tog.has(id)) UI.tog.delete(id); else UI.tog.add(id); }
   else if (a === "fold") UI.fold[id] = !UI.fold[id];
   else if (a === "cap") UI.cap[id] = true;
+  else if (a === "sf"){ UI.sf = id || null; delete UI.cap.sm; }
   else return;
   draw(true);
 }

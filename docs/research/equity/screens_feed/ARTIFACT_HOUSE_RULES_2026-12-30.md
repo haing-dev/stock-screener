@@ -67,3 +67,11 @@ The ranking is a private file given to the build (`build.py --funds FILE`); it i
 
 `Funds Adding` and the brackets `20% (+5% Q3/26)` are built and tested on invented data; they fill when the feed
 carries the fifth figure of a holding. A share of 2% or more is bold on both tabs (one meaning, one look).
+
+## Round 6 (2026-12-30, tags and short names on the Summary)
+
+| Her request | How it is built |
+|---|---|
+| Instead of `Screens Passed (of 8)`, the screen's name as a tag | Column `Screens`: one tag for each screen the stock passes. The count is gone. |
+| Short names for the screens | One word each, in `engine.js` (`SHORT`): Compounders, Nygren, Robotti, Zlatev, Kantesaria, Hohn, Bloomstran, Greenblatt (and for the two not running yet: Pilecki, Discounted). Used in the tags, the screen list, the track record's lines and a stock's opened rows. The line beside the screen list keeps the investor's full name. A screen without a short name keeps its label. |
+| Tags to filter by screen on the Summary | A row of tags in the table's top strip: `All`, then one a running screen, in the input colours, the chosen one filled. Choosing one shows that screen's stocks alone (`Hohn: 237 of 370`); the order and the fund columns do not move. |

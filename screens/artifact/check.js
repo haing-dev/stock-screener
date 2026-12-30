@@ -30,6 +30,7 @@ eq("bn thousands", E.bn(4.0123e12), "4,012.3");
 eq("wt small", E.wt(0.0004), "0.04%");
 eq("wt usual", E.wt(0.15), "15.0%");
 eq("wt of a position too small to show", E.wt(0), "0.00%");
+eq("short names: one word a screen, the label where none is set", [E.sname({screens: {}}, "v_nyg"), E.sname({screens: {}}, "kan"), E.sname({screens: {zz: {label: "some new screen"}}}, "zz"), Object.values(E.SHORT).every(x => /^[A-Z][a-z]+$/.test(x)), new Set(Object.values(E.SHORT)).size === Object.keys(E.SHORT).length].join("|"), "Nygren|Compounders|Some New Screen|true|true");
 eq("quarter label", [E.qlabel("2026-09-30"), E.qlabel("2026-12-31"), E.qlabel("2027-03-31"), E.qlabel("2026-08-15"), E.qlabel(null)].join("|"), "Q3/26|Q4/26|Q1/27|Q3/26|");
 eq("a held cell with what was added", [E.heldText({w: {a: 0.2}, a: {a: 0.05}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: 0}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: -0.03}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {}}, "a", "Q3/26"), E.heldText({w: {}, a: {}}, "a", "Q3/26")].join("|"), "20.0% (+5.0% Q3/26)|20.0%|20.0%|20.0%|\u2013");
 eq("dt", E.dt("2026-09-30"), "30 Sep 2026");
@@ -95,10 +96,11 @@ function synth(){
         weight: i === 0 ? 0.15 : i === 2 ? 0.004 : i === 30 ? 0.2 : 0.01, shares: 1234567 + i, inside: i < 43, pass: i < 43 ? (i % 4 === 0 ? 1 : 0) : null, fails: i < 43 ? (i % 4 === 0 ? [] : ["r1"]) : null}))},
       coverage: {partial: false}, lists: {S: [{from: "2026-06-30", to: "2026-09-30", n: 9, ret: 0.03}, {from: "2026-12-31", to: null, through: null, n: 9, ret: null, held: true}], B: [{filing: "2026-06-30", filed: "2026-08-14", from: "2026-08-14", through: "2026-11-16", n: 2, ret: -0.04, live: false}, {filing: "2026-12-31", filed: "2027-02-12", from: "2027-02-12", through: null, n: 1, ret: null, live: true, held: true}], O: [{from: "2026-06-30", n: 1, ret: 0.01, live: false}]}, limits: ["An invented limit."]}};
   D.holders = {version: "holders-test", quarter: "2026-09-30", limits: ["An invented limit."], investors: [{investor: "Invented Investor One", fund: "Invented Capital", firm_wide: false, period: "2026-09-30", filed: "2026-11-16", positions: 10, in_panel: 8, value: 2527376800},
-      {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Model Fund", firm_wide: false, period: "2026-09-30", out: "A quantitative fund"}],
-    companies: {"7000": [[0, 0.15, 1e8, 1e5, 0.05], [1, 0.0004, 1e6, 1e3, 0]], "7001": [[1, 0.25, 1e7, 1e4, 0.25]], "7002": [[0, 0.004, 1e6, 1e3]], "7003": [[2, 0.5, 1e8, 1e5]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]]}};
+      {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Model Fund", firm_wide: false, period: "2026-09-30", out: "A quantitative fund"},
+      {investor: "Invented Investor Four", fund: "Invented Partners", firm_wide: false, period: "2026-09-30", filed: "2026-11-13", positions: 3, in_panel: 3, value: 1e9}],
+    companies: {"7000": [[0, 0.15, 1e8, 1e5, 0.05], [1, 0.0004, 1e6, 1e3, 0]], "7001": [[1, 0.25, 1e7, 1e4, 0.25]], "7002": [[0, 0.004, 1e6, 1e3]], "7003": [[2, 0.5, 1e8, 1e5]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]], "7055": [[3, 0.012, 1e7, 1e4]]}};   // the fourth fund holds a company of the second screen only
   D.filings.aa.holdings.rows.forEach(r => { if (!r.c) return; const a = D.holders.companies[r.c] || (D.holders.companies[r.c] = []); if (!a.some(h => h[0] === 0)) a.push([0, r.weight, 1e6, r.shares]); });   // the first fund's column = its whole filed book
-  [[2, 0.2], [1, 0.31]].forEach(([rank, r4], i) => { D.holders.investors[i].perf = {rank, r4}; });          // the third is left out by rule (a quantitative fund)
+  [[2, 0.2], [1, 0.31], null, [3, 0.1]].forEach((x, i) => { if (x) D.holders.investors[i].perf = {rank: x[0], r4: x[1]}; });          // the third is left out by rule (a quantitative fund)
   D.holders.perf = {window: "2022 to 2025", by: "Return of the 13F Book, 2022 to 2025", measure: "an invented measure", notice: "An invented fund notice.", notice_label: "Top 25 Funds: Not Available Yet"};
   D.notice = {filings: "An invented notice.", holders: "An invented notice."};
   return D;
@@ -106,6 +108,7 @@ function synth(){
 
 /* ------------------------------------------------------------ 2. the engine against the feed's own lines */
 const D = dir ? JSON.parse(fs.readFileSync(path.join(dir, "payload.json"), "utf8")) : synth();
+if (!dir){ E.SHORT.aa = "Alpha"; E.SHORT.bb = "Beta"; }                 // the invented screens get short names that differ from their labels
 const live = E.liveKeys(D), report = [], holds = new Set(((D.feed || {}).holds || []).map(x => x.screen));
 const quiet = k => dir && holds.has(k);                    // desk rule 24.6: no figure of such a screen is printed here
 live.forEach(k => { const s = D.screens[k], L = s.live, ps = E.passers(L), nr = L.rules.length;
@@ -162,6 +165,10 @@ const SM = E.summaryModel(D);
     eq("summary: the feed's additions are seen only when it gives them", SM.FM.adds, Object.values(H.companies).some(a => a.some(h => !H.investors[h[0]].out && Number.isFinite(h[4])))); }
   const x = SM.rows[0]; if (x){ const rs = live.map(k => E.screenResult(D, k, x.c)); t("summary: a stock's standing in every screen", rs.length === live.length && rs.filter(z => z.state === "pass").length === x.screens.length && rs.every(z => ["pass", "miss", "out", "none"].includes(z.state))); }
   report.push(`summary: stocks ${SM.n}, held with high conviction ${SM.hc}, fund columns ${SM.FM ? SM.FM.cols.length : 0}, additions in the feed ${SM.FM ? SM.FM.adds : false}`); }
+live.forEach(k => { const F1 = E.summaryModel(D, k); t(`summary of ${k} alone: its passers, in the same order, the same fund columns`, F1.only === k && F1.n === D.screens[k].live.n_pass && F1.total === SM.n && F1.rows.every(r => r.screens.some(x => x.key === k)) &&
+  F1.rows.map(r => r.c).join() === SM.rows.filter(r => r.screens.some(x => x.key === k)).map(r => r.c).join() && (!SM.FM || F1.FM.cols.map(f => f.i).join() === SM.FM.cols.map(f => f.i).join())); });
+eq("summary: an unknown screen is no filter", E.summaryModel(D, "no_such").n, SM.n);
+eq("summary: one tag a running screen with its count", SM.tags.map(x => `${x.key}:${x.n}`).join(), live.map(k => `${k}:${D.screens[k].live.n_pass}`).join());
 if (!dir){ eq("summary: the invented case in order", SM.rows.slice(0, 4).map(r => `${r.c}:${r.hc}:${r.add}`).join(), "7001:1:1,7000:1:1,7030:1:0,7050:1:0"); eq("summary: the left-out fund's 50% does not count", SM.rows.find(r => r.c === "7003").hc, 0); }
 const Y = E.yearsModel(D, 3);
 eq("years: the last three calendar years", Y.years.length, 3);
@@ -199,6 +206,7 @@ const ctx = {console, setTimeout, clearTimeout, getComputedStyle(){ return {padd
 ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 const src = dir ? fs.readFileSync(path.join(dir, "app.js"), "utf8") : fs.readFileSync(path.join(__dirname, "engine.js"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
 vm.runInContext(src, ctx, {filename: "app.js"});
+if (!dir) vm.runInContext('SHORT.aa = "Alpha"; SHORT.bb = "Beta";', ctx);
 const run = code => vm.runInContext(code, ctx);
 const LOWER = new Set("a an and as at by for from in of on or per the to with after before during since until through against than into over under".split(" "));
 const strip = h => h.replace(/<span class="u[^"]*">.*?<\/span>/gs, "").replace(/<span class="(mark|flag[^"]*|sro)"[^>]*>.*?<\/span>/gs, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&[a-z]+;/g, " ").trim();
@@ -222,7 +230,7 @@ function house(where, h){
   t(`${where}: every input has the one look`, (h.match(/<(select|input)\b[^>]*>/g) || []).every(x => /class="inp"/.test(x)));
   t(`${where}: a unit is in brackets`, (h.match(/<span class="u[^"]*">(.*?)<\/span>/gs) || []).every(x => /">\(.*\)<\/span>$/s.test(x)));
   (h.match(/<button class="sbtn"[^>]*>(.*?)<\/button>/g) || []).forEach(x => t(`${where}: a button says what it will do`, /^(Show|Hide) /.test(strip(x)), strip(x)));
-  const labels = [...(h.match(/<th\b[^>]*>.*?<\/th>/gs) || []).filter(x => !/class="sbtn"|<select|class="[^"]*fund/.test(x)), ...(h.match(/<span class="ttl">.*?<\/span>/g) || []), ...(h.match(/<button class="sbtn"[^>]*>.*?<\/button>/g) || []),
+  const labels = [...(h.match(/<th\b[^>]*>.*?<\/th>/gs) || []).filter(x => !/class="sbtn"|<select|class="[^"]*fund/.test(x)), ...(h.match(/<span class="ttl">.*?<\/span>/g) || []), ...(h.match(/<button class="sbtn"[^>]*>.*?<\/button>/g) || []), ...(h.match(/<button class="ftag"[^>]*>.*?<\/button>/g) || []),
     ...(h.match(/<option[^>]*>.*?<\/option>/g) || []), ...(h.match(/<label class="ctl"><span>.*?<\/span>/g) || []), ...(h.match(/<tr class="(total|grp)">\s*(?:<td><\/td>)?<td class="lab[^"]*">.*?<\/td>/gs) || []), ...(h.match(/<td class="lab l0">.*?<\/td>/gs) || [])].map(strip).filter(Boolean);
   labels.forEach(x => t(`${where}: Title Case`, titleCase(x), x));
 }
@@ -243,14 +251,24 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
     t("round 5: the screen list is not shown on the summary", el("#bar").hidden === true);
     t("round 5: the total row counts the stocks and carries no figure", h.includes(`All Stocks: ${E.num(SM.n)}</td>${"<td></td>".repeat(5 + nf)}</tr>`));
     eq("round 5: six fixed columns and the funds", colsOf(h).length, 6 + nf);
-    eq("round 5: the fixed columns", colsOf(h).slice(0, 6).map(strip).join("|"), "Company|Ticker|Sector|Screens Passed|High-Conviction Funds|Funds Adding");
+    eq("round 6: the fixed columns, the screens as tags and no count of them", colsOf(h).slice(0, 6).map(strip).join("|") + "|" + /Screens Passed/.test(h), "Company|Ticker|Sector|Screens|High-Conviction Funds|Funds Adding|false");
+    const rowsHtml = [...h.matchAll(/<tr class="row" data-act="tog" data-id="sm:([^"]+)">(.*?)<\/tr>/gs)];
+    t("round 6: each stock carries a tag for every screen it passes, by its short name", rowsHtml.length > 0 && rowsHtml.every((m, i) => [...((m[2].match(/<td class="tags">(.*?)<\/td>/s) || ["", ""])[1]).matchAll(/<span class="stag">(.*?)<\/span>/g)].map(x => strip(x[1])).join("|") === SM.rows[i].screens.map(x => E.sname(D, x.key)).join("|")));
+    const ftags = x => [...x.matchAll(/<button class="ftag" data-act="sf" data-id="([^"]*)" aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g)].map(m => strip(m[3]) + (m[2] === "true" ? "*" : ""));
+    eq("round 6: the filter tags = All and one a running screen, All chosen at first", ftags(h).join("|"), ["All*", ...live.map(k => E.sname(D, k))].join("|"));
+    t("round 6: the filter tags sit in the table's own top strip", /<tr class="strip"><th colspan="6"><div class="sr"><span class="ttl">Stocks in the Screens<\/span><span class="ctl ftags"><span>Screen<\/span><button class="ftag"/.test(h));
+    const click = id => run(`onClick({target: {closest: s => s === "a" ? null : {dataset: {act: "sf", id: ${JSON.stringify(id)}}}}})`);
+    for (const k1 of live){ const F1 = E.summaryModel(D, k1), nm = E.sname(D, k1); click(k1); const h1 = html();
+      t(`round 6: tag ${k1} shows that screen's stocks alone`, h1.includes(`${nm}: ${E.num(F1.n)} of ${E.num(F1.total)}</td>`) && [...h1.matchAll(/<tr class="row" data-act="tog" data-id="sm:([^"]+)">/g)].map(m => m[1]).join() === F1.rows.slice(0, 40).map(r => r.c).join());
+      t(`round 6: tag ${k1} is the one chosen, and the fund columns do not move`, ftags(h1).filter(x => x.endsWith("*")).join() === nm + "*" && colsOf(h1).map(strip).join("|") === colsOf(h).map(strip).join("|")); }
+    house("summary, one screen chosen", html()); click(""); t("round 6: All shows every stock again", html().includes(`All Stocks: ${E.num(SM.n)}</td>`) && ftags(html())[0] === "All*");
     eq("round 5: the rows stand in the engine's order", [...h.matchAll(/<tr class="row" data-act="tog" data-id="sm:([^"]+)">/g)].map(m => m[1]).join(), SM.rows.slice(0, 40).map(r => r.c).join());
     if (nf){ eq("round 5: the funds in order of their own performance", colsOf(h).slice(6).map(strip).join("|"), FM.cols.map(f => f.fund).join("|"));
       t("round 5: Hide Top Funds sits in the strip right above the fund columns", new RegExp(`<tr class="strip"><th colspan="6">.*?</th><th colspan="${nf}"><div class="sr"><button class="sbtn" data-act="fold" data-id="sm:funds">Hide Top Funds</button>`, "s").test(h));
       t("round 5: what was added is marked as not available only while the feed gives none", FM.adds !== /Added in the Quarter: Not Available Yet/.test(h) && FM.adds !== /Funds Adding<span class="flag"/.test(h));
       run(`UI.fold["sm:funds"] = true; draw(false);`); house("summary, funds folded", html()); t("round 5: funds folded, six columns and a Show button", colsOf(html()).length === 6 && html().includes("Show Top Funds")); run(`UI.fold = {}; draw(false);`); }
     if (SM.rows.length > 40){ t("round 5: a long list is cut at 40 with a button", h.includes(`Show All ${E.num(SM.rows.length)}<`)); run(`UI.cap["sm"] = true; draw(false);`); eq("round 5: and opens in full", (html().match(/<tr class="row"/g) || []).length, SM.rows.length); run(`UI.cap = {}; draw(false);`); }
-    if (SM.rows[0]){ run(`UI.tog.add("sm:${SM.rows[0].c}"); draw(false);`); house("summary, a stock opened", html()); eq("round 5: an opened stock shows its standing in every screen", (html().split('<table class="ht inner">')[1] || "").split("</table>")[0].split("<tr>").length - 1, live.length); run(`UI.tog = new Set(); draw(false);`); }
+    if (SM.rows[0]){ run(`UI.tog.add("sm:${SM.rows[0].c}"); draw(false);`); house("summary, a stock opened", html()); eq("round 5: an opened stock shows its standing in every screen", (html().split('<table class="ht inner">')[1] || "").split("</table>")[0].split("<tr>").length - 1, live.length); eq("round 6: and names the screens by their short names", [...(html().split('<table class="ht inner">')[1] || "").split("</table>")[0].matchAll(/<td class="lab l0"><a [^>]*>(.*?)<\/a>/g)].map(m => strip(m[1])).join("|"), live.map(k => E.sname(D, k)).join("|")); run(`UI.tog = new Set(); draw(false);`); }
     openAll(); house("summary, all open", html()); views = 1;
   } catch (e){ bad++; console.log("ERROR summary", e.message); }
   t("status: Title Case", titleCase(strip(el("#status").innerHTML).replace(/^!/, "")));
@@ -262,6 +280,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
         go(`#${v}-${kk}`); house(w, html());
         const bar = el("#bar").innerHTML;
         eq(`${w}: the screen is picked from a list`, (bar.match(/<option /g) || []).length, live.length);
+        eq(`${w}: round 6, the list names the screens by their short names`, [...bar.matchAll(/<option [^>]*>(.*?)<\/option>/g)].map(m => strip(m[1])).join("|"), live.map(x => E.sname(D, x)).join("|"));
         house(`${w} (bar)`, `<div>${bar}</div>`.padEnd(260));
         if (v === "criteria"){ openAll(); house(`${w}, all open`, html()); continue; }
         const h0 = html();
@@ -305,18 +324,19 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
     eq("request 3: a line for every running screen", (h.split("</table>")[0].match(/<td class="lab l0">/g) || []).length, live.length);
     eq("request 3: the screen and three years", colsOf(h).map(strip).join("|"), ["Screen", ...Y.years.map(y => String(y.y))].join("|"));
     Y.years.forEach((y, j) => { if (!y.any) t(`request 3: ${y.y} has no replay, flagged in red in its heading`, new RegExp(`>${y.y}<span class="flag"`).test(h)); else if (!y.full) t(`request 3: ${y.y} says the day it runs to`, new RegExp(`>${y.y}<span class="u">\\(to \\d+ [A-Z][a-z]{2}\\)</span>`).test(h)); });
+    eq("round 6: the track record names the screens by their short names", [...h.split("</table>")[0].matchAll(/<td class="lab l0"><a [^>]*>(.*?)<\/a>/g)].map(m => strip(m[1])).join("|"), Y.rows.map(r => E.sname(D, r.key)).join("|"));
     eq("request 3: lines in the engine's order", [...h.split("</table>")[0].matchAll(/<td class="lab l0"><a href="#picks-([a-z0-9-]+)"/g)].map(m => m[1].replace(/-/g, "_")).join(), Y.rows.map(r => r.key).join());
     if (!dir){ t("a held-back year is a dash with the red mark", /<td class="num dim">\u2013<span class="flag out"/.test(h)); t("a year the replay does not reach is a dash", /<td class="num dim">\u2013<\/td>/.test(h)); t("a year's return in the house format", h.includes(`<td class="num">${E.pc(Y.rows.find(r => r.key === "aa").cells[1].v)}</td>`)); }
   } catch (e){ bad++; console.log("ERROR track record", e.message); }
   if (!dir){ go("#picks-aa"); t("a notice marks the fund columns Not Confirmed", /<\/button><span class="mark" title="An invented notice\."><i aria-hidden="true">!<\/i>Not Confirmed<\/span>/.test(html()));
     t("the better-performing fund comes first, though listed second", /Invented Associates<\/th><th class="num fund"[^>]*>Invented Capital<\/th>/.test(html()));
-    t("a fund's heading tells its rank and return", /Rank 1 of 2: 31\.0% a year, 2022 to 2025/.test(html()));
+    t("a fund's heading tells its rank and return", /Rank 1 of 3: 31\.0% a year, 2022 to 2025/.test(html()));
     t("a fund left out by rule has no column", !html().includes("Invented Model Fund"));
     t("the ranking's notice shows as a red mark with its own label", /<span class="mark" title="An invented fund notice\."><i aria-hidden="true">!<\/i>Top 25 Funds: Not Available Yet<\/span>/.test(html()));
     t("the first row is the best fund's largest position", /<tbody><tr class="total">.*?<\/tr><tr class="grp">.*?<\/tr><tr class="row" data-act="tog" data-id="co:aa:7001">/s.test(html()));
     t("a share of 2% or more is set in bold with what was added in the quarter; a smaller one is plain; a missing one is a dash", html().includes(`<td class="num big">15.0% (+5.0% Q3/26)</td>`) && html().includes(`<td class="num">1.0%</td>`) && /<td class="num dim">\u2013<\/td>/.test(html()));
     go("#summary"); t("summary: the best-held stock first, with its new position in brackets", /<tr class="total">.*?<\/tr><tr class="row" data-act="tog" data-id="sm:7001">/s.test(html()) && html().includes(`<td class="num big">25.0% (+25.0% Q3/26)</td>`));
-    t("summary: high-conviction funds and funds adding are counted", /<td class="num">2<\/td><td class="num big">1<\/td><td class="num">1<\/td>/.test(html()));
+    t("summary: two screen tags, then high-conviction funds and funds adding counted", /<td class="tags"><span class="stag">[^<]+<\/span><span class="stag">[^<]+<\/span><\/td><td class="num big">1<\/td><td class="num">1<\/td>/.test(html()));
     go("#picks-aa");
     run(`UI.q = "q030"; draw(false);`); t("a company found beyond the picks shows its holder", /Miss Three or More Rules: 1<\/td>/.test(html()) && html().includes(`<td class="num big">20.0%</td>`));
     go("#criteria-bb"); t("the criteria tab keeps its rules table", html().includes("All 3 Rules")); }
