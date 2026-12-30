@@ -4,6 +4,7 @@
   python -m screens.run site      build screens_site/ (encrypted with SCREENS_PASSWORD) from the latest output
   python -m screens.run all       both, and the sealed record when SCREENS_RECORD_DIR is set
   python -m screens.run status    counts of the last run (no company names): the text of branch screens-status
+  python -m screens.run feed --out DIR [--ledger DIR]   the sealed feed for the Claude artifact (screens/feed.py)
 
 Inputs (public data only): the Triage workflow's cache (cache/tri/panel/<scan day>.json.gz: US companies with price,
 market value and SIC code; cache/bt/facts/<cik>.json.gz: SEC XBRL facts with filing dates; cache/tri/returns: returns
@@ -26,9 +27,11 @@ from qs.pit import facts_as_of
 
 from . import base, kan, ver
 
-VERSION = "screens-1.2.1"               # 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
+VERSION = "screens-1.3.0"               # 1.3.0: sub-command feed (screens/feed.py, A22 item 8), replay marks for filings; 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
 SCREENS = [kan] + ver.load()            # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
+MARKS = {}                              # {screen key: {quarter-end scan: {cik: [house, failed rule ids, rank]}}}, set by
+                                        # replay(): the engine's own marks, read by screens/filings.py (A22 item 7)
 DATA = os.path.join(ROOT, "screens", "data")
 MIN_PRICE, MIN_ADV = 5.0, 2e6
 
@@ -273,6 +276,11 @@ def picks(today=None):
         out["replay"] = (rps or {}).get(mod.KEY)
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
+    if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py); never stops the run
+        try:
+            write_json(os.path.join(OUT, "marks.json.gz"), MARKS)
+        except Exception as e:  # noqa: BLE001 - the comparison then has no marks; the site and the record go on
+            log("  marks file not written (%s)" % type(e).__name__)
     return outs
 
 
@@ -333,6 +341,8 @@ def replay(ys, mods=None):
             end = scans[j + 1] if j + 1 < len(scans) else None
         for m in need:
             rows = comp[m.KEY][0]
+            MARKS.setdefault(m.KEY, {})[d] = {r["cik"]: [int(bool(r["house"])), [] if r["pass"] else
+                                                          list(r.get("fails") or []), r["rank"]] for r in rows}
             out = res[m.KEY]["quarters"]
             elig = [r["cik"] for r in rows if not r["house"]]
             top = getattr(m, "PORTFOLIO_N", None)       # None: the whole list is held; n: the first n of it
@@ -554,6 +564,9 @@ def main(argv):
     if step == "status":
         print(status())
         return
+    if step == "feed":                  # the sealed feed (A22 item 8): reads the outputs, computes nothing new here
+        from . import feed
+        sys.exit(feed.main(argv[2:]))
     if step in ("picks", "all"):
         outs = picks()
     else:

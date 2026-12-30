@@ -1,8 +1,13 @@
 name: Investor screens feed (rehearsal)
-# Placeholder on main so that the workflow can be started by hand from a branch:
-#   gh workflow run screens_feed_dry.yml --ref <branch>
-# The working version is written on branch agents/screens-feed-1.0.0 (V04_REGISTRATION A22 item 8) and replaces this
-# file when that branch is merged. It publishes ciphertext and counts only.
+# Downloads: the SEC's company search, submissions files and 13F filings (SEC_USER_AGENT, given to those two steps
+# only) and OpenFIGI's CUSIP look-ups (OPENFIGI_API_KEY, the same two steps); nothing else beyond the caches.
+# Rehearsal of the sealed feed for the user's private Claude artifact (V04_REGISTRATION A22 item 8; screens/feed.py), by
+# hand only:  gh workflow run screens_feed_dry.yml --ref <branch> [-f feed_key=<base64 PEM public key>]
+# It runs the screens that run on the site (with the replay) on the Triage work cache, as the live workflow does, works
+# out the record summaries on a temporary COPY of the sealed ledger (branch 'screens-record' is cloned read-only and
+# never pushed), builds the feed with the hold of A22 item 9, and force-pushes ONLY feed.bin, feed_<kid>.bin (when a key
+# is given) and status.md (counts only) to branch 'screens-feed-dry'. No site, no record, no deploy. Logs hold counts.
+# Read:  git fetch origin screens-feed-dry && git show origin/screens-feed-dry:status.md
 on:
   workflow_dispatch:
     inputs:
@@ -11,12 +16,120 @@ on:
         required: false
         default: ""
 
+concurrency:
+  group: screens-feed-dry
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
-  placeholder:
+  rehearse:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 45
+    env:
+      SCREENS_COUNTS_ONLY: "1"          # logs and status: counts only (the rows stay complete in memory and in the cache)
+      SCREENS_PASSWORD: ${{ secrets.SCREENER_PASSWORD || secrets.PORTAL_PASSWORD }}
+      SCREENS_PASSWORD_OLD: ${{ secrets.PORTAL_PASSWORD }}
+      SCREENS_FEED_KEY_B64: ${{ inputs.feed_key }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
-      - run: echo "placeholder only; run it from the build branch"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # the same path list as triage.yml (the list is part of the cache's identity); restore only, never saved here
+      - name: Restore the Triage work cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/bt
+            cache/tri
+            cache/prices/massive/bt
+            cache/prices/massive/mark
+            cache/prices/holders/issuer_map.json.gz
+          key: tri-v1-screens-feed-dry-${{ github.run_id }}
+          restore-keys: |
+            tri-v1-
+
+      - name: Sealed record, read only (branch 'screens-record'; never pushed from here)
+        run: git clone -q --depth 1 --branch screens-record "$REPO_URL" screens_record_ro || mkdir -p screens_record_ro
+
+      - name: Run the screens (picks and replay, counts only)
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "panel files: $(ls cache/tri/panel 2>/dev/null | wc -l), fact files: $(ls cache/bt/facts 2>/dev/null | wc -l)" | tee dry.log
+          bash scripts/run_logged.sh python -m screens.run picks 2>&1 | tee -a dry.log
+
+      - name: Restore the 13F comparison's small cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-filings-v1-
+
+      - name: 13F comparison (A22 item 7; counts only in the log)
+        id: filings
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
+        shell: bash
+        run: |
+          if python -m screens.filings --budget 15 > filings.log 2>&1; then
+            cat cache/screens/out/filings_status.md
+          else
+            echo "filings: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' filings.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Holders of the roster (who holds which company; counts only in the log)
+        id: holders
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
+        shell: bash
+        run: |
+          if python -m screens.holders --budget 8 > holders.log 2>&1; then
+            cat cache/screens/out/holders_status.md
+          else
+            echo "holders: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' holders.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Save the 13F comparison's small cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+
+      - name: Build and seal the feed
+        shell: bash
+        run: |
+          if python -m screens.run feed --out feed_out --ledger screens_record_ro > feed.log 2>&1; then
+            grep -E "^(# |screens in|- |hold|filings|payload|sealed)" feed_out/status.md
+          else
+            echo "feed: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' feed.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Feed to branch 'screens-feed-dry' (ciphertext + counts only, one commit, force-pushed)
+        run: |
+          mkdir -p pub && cp feed_out/feed*.bin pub/
+          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; } > pub/status.md
+          cd pub
+          git init -q -b screens-feed-dry
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "feed rehearsal ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" screens-feed-dry && echo "pushed to branch screens-feed-dry"

@@ -1,0 +1,261 @@
+"""Smoke test of screens/holders.py (holders-0.1.1) on invented books: the newest book is taken, the first filer of a
+list wins a quarter, weights are those of screens/filings.holdings, only companies of the panel are listed, an
+investor without a book stays in the list, the status names no company."""
+import gzip
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from contextlib import redirect_stdout
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from screens import filings as F  # noqa: E402
+if os.environ.get("HOLDERS_UNDER_TEST"):
+    import screens                                   # noqa: E402,F401
+    _spec = importlib.util.spec_from_file_location("screens.holders", os.environ["HOLDERS_UNDER_TEST"])
+    H = importlib.util.module_from_spec(_spec)
+    sys.modules["screens.holders"] = H
+    _spec.loader.exec_module(H)
+    H.FILERS_FILE = os.path.join(ROOT, "screens", "data", "top_filers.json")
+else:
+    from screens import holders as H  # noqa: E402
+
+N = [0]
+
+
+def ok(c, what):
+    N[0] += 1
+    if not c:
+        raise SystemExit("FAILED: " + str(what))
+
+
+def book(filed, rows):
+    return {"filed": filed, "rows": rows}
+
+
+for t, w in (("2026-12-30", "2026-09-30"), ("2027-02-13", "2026-09-30"), ("2027-02-14", "2026-12-31"), ("2027-05-15", "2027-03-31"),
+             ("2027-08-14", "2027-06-30"), ("2027-11-14", "2027-09-30"), ("2027-01-05", "2026-09-30")):
+    ok(H.latest_quarter(t) == w, "quarter due on %s" % t)
+cfg = [{"key": "a", "investor": "A", "fund": "Fund A", "filers": ["A One", "A Two"]},
+       {"key": "b", "investor": "B", "fund": "Fund B", "firm_wide": True, "filers": ["B One"]},
+       {"key": "c", "investor": "C", "fund": "Fund C", "filers": ["C One"]}]
+cmap = {"CU1": "101", "CU1B": "101", "CU2": "102", "CU3": "103", "CU9": "999"}
+info = {"101", "102", "103"}                         # 999 is matched to a company that is not in the panel
+per = {"a": ({"2026-06-30": book("2026-08-14", [("CU2", "TWO INC", 1000.0, 10.0)]),
+              "2026-09-30": book("2026-11-13", [("CU1", "ONE CORP", 600.0, 6.0), ("CU1B", "ONE CORP B", 200.0, 2.0), ("CU9", "NINE", 100.0, 1.0),
+                                                ("CUX", "UNMATCHED", 100.0, 1.0)])}, [{"name": "A One", "status": "resolved"}]),
+       "b": ({"2026-09-30": book("2026-11-16", [("CU1", "ONE CORP", 50.0, 5.0), ("CU3", "THREE", 950.0, 95.0)])}, [{"name": "B One", "status": "resolved"}]),
+       "c": ({}, [{"name": "C One", "status": "unresolved", "why": "same name 2"}])}
+b = H.assemble(cfg, per, cmap, info, "2026-12-30")
+ia, ib, ic = b["investors"]
+ok(ia["period"] == "2026-09-30" and ia["filed"] == "2026-11-13", "the newest book is taken")
+ok(ia["positions"] == 3 and ia["value"] == 1000.0, "positions are added up by company; the book's value is the sum of all rows")
+ok(ia["matched_share"] == 0.9 and ia["panel_share"] == 0.8 and ia["in_panel"] == 1, "matched and panel shares of the book")
+ok(ic["period"] is None and ic["positions"] is None, "an investor without a book stays in the list, empty")
+ok(set(b["companies"]) == {"101", "103"}, "only companies of the panel that someone holds (102 is in an older book only)")
+h = F.holdings(per["a"][0]["2026-09-30"], cmap)
+ok(b["companies"]["101"][0] == [0, round(h["101"]["w"], 5), 800.0, 8.0], "weight, value and shares are those of filings.holdings")
+ok(b["companies"]["101"] == [[0, 0.8, 800.0, 8.0], [1, 0.05, 50.0, 5.0]], "holders of a company, heaviest first")
+ok(b["companies"]["103"] == [[1, 0.95, 950.0, 95.0]], "one holder")
+ok(ib["firm_wide"] is True and ia["firm_wide"] is False, "the firm-wide flag is carried")
+st = {"block": dict(b, investors=[dict(i, filers=[dict(f, sec_name="S", cik="1", listed=2, read=2) for f in i["filers"]]) for i in b["investors"]]),
+      "cusips": 6, "matched": 5, "due": 0, "stop": None, "budget_ended": False}
+text = "\n".join(H.status_lines(st))
+ok("ONE CORP" not in text and "THREE" not in text and "0.8" not in text.replace("0.8,", "x"), "the status names no company and no single weight")
+ok("investors with a book 2 of 3; companies of the panel held by at least one 2" in text, "the status counts")
+st["budget_ended"] = True
+ok("BUDGET ENDED" in "\n".join(H.status_lines(st)), "a budget stop is said")
+# coverage and the page's warning
+ok(b["coverage"] == {"partial": False} and b["dropped"] == {} and H.LIMIT_PARTIAL not in b["limits"], b["coverage"])
+for cov in ({"due": 3}, {"stop": "budget"}, {"budget_ended": True}, {"tickers": False}, {"unread": 1}):
+    bb = H.assemble(cfg, per, cmap, info, "2026-12-30", dict(cov), {"a": {"odd_period": 1}})
+    ok(bb["coverage"]["partial"] is True and bb["limits"][-1] == H.LIMIT_PARTIAL and bb["dropped"] == {"a": {"odd_period": 1}}
+       and F.LIMIT_DROP in bb["limits"] and F.LIMIT_COMB not in bb["limits"], cov)
+bc_ = H.assemble(cfg, per, cmap, info, "2026-12-30", {}, {"b": {"combination": 1}})
+ok(F.LIMIT_COMB in bc_["limits"] and F.LIMIT_DROP not in bc_["limits"], "a combination report alone")
+# weights to five places (not four)
+per3 = {"a": ({"2026-09-30": book("2026-11-13", [("CU1", "ONE CORP", 1.0, 1.0), ("CU3", "THREE", 2.0, 2.0)])}, [])}
+b3_ = H.assemble(cfg[:1], per3, cmap, info, "2026-12-30")
+ok(b3_["companies"]["101"][0][1] == 0.33333 and b3_["companies"]["103"][0][1] == 0.66667, b3_["companies"])
+st2 = dict(st, block=dict(st["block"], dropped={"a": {"odd_period": 1}}), tickers=False, budget_ended=False)
+t2 = "\n".join(H.status_lines(st2))
+ok("left out or handled by rule (a): odd_period 1" in t2 and "ticker map NOT reachable" in t2, t2[-300:])
+ok(len(H.LIMITS) == 4 and b["limits"] == H.LIMITS and b["quarter"] == "2026-09-30" and b["version"] == H.VERSION, "limits, quarter")
+ok(per["a"][0]["2026-09-30"]["rows"][0][0] == "CU1", "assemble changes nothing it is given")
+
+# the whole run on a fake SEC (two filers of one name: the one that filed more recently; a budget stop is said)
+from urllib.parse import quote                       # noqa: E402
+from desks import ids as I                           # noqa: E402
+from qs.backtest_support import write_json           # noqa: E402
+from triage import panel as PN                       # noqa: E402
+
+
+class Net:
+    def __init__(self, pages):
+        self.pages = pages
+
+    def get(self, url):
+        return self.pages.get(url)
+
+
+def subm(name, forms):
+    return json.dumps({"name": name, "filings": {"recent": {"accessionNumber": [f[0] for f in forms], "form": [f[1] for f in forms],
+                                                            "filingDate": [f[2] for f in forms], "reportDate": [f[3] for f in forms]}}}).encode()
+
+
+def page(rows):
+    return "".join('<tr><td><a href="/x?CIK=%010d&amp;t">%010d</a></td><td scope="row">%s</td></tr>' % (c, c, n) for c, n in rows).encode()
+
+
+def xml_table(rows):
+    return ('<informationTable xmlns="x">' + "".join(
+        "<infoTable><nameOfIssuer>%s</nameOfIssuer><cusip>%s</cusip><value>%s</value><shrsOrPrnAmt><sshPrnamt>%s</sshPrnamt>"
+        "<sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable>" % r for r in rows) + "</informationTable>").encode()
+
+
+def cover(p):
+    return ('<edgarSubmission><coverPage><reportCalendarOrQuarter>%s-%s-%s</reportCalendarOrQuarter><reportType>13F HOLDINGS REPORT'
+            '</reportType></coverPage></edgarSubmission>' % (p[5:7], p[8:10], p[:4])).encode()
+
+
+W = tempfile.mkdtemp()
+F.CACHE, F.OUT = os.path.join(W, "cache"), os.path.join(W, "out")
+os.makedirs(F.OUT)
+json.dump({"investors": [{"key": "a", "investor": "A", "filers": ["Alpha Partners", "Alpha Sub"]},
+                         {"key": "t", "investor": "T", "filers": ["Twin Advisers"]}]}, open(os.path.join(W, "tf.json"), "w"))
+H.FILERS_FILE = os.path.join(W, "tf.json")
+pages = {F.SEARCH.format(q=quote("Alpha Partners")): page([(11, "ALPHA PARTNERS LP")]),
+         F.SEARCH.format(q=quote("Alpha Sub")): page([(12, "ALPHA SUB LLC")]),
+         F.SUBM.format(cik=12): subm("Alpha Sub LLC", [("0000000012-26-000001", "13F-HR", "2026-11-12", "2026-09-30")]),
+         F.SEARCH.format(q=quote("Twin Advisers")): page([(21, "TWIN ADVISERS LLC"), (22, "TWIN ADVISERS, LLC")]),
+         F.SUBM.format(cik=11): subm("Alpha Partners LP", [("0000000011-26-000001", "13F-HR", "2026-08-14", "2026-06-30"),
+                                                         ("0000000011-26-000002", "13F-HR", "2026-11-13", "2026-09-30"),
+                                                         ("0000000011-25-000003", "13F-HR", "2025-11-13", "2025-09-30")]),
+         F.SUBM.format(cik=21): subm("Twin Advisers LLC", [("0000000021-26-000001", "13F-HR", "2026-11-10", "2026-09-30")]),
+         F.SUBM.format(cik=22): subm("Twin Advisers LLC", [("0000000022-25-000001", "13F-HR", "2024-02-10", "2023-12-31")]),
+         I.TICKERS_URL: json.dumps({"fields": ["cik", "name", "ticker", "exchange"],
+                                    "data": [[101, "One Corp", "ONE", "N"], [103, "Three Inc", "THR", "N"],
+                                             [105, "Five Fund Trust", "FIV", "N"]]}).encode()}
+CUS = {"ONE": "00000AAA5", "THR": "00000DDD0", "FIV": "00000EEE5"}
+for cik, accn, per_, rows in ((11, "0000000011-26-000001", "2026-06-30", [("One Corp", CUS["ONE"], 500, 5)]),
+                              (11, "0000000011-26-000002", "2026-09-30", [("One Corp", CUS["ONE"], 600, 6), ("Three Inc", CUS["THR"], 400, 4),
+                                                                          ("Five Fund", CUS["FIV"], 0.0, 1)]),
+                              (12, "0000000012-26-000001", "2026-09-30", [("Three Inc", CUS["THR"], 50, 5)]),
+                              (21, "0000000021-26-000001", "2026-09-30", [("Three Inc", CUS["THR"], 100, 1)])):
+    base = F.FOLDER.format(cik=cik, nodash=accn.replace("-", ""))
+    pages[base + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
+    pages[base + "primary_doc.xml"] = cover(per_)
+    pages[base + "t.xml"] = xml_table(rows)
+
+
+def post(body):
+    names = {CUS["ONE"]: ("ONE", "ONE CORP", "Common Stock"), CUS["THR"]: ("THR", "THREE INC", "Common Stock"),
+             CUS["FIV"]: ("FIV", "FIVE FUND", "ETP")}
+    return [{"data": [{"ticker": names[j["idValue"]][0], "securityType": names[j["idValue"]][2], "name": names[j["idValue"]][1],
+                       "marketSector": "Equity"}]} for j in body]
+
+
+_m, _l = PN.months, PN.load
+PN.months = lambda: ["2026-11-30"]
+PN.load = lambda s_: {"companies": {"101": {}, "103": {}, "105": {}}}
+with redirect_stdout(io.StringIO()):
+    blk, st3 = H.run(Net(pages), post, "2026-12-30", 60)
+ok([i["period"] for i in blk["investors"]] == ["2026-09-30", "2026-09-30"], [i["period"] for i in blk["investors"]])
+ok(blk["investors"][1]["filers"][0]["cik"] == "21" and "CIK 22" in blk["investors"][1]["filers"][0]["why"], blk["investors"][1]["filers"])
+ok(blk["investors"][0]["filers"][0]["listed"] == 2, "only the newest quarter due and the one before are read")
+ok(blk["companies"]["103"][1][1] == 0.4, "the first filer of the list wins a quarter: %s" % blk["companies"]["103"])
+ok(sorted(blk["companies"]) == ["101", "103"] and [x[0] for x in blk["companies"]["103"]] == [1, 0], blk["companies"])
+ok(blk["coverage"] == {"cusips": 3, "matched": 2, "due": 0, "stop": None, "budget_ended": False, "tickers": True, "unread": 0,
+                       "partial": False}, blk["coverage"])
+t3 = "\n".join(H.status_lines(st3))
+ok("One Corp" not in t3 and "ONE" not in t3 and "THR" not in t3 and "0.6" not in t3 and "101" not in t3, t3)
+with redirect_stdout(io.StringIO()):
+    blkc, stc = H.run(Net(pages), post, "2026-12-30", -1)          # no time left, all in the cache: everything still read
+ok([i["period"] for i in blkc["investors"]] == ["2026-09-30", "2026-09-30"] and blkc["coverage"]["unread"] == 0
+   and not blkc["coverage"]["budget_ended"], blkc["coverage"])
+F.CACHE = os.path.join(W, "cache_cold")
+with redirect_stdout(io.StringIO()):
+    blk0, st0 = H.run(Net(pages), post, "2026-12-30", -1)          # no time left, cold cache: the budget stop reaches the page
+ok(blk0["coverage"]["budget_ended"] is True and blk0["coverage"]["partial"] is True and blk0["limits"][-1] == H.LIMIT_PARTIAL
+   and blk0["coverage"]["unread"] == 4, blk0["coverage"])
+# with time left, a filing the SEC does not give now: unread, partial, said in the status
+F.CACHE = os.path.join(W, "cache_warm2")
+_pg = dict(pages)
+_pg.pop(F.FOLDER.format(cik=12, nodash="000000001226000001") + "index.json")
+with redirect_stdout(io.StringIO()):
+    blku, stu = H.run(Net(_pg), post, "2026-12-30", 60)
+ok(blku["coverage"]["unread"] == 1 and not blku["coverage"]["budget_ended"] and blku["coverage"]["partial"], blku["coverage"])
+ok("not readable now 1" in "\n".join(H.status_lines(stu)), "status says the unread filing")
+del pages[I.TICKERS_URL]
+F.CACHE = os.path.join(W, "cache2")
+with redirect_stdout(io.StringIO()):
+    blk1, _st1 = H.run(Net(pages), post, "2026-12-30", 60)
+ok(blk1["coverage"]["tickers"] is False and blk1["coverage"]["partial"] is True, "ticker map unreachable: partial")
+PN.months, PN.load = _m, _l
+print("SCREENS HOLDERS SMOKE OK (%d checks)" % N[0])
+
+MUTANTS = [
+    ('                net_ok = time.time() <= deadline         # the budget stops network reads only: the cache is still read',
+     '                net_ok = time.time() <= deadline         # the budget stops network reads only: the cache is still read\n                if not net_ok:\n                    break'),
+    ('                x = F.read_filing(net, r["cik"], f["accn"], allow_net=net_ok)', '                x = F.read_filing(net, r["cik"], f["accn"])'),
+    ('                    unread += 1', '                    pass'),
+    ('                    stopped = stopped or not net_ok', '                    pass'),
+    ('                          or cov.get("unread"))', '                          )'),
+    ('            "limits": list(LIMITS) + ([F.LIMIT_DROP] if drop_any else []) + ([F.LIMIT_COMB] if comb_any else [])',
+     '            "limits": list(LIMITS) + ([F.LIMIT_COMB] if comb_any else [])'),
+    ('    drop_any = any(v for d in (dropped or {}).values() for k, v in d.items() if k != "combination")',
+     '    drop_any = any(v for d in (dropped or {}).values() for k, v in d.items())'),
+    ('            companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["shares"], 0)])',
+     '            companies.setdefault(c, []).append([i, F._r(h["w"], 4), F._r(h["value"], 0), F._r(h["shares"], 0)])'),
+    ('    t = date(y, m, d) - timedelta(days=44)', '    t = date(y, m, d) - timedelta(days=45)'),
+    ('    if q == 0:\n        return "%d-12-31" % (t.year - 1)', '    if q == 0:\n        return "%d-12-31" % t.year'),
+    ('        p = max(merged)', '        p = min(merged)'),
+    ('        inp = {k: h for k, h in hl.items() if h["c"] and h["c"] in info}', '        inp = {k: h for k, h in hl.items() if h["c"]}'),
+    ('        v.sort(key=lambda x: -x[1])', '        v.sort(key=lambda x: x[1])'),
+    ('                   matched_share=F._r(sum(h["value"] for h in hl.values() if h["c"]) / tot, 4) if tot else None,',
+     '                   matched_share=F._r(sum(h["value"] for h in inp.values()) / tot, 4) if tot else None,'),
+    ('    cov["partial"] = bool(cov.get("due") or cov.get("stop") or cov.get("budget_ended") or cov.get("tickers") is False\n',
+     '    cov["partial"] = bool(cov.get("due") or cov.get("stop")\n'),
+    ('            + ([LIMIT_PARTIAL] if cov["partial"] else [])}', '            }'),
+    ('                merged.setdefault(p, b)', '                merged[p] = b'),
+    ('    lo = F.prev_period(latest_quarter(today))', '    lo = "2000-01-01"'),
+    ('        if I.matched(e) and e.get("ty") in STOCK_TYPES:', '        if e.get("cik"):'),
+    ('        treach = tickers is not None', '        treach = True'),
+    ('        L.append("left out or handled by rule (%s): %s" % (k, ", ".join("%s %d" % kv for kv in sorted(d.items()))))', '        pass'),
+    ('            companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["shares"], 0)])',
+     '            companies.setdefault(c, []).append([i, F._r(h["w"], 5), F._r(h["value"], 0), F._r(h["value"], 0)])'),
+]
+
+
+def mutants():
+    src0 = open(os.path.join(ROOT, "screens", "holders.py"), encoding="utf-8").read()
+    md = tempfile.mkdtemp()
+    p0 = os.path.join(md, "h0.py")
+    open(p0, "w").write(src0)
+    if subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, HOLDERS_UNDER_TEST=p0), capture_output=True).returncode:
+        print("the UNCHANGED copy fails: the planted-fault run proves nothing")
+        return False
+    caught = tried = 0
+    for i, (a, b_) in enumerate(MUTANTS):
+        if src0.count(a) != 1:
+            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
+            tried += 1
+            continue
+        tried += 1
+        pm = os.path.join(md, "h%d.py" % (i + 1))
+        open(pm, "w").write(src0.replace(a, b_))
+        hit = subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, HOLDERS_UNDER_TEST=pm),
+                             capture_output=True).returncode != 0
+        caught += hit
+        if not hit:
+            print("  mutant %d NOT caught: %s" % (i, b_.strip()[:80]))
+    print("planted faults caught: %d of %d" % (caught, tried))
+    return caught == tried
+
+
+if "--mutants" in sys.argv and not os.environ.get("HOLDERS_UNDER_TEST"):
+    sys.exit(0 if mutants() else 1)

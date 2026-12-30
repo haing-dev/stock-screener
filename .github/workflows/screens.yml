@@ -1,4 +1,6 @@
 name: Investor screens
+# Downloads (besides the caches and FRED): the SEC's company search, submissions files and 13F filings, and OpenFIGI's
+# CUSIP look-ups, in the 13F and holders steps only, which alone receive SEC_USER_AGENT and OPENFIGI_API_KEY.
 # Private site of the frozen investor screens (screens/; docs/research/equity/CORRECTIONS_2026-12-08.md): today's picks
 # of the steady-compounders screen, its rules, the back-test record and the live record.
 # Data: public only. It reads the Triage workflow's work cache (US companies with prices, SEC accounts as filed) and the
@@ -9,7 +11,8 @@ name: Investor screens
 # exists the site opens with PORTAL_PASSWORD. Logs and the status branch hold counts only.
 # Output: branch 'screens-site' (one commit, force-pushed) -> Cloudflare Worker "investor-screens" (when the secrets
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set); branch 'screens-record' (sealed ledger, never force-pushed);
-# branch 'screens-status' (last run, counts only).
+# branch 'screens-status' (last run, counts only); branch 'screens-feed' (the sealed feed for the user's private Claude
+# artifact, ciphertext + counts only: screens/feed.py, V04_REGISTRATION A22 item 8; its steps never fail the run).
 # Runs after every Triage run, on a push that changes screens/, and by hand (Actions > Investor screens > Run workflow).
 on:
   workflow_run:
@@ -39,6 +42,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SCREENS_RECORD_DIR: ${{ github.workspace }}/screens_record
+      SCREENS_COUNTS_ONLY: "1"          # public log and status: counts only (changes two text lines of screens/run.py, nothing the site, record or feed reads)
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -143,3 +147,76 @@ jobs:
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "status ${{ github.run_id }}"
           git push -q -f "$REPO_URL" screens-status || true
+
+      # A22 item 8: the same outputs and record summaries as the site, sealed to screens/data/feed_pub.pem; ciphertext
+      # and counts only. A failure here never fails the site or the record (continue-on-error) and prints code places only.
+      - name: Restore the 13F comparison's small cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-filings-v1-
+
+      - name: 13F comparison (A22 item 7; counts only in the log)
+        id: filings
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
+        shell: bash
+        run: |
+          if python -m screens.filings --budget 15 > filings.log 2>&1; then
+            cat cache/screens/out/filings_status.md
+          else
+            echo "filings: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' filings.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Holders of the roster (who holds which company; counts only in the log)
+        id: holders
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
+        shell: bash
+        run: |
+          if python -m screens.holders --budget 8 > holders.log 2>&1; then
+            cat cache/screens/out/holders_status.md
+          else
+            echo "holders: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' holders.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Save the 13F comparison's small cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/filings
+          key: screens-filings-v1-${{ github.run_id }}
+
+      - name: Feed for the Claude artifact (build and seal)
+        id: feed
+        continue-on-error: true
+        shell: bash
+        run: |
+          if python -m screens.run feed --out feed_out > feed.log 2>&1; then
+            grep -E "^(screens in|hold|filings|payload|sealed)" feed_out/status.md
+          else
+            echo "feed: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' feed.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Feed to branch 'screens-feed' (ciphertext + counts only, one commit, force-pushed)
+        if: steps.feed.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p feed_pub && cp feed_out/feed*.bin feed_pub/
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; } > feed_pub/status.md
+          cd feed_pub
+          git init -q -b screens-feed
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
+          git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com commit -q -m "feed ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" screens-feed && echo "pushed to branch screens-feed" || echo "feed: push failed"
