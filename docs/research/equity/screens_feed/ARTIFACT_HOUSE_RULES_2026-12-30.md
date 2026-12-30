@@ -30,3 +30,20 @@ the replay's whole period (the quarters compounded). The check recomputes each b
 
 Not built, on purpose: no new figure, no new view. The paper lists B and O and the holdings table wait for
 correction round 1 of the feed.
+
+## Round 3 (2026-12-30, her seven points; registration A23 item 5)
+
+| Her request | How it is built |
+|---|---|
+| Picks with all the picks, up to two criteria missed | One table: `All Picks`, then `Pass All N Rules`, `Miss One Rule`, `Miss Two Rules` behind chevrons; the rules a company misses are named in `Rules Missed`. A search still reaches every company (two more groups appear then). The `Show` list is gone. |
+| Criteria like now, but collapsible | The rule columns are one group; `Hide Criteria` sits in the top strip right above them; folded, no stub column stays and `Show Criteria` moves beside the table's name. |
+| A second collapsible part: a matrix of held by top funds | One column a fund that holds at least one listed company; `Hide Top Funds` in the strip above them. A cell = the share of that fund's filed book; the total and group rows add the weights up. |
+| Rank the columns by conviction | The fund with the largest share of its book in any one listed company comes first, whatever its place among the funds; ties by the sum. |
+| The add of the quarter beside the weight | Not in the feed yet (A23 item 4): a red mark in the strip says so. |
+| Remove the column Match (to his criteria) | Column, order entry and label removed; the quality score of the first screen stays. |
+| Track Record simple, all screens, annual returns of three years in replay | One table, one line a screen, one column a year; a year that is not over says the day it runs to; the year the price history does not reach is a dash with a red mark in its heading. No back-test, chart or gap tables. |
+| No Filings, Held By or Overview tab | Removed with their code; old links land on Picks. |
+
+The company column stays in view while the column groups scroll; the fold buttons stay at the left edge of their
+group. Figures the page derives now: the counts by group, each fund's weights added up over a group, each replay
+year (its quarters compounded). The check recomputes each by a second route.

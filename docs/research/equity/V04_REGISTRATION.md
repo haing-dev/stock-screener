@@ -1644,3 +1644,70 @@ give me list before execution / i want output to be an claude artifact"; the lis
       Einhorn: no screen. Eight screens run. The comparison with the filings, pooled over the seven investors with
       a screen: 53 new positions of 1% or more in seven quarters, 33 inside a stock set, 5 passed the investor's
       screen at the quarter-end before. Descriptive; nothing here promotes, changes or drops a screen.
+
+## A23. Twelve strategies: the financials panel, the "Large and Discounted" recipe on LSEG estimates, the next investors; what the funds added in the quarter (2026-12-30; registered before any reading, pull, list or figure of this work)
+
+User 2026-12-30, about 14:30 UTC, after the report of the night (her items 5, 6, 7; items 1 to 4 concern the page
+and are in item 5 here): "expand the list of investors (rank by return) to get the next investor with both materials
+and good return profile, to include up to 12 screening strategies / Pilecki should be doable / point me to the lseg
+file you neeed".
+
+1. **Target: twelve running strategies** (A22 item 2 said ten). Eight run (`kan`, `v_kan`, `v_nyg`, `v_rob`,
+   `v_zla`, `v_hoh`, `v_blo`, `v_grb`). Ninth: `v_pil` by A22 item 5, unchanged (public financials panel; no LSEG
+   data: its four criteria need net profit, book value, the share count and the price, all in SEC filings).
+   Tenth: `nyg`, the Nygren and Fitch recipe of November ("Large and Discounted"), switched on by item 3. Her item 7
+   is READ as the file the page names for that screen; said to her as a reading she can reverse. Eleventh and
+   twelfth: new investors by item 2. Work stops at twelve running strategies or at the end of the list of item 2.
+2. **Next investors: record rule v4 and method A20 unchanged** (A22 items 1, 3, 4; the purchase profile from
+   `eq_reva` 1.0.2 under fresh job names). Order = the 2021-25 return against SPY in `eq_rec_v2` or the note of
+   2026-12-10, among investors with at least three long documents in their own words in the library on 2026-12-30
+   (counted from the file names of the library folders on her PC; a document shared with other speakers is not
+   counted):
+   (a) Baker (Atreides; rank 0.99 since 2020, 0.7 points behind, ahead in 3 of 5 years; five documents);
+   (b) Davis (13F view, 0.76 / -0.7 / 2 of 5, admitted by A22 item 1; six documents; whole-firm filing);
+   (c) Spier and (d) Begg (six and three documents): not measured under the rule, so ONE WRDS record check under
+       rule v4 comes first (her login), as A22 item 2 said;
+   (e) every other library investor with three such documents, a 13F filer and no record check yet: named from a
+       count of the library by investor, measured in the same record job, then taken in the same order;
+   (f) only if documents are added to the library: Russo (0.93 / +1.8 / 3 of 5, the best record here, but one long
+       document of his own), Greenberg and Stahl (two verified criteria each), Einhorn (one).
+   A tie in the return is broken by the years ahead, then the long rank. Li Lu and Vinall stay out (too few
+   purchases for a profile, found 2026-12-23). Pabrai and Terry Smith stay out (the user's word). Each new screen
+   is one try under P1 (32 before this addendum). Three verified criteria of kind explicit or direct with a public
+   form = a screen; fewer = no screen; a new form goes into `screens/verx.py`, never into `screens/ver.py`.
+3. **`nyg` on LSEG estimates.** The recipe is `nygren_v1` as registered (B1, B2, P4, A1, A2, A3; RECIPE_v1), not
+   changed. From public data: B1 (one of the 250 largest by sales, profit or equity), A2, the dividend yield, the
+   price, the 10-year yield. From LSEG, for the B1 companies of the quarter-end (about 350) and four fields: the mean
+   EPS estimate of the first and of the second fiscal year, the long-term growth mean, the end of the first fiscal
+   year (the same I/B/E/S consensus the back-test used, as LSEG Workspace delivers it; the formulas carry the
+   quarter-end as their date, so a refresh on a later day reads the same values; if dated values cannot be had,
+   the day of the refresh is recorded and the first list moves by item 6). The values stay on her PC (licence
+   statement of 2026-11-25): a local job computes each company's marks and its place by price over value, and only
+   marks and places leave the PC, sealed to the feed's key. She refreshes the file each quarter; a quarter without
+   a refresh has no list. One try under P1 when it first runs. No request file goes to her before condition C1.
+4. **What a fund added in the quarter (holders step, next version; descriptive, like A22 item 7).** For each of the
+   investors of `top_filers.json` and each company of the latest filing: added = the position's weight times
+   (shares now less shares in the filing of the quarter before) over shares now; a new position = its whole
+   weight; a cut is negative; a change that looks like a share split (the rule of `screens/filings.py`) is marked
+   and shown as no change; no earlier filing read = no figure, marked. Shown beside the weight with its quarter.
+   Nothing here can promote, change or drop a screen.
+5. **The page (her items 1 to 4; descriptive).** Tabs: Picks, Criteria, Track Record. Picks lists every company of
+   the stock set that misses at most two rules, grouped by the rules missed, with two column groups that fold: the
+   criteria, and the funds of the holders block ranked by conviction (the largest share of a filed book in any one
+   listed company first). The score column of the says-and-does screens is not shown. Track Record is one table:
+   each screen's replay by calendar year (the quarters of A20's replay compounded; about two years of prices are on
+   file, so the third year back is empty and marked). The replay decides nothing (P2). The back-test pages of
+   `kan`, the filings tab and the held-by tab are no longer shown; their data stays in the feed.
+6. **First paper list.** A22 item 6 holds: 2026-12-31 for a strategy that is frozen and running before the lists of
+   2026-12-31 are sealed, else 2027-03-31.
+7. **Rule 24.6.** Unchanged (A22 item 9 and the feed's hold): a list whose every member is in the hard-technology
+   desk's field or undecided is held back; this can touch a screen read from Baker.
+8. Run record: appended below as the steps are done.
+    - 2026-12-30 (a), the page (item 5): built by the lead to the owner's house rules; `screens/artifact/check.js`
+      on an invented payload (1,408 checks) and on the build from the live feed of run 52728072907 (5,532 checks),
+      failed 0; twelve planted faults in a copy, twelve caught; seen in the viewer in light and dark (picks of two
+      screens with the groups folded and scrolled, a company opened, the track record). Artifact version
+      1798643074-a14b. Counts of the build (picks = pass / miss one / miss two): `kan` 15 / 80 / 162, `v_nyg` 59 /
+      249 / 299, `v_rob` 50 / 186 / 330, `v_kan` 11 / 41 / 90, `v_hoh` 237 / 405 / 534, `v_blo` 61 / 231 / 311,
+      `v_grb` 65 / 252 / 263. What the funds added in the quarter is not in the feed yet (item 4): marked in red on
+      the page. The page code has had no independent re-read.
