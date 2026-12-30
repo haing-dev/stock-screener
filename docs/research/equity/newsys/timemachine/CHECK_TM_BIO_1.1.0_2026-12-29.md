@@ -34,3 +34,28 @@ Not checked: anything on real data or a real model; the desk's pack builder; the
 ## What follows
 Correction round 1 before arm L is called and before anything is scored (brief
 `build_briefs/TM_BIO_CORRECTIONS_1_2026-12-29.md`), re-read by a second reader, then arm L, then the scoring.
+
+## Second re-read (tm-1.1.1 after correction round 1), 2026-12-30, still before arm L and before any scoring
+
+Reader: Sonnet, a fresh agent that had not seen the first copy, on a private copy of the branch at 9b594075 with
+three planted defects (the stop list not applied to the product's name; the size estimate of arm L without the fixed
+text; list P1b without its restriction to B2's companies). The third changed nothing in this code (P1b's chances
+exist only for B2's companies), so two planted defects counted: **2 of 2 found**.
+
+Real findings, none planted:
+
+| id | what |
+|---|---|
+| R2 (A) | A list that holds its whole pool (P1 when 10 to 20 companies qualify) got place 0 among "random lists" that are all the same list, and with it the label "behind", whatever its return. The letter of addendum 9.2 gives that result; note 13.1 of the addendum, registered before any scoring, makes it "undecided". |
+| R5 (B) | Arm L matched words on plain ASCII only: a shared word in typographic quotes was counted but not found for the cut, and a product code written with a non-breaking hyphen did not match at all. |
+| R6, R7 (C) | Three tries were three per run, not in total; a source that does not exist kept a company open for two more runs. |
+| R8, R9 (D) | "top-line" and "read-out" passed the stop list; "four letters" counted digits and hyphens. |
+| R10 (D) | An error outside the biotech module could still put a traceback into the log. |
+| tests | 6 of the reader's 14 own faults were not caught. |
+
+No leak and no look-ahead path was found; the scoring formulas matched the addendum except R2.
+
+Correction round 2 (tm-1.1.2, head d69c14d7) built all of it with tests. The lead read its diff line by line and ran
+six faults of his own against the tests: five caught, the sixth (typographic double quotes left as they are) changes
+no output, because the word rule skips every character that is not a letter, a digit or a hyphen. Tests at that
+head: `tm_bio_smoke` 62 ok, `tm_bio2_smoke` 121 ok. Arm L was started from that head (run 52648424979).
