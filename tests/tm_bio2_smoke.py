@@ -103,6 +103,9 @@ sw2 = B.statement_words({"what": "The FDA PDUFA decision on AB-123 for gout is e
                         "AB-123 (zl7) for chronic gout")
 check("statement words: a code with and without its hyphen, a short code with a digit, years and trade words out",
       sw2 == {"ab-123": 2, "ab123": 2, "zl7": 2, "gout": 2, "chronic": 2}, sw2)
+check("statement words: an exhibit's hyphenated code is shared with the statement's form without the hyphen",
+      B.l_excerpts({"what": "Results of AB123 in gout"}, "", [("2026-01-01", "a", "d", "We report AB-123 news.")], None)[1]["used"] == 1)
+check("mean over the companies that have a return", abs(B.mean_of({"a": 0.1, "b": 0.3, "c": None}) - 0.2) < 1e-12)
 check("statement words: an exhibit's code without the hyphen is shared", "ab123" in B.exhibit_words("Results for AB123 today")
       and B.l_excerpts({"what": "x"}, "AB-123", [("2026-01-01", "a", "d", "We report AB123 news.")], None)[1]["used"] == 1)
 filler = " ".join("word%d" % i for i in range(3000))
@@ -431,7 +434,8 @@ class NoListSF(FlakySF):
         raise RuntimeError("down")
 
 
-check("a list of filings that cannot be read: nothing read whole", ORIG_SOURCES({"cik": "78"}, NoListSF(0))[2]["list_unreadable"])
+cl = ORIG_SOURCES({"cik": "78"}, NoListSF(0))[2]
+check("a list of filings that cannot be read: nothing read whole, counted unreadable", cl["list_unreadable"] and cl["unreadable"] == 1)
 check("a member of V with an empty 'what' gets no excerpts and no call", B.event_file("L", rowx, dict(b1x_, event_what="  "), None, stx) is None)
 
 ln, rc = B.event_calls_cmd("L", "sonnet55", 5)

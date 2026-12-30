@@ -287,6 +287,12 @@ stt = open(os.path.join(W, "o_try", "status.md")).read()
 check("a reply stored under other settings stops the step with a plain message (no path, no number)",
       "stored under other settings" in stt and "Traceback" not in stt
       and not any(ch.isdigit() or ch == "/" for ch in [x for x in stt.splitlines() if x.startswith("STOPPED")][-1]), stt[-400:])
+try:
+    B.calls_cmd("N", "haiku45", 5)
+    check("an arm's step stops when a reply is stored under other settings", False)
+except tm.Stop as e:
+    check("an arm's step stops when a reply is stored under other settings", "stored under other settings" in str(e)
+          and not any(ch.isdigit() or ch == "/" for ch in str(e)))
 B.THINKING_OFF.clear()
 B.THINKING_OFF.update(keep_off)
 os.environ["TM_STORE"] = os.path.join(W, "store")
