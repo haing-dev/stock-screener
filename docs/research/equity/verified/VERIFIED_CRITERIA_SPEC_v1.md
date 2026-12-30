@@ -227,3 +227,15 @@ changes none of these, so the rule name stays, the hash of a screen with unchang
 version shown in every snapshot becomes `ver-live-1.1.0` (the test pin of the engine file is updated and the change
 logged). Before the new code is used, the sixteen existing figures are compared, old code against new, on the test
 companies: they must be identical.
+
+As built (2026-12-30, reading round 3, A22): the forms of `roe`, `lev` and `sp`, needed by the screens `v_blo` and
+`v_grb`, are NOT in `screens/ver.py`. The desk system pins that file as the engine `ver-live-1.1.0` with exactly its
+eighteen forms (SYSTEM_REGISTRATION_v1 20.1 and 20.9; `desks/figures.py` `check_engine` and the sha256 under "uses" in
+`desks/registry.json`), so it stays byte for byte as it was. The three forms live in `screens/verx.py` (engine
+`verx-live-1.0.0`), which calls `ver.account_measures` and `ver.value_of` for every other figure and runs `ver.Screen`'s
+own code for the screen rule, so places, the pass rule, the match score, the first 20 and the hash under the rule name
+`ver-live-1.0.0` are the same for every says-and-does screen; the specs of the two screens are in
+`screens/data/verified_x.json`. Total assets is the concept `assets` of the company store, as filed at the latest
+balance sheet. Edge cases: `roe` is missing without net income of the last 12 months; `lev` is missing without net debt
+or without positive total assets, and net cash gives a negative `lev`; `sp` is missing without sales or net debt,
+sales of zero give an `sp` of 0 and negative sales a negative `sp`.

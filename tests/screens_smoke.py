@@ -823,6 +823,10 @@ for S_, key in ((SB, "v_blo"), (SG, "v_grb")):
         assert row["v"][2:5] == ["0.21x (67)", "15.0% (67)", "\u221230.0% (17)"], row["v"][2:5]
         assert row["d"][4] == ("Net debt against total assets: \u221230.0%, higher than 17% of industrials companies. "
                                "He looks for a low figure.") and row["f"][4] == "1"
+        assert row["d"][2] == ("Sales against the whole value of the company: 0.21x, higher than 67% of industrials "
+                               "companies. He looks for a high figure.")
+        assert row["d"][3] == ("Net profit against shareholders' equity: 15.0%, higher than 67% of industrials "
+                               "companies. He looks for a high figure.")
         neg = run.company_row(cb["C0"], S_, {"med": {}})          # negative sales: a negative multiple, sign kept
         assert neg["v"][2] == "\u22120.07x (0)" and neg["v"][3] == "\u22125.0% (0)", neg["v"]
     gone = dict(c4, val=dict(c4["val"], roe=None), place={k: v for k, v in c4["place"].items() if k != "roe"})
@@ -894,6 +898,15 @@ _st = run.status()
 assert "not measurable among the eligible: a 2, b 2; with every figure 1" in _st, _st[-300:]
 os.remove(os.path.join(run.OUT, "inv.json.gz"))
 ver.MIN_SECTOR, run.SCREENS, PN.load = _ms, _sc, _pf
+_badx = os.path.join(tempfile.mkdtemp(), "verified_x.json")          # a bad spec of verx's file: skipped, shown
+with open(_badx, "w") as f:
+    json.dump({"screens": [dict(SPECX["screens"][0], criteria=SPECX["screens"][0]["criteria"][:-1]), SPECX["screens"][1]]}, f)
+assert [g.KEY for g in verx.load(_badx)] == ["v_grb"] and verx.SKIPPED[0].startswith("v_blo")
+run.SCREENS = []
+assert "SCREEN SKIPPED - v_blo" in run.status()
+verx.load()
+run.SCREENS = _sc
+assert verx.SKIPPED == []
 print("old engine at its edges (sector floor, ties, LIVE_FROM, record cut-off day, ey at zero) and both new screens "
       "through picks, replay, record and status: OK")
 
