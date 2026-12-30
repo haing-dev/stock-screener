@@ -12,6 +12,7 @@ const UI = {mode: "pass", q: "", show: 60, order: "rank", form: "broad", tog: ne
 const TABS = [["overview", "Overview"], ["picks", "Picks"], ["criteria", "Criteria"], ["record", "Track Record"], ["filings", "Filings"], ["holders", "Held By"]];
 const scr = () => D.screens[S];
 const rt = (v, s) => `${v}-${String(s).replace(/_/g, "-")}`;
+const PARTIAL = "Not every holding could be matched to a company in this run";
 const notice = k => (D.notice || {})[k] || "";
 const HELD = "Held back until the first scan of the new desk system is sealed";
 
@@ -43,7 +44,9 @@ function notes(id, rows){
 }
 const res = (good, text) => `<span class="res ${good ? "ok" : "no"}"><span class="ic" aria-hidden="true">${good ? "\u2713" : "\u2715"}</span>${esc(text)}</span>`;
 const markHTML = m => m.kind === "pass" ? res(true, m.text) : m.kind === "fail" ? res(false, m.rules.length ? `${m.text}: ${m.rules.join(", ")}` : m.text) : `<span class="quiet">${esc(m.text)}</span>`;
+const hwhy = () => notice("holders") || ((D.holders.coverage || {}).partial ? PARTIAL : "");
 const invName = i => D.holders.investors[i].investor;
+const rec = live => live ? `<span class="tagx">Live Record</span>` : "Replay";
 const ret = x => x.held ? `${DASH}${flag(HELD, 1)}` : pc(x.ret);
 
 /* ---------------------------------------------------------------- held by the top investors (shared by two tabs) */
@@ -62,7 +65,7 @@ function heldTable(hm, id, multi){
     });
     if (g.rows.length > cap) body += moreRow(gid, g.rows.length, cols.length);
   });
-  return table({name: multi ? "Companies Held by the Top Investors" : "Passers Held by the Top Investors", why: notice("holders"), cols, body});
+  return table({name: multi ? "Companies Held by the Top Investors" : "Passers Held by the Top Investors", why: hwhy(), cols, body});
 }
 
 /* ---------------------------------------------------------------- overview */
@@ -83,13 +86,13 @@ function viewOverview(){
     if (isOpen("ov:inv", true)) ib += I.rows.map(r => `<tr>${lab(1, nochev, esc(r.name))}${td(esc(r.fund))}${td(r.scope)}${r.read
       ? td(res(true, "Read")) + td(dt(r.period)) + td(dt(r.filed)) + tdn(num(r.positions)) + tdn(num(r.in_panel)) + tdn(bn(r.value))
       : td(`${DASH}${flag("The filer could not be told apart by name")}`) + td(DASH) + td(DASH) + tdn(DASH).repeat(3)}</tr>`).join("");
-    inv = table({name: "Top Investors and the Filings Read", why: notice("holders"), cols: ic, body: ib});
+    inv = table({name: "Top Investors and the Filings Read", why: hwhy(), cols: ic, body: ib});
   }
   const any = M.rows.length ? D.screens[M.rows[0].key].live : null;
   $("#app").innerHTML = table({name: "Screens", cols, body}) + (HH ? heldTable(M.held, "ov:held", true) : "") + inv +
     basis([["Updated", esc(dtm(D.updated))], any && ["Accounts Filed Through", dt(any.scan)], any && ["Prices", dt(any.price_day)], HH && ["Latest 13F Quarter", dt(D.holders.quarter)],
       any && ["First Paper List", dt(any.first_formation)], ["Versions", esc([D.version, D.feed && D.feed.version, HH && D.holders.version].filter(Boolean).join(", "))]]) +
-    notes("n:ov", [["Status", D.about.status_long], ["Held By", notice("holders")], ...(HH ? (D.holders.limits || []).map(x => ["13F Filings", x]) : [])]);
+    notes("n:ov", [["Status", D.about.status_long], ["Held By", HH ? hwhy() : ""], ...(HH ? (D.holders.limits || []).map(x => ["13F Filings", x]) : [])]);
 }
 
 /* ---------------------------------------------------------------- picks */
@@ -201,7 +204,7 @@ function viewRecord(){
     const id = `rp:${S}`, cols = [{h: "List Formed"}, {h: "Held Until"}, {h: "Record"}, {h: "Status"}, {h: "Stocks", num: 1}, {h: "The List", u: "return", num: 1}, {h: "All Large US Companies", u: "return", num: 1}, {h: "S&P 500 Fund", u: "return", num: 1}];
     const rv = (q, k) => q.held && q[k] == null ? `${DASH}${flag(HELD, 1)}` : pc(q[k]);
     let body = `<tr class="total">${lab(0, chev(id, true, "Quarters"), "Whole Period")}${td(dt(R.total.to))}${blank(3)}${tdn(pc(R.total.picks))}${tdn(pc(R.total.univ))}${tdn(pc(R.total.spy))}</tr>`;
-    if (isOpen(id, true)) body += R.quarters.map(q => `<tr>${lab(1, nochev, dt(q.from))}${td(q.complete ? dt(q.to) : dt(q.through))}${td(q.live ? `<span class="tagx">Live Record</span>` : "Replay")}${td(q.complete ? "Complete" : q.through ? "In Progress" : DASH)}${tdn(num(q.n))}${tdn(rv(q, "picks"))}${tdn(rv(q, "univ"))}${tdn(rv(q, "spy"))}</tr>`).join("");
+    if (isOpen(id, true)) body += R.quarters.map(q => `<tr>${lab(1, nochev, dt(q.from))}${td(q.complete ? dt(q.to) : dt(q.through))}${td(rec(q.live))}${td(q.complete ? "Complete" : q.through ? "In Progress" : DASH)}${tdn(num(q.n))}${tdn(rv(q, "picks"))}${tdn(rv(q, "univ"))}${tdn(rv(q, "spy"))}</tr>`).join("");
     out += table({name: "Replay, Quarter by Quarter", u: "before trading costs", cols, body});
   }
   $("#app").innerHTML = out +
@@ -229,7 +232,7 @@ function bindChart(h, C){
 
 /* ---------------------------------------------------------------- filings */
 function viewFilings(){
-  const s = scr(), M = filingsModel(D, S), why = notice("filings"), fid = `fl:${S}`;
+  const s = scr(), M = filingsModel(D, S), why = notice("filings") || (M.partial ? PARTIAL : ""), fid = `fl:${S}`;
   if (M.none){ $("#app").innerHTML = basis([["Investor", esc(M.investor)], ["Latest Filing", DASH]]) + notes(`n:fl:${S}`, M.limits.map(x => ["13F Filings", x])); return; }
   const coRow = (lvl, x) => `<tr>${lab(lvl, nochev, esc(cname(x.co.n)))}${td(esc(x.co.t || ""))}${tdn(x.co.rank)}<td></td>${tdn(wt(x.w))}</tr>`;
   let b1 = `<tr class="total">${lab(0, chev(`${fid}:p`, true, "Groups"), "All Passers")}${blank(2)}${tdn(num(M.passers))}${tdn(wt(M.weight))}</tr>`;
@@ -239,6 +242,16 @@ function viewFilings(){
     if (rows.length && isOpen(gid, def)) b1 += rows.slice(0, cap).map(x => coRow(2, x)).join("") + (rows.length > cap ? moreRow(gid, rows.length, 5) : "");
   });
   const name = r => esc(cname(r.n || r.t || DASH));
+  const HM = holdingsModel(D, S);
+  let t1b = "";
+  if (HM){
+    let bh = `<tr class="total">${lab(0, chev(`${fid}:h`, true, "Groups"), "All Positions")}${blank(2)}${tdn(num(HM.positions))}${tdn(wt(HM.weight))}${blank(2)}</tr>`;
+    if (isOpen(`${fid}:h`, true)) HM.groups.forEach(g => { const gid = `${fid}:h:${g.id}`, cap = UI.cap[gid] ? g.rows.length : 40;
+      bh += `<tr class="grp">${lab(1, g.rows.length ? chev(gid, false, g.label) : nochev, g.label)}${blank(2)}${tdn(num(g.rows.length))}${tdn(g.rows.length ? wt(g.weight) : "")}${blank(2)}</tr>`;
+      if (g.rows.length && isOpen(gid, false)) bh += g.rows.slice(0, cap).map(r => { const m = markOf(s, r);
+        return `<tr>${lab(2, nochev, name(r))}${td(esc(r.t || ""))}${td(esc(r.sector || ""))}<td></td>${tdn(wt(r.weight))}${tdn(num(r.shares))}${td(m.kind === "fail" && m.rules.length ? `<span class="res no">${esc(m.rules.join(", "))}</span>` : "")}</tr>`; }).join("") + (g.rows.length > cap ? moreRow(gid, g.rows.length, 7) : ""); });
+    t1b = table({name: "Holdings in the Latest Filing", u: HM.scan ? `marked on the screen of ${dt(HM.scan)}` : "", why, cols: [{h: "Company"}, {h: "Ticker"}, {h: "Sector"}, {h: "Positions", num: 1}, {h: "Weight", u: "share of the filed book", num: 1}, {h: "Shares", num: 1}, {h: "Rules Failed"}], body: bh});
+  }
   let b2 = `<tr class="total">${lab(0, chev(`${fid}:b`, true, "Quarters"), "All Quarters")}${blank(2)}${tdn(num(M.buys.n))}${tdn(num(M.buys.inside))}${tdn(num(M.buys.passed))}${blank(2)}</tr>`;
   if (isOpen(`${fid}:b`, true)) M.quarters.forEach(q => { const qid = `${fid}:b:${q.q}`;
     b2 += `<tr class="grp">${lab(1, q.n ? chev(qid, false, "Positions") : nochev, dt(q.q))}<td></td>${td(dt(q.filed))}${tdn(num(q.n))}${tdn(num(q.inside))}${tdn(num(q.passed))}${tdn(q.n ? wt(q.weight) : "")}<td></td></tr>`;
@@ -248,22 +261,22 @@ function viewFilings(){
     let b3 = `<tr class="total">${lab(0, chev(`${fid}:c`, true, "Groups"), "All Changes")}<td></td>${tdn(num(M.changes.n))}${blank(3)}</tr>`;
     if (isOpen(`${fid}:c`, true)) M.changes.groups.forEach(g => { const gid = `${fid}:c:${g.id}`, cap = UI.cap[gid] ? g.rows.length : 25;
       b3 += `<tr class="grp">${lab(1, g.rows.length ? chev(gid, false, g.label) : nochev, g.label)}<td></td>${tdn(num(g.rows.length))}${blank(3)}</tr>`;
-      if (g.rows.length && isOpen(gid, false)) b3 += g.rows.slice(0, cap).map(r => `<tr>${lab(2, nochev, name(r))}${td(esc(r.t || ""))}<td></td>${tdn(wt(r.weight))}${tdn(sharesText(g.id, r))}${td(markHTML(markOf(s, r)))}</tr>`).join("") + (g.rows.length > cap ? moreRow(gid, g.rows.length, 6) : ""); });
+      if (g.rows.length && isOpen(gid, false)) b3 += g.rows.slice(0, cap).map(r => `<tr>${lab(2, nochev, name(r))}${td(esc(r.t || ""))}<td></td>${tdn(wt(r.weight))}${tdn(sharesText(g.id, r) + (r.split ? flag("Looks like a share split, not a purchase or a sale", 1) : ""))}${td(markHTML(markOf(s, r)))}</tr>`).join("") + (g.rows.length > cap ? moreRow(gid, g.rows.length, 6) : ""); });
     t3 = table({name: "Changes in the Latest Quarter", u: `${dt(M.changes.period)} against ${dt(M.changes.against)}`, why, cols: [{h: "Change"}, {h: "Ticker"}, {h: "Positions", num: 1}, {h: "Weight", u: "sold: before the sale", num: 1}, {h: "Shares", u: "change", num: 1}, {h: "On the Screen before the Quarter"}], body: b3});
   }
   const LS = M.lists, O = {}; (LS.O || []).forEach(x => { O[x.from] = x; });
   const to = x => x.to ? dt(x.to) : dt(x.through);
-  const t4 = (LS.B || []).length || (LS.O || []).length ? table({name: "Paper Lists", u: "equal weight, before trading costs", why, cls: "list", cols: [{h: "From"}, {h: "To"}, {h: "The Screen's List", u: "stocks", num: 1}, {h: "Return", num: 1}, {h: "In the Filing", u: "stocks", num: 1}, {h: "Return", num: 1}],
-      body: (LS.S || []).map(x => { const o = O[x.from]; return `<tr>${td(dt(x.from), "lab l0")}${td(to(x))}${tdn(num(x.n))}${tdn(ret(x))}${tdn(o ? num(o.n) : DASH)}${tdn(o && o.n ? ret(o) : DASH)}</tr>`; }).join("")}) +
-    ((LS.B || []).length ? table({name: "New Buys of Each Filing", u: "held from its filing day to the next", why, cls: "list", cols: [{h: "Quarter End"}, {h: "Filed"}, {h: "Held From"}, {h: "Held To"}, {h: "New Buys", num: 1}, {h: "Return", num: 1}],
-      body: LS.B.map(x => `<tr>${td(dt(x.filing), "lab l0")}${td(dt(x.filed))}${td(dt(x.from))}${td(dt(x.through))}${tdn(num(x.n))}${tdn(x.n ? ret(x) : DASH)}</tr>`).join("")}) : "") : "";
+  const t4 = (LS.B || []).length || (LS.O || []).length ? table({name: "Paper Lists", u: "equal weight, before trading costs", why, cls: "list", cols: [{h: "From"}, {h: "To"}, {h: "Record"}, {h: "The Screen's List", u: "stocks", num: 1}, {h: "Return", num: 1}, {h: "In the Filing", u: "stocks", num: 1}, {h: "Return", num: 1}],
+      body: (LS.S || []).map(x => { const o = O[x.from]; return `<tr>${td(dt(x.from), "lab l0")}${td(to(x))}${td(rec(x.live || (o && o.live)))}${tdn(num(x.n))}${tdn(ret(x))}${tdn(o ? num(o.n) : DASH)}${tdn(o && o.n ? ret(o) : DASH)}</tr>`; }).join("")}) +
+    ((LS.B || []).length ? table({name: "New Buys of Each Filing", u: "held from its filing day to the next", why, cls: "list", cols: [{h: "Quarter End"}, {h: "Filed"}, {h: "Held From"}, {h: "Held To"}, {h: "Record"}, {h: "New Buys", num: 1}, {h: "Return", num: 1}],
+      body: LS.B.map(x => `<tr>${td(dt(x.filing), "lab l0")}${td(dt(x.filed))}${td(dt(x.from))}${td(dt(x.through))}${td(rec(x.live))}${tdn(num(x.n))}${tdn(x.n ? ret(x) : DASH)}</tr>`).join("")}) : "") : "";
   const c = M.catch;
-  $("#app").innerHTML = table({name: "Passers in the Latest Filing", why, cols: [{h: "Company"}, {h: "Ticker"}, {h: "Rank", num: 1}, {h: "Companies", num: 1}, {h: "Weight", u: "share of the filed book", num: 1}], body: b1}) +
+  $("#app").innerHTML = table({name: "Passers in the Latest Filing", why, cols: [{h: "Company"}, {h: "Ticker"}, {h: "Rank", num: 1}, {h: "Companies", num: 1}, {h: "Weight", u: "share of the filed book", num: 1}], body: b1}) + t1b +
     table({name: "New Positions of 1% or More", why, cols: [{h: "Quarter"}, {h: "Ticker"}, {h: "Filed"}, {h: "Positions", num: 1}, {h: "Inside the Stock Set", num: 1}, {h: "Passed This Screen", num: 1}, {h: "Weight", u: "share of the filed book", num: 1}, {h: "On the Screen before the Purchase"}], body: b2}) + t3 + t4 +
-    basis([["Investor", esc(M.investor)], M.filer && ["Filer", esc(M.filer.sec_name || M.filer.name)], ["Quarter End", dt(M.latest.period)], ["Filed", dt(M.latest.filed)], ["Positions", num(M.book.positions)], ["Book Value", bn(M.book.value), "USD billions"],
+    basis([["Investor", esc(M.investor)], M.filer && ["Filer", esc(M.filer.sec_name || M.filer.name)], ["Quarter End", dt(M.latest.period)], ["Filed", dt(M.latest.filed)], M.latest.amendments != null && ["Amendments", num(M.latest.amendments)], M.latest.last_amended && ["Last Amended", dt(M.latest.last_amended)], ["Positions", num(M.book.positions)], ["Book Value", bn(M.book.value), "USD billions"],
       ["Matched to a Company", pc(M.book.matched_share, 0)], ["In the Screens' Panel", pc(M.book.panel_share, 0)], ["Quarters Judged", num((c.quarters || []).length)], ["Pass Rate", pc(c.rate, 0)], ["Pass Rate by Chance", pc(c.chance, 0)],
       ["Positions Needed for a Rate", num(c.min)], M.changes && ["Screen Day for the Changes", dt(M.changes.scan)]]) +
-    notes(`n:fl:${S}`, [["Check", why], ["Reading", "This tab describes; it does not test the screen. Each new position is set against the screen as it stood at the quarter-end before the purchase."], ["Shares", "Added means at least 20% more shares; a share split can look like an addition or a cut."], ...M.limits.map(x => ["13F Filings", x])]);
+    notes(`n:fl:${S}`, [["Check", why], c.why_none && ["Pass Rate", `No rate: ${c.why_none}.`], ["Reading", "This tab describes; it does not test the screen. Each new position is set against the screen as it stood at the quarter-end before the purchase."], ["Shares", "Added means at least 20% more shares; a share split can look like an addition or a cut."], ...M.limits.map(x => ["13F Filings", x])]);
 }
 
 /* ---------------------------------------------------------------- held by */
@@ -271,7 +284,7 @@ function viewHolders(){
   const I = investorsModel(D);
   $("#app").innerHTML = heldTable(heldModel(D, [S]), `hb:${S}`, false) +
     basis([["Latest 13F Quarter", dt(D.holders.quarter)], ["Investors Read", `${num(I.total.read)} of ${num(I.total.n)}`]]) +
-    notes(`n:hb:${S}`, [["Check", notice("holders")], ...(D.holders.limits || []).map(x => ["13F Filings", x])]);
+    notes(`n:hb:${S}`, [["Check", hwhy()], ...(D.holders.limits || []).map(x => ["13F Filings", x])]);
 }
 
 /* ---------------------------------------------------------------- shell */

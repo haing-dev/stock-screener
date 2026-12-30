@@ -79,10 +79,12 @@ function synth(){
   D.screens.aa.history = hist;
   const pr = (q, i, o) => ({c: String(7000 + i), t: "Q" + i, n: `INVENTED ${i} CORP`, sector: "Machinery", weight: 0.02 + i / 1000, shares_change: i % 2 ? 1.3 : 0.6, inside: true, pass: i % 3 === 0 ? 1 : 0, fails: i % 3 === 0 ? [] : ["r1"], q, filed: "2026-11-16", scan: "2026-06-30", ...o});
   const purchases = [pr("2026-09-30", 1), pr("2026-09-30", 3), pr("2026-06-30", 4, {inside: false}), pr("2026-06-30", 5, {c: null})];
-  D.filings = {aa: {investor: "Invented Investor One", filers: [{name: "Invented Capital", sec_name: "Invented Capital, LP", status: "resolved"}], latest: {period: "2026-09-30", filed: "2026-11-16"}, book: {positions: 10, value: 2527376800, matched_share: 0.8, panel_share: 0.79},
+  D.filings = {aa: {investor: "Invented Investor One", filers: [{name: "Invented Capital", sec_name: "Invented Capital, LP", status: "resolved"}], latest: {period: "2026-09-30", filed: "2026-11-16"}, book: {positions: 45, value: 2527376800, matched_share: 0.8, panel_share: 0.79},
       held_today: {"7000": 0.15, "7002": 0.004, "7030": 0.2}, purchases, catch: {quarters: ["2026-03-31", "2026-06-30", "2026-09-30"], purchases: 4, inside: 2, passed: 1, outside: 1, min: 20, rate: null, chance: null},
-      changes: {period: "2026-09-30", against: "2026-06-30", scan: "2026-06-30", new: [pr("2026-09-30", 1)], added: [pr("2026-09-30", 2), pr("2026-09-30", 6, {shares_change: 14})], cut: Array.from({length: 30}, (_, i) => pr("2026-09-30", 10 + i)), sold: []},
-      lists: {S: [{from: "2026-06-30", to: "2026-09-30", n: 9, ret: 0.03}, {from: "2026-12-31", to: null, through: null, n: 9, ret: null, held: true}], B: [{filing: "2026-06-30", filed: "2026-08-14", from: "2026-08-14", through: "2026-11-16", n: 2, ret: -0.04}], O: [{from: "2026-06-30", n: 1, ret: 0.01}]}, limits: ["An invented limit."]}};
+      changes: {period: "2026-09-30", against: "2026-06-30", scan: "2026-06-30", new: [pr("2026-09-30", 1)], added: [pr("2026-09-30", 2), pr("2026-09-30", 6, {shares_change: 14}), pr("2026-09-30", 7, {shares_change: 2.0, split: true})], cut: Array.from({length: 30}, (_, i) => pr("2026-09-30", 10 + i)), sold: []},
+      holdings: {period: "2026-09-30", scan: "2026-09-30", positions: 45, weight_sum: 0.774, rows: Array.from({length: 45}, (_, i) => ({c: i === 44 ? null : String(7000 + i), t: "Q" + i, n: `INVENTED ${i} CORP`, sector: "Machinery",
+        weight: i === 0 ? 0.15 : i === 2 ? 0.004 : i === 30 ? 0.2 : 0.01, shares: 1234567 + i, inside: i < 43, pass: i < 43 ? (i % 4 === 0 ? 1 : 0) : null, fails: i < 43 ? (i % 4 === 0 ? [] : ["r1"]) : null}))},
+      coverage: {partial: false}, lists: {S: [{from: "2026-06-30", to: "2026-09-30", n: 9, ret: 0.03}, {from: "2026-12-31", to: null, through: null, n: 9, ret: null, held: true}], B: [{filing: "2026-06-30", filed: "2026-08-14", from: "2026-08-14", through: "2026-11-16", n: 2, ret: -0.04, live: false}, {filing: "2026-12-31", filed: "2027-02-12", from: "2027-02-12", through: null, n: 1, ret: null, live: true, held: true}], O: [{from: "2026-06-30", n: 1, ret: 0.01, live: false}]}, limits: ["An invented limit."]}};
   D.holders = {version: "holders-test", quarter: "2026-09-30", limits: ["An invented limit."], investors: [{investor: "Invented Investor One", fund: "Invented Capital", firm_wide: false, period: "2026-09-30", filed: "2026-11-16", positions: 10, in_panel: 8, value: 2527376800},
       {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Asset Management", firm_wide: false, period: null}],
     companies: {"7000": [[0, 0.15, 1e8, 1e5], [1, 0.0004, 1e6, 1e3]], "7001": [[1, 0.015, 1e7, 1e4]], "7002": [[0, 0.004, 1e6, 1e3]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]]}};
@@ -115,6 +117,11 @@ live.forEach(k => { const s = D.screens[k], L = s.live, ps = E.passers(L);
     eq(`${k}: purchases = the feed's count`, M.buys.n, c.purchases); eq(`${k}: inside = the feed's count`, M.buys.inside, c.inside); eq(`${k}: passed = the feed's count`, M.buys.passed, c.passed);
     eq(`${k}: in the filing + not = passers`, M.inF.length + M.out.length, ps.length); eq(`${k}: own 13F column`, row.own, M.inF.length);
     t(`${k}: quarters latest first`, M.quarters.every((q, i) => !i || M.quarters[i - 1].q > q.q));
+    const HM = E.holdingsModel(D, k);
+    if (HM){ eq(`${k}: holdings groups add up to the feed's count`, HM.groups.reduce((a, g) => a + g.rows.length, 0), HM.positions); eq(`${k}: holdings = positions of the book`, HM.positions, F.book.positions);
+      t(`${k}: holdings weights add up to the feed's sum`, Math.abs(HM.groups.reduce((a, g) => a + g.weight, 0) - HM.weight) < 2e-3, [HM.groups.reduce((a, g) => a + g.weight, 0), HM.weight]);
+      t(`${k}: each group biggest first`, HM.groups.every(g => g.rows.every((r, i) => !i || g.rows[i - 1].weight >= r.weight)));
+      let off = 0; M.inF.forEach(x => { const r = F.holdings.rows.find(r => r.c === x.co.c); if (!r || Math.abs(r.weight - x.w) > 1e-4) off++; }); eq(`${k}: passers' weights agree with the holdings rows`, off, 0); }
     if (M.changes) eq(`${k}: changes add up`, M.changes.n, ["new", "added", "cut", "sold"].reduce((a, g) => a + (F.changes[g] || []).length, 0));
   }
   const R = E.replayModel(s);
@@ -210,7 +217,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
       } catch (e){ bad++; console.log("ERROR", w, e.message); }
     }
   }
-  if (!dir){ go("#filings-aa"); openAll(); t("a held-back return is a dash with the red mark", /\u2013<span class="flag/.test(html())); t("the paper lists are shown when the feed has them", html().includes("New Buys of Each Filing"));
+  if (!dir){ go("#filings-aa"); openAll(); t("the holdings table opens with the feed's total", /All Positions<\/td><td><\/td><td><\/td><td class="num">45<\/td><td class="num">77.4%/.test(html())); t("a suspected split carries the red mark", /class="flag out" title="Looks like a share split/.test(html())); t("live and replay lists are told apart", html().includes("Live Record") && html().includes("Replay")); t("a held-back return is a dash with the red mark", /\u2013<span class="flag/.test(html())); t("the paper lists are shown when the feed has them", html().includes("New Buys of Each Filing"));
     go("#record-bb"); t("a screen without a back-test shows a dash in Basis", /Back-Test<\/td><td>\u2013<\/td>/.test(html())); t("a held-back quarter is a dash with the red mark", /\u2013<span class="flag/.test(html()));
     go("#overview"); t("a screen that does not run is a row of dashes with the red mark", /Invented Three<span class="flag/.test(html())); t("an investor not read is a dash with the red mark", /Invented Investor Three.*?\u2013<span class="flag/s.test(html())); }
   console.log(report.join("\n"));

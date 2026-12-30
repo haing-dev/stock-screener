@@ -113,7 +113,19 @@ function filingsModel(D, k){
   return {investor: F.investor, latest: F.latest, book: F.book, passers: ps.length, inF, out, weight: inF.reduce((a, x) => a + x.w, 0),
     catch: c, quarters, buys: {n: quarters.reduce((a, q) => a + q.n, 0), inside: quarters.reduce((a, q) => a + q.inside, 0), passed: quarters.reduce((a, q) => a + q.passed, 0)},
     changes: ch ? {period: ch.period, against: ch.against, scan: ch.scan, groups, n: groups.reduce((a, g) => a + g.rows.length, 0)} : null,
-    lists: F.lists || {}, limits: F.limits || [], filer: (F.filers || []).find(f => f.status === "resolved") || null};
+    lists: F.lists || {}, limits: F.limits || [], partial: !!(F.coverage && F.coverage.partial), filer: (F.filers || []).find(f => f.status === "resolved") || null};
+}
+/* the whole latest book, by its mark on the screen at the filing's own quarter-end scan (block `holdings` of the feed):
+   the feed gives the count and the sum of the weights; the page only groups the rows */
+function holdingsModel(D, k){
+  const s = D.screens[k], H = (D.filings[k] || {}).holdings;
+  if (!H || !Array.isArray(H.rows)) return null;
+  const G = {pass: {id: "pass", label: "Passed This Screen", rows: []}, fail: {id: "fail", label: "Failed This Screen", rows: []},
+    outside: {id: "outside", label: "Outside the Stock Set", rows: []}, nopanel: {id: "nopanel", label: "Not in the US Panel", rows: []}};
+  H.rows.forEach(r => G[markOf(s, r).kind].rows.push(r));
+  const groups = Object.values(G).map(g => ({...g, rows: g.rows.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)), weight: g.rows.reduce((a, r) => a + (r.weight || 0), 0)}))
+    .sort((a, b) => b.weight - a.weight || b.rows.length - a.rows.length);
+  return {period: H.period, scan: H.scan, positions: H.positions, weight: H.weight_sum, groups};
 }
 /* how a share count changed: {text, x} (x = the multiple, for 10 times or more) */
 const sharesText = (g, r) => g === "new" || g === "sold" || r.shares_change == null ? DASH : r.shares_change >= 10 ? `${Math.round(r.shares_change)} Times` : pc(r.shares_change - 1, 0);
@@ -150,4 +162,4 @@ function checksModel(h, form){
 }
 
 if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, offKeys, passers, failsOf, nearOf, ruleOf,
-  hasHolders, holdersOf, heldModel, investorsModel, overviewModel, markOf, filingsModel, sharesText, replayModel, growth, reading, checksModel, BIG, SER};
+  hasHolders, holdersOf, heldModel, investorsModel, overviewModel, markOf, filingsModel, holdingsModel, sharesText, replayModel, growth, reading, checksModel, BIG, SER};
