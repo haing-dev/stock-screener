@@ -1,7 +1,8 @@
-# Screens feed, as built (feed-1.0.1, filings-1.0.1, holders-0.1.1, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
+# Screens feed, as built (feed-1.0.2, filings-1.0.2, holders-0.1.2, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
 
-Correction round 1 (brief `build_briefs/CORRECTIONS_1_2026-12-29.md`, check `CHECK_FEED_1.0.0_2026-12-29.md`) is built in;
-see the section "Correction round 1" at the end for what changed and the rule of each point.
+Correction rounds 1 and 2 (briefs `build_briefs/CORRECTIONS_1_2026-12-29.md`, `CORRECTIONS_2_2026-12-30.md`; checks
+`CHECK_FEED_1.0.0_2026-12-29.md`, `CHECK_FEED_1.0.1_2026-12-30.md`) are built in; the sections "Correction round 1" and
+"Correction round 2" at the end give the rule of each point. Where an earlier section differs, the later one holds.
 
 The runner hands the site's payload to a Claude session as ciphertext; the session opens it with the private key and
 publishes the user's private Claude artifact. The public repository and its branches hold ciphertext and counts only.
@@ -18,8 +19,9 @@ Part 2 adds the comparison with the investors' own 13F filings (A22 item 7): the
   payload minus `feed` and `filings` equals `site_data`).
 - `tests/screens_feed_smoke.py` (+ one line in tests/run_tests.py); `--demo DIR` writes an UNSEALED invented payload
   `DIR/payload.json` (every running screen, 1,500 invented companies, an invented replay, record and filings block);
-  `--mutants` runs the checks against 41 planted one-line faults of feed.py (all caught), after first checking that the
-  UNCHANGED copy passes (its data paths point at the real screens/data).
+  `--mutants` runs the checks against 48 planted one-line faults of feed.py (all caught), after first checking that the
+  UNCHANGED copy passes (its data paths point at the real screens/data); a fault whose line is not found exactly once
+  is a failure of the run.
 - `.github/workflows/screens_feed_dry.yml` (by hand, input `feed_key`) -> branch `screens-feed-dry`;
   `.github/workflows/screens.yml`: two steps added after its last step -> branch `screens-feed`.
 
@@ -90,7 +92,7 @@ associated data -> key wrapped by RSA-OAEP (MGF1/SHA-256). kid = first 16 hex di
 
 ## Part 2: the 13F comparison (screens/filings.py, filings-1.0.0)
 Files: `screens/filings.py`, `screens/data/filers.json` (names only, never a CIK), `tests/screens_filings_smoke.py`
-(110 checks; `--mutants`: 55 planted faults, all caught, the unchanged copy checked first). `screens/run.py` replay() also writes the engine's own marks per
+(126 checks; `--mutants`: 69 planted faults, all caught, the unchanged copy checked first). `screens/run.py` replay() also writes the engine's own marks per
 quarter-end scan to cache/screens/out/marks.json.gz ({screen: {scan: {cik: [house 0/1, failed rule ids, rank]}}});
 picks, replay and record are unchanged (tests/screens_smoke.py). Runner: `python -m screens.filings --budget 15` after
 the picks -> cache/screens/out/filings.json.gz (read by `screens.run feed`) + filings_status.md (counts only). Small
@@ -100,8 +102,10 @@ OPENFIGI_API_KEY (optional).
 
 `filings` = {screen key: block}; kan and v_kan get blocks from one set of books (Valley Forge read once), each marked
 on its own screen. Block:
-- `investor`; `filers` [{`name`, `sec_name`, `cik`, `status` resolved/unresolved, `why`, `periods`, `listed`, `read`}]
-- `latest` {`period`, `filed` (filing day of the original), `amendments`}
+- `investor`; `filers` [{`name`, `sec_name`, `cik`, `status` resolved/unresolved, `why`, `periods`, `books` {period:
+  {`filed`, `amendments`, `last_amended`, `kind`}}, `listed`, `read`, `unread`}]
+- `latest` {`period`, `filed` (filing day of the original), `amendments`, `last_amended`, `kind`, `scan` (the quarter-end
+  scan of the filing's own period)}
 - `book` {`positions`, `value` ($), `matched_share` (value share matched to a company), `panel_share` (value share in
   the panel's companies)}
 - `changes` {`period`, `against`, `scan` (the mark's scan = quarter-end scan of `against`), `new`, `added`, `cut`,
@@ -190,8 +194,9 @@ of 55; tests/screens_holders_smoke.py 36 checks, 15 of 15 (each run first checks
     portfolio rule. Tests with lists of one, two and three members.
 15. Public keys under 3,072 bits are refused (standing and extra); a container whose wrapped key is not 32 bytes is
     refused; `feed_open.py` writes the opened payload with mode 600.
-16. `live` on S, B and O: B when its filing was filed after 2026-12-29 (LIVE_AFTER); S and O when the replay's quarter
-    is live; else replay.
+16. `live` on S, B and O: B when its filing was filed after 2026-12-29 (LIVE_AFTER, by the FILING day, not the period);
+    S and O when the replay's quarter is live; else replay. (Registered tries: one B list per investor, one O list per
+    screen, from their first live period.)
 17. `holdings` {period, scan (the quarter-end scan of the filing's own period), positions, weight_sum, rows}: every
     position of the latest book (c, t, n, sector, weight, shares, inside, pass, fails), heaviest first; `positions`
     and `weight_sum` are given so the page adds nothing up.
@@ -208,3 +213,35 @@ of 55; tests/screens_holders_smoke.py 36 checks, 15 of 15 (each run first checks
     filer of the list that filed for it; books and dropped filings as filings.py. It holds no return (the hold has
     nothing to act on). The soft-failing step runs in both workflows (in screens.yml before the cache is saved).
     Status: public filer names, counts and aggregate shares only.
+
+
+## Correction round 2 (feed-1.0.2, filings-1.0.2, holders-0.1.2)
+Tests now: tests/screens_feed_smoke.py 104 checks, 48 of 48 planted faults; tests/screens_filings_smoke.py 126 checks,
+69 of 69; tests/screens_holders_smoke.py 42 checks, 22 of 22. In all three a planted fault whose line is not found
+exactly once fails the run, and the unchanged copy must pass first.
+1. F2: an industry code that is not a whole number above zero (None, empty text, blanks, 0, "0000", other text) cannot
+   be decided (`feed.sic_known`): a single return and every list that holds such a company are held, as for a code of
+   None; such companies count in `undecided_companies`.
+2. F4: a replay quarter whose members cannot be read (no marks file, or its scan is not in it) and that ends after the
+   hold's date has its list return (`picks`) held; the hold entry carries `no_members` and a note with the count, and
+   the status prints the note. Quarters ending on or before the date are never held.
+3. F6: a listed filing that cannot be read now counts in `filers[].unread` and `coverage.unread`; the block is then
+   partial (no catch rate, `why_none` "not every listed filing could be read in this run") and gets the limit line
+   LIMIT_UNREAD. The holders block counts the same for the investor's newest two quarters. `no_table` is removed
+   (read_filing never returns a filing without its table).
+4. F7: the time budget stops network reads only: `read_filing(..., allow_net=False)` still answers from the cache;
+   an uncached filing after the budget is unread and sets `budget_ended`.
+5. Every period of a filer carries its count of amendments and the day of the last (`filers[].books`).
+6. F10: the holders block gets LIMIT_DROP / LIMIT_COMB as the filings block; `due` is counted the same way in both =
+   the CUSIPs of the books read that are still due in desks/ids.py's cache after the run's look-ups.
+7. filers.json: the `investor` names equal top_filers.json's for the same key (Davis has no entry there and keeps
+   his); bloomstran names `v_blo`, greenblatt `v_grb`. A screen named there that does not run is skipped and counted
+   ("screens named in filers.json that do not run: n (skipped)").
+8. Tests for the reader's nine uncaught faults (stop not skip; the first filer of a quarter; a restatement in
+   book_asof; B on the book of its start scan; "added" without a weight; O members without a weight; every period
+   kept; a fresh nonce and key per seal; holders' weights to five places).
+F12 (as built, the safe side): of two filers of one name, one is taken only when their last 13F-HR filing days differ,
+   their newest periods differ, and the one filed later also has the newer period; anything else is unresolved.
+F9 (a limit, not changed): the holders block takes the newest book across the filers of one investor's list; this is
+   right while they are his own entities (as listed today).
+F8 (not changed, the lead's ruling): a list is held only when EVERY member is in the held field or cannot be decided.
