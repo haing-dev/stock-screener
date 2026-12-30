@@ -183,15 +183,15 @@ it onto the stock-screener site.
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
   names not yet risen" showed NO predictive power; not independently checked (a re-read of tm.py with planted
   faults is still due). Names only in the private project doc and `G:\My Drive\Screener project\Time machine test`.
-- BIOTECH PART: started 2026-12-29 (her "schedule to try the biotech in 3 hours"); state and next steps in "Open
-  now" item 6. Old-model calls must be made in January 2027 at the latest (model retirements).
+- BIOTECH PART: done 2026-12-30, no predictive power shown (see "Open now" item 6; note
+  `newsys/timemachine/TIME_MACHINE_BIOTECH_RESULT_2026-12-30.md`).
   ["STATUS 2026-12-28 (TIME-MACHINE", "STATUS 2026-12-29 (TIME-MACHINE"]
 
 ### Fund tracker, Congress tracker (repo crash-triage)
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (A22 build: state of 2026-12-29 22:20 UTC; biotech part: 2026-12-30 00:25 UTC)
+## Open now (A22 build: state of 2026-12-29 22:20 UTC; biotech part done 2026-12-30 01:15 UTC)
 1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head bbe2a046; NOT merged): built, rehearsed
    (run 52619980495), re-read by Sonnet (3 of 3 planted defects found; real findings in `docs/research/equity/
    screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`). NEXT: correction round 1 by an Opus builder (brief
@@ -223,25 +223,21 @@ it onto the stock-screener site.
    then the Opus second reader (BRIEF_SECOND_v1), verdicts with `/home/claude/rev_private/reconcile.py`, specs
    through `make_spec.py`, code check, rehearsal, switch-on. Einhorn's material is thin (three documents).
 5. Pilecki's screen needs a financials panel from public data (builder not started).
-6. BIOTECH PART OF T009 (state 2026-12-30 00:25 UTC): addendum v1 + section 13 (notes registered before arm L and
-   before any scoring). Code on branch `agents/tm-bio-1.1.0` (NOT merged): tm-1.1.1 at f8bd1dac after correction
-   round 1; round 2 (small: a list that is its whole pool, plain punctuation before matching, stop words, tries,
-   missing sources, test gaps) in building by the same builder. Two independent Sonnet re-reads BEFORE scoring:
-   first 3 of 3 planted defects found (`timemachine/CHECK_TM_BIO_1.1.0_2026-12-29.md`), second 2 of 2 (a third
-   plant changed nothing). RUNS DONE: 52623182743 (arm N: haiku45 201, opus46 150, sonnet55 150; arm B1: 153
-   valid of 156) and 52629866218 (V = 72; arm E haiku45 72 and opus46 72; arm B2 opus46 72); about 2.8M tokens.
-   NOT DONE: arm L and the scoring. NEXT, in order: lead reads round 2's diff and runs the tests; then
-   `gh workflow run tm.yml --ref agents/tm-bio-1.1.0 -f step=chain -f plan="blabel:sonnet55"` (reads the SEC files,
-   prints its token estimate before calling; run again, up to twice, if companies are left open), then
-   `-f plan="bscore:memory,bscore:lists,bscore:events,bscore:full"` (no calls; each part writes a sealed names
-   report to `tm-store/reports/`, opened with `tools/equity/timemachine/open_report.py` and
-   `/home/claude/newsys/tm_keys/tm_private_key.pem`; private work in `/home/claude/newsys/tm_private`). Status:
-   `git show origin/tm-status:bio_status.md`. Names only to the private project doc and `G:\My Drive\Screener
-   project\Time machine test`; pooled figures in a public note.
+6. BIOTECH PART OF T009: DONE 2026-12-30 (merged, tm-1.1.2, d818ea14). Result: NO PREDICTIVE POWER SHOWN; no label
+   (both old readers fail the 5% rule). 201 companies, 153 reads, event set 72, 35 settled events; list P1 +7.7
+   points at 12 months but -6.4 without its best two, ahead of 48.5% of random lists; a flat 83% beats every
+   reader's chances; companies whose event succeeded: median 20.8 points BEHIND the group. About 4.1M tokens. Two
+   independent Sonnet re-reads with planted defects BEFORE the scoring (3 of 3 and 2 of 2 found), two correction
+   rounds, addendum section 13 registered before arm L. Public note `newsys/timemachine/
+   TIME_MACHINE_BIOTECH_RESULT_2026-12-30.md`; names in project docs `claude/time_machine_biotech_names_2026-12-30.md`
+   / `..._result_...` and in `G:\My Drive\Screener project\Time machine test`. Private work
+   `/home/claude/newsys/tm_private/bio`. Still open for T009 as a whole: nothing registered; the chain part's own
+   re-read (spec section 12) was never made for its scoring code (the biotech re-reads covered tm.py only where
+   tmbio calls it).
 7. Append the run record under A22 item 11 as steps finish; tell her usage in terms of her 5-hour window. Usage so
-   far (agents, by their own counters, 2026-12-30 00:25 UTC): about 2.9M tokens (Opus builders: feed 0.72M,
-   eq_reva 0.35M, biotech 0.51M + its first milestone 0.35M; four Sonnet re-reads 0.95M), plus the lead's own
-   turns; the biotech runs 2.8M on the runner.
+   far (agents, by their own running counters, 2026-12-30 01:15 UTC): about 2.3M tokens (Opus builders: feed
+   0.41M, eq_reva 0.35M, biotech 0.56M; four Sonnet re-reads 0.95M), plus the lead's own turns (long: about four
+   hours in one turn); the biotech runs 4.1M on the runner.
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,

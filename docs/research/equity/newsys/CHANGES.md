@@ -96,3 +96,9 @@ companies.
 section 13 of its addendum before arm L was called and before anything was scored (state: arms N, B1, E, B2 complete,
 no return opened): a list that is its whole pool reads "undecided"; the word rules, sources and dates of arm L as
 built after two independent re-reads of the code.
+
+2026-12-30 (a mark in time of what the lead has SEEN; nothing of the desk system changes; running count stays 2):
+the biotech part of T009 was scored and read on 2026-12-30 (run 52651083041; arm L run 52648424979). Seen: pooled
+returns of 201 biotech and drug companies (SIC 2833-2836, 8731; not desk companies) to 2026-03-31, 2026-09-30 and
+2026-11-30, and the names report of that scoring. No window ends after 2026-11-30 (rule 24.6 kept). Result note
+`newsys/timemachine/TIME_MACHINE_BIOTECH_RESULT_2026-12-30.md`: no predictive power shown; no label (5% rule).
