@@ -240,7 +240,7 @@ it onto the stock-screener site.
    `G:\My Drive\Screener project\LSEG\12_large_and_discounted` with a README; (d) with the bridge and her WRDS
    login: the two copies of items 3 and 4, a count of the library by investor (A23 item 2 e), ONE record job under
    rule v4 (Spier, Begg, the new names) and the purchase profiles of Baker and Davis (`eq_reva_pull_v2`). NIGHT 2 =
-   the reminder of 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and others only if the record
+   trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and others only if the record
    job admits them), verdicts, screens through `verx.py`, private tables to the project doc and her drive. The PC
    side of `nyg` (reader job, marks sealed to the feed's key, the engine's hook) follows her first refresh.
 6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31; a strategy switched on before those
