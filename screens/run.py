@@ -276,8 +276,11 @@ def picks(today=None):
         out["replay"] = (rps or {}).get(mod.KEY)
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
-    if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py)
-        write_json(os.path.join(OUT, "marks.json.gz"), MARKS)
+    if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py); never stops the run
+        try:
+            write_json(os.path.join(OUT, "marks.json.gz"), MARKS)
+        except Exception as e:  # noqa: BLE001 - the comparison then has no marks; the site and the record go on
+            log("  marks file not written (%s)" % type(e).__name__)
     return outs
 
 

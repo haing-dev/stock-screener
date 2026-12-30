@@ -36,6 +36,8 @@ if os.environ.get("FEED_UNDER_TEST"):        # a planted-fault copy of screens/f
     feed = importlib.util.module_from_spec(_spec)
     sys.modules["screens.feed"] = feed
     _spec.loader.exec_module(feed)
+    _D = os.path.join(ROOT, "screens", "data")        # a copy's data paths point at the real data (the copy sits elsewhere)
+    feed.HOLDS_FILE, feed.PUB_FILE, feed.SPEC_FILE = (os.path.join(_D, n) for n in ("feed_holds.json", "feed_pub.pem", "verified.json"))
 else:
     from screens import feed                                       # noqa: E402
 
@@ -48,8 +50,8 @@ def ok(cond, what):
         raise AssertionError(what)
 
 
-def keypair():
-    k = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+def keypair(bits=3072):
+    k = rsa.generate_private_key(public_exponent=65537, key_size=bits)
     priv = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
     pub = k.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
     der = k.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
@@ -67,7 +69,7 @@ ok(set(c) == {"v", "alg", "kid", "key", "nonce", "body"} and c["v"] == 1 and c["
 ok(c["kid"] == K1 and feed.kid_of(U1) == K1 and len(K1) == 16, "kid = first 16 hex of sha256 of the DER public key")
 ok(b"Invented" not in box and b"Invented" not in base64.b64decode(c["body"]), "nothing in clear")
 ok(feed.open_container(box, P1) == obj, "round trip")
-ok(len(base64.b64decode(c["nonce"])) == 12 and len(base64.b64decode(c["key"])) == 256, "nonce 12 bytes, wrapped key")
+ok(len(base64.b64decode(c["nonce"])) == 12 and len(base64.b64decode(c["key"])) == 384, "nonce 12 bytes, wrapped key")
 try:
     feed.open_container(box, P2)
     ok(False, "a wrong key must fail")
@@ -113,6 +115,31 @@ try:
     ok(False, "encoder must refuse")
 except ValueError:
     ok(True, "the encoder used refuses a non-finite number")
+# keys under 3,072 bits are refused; a container with an AES-128 key or another alg does not open
+_P3, _U3, _K3 = keypair(2048)
+try:
+    feed.seal(obj, _U3)
+    ok(False, "a 2,048-bit key must be refused")
+except ValueError:
+    ok(True, "small key refused")
+from cryptography.hazmat.primitives import hashes as _h                 # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import padding as _pd    # noqa: E402
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM as _A    # noqa: E402
+_k16, _n = _A.generate_key(bit_length=128), os.urandom(12)
+_c16 = dict(c, key=base64.b64encode(serialization.load_pem_public_key(U1).encrypt(_k16, _pd.OAEP(
+    mgf=_pd.MGF1(_h.SHA256()), algorithm=_h.SHA256(), label=None))).decode(), nonce=base64.b64encode(_n).decode(),
+    body=base64.b64encode(_A(_k16).encrypt(_n, gzip.compress(b'{"a":1}'), K1.encode())).decode())
+for _bad in (_c16, dict(c, alg="RSA-OAEP-256+A128GCM+gzip"), dict(c, v=2)):
+    try:
+        feed.open_container(json.dumps(_bad).encode(), P1)
+        ok(False, "must refuse: %s" % _bad.get("alg"))
+    except ValueError:
+        ok(True, "refused")
+ok(feed.clean((float("nan"), 1, [float("inf")])) == [None, 1, [None]] and feed.clean({"t": (float("nan"),)}) == {"t": [None]}, "NaN in a tuple")
+os.chmod(fb, 0o644)
+open(kp, "wb").write(P1)
+r = subprocess.run([sys.executable, os.path.join(ROOT, "screens", "feed_open.py"), fb, kp, oj + "3"], capture_output=True, text=True)
+ok(r.returncode == 0 and (os.stat(oj + "3").st_mode & 0o777) == 0o600, "the opened payload is written owner-only")
 print("seal and open: round trip, wrong key, relabel, two keys, kid rule, opener script: OK")
 
 # ---------------------------------------------------------------------------------- 2. invented outputs
@@ -169,7 +196,7 @@ def norm(p):
 # site_data is unchanged: released, the payload minus feed and filings is site_data itself
 pr = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, REL, SIC)
 ok(norm(pr) == norm(run.site_data(copy.deepcopy(OUTS), copy.deepcopy(RECS))), "payload = site_data + feed + filings")
-ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.0" and pr["feed"]["holds"][0]["released"] is True, "feed key")
+ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.1" and pr["feed"]["holds"][0]["released"] is True, "feed key")
 ok(set(pr) == set(run.site_data(OUTS, RECS)) | {"feed", "filings"}, "keys")
 ok(pr["feed"]["holds"][0]["values"] == {}, "released: nothing held")
 # nothing to hold (every period ends on or before the day): the same as site_data
@@ -200,6 +227,44 @@ for k in OUTS:                               # the other screens' list returns (
 h = ph["feed"]["holds"][0]
 ok(h["values"] == {"v_zla": 3 + 2 + 1, OTHER: 4} and h["undecided_companies"] == 1, h)
 ok(h["rule"] == "desk registration 24.6" and h["after"] == "2026-12-31" and h["released"] is False, "hold entry")
+# the end keys in their order (through before to), booleans are no returns, notes and status carry no company id
+pk = {"screens": {"v_zla": {"x": [{"picks": 0.1, "through": "2026-12-31", "to": "2027-03-31"},
+                                  {"ret": True, "to": "2027-03-31"}, {"univ": 0.2, "to": "2026-12-31", "end": "2027-02-01"}]}}}
+hk = feed.apply_hold(pk, HOLD, SIC)
+ok(pk["screens"]["v_zla"]["x"][0]["picks"] == 0.1 and pk["screens"]["v_zla"]["x"][1]["ret"] is True
+   and pk["screens"]["v_zla"]["x"][2]["univ"] == 0.2 and hk["values"] == {}, pk)
+ok(not any(c_ in json.dumps(h) for c_ in SIC), "no company id in the hold entry")
+# (c) list returns whose members are all in the field (or undecided): lists of one, two and three members
+pl = {"screens": {}, "filings": {OTHER: {"lists": {"B": [
+    {"to": "2027-03-31", "ret": 0.1, "members": ["9001"]},                      # one company in the field: held
+    {"to": "2027-03-31", "ret": 0.2, "members": ["9001", "9003"]},              # in the field + undecided: held
+    {"to": "2027-03-31", "ret": 0.3, "members": ["9001", "9002", "9003"]},      # one outside: stays
+    {"to": "2026-12-31", "ret": 0.4, "members": ["9001"]},                      # ends on the day: stays
+    {"to": "2027-03-31", "ret": 0.5, "members": ["9002"]},                      # outside: stays
+    {"to": "2027-03-31", "ret": None, "members": []}]}}}}
+hl_ = feed.apply_hold(pl, HOLD, SIC)
+ok([x["ret"] for x in pl["filings"][OTHER]["lists"]["B"]] == [None, None, 0.3, 0.4, 0.5, None] and hl_["values"] == {OTHER: 2}, pl)
+# the replay quarters of any screen through the engine's marks
+MK = {OTHER: {"2026-12-31": {"9001": [0, [], 1], "9002": [0, ["x"], None]}, "2026-09-30": {"9001": [0, [], 1], "9002": [0, [], 2]}}}
+pm = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC, marks=MK)
+qq = pm["screens"][OTHER]["live"]["replay"]["quarters"]
+ok(qq[2]["picks"] is None and qq[2]["held"] and qq[1]["picks"] == 0.021 and qq[0]["picks"] == 0.011, qq[:3])
+ok(pm["feed"]["holds"][0]["values"].get(OTHER) == 1 and qq[2]["univ"] == 0.032 and qq[2]["spy"] == 0.033, pm["feed"]["holds"][0])
+MK[OTHER]["2026-12-31"]["9002"] = [0, [], 2]                                     # a member outside the field: the list stays
+pm2 = feed.build(copy.deepcopy(OUTS), None, None, HOLD, SIC, marks=MK)
+ok(pm2["screens"][OTHER]["live"]["replay"]["quarters"][2]["picks"] == 0.031, "mixed list stays")
+_o = copy.deepcopy(OUTS)
+_r = copy.deepcopy(RECS)
+_f = copy.deepcopy(FIL)
+feed.build(_o, _r, _f, HOLD, SIC, marks=MK)
+ok(_o == OUTS and _r == RECS and _f == FIL, "build changes nothing it is given")
+ok(feed.field_test("v_hoh") is None, "an exclusion screen has no field")
+# the panel of the picks' newest scan
+import triage.panel as _TP                                                      # noqa: E402
+_seen, _ld = [], _TP.load
+_TP.load = lambda s_: (_seen.append(s_) or {"companies": {"1": {"sic": "3674"}}})
+ok(feed.panel_sic({"a": {"scan": "2026-10-30"}, "b": {"scan": "2026-11-30"}}) == {"1": "3674"} and _seen == ["2026-11-30"], _seen)
+_TP.load = _ld
 # no SIC known at all: every single company's later return is held, and counted as undecided
 pn = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), copy.deepcopy(FIL), HOLD, {})
 ok(pn["screens"][OTHER]["record"]["perf"][1]["ret"] is None and pn["filings"][OTHER]["lists"][1]["ret"] is None, "undecided held")
@@ -232,10 +297,13 @@ _OUT, _PUB, _ps = run.OUT, feed.PUB_FILE, feed.panel_sic
 run.OUT = os.path.join(tmp, "picks")
 os.makedirs(run.OUT)
 from qs.backtest_support import write_json    # noqa: E402
-for k, o in OUTS.items():
-    write_json(os.path.join(run.OUT, "%s.json.gz" % k), o)
 write_json(os.path.join(run.OUT, "record.json"), RECS)
 feed.panel_sic = lambda outs: SIC
+with redirect_stdout(io.StringIO()) as so:
+    rc = feed.main(["--out", oud])
+ok(rc != 0 and os.listdir(oud) == [] and "no picks" in so.getvalue(), "refuses without picks output")
+for k, o in OUTS.items():
+    write_json(os.path.join(run.OUT, "%s.json.gz" % k), o)
 for flag in ("--plain", "--unsealed", "--no-seal"):
     with redirect_stdout(io.StringIO()) as so:
         rc = feed.main(["--out", oud, flag])
@@ -261,8 +329,8 @@ _want = norm(feed.clean(feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), cop
 _g = norm(got)
 ok(_g == _want, "command payload = build: " + str([(k, [kk for kk in _want["screens"][k] if _want["screens"][k][kk] != _g["screens"][k].get(kk)]) for k in _want["screens"] if _want["screens"][k] != _g["screens"][k]]))
 st = open(os.path.join(oud, "status.md"), encoding="utf-8").read()
-for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%"):
-    ok(bad_ not in st, "status holds no name, ticker or return: " + bad_)
+for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%", "9001", "9002"):
+    ok(bad_ not in st.replace(feed.VERSION, ""), "status holds no name, ticker or return: " + bad_)
 ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
 ok("%s 4, v_zla 6" % OTHER in st or "v_zla 6, %s 4" % OTHER in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
 # the rehearsal path: summaries from a COPY of the ledger, the ledger untouched
@@ -280,6 +348,16 @@ for k, o in o9.items():
 with redirect_stdout(io.StringIO()):
     rc = feed.main(["--out", oud, "--ledger", led])
 ok(rc == 0 and open(os.path.join(led, "ledger.bin"), "rb").read() == before and os.listdir(led) == ["ledger.bin"], "ledger untouched")
+led2 = os.path.join(tmp, "ledger_old")                  # sealed under an earlier password: opened with SCREENS_PASSWORD_OLD
+os.makedirs(led2)
+run.record(copy.deepcopy(OUTS), "pw-old", led2)
+before2 = open(os.path.join(led2, "ledger.bin"), "rb").read()
+os.environ["SCREENS_PASSWORD_OLD"] = "pw-old"
+with redirect_stdout(io.StringIO()):
+    rs = feed._recs_from_ledger(o9, led2)
+ok(rs and rs["v_zla"]["snapshots"][0]["scan"] == "2027-01-29" and len(rs["v_zla"]["snapshots"]) == 2, rs and rs["v_zla"])
+ok(open(os.path.join(led2, "ledger.bin"), "rb").read() == before2, "old-password ledger untouched")
+del os.environ["SCREENS_PASSWORD_OLD"]
 del os.environ["SCREENS_PASSWORD"]
 run.OUT, feed.panel_sic = _OUT, _ps
 print("command: sealed to the standing key and to SCREENS_FEED_KEY_B64, refuses unsealed or keyless, status counts "
@@ -437,6 +515,13 @@ def mutants():
     src0 = open(srcf, encoding="utf-8").read()
     caught = tried = 0
     md = tempfile.mkdtemp()
+    p0 = os.path.join(md, "feed_unchanged.py")
+    open(p0, "w", encoding="utf-8").write(src0)
+    r0 = subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, FEED_UNDER_TEST=p0),
+                        capture_output=True, text=True, cwd=ROOT)
+    if r0.returncode != 0:
+        print("the UNCHANGED copy fails: the planted-fault run proves nothing\n" + r0.stdout[-300:] + r0.stderr[-300:])
+        return False
     for i, (a, b) in enumerate(MUTANTS):
         if src0.count(a) != 1:
             print("  mutant %d: pattern not found once, skipped" % i)

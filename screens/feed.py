@@ -18,6 +18,7 @@ JSON, gzip-compressed before encryption; kid = first 16 hex digits of sha256 of 
 the GCM associated data, so a container cannot be relabelled. Open with screens/feed_open.py.
 """
 import base64
+import copy
 import gzip
 import hashlib
 import json
@@ -28,7 +29,8 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-VERSION = "feed-1.0.0"
+VERSION = "feed-1.0.1"
+MIN_BITS = 3072                                 # a public key under this size is refused (standing or extra)
 ALG = "RSA-OAEP-256+A256GCM+gzip"
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOLDS_FILE = os.path.join(HERE, "data", "feed_holds.json")
@@ -36,6 +38,7 @@ PUB_FILE = os.path.join(HERE, "data", "feed_pub.pem")
 SPEC_FILE = os.path.join(HERE, "data", "verified.json")
 RET_KEYS = ("picks", "univ", "spy", "ret")      # where a return of a list (or of one company) sits in the payload
 END_KEYS = ("through", "to", "end")             # the end of the period a return covers, first one present wins
+LIST_KEYS = ("picks", "ret")                    # a list's own return (a replay quarter's picks; S, B, O: ret)
 COMPANY_KEY = "c"                               # a dict with this key and a return is one company's return
 
 
@@ -77,6 +80,8 @@ def _seal_one(gz, pem):
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     pub = _pub(pem)
+    if getattr(pub, "key_size", 0) < MIN_BITS:
+        raise ValueError("refused: a public key of %s bits (at least %d)" % (getattr(pub, "key_size", "?"), MIN_BITS))
     kid = kid_of(pub)
     key, nonce = AESGCM.generate_key(bit_length=256), os.urandom(12)
     body = AESGCM(key).encrypt(nonce, gz, kid.encode("ascii"))
@@ -107,6 +112,8 @@ def open_container(blob, private_pem):
         raise ValueError("this private key is not the key the container was sealed to (kid %s)" % c["kid"])
     k = key.decrypt(base64.b64decode(c["key"]),
                     padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    if len(k) != 32:
+        raise ValueError("not an AES-256 key")
     gz = AESGCM(k).decrypt(base64.b64decode(c["nonce"]), base64.b64decode(c["body"]), c["kid"].encode("ascii"))
     return json.loads(gzip.decompress(gz).decode("utf-8"))
 
@@ -161,11 +168,14 @@ def _walk(o, fn):
             _walk(v, fn)
 
 
-def apply_hold(payload, holds, sic_of=None):
+def apply_hold(payload, holds, sic_of=None, members_of=None):
     """Hold, in place: (a) every return in the blocks of screen holds['screen'] (its screen block, its filings block)
     for a period that ends after holds['after']; a return without a period end there is held too; (b) every single
     company's return after holds['after'] anywhere in the payload when the company is in that screen's field, or when
-    its field cannot be decided (no industry code, no field test). Returns the list of hold entries (counts)."""
+    its field cannot be decided (no industry code, no field test); (c) every list return (a dict with a return and a
+    `members` list, or a replay quarter whose members `members_of(screen key, from)` gives) for a period that ends after
+    holds['after'] when EVERY member is in that field or cannot be decided (a list of one company is the plain case).
+    Returns the hold entry (counts only)."""
     out = {"rule": holds["rule"], "screen": holds["screen"], "after": holds["after"], "released": holds["released"],
            "values": {}, "undecided_companies": 0, "notes": []}
     if holds["released"]:
@@ -197,6 +207,32 @@ def apply_hold(payload, holds, sic_of=None):
             _walk(blk, screen_block(where))
     undecided = set()
 
+    def inside(cik):
+        sic = None
+        if sic_of is not None:
+            sic = sic_of(str(cik)) if callable(sic_of) else sic_of.get(str(cik))
+        res = None if (test is None or sic is None) else bool(test(sic))
+        if res is None:
+            undecided.add(str(cik))
+        return res
+
+    def members_hold(d, mem, where):
+        if not mem or not any(_num(d.get(k)) for k in RET_KEYS):
+            return
+        e = _end(d)
+        if e is not None and e <= after:
+            return
+        if all(inside(c) is not False for c in mem):
+            for k in LIST_KEYS:                     # the list's own return only (not the universe's, not SPY)
+                if _num(d.get(k)):
+                    hold(d, k, where)
+
+    def lists(where):
+        def fn(d):
+            if isinstance(d.get("members"), list):
+                members_hold(d, d["members"], where)
+        return fn
+
     def company(where):
         def fn(d):
             if COMPANY_KEY not in d:
@@ -207,13 +243,7 @@ def apply_hold(payload, holds, sic_of=None):
                 e = _end(d)
                 if e is not None and e <= after:
                     continue
-                sic = None
-                if sic_of is not None:
-                    sic = sic_of(str(d[COMPANY_KEY])) if callable(sic_of) else sic_of.get(str(d[COMPANY_KEY]))
-                inside = None if (test is None or sic is None) else bool(test(sic))
-                if inside is None:
-                    undecided.add(str(d[COMPANY_KEY]))
-                if inside is not False:
+                if inside(d[COMPANY_KEY]) is not False:
                     hold(d, k, where)
         return fn
     for top in ("screens", "filings"):
@@ -221,6 +251,13 @@ def apply_hold(payload, holds, sic_of=None):
         if isinstance(blk, dict):
             for sk, sb in blk.items():
                 _walk(sb, company(sk))
+                _walk(sb, lists(sk))
+    if members_of is not None:                      # the replay quarters of every screen: members from the engine's marks
+        for sk, sb in (payload.get("screens") or {}).items():
+            for q in (((sb or {}).get("live") or {}).get("replay") or {}).get("quarters") or []:
+                mem = members_of(sk, q.get("from"))
+                if mem:
+                    members_hold(q, mem, sk)
     out["values"] = cnt
     out["undecided_companies"] = len(undecided)
     return out
@@ -238,16 +275,29 @@ def panel_sic(outs):
 
 
 # ------------------------------------------------------------------------------------------------- payload
-def build(outs, recs=None, filings=None, holds=None, sic_of=None):
+def marks_members(outs, marks):
+    """members_of(screen key, scan) -> the replay's paper portfolio at that scan (rank <= the screen's `held`, or the
+    whole list), from the engine's marks (cache/screens/out/marks.json.gz)"""
+    def fn(key, d):
+        m = ((marks or {}).get(key) or {}).get(d)
+        if not m:
+            return None
+        top = ((outs or {}).get(key) or {}).get("held")
+        return sorted(c for c, v in m.items() if not v[0] and not v[1] and v[2] and (not top or v[2] <= top))
+    return fn
+
+
+def build(outs, recs=None, filings=None, holds=None, sic_of=None, marks=None):
     """the feed's payload: screens.run.site_data(outs, recs) + 'feed' (version, made, holds) + 'filings'; the hold of
     A22 item 9 is applied before it is returned"""
     from . import run
     holds = holds if holds is not None else load_holds()
+    outs, recs, filings = copy.deepcopy(outs), copy.deepcopy(recs), copy.deepcopy(filings)   # never change what it is given
     d = run.site_data(outs, recs)
     d["filings"] = filings
     if sic_of is None and not holds["released"]:
         sic_of = panel_sic(outs)
-    h = apply_hold(d, holds, sic_of)
+    h = apply_hold(d, holds, sic_of, marks_members(outs, marks) if marks else None)
     d["feed"] = {"version": VERSION, "made": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "holds": [h]}
     return d
 
@@ -328,7 +378,9 @@ def main(argv):
     recs = _recs_from_ledger(outs, ledger) if ledger else (read_json(os.path.join(run.OUT, "record.json")) or None)
     fp = os.path.join(run.OUT, "filings.json.gz")     # the 13F comparison of this run (screens/filings.py), if it ran
     filings = read_json(fp) if os.path.exists(fp) else None
-    payload = build(outs, recs, filings)
+    mp = os.path.join(run.OUT, "marks.json.gz")       # the engine's marks: the members of the replay lists (the hold, c)
+    marks = read_json(mp) if os.path.exists(mp) else None
+    payload = build(outs, recs, filings, marks=marks)
     hp = os.path.join(run.OUT, "holders.json.gz")     # who of the roster holds a company (screens/holders.py), if it ran;
     if os.path.exists(hp):                            # it holds no return, so the hold has nothing to act on in it
         payload["holders"] = read_json(hp)
