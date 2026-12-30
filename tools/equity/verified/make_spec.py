@@ -7,7 +7,8 @@ The table below is the public part of the reconciliation (V04_REGISTRATION A20, 
 per screen the measures an investor both states and shows in his purchases, the side he asks for, and the class
 (A = said by 2016 and shown in purchases from 2018 on; B = says and does). The statements, the purchase figures and
 the industry tables behind it are private. Version 2 (2026-12-23) follows from the same rule after the rest of the
-documents was read (A20 items 11-12); the hashes of version 1 stay on record in EARLIER.
+documents was read (A20 items 11-12); the hashes of version 1 stay on record in EARLIER. Reading round 3 (A22 items
+2-3, 2026-12-30) adds Bloomstran and Greenblatt by the same rule (Einhorn: one criterion of that kind, no screen).
 """
 import json
 import os
@@ -18,9 +19,9 @@ sys.path.insert(0, ROOT)
 from screens import ver  # noqa: E402
 
 PATH = os.path.join(ROOT, "screens", "data", "verified.json")
-FROZEN = "2026-12-23"      # the latest freeze; each screen carries its own date
+FROZEN = "2026-12-30"      # the latest freeze; each screen carries its own date
 LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
-V1, V2 = "2026-12-22", "2026-12-23"
+V1, V2, V3 = "2026-12-22", "2026-12-23", "2026-12-30"      # V3: reading round 3 (A22)
 # key, version, frozen, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
     ("v_nyg", 2, V2, "Bill Nygren and Alex Fitch", "Oakmark", LIVE,
@@ -39,6 +40,13 @@ SCREENS = [
     ("v_pil", 2, V2, "Derek Pilecki", "Gator Capital", False,
      [("ep", "+", "B"), ("bp", "+", "A"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL",
      "financial companies only, and the public data set holds few banks and insurers"),
+    # reading round 3 (A22 items 2-3): three verified criteria of kind explicit or direct with a public form each
+    ("v_blo", 1, V3, "Chris Bloomstran", "Semper Augustus", LIVE,
+     [("ep", "+", "B"), ("bp", "+", "B"), ("sp", "+", "B"), ("roe", "+", "B"), ("lev", "-", "B"), ("c04q", "-", "B")],
+     None, None),
+    ("v_grb", 1, V3, "Joel Greenblatt", "Gotham", LIVE,
+     [("ey", "+", "A"), ("fcfy", "+", "B"), ("ep", "+", "B"), ("roe", "+", "A"), ("roc", "+", "A"), ("lev", "-", "A"),
+      ("c04q", "-", "A")], None, None),
 ]
 # Version 1 of 2026-12-22, replaced on 2026-12-23 after the rest of the documents was read (A20 items 11-12). It was
 # on the site for one day and formed no list: the first formation is 2026-12-31.

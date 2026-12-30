@@ -31,12 +31,16 @@ Public forms of the measures (the WRDS study used Compustat and CRSP; difference
   p03   price / highest month-end close of the last 12 months - 1 (panel)    size  market value
   sg    sales of the last fiscal year / the fiscal year before - 1            opm   operating income / sales (12 months)
         (through base.cagr, as gr3: missing when the year before is zero or below; -100% when the last year is)
+  roe   net income, last 12 months / shareholders' equity at the latest balance sheet (missing when equity <= 0)
+  lev   net debt (as in ey) / total assets at the latest balance sheet (missing when assets are missing or <= 0)
+  sp    sales, last 12 months / (market value + net debt) (missing when that sum <= 0)
 
 Rule name and code version. RULE names the fixed screen rule and is part of every screen's hash, so the hash of a
 screen says exactly which criteria, sector rule and constants decide its list. ENGINE names this code and is written
 into every snapshot. Adding the form of a measure that a screen does not use changes ENGINE and leaves RULE and the
 hashes of the other screens as they are (version 2 of the reading, 2026-12-23: sg and opm added, forms registered in
-VERIFIED_CRITERIA_SPEC_v1.md section 10a before any verdict of that version was known).
+VERIFIED_CRITERIA_SPEC_v1.md section 10a before any verdict of that version was known; reading round 3, 2026-12-30,
+A22: roe, lev and sp added, forms as registered in section 10a on 2026-12-23).
 """
 import hashlib
 import json
@@ -49,7 +53,7 @@ from . import base, kan
 from .base import MINUS, pc, sector_of, spc
 
 RULE = "ver-live-1.0.0"               # the fixed screen rule: part of every screen's hash
-ENGINE = "ver-live-1.1.0"             # this code: 1.1.0 adds the forms of sg and opm (2026-12-23)
+ENGINE = "ver-live-1.2.0"             # this code: 1.1.0 added sg and opm (2026-12-23); 1.2.0 adds roe, lev, sp (A22)
 N_ELIGIBLE = 3000
 MIN_SECTOR = 10
 PORTFOLIO_N = 20
@@ -116,9 +120,12 @@ MEAS = {
     "b01": ("Debt load", "x", "net debt against a year's cash earnings"),
     "p03": ("From the high", "pc", "price against its 12-month high"),
     "size": ("Size", "money", "market value"),
+    "roe": ("Return on equity", "pc", "net profit against shareholders' equity"),
+    "lev": ("Net debt", "pc", "net debt against total assets"),
+    "sp": ("Sales to value", "x", "sales against the whole value of the company"),
 }
 ACCOUNT_KEYS = ("op_t", "ni_t", "fcf_t", "rev_t", "equity", "nd", "roc", "fcfm", "gr3", "g02", "dopm", "s01", "s02",
-                "c01", "c04q", "b01", "sg", "opm")
+                "c01", "c04q", "b01", "sg", "opm", "assets", "roe", "lev")
 
 
 def broad_sector(sic):
@@ -226,6 +233,18 @@ def account_measures(cd, asof):
                 m["roc"] = op_t / den
         if m["nd"] is not None and op_t is not None and da_t is not None and (op_t + abs(da_t)) > 0:
             m["b01"] = m["nd"] / (op_t + abs(da_t))
+        # VERIFIED_CRITERIA_SPEC_v1.md section 10a (registered 2026-12-23), as built in ver-live-1.2.0:
+        # | roe | net income / average common equity | net income of the last 12 months / shareholders' equity at the
+        #   latest balance sheet; missing when equity is not positive |
+        # | lev | net debt / assets | net debt (as in `ey`) / total assets at the latest balance sheet |
+        # Total assets: the concept "assets" of qs.extract, read as filed at the latest balance sheet like the others;
+        # a missing figure fails the criterion (section 7), so lev is missing when total assets are missing or not
+        # positive.
+        m["assets"] = g("assets")
+        if ni_t is not None and m["equity"] is not None and m["equity"] > 0:
+            m["roe"] = ni_t / m["equity"]
+        if m["nd"] is not None and m["assets"] is not None and m["assets"] > 0:
+            m["lev"] = m["nd"] / m["assets"]
     _last.update(cd=cd, asof=asof, m=m)
     return dict(m, notes=list(m["notes"]))
 
@@ -244,6 +263,13 @@ def value_of(code, r):
         if m.get("op_t") is None or m.get("nd") is None or not mc or mc + m["nd"] <= 0:
             return None
         return m["op_t"] / (mc + m["nd"])
+    if code == "sp":
+        # VERIFIED_CRITERIA_SPEC_v1.md section 10a (registered 2026-12-23):
+        # | sp | sales / enterprise value | sales of the last 12 months / (market value + net debt); missing when that
+        #   sum is not positive |  (net debt as in `ey`)
+        if m.get("rev_t") is None or m.get("nd") is None or not mc or mc + m["nd"] <= 0:
+            return None
+        return m["rev_t"] / (mc + m["nd"])
     return m.get(code)
 
 

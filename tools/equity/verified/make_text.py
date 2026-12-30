@@ -53,6 +53,13 @@ RULE = {
                   "middle of its sector.", UP, "Sales growth", "last year"),
     ("opm", "+"): ("Business", "High operating margin", "Operating earnings of the last 12 months against sales are "
                    "above the middle of its sector.", UP, "Op. margin", "of sales"),
+    # reading round 3 (A22, 2026-12-30): the forms of VERIFIED_CRITERIA_SPEC_v1.md section 10a built in ver-live-1.2.0
+    ("sp", "+"): ("Price", "Cheap on sales", "Sales of the last 12 months, against market value plus net debt, are "
+                  "above the middle of its sector.", UP, "Sales", "whole company"),
+    ("roe", "+"): ("Business", "Earns well on its equity", "Net profit of the last 12 months against shareholders' "
+                   "equity is above the middle of its sector (equity must be above zero).", UP, "Return", "on equity"),
+    ("lev", "-"): ("Capital", "Less debt against its assets", "Net debt against total assets is below the middle of its "
+                   "sector.", LOW, "Net debt", "vs assets"),
 }
 SRC = {"A": "He said it by 2016; his purchases from 2018 on show it",
        "B": "He says it; his purchases of 2010-2025 show it"}
@@ -160,6 +167,48 @@ TEXT = {
                   "Credit quality of the loan book", "Whether the stock can double in three years as its valuation recovers"],
         "blind_note": "He invests in financial companies only and knows them one by one.",
         "changed": "Cheap on book value is now a rule: he names the figure in his letters."},
+    "v_blo": {
+        "label": "Bloomstran", "short": "He",
+        "one_line": "Companies that are cheap on profit, on book value and on sales, earn well on their equity, carry "
+                    "little debt and are cutting their share count, each against their sector.",
+        "why": {"ep": "He likes to buy the businesses he favours at an earnings yield of about ten per cent.",
+                "bp": "He uses book value as a yardstick: banks, he says, are to be bought only after a crisis, at "
+                      "about half of book.",
+                "sp": "He is wary of large multiples of sales on businesses without profit, where everything has to "
+                      "go right.",
+                "roe": "He wants businesses with good returns on equity that reinvest what they keep.",
+                "lev": "His analysis starts with the debt and with the liabilities that sit off the balance sheet.",
+                "c04q": "A rising share count hurts an owner's return; he wants buybacks, and only below fair value."},
+        "blind": ["Durable moats and industries with a few disciplined players",
+                  "Whether management is honest and its accounting plain", "Pay tied to returns on capital",
+                  "The price paid for buybacks against fair value",
+                  "Whether an industry is moving from fierce competition to a few players"],
+        "blind_note": "He calls himself a price zealot: protection comes from the quality of the business and the "
+                      "price paid. Quality and fair value are his judgement; the screen sees only their trace in the "
+                      "accounts. His documents in the library are all from 2023 on, so every rule is class B."},
+    "v_grb": {
+        "label": "Greenblatt", "short": "He",
+        "one_line": "Companies that are cheap on operating earnings, on profit and on cash flow, earn high returns on "
+                    "capital and on equity, carry little debt and are cutting their share count, each against their "
+                    "sector.",
+        "why": {"ey": "He values a business on pre-tax operating earnings against the whole value of the company, "
+                      "debt included; his own study buys a high earnings yield.",
+                "fcfy": "He looks at value as a private buyer would, from the cash the business produces.",
+                "ep": "He compares the earnings yield with the ten-year bond and never uses a required yield below "
+                      "six per cent.",
+                "roe": "For financial companies he uses the price against earnings and the return on equity.",
+                "roc": "He pays more for a business with a high return on capital; his study pairs it with the high "
+                       "earnings yield.",
+                "lev": "Debt shrinks the margin of safety; he does not want a cyclical business to carry it.",
+                "c04q": "He wants management to buy back shares with spare cash, not waste it."},
+        "blind": ["Whether he can value the business at all", "Earning power hidden in a complicated situation",
+                  "What management is paid and owns, against how it acts",
+                  "Where the business will be in several years",
+                  "Good businesses hurt by too much debt or by one bad unit"],
+        "blind_note": "The two central rules, a high earnings yield with a high return on capital, are the ones he "
+                      "published as a formula; most of his statements here are from his 2005 lectures. His firm's "
+                      "filed book holds about 900 names; the purchases checked are its conviction positions, by the "
+                      "purchase study's rule."},
 }
 UNIVERSE = ("Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a "
             "known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, "
@@ -174,7 +223,7 @@ NO_HISTORY = ("No back-test was run for this screen, on purpose. The investors w
               "merely resembled an investor's purchases on such figures did not beat similar stocks (between 1.3 "
               "points behind and 2.5 ahead over 12 months, none clear of chance), while the purchases themselves "
               "did, by 6.5 points. The screen is judged only on the lists it forms from 31 December 2026 on.")
-DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026"}
+DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026", "2026-12-30": "30 December 2026"}
 PICKS_NOTE = ("The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come "
               "from SEC industry codes, which class a few companies differently from the purchase study. This is a "
               "paper screen, not advice.")
