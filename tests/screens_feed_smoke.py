@@ -367,7 +367,7 @@ st = open(os.path.join(oud, "status.md"), encoding="utf-8").read()
 for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%", "9001", "9002"):
     ok(bad_ not in st.replace(feed.VERSION, ""), "status holds no name, ticker or return: " + bad_)
 ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
-ok("%s 5, " % OTHER in st and "v_zla 6" in st and "5 replay quarters held because their members cannot be read" in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+ok("%s 5, " % OTHER in st and "v_zla 6" in st and "%d replay quarters held because their members cannot be read" % (len(run.SCREENS) - 1) in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
 write_json(os.path.join(run.OUT, "marks.json.gz"), {OTHER: {"2026-12-31": {"9001": [0, [], 1], "9002": [0, [], 2]}}})
 oud2 = os.path.join(tmp, "out2")
 os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
