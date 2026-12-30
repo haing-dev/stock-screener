@@ -68,3 +68,14 @@ Versions after this round: `feed-1.0.1`, `filings-1.0.1`.
 21. Tests pass (`screens_filings_smoke`, `screens_feed_smoke`, `screens_smoke`, registry check 0 differences); at
     least 20 new planted faults of your own caught; one rehearsal run from the branch; report counts only: head,
     test counts, faults caught and missed, the status lines, anything not done.
+22. **`screens/holders.py` (added 2026-12-30, after this brief was written).** The user asked which of the screens'
+    companies the roster's investors hold today and at what weight. The lead wrote `holders-0.1.0` (branch head
+    8ea0b303: `screens/holders.py`, `screens/data/top_filers.json`, a step in `screens_feed_dry.yml`, the block
+    `holders` in the feed, `tests/screens_holders_smoke.py`) and showed its first result in the artifact as a first
+    version. It is NEW, UNCHECKED code: bring it to the standard of the rest (every rule tested, at least 12 planted
+    faults caught, the status without a company or a single weight, the coverage figures in the block, a budget stop
+    said on the page), apply point 18's rule for two filers of one name to `top_filers.json` as well (Gotham is not
+    read today), add the same soft-failing step to `screens.yml`, and say in `FEED_AS_BUILT.md` what the block holds.
+    The second reader reads it as part of this round. Rehearsal 52677689773: 18 investors, 17 with a book, 572
+    companies of the panel held by at least one; the lead's cross-check against the filings block's weights for the
+    five investors with a screen: 376 pairs, no difference.

@@ -1579,3 +1579,11 @@ give me list before execution / i want output to be an claude artifact"; the lis
       prints the two counts and no rate. Tries under P1 for these lists: one B list per investor and one O list per
       screen, counted from their first live period (a B list from the first filing filed after 2026-12-29, an O
       list from the first live S list); earlier periods are replay.
+    - 2026-12-30 (f), an addition the user asked for ("which of these companies are in the holdings of top
+      investors today, and how much of their portfolio"): `screens/holders.py` (holders-0.1.0, written by the lead;
+      not yet re-read: point 22 of correction round 1) reads the newest 13F of each roster investor (the 15 of the
+      roster of 2026-11-23 and the three admitted by rule v4; `screens/data/top_filers.json`) and lists, for every
+      company of the panel, the holders and the weights against each filed book. Rehearsal 52677689773: 17 of 18
+      books read (one filer name is shared by two filers and is left unread), 572 companies held by at least one.
+      Descriptive only: no return, no list, no try under P1. The artifact (version of 04:26 UTC) shows it as "Held
+      by" on every screen and as a table on the overview, marked as a first version.

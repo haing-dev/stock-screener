@@ -195,18 +195,22 @@ it onto the stock-screener site.
 NIGHT WORK SCHEDULED: trig_01Sh2r3gv9DtBYvNsBAiE52s fires 2026-12-30 08:00 UTC into the session of 29 Dec (items 1, 3,
 4 and, if time, 5 below: feed corrections + re-read + merge + artifact; eq_reva corrections; reading round 3). She was
 told it would use about 2.5 to 3 million tokens while she is not working.
-1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head bbe2a046; NOT merged): built, rehearsed
+1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head 8ea0b303 since the holders step; NOT merged): built, rehearsed
    (run 52619980495), re-read by Sonnet (3 of 3 planted defects found; real findings in `docs/research/equity/
    screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`). NEXT: correction round 1 by an Opus builder (brief
-   `screens_feed/build_briefs/CORRECTIONS_1_2026-12-29.md`, 21 points: survivorship in list B, list O's portfolio
+   `screens_feed/build_briefs/CORRECTIONS_1_2026-12-29.md`, 22 points (22 = the holders module): survivorship in list B, list O's portfolio
    rule, amendment look-ahead, the vacuous planted-fault run of the feed test, secrets scoped to one step, holdings
    list, hold for lists of desk-field companies, ...), then a Sonnet re-read with planted faults, the merge (a merge
    under screens/** starts a live run), a rehearsal, the artifact from the corrected feed.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version of 22:10 UTC = overview, six screens (picks,
-   criteria, track record) and the view "Filings" (13F: passers held, new positions with their marks, the latest
-   quarter's changes) from the rehearsal feed of run 52619980495, built with `--no-lists` (lists B and O left out
-   until corrected) and a "read with care" notice. HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin`
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version of 2026-12-30 04:26 UTC (1798604812-3499) =
+   overview, six screens (picks, criteria, track record), the view "Filings" (13F: passers held, new positions
+   with their marks, the latest quarter's changes) and the view "Held by" + an overview table (HER QUESTION OF 29
+   DEC: which passers the roster's 18 investors hold and at what weight; `screens/holders.py` holders-0.1.0 on the
+   feed branch at 8ea0b303, written by the lead, UNCHECKED: point 22 of correction round 1) from the rehearsal
+   feed of run 52677689773 (opened as `feed_private/payload_dry3.json`), built with `--no-lists` (lists B and O
+   left out until corrected) and a "read with care" notice. Answer given to her: 120 of 321 passers are held by at
+   least one of 17 investors (Gotham not read: two filers of one name), 36 at 1% of a book or more. HOW TO REFRESH: `git show origin/screens-feed-dry:feed.bin`
    (later `origin/screens-feed:feed.bin`) -> `screens/feed_open.py FEED.bin /home/claude/newsys/feed_keys/
    feed_private_key.pem OUT.json` (the script is on the feed branch until the merge: `/tmp/feed_build/repo`) ->
    `python3 screens/artifact/build.py OUT.json DIR ["NOTICE"] [--no-lists]` -> check with `node /tmp/pagecheck/
