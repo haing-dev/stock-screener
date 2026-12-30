@@ -192,6 +192,9 @@ it onto the stock-screener site.
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
 ## Open now (A22 build: state of 2026-12-29 22:20 UTC; biotech part done 2026-12-30 01:15 UTC)
+NIGHT WORK SCHEDULED: trig_01Sh2r3gv9DtBYvNsBAiE52s fires 2026-12-30 08:00 UTC into the session of 29 Dec (items 1, 3,
+4 and, if time, 5 below: feed corrections + re-read + merge + artifact; eq_reva corrections; reading round 3). She was
+told it would use about 2.5 to 3 million tokens while she is not working.
 1. SCREENS FEED + 13F COMPARISON (branch `agents/screens-feed-1.0.0`, head bbe2a046; NOT merged): built, rehearsed
    (run 52619980495), re-read by Sonnet (3 of 3 planted defects found; real findings in `docs/research/equity/
    screens_feed/CHECK_FEED_1.0.0_2026-12-29.md`). NEXT: correction round 1 by an Opus builder (brief
