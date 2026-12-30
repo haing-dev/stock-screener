@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "tm-1.1.1"                   # 1.1.1 (correction round 1 of the biotech part); 1.1.0: the biotech part (tmbio.py) beside the chain part, whose behaviour is unchanged
+VERSION = "tm-1.1.2"                   # 1.1.2 / 1.1.1 (correction rounds 2 and 1 of the biotech part); 1.1.0: the biotech part (tmbio.py) beside the chain part, whose behaviour is unchanged
 D1_READER, D2_READER = "haiku45", "opus46"
 D1_CAP, SHORT_N, ANALYST_RUNS = 600, 100, 3
 FETCHED = "2026-12-01"                 # SEC files fetched on or after this day are used (after T1; holds the later quarters)
@@ -690,8 +690,11 @@ def chain_cmd(plan, budget_min, out_dir):
     if any(bio):
         if not all(bio):
             return ["a plan may not mix biotech items (%s) with chain items" % ", ".join(BIO_ITEMS)], 1
-        import tmbio
-        return tmbio.chain_cmd(items, budget_min, out_dir)
+        try:
+            import tmbio
+            return tmbio.chain_cmd(items, budget_min, out_dir)
+        except Exception as e:  # noqa: BLE001  (biotech: no traceback text may reach a log; the type only)
+            return ["ERROR: %s" % type(e).__name__], 1
     for item in items:
         parts = item.split(":")
         if parts[0] == "score":
@@ -1136,8 +1139,15 @@ def main(argv=None):
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     if a.step.startswith("bio-"):                # the biotech part (TIME_MACHINE_BIOTECH_ADDENDUM_v1.md)
-        import tmbio
-        return tmbio.main([a.step[4:], "--out", a.out, "--budget", str(a.budget)])
+        try:
+            import tmbio
+            return tmbio.main([a.step[4:], "--out", a.out, "--budget", str(a.budget)])
+        except Exception as e:  # noqa: BLE001  (no traceback text may reach a log; the type only)
+            msg = "ERROR: %s" % type(e).__name__
+            with open(os.path.join(a.out, "status.md"), "w", encoding="utf-8") as f:
+                f.write(msg + "\n")
+            print(msg)
+            return 1
     rc = 0
     try:
         if a.step == "count":
