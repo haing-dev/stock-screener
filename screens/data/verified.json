@@ -1,6 +1,6 @@
 {
  "note": "Frozen criteria of the says-and-does screens (A20). Do not edit: see tools/equity/verified/make_spec.py.",
- "frozen": "2026-12-30",
+ "frozen": "2026-12-23",
  "screens": [
   {
    "key": "v_nyg",
@@ -526,99 +526,6 @@
     }
    ],
    "sha": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
-  },
-  {
-   "key": "v_blo",
-   "v": 1,
-   "frozen": "2026-12-30",
-   "investor": "Chris Bloomstran",
-   "firm": "Semper Augustus",
-   "live": true,
-   "criteria": [
-    [
-     "ep",
-     "+"
-    ],
-    [
-     "bp",
-     "+"
-    ],
-    [
-     "sp",
-     "+"
-    ],
-    [
-     "roe",
-     "+"
-    ],
-    [
-     "lev",
-     "-"
-    ],
-    [
-     "c04q",
-     "-"
-    ]
-   ],
-   "class": {
-    "ep": "B",
-    "bp": "B",
-    "sp": "B",
-    "roe": "B",
-    "lev": "B",
-    "c04q": "B"
-   },
-   "sector": null,
-   "sha": "877f01424aff3380d93b7f81f8478d67eca1ac706614ab0e4ce5d5ff92ea4cec"
-  },
-  {
-   "key": "v_grb",
-   "v": 1,
-   "frozen": "2026-12-30",
-   "investor": "Joel Greenblatt",
-   "firm": "Gotham",
-   "live": true,
-   "criteria": [
-    [
-     "ey",
-     "+"
-    ],
-    [
-     "fcfy",
-     "+"
-    ],
-    [
-     "ep",
-     "+"
-    ],
-    [
-     "roe",
-     "+"
-    ],
-    [
-     "roc",
-     "+"
-    ],
-    [
-     "lev",
-     "-"
-    ],
-    [
-     "c04q",
-     "-"
-    ]
-   ],
-   "class": {
-    "ey": "A",
-    "fcfy": "B",
-    "ep": "B",
-    "roe": "A",
-    "roc": "A",
-    "lev": "A",
-    "c04q": "A"
-   },
-   "sector": null,
-   "sha": "741cad765e081900060767731b06af70ddb870663a01011846805d3c2dff6211"
   }
  ]
 }

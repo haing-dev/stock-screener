@@ -11,6 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 CRIT = os.path.join(ROOT, "screens", "data", "criteria.json")
 SPEC = os.path.join(ROOT, "screens", "data", "verified.json")
+SPEC_X = os.path.join(ROOT, "screens", "data", "verified_x.json")      # the screens of screens/verx.py (A22)
 UP, LOW = "Upper half of its sector", "Lower half of its sector"
 # (measure, side) -> group, title, plain, number, column head, column sub-head
 RULE = {
@@ -279,6 +280,7 @@ def entry(spec):
 def build():
     crit = json.load(open(CRIT, encoding="utf-8"))
     spec = json.load(open(SPEC, encoding="utf-8"))
+    spec["screens"] += json.load(open(SPEC_X, encoding="utf-8"))["screens"]      # page order: ver's, then verx's
     keep = [k for k in crit["order"] if not k.startswith("v_")]
     for k in [k for k in crit["screens"] if k.startswith("v_")]:
         del crit["screens"][k]

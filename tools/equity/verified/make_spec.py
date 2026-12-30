@@ -3,6 +3,9 @@
   python3 tools/equity/verified/make_spec.py            check that the file matches the table (exit 1 if not)
   python3 tools/equity/verified/make_spec.py --write    write it (a changed screen needs a new version number: A20)
 
+It writes two files: screens/data/verified.json (the screens of screens/ver.py, whose forms the desk system pins) and
+screens/data/verified_x.json (the screens of screens/verx.py, which use forms that ver.py does not hold: A22).
+
 The table below is the public part of the reconciliation (V04_REGISTRATION A20, VERIFIED_CRITERIA_SPEC_v1.md section 9):
 per screen the measures an investor both states and shows in his purchases, the side he asks for, and the class
 (A = said by 2016 and shown in purchases from 2018 on; B = says and does). The statements, the purchase figures and
@@ -19,9 +22,11 @@ sys.path.insert(0, ROOT)
 from screens import ver  # noqa: E402
 
 PATH = os.path.join(ROOT, "screens", "data", "verified.json")
-FROZEN = "2026-12-30"      # the latest freeze; each screen carries its own date
+PATH_X = os.path.join(ROOT, "screens", "data", "verified_x.json")
+FROZEN = "2026-12-23"      # the latest freeze; each screen carries its own date
 LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
 V1, V2, V3 = "2026-12-22", "2026-12-23", "2026-12-30"      # V3: reading round 3 (A22)
+FROZEN_X = V3
 # key, version, frozen, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
     ("v_nyg", 2, V2, "Bill Nygren and Alex Fitch", "Oakmark", LIVE,
@@ -40,7 +45,10 @@ SCREENS = [
     ("v_pil", 2, V2, "Derek Pilecki", "Gator Capital", False,
      [("ep", "+", "B"), ("bp", "+", "A"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL",
      "financial companies only, and the public data set holds few banks and insurers"),
-    # reading round 3 (A22 items 2-3): three verified criteria of kind explicit or direct with a public form each
+]
+# reading round 3 (A22 items 2-3): three verified criteria of kind explicit or direct with a public form each; the
+# forms roe, lev and sp are in screens/verx.py (VERIFIED_CRITERIA_SPEC_v1.md section 10a)
+SCREENS_X = [
     ("v_blo", 1, V3, "Chris Bloomstran", "Semper Augustus", LIVE,
      [("ep", "+", "B"), ("bp", "+", "B"), ("sp", "+", "B"), ("roe", "+", "B"), ("lev", "-", "B"), ("c04q", "-", "B")],
      None, None),
@@ -68,12 +76,13 @@ EARLIER = {
 }
 
 
-def build():
+def build(table=None, frozen_all=FROZEN, note=None):
     from tools.equity.verified import sectors
     sec = sectors.RULES
-    out = {"note": "Frozen criteria of the says-and-does screens (A20). Do not edit: see tools/equity/verified/make_spec.py.",
-           "frozen": FROZEN, "screens": []}
-    for key, v, frozen, inv, firm, live, crit, sk, why in SCREENS:
+    out = {"note": note or "Frozen criteria of the says-and-does screens (A20). Do not edit: see "
+                           "tools/equity/verified/make_spec.py.",
+           "frozen": frozen_all, "screens": []}
+    for key, v, frozen, inv, firm, live, crit, sk, why in (SCREENS if table is None else table):
         s = {"key": key, "v": v, "frozen": frozen, "investor": inv, "firm": firm, "live": live,
              "criteria": [[m, d] for m, d, _c in crit], "class": {m: c for m, _d, c in crit},
              "sector": sec.get(sk) if sk else None}
@@ -86,13 +95,21 @@ def build():
     return out
 
 
+def build_x():
+    return build(SCREENS_X, FROZEN_X, "Frozen criteria of the says-and-does screens of screens/verx.py (A22: forms that "
+                                      "screens/ver.py does not hold). Do not edit: see tools/equity/verified/make_spec.py.")
+
+
 if __name__ == "__main__":
-    d = build()
-    txt = json.dumps(d, indent=1, ensure_ascii=False) + "\n"
-    if "--write" in sys.argv:
-        open(PATH, "w", encoding="utf-8").write(txt)
-        print("written", PATH)
-    else:
-        ok = os.path.exists(PATH) and open(PATH, encoding="utf-8").read() == txt
-        print("verified.json matches the table" if ok else "verified.json DIFFERS from the table")
-        sys.exit(0 if ok else 1)
+    bad = 0
+    for path, d in ((PATH, build()), (PATH_X, build_x())):
+        txt = json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+        name = os.path.basename(path)
+        if "--write" in sys.argv:
+            open(path, "w", encoding="utf-8").write(txt)
+            print("written", path)
+        else:
+            ok = os.path.exists(path) and open(path, encoding="utf-8").read() == txt
+            print("%s matches the table" % name if ok else "%s DIFFERS from the table" % name)
+            bad += not ok
+    sys.exit(1 if bad else 0)
