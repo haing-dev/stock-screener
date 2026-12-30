@@ -1,4 +1,6 @@
 name: Investor screens feed (rehearsal)
+# Downloads: the SEC's company search, submissions files and 13F filings (SEC_USER_AGENT, given to those two steps
+# only) and OpenFIGI's CUSIP look-ups (OPENFIGI_API_KEY, the same two steps); nothing else beyond the caches.
 # Rehearsal of the sealed feed for the user's private Claude artifact (V04_REGISTRATION A22 item 8; screens/feed.py), by
 # hand only:  gh workflow run screens_feed_dry.yml --ref <branch> [-f feed_key=<base64 PEM public key>]
 # It runs the screens that run on the site (with the replay) on the Triage work cache, as the live workflow does, works
@@ -31,8 +33,6 @@ jobs:
       SCREENS_PASSWORD_OLD: ${{ secrets.PORTAL_PASSWORD }}
       SCREENS_FEED_KEY_B64: ${{ inputs.feed_key }}
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -80,6 +80,9 @@ jobs:
       - name: 13F comparison (A22 item 7; counts only in the log)
         id: filings
         continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
         shell: bash
         run: |
           if python -m screens.filings --budget 15 > filings.log 2>&1; then
@@ -92,6 +95,9 @@ jobs:
       - name: Holders of the roster (who holds which company; counts only in the log)
         id: holders
         continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
         shell: bash
         run: |
           if python -m screens.holders --budget 8 > holders.log 2>&1; then

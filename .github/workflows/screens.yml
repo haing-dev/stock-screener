@@ -1,4 +1,6 @@
 name: Investor screens
+# Downloads (besides the caches and FRED): the SEC's company search, submissions files and 13F filings, and OpenFIGI's
+# CUSIP look-ups, in the 13F and holders steps only, which alone receive SEC_USER_AGENT and OPENFIGI_API_KEY.
 # Private site of the frozen investor screens (screens/; docs/research/equity/CORRECTIONS_2026-12-08.md): today's picks
 # of the steady-compounders screen, its rules, the back-test record and the live record.
 # Data: public only. It reads the Triage workflow's work cache (US companies with prices, SEC accounts as filed) and the
@@ -40,8 +42,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SCREENS_RECORD_DIR: ${{ github.workspace }}/screens_record
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
+      SCREENS_COUNTS_ONLY: "1"          # public log and status: counts only (changes two text lines of screens/run.py, nothing the site, record or feed reads)
       PYTHONUNBUFFERED: "1"
       REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
     steps:
@@ -161,12 +162,30 @@ jobs:
       - name: 13F comparison (A22 item 7; counts only in the log)
         id: filings
         continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
         shell: bash
         run: |
           if python -m screens.filings --budget 15 > filings.log 2>&1; then
             cat cache/screens/out/filings_status.md
           else
             echo "filings: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' filings.log | sed -E 's/:.*//' | tail -n 12
+            exit 1
+          fi
+
+      - name: Holders of the roster (who holds which company; counts only in the log)
+        id: holders
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}       # this step only (the SEC's files)
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # this step only (CUSIP look-ups)
+        shell: bash
+        run: |
+          if python -m screens.holders --budget 8 > holders.log 2>&1; then
+            cat cache/screens/out/holders_status.md
+          else
+            echo "holders: FAILED; code places only:"; grep -E '^  File "|^[A-Za-z]+(Error|Exception)' holders.log | sed -E 's/:.*//' | tail -n 12
             exit 1
           fi
 
@@ -195,7 +214,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p feed_pub && cp feed_out/feed*.bin feed_pub/
-          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; } > feed_pub/status.md
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; } > feed_pub/status.md
           cd feed_pub
           git init -q -b screens-feed
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A
