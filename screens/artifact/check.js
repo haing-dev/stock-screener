@@ -5,8 +5,10 @@
    2. the engine against the feed's own lines (passers, the picks groups, the funds matrix against the holders block
       and the filings block, each replay year against its quarters);
    3. every tab on a stand-in for the browser, each chevron opened, one check per house rule and one per request of
-      each round (round of 2026-12-30, second: three tabs; picks with up to two rules missed; the Criteria and Top
-      Funds column groups fold; funds ranked by conviction; no Match column; the track record on one line a screen). */
+      each round (round 3 of 2026-12-30: three tabs; picks with up to two rules missed; the Criteria and Top Funds
+      column groups fold; no Match column; the track record on one line a screen. Round 4 of 2026-12-30: the funds
+      in order of their own performance; the rows ranked by who holds them; no share of a fund on a total or group
+      row). */
 "use strict";
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const E = require("./engine.js");
@@ -94,6 +96,8 @@ function synth(){
       {investor: "Invented Investor Two", fund: "Invented Associates (whole firm)", firm_wide: true, period: "2026-09-30", filed: "2026-11-14", positions: 300, in_panel: 250, value: 9e10}, {investor: "Invented Investor Three", fund: "Invented Asset Management", firm_wide: false, period: null}],
     companies: {"7000": [[0, 0.15, 1e8, 1e5], [1, 0.0004, 1e6, 1e3]], "7001": [[1, 0.25, 1e7, 1e4]], "7002": [[0, 0.004, 1e6, 1e3]], "7030": [[0, 0.2, 1e8, 1e5]], "7050": [[1, 0.03, 1e8, 1e5]]}};
   D.filings.aa.holdings.rows.forEach(r => { if (!r.c) return; const a = D.holders.companies[r.c] || (D.holders.companies[r.c] = []); if (!a.some(h => h[0] === 0)) a.push([0, r.weight, 1e6, r.shares]); });   // the first fund's column = its whole filed book
+  [[2, 0.2], [1, 0.31], [3, 0.05]].forEach(([rank, r4], i) => { D.holders.investors[i].perf = {rank, r4}; });
+  D.holders.perf = {window: "2022 to 2025", by: "Return of the 13F Book, 2022 to 2025", measure: "an invented measure", notice: "An invented fund notice.", notice_label: "Top 25 Funds: Not Available Yet"};
   D.notice = {filings: "An invented notice.", holders: "An invented notice."};
   return D;
 }
@@ -121,11 +125,16 @@ live.forEach(k => { const s = D.screens[k], L = s.live, ps = E.passers(L), nr = 
     const FM = E.fundsModel(D, M.all), H = D.holders, set = new Set(M.all.map(c => c.c)), ind = {};
     Object.keys(H.companies).forEach(c => { if (set.has(c)) H.companies[c].forEach(h => { const o = ind[h[0]] || (ind[h[0]] = {max: 0, sum: 0, n: 0}); o.n++; o.sum += h[1]; o.max = Math.max(o.max, h[1]); }); });
     eq(`${k}: one column a fund that holds a pick`, FM.cols.length, Object.keys(ind).length);
-    t(`${k}: fund columns ranked by conviction (largest share of a book first)`, FM.cols.every((f, i, a) => !i || a[i - 1].max > f.max || (a[i - 1].max === f.max && a[i - 1].sum >= f.sum)));
-    t(`${k}: each column's largest share and sum = an independent count`, FM.cols.every(f => Math.abs(f.max - ind[f.i].max) < 1e-12 && Math.abs(f.sum - ind[f.i].sum) < 1e-9 && f.n === ind[f.i].n));
-    const tot = FM.sums(M.all), parts = M.groups.map(g => FM.sums(g.rows));
-    t(`${k}: the total row = its three groups added up`, tot.every((x, j) => Math.abs(x - parts.reduce((a, p) => a + p[j], 0)) < 1e-9));
-    t(`${k}: a fund's weights in the picks do not exceed its book`, tot.every(x => x <= 1 + 1e-6), quiet(k) ? undefined : Math.max(...tot, 0));
+    const allRanked = H.investors.every(v => v.perf && Number.isFinite(v.perf.rank));
+    eq(`${k}: the funds are ranked when every investor carries a rank`, FM.ranked, allRanked);
+    t(`${k}: fund columns in order of the funds' own performance, the best first`, FM.cols.every((f, i, a) => !i || (allRanked ? H.investors[a[i - 1].i].perf.rank < H.investors[f.i].perf.rank : a[i - 1].i < f.i)));
+    t(`${k}: a cell's weight = the holders block`, FM.cols.every(f => Object.keys(f.w).every(c => Math.abs(f.w[c] - H.companies[c].filter(h => h[0] === f.i).reduce((x, h) => x + h[1], 0)) < 1e-12)));
+    const MF = E.picksModel(L, {order: "funds", funds: FM}), first = c => { const j = FM.cols.findIndex(f => f.w[c.c] != null); return j < 0 ? FM.cols.length : j; };
+    t(`${k}: in the order Top Funds each group keeps its companies`, MF.groups.every((g, gi) => g.rows.length === M.groups[gi].rows.length && g.rows.every(c => M.groups[gi].rows.includes(c))));
+    t(`${k}: rows ranked by who holds them: the first fund's companies first, then the next fund's`, MF.groups.every(g => g.rows.every((c, i, a) => !i || first(a[i - 1]) <= first(c))));
+    t(`${k}: within one fund, its largest position on top`, MF.groups.every(g => g.rows.every((c, i, a) => { if (!i) return true; const j = first(c); return j >= FM.cols.length || first(a[i - 1]) !== j || FM.cols[j].w[a[i - 1].c] >= FM.cols[j].w[c.c]; })));
+    t(`${k}: companies no fund holds come last, in their standing order`, MF.groups.every((g, gi) => { const rest = g.rows.filter(c => first(c) >= FM.cols.length), was = M.groups[gi].rows.filter(c => first(c) >= FM.cols.length); return rest.every((c, i) => c === was[i]); }));
+    t(`${k}: the model offers no sum over companies`, !("sums" in FM));
     eq(`${k}: picks held by a fund`, FM.held(M.all), M.all.filter(c => (H.companies[c.c] || []).length).length);
     const F = D.filings && D.filings[k];
     if (F && F.latest){                                      // the investor's own weights: holders block against the filings block
@@ -153,10 +162,12 @@ report.push(`track record: years ${Y.years.map(y => `${y.y}${y.any ? (y.full ? "
 { const T = {order: ["x", "y"], screens: {x: {label: "x", live: {replay: {quarters: [{from: "2025-12-31", to: "2026-03-31", picks: 0.1, complete: true}, {from: "2026-03-31", to: "2026-06-30", picks: -0.5, complete: true}]}}},
     y: {label: "y", live: {replay: {quarters: [{from: "2026-03-31", to: "2026-06-30", picks: 0.2, complete: true}]}}}}}, R = E.yearsModel(T, 3);
   eq("years: a known case", [R.years.map(y => y.y).join(), E.pc(R.rows.find(r => r.key === "x").cells[2].v), R.rows.find(r => r.key === "y").cells[2].short, R.years[0].any, R.years[2].full].join("|"), "2024,2025,2026|(45.0%)|true|false|false"); }
-{ const T = {holders: {quarter: "2026-09-30", investors: [{investor: "A", fund: "Top Five Fund", period: "2026-09-30"}, {investor: "B", fund: "Top Ten Fund (whole firm)", firm_wide: true, period: "2026-09-30"}, {investor: "C", fund: "Idle Fund", period: "2026-09-30"}],
-    companies: {"1": [[0, 0.05, 1, 1], [1, 0.2, 1, 1]], "2": [[0, 0.04, 1, 1]], "9": [[2, 0.9, 1, 1]]}}}, R = E.fundsModel(T, [{c: "1"}, {c: "2"}]);
-  eq("funds: the owner's case (a top-ten fund at 20% before a top-five fund at 5%)", R.cols.map(f => f.fund).join("|"), "Top Ten Fund|Top Five Fund");
-  eq("funds: a fund that holds no pick has no column; sums add up", [R.cols.length, E.wt(R.sums([{c: "1"}, {c: "2"}])[1])].join("|"), "2|9.0%"); }
+{ const T = {holders: {quarter: "2026-09-30", investors: [{investor: "A", fund: "Second Best Fund", period: "2026-09-30", perf: {rank: 2, r4: 0.2}}, {investor: "B", fund: "Best Fund (whole firm)", firm_wide: true, period: "2026-09-30", perf: {rank: 1, r4: 0.4}}, {investor: "C", fund: "Idle Fund", period: "2026-09-30", perf: {rank: 3, r4: 0.1}}],
+    companies: {"1": [[0, 0.3, 1, 1]], "2": [[0, 0.04, 1, 1], [1, 0.01, 1, 1]], "3": [[1, 0.2, 1, 1]], "9": [[2, 0.9, 1, 1]]}}}, rows = [{c: "1"}, {c: "2"}, {c: "3"}, {c: "4"}], R = E.fundsModel(T, rows);
+  eq("funds: the better-performing fund comes first, whatever its place in the list or the size of its positions", R.cols.map(f => f.fund).join("|"), "Best Fund|Second Best Fund");
+  eq("funds: a fund that holds no pick has no column", R.cols.length, 2);
+  eq("rows: the owner's case (the best fund's companies on top, its largest first; then the next fund's; unheld last)", E.byFunds(rows, R).map(c => c.c).join(), "3,2,1,4");
+  delete T.holders.investors[2].perf; eq("funds: without a rank for every investor the list's own order stands", E.fundsModel(T, rows).cols.map(f => f.fund).join("|"), "Second Best Fund|Best Fund"); }
 
 /* ------------------------------------------------------------ 3. every tab on a stand-in for the browser */
 const els = {};
@@ -206,7 +217,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
   run(`${JSON.stringify(ids)}.forEach(id => UI.tog.add(id)); draw(false);`); } }
 (async () => {
   await new Promise(r => setTimeout(r, 300));                                         // the page's own start()
-  const go = h => { ctx.location.hash = h; run("UI.tog = new Set(); UI.cap = {}; UI.fold = {}; UI.q = ''; UI.order = 'rank'; route();"); };
+  const go = h => { ctx.location.hash = h; run("UI.tog = new Set(); UI.cap = {}; UI.fold = {}; UI.q = ''; UI.order = 'funds'; route();"); };
   const tabs = () => (el(".tabs").innerHTML.match(/<a [^>]*>(.*?)<\/a>/g) || []).map(strip);
   go("");
   eq("request 4: three tabs, no Overview, Filings or Held By", tabs().join("|"), "Picks|Criteria|Track Record");
@@ -234,15 +245,21 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
           eq(`${w}: request 1, fund columns in the engine's order of conviction`, colsOf(h0).slice(6 + nc).map(strip).join("|"), FM.cols.map(f => f.fund).join("|"));
           t(`${w}: request 1, the group head names the matrix and its unit`, /<span class="gh">Held by Top Funds <span class="u in">\(share of each fund's filed book, \d+ [A-Z][a-z]{2} \d{4}\)<\/span><\/span>/.test(h0.replace(/&#39;/g, "'")));
           t(`${w}: request 1, what was added in the quarter is marked as not available yet`, /class="mark" title="[^"]*"><i aria-hidden="true">!<\/i>Added in the Quarter: Not Available Yet/.test(h0));
-          t(`${w}: the total row adds each fund's weights up`, h0.includes(`</td>${FM.sums(M.all).map(x => `<td class="num${x > 0 ? "" : " dim"}">${x > 0 ? E.wt(x) : E.DASH}</td>`).join("")}</tr>`)); }
+          const tops = [...h0.split("</table>")[0].matchAll(/<tr class="(total|grp)">.*?<\/tr>/gs)].map(m => m[0]);
+          t(`${w}: round 4, the total and group rows carry no share of a fund`, tops.length === 1 + M.groups.length && tops.every(r => !/%/.test(r.replace(/<span class="qbar">.*?<\/span>/g, "")) && r.endsWith(`${"<td></td>".repeat(nf)}</tr>`)));
+          t(`${w}: round 4, Top Funds is the first entry of the Order list and the one chosen`, /<select class="inp" data-set="order"[^>]*><option value="funds" selected>Top Funds<\/option><option value="rank">List Rank<\/option>/.test(h0));
+          const MF = E.picksModel(L, {order: "funds", funds: FM}), shown = [...h0.matchAll(/data-act="tog" data-id="co:[^:]+:([^"]+)">/g)].map(m => m[1]);
+          eq(`${w}: round 4, the rows stand in the engine's order by who holds them`, shown.slice(0, Math.min(40, MF.groups[0].rows.length)).join(), MF.groups[0].rows.slice(0, 40).map(c => c.c).join());
+          if (FM.ranked) t(`${w}: round 4, a fund's heading tells its rank and return`, new RegExp(`<th class="num fund" title="[^"]*Rank ${FM.cols[0].rank} of ${FM.funds}`).test(h0));
+          run(`UI.order = "rank"; draw(false);`); t(`${w}: the list's own order is still on offer`, /<tr class="row"[^>]*><td class="num">1<\/td>/.test(html()) || !M.groups[0].rows.length); run(`UI.order = "funds"; draw(false);`); }
         t(`${w}: request 2, no Match column, order or label`, !/>Match</.test(h0) && !/>Match</.test(bar) && !/To His Criteria|to his criteria/.test(h0));
         run(`UI.fold["pk:crit"] = true; draw(false);`); house(`${w}, criteria folded`, html());
         t(`${w}: criteria folded, no stub column, Show Criteria in the strip`, colsOf(html()).length === 6 + nf && /<th colspan="6"><div class="sr">.*?Show Criteria<\/button>/s.test(html()));
         run(`UI.fold["pk:funds"] = true; draw(false);`); house(`${w}, both folded`, html());
         t(`${w}: both folded, six columns and both Show buttons`, colsOf(html()).length === 6 && (!nf || html().includes("Show Top Funds")) && html().includes("Show Criteria") && !html().includes("Held by Top Funds"));
         run(`UI.fold = {}; draw(false);`);
-        const c0 = M.groups[0].rows[0] || M.all[0];
-        if (c0){ run(`UI.tog.add("co:${k}:${c0.c}"); draw(false);`); house(`${w}, a company opened`, html()); t(`${w}: the opened company shows its rules`, /<table class="ht inner">/.test(html())); run(`UI.tog = new Set(); draw(false);`); }
+        const c0 = (html().match(/<tr class="row" data-act="tog" data-id="(co:[^"]+)"/) || [])[1];      // the first company the page shows
+        if (c0){ run(`UI.tog.add(${JSON.stringify(c0)}); draw(false);`); house(`${w}, a company opened`, html()); t(`${w}: the opened company shows its rules`, /<table class="ht inner">/.test(html())); run(`UI.tog = new Set(); draw(false);`); }
         const long = M.groups.find(g => g.rows.length > 40);
         if (long){ t(`${w}: a long group is cut at 40 with a button`, html().includes(`Show All ${E.num(long.rows.length)}<`)); run(`UI.cap["pk:${k}:${long.id}"] = true; draw(false);`); t(`${w}: and opens in full`, !html().includes(`Show All ${E.num(long.rows.length)}<`) && (html().match(/<tr class="row"/g) || []).length >= long.rows.length); run(`UI.cap = {}; draw(false);`); }
         run(`UI.tog.add("pk:${k}:m1"); UI.tog.add("pk:${k}:m2"); draw(false);`); t(`${w}: a group folds behind its chevron`, (html().match(/<tr class="row"/g) || []).length === Math.min(40, M.groups[0].rows.length)); run(`UI.tog = new Set();`);
@@ -263,7 +280,10 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
     if (!dir){ t("a held-back year is a dash with the red mark", /<td class="num dim">\u2013<span class="flag out"/.test(h)); t("a year the replay does not reach is a dash", /<td class="num dim">\u2013<\/td>/.test(h)); t("a year's return in the house format", h.includes(`<td class="num">${E.pc(Y.rows.find(r => r.key === "aa").cells[1].v)}</td>`)); }
   } catch (e){ bad++; console.log("ERROR track record", e.message); }
   if (!dir){ go("#picks-aa"); t("a notice marks the fund columns Not Confirmed", /<\/button><span class="mark" title="An invented notice\."><i aria-hidden="true">!<\/i>Not Confirmed<\/span>/.test(html()));
-    t("a second-listed fund with the larger position comes first", /Invented Associates<\/th><th class="num fund"[^>]*>Invented Capital<\/th>/.test(html()));
+    t("the better-performing fund comes first, though listed second", /Invented Associates<\/th><th class="num fund"[^>]*>Invented Capital<\/th>/.test(html()));
+    t("a fund's heading tells its rank and return", html().includes(`title="Ann Other, whole firm. Rank 1 of 3: 31.0% a year, 2022 to 2025"`) || /Rank 1 of 3: 31\.0% a year, 2022 to 2025/.test(html()));
+    t("the ranking's notice shows as a red mark with its own label", /<span class="mark" title="An invented fund notice\."><i aria-hidden="true">!<\/i>Top 25 Funds: Not Available Yet<\/span>/.test(html()));
+    t("the first row is the best fund's largest position", /<tbody><tr class="total">.*?<\/tr><tr class="grp">.*?<\/tr><tr class="row" data-act="tog" data-id="co:aa:7001">/s.test(html()));
     t("a weight of 1% or more is set in bold, a missing one is a dash", /<td class="num big">15\.0%<\/td>/.test(html()) && /<td class="num dim">\u2013<\/td>/.test(html()));
     run(`UI.q = "q030"; draw(false);`); t("a company found beyond the picks shows its holder", /Miss Three or More Rules: 1<\/td>/.test(html()) && html().includes(`<td class="num big">20.0%</td>`));
     go("#criteria-bb"); t("the criteria tab keeps its rules table", html().includes("All 3 Rules")); }

@@ -47,3 +47,13 @@ correction round 1 of the feed.
 The company column stays in view while the column groups scroll; the fold buttons stay at the left edge of their
 group. Figures the page derives now: the counts by group, each fund's weights added up over a group, each replay
 year (its quarters compounded). The check recomputes each by a second route.
+
+## Round 4 (2026-12-30, her three points on the matrix; registration A23 item 9)
+
+| Her request | How it is built |
+|---|---|
+| Rank the stocks by which top-performing fund holds them; the matrix crowded at the top rows | The funds stand in order of their own performance, the best first. `Top Funds` is the first entry of the `Order` list: in each group the first fund's companies come first, its largest position on top, then the next fund's; a company no fund holds follows. `List Rank` and `Market Value` stay in the list. |
+| No % on `All Picks` or `Pass All N Rules` | Total and group rows are blank under the fund columns (a share of one book does not add up over companies). Round 3's sums are gone from the engine too. |
+| Top 25 funds by four-year performance, manager weighted | Registered (A23 item 9) and due from a WRDS job. Until then the 18 funds on file stand in the order of their own 2022 to 2025 return, with a red mark `Top 25 Funds: Not Available Yet`. A fund's heading tells its rank and return on hover. |
+
+The ranking is a private file given to the build (`build.py --funds FILE`); it is not in the repository.

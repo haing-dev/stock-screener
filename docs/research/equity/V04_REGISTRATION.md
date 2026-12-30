@@ -1711,3 +1711,35 @@ file you neeed".
       249 / 299, `v_rob` 50 / 186 / 330, `v_kan` 11 / 41 / 90, `v_hoh` 237 / 405 / 534, `v_blo` 61 / 231 / 311,
       `v_grb` 65 / 252 / 263. What the funds added in the quarter is not in the feed yet (item 4): marked in red on
       the page. The page code has had no independent re-read.
+    - 2026-12-30 (b), the two copies to her PC (16:33 UTC, the bridge was back): `eq_reva.py` 1.0.2 in the WRDS
+      runner's lib (read back, sha256 205911c4...8f58, before 67ad8ff3...) and the private tables of reading round
+      3 in her drive folder "Investor verified criteria" (read back, same hash as the sandbox copy).
+9. **The funds of the matrix (her fourth round, 2026-12-30 about 16:20 UTC; registered before the job).** User: "i
+   want the matrix to just rank the stocks based on who are the top performing fund holding it, so i should the
+   matrix crowded at top rows / [the total and group rows] should not have any % holding because it doesn't make
+   sense to aggregate it / the top funds should be top 25 funds by last 4 years performance (you should rank it
+   manager weighted like this website https://hedgefollow.com/top-hedge-funds.php)". That site ranks a fund by the
+   three-year annualised return of its 20 largest holdings at the manager's weights (its page "How does HedgeFollow
+   rank hedge funds", read 2026-12-30).
+   (i) MEASURE: the same on four years = `mw20` of `eq_rec`'s pull (the 20 largest CRSP-matched holdings of a
+   quarter-end at the manager's weights, held for the next quarter, delisting returns in), chained over the 16
+   quarters 2022-01..2025-12 and annualised. CRSP ends 2025-12, so 2026 is not in; redone when CRSP adds a year.
+   (ii) UNIVERSE: every 13F filer with those 16 quarters unbroken, each with at least 5 CRSP holdings and $100m
+   (the bars of `eq_rec`), and a 13F value of at least $500m at 2025-09. No other filter; the user may strike a
+   name. (iii) THE 25 HIGHEST become the investors of `screens/data/top_filers.json`, in that order (names and
+   order in the repository; the figures stay private: project doc and her drive). (iv) JOB: a report over the pull
+   already saved on WRDS (no new SQL), under a seal-exempt job name of its own; its report names filers and is
+   private. (v) DESCRIPTIVE: the list decides only whose holdings the matrix shows. It admits nobody to a screen
+   (record rule v4 unchanged) and the screens' own investors keep their filings block. Item 4 then covers these 25.
+   (vi) THE PAGE (replaces the sentence on conviction in item 5): the funds stand in order of that performance, the
+   best first; in the default order the rows of each group are ranked by who holds them (the first fund's
+   companies first, its largest position on top, then the next fund's; a company no fund holds keeps its place
+   after them); total and group rows carry no share of a fund. (vii) UNTIL THE JOB HAS RUN the page shows the 18
+   investors on file in the order of their 2022-25 return of the whole 13F book (the calendar-year lines of
+   `eq_rec_v2`; the S&P 500 fund's years from public figures, so to about 0.2 points), marked in red.
+    - 2026-12-30 (c), the page of item 9 (vi) and (vii): built by the lead; `check.js` on an invented payload
+      (1,455 checks) and on the build from the live feed of run 52728072907 with the private ranking file (5,709
+      checks), failed 0; eight planted faults in a copy, eight caught; seen in the viewer (the first screen, the
+      criteria folded, a group folded). Artifact version 1798648299-9f51. A preview of (iii) from the scan of
+      2026-11-22 (whole book, and only filers that pass record rule v3) was shown to her in chat as a preview, not
+      as the list.

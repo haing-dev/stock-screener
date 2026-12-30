@@ -5,12 +5,13 @@
    folded group keeps no stub column; no text under labels or tables (a unit only, in brackets); missing is a dash;
    Title Case; negatives in parentheses; one look for every input box.
    Figures come from engine.js; this file holds no arithmetic of its own.
-   Tabs (round of 2026-12-30, second): Picks, Criteria, Track Record.
+   Tabs (round 3 of 2026-12-30): Picks, Criteria, Track Record. Round 4: the funds of the matrix stand in order of
+   their own performance, the rows are ranked by who holds them, and total rows carry no share of a fund.
    Routes: #picks-<screen with hyphens>, #criteria-<screen with hyphens>, #record */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 let D = null, S = null, V = "picks";
-const UI = {q: "", order: "rank", tog: new Set(), fold: {}, cap: {}, last: null};
+const UI = {q: "", order: "funds", tog: new Set(), fold: {}, cap: {}, last: null};          // order "funds" = ranked by who holds a company; falls back to the list rank
 const TABS = [["picks", "Picks"], ["criteria", "Criteria"], ["record", "Track Record"]];
 const scr = () => D.screens[S];
 const rt = (v, s) => `${v}-${String(s).replace(/_/g, "-")}`;
@@ -53,29 +54,30 @@ const hwhy = () => notice("holders") || ((D.holders.coverage || {}).partial ? PA
 const FIXED = 6;                        // Rank, Company, Ticker, Sector, Rules Missed, Market Value
 function viewPicks(){
   const s = scr(), L = s.live, ids = L.rules, rc = L.cols, sc = L.score && L.score.order !== "match" ? L.score : null;
-  const orders = [["mc", "Market Value"], ...(L.orders || []).map(([k, t]) => [k, tc(t)]), ...(sc ? [["q", tc(sc.order || "score")]] : [])];
-  if (UI.order !== "rank" && !orders.some(o => o[0] === UI.order)) UI.order = "rank";
-  const M = picksModel(L, {q: UI.q, order: UI.order}), FM = fundsModel(D, picksModel(L, {order: "rank"}).all);
-  const showC = !UI.fold["pk:crit"], showF = !!FM && FM.cols.length > 0 && !UI.fold["pk:funds"], nc = rc.length + (sc ? 1 : 0), nf = showF ? FM.cols.length : 0;
+  const FM = fundsModel(D, picksModel(L, {order: "rank"}).all), hasF = !!FM && FM.cols.length > 0;
+  const orders = [...(hasF ? [["funds", "Top Funds"]] : []), ["rank", "List Rank"], ["mc", "Market Value"], ...(L.orders || []).map(([k, t]) => [k, tc(t)]), ...(sc ? [["q", tc(sc.order || "score")]] : [])];
+  if (!orders.some(o => o[0] === UI.order)) UI.order = orders[0][0];
+  const M = picksModel(L, {q: UI.q, order: UI.order, funds: FM}), P = hasF ? FM.perf : null;
+  const showC = !UI.fold["pk:crit"], showF = hasF && !UI.fold["pk:funds"], nc = rc.length + (sc ? 1 : 0), nf = showF ? FM.cols.length : 0;
   const cols = [{h: "Rank", num: 1}, {h: "Company", cls: "co"}, {h: "Ticker"}, {h: "Sector"}, {h: "Rules Missed"}, {h: "Market Value", u: "USD billions", num: 1},
     ...(showC ? [...rc.map(c => ({h: tc(c.h), u: full(c.s), t: ruleOf(s, c.id).plain})), ...(sc ? [{h: tc(sc.h), u: full(sc.s), t: sc.tip, num: 1}] : [])] : []),
-    ...(showF ? FM.cols.map(f => ({h: f.fund, t: `${f.investor}${f.firm ? ", whole firm" : ""}`, num: 1, cls: "fund"})) : [])];
+    ...(showF ? FM.cols.map(f => ({h: f.fund, t: `${f.investor}${f.firm ? ", whole firm" : ""}${f.rank != null ? `. Rank ${f.rank} of ${FM.funds}${f.ret != null ? `: ${pc(f.ret)} a year` : ""}${P && P.window ? `, ${P.window}` : ""}` : ""}`, num: 1, cls: "fund"})) : [])];
   const span = cols.length;
-  const ctl = pick("Order", "order", [["rank", "List Rank"], ...orders], UI.order) +
+  const ctl = pick("Order", "order", orders, UI.order) +
     `<label class="ctl"><span>Find</span><input class="inp" type="search" id="q" placeholder="Name or Ticker" value="${esc(UI.q)}" aria-label="Find a Company"></label>`;
-  const strip = `<th colspan="${FIXED}"><div class="sr">${title("Picks")}${ctl}${showC ? "" : foldBtn("pk:crit", "Criteria")}${FM && FM.cols.length && !showF ? foldBtn("pk:funds", "Top Funds") : ""}</div></th>` +
+  const strip = `<th colspan="${FIXED}"><div class="sr">${title("Picks")}${ctl}${showC ? "" : foldBtn("pk:crit", "Criteria")}${hasF && !showF ? foldBtn("pk:funds", "Top Funds") : ""}</div></th>` +
     (showC ? `<th colspan="${nc}"><div class="sr">${foldBtn("pk:crit", "Criteria")}</div></th>` : "") +
-    (showF ? `<th colspan="${nf}"><div class="sr">${foldBtn("pk:funds", "Top Funds")}${mark(hwhy())}${mark(ADDS, "Added in the Quarter: Not Available Yet")}</div></th>` : "");
+    (showF ? `<th colspan="${nf}"><div class="sr">${foldBtn("pk:funds", "Top Funds")}${mark(hwhy())}${P && P.notice ? mark(P.notice, P.notice_label) : ""}${mark(ADDS, "Added in the Quarter: Not Available Yet")}</div></th>` : "");
   const runs = []; rc.forEach(c => { const g = runs[runs.length - 1]; if (g && g[0] === c.grp) g[1]++; else runs.push([c.grp, 1]); });
   const head2 = showC || showF ? `<tr class="grps"><th colspan="${FIXED}"></th>${showC ? runs.map(([g, n]) => `<th colspan="${n}">${esc(tc(g))}</th>`).join("") + (sc ? "<th></th>" : "") : ""}` +
     `${showF ? `<th colspan="${nf}"><span class="gh">Held by Top Funds <span class="u in">(share of each fund's filed book${FM.quarter ? `, ${dt(FM.quarter)}` : ""})</span></span></th>` : ""}</tr>` : "";
-  const sums = rs => showF ? FM.sums(rs).map(x => tdn(x > 0 ? wt(x) : DASH, x > 0 ? "" : "dim")).join("") : "";
+  const nofig = showF ? blank(nf) : "";                 // a share of one fund's book does not add up over companies: total and group rows stay blank
   const tid = `pk:${S}`;
   let body = `<tr class="total"><td></td>${lab(0, chev(tid, true, "Groups"), `All Picks: ${num(M.n)} of ${num(L.n_eligible)}`)}${blank(FIXED - 2)}` +
-    (showC ? ids.map(id => td(L.rule_pass && L.rule_pass[id] != null ? num(L.rule_pass[id]) : DASH)).join("") + (sc ? "<td></td>" : "") : "") + `${sums(M.all)}</tr>`;
+    (showC ? ids.map(id => td(L.rule_pass && L.rule_pass[id] != null ? num(L.rule_pass[id]) : DASH)).join("") + (sc ? "<td></td>" : "") : "") + `${nofig}</tr>`;
   if (isOpen(tid, true)) M.groups.forEach(g => {
     const gid = `${tid}:${g.id}`, cap = UI.cap[gid] ? g.rows.length : 40;
-    body += `<tr class="grp"><td></td>${lab(1, g.rows.length ? chev(gid, true, g.label) : nochev, `${esc(g.label)}: ${num(g.rows.length)}`)}${blank(FIXED - 2)}${showC ? blank(nc) : ""}${sums(g.rows)}</tr>`;
+    body += `<tr class="grp"><td></td>${lab(1, g.rows.length ? chev(gid, true, g.label) : nochev, `${esc(g.label)}: ${num(g.rows.length)}`)}${blank(FIXED - 2)}${showC ? blank(nc) : ""}${nofig}</tr>`;
     if (!g.rows.length || !isOpen(gid, true)) return;
     body += g.rows.slice(0, cap).map(c => {
       const fl = failsOf(L, c), cid = `co:${S}:${c.c}`, open = isOpen(cid, false);
@@ -93,10 +95,10 @@ function viewPicks(){
   const ch = s.record && s.record.changes;
   $("#app").innerHTML = table({strip, cols, head2, body, cls: "picks"}) +
     basis([["Accounts Filed Through", dt(L.scan)], ["Prices", dt(L.price_day)], !s.no_y10 && ["10-Year Treasury Yield", `${pc(L.y10, 2)} on ${dt(L.y10_day)}`], ["Stock Set", `${num(L.n_eligible)} Companies`],
-      ["First Paper List", dt(L.first_formation)], FM && ["Latest 13F Quarter", dt(FM.quarter)], FM && ["Top Funds Read", `${num(FM.read)} of ${num(FM.funds)}`], FM && ["Picks Held by a Top Fund", `${num(FM.held(M.all))} of ${num(M.n)}`],
+      ["First Paper List", dt(L.first_formation)], FM && ["Latest 13F Quarter", dt(FM.quarter)], FM && ["Top Funds Read", `${num(FM.read)} of ${num(FM.funds)}`], P && P.by && ["Funds Ranked By", esc(P.by)], FM && ["Picks Held by a Top Fund", `${num(FM.held(M.all))} of ${num(M.n)}`],
       ch && [`New since ${dt(ch.since)}`, ch.new.length ? ch.new.map(esc).join(", ") : DASH], ch && [`Dropped since ${dt(ch.since)}`, ch.dropped.length ? ch.dropped.map(esc).join(", ") : DASH]]) +
     notes(`n:pk:${S}`, [["Looks For", s.one_line], ["Stock Set", s.universe], ["Order", s.ranking], ["Reading the List", s.picks_note || "Industries come from SEC industry codes, which class a few companies differently from the back-test. The size cut-off is set by count, about where the 1,500th-largest US company falls. This is a paper screen, not advice."],
-      FM && ["Top Funds", "One column a fund that holds at least one company of this table. The columns are ranked by conviction: the fund with the largest share of its filed book in any one of these companies comes first. The total and the group rows add each fund's weights up."],
+      FM && ["Top Funds", `One column a fund that holds at least one company of this table, ${FM.ranked ? `the best-performing fund first${P && P.measure ? ` (${P.measure})` : ""}` : "in the order of the list"}. In the order Top Funds, the rows of each group are ranked by who holds them: the companies of the first fund come first, its largest position on top, then those of the second fund, and so on. A share of one fund's book does not add up over companies, so the total and group rows carry none.`],
       FM && ["Check", hwhy()], ...(FM ? (D.holders.limits || []).map(x => ["13F Filings", x]) : [])]);
 }
 function detailRow(s, L, c, span){

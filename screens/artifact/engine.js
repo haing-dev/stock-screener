@@ -52,14 +52,17 @@ const missLabel = (m, n) => m === 0 ? `Pass All ${n} Rules` : m === 1 ? "Miss On
 /* The table's groups, by the number of rules a company misses: none, one, two. A search (opt.q: the start of a ticker
    or a part of a name) looks through every company, so two more groups can appear: three or more missed, and outside
    the screen (an excluded industry). Passers stand in list order; the others by the list's own score, highest first;
-   opt.order names another figure to rank every group by, highest first. */
+   opt.order names another figure to rank every group by, highest first; opt.order "funds" (with opt.funds = the
+   funds model) ranks each group by who holds its companies (byFunds), starting from that standing order. */
 function picksModel(L, opt){
   const q = String((opt && opt.q) || "").trim().toLowerCase(), order = (opt && opt.order) || "rank", nr = L.rules.length;
   const hit = c => !q || String(c.t || "").toLowerCase().startsWith(q) || String(c.n || "").toLowerCase().includes(q);
   const G = [0, 1, 2, 3, 4].map(m => ({m, id: "m" + m, label: missLabel(m, nr), rows: []}));
   L.companies.forEach(c => { const m = c.house ? 4 : Math.min(failsOf(L, c).length, 3); if ((m > MISS_MAX && !q) || !hit(c)) return; G[m].rows.push(c); });
   const name = (a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0), byScore = (a, b) => (b.q ?? -1) - (a.q ?? -1) || name(a, b);
-  G.forEach(g => g.rows.sort(order !== "rank" ? (a, b) => (b[order] ?? -1e18) - (a[order] ?? -1e18) || name(a, b) : g.m === 0 ? (a, b) => a.rank - b.rank : byScore));
+  const base = order === "rank" || order === "funds";
+  G.forEach(g => { g.rows.sort(!base ? (a, b) => (b[order] ?? -1e18) - (a[order] ?? -1e18) || name(a, b) : g.m === 0 ? (a, b) => a.rank - b.rank : byScore);
+    if (order === "funds" && opt.funds) g.rows = byFunds(g.rows, opt.funds); });
   const groups = G.filter(g => g.m <= MISS_MAX || g.rows.length);
   return {groups, n: groups.reduce((a, g) => a + g.rows.length, 0), all: groups.flatMap(g => g.rows)};
 }
@@ -68,19 +71,29 @@ function picksModel(L, opt){
 const hasHolders = D => !!(D.holders && D.holders.companies);
 const BIG = 0.01;                                                                // "1% of the book or more"
 const fundName = v => String(v.fund || v.investor || "").replace(/\s*\(whole firm\)\s*$/i, "");
-/* The matrix: one column a fund that holds at least one company of `rows`. The columns are ranked by conviction: the
-   fund with the largest share of its filed book in any one of these companies comes first, whatever its place among
-   the funds; equal largest shares are told apart by the sum over the rows. w[c] = the fund's weight in company c (any
-   company of the block, so a company found by a search shows its holders too); sums(rs) = each column's weights
-   added up over the rows rs (the weights of one book add up, so a total row is a true total). */
+/* The matrix: one column a fund that holds at least one company of `rows`, in order of the funds' own performance, the
+   best first (`perf.rank` of each investor, set at build time from the private ranking; the feed's own order where
+   no ranking is given). w[c] = the fund's weight in company c (any company of the block, so a company found by a
+   search shows its holders too). No sum over companies is offered: shares of different books do not add up to
+   anything the owner reads. */
 function fundsModel(D, rows){
   if (!hasHolders(D)) return null;
-  const H = D.holders, F = H.investors.map((v, i) => ({i, investor: v.investor, fund: fundName(v), firm: !!v.firm_wide, period: v.period || null, max: 0, sum: 0, n: 0, w: {}}));
+  const H = D.holders, P = H.perf || null;
+  const F = H.investors.map((v, i) => ({i, investor: v.investor, fund: fundName(v), firm: !!v.firm_wide, period: v.period || null, n: 0, w: {},
+    rank: v.perf && ok(v.perf.rank) ? v.perf.rank : null, ret: v.perf && ok(v.perf.r4) ? v.perf.r4 : null}));
   Object.keys(H.companies).forEach(c => H.companies[c].forEach(h => { const f = F[h[0]]; if (f && ok(h[1])) f.w[c] = (f.w[c] || 0) + h[1]; }));
-  rows.forEach(c => F.forEach(f => { const x = f.w[c.c]; if (x == null) return; f.n++; f.sum += x; if (x > f.max) f.max = x; }));
-  const cols = F.filter(f => f.n).sort((a, b) => b.max - a.max || b.sum - a.sum || (a.fund < b.fund ? -1 : 1));
-  return {cols, quarter: H.quarter || null, read: H.investors.filter(v => v.period).length, funds: H.investors.length,
-    sums: rs => cols.map(f => rs.reduce((a, c) => a + (f.w[c.c] || 0), 0)), held: rs => rs.filter(c => cols.some(f => f.w[c.c] != null)).length};
+  rows.forEach(c => F.forEach(f => { if (f.w[c.c] != null) f.n++; }));
+  const ranked = F.every(f => f.rank != null);
+  const cols = F.filter(f => f.n).sort((a, b) => ranked ? a.rank - b.rank || a.i - b.i : a.i - b.i);
+  return {cols, ranked, perf: P, quarter: H.quarter || null, read: H.investors.filter(v => v.period).length, funds: H.investors.length,
+    held: rs => rs.filter(c => cols.some(f => f.w[c.c] != null)).length};
+}
+/* Rows ranked by who holds them, so the matrix is crowded at the top: the companies of the first fund come first, its
+   largest position on top; then those of the second fund that the first does not hold; and so on. A company none of
+   the funds holds keeps its place after them. Equal keys keep the order the rows came in. */
+function byFunds(rows, FM){
+  const n = FM.cols.length, key = c => { for (let j = 0; j < n; j++){ const w = FM.cols[j].w[c.c]; if (w != null) return [j, w]; } return [n, 0]; };
+  return rows.map((c, i) => ({c, i, k: key(c)})).sort((a, b) => a.k[0] - b.k[0] || b.k[1] - a.k[1] || a.i - b.i).map(x => x.c);
 }
 
 /* ---------------------------------------------------------------- track record: each screen's replay, year by year */
@@ -113,4 +126,4 @@ function yearsModel(D, n){
 }
 
 if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, passers, failsOf, ruleOf,
-  MISS_MAX, missLabel, picksModel, hasHolders, BIG, fundName, fundsModel, replayModel, yearsModel};
+  MISS_MAX, missLabel, picksModel, hasHolders, BIG, fundName, fundsModel, byFunds, replayModel, yearsModel};

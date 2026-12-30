@@ -1,6 +1,11 @@
 """Build the files of the private Claude artifact (V04_REGISTRATION A22 item 8) from a feed payload opened by the session:
 
-    python3 screens/artifact/build.py PAYLOAD.json OUT_DIR ["NOTICE"] [--holders-notice "TEXT"] [--no-lists]
+    python3 screens/artifact/build.py PAYLOAD.json OUT_DIR ["NOTICE"] [--holders-notice "TEXT"] [--no-lists] [--funds FILE]
+
+--funds FILE: the private ranking of the top funds (never committed: it holds figures by filer), as JSON
+{"window": ..., "by": ..., "measure": ..., "notice": ..., "notice_label": ..., "funds": [{"key", "rank", "r4"}]}.
+Every investor of the feed's holders block must be in it; the page then shows the funds in that order (the best
+first) and ranks the rows by who holds them. A "notice" shows as a red mark with the label "notice_label".
 
 NOTICE: one sentence for the filings tab, --holders-notice: one for the held-by tables (for example that their code
 has not been re-read yet). A table whose block carries a notice shows the red mark "Not Confirmed"; the sentence is
@@ -37,7 +42,7 @@ def clean(x):
     return x
 
 
-def build(payload, out, notice=None, lists=True, holders_notice=None):
+def build(payload, out, notice=None, lists=True, holders_notice=None, funds=None):
     rd = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
     js = rd("engine.js") + "\n" + rd("app.js")
     assert js.count('"use strict"') == 1, "one strict marker, at the top of the engine"
@@ -58,13 +63,23 @@ def build(payload, out, notice=None, lists=True, holders_notice=None):
         for blk in (data.get("filings") or {}).values():
             if isinstance(blk, dict) and isinstance(blk.get("lists"), dict):
                 blk["lists"] = {"S": blk["lists"].get("S") or [], "B": [], "O": []}
+    if funds:                                    # the funds' order by performance, from the private ranking
+        P = json.load(open(funds, encoding="utf-8"))
+        by = {r["key"]: r for r in P["funds"]}
+        inv = (data.get("holders") or {}).get("investors") or []
+        miss = [v.get("key") for v in inv if v.get("key") not in by]
+        assert inv and not miss, "the ranking lacks these investors of the feed: %s" % miss
+        assert sorted(by[v["key"]]["rank"] for v in inv) == list(range(1, len(inv) + 1)), "ranks must run 1..n over the feed's investors"
+        for v in inv:
+            v["perf"] = {"rank": by[v["key"]]["rank"], "r4": by[v["key"]].get("r4")}
+        data["holders"]["perf"] = {k: P.get(k) for k in ("window", "by", "measure", "notice", "notice_label") if P.get(k)}
     with open(os.path.join(out, "payload.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return {k: os.path.getsize(os.path.join(out, k)) for k in ("index.html", "app.js", "style.css", "payload.json")}
 
 
 if __name__ == "__main__":
-    args, hn, lists, i = [], None, True, 1
+    args, hn, lists, funds, i = [], None, True, None, 1
     while i < len(sys.argv):
         a = sys.argv[i]
         if a == "--no-lists":
@@ -72,10 +87,13 @@ if __name__ == "__main__":
         elif a == "--holders-notice":
             i += 1
             hn = sys.argv[i]
+        elif a == "--funds":
+            i += 1
+            funds = sys.argv[i]
         else:
             args.append(a)
         i += 1
     if len(args) not in (2, 3):
         raise SystemExit(__doc__)
-    for k, v in build(args[0], args[1], args[2] if len(args) == 3 else None, lists=lists, holders_notice=hn).items():
+    for k, v in build(args[0], args[1], args[2] if len(args) == 3 else None, lists=lists, holders_notice=hn, funds=funds).items():
         print("%-13s %9d bytes" % (k, v))
