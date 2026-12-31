@@ -19,7 +19,9 @@ os.environ["Y10"] = "0.02"
 from qs.extract import CompanyData          # noqa: E402
 from qs.pit import facts_as_of              # noqa: E402
 from qs.portal import Sealer                # noqa: E402
-from screens import kan, run, site, ver, verx     # noqa: E402
+from screens import fin, kan, run, site, ver, verx     # noqa: E402
+
+fin.DIR = tempfile.mkdtemp()                 # the financial rows of v_pil (screens/fin.py): never the real cache here
 
 SAMPLES = os.path.join(ROOT, "tests", "real_samples")
 SIC = {"msft": 7372, "aapl": 3571, "ma": 7389, "mco": 7320, "spgi": 7320, "fico": 7372, "adp": 7374, "cost": 5399,
