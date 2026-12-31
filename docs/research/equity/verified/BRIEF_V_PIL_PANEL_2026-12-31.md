@@ -159,11 +159,8 @@ d, bars of d; stamped with the module version) in an Actions cache of its own, `
 by `screens.yml`; the dry workflows restore and save under `screens-fin-dry-v1-`). Cold run: the latest scan and each
 quarter-end scan of the replay (about 9 scan days); warm run: only a new scan day. Minutes measured in the rehearsal.
 
-**Proof that nothing else moves.** Test: on the test panel, `compute` with and without the financial rows gives the
-eight other screens byte-identical rows; status lines identical. Rehearsal: universe / eligible / pass of the eight
-running screens equal to the live status of the same scan day.
-
-**Tests (`tests/screens_fin_smoke.py`, invented companies, `--mutants`).** The field at 6000, 6323, 6324, 6325, 6411,
-6412, 6709, 6710, 6726, 6727; both floors at the edge; each of the four figures missing; places inside "Financials"
-only; financial rows never reach another screen; value inputs equal to `compute`'s; the first-list date (fresh
-ledger, ledger with 2026-12-31 sealed, sealed in the same run, kept on later runs); planted faults.
+**Proof and tests.** `tests/screens_fin_smoke.py` (invented companies, `--mutants`): the field at 6000, 6323, 6324,
+6325, 6411, 6412, 6709, 6710, 6726, 6727; both floors at the edge; each figure missing; places inside "Financials" only;
+`compute` with and without financial rows gives the eight other screens identical rows; value inputs equal `compute`'s;
+first-list date (fresh ledger, 2026-12-31 sealed before, sealed in the same run, kept later); planted faults. Rehearsal:
+universe / eligible / pass of the eight running screens equal to the live status of the same scan day.
