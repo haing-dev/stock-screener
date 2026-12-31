@@ -140,10 +140,10 @@ checks that these fields equal `compute`'s on the real samples. No network reque
 `run.universe` as for every screen; every other screen gets `base_rows(panel)` exactly as now (same object). `picks()`
 and `replay()` pass `fin.extra(d)` for d = the scan day. Every figure comes from `ver.account_measures` / `value_of`
 through `ver.Screen` (v_pil stays a `ver.Screen`). Ranking: `ver.Screen.screen` groups every non-house row by
-`broad_sector` (lines 245-255 of ver.py: `groups.setdefault(r["bsec"], ...)`, `pct_rank` per group) and the focus
-rule is a separate pass/fail (`sector_fail`, `f["sector"]`); with 6324 out every company of the field is in the broad
+`broad_sector` (ver.py lines 306-315: `groups.setdefault(r["bsec"], ...)`, `pct_rank` per group) and the focus
+rule is a separate pass/fail (`sector_fail` line 285, `f["sector"]` line 319); with 6324 out every company of the field is in the broad
 sector "Financials", so its places are ranks inside the financial sector: nothing to add. Missing figure: `f[c]` is
-False when the place is None (line 262). Replay: computed and shown as for every says-and-does screen (spec section
+False when the place is None (line 323). Replay: computed and shown as for every says-and-does screen (spec section
 10 and the lead's ruling R7 of 2026-12-30: decides nothing; lists before the first formation are a check); logs and
 statuses counts only.
 
