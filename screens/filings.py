@@ -26,6 +26,9 @@ Rules (A22 item 7; choices numbered in docs/research/equity/screens_feed/FEED_AS
              on or after its filing day to the first scan on or after the next filing's; O = the companies of S's paper
              portfolio that he holds in his latest filing filed on or before S's day, on S's dates; equal weight,
              before costs, open-to-open period returns of the triage (screens.run.replay's arithmetic)
+  companies  (filings-1.0.4) the companies known to a block are the newest panel's; for the screens of screens/fin.py
+             KEYS only (v_pil), also the financial rows fin.py kept for that panel's scan day (read only: fin.on_file;
+             the panel's record wins). Every other screen's block is built exactly as before.
 """
 import html as htmllib
 import json
@@ -38,7 +41,9 @@ from datetime import date
 from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR, ROOT
 
-VERSION = "filings-1.0.3"
+from . import fin
+
+VERSION = "filings-1.0.4"
 DATA = os.path.join(ROOT, "screens", "data")
 FILERS_FILE = os.path.join(DATA, "filers.json")
 CACHE = os.path.join(CACHE_DIR, "screens", "filings")
@@ -637,6 +642,10 @@ def run(net, figi_post, today, budget_s=900, keys=None):
     pan = PN.load(scans[-1]) if scans else {}
     info = {str(c): {"t": v.get("tk"), "n": v.get("nm"), "sector": base.sector_of(v.get("sic"))}
             for c, v in ((pan or {}).get("companies") or {}).items()}
+    fscan = (pan or {}).get("d")
+    finrows = fin.on_file(fscan) if any(k in fin.KEYS for k in keys) else None     # read only; never built here
+    info_fin = dict({str(c): {"t": v.get("tk"), "n": v.get("nm"), "sector": base.sector_of(v.get("sic"))}
+                     for c, v in (finrows or {}).items()}, **info)                    # the panel's record wins
     res = {}
     for ik, inv in need.items():                   # one investor's books, a block for each of his screens
         merged, frows, dropped = per_inv[ik]
@@ -645,8 +654,8 @@ def run(net, figi_post, today, budget_s=900, keys=None):
                "stop": why, "budget_ended": budget_ended, "tickers": treach, "unread": sum(r["unread"] for r in frows)}
         for k in inv["screens"]:
             if k in keys:
-                res[k] = screen_block(inv, frows, merged, cmap, marks.get(k) or {}, outs.get(k), scans, period, info,
-                                      lambda cu: tick.get(cu, ""), cov, dropped)
+                res[k] = screen_block(inv, frows, merged, cmap, marks.get(k) or {}, outs.get(k), scans, period,
+                                      info_fin if k in fin.KEYS else info, lambda cu: tick.get(cu, ""), cov, dropped)
     st = {"not_running": not_running, "filers": [{"name": fe["name"], "sec_name": resolved[fe["name"]].get("sec_name"),
                       "cik": resolved[fe["name"]].get("cik"), "status": resolved[fe["name"]]["status"],
                       "why": resolved[fe["name"]].get("why")} for inv in cfg.values() for fe in inv["filers"]],
@@ -654,7 +663,9 @@ def run(net, figi_post, today, budget_s=900, keys=None):
                    for _m, rows, _d in per_inv.values() for r in rows],
           "dropped": {ik: d for ik, (_m, _r, d) in per_inv.items() if d},
           "cusips": len(cusips), "matched": len(cmap), "due": due, "stop": why, "budget_ended": budget_ended,
-          "tickers": treach, "screens": {}}
+          "tickers": treach, "screens": {},
+          "fin": {"version": fin.VERSION, "scan": fscan, "keys": [k for k in keys if k in fin.KEYS],
+                  "on_file": finrows is not None, "rows": len(finrows or {}), "added": len(set(info_fin) - set(info))}}
     for k, blk in res.items():
         st["screens"][k] = {"quarters": len((blk["catch"] or {}).get("quarters") or []),
                             "positions": (blk["book"] or {}).get("positions"),
@@ -681,6 +692,11 @@ def status_lines(st):
         st["cusips"], st["matched"], st["due"], (", look-ups ended by %s" % st["stop"]) if st.get("stop") else "",
         ", THE TIME BUDGET ENDED BEFORE EVERY FILING WAS READ" if st.get("budget_ended") else "",
         ", ticker map NOT reachable" if st.get("tickers") is False else ""))
+    fr = st.get("fin") or {}
+    if fr.get("keys"):
+        L.append(("financial rows for %s (%s, scan %s): %d on file, %d not in the panel" % (
+            ", ".join(fr["keys"]), fr["version"], fr["scan"], fr["rows"], fr["added"])) if fr.get("on_file") else
+            "financial rows for %s: none on file for scan %s; the panel's companies only" % (", ".join(fr["keys"]), fr["scan"]))
     for k, s in st["screens"].items():
         L.append("- %s: latest filing %s, quarters judged %d, positions %s, matched share %s, purchases counted %s, "
                  "inside the stock set %s%s" % (k, s["latest"], s["quarters"], s["positions"], s["matched_share"],

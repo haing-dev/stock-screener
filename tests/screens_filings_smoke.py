@@ -563,6 +563,60 @@ for bad in ("Alpha", "Delta", "AAA", "DDD", "rate", "pass", "0.05"):
     ok(bad not in txt, "status holds no company, rate or pass: " + bad)
 ok("Invented Capital Management LLC" in txt and "UNRESOLVED" in txt and "purchases counted 1" in txt, txt)
 print("whole run on a fake SEC: filers, filings, CUSIP look-ups through desks/ids.py, block, counts-only status: OK")
+
+# ---------------------------------------------------------------------------------- 7. filings-1.0.4: the financial rows
+from screens import base as BS                      # noqa: E402
+from screens import fin as FN                       # noqa: E402
+FN.DIR = os.path.join(W, "fin")
+os.makedirs(FN.DIR)
+_pil = [m for m in R.SCREENS if m.KEY in FN.KEYS][0]
+PN.load = lambda s_: {"d": "2025-10-15", "companies": {"11": {"tk": "AAA", "nm": "Alpha Inc", "sic": "3674"}}}   # 44 not in it
+write_json(os.path.join(FL.OUT, "marks.json.gz"), {"v_zla": MARKS, "v_pil": MARKS})
+write_json(os.path.join(FL.OUT, "v_pil.json.gz"), OUT)
+json.dump({"investors": {"z": {"investor": "Invented", "screens": ["v_zla", "v_pil"], "filers": [{"name": "Invented Capital Management"}]}}},
+          open(cfgp, "w"))
+K2 = ["v_zla", "v_pil"]
+with redirect_stdout(io.StringIO()):
+    ra, sa = FL.run(Net(pages), post, "2025-10-20", 60, keys=K2)            # no file of the financial rows on disk
+write_json(os.path.join(FN.DIR, "2025-10-15.json.gz"), {"v": FN.VERSION, "d": "2025-10-15", "field": FN.field_of(_pil.ranges),
+           "companies": {"44": {"tk": "DDD", "nm": "Delta Bank", "sic": "6022", "sym": "DDD", "px": 50.0, "mc": 2e10, "adv": 9e6,
+                                "dd": -0.1}, "11": {"tk": "DUP", "nm": "Dup", "sic": "6022"}}})
+with redirect_stdout(io.StringIO()):
+    rb, sb = FL.run(Net(pages), post, "2025-10-20", 60, keys=K2)
+dz = lambda r: json.dumps(r["v_zla"], sort_keys=True)               # noqa: E731
+ok(dz(ra) == dz(rb), "the block of another screen is byte-identical with and without the financial rows")
+ok(ra["v_pil"]["book"]["panel_share"] == round(800 / 930, 4) and rb["v_pil"]["book"]["panel_share"] == round(900 / 930, 4),
+   "v_pil counts the holding of a financial-row company (%s -> %s)" % (ra["v_pil"]["book"]["panel_share"], rb["v_pil"]["book"]["panel_share"]))
+_h44 = [x for x in rb["v_pil"]["holdings"]["rows"] if x["c"] == "44"][0]
+_h11 = [x for x in rb["v_pil"]["holdings"]["rows"] if x["c"] == "11"][0]
+ok(_h44["n"] == "Delta Bank" and _h44["sector"] == BS.sector_of("6022") and _h44["sector"] is not None,
+   "the financial-row company's identity in v_pil's block: %s" % _h44)
+ok(_h11["n"] == "Alpha Inc" and _h11["t"] == "AAA" and _h11["sector"] == BS.sector_of("3674"), "the panel's record wins: %s" % _h11)
+ok([x for x in ra["v_pil"]["holdings"]["rows"] if x["c"] == "44"][0]["sector"] is None, "without the file: no identity from the rows")
+ok(rb["v_zla"]["book"]["panel_share"] == round(800 / 930, 4), "the other screen keeps the panel alone")
+try:                                                # the code before this round (filings-1.0.3) on the same inputs
+    _old = subprocess.run(["git", "-C", ROOT, "show", "0176abdd:screens/filings.py"], capture_output=True, text=True, check=True).stdout
+except Exception:  # noqa: BLE001
+    _old = None
+if _old:
+    _po = os.path.join(W, "filings_103.py")
+    open(_po, "w").write(_old)
+    _so = importlib.util.spec_from_file_location("screens.filings_103", _po)
+    FO = importlib.util.module_from_spec(_so)
+    _so.loader.exec_module(FO)
+    FO.OUT, FO.CACHE, FO.FILERS_FILE = FL.OUT, os.path.join(W, "cache_103"), FL.FILERS_FILE
+    with redirect_stdout(io.StringIO()):
+        ro, _sto = FO.run(Net(pages), post, "2025-10-20", 60, keys=K2)       # the file of the rows is on disk: 1.0.3 ignores it
+    ok(dz(ro) == dz(rb) and json.dumps(ro["v_pil"], sort_keys=True) == json.dumps(ra["v_pil"], sort_keys=True),
+       "filings-1.0.3 on the same inputs: v_zla's block equal to this version's with the rows; v_pil's equal without them")
+ta, tb = "\n".join(FL.status_lines(sa)), "\n".join(FL.status_lines(sb))
+ok("financial rows for v_pil: none on file for scan 2025-10-15; the panel's companies only" in ta, ta[-400:])
+ok("financial rows for v_pil (%s, scan 2025-10-15): 2 on file, 1 not in the panel" % FN.VERSION in tb and "Delta" not in tb, tb[-400:])
+with redirect_stdout(io.StringIO()):
+    rz, sz = FL.run(Net(pages), post, "2025-10-20", 60, keys=["v_zla"])      # v_pil not built: the file is not even read
+ok(dz(rz) == dz(ra) and "financial rows" not in "\n".join(FL.status_lines(sz)) and sz["fin"]["keys"] == [], "v_zla alone: no line")
+ok(sorted(os.listdir(FN.DIR)) == ["2025-10-15.json.gz"], "the 13F step writes no file of the financial rows")
+print("financial rows reach v_pil's block only; the other blocks byte-identical: OK")
 print("SCREENS FILINGS SMOKE OK (%d checks)" % N[0])
 
 MUTANTS = [
@@ -698,6 +752,19 @@ MUTANTS = [
      '    if table is None:\n        table = []\n    cov["rows"] = table'),
     ('                            "purchases": (blk["catch"] or {}).get("purchases"), "inside": (blk["catch"] or {}).get("inside"),',
      '                            "purchases": (blk["catch"] or {}).get("passed"), "inside": (blk["catch"] or {}).get("inside"),'),
+    # filings-1.0.4: the financial rows of v_pil, for its block only
+    ('                                      info_fin if k in fin.KEYS else info, lambda cu: tick.get(cu, ""), cov, dropped)',
+     '                                      info_fin, lambda cu: tick.get(cu, ""), cov, dropped)'),                 # rows reach every block
+    ('                                      info_fin if k in fin.KEYS else info, lambda cu: tick.get(cu, ""), cov, dropped)',
+     '                                      info, lambda cu: tick.get(cu, ""), cov, dropped)'),                     # rows never used
+    ('    info_fin = dict({str(c): {"t": v.get("tk"), "n": v.get("nm"), "sector": base.sector_of(v.get("sic"))}\n'
+     '                     for c, v in (finrows or {}).items()}, **info)',
+     '    info_fin = dict(info, **{str(c): {"t": v.get("tk"), "n": v.get("nm"), "sector": base.sector_of(v.get("sic"))}\n'
+     '                     for c, v in (finrows or {}).items()})'),                                             # the rows win
+    ('    finrows = fin.on_file(fscan) if', '    finrows = fin.on_file(scans[0] if scans else None) if'),          # another day's file
+    ('    if fr.get("keys"):', '    if fr.get("rows"):'),                                                       # status line kept
+    ('            ", ".join(fr["keys"]), fr["version"], fr["scan"], fr["rows"], fr["added"])) if fr.get("on_file") else',
+     '            ", ".join(fr["keys"]), fr["version"], fr["scan"], fr["rows"], fr["rows"])) if fr.get("on_file") else'),
 ]
 
 
