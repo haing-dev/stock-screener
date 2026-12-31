@@ -1644,6 +1644,45 @@ give me list before execution / i want output to be an claude artifact"; the lis
       Einhorn: no screen. Eight screens run. The comparison with the filings, pooled over the seven investors with
       a screen: 53 new positions of 1% or more in seven quarters, 33 inside a stock set, 5 passed the investor's
       screen at the quarter-end before. Descriptive; nothing here promotes, changes or drops a screen.
+    - 2026-12-31 (l), PILECKI'S SCREEN SWITCHED ON (item 5; brief, design and both correction rounds:
+      `docs/research/equity/verified/BRIEF_V_PIL_PANEL_2026-12-31.md`). *The field*: health plans (SIC 6324) are out
+      of rule PIL; the hash of a says-and-does screen covers its field, so by spec section 10 the screen is
+      `v_pil` VERSION 3, frozen 2026-12-31, with the four criteria and sides of version 2 unchanged (ep +, bp +,
+      c04q -, p03 -); the hashes of versions 1 and 2 stay on record under "earlier"; no other screen's hash moved.
+      The words of item 5 "(hash in verified.json)" are read as the four criteria: said here as a departure in
+      form, not in substance. *The data*: the Triage panel leaves out the companies of its config's excluded
+      industries, but their SEC facts and price bars are in the Triage cache; `screens/fin.py` (fin-1.1.0) builds
+      their panel records for each scan day with the panel's own code (called), from the facts filed by that day
+      and the bars of that day: no request, the same floors, for `v_pil` only. LEAD'S RULING (2026-12-31, before
+      any list was read): only companies inside the screen's field are added; blank-check companies and other
+      vehicles of SIC 6700-6799 are not "financial companies" (four such companies, three of them blank-check
+      companies, had passed the floors in the first rehearsal; counts only were seen). Places are ranked inside ver's broad sector "Financials" by ver's own code, unchanged;
+      a missing figure fails. A guard stops the screen for a scan day when no row could be built or more than
+      max(5, 5%) of the candidates could not be read, so a list from a crippled set is never sealed. *The first
+      list* (item 6): `run.py` 1.4.0 gives a screen that is new to a ledger which already holds sealed lists its
+      first list at the next quarter-end; keys already in the ledger and a ledger without lists take the old path.
+      `v_pil` entered the live ledger today, before any list of 2026-12-31 was sealed: ITS FIRST LIST IS
+      2026-12-31, with the eight others. *Checks*: Opus builder; three independent Sonnet re-reads on snapshots
+      with planted defects (three, three and two: all found; no fault found in the builder's code; the lead's and
+      the readers' own planted faults showed test gaps, closed in two correction rounds: `screens_fin_smoke` 55 of
+      55 planted faults caught, holders 57 of 57, filings 77 of 77). `screens/ver.py` unchanged (sha256
+      12554130...), registry check 0 differences, nothing under desks/, triage/, qs/. Rehearsals 52931237940,
+      52932414014, 52933203320, 52938510498 (screens) and 52933899380, 52939521243, 52944621498 (feed): the eight
+      running screens equal to the live status of the same scan day by universe, eligible and pass; on a copy of
+      the real ledger their entries are identical with main's code and the new code. No return of the new screen
+      was printed or read by the lead, the builders or the readers; its replay is computed and shown as for the
+      earlier says-and-does screens and decided nothing. *Live*: merge 31e6049a started run 52947189691 (success):
+      scan 2026-11-30, `v_pil` universe 2,099, eligible 2,071, pass 30; 355 companies inside the field, 315 of
+      them added (banks and lending 209, brokers, exchanges and asset managers 40, insurance 66; the panel itself
+      holds 74 companies of these groups);
+      missing figure inside the field: profit yield 0, book to price 2, share count 27, from the high 0; could
+      not be read 0; the eight other screens unchanged by every count; cold build of 9 scan days 42 s.
+      *Descriptive blocks*: holders-0.2.1 and filings-1.0.4 know the added companies (773 companies in the holders
+      block, 67 from the financial rows). *Counting (P1)*: one try: 33. NINE SCREENS RUN. The artifact was
+      rebuilt from the live feed of 10:29 UTC (version 1798713025-7e30; `check.js` 7,248 checks, failed 0).
+      Open: test gaps of the descriptive blocks (two scan days with different rows; rows without a market value;
+      a third screen in the comparison test; the old-code comparison is skipped in a shallow clone); the full
+      test suite was not run (single smoke tests only).
 
 ## A23. Twelve strategies: the financials panel, the "Large and Discounted" recipe on LSEG estimates, the next investors; what the funds added in the quarter (2026-12-30; registered before any reading, pull, list or figure of this work)
 

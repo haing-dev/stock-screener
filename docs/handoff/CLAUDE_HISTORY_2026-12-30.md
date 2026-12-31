@@ -183,3 +183,76 @@ Kept word for word.
 9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
    yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
    `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
+
+
+## "Open now" as it stood on 2026-12-31 05:15 UTC (superseded 2026-12-31 10:45 UTC, when Pilecki's screen went live)
+
+1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail). Main
+   carries feed-1.0.3, holders-0.2.0 (each holding's FIFTH FIGURE = the part of the book added in the quarter, A23
+   item 4) and filings-1.0.3 (a filer whose SEC name holds "&" now resolves), merged 31 Dec WITH `[skip actions]`
+   (52aed351, 98f45947): the LIVE feed takes them up at its next scheduled run; until then the page's payload is the
+   one of rehearsal run 52904630729 (branch `screens-feed-dry`). Both re-read on snapshots with planted defects (all
+   found, no fault in the code). Test gaps left: a replay quarter without members and without a period end; other
+   HTML entities on a list page of the SEC's search; nothing checks the version step that makes the filer cache
+   resolve again. The full test suite was not run on 31 Dec (single smoke tests only). The page does not show the
+   filings block (A23 item 5); it stays in the feed.
+2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798693410-349e (2026-12-31 05:03 UTC), built to HER
+   DASHBOARD HOUSE RULES (private project doc, saved again 31 Dec; how each is applied:
+   `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3" to "Round 7"). FOUR TABS:
+   Summary (first; one row a company that passes at least one screen, ranked by the funds that hold it with HIGH
+   CONVICTION = 2% of a book or more, then by the funds adding; screen tags on each stock, filter tags in the strip),
+   Picks (every company that misses at most two rules, grouped; column groups Criteria and Top Funds fold; fund cells
+   read `20.0% (+5.0% Q3/26)`; no share on total or group rows), Criteria, Track Record (one table by calendar year;
+   2024 is empty: prices start 2024-12-31). The screens carry DESCRIPTIVE SHORT NAMES (her correction of 31 Dec: say
+   what the screen looks for, never the investor; `SHORT` in `screens/artifact/engine.js`: Compounders, Cash Cows,
+   Small Value, Quality Tech, Quality Growth, Moats, Deep Value, Good and Cheap, and for those not running Big
+   Discounts, Cheap Financials; a new screen needs an entry). TOP FUNDS = the 25 of `screens/data/top_filers.json`
+   IN RANK ORDER (A23 items 9 and 10 i): job `eq_top_v1` (module `tools/equity/wrds/eq_top.py` 1.0.0, seal-exempt
+   `top_funds`) ranked 2,525 filers by the four-year return of their 20 largest holdings; the first 50 were classed;
+   left out among the first 28: one venture firm, one private-equity firm, one index-fund house (a judgement call,
+   named to her); two crossover biotech investors kept though doubtful; one of the 25 has an empty 13F since August
+   2026 and so no column. Only part of the classing rests on a firm's own words (marked in the note): the sub-agent's
+   web search gave titles only. PRIVATE NOTE with every figure and reason: project doc
+   `claude/top_funds_ranking_2026-12-31.md` (sandbox copy `/home/claude/rev_private/a23/`); its DRIVE COPY IS DUE
+   (the bridge was down at 05:05 UTC): `G:\My Drive\Screener project\Top funds ranking\`.
+   HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` -> `python3 screens/feed_open.py F
+   /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3 screens/artifact/build.py OUT.json DIR --funds
+   /home/claude/newsys/feed_private/funds_perf_top25.json` (PRIVATE: key, rank, r4 of the 25; every investor of the
+   feed must be in it; if the sandbox is wiped rebuild it from the private note: the 25 in order with the column "20
+   largest") -> `node screens/artifact/check.js DIR` must end "failed 0" (also without DIR) -> a look in the viewer (for
+   the track record a look-only build with `v_zla`'s replay figures replaced: the lead does not read them) ->
+   list_files, then publish_files with slug and base_version (payload.json; index.html, app.js, style.css when the
+   page code changed). The hand-over reply follows the rules' section 9. STILL TO BUILD: the scheduled refresh (a
+   fresh session has no private key: it passes its own public key to `screens_feed_dry.yml` as input `feed_key`).
+   Awaiting her word on the choices of the earlier hand-overs and of 31 Dec (the index-fund house left out; the two
+   crossover biotech investors kept; the fund with the empty 13F kept in the list; the screens' names).
+3. WRDS MODULES: `eq_top.py` 1.0.0 is ON THE PC since 2026-12-31 04:07 UTC (`runner\lib`, read back, sha256
+   6680bb98...3673); job `eq_top_v1` ran 04:12 UTC (`runner\results\eq_top_v1.txt`; private). Also: `eq_reva` 1.0.2 merged (144c4e04) and ON THE PC since 2026-12-30 16:33 UTC (`runner\lib\eq_reva.py`
+   read back, sha256 205911c4...8f58). A run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
+4. READING ROUND 3: done (Bloomstran -> `v_blo`, Greenblatt -> `v_grb`, Einhorn no screen); the private tables are in
+   the project doc and, since 2026-12-30 16:33 UTC, in `G:\My Drive\Screener project\Investor verified criteria`.
+5. A23 = TWELVE STRATEGIES (eight run). DONE EARLY on 31 Dec at her word: the top 25 funds (a0) and what each fund
+   added (a). NIGHT 1 = trig_015VbPxEibcWsh9MjhXq9ib3, 2026-12-31 08:00 UTC (its own text names Pilecki only; THIS
+   LIST IS THE SCOPE): (b) Pilecki's financials panel (A22 item 5); (c) the LSEG request file for `nyg` (A23 item
+   3: about 350 companies, four fields, dated 2026-12-31; proven formula forms in `LSEG_equity_probe2_2026-11-20.md`;
+   identifiers live on the PC only; C1 before it goes to her) into `G:\My Drive\Screener project\LSEG\
+   12_large_and_discounted` with a README; (d) with the bridge and her WRDS login: the Drive copy of item 2, a count
+   of the library by investor (A23 item 2 e), ONE record job under rule v4 (Spier, Begg, the new names) and the
+   purchase profiles of Baker and Davis (`eq_reva_pull_v2`). She was told on 30 Dec: night 1 about 2 to 2.5M tokens
+   (less now: about 1.2 to 1.6M), night 2 about 1.2 to 1.8M; a "stop" cancels either. NIGHT 2 =
+   trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and others only if
+   the record job admits them), verdicts, screens through `verx.py`, private tables to the project doc and her drive.
+   The PC side of `nyg` (reader job, marks sealed to the feed's key, the engine's hook) follows her first refresh.
+6. FIRST LISTS: all eight screens form their first paper list on 2026-12-31; a strategy switched on before those
+   lists are sealed (first days of January) joins them, else 2027-03-31 (A22 item 6). When the panel of 2026-12-31
+   is in: read `origin/screens-status:status.md` (formations 1 for each) and refresh the artifact. Rule 24.6 is then
+   in force: do not open `v_zla`'s record or replay lines.
+7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
+   own re-read (spec section 12). [`docs/handoff/CLAUDE_HISTORY_2026-12-30.md` item 6; notes under `newsys/timemachine/`]
+8. Usage: night of 30 Dec about 2.9M tokens by the agents' counters (told 2.5 to 3M). Run of 31 Dec (top funds and
+   additions; two Opus builders, four Sonnet readers): about 0.9 to 1.5M by the agents' counters, depending on how a
+   resumed agent is counted (told 1 to 1.4M).
+9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
+   yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
+   `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
