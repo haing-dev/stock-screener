@@ -1,4 +1,4 @@
-# Screens feed, as built (feed-1.0.2, filings-1.0.2, holders-0.1.2, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9)
+# Screens feed, as built (feed-1.0.3, filings-1.0.2, holders-0.2.0, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9; A23 items 4 and 10 iv)
 
 Correction rounds 1 and 2 (briefs `build_briefs/CORRECTIONS_1_2026-12-29.md`, `CORRECTIONS_2_2026-12-30.md`; checks
 `CHECK_FEED_1.0.0_2026-12-29.md`, `CHECK_FEED_1.0.1_2026-12-30.md`) are built in; the sections "Correction round 1" and
@@ -245,3 +245,34 @@ F12 (as built, the safe side): of two filers of one name, one is taken only when
 F9 (a limit, not changed): the holders block takes the newest book across the filers of one investor's list; this is
    right while they are his own entities (as listed today).
 F8 (not changed, the lead's ruling): a list is held only when EVERY member is in the held field or cannot be decided.
+
+
+## What each fund added in the quarter (feed-1.0.3, holders-0.2.0; A23 item 4, item 10 (iv); brief BRIEF_HOLDERS_ADDS_2026-12-31)
+1. For every investor of `top_filers.json`, beside its newest book the holders step reads the book of the quarter
+   before THAT BOOK'S OWN PERIOD (`filings.prev_period`), from the same merged books (same filers, same amendment
+   rule of `filings.books`; a quarter comes from the first filer of the list that filed for it). The step now lists
+   filings of the newest quarter due and the two quarters before it, so an investor whose newest book is one quarter
+   behind still gets its earlier quarter. The CUSIPs of the earlier book are looked up with those of the newest, so a
+   share class held only before joins its company.
+2. Each holding of `companies` has FIVE figures: `[investor index, weight, value, shares, added]`. `added` = weight x
+   (shares now - shares in the earlier book) / shares now, both books joined by company as `filings.holdings` joins
+   them (share classes and rows added up; never row by row); rounded to five places like the weight (never -0.0).
+   A company not in the earlier book (or held there with no shares) = its whole weight; a cut is negative; equal
+   shares = 0; a share ratio that `filings.is_split` marks = 0 and counted as split; no earlier book read for the
+   investor = null for each of its holdings (also null when the newest book shows no shares). A position sold out is
+   not in the block (only companies of the newest book are). Shares, not price: a figure says nothing of returns, so
+   the hold of rule 24.6 has nothing to act on here either.
+3. Each investor line gains `prev` (the earlier book's period end, or null) and `prev_filed` (its original's filing
+   day). `coverage.added` = {investors_with_prev, added, cut, unchanged, new, split, no_figure} (counts of holdings
+   of the block; `partial` is not affected). `limits` gains one sentence on what "added" is (shares, not price).
+4. Status (holders_status.md): per investor "earlier book P filed D" or "no earlier book"; one line "added in the
+   quarter: ..." with the counts. The feed passes the block on unchanged; its status gains the line "holders added
+   in the quarter: ..." (counts only) when the block carries `coverage.added`.
+5. The list of investors is read as it is (any number, any keys, with or without a screen); a name that does not
+   resolve stays an investor without a book. The page (`screens/artifact/engine.js`) already reads the fifth figure;
+   nothing under `screens/artifact/` changed.
+Tests: tests/screens_holders_smoke.py 69 checks, 41 of 41 planted faults (19 new: the sign of a cut, new = whole
+weight, no shares before = new, the split rule, split = 0 not null, the wrong earlier quarter twice, row by row,
+null against 0, times the weight, over shares now, -0.0, the counts three times, `prev` without a book, the reading
+range of a late book, the earlier CUSIPs not looked up, books not joined by company); tests/screens_feed_smoke.py
+110 checks, 50 of 50.

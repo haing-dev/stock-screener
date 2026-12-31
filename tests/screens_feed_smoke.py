@@ -196,7 +196,7 @@ def norm(p):
 # site_data is unchanged: released, the payload minus feed and filings is site_data itself
 pr = feed.build(copy.deepcopy(OUTS), copy.deepcopy(RECS), None, REL, SIC)
 ok(norm(pr) == norm(run.site_data(copy.deepcopy(OUTS), copy.deepcopy(RECS))), "payload = site_data + feed + filings")
-ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.2" and pr["feed"]["holds"][0]["released"] is True, "feed key")
+ok(pr["filings"] is None and pr["feed"]["version"] == "feed-1.0.3" and pr["feed"]["holds"][0]["released"] is True, "feed key")
 ok(set(pr) == set(run.site_data(OUTS, RECS)) | {"feed", "filings"}, "keys")
 ok(pr["feed"]["holds"][0]["values"] == {}, "released: nothing held")
 # nothing to hold (every period ends on or before the day): the same as site_data
@@ -368,6 +368,16 @@ for bad_ in ("Invented", "INVA", "INVB", "0.031", "0.05", "0.1", "3.1%", "9001",
     ok(bad_ not in st.replace(feed.VERSION, ""), "status holds no name, ticker or return: " + bad_)
 ok("filings block: 2 screens" in st and "passers 1" in st and "replay quarters 4 (held 1)" in st and K2 in st and "payload bytes: raw" in st, st[:400])
 ok("%s 5, " % OTHER in st and "v_zla 6" in st and "%d replay quarters held because their members cannot be read" % (len(run.SCREENS) - 1) in st, "status counts held values: " + [l for l in st.splitlines() if l.startswith("hold")][0])
+# the holders block is passed on as it is; its counts of what was added in the quarter reach the status (feed-1.0.3)
+_hb = {"investors": [{"period": "2026-09-30"}, {"period": None}], "companies": {"9001": [[0, 0.031, 31.0, 3.0, 0.01]]},
+       "coverage": {"added": {"investors_with_prev": 1, "added": 2, "cut": 3, "unchanged": 4, "new": 5, "split": 6, "no_figure": 7}}}
+_hs = "\n".join(feed.status_lines({"feed": {"version": feed.VERSION, "made": "x", "holds": []}, "screens": {}, "order": [], "filings": None,
+                                    "holders": _hb}, {"raw": 1, "gzip": 1, "sealed": {}}, []))
+ok("holders block: 2 investors (1 with a book), 1 companies" in _hs and "holders added in the quarter: investors with an earlier book 1; "
+   "holdings added 2, cut 3, unchanged 4, new 5, marked as split 6, without a figure 7" in _hs and "9001" not in _hs and "0.031" not in _hs, _hs)
+_hb["coverage"] = {}
+ok("holders added" not in "\n".join(feed.status_lines({"feed": {"version": feed.VERSION, "made": "x", "holds": []}, "screens": {}, "order": [],
+                                                       "filings": None, "holders": _hb}, {"raw": 1, "gzip": 1, "sealed": {}}, [])), "an older block: no line")
 write_json(os.path.join(run.OUT, "marks.json.gz"), {OTHER: {"2026-12-31": {"9001": [0, [], 1], "9002": [0, [], 2]}}})
 oud2 = os.path.join(tmp, "out2")
 os.environ["SCREENS_FEED_KEY_B64"] = base64.b64encode(U2).decode()
@@ -573,6 +583,9 @@ MUTANTS = [
     ('                if e is None or e > after:\n                    hold(q, "picks", sk)', '                if True:\n                    hold(q, "picks", sk)'),   # date ignored
     ('                    no_mem += 1', '                    pass'),                                            # count lost
     ('    key, nonce = AESGCM.generate_key(bit_length=256), os.urandom(12)', '    key, nonce = AESGCM.generate_key(bit_length=256), bytes(12)'),   # constant nonce
+    ('                         "investors_with_prev", "added", "cut", "unchanged", "new", "split", "no_figure")))',
+     '                         "investors_with_prev", "cut", "added", "unchanged", "new", "split", "no_figure")))'),   # holders' counts swapped
+    ('        if isinstance(ac, dict):', '        if True:'),                                                     # an older block
 ]
 
 

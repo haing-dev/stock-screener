@@ -29,7 +29,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-VERSION = "feed-1.0.2"
+VERSION = "feed-1.0.3"
 MIN_BITS = 3072                                 # a public key under this size is refused (standing or extra)
 ALG = "RSA-OAEP-256+A256GCM+gzip"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -345,6 +345,11 @@ def status_lines(payload, sizes, kids):
     if hb:
         L.append("holders block: %d investors (%d with a book), %d companies" % (
             len(hb.get("investors") or []), sum(1 for i in hb.get("investors") or [] if i.get("period")), len(hb.get("companies") or {})))
+        ac = (hb.get("coverage") or {}).get("added")          # holders-0.2.0: the fifth figure of a holding (A23 item 4)
+        if isinstance(ac, dict):
+            L.append("holders added in the quarter: investors with an earlier book %d; holdings added %d, cut %d, unchanged %d, "
+                     "new %d, marked as split %d, without a figure %d" % tuple(int(ac.get(k) or 0) for k in (
+                         "investors_with_prev", "added", "cut", "unchanged", "new", "split", "no_figure")))
     L.append("payload bytes: raw %d, gzip %d, sealed %s" % (sizes["raw"], sizes["gzip"],
                                                             ", ".join("%s %d" % kv for kv in sizes["sealed"].items())))
     L.append("sealed to kids: " + ", ".join(kids))
