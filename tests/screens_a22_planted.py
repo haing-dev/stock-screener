@@ -59,7 +59,7 @@ F = [
      'if m.get("op_t") is None or m.get("nd") is None or not mc or mc + m["nd"] < 0 or mc + m["nd"] == 1e-300:', "ey: a sum of zero not missing"),
     (V, '"%s (%d)" % (fmt(c, v), round(100 * p))', '"%s (%d)" % (fmt(c, v), int(100 * p))', "cell: place truncated"),
     (V, 'fmt(c, v), round(100 * p), sec, "high"', 'fmt(c, v), round(100 * (1 - p)), sec, "high"', "sentence: place inverted"),
-    (R, 'live_from = live_from[:8] + "24"', 'live_from = live_from[:8] + "23"', "record cut-off day"),
+    (R, 'or live_from[:8] + "24"', 'or live_from[:8] + "23"', "record cut-off day"),
     (R, '1 for c in el if all(c.get(k) is not None', '1 for c in el if any(c.get(k) is not None', "status: any figure counted as every"),
     (R, 'for x in ver.SKIPPED + verx.SKIPPED]', 'for x in ver.SKIPPED]', "status: verx's skipped specs not shown"),
     (R, 'SCREENS = [kan] + ver.load() + verx.load()', 'SCREENS = [kan] + ver.load()', "new screens not run"),

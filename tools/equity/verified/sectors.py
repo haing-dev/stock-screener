@@ -19,7 +19,10 @@ RULES = {
                        [5045, 5045, "Technology distributors"], [5065, 5065, "Electronics distributors"]]},
     "PIL": {"mode": "focus", "label": "financial companies",
             "why": "He invests in financial companies only: banks, insurers, lenders, brokers and asset managers.",
-            "ranges": [[6000, 6411, "Banks, lenders, brokers and insurers"], [6710, 6726, "Financial holding companies"]]},
+            "ranges": [[6000, 6323, "Banks, lenders, brokers and insurers"], [6325, 6411, "Banks, lenders, brokers and insurers"],
+                       [6710, 6726, "Financial holding companies"]]},
+    # health plans (6324) left out on 2026-12-31 (V04_REGISTRATION A22 item 5; the note of 2026-12-23): the sector map
+    # of screens/ver.py classes them as health care, so they were never ranked inside the financial sector
     # Version 2 of the reading (2026-12-23). Each industry below is one he names as a business he does not buy, and
     # each is confirmed as an exclusion by the rule of spec section 6. Named and not listed: traditional asset managers
     # (the industry table has no such line) and "discretionary" products (not an industry).

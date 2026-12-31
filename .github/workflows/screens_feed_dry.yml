@@ -59,6 +59,16 @@ jobs:
           restore-keys: |
             tri-v1-
 
+      # the financial rows of v_pil (screens/fin.py), one file a scan day, fixed once built: a cache of its own
+      - name: Restore the financial rows' cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/fin
+          key: screens-fin-dry-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-fin-dry-v1-
+
       - name: Sealed record, read only (branch 'screens-record'; never pushed from here)
         run: git clone -q --depth 1 --branch screens-record "$REPO_URL" screens_record_ro || mkdir -p screens_record_ro
 
@@ -68,6 +78,23 @@ jobs:
           set -o pipefail
           echo "panel files: $(ls cache/tri/panel 2>/dev/null | wc -l), fact files: $(ls cache/bt/facts 2>/dev/null | wc -l)" | tee dry.log
           bash scripts/run_logged.sh python -m screens.run picks 2>&1 | tee -a dry.log
+
+      - name: Save the financial rows' cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/fin
+          key: screens-fin-dry-v1-${{ github.run_id }}
+
+      # build check of v_pil (A22 item 5): what a run would seal for the running screens, this branch's record() against
+      # main's, on two temporary copies of the ledger; yes / no only (tools/equity/verified/ledger_compare.py)
+      - name: Ledger comparison with main's record() (copies only; yes / no)
+        continue-on-error: true
+        shell: bash
+        run: |
+          git fetch -q --depth 1 origin main && git show FETCH_HEAD:screens/run.py > "$RUNNER_TEMP/run_main.py"
+          python tools/equity/verified/ledger_compare.py screens_record_ro "$RUNNER_TEMP/run_main.py" 2>&1 | grep -E "^(ledger compare|- )" | tee ledger_compare.log
 
       - name: Restore the 13F comparison's small cache
         uses: actions/cache/restore@v4
@@ -127,7 +154,7 @@ jobs:
       - name: Feed to branch 'screens-feed-dry' (ciphertext + counts only, one commit, force-pushed)
         run: |
           mkdir -p pub && cp feed_out/feed*.bin pub/
-          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; } > pub/status.md
+          { echo "rehearsal run ${{ github.run_id }}, commit ${{ github.sha }}, finished $(date -u '+%Y-%m-%d %H:%M UTC'), 13F step: ${{ steps.filings.outcome }}"; echo; cat feed_out/status.md; echo; cat cache/screens/out/filings_status.md 2>/dev/null || echo "no 13F status"; echo; cat cache/screens/out/holders_status.md 2>/dev/null || echo "no holders status (step: ${{ steps.holders.outcome }})"; echo; cat ledger_compare.log 2>/dev/null || echo "no ledger comparison"; } > pub/status.md
           cd pub
           git init -q -b screens-feed-dry
           git -c user.name=screens-bot -c user.email=screens-bot@users.noreply.github.com add -A

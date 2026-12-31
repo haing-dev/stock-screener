@@ -26,6 +26,7 @@ PATH_X = os.path.join(ROOT, "screens", "data", "verified_x.json")
 FROZEN = "2026-12-23"      # the latest freeze; each screen carries its own date
 LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
 V1, V2, V3 = "2026-12-22", "2026-12-23", "2026-12-30"      # V3: reading round 3 (A22)
+V4 = "2026-12-31"      # v_pil version 3: health plans (SIC 6324) out of its field (A22 item 5)
 FROZEN_X = V3
 # key, version, frozen, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
@@ -42,9 +43,10 @@ SCREENS = [
       ("dopm", "+", "B"), ("c04q", "-", "B"), ("c01", "-", "B"), ("size", "+", "B")], None, None),
     ("v_hoh", 1, V2, "Chris Hohn", "TCI", LIVE,
      [("roc", "+", "B"), ("s01", "-", "B"), ("size", "+", "B")], "HOH", None),
-    ("v_pil", 2, V2, "Derek Pilecki", "Gator Capital", False,
-     [("ep", "+", "B"), ("bp", "+", "A"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL",
-     "financial companies only, and the public data set holds few banks and insurers"),
+    # version 3 (2026-12-31, A22 item 5): the criteria of version 2 unchanged; its field leaves out health plans (SIC
+    # 6324); it runs on the panel plus the financial companies of screens/fin.py
+    ("v_pil", 3, V4, "Derek Pilecki", "Gator Capital", LIVE,
+     [("ep", "+", "B"), ("bp", "+", "A"), ("c04q", "-", "A"), ("p03", "-", "A")], "PIL", None),
 ]
 # reading round 3 (A22 items 2-3): three verified criteria of kind explicit or direct with a public form each; the
 # forms roe, lev and sp are in screens/verx.py (VERIFIED_CRITERIA_SPEC_v1.md section 10a)
@@ -74,6 +76,13 @@ EARLIER = {
               "criteria": [["ep", "+"], ["c04q", "-"], ["p03", "-"]],
               "change": "cheap on book value added: he names the figure in his letters, shown in his purchases"},
 }
+# a third version names both earlier ones, oldest first (A22 item 5: v_pil's field without health plans)
+EARLIER_MORE = {
+    "v_pil": [{"v": 2, "frozen": V2, "sha": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac",
+               "criteria": [["ep", "+"], ["bp", "+"], ["c04q", "-"], ["p03", "-"]],
+               "change": "health plans (SIC 6324) left out of his field, which the sector map classes as health care; "
+                         "the criteria unchanged"}],
+}
 
 
 def build(table=None, frozen_all=FROZEN, note=None):
@@ -89,7 +98,7 @@ def build(table=None, frozen_all=FROZEN, note=None):
         if why:
             s["not_live"] = why
         if key in EARLIER:
-            s["earlier"] = [EARLIER[key]]
+            s["earlier"] = [EARLIER[key]] + EARLIER_MORE.get(key, [])
         s["sha"] = ver.spec_hash(s)
         out["screens"].append(s)
     return out

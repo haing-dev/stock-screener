@@ -18,7 +18,12 @@ holders-0.2.0 (A23 item 4, item 10 iv; brief BRIEF_HOLDERS_ADDS_2026-12-31): bes
 quarter before THAT BOOK'S OWN PERIOD (same filers, same amendment rule) is read, and each holding of `companies`
 gains a fifth figure, `added` = weight x (shares now - shares in the earlier book) / shares now, compared company by
 company (the joining of share classes and rows of filings.holdings); a company not in the earlier book = its whole
-weight; a cut is negative; a share ratio that filings.is_split marks = 0 (counted); no earlier book = null."""
+weight; a cut is negative; a share ratio that filings.is_split marks = 0 (counted); no earlier book = null.
+
+holders-0.2.1 (v_pil correction round 2, 2026-12-31): the companies known are the newest panel's PLUS the financial rows
+that screens/fin.py kept for that panel's scan day (read only: fin.on_file, never built here), so a bank or insurer
+picked by v_pil shows its holders too; the panel's own companies are unchanged. Without such a file the block holds the
+panel's companies alone and the status says so."""
 import json
 import os
 import sys
@@ -28,8 +33,9 @@ from datetime import date, timedelta
 from qs.backtest_support import read_json, write_json
 
 from . import filings as F
+from . import fin
 
-VERSION = "holders-0.2.0"
+VERSION = "holders-0.2.1"
 FILERS_FILE = os.path.join(F.DATA, "top_filers.json")
 LIMITS = ["A 13F lists long positions in US-listed shares at the quarter's end; it is filed up to 45 days later.",
           "Cash, bonds, short positions, options and most shares listed abroad are not in it.",
@@ -182,12 +188,18 @@ def run(net, figi_post, today, budget_s=480):
     scans = PN.months()
     pan = PN.load(scans[-1]) if scans else {}
     info = {str(c) for c in ((pan or {}).get("companies") or {})}
+    fscan = (pan or {}).get("d")
+    frows = fin.on_file(fscan)                           # read only; None when no file of this scan is on disk
+    fadd = {str(c) for c in (frows or {})} - info        # the panel's record wins: only companies it does not hold
+    info |= fadd
     # due counted as in the filings block: the CUSIPs of the books read that are still due after this run's look-ups
     cov = {"cusips": len(cusips), "matched": len(cmap), "due": sum(1 for cu in cusips if cache.due(cu, today)), "stop": why,
            "budget_ended": stopped, "tickers": treach,
            "unread": sum(f["unread"] for _m, fr in per_inv.values() for f in fr)}
     blk = assemble(cfg, per_inv, cmap, info, today, cov, dropped)
-    st = dict(cov, block=blk)
+    st = dict(cov, block=blk, fin={"version": fin.VERSION, "scan": fscan, "on_file": frows is not None,
+                                   "rows": len(frows or {}), "added": len(fadd),
+                                   "in_block": sum(1 for c in blk["companies"] if c in fadd)})
     return blk, st
 
 
@@ -217,6 +229,13 @@ def status_lines(st):
              "marked as split %d, without a figure %d" % tuple(ac.get(k, 0) for k in ("investors_with_prev",) + ADD_KINDS))
     L.append("investors with a book %d of %d; companies of the panel held by at least one %d" % (
         sum(1 for i in b["investors"] if i["period"]), len(b["investors"]), len(b["companies"])))
+    fr = st.get("fin") or {}
+    if fr.get("on_file"):
+        L.append("financial rows of %s (%s, scan %s): %d on file, %d not in the panel; companies of the block from them %d" % (
+            ", ".join(fin.KEYS), fr["version"], fr["scan"], fr["rows"], fr["added"], fr["in_block"]))
+    else:
+        L.append("financial rows of %s: none on file for scan %s; the block holds the panel's companies only" % (
+            ", ".join(fin.KEYS), fr.get("scan")))
     return L
 
 

@@ -19,7 +19,9 @@ os.environ["Y10"] = "0.02"
 from qs.extract import CompanyData          # noqa: E402
 from qs.pit import facts_as_of              # noqa: E402
 from qs.portal import Sealer                # noqa: E402
-from screens import kan, run, site, ver, verx     # noqa: E402
+from screens import fin, kan, run, site, ver, verx     # noqa: E402
+
+fin.DIR = tempfile.mkdtemp()                 # the financial rows of v_pil (screens/fin.py): never the real cache here
 
 SAMPLES = os.path.join(ROOT, "tests", "real_samples")
 SIC = {"msft": 7372, "aapl": 3571, "ma": 7389, "mco": 7320, "spgi": 7320, "fico": 7372, "adp": 7374, "cost": 5399,
@@ -287,7 +289,8 @@ PIN_SPEC = {
              "v_zla": "64cb0f5c1200cd09e185d88efa0069c14c6eeba79c9fd9fbfd955cac61dd462a",
              "v_kan": "ffceda220b5c0863053f04555216730a60514cdebe9d5796147ee37195bc4f5a",
              "v_hoh": "4955c0af980760b493523ff59a7c322c786944dce7066394900fa73ea323c490",
-             "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
+             # 2026-12-31 (A22 item 5): v_pil version 3, its field without health plans (SIC 6324), criteria unchanged
+             "v_pil": "1e80c9419ba0bfe7e19676047cbb5bd5a07f1042a66f97a8074561d4460edc05"
             }
 # 2026-12-30, reading round 3 (A22 items 2-3): two new screens, version 1, in screens/data/verified_x.json (screens/verx.py)
 PIN_SPEC_X = {
@@ -300,6 +303,9 @@ PIN_V1 = {
              "v_kan": "2c986cd373b522f23ebf7c466fbc6837fcc7d432ad02f389b3d93630f22853a3",
              "v_pil": "f91df4ad7b482c5e4dd0c735265a30776ad2fa49f0f12eb95c47558a2a9aabba"
             }
+PIN_V2 = {                                                  # a third version keeps the second's hash on record
+             "v_pil": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
+            }
 PIN_CODE = {
              "screens/ver.py": "12554130cccc510469f370ba31924c9153cf3ae7678717c372a8070a998849e4",
              # verx-live-1.0.0 (2026-12-30, A22): the forms roe, lev and sp (spec 10a) beside the pinned ver.py
@@ -310,7 +316,17 @@ PIN_CODE = {
 assert {x["key"]: x["sha"] for x in SPEC["screens"]} == PIN_SPEC
 assert {x["key"]: x["sha"] for x in SPECX["screens"]} == PIN_SPEC_X
 for x in SPEC["screens"]:                                  # a second version names the first: its hash, date and criteria
-    if x["key"] in PIN_V1:
+    if x["key"] in PIN_V2:                                 # a third version (v_pil): the second's hash, date, criteria, field
+        e1, e2 = x["earlier"]
+        assert x["v"] == 3 and e1["v"] == 1 and e2["v"] == 2 and e1["sha"] == PIN_V1[x["key"]] and e2["sha"] == PIN_V2[x["key"]]
+        assert e2["frozen"] == "2026-12-23" and e1["frozen"] == "2026-12-22" and x["frozen"] == "2026-12-31" and e2["change"]
+        assert e2["criteria"] == x["criteria"] == [["ep", "+"], ["bp", "+"], ["c04q", "-"], ["p03", "-"]]   # criteria frozen
+        _old = dict(x["sector"], ranges=[[6000, 6411, ""], [6710, 6726, ""]])          # version 2's field, health plans in
+        assert ver.spec_hash(dict(x, v=2, sector=_old)) == e2["sha"] and ver.spec_hash(dict(x, v=1, criteria=e1["criteria"],
+                                                                                            sector=_old)) == e1["sha"]
+        assert [r[:2] for r in x["sector"]["ranges"]] == [[6000, 6323], [6325, 6411], [6710, 6726]] and x["live"]
+        assert "Third version" in CRITJ["screens"][x["key"]]["labels"][2] and CRITJ["screens"][x["key"]]["frozen"] == x["frozen"]
+    elif x["key"] in PIN_V1:
         e1 = x["earlier"][0]
         assert x["v"] == 2 and e1["v"] == 1 and e1["sha"] == PIN_V1[x["key"]] and e1["frozen"] == "2026-12-22"
         assert ver.spec_hash(dict(x, v=1, criteria=e1["criteria"])) == e1["sha"]       # the first version's hash still follows
@@ -351,7 +367,7 @@ assert [g.KEY for g in got] == ["v_rob"] and len(ver.SKIPPED) == 1 and ver.SKIPP
 ver.load()
 assert ver.SKIPPED == []
 live_keys = [x["key"] for x in SPEC["screens"] if x["live"]]
-assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys + ["v_blo", "v_grb"] and not SPEC["screens"][5]["live"]     # Pilecki: no public data
+assert [m.KEY for m in run.SCREENS] == ["kan"] + live_keys + ["v_blo", "v_grb"] and SPEC["screens"][5]["live"]     # Pilecki: on (A22 item 5)
 bad = dict(SPEC["screens"][0], criteria=SPEC["screens"][0]["criteria"][:-1])
 try:
     ver.Screen(bad)
@@ -627,7 +643,10 @@ for sc, sx in zip(escs, xscs):
 ver.MIN_SECTOR = _ms
 assert len(erows) == 152 and len(elists) == 6 and sum(1 for l in elists for x in l[2] if x[1]) > 0
 assert hashlib.sha256(json.dumps(efigs, sort_keys=True, default=repr).encode()).hexdigest() == PIN_EQUIV[0], "an existing figure changed"
-assert hashlib.sha256(json.dumps([l[:3] for l in elists], sort_keys=True).encode()).hexdigest() == PIN_EQUIV[1], "an existing list changed"
+# 2026-12-31: v_pil version 3 changes only its hash here (every test row is SIC 7372, outside its field in versions 2
+# and 3): with version 2's hash in its place the digest of the six lists is the one pinned on 2026-12-30
+_el = [[l[0], PIN_V2.get(l[0], l[1]), l[2]] for l in elists]
+assert hashlib.sha256(json.dumps(_el, sort_keys=True).encode()).hexdigest() == PIN_EQUIV[1], "an existing list changed"
 assert xfigs == efigs and xlists == elists, "verx.Screen differs from ver.Screen on a screen of ver's forms"
 # (d) the three new forms on real filings: roe = net income (12 months) / equity, lev = net debt / total assets,
 # sp = sales (12 months) / (market value + net debt); total assets as filed at the latest balance sheet
@@ -786,7 +805,7 @@ for k, (inv, firm, crit) in REG.items():
         raise AssertionError("ver.Screen must not take a measure it has no form for")
     except ValueError:
         pass
-assert CRITJ["order"][-3:] == ["v_blo", "v_grb", "v_pil"] and [m.KEY for m in run.SCREENS][-2:] == ["v_blo", "v_grb"]
+assert CRITJ["order"][-3:] == ["v_pil", "v_blo", "v_grb"] and [m.KEY for m in run.SCREENS][-2:] == ["v_blo", "v_grb"]
 assert [g.KEY for g in verx.load()] == ["v_blo", "v_grb"] and verx.SKIPPED == []
 assert [r["title"] for r in CRITJ["screens"]["v_blo"]["rules"]][2:5] == ["Cheap on sales", "Earns well on its equity",
                                                                           "Less debt against its assets"]

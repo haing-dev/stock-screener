@@ -1,4 +1,4 @@
-"""Smoke test of screens/holders.py (holders-0.2.0) on invented books: the newest book is taken, the first filer of a
+"""Smoke test of screens/holders.py (holders-0.2.1) on invented books: the newest book is taken, the first filer of a
 list wins a quarter, weights are those of screens/filings.holdings, only companies of the panel are listed, an
 investor without a book stays in the list, the status names no company; the fifth figure of a holding, what the fund
 added in the quarter (A23 item 4, item 10 iv): new, added, cut, unchanged, a split, two share classes, no earlier
@@ -309,7 +309,7 @@ h1 = {r[0]: r for r in blk2["companies"]["101"]}
 ok(h1[2][1] == 1.0 and h1[2][4] == round(2 / 6, 5), "one quarter behind, a share class held only before joins its company: %s" % h1)
 ok(blk2["coverage"]["cusips"] == 4 and blk2["coverage"]["added"]["investors_with_prev"] == 3, blk2["coverage"])
 t2b = "\n".join(H.status_lines(st2b))
-ok("One Corp" not in t2b and "0.2" not in t2b.replace("0.2.0", "") and "added in the quarter: investors with an earlier book 3" in t2b, t2b)
+ok("One Corp" not in t2b and "0.2" not in t2b.replace(H.VERSION, "") and "added in the quarter: investors with an earlier book 3" in t2b, t2b)
 # a filer change between the two quarters: the first filer of the list filed only the newest quarter, the second the
 # quarter before; the earlier book comes from the second
 pg3 = dict(pg2)
@@ -333,6 +333,45 @@ ok(i3["period"] == "2026-09-30" and i3["filed"] == "2026-11-12" and i3["prev"] =
    "a filer change: the earlier quarter from the second filer: %s" % [(k, i3[k]) for k in ("period", "filed", "prev", "prev_filed")])
 ok(blk3s["companies"]["103"] == [[0, 1.0, 200.0, 200.0, 0.25]] and blk3s["coverage"]["added"]["added"] == 1, blk3s["companies"])
 H.FILERS_FILE = os.path.join(W, "tf.json")
+# holders-0.2.1: the financial rows of v_pil kept for the panel's scan day join the companies known (read only)
+from screens import fin as FN                        # noqa: E402
+from screens import run as RN                        # noqa: E402
+FN.DIR = os.path.join(W, "fin")
+os.makedirs(FN.DIR)
+_pil = [m for m in RN.SCREENS if m.KEY in FN.KEYS][0]
+_frec = {"tk": "THR", "nm": "Three Inc", "sic": "6022", "sym": "THR", "px": 50.0, "mc": 2e10, "adv": 9e6, "dd": -0.1}
+PN.load = lambda s_: {"d": "2026-11-28", "companies": {"101": {}, "105": {}}}      # 103 is not in the panel now
+F.CACHE = os.path.join(W, "cache_fin")
+with redirect_stdout(io.StringIO()):
+    blkn, stn = H.run(Net(pages), post, "2026-12-30", 60)                # no file on disk
+tn = "\n".join(H.status_lines(stn))
+ok("103" not in blkn["companies"] and blkn["companies"]["101"] == blk["companies"]["101"], "without the file: the panel alone")
+ok("financial rows of v_pil: none on file for scan 2026-11-28; the block holds the panel's companies only" in tn, tn[-300:])
+write_json(os.path.join(FN.DIR, "2026-11-28.json.gz"), {"v": FN.VERSION, "d": "2026-11-28", "field": FN.field_of(_pil.ranges),
+                                                         "companies": {"103": _frec, "101": dict(_frec, tk="DUP")}, "cand": {}})
+with redirect_stdout(io.StringIO()):
+    blkf, stf = H.run(Net(pages), post, "2026-12-30", 60)
+tf = "\n".join(H.status_lines(stf))
+ok(blkf["companies"]["103"] == blk["companies"]["103"] and blkf["companies"]["103"][1][4] == 0.4,
+   "a financial-row company held by two funds: its weights and the added figure (%s)" % blkf["companies"]["103"])
+ok(blkf["companies"]["101"] == blk["companies"]["101"], "a panel company's row is unchanged")
+ok(stf["fin"]["rows"] == 2 and stf["fin"]["added"] == 1 and stf["fin"]["in_block"] == 1 and
+   "financial rows of v_pil (%s, scan 2026-11-28): 2 on file, 1 not in the panel; companies of the block from them 1" % FN.VERSION in tf, tf[-300:])
+ok("Three" not in tf and "THR" not in tf and "103" not in tf, "the status names no company")
+for bad in ({"v": "fin-0.0.0"}, {"d": "2026-10-30"}, {"field": [[6000, 6799]]}):        # another version, day or field
+    write_json(os.path.join(FN.DIR, "2026-11-28.json.gz"), dict({"v": FN.VERSION, "d": "2026-11-28", "field": FN.field_of(_pil.ranges),
+                                                                 "companies": {"103": _frec}}, **bad))
+    with redirect_stdout(io.StringIO()):
+        blkx, _stx = H.run(Net(pages), post, "2026-12-30", 60)
+    ok("103" not in blkx["companies"] and not _stx["fin"]["on_file"], "a file of another %s is not read" % list(bad))
+write_json(os.path.join(FN.DIR, "2026-11-28.json.gz"), {"v": FN.VERSION, "d": "2026-11-28", "field": FN.field_of(_pil.ranges),
+                                                         "companies": {}})
+with redirect_stdout(io.StringIO()):
+    _b0, _st0 = H.run(Net(pages), post, "2026-12-30", 60)                # a file on record with no row: said as such
+ok(_st0["fin"]["on_file"] and "0 on file, 0 not in the panel; companies of the block from them 0" in "\n".join(H.status_lines(_st0)),
+   "an empty file on record is not 'none on file'")
+ok(sorted(os.listdir(FN.DIR)) == ["2026-11-28.json.gz"], "the holders step writes no file of the financial rows")
+PN.load = lambda s_: {"companies": {"101": {}, "103": {}, "105": {}}}
 del pages[I.TICKERS_URL]
 F.CACHE = os.path.join(W, "cache2")
 with redirect_stdout(io.StringIO()):
@@ -412,6 +451,12 @@ MUTANTS = [
      '                if not merged or p >= max(merged):\n                    merged.setdefault(p, b)'),
     ('                merged.setdefault(p, b)',
      '                if not merged or p > max(merged):\n                    merged.setdefault(p, b)'),
+    # holders-0.2.1: the financial rows of v_pil join the companies known
+    ('    info |= fadd\n', ''),                                                                            # rows not used
+    ('    frows = fin.on_file(fscan)', '    frows = fin.on_file(scans[0] if scans else None)'),                # another day's file
+    ('    fadd = {str(c) for c in (frows or {})} - info', '    fadd = {str(c) for c in (frows or {})}'),          # panel counted as added
+    ('"in_block": sum(1 for c in blk["companies"] if c in fadd)})', '"in_block": len(blk["companies"])})'),  # block count
+    ('    if fr.get("on_file"):', '    if fr.get("rows"):'),                                                 # status: on file
 ]
 
 

@@ -456,11 +456,11 @@
   },
   {
    "key": "v_pil",
-   "v": 2,
-   "frozen": "2026-12-23",
+   "v": 3,
+   "frozen": "2026-12-31",
    "investor": "Derek Pilecki",
    "firm": "Gator Capital",
-   "live": false,
+   "live": true,
    "criteria": [
     [
      "ep",
@@ -492,6 +492,11 @@
     "ranges": [
      [
       6000,
+      6323,
+      "Banks, lenders, brokers and insurers"
+     ],
+     [
+      6325,
       6411,
       "Banks, lenders, brokers and insurers"
      ],
@@ -502,7 +507,6 @@
      ]
     ]
    },
-   "not_live": "financial companies only, and the public data set holds few banks and insurers",
    "earlier": [
     {
      "v": 1,
@@ -523,9 +527,33 @@
       ]
      ],
      "change": "cheap on book value added: he names the figure in his letters, shown in his purchases"
+    },
+    {
+     "v": 2,
+     "frozen": "2026-12-23",
+     "sha": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac",
+     "criteria": [
+      [
+       "ep",
+       "+"
+      ],
+      [
+       "bp",
+       "+"
+      ],
+      [
+       "c04q",
+       "-"
+      ],
+      [
+       "p03",
+       "-"
+      ]
+     ],
+     "change": "health plans (SIC 6324) left out of his field, which the sector map classes as health care; the criteria unchanged"
     }
    ],
-   "sha": "d6ebbf9f756eb6a8466132564b43bc4b663d3a237cdf81d2a2228b137b3562ac"
+   "sha": "1e80c9419ba0bfe7e19676047cbb5bd5a07f1042a66f97a8074561d4460edc05"
   }
  ]
 }

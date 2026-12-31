@@ -419,7 +419,7 @@ print("command: sealed to the standing key and to SCREENS_FEED_KEY_B64, refuses 
 
 # ---------------------------------------------------------------------------------- 5. run.py: only the sub-command
 src = open(os.path.join(ROOT, "screens", "run.py"), encoding="utf-8").read()
-ok(run.VERSION == "screens-1.3.0" and 'if step == "feed"' in src, "run.py version and sub-command")
+ok(run.VERSION == "screens-1.4.0" and 'if step == "feed"' in src, "run.py version and sub-command")
 print("SCREENS FEED SMOKE OK (%d checks)" % N[0])
 
 

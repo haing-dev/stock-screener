@@ -18,16 +18,16 @@ import json
 import os
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR, ROOT
 from qs.extract import CompanyData
 from qs.pit import facts_as_of
 
-from . import base, kan, ver, verx
+from . import base, fin, kan, ver, verx
 
-VERSION = "screens-1.3.0"               # 1.3.0: sub-command feed (screens/feed.py, A22 item 8), replay marks for filings; 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
+VERSION = "screens-1.4.0"               # 1.4.0: v_pil on the panel plus the financial rows of screens/fin.py (A22 item 5), the first list of a screen new to the ledger (A22 item 6); 1.3.0: sub-command feed (screens/feed.py, A22 item 8), replay marks for filings; 1.2.1: a screen whose rules change keeps its earlier record apart; 1.2.0: says-and-does
 SCREENS = [kan] + ver.load() + verx.load()     # the frozen recipes that run, in page order
 OUT = os.path.join(CACHE_DIR, "screens", "out")
 MARKS = {}                              # {screen key: {quarter-end scan: {cik: [house, failed rule ids, rank]}}}, set by
@@ -170,13 +170,18 @@ def universe(companies, closes=None, mod=kan, rows=None):
     return out
 
 
-def compute(companies, closes, asof, y10, mods=None, facts=None):
+def compute(companies, closes, asof, y10, mods=None, facts=None, extra=None):
     """{screen key: (rows, medians, ctx)}: every screen's measures as known on `asof` and its rules applied. A
-    company's filings are read once, whatever the number of screens that hold it."""
+    company's filings are read once, whatever the number of screens that hold it. extra: {screen key: more panel
+    records} (screens/fin.py: the financial companies of v_pil); a screen without an entry gets the panel alone."""
     mods = mods or SCREENS
     facts = facts or load_facts
     allrows = base_rows(companies, closes)
-    uni = {m.KEY: universe(None, mod=m, rows=allrows) for m in mods}
+    uni = {}
+    for m in mods:
+        add = (extra or {}).get(m.KEY)
+        rows = base_rows(dict(add, **(companies or {})), closes) if add else allrows     # the panel's record wins
+        uni[m.KEY] = universe(None, mod=m, rows=rows)
     want = {}
     for m in mods:
         for r in uni[m.KEY]:
@@ -242,6 +247,7 @@ def company_row(r, mod=kan, ctx=None):
 
 def picks(today=None):
     """{screen key: output} for every screen of SCREENS, written to cache/screens/out/<key>.json.gz"""
+    t_start = time.time()
     PN, P = _triage()
     scans = PN.months()
     if not scans:
@@ -253,11 +259,19 @@ def picks(today=None):
     closes = mark.get("closes") if (mark.get("day") or "") > panel["d"] else None
     ys = treasury_10y(today)
     yd, y10 = y10_at(ys, today)
-    res = compute(panel["companies"], closes, today, y10)
-    rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys)
+    mods = list(SCREENS)
+    try:                                # the financial rows of v_pil; a failure stops that screen only
+        ex, fgot = fin.extra(panel["d"], panel["companies"], mods)
+    except Exception as e:  # noqa: BLE001
+        ex, fgot = {}, None
+        mods = [m for m in mods if m.KEY not in fin.KEYS]
+        log("  financial rows failed (%s: %s): %s not run" % (type(e).__name__, str(e)[:80] if isinstance(e, fin.FinFailed)
+                                                             else "", ", ".join(fin.KEYS)))
+    res = compute(panel["companies"], closes, today, y10, mods, extra=ex)
+    rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys, mods)
     os.makedirs(OUT, exist_ok=True)
     outs = {}
-    for mod in SCREENS:
+    for mod in mods:
         rows, med, ctx = res[mod.KEY]
         elig = [r for r in rows if not r["house"]]
         ps = sorted((r for r in rows if r["pass"]), key=lambda r: r["rank"])
@@ -274,8 +288,19 @@ def picks(today=None):
                "miss_keys": list(mod.MISS_KEYS), "diag": ctx.get("diag"), "held": getattr(mod, "PORTFOLIO_N", None),
                "companies": [company_row(r, mod, ctx) for r in rows]}
         out["replay"] = (rps or {}).get(mod.KEY)
+        if mod.KEY in ex:               # counts only: how the financial rows reach the screen, by group and stage
+            fl = {r["cik"] for r in base_rows(ex[mod.KEY], closes)}
+            out["fin"] = {"version": fin.VERSION, "scan": panel["d"], "stages": fin.stage_counts(
+                fgot, fl, {r["cik"] for r in rows}, {r["cik"] for r in rows if (r.get("f") or {}).get("sector")}),
+                "panel": {g: n for g, n in fin.panel_counts(panel["companies"]).items() if n},
+                "field_missing": {c: sum(1 for r in rows if (r.get("f") or {}).get("sector") and r["val"].get(c) is None)
+                                  for c in mod.MISS_KEYS},
+                "field": sum(1 for r in rows if (r.get("f") or {}).get("sector")), "unread": (fgot or {}).get("unread", 0)}
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
+    if fin.STATS["read"] or fin.STATS["built"]:
+        log("Financial rows (%s): %d scan days read from the cache, %d built, %.0f s; picks and replay %.0f s" % (
+            fin.VERSION, fin.STATS["read"], fin.STATS["built"], fin.STATS["seconds"], time.time() - t_start))
     if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py); never stops the run
         try:
             write_json(os.path.join(OUT, "marks.json.gz"), MARKS)
@@ -313,7 +338,15 @@ def replay(ys, mods=None):
             continue
         panel = PN.load(d)
         _yd, y10 = y10_at(ys, d)
-        comp = compute(panel["companies"], None, d, y10, need)
+        try:                            # the financial rows of v_pil at this scan; a failure leaves that screen out
+            ex, _fg = fin.extra(d, panel["companies"], need)
+        except Exception as e:  # noqa: BLE001
+            ex = {}
+            need = [m for m in need if m.KEY not in fin.KEYS]
+            log("  replay %s: financial rows failed (%s): %s left out" % (d, type(e).__name__, ", ".join(fin.KEYS)))
+            if not need:
+                continue
+        comp = compute(panel["companies"], None, d, y10, need, extra=ex)
 
         def held(ciks):
             if not ciks:
@@ -382,6 +415,20 @@ def _open_ledger(path, password, old, salt):
     return None, False
 
 
+def first_list_from(sealed, first_formation):
+    """A22 item 6, for a screen that enters the ledger for the first time: the cut-off day ('YYYY-MM-24') from which
+    its quarter-end lists are sealed. sealed: the scan days of every formation the ledger held when this run opened
+    it (any screen); first_formation: the screen's own first formation (its module's constant). A screen that starts
+    before the lists of a quarter-end are sealed (or in the same run) forms its first list there; one that starts
+    after forms it at the next quarter-end after the last one sealed. Pure function: no ledger, no clock."""
+    q = (first_formation or "9999-99")[:7]
+    later = sorted(s[:7] for s in sealed or () if s and s[:7] >= q)
+    if later:
+        y, m = int(later[-1][:4]), int(later[-1][5:7]) + 3
+        q = "%04d-%02d" % (y + (m > 12), m - 12 if m > 12 else m)
+    return q + "-24"
+
+
 def record(outs, password, rec_dir, old=()):
     """The sealed ledger (branch screens-record), per screen two parts, both append-only:
     'snapshots': the list as shown on the first run that saw each scan day (to report what changed);
@@ -411,9 +458,14 @@ def record(outs, password, rec_dir, old=()):
                 log("  record: ledger moved to the per-screen layout")
             led = got
     summary = {}
+    sealed0 = sorted({f["scan"] for x in led["screens"].values() for f in x.get("formations") or []})
     for key, out in outs.items():
         if not out:
             continue
+        if key not in led["screens"] and sealed0:      # a screen new to a ledger that holds lists (A22 item 6)
+            led["screens"][key] = {"recipe": out["recipe"], "recipe_sha": out["recipe_sha"], "snapshots": [],
+                                   "formations": [], "first_list_from": first_list_from(sealed0, out.get("first_formation"))}
+            log("  record [%s]: new to the ledger; lists sealed from %s on" % (key, led["screens"][key]["first_list_from"]))
         L = led["screens"].setdefault(key, {"recipe": out["recipe"], "recipe_sha": out["recipe_sha"],
                                             "snapshots": [], "formations": []})
         # snapshots written before screens-1.2.1 carry no recipe hash: they belong to the first recipe on record
@@ -455,7 +507,7 @@ def record(outs, password, rec_dir, old=()):
             changed = diff(L["snapshots"][-2])
         have = {f["scan"] for f in L["formations"]}
         live_from = out.get("first_formation") or "9999"
-        live_from = live_from[:8] + "24"
+        live_from = L.get("first_list_from") or live_from[:8] + "24"     # kept in the ledger for a screen added late
         for d, lst in sorted(((out.get("replay") or {}).get("lists") or {}).items()):
             if d >= live_from and d not in have:
                 form = {"scan": d, "sealed": out["asof"], "engine": out["engine"], "y10": lst["y10"],
@@ -472,6 +524,8 @@ def record(outs, password, rec_dir, old=()):
                                      "formations": e["formations"]} for e in L.get("earlier") or []],
                         "formations": [{"scan": x["scan"], "sealed": x["sealed"], "n": len(x["picks"])}
                                        for x in L["formations"] if same(x)]}
+        if L.get("first_list_from"):
+            summary[key]["first_list_from"] = L["first_list_from"]
     if dirty:
         os.makedirs(rec_dir, exist_ok=True)
         with open(path, "wb") as f:
@@ -513,6 +567,10 @@ def site_data(outs, recs=None):
                              "grp": by[i].get("group") or "", "phone": bool(by[i].get("phone"))} for i in out["rules"]]
             rp = out.get("replay")
             live["replay"] = {"quarters": _quarters(out, (recs or {}).get(key)), "note": rp.get("note")} if rp else None
+            fl = ((recs or {}).get(key) or {}).get("first_list_from")
+            if fl:                      # a screen added after lists were sealed: its own first formation (A22 item 6)
+                y, m = int(fl[:4]), int(fl[5:7])
+                live["first_formation"] = s["first_formation"] = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()
             s["live"] = live
             s["record"] = (recs or {}).get(key)
         d["screens"][key] = s
@@ -539,6 +597,16 @@ def status():
         miss = {k: sum(1 for c in el if c.get(k) is None) for k in out.get("miss_keys") or []}
         for k, v in (out.get("diag") or {}).items():
             L.append("%s: %s" % (k.replace("_", " "), ", ".join("%s %s" % kv for kv in v.items()) if isinstance(v, dict) else v))
+        fn = out.get("fin")
+        if fn:                          # counts only: the financial rows of screens/fin.py by group and stage
+            L.append("financial rows (%s, scan %s), by group: %s" % (fn["version"], fn["scan"], "; ".join(
+                "%s: %s" % (g, ", ".join("%s %d" % (fin.STAGE_TEXT[k], v) for k, v in st.items()))
+                for g, st in fn["stages"].items())))
+            L.append("inside the field %d; missing figure (fails) inside the field: %s; could not be read: %d" % (
+                fn.get("field", 0), ", ".join("%s %d" % kv for kv in (fn.get("field_missing") or {}).items()),
+                fn.get("unread", 0)))
+            L.append("financial companies already in the panel, by group: " + (
+                "; ".join("%s %d" % kv for kv in fn["panel"].items()) or "none"))
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()) + "; with every figure %d" % sum(
                   1 for c in el if all(c.get(k) is not None for k in out.get("miss_keys") or [])),
               "data notes: %d companies" % sum(1 for c in el if c.get("notes")), "", "### Replay (quarter-end lists)"]
