@@ -103,3 +103,67 @@ as `Claude <noreply@anthropic.com>` with messages that start `[skip actions]`, a
 The design in ten lines; files changed; hashes before and after (every screen's `sha`, `ver.py`, the registry
 check); tests and planted faults (caught / total); rehearsal run ids and the counts; the nightly cost; what decides
 the first-list date; everything that could not be met as written; what you did not check.
+
+## Design (builder, 2026-12-31; written before any code)
+
+**Field and hash.** `tools/equity/verified/sectors.py` rule PIL becomes [6000-6323], [6325-6411], [6710-6726] (label,
+text and every other rule unchanged; the desk system reads only rule ZLA from that file: `desks/members.zla_ranges`).
+`ver.spec_hash` covers the sector ranges (`"sector": {"mode", "ranges"}`), so the hash of `v_pil` must change. By
+spec section 10 ("a screen whose set of criteria (or sector rule) changes becomes [a new] version under its key, with
+a new hash") `make_spec.py` writes `v_pil` version 3, frozen 2026-12-31, live, criteria and sides as version 2,
+`earlier` = [version 1, version 2] (version 2's hash stays on record). `make_text.py` writes "Third version" in its
+label. Only `v_pil`'s `sha` changes: `spec_hash` reads nothing but the spec itself and ver's constants. Pins in
+`tests/screens_smoke.py`: PIN_SPEC `v_pil`, a new PIN_V2. `screens/ver.py`, `verx.py`, `kan.py`, `base.py`: untouched.
+Reading of A22 item 5 noted: "frozen (hash in verified.json)" is read as the four criteria; the hash itself moves,
+because the field it covers moves; the criteria cannot change under the new version (test).
+
+**Why the panel holds few financials.** `qs/backtest.company_pass` marks every company of config `exclude_sic`
+(banks 6000-6199, brokers 6211-6221, asset managers 6282, insurers 6300-6399, holding companies and funds 6700-6799)
+"not screened" unless another route needs it, so `contexts_at` builds no context and `triage/panel.build` writes no
+record. Their SEC facts (`cache/bt/facts`, written by `triage/run.step_prepare` for EVERY company of the Triage
+universe), filing profiles and price bars (`cache/prices/massive/bt`) are in the Triage cache already.
+
+**Financial rows (new module `screens/fin.py`, for `v_pil` only).** For a scan day d: the companies of the Triage
+universe of d (`triage.panel.load_univ`) that the panel of d does not hold, whose SIC (the panel's own profile as of d,
+`qs.backtest.CompanyStore`) falls in ver's broad sector "Financials" (6000-6499, 6700-6799 less 6792/6794/6798, so the
+same group the screen ranks in; funds and blank-check companies included, the literal reading of "other financial
+companies"). Each gets its record from the panel's own code, called, never copied: `qs.backtest.contexts_at` (price
+of d, average traded value, split-adjusted 12-month high, `qs.valuation.value` with its share-count and float checks),
+`triage.panel.is_us` (10-K filer, common stock, US dollars) and `triage.panel.record` (px; mc only when the share count
+checks out; adv; dd; sic; tk; nm; sym). The only new code is the store that hands `contexts_at` the value inputs, read
+from SEC facts as filed before d (`qs.pit.facts_as_of`, `qs.extract.CompanyData`) with the calls `qs.metrics.compute`
+makes for them (share counts, public float, cash, debt); `compute` itself refuses most banks (no revenue line). A test
+checks that these fields equal `compute`'s on the real samples. No network request at all (SEC or prices).
+
+**The screen.** `run.compute` gets an optional `extra` = {screen key: extra panel records}; for `v_pil` its rows are
+`run.base_rows(panel + financial rows)` (the floors MIN_PRICE and MIN_ADV inside `base_rows`, used), then
+`run.universe` as for every screen; every other screen gets `base_rows(panel)` exactly as now (same object). `picks()`
+and `replay()` pass `fin.extra(d)` for d = the scan day. Every figure comes from `ver.account_measures` / `value_of`
+through `ver.Screen` (v_pil stays a `ver.Screen`). Ranking: `ver.Screen.screen` groups every non-house row by
+`broad_sector` (lines 245-255 of ver.py: `groups.setdefault(r["bsec"], ...)`, `pct_rank` per group) and the focus
+rule is a separate pass/fail (`sector_fail`, `f["sector"]`); with 6324 out every company of the field is in the broad
+sector "Financials", so its places are ranks inside the financial sector: nothing to add. Missing figure: `f[c]` is
+False when the place is None (line 262). Replay: computed and shown as for every says-and-does screen (spec section
+10 and the lead's ruling R7 of 2026-12-30: decides nothing; lists before the first formation are a check); logs and
+statuses counts only.
+
+**First list (A22 item 6).** `record()` today seals every replay list from `FIRST_FORMATION` (2026-12-31) on, the
+first time it sees it, however late. New: when a screen key enters the ledger for the first time, its first
+formation = the first quarter-end from `FIRST_FORMATION` on that no screen of the ledger had sealed when the run opened
+it; it is kept in the ledger entry (`first_formation`) and never moved. Screens already in the ledger: unchanged.
+So `v_pil`'s first list is 2026-12-31 if a LIVE run with `v_pil` happens before (or in the same run as) the first live
+run that seals the 2026-12-31 lists; else 2027-03-31. Site and feed show the ledger's date.
+
+**Caches and cost.** `cache/screens/fin/<scan>.json.gz` (records of one scan day; fixed once built: facts filed before
+d, bars of d; stamped with the module version) in an Actions cache of its own, `screens-fin-v1-` (restored and saved
+by `screens.yml`; the dry workflows restore and save under `screens-fin-dry-v1-`). Cold run: the latest scan and each
+quarter-end scan of the replay (about 9 scan days); warm run: only a new scan day. Minutes measured in the rehearsal.
+
+**Proof that nothing else moves.** Test: on the test panel, `compute` with and without the financial rows gives the
+eight other screens byte-identical rows; status lines identical. Rehearsal: universe / eligible / pass of the eight
+running screens equal to the live status of the same scan day.
+
+**Tests (`tests/screens_fin_smoke.py`, invented companies, `--mutants`).** The field at 6000, 6323, 6324, 6325, 6411,
+6412, 6709, 6710, 6726, 6727; both floors at the edge; each of the four figures missing; places inside "Financials"
+only; financial rows never reach another screen; value inputs equal to `compute`'s; the first-list date (fresh
+ledger, ledger with 2026-12-31 sealed, sealed in the same run, kept on later runs); planted faults.
