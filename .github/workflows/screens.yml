@@ -5,7 +5,8 @@ name: Investor screens
 # of the steady-compounders screen, its rules, the back-test record and the live record.
 # Data: public only. It reads the Triage workflow's work cache (US companies with prices, SEC accounts as filed) and the
 # 10-year Treasury yield (FRED's API with the secret FRED_API_KEY, else FRED's public file, else the Treasury's own);
-# it downloads nothing else and never writes the cache.
+# it downloads nothing else and never writes the Triage cache (restored read-only); it saves only its own small cache
+# of the financial rows of v_pil (cache/screens/fin, key screens-fin-v1-; screens/fin.py).
 # Privacy: this repository is public, so everything that names a company is encrypted (AES-256-GCM, key from the
 # password by PBKDF2-SHA256; the browser decrypts). Password = repository secret SCREENER_PASSWORD; until that secret
 # exists the site opens with PORTAL_PASSWORD. Logs and the status branch hold counts only.

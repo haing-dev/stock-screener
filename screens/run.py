@@ -265,7 +265,8 @@ def picks(today=None):
     except Exception as e:  # noqa: BLE001
         ex, fgot = {}, None
         mods = [m for m in mods if m.KEY not in fin.KEYS]
-        log("  financial rows failed (%s): %s not run" % (type(e).__name__, ", ".join(fin.KEYS)))
+        log("  financial rows failed (%s: %s): %s not run" % (type(e).__name__, str(e)[:80] if isinstance(e, fin.FinFailed)
+                                                             else "", ", ".join(fin.KEYS)))
     res = compute(panel["companies"], closes, today, y10, mods, extra=ex)
     rps = None if os.environ.get("SCREENS_NO_REPLAY") else replay(ys, mods)
     os.makedirs(OUT, exist_ok=True)
@@ -294,7 +295,7 @@ def picks(today=None):
                 "panel": {g: n for g, n in fin.panel_counts(panel["companies"]).items() if n},
                 "field_missing": {c: sum(1 for r in rows if (r.get("f") or {}).get("sector") and r["val"].get(c) is None)
                                   for c in mod.MISS_KEYS},
-                "field": sum(1 for r in rows if (r.get("f") or {}).get("sector"))}
+                "field": sum(1 for r in rows if (r.get("f") or {}).get("sector")), "unread": (fgot or {}).get("unread", 0)}
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
     if fin.STATS["read"] or fin.STATS["built"]:
@@ -342,7 +343,7 @@ def replay(ys, mods=None):
         except Exception as e:  # noqa: BLE001
             ex = {}
             need = [m for m in need if m.KEY not in fin.KEYS]
-            log("  replay %s: financial rows failed (%s)" % (d, type(e).__name__))
+            log("  replay %s: financial rows failed (%s): %s left out" % (d, type(e).__name__, ", ".join(fin.KEYS)))
             if not need:
                 continue
         comp = compute(panel["companies"], None, d, y10, need, extra=ex)
@@ -601,8 +602,9 @@ def status():
             L.append("financial rows (%s, scan %s), by group: %s" % (fn["version"], fn["scan"], "; ".join(
                 "%s: %s" % (g, ", ".join("%s %d" % (fin.STAGE_TEXT[k], v) for k, v in st.items()))
                 for g, st in fn["stages"].items())))
-            L.append("inside the field %d; missing figure (fails) inside the field: %s" % (fn.get("field", 0), ", ".join(
-                "%s %d" % kv for kv in (fn.get("field_missing") or {}).items())))
+            L.append("inside the field %d; missing figure (fails) inside the field: %s; could not be read: %d" % (
+                fn.get("field", 0), ", ".join("%s %d" % kv for kv in (fn.get("field_missing") or {}).items()),
+                fn.get("unread", 0)))
             L.append("financial companies already in the panel, by group: " + (
                 "; ".join("%s %d" % kv for kv in fn["panel"].items()) or "none"))
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()) + "; with every figure %d" % sum(

@@ -8,8 +8,10 @@ context for it and triage/panel.build writes no record. Its facts (cache/bt/fact
 for every company of the Triage universe), its filing profile (the company store) and its price bars are cached.
 
 For a scan day d, the candidates are the companies of the Triage universe of d (triage.panel.load_univ) that the panel
-of d does not hold and whose SIC code (the panel's own profile as of d, qs.backtest.CompanyStore) lies in the broad
-sector "Financials" of screens/ver.py. Each gets its record from the panel's own code, called, not copied:
+of d does not hold and whose SIC code (the panel's own profile as of d, qs.backtest.CompanyStore) lies in THE FIELD of
+the screen (the ranges of its spec, read from the screen object). Lead's ruling, 2026-12-31: blank-check companies and
+other holding or investment vehicles are not "financial companies" (A22 item 5); only the field's companies are added,
+and the companies the panel already holds stay as they are for every screen. Each gets its record from the panel's own code, called, not copied:
 qs.backtest.contexts_at (the price of d, the average traded value, the split-adjusted 12-month high, and
 qs.valuation.value with its share-count and public-float checks), triage.panel.is_us (latest annual report a 10-K,
 common stock, US dollars) and triage.panel.record (px; mc only when the share count checks out; adv; dd; sic; tk; nm;
@@ -19,7 +21,12 @@ compute itself refuses most banks, which have no revenue line). The floors ($5 a
 screens.run.base_rows like for every screen. Only the screens of KEYS get these rows: no other universe changes.
 
 A scan day's records are fixed once built (facts filed before d, bars of d): kept in cache/screens/fin/<d>.json.gz,
-stamped with VERSION (a file of another version is built again). Logs and statuses: counts only.
+stamped with VERSION and the field (a file of another version or field is built again). Logs and statuses: counts only.
+
+Guard against a silent partial failure: an expected outcome for a company (no facts file, facts not found, no
+currency) is not an error; any other exception is counted ("could not be read"). build() raises FinFailed when there
+are candidates and no record at all, or when the unexpected failures exceed max(5, 5% of the candidates): the screen is
+then not run for that scan (picks and replay leave it out) and nothing is kept, so a crippled list is never sealed.
 """
 import os
 import types
@@ -28,7 +35,7 @@ from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR
 from qs.metrics import _cash, total_debt
 
-VERSION = "fin-1.0.0"
+VERSION = "fin-1.1.0"                 # 1.1.0: only the field of the screen is added (lead's ruling of 2026-12-31); guard
 KEYS = ("v_pil",)                     # the screens that run on the panel plus these rows (A22 item 5: this screen only)
 DIR = os.path.join(CACHE_DIR, "screens", "fin")
 SECTOR = "Financials"                 # the broad sector of screens/ver.py the candidates come from
@@ -105,11 +112,25 @@ def value_inputs(cd):
     return m
 
 
+class FinFailed(RuntimeError):
+    """the financial rows of a scan day could not be built well enough to run the screen on them"""
+
+
+MAX_UNREAD = (5, 0.05)                # more unexpected failures than max(5, 5% of the candidates): the scan day fails
+
+
+def max_unread(n_cand):
+    """the most unexpected failures a scan day may have: max(5, 5% of its candidates)"""
+    return max(MAX_UNREAD[0], MAX_UNREAD[1] * n_cand)
+
+
 class _Store:
-    """the company store contexts_at reads: the panel's own profile of d, and the value inputs from the facts as filed"""
+    """the company store contexts_at reads: the panel's own profile of d, and the value inputs from the facts as filed.
+    An expected outcome (no facts, facts not found, no currency) gives a stage as the panel's store does ("no XBRL
+    financial data"); any other exception is counted in self.unread."""
 
     def __init__(self, infos, load_facts):
-        self.infos, self.load_facts = infos, load_facts
+        self.infos, self.load_facts, self.unread = infos, load_facts, 0
 
     def get(self, c, d):
         from qs.extract import CompanyData
@@ -120,12 +141,13 @@ class _Store:
         try:
             fs = self.load_facts(int(c))
             if not fs or fs.get("_not_found") or not fs.get("facts"):
-                return None, None
+                return {"stage": "no XBRL financial data"}, info
             cd = CompanyData(facts_as_of(fs, d))
             if cd.currency is None:
-                return None, None
+                return {"stage": "no monetary XBRL data"}, info
             return {"m": value_inputs(cd), "compact": [], "flags": [], "cands": {}, "scores": {}}, info
-        except Exception:  # noqa: BLE001 - one company's odd filing must not stop the run (as screens/run.py)
+        except Exception:  # noqa: BLE001 - counted; too many fail the scan day (build)
+            self.unread += 1
             return None, None
 
 
@@ -169,10 +191,23 @@ class _Src:
         return info
 
 
-def build(d, panel_companies, src):
-    """{'v', 'd', 'companies': {cik: panel record}, 'cand': {cik: [group, last stage reached]}} for scan day d"""
+def field_of(ranges):
+    """[[from, to], ...] of a screen's field (its spec's ranges, labels dropped)"""
+    return [[int(r[0]), int(r[1])] for r in ranges]
+
+
+def in_field(sic, field):
+    from qs.industry import sic_int
+    s = sic_int(sic)
+    return s is not None and any(a <= s <= b for a, b in field)
+
+
+def build(d, panel_companies, src, field):
+    """{'v', 'd', 'field', 'companies': {cik: panel record}, 'cand': {cik: [group, last stage reached]}, 'unread'} for
+    scan day d; field: the screen's ranges. Raises FinFailed (see the module text)."""
     from datetime import date
     from qs.backtest import contexts_at
+    field = field_of(field)
     have = {str(c) for c in panel_companies or {}}
     univ = src.univ(d)
     infos, cand = {}, {}
@@ -181,43 +216,49 @@ def build(d, panel_companies, src):
             continue
         info = src.info(c, d)
         sic = (info or {}).get("sic")
-        if not info or not is_financial(sic):
+        if not info or not is_financial(sic) or not in_field(sic, field):
             continue
         infos[c] = dict(info)
         cand[str(c)] = [group_of(sic), "universe"]
-    out = {"v": VERSION, "d": d, "companies": {}, "cand": cand}
+    out = {"v": VERSION, "d": d, "field": field, "companies": {}, "cand": cand, "unread": 0}
     if not infos:
         return out
     dd = date.fromisoformat(d)
     hist = {x: src.bars(x) for x in src.grid_days() if x < d and (dd - date.fromisoformat(x)).days <= 400}
     g = {"d": d, "bars_d": src.bars(d)}
     sub = {c: univ[c] for c in infos}
-    ctxs, subs, _extra = contexts_at(g, sub, _Store(infos, src.load_facts), src.cfg, src.splits(),
-                                     {"USD": (1.0, "USD")}, hist)
+    store = _Store(infos, src.load_facts)
+    ctxs, subs, _extra = contexts_at(g, sub, store, src.cfg, src.splits(), {"USD": (1.0, "USD")}, hist)
     for c, ctx in ctxs.items():
         if ctx.get("events_only") or not src.PN.is_us(subs.get(c) or {}, sub.get(c), ctx):
             continue
         rec = src.PN.record(c, ctx, subs.get(c) or {}, src.cfg, None)
         out["companies"][str(c)] = rec
         cand[str(c)][1] = "mc" if rec.get("mc") else "us"
+    out["unread"] = store.unread
+    if not out["companies"]:
+        raise FinFailed("%s: %d candidates and no record" % (d, len(cand)))
+    if store.unread > max_unread(len(cand)):
+        raise FinFailed("%s: %d of %d candidates could not be read" % (d, store.unread, len(cand)))
     return out
 
 
 STATS = {"read": 0, "built": 0, "seconds": 0.0}      # this run: scan days read from the cache / built, time spent
 
 
-def load_or_build(d, panel_companies, src=None, log=print):
-    """the financial rows of scan day d, from cache/screens/fin when built by this version, else built and kept"""
+def load_or_build(d, panel_companies, src=None, log=print, field=()):
+    """the financial rows of scan day d, from cache/screens/fin when built by this version for this field, else built
+    and kept (a FinFailed from build goes up: nothing is kept)"""
     import time
     t0 = time.time()
     path = os.path.join(DIR, "%s.json.gz" % d)
     hit = read_json(path)
-    if hit and hit.get("v") == VERSION and hit.get("d") == d:
+    if hit and hit.get("v") == VERSION and hit.get("d") == d and hit.get("field") == field_of(field):
         STATS["read"] += 1
         STATS["seconds"] += time.time() - t0
         return hit
     src = src or _Src()
-    got = build(d, panel_companies, src)
+    got = build(d, panel_companies, src, field)
     STATS["built"] += 1
     STATS["seconds"] += time.time() - t0
     if src.univ(d) and src.bars(d):     # kept only when the Triage cache holds that day's universe and prices
@@ -226,8 +267,8 @@ def load_or_build(d, panel_companies, src=None, log=print):
         except OSError as e:
             log("  financial rows of %s not kept (%s)" % (d, type(e).__name__))
     n_mc = sum(1 for r in got["companies"].values() if r.get("mc"))
-    log("  financial rows [%s]: %d candidates, %d US companies, %d with a market value" % (
-        d, len(got["cand"]), len(got["companies"]), n_mc))
+    log("  financial rows [%s]: %d candidates, %d US companies, %d with a market value, could not be read %d" % (
+        d, len(got["cand"]), len(got["companies"]), n_mc, got.get("unread", 0)))
     return got
 
 
@@ -237,13 +278,15 @@ _SRC = {}
 def extra(d, panel_companies, mods):
     """({screen key: extra panel records}, the scan day's file) for the screens of `mods` that are in KEYS; ({}, None)
     when none is (then nothing is read)"""
-    keys = [m.KEY for m in mods if m.KEY in KEYS]
-    if not keys:
+    scr = [m for m in mods if m.KEY in KEYS]
+    if not scr:
         return {}, None
+    if len(scr) > 1:
+        raise FinFailed("one screen at a time")
     if "src" not in _SRC:
         _SRC["src"] = _Src()
-    got = load_or_build(d, panel_companies, _SRC["src"])
-    return {k: got["companies"] for k in keys}, got
+    got = load_or_build(d, panel_companies, _SRC["src"], field=scr[0].ranges)
+    return {scr[0].KEY: got["companies"]}, got
 
 
 def panel_counts(companies):

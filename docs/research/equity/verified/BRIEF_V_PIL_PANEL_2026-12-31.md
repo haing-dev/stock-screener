@@ -154,6 +154,8 @@ it; it is kept in the ledger entry (`first_formation`) and never moved. Screens 
 So `v_pil`'s first list is 2026-12-31 if a LIVE run with `v_pil` happens before (or in the same run as) the first live
 run that seals the 2026-12-31 lists; else 2027-03-31. Site and feed show the ledger's date.
 
+**Lead's ruling, 2026-12-31 (after the re-read):** the rows `fin.py` adds are only companies whose SIC lies in the
+screen's own field (its spec's ranges, read from the screen object); the panel's own companies stay as they are.
 **Caches and cost.** `cache/screens/fin/<scan>.json.gz` (records of one scan day; fixed once built: facts filed before
 d, bars of d; stamped with the module version) in an Actions cache of its own, `screens-fin-v1-` (restored and saved
 by `screens.yml`; the dry workflows restore and save under `screens-fin-dry-v1-`). Cold run: the latest scan and each
