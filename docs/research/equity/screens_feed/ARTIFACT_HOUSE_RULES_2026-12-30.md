@@ -75,3 +75,13 @@ carries the fifth figure of a holding. A share of 2% or more is bold on both tab
 | Instead of `Screens Passed (of 8)`, the screen's name as a tag | Column `Screens`: one tag for each screen the stock passes. The count is gone. |
 | Short names for the screens | One word each, in `engine.js` (`SHORT`): Compounders, Nygren, Robotti, Zlatev, Kantesaria, Hohn, Bloomstran, Greenblatt (and for the two not running yet: Pilecki, Discounted). Used in the tags, the screen list, the track record's lines and a stock's opened rows. The line beside the screen list keeps the investor's full name. A screen without a short name keeps its label. |
 | Tags to filter by screen on the Summary | A row of tags in the table's top strip: `All`, then one a running screen, in the input colours, the chosen one filled. Choosing one shows that screen's stocks alone (`Hohn: 237 of 370`); the order and the fund columns do not move. |
+
+## Round 7 (2026-12-31, the screens' names; the top 25 funds and the additions arrive)
+
+| Her request | How it is built |
+|---|---|
+| "not investor name for the rule, but something sensible like \"compounders\" that everyone can understand, but short and snappy" | `SHORT` in `engine.js` now names what each screen looks for: Compounders, Cash Cows, Small Value, Quality Tech, Quality Growth, Moats, Deep Value, Good and Cheap (not running yet: Big Discounts, Cheap Financials). The investor stays in the tag's tooltip and in the line beside the screen list. |
+| "please run the top 25 fund + added in quarter screen now" | The Top Funds group now holds the 25 funds of `screens/data/top_filers.json` in rank order (A23 items 9 and 10 i) and each fund cell carries what the fund added in the latest quarter, `20.0% (+5.0% Q3/26)`, from the feed's fifth figure (A23 item 4). The two red marks are gone. No page code changed: the build's private ranking file and the payload did. |
+
+New rule for the house rules (section 5): a short name says what the thing is, not whose it is.
+

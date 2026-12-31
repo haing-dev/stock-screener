@@ -1774,3 +1774,31 @@ file you neeed".
       feed's labels and the site are unchanged). `check.js`: invented payload 1,934 checks, the live build 6,495,
       failed 0; fifteen planted faults in copies, fifteen caught after the invented data was sharpened (four had
       first passed unseen on it). Artifact version 1798651450-4c35.
+    - 2026-12-31 (f), her words "please run the top 25 fund + added in quarter screen now" (items 4, 9 and 10 run;
+      counts only here, the figures and names with reasons are private: project doc
+      `claude/top_funds_ranking_2026-12-31.md`). ITEM 9: module `tools/equity/wrds/eq_top.py` 1.0.0 (seal-exempt job
+      `top_funds`, sha256 6680bb98...3673; Opus builder; Sonnet re-read on a snapshot with three planted defects:
+      all three found, no fault in the module, eight test gaps closed, 26 of 26 planted faults caught); job
+      `eq_top_v1` ran on WRDS 2026-12-31 04:12 UTC over the saved pull: 12,336 filers in the pull, 3,874 with the 16
+      quarters unbroken, 2,525 of them at $500m or more at 2025-09 = the universe; the S&P 500 fund over the window
+      11.0% a year; the first 50 listed. ITEM 10 (i): among the first 28, three left out (one venture firm, one
+      private-equity firm, one firm whose 13F is mostly index-tracking funds: read as "systematic", a judgement call
+      named to her), two kept though doubtful (crossover biotech investors, named to her); the first 25 left are
+      `screens/data/top_filers.json` in rank order. DEPARTURE, stated: the classing rests on a firm's own words
+      (its release, site or Form ADV text) for a part of the first 30 only; the rest is from general knowledge and
+      marked so in the private note (a sub-agent's web search returned titles only); none of those marked provisional
+      is a borderline case as far as known. One of the 25 has filed an empty 13F since August 2026 (its fund moved to
+      another manager): it stays in the list by the rule and shows no column; her word can strike it. The SEC names
+      of all 25 were resolved by the SEC's own search (rehearsal runs 52903135861 and 52904630729); one needed a
+      correction of the name reader (filings-1.0.3: HTML entities in names; Opus, Sonnet re-read with two planted
+      defects, both found). ITEM 4 and 10 (iv): holders-0.2.0 and feed-1.0.3 (Opus builder; rehearsal 52898681307;
+      Sonnet re-read with three planted defects: all found, no fault in the code, test gaps closed: 86 checks, 52 of
+      52 planted faults caught). Rehearsal 52904630729 on main + the correction: 25 of 25 funds with a book and
+      with the book of the quarter before; 706 companies of the panel held by at least one; of 956 holdings 276
+      added, 275 cut, 228 unchanged, 145 new, 32 marked as a split, none without a figure. All merged with
+      `[skip actions]`: the live feed follows at its next scheduled run. THE PAGE: payload of that rehearsal, page
+      code unchanged; `check.js` invented payload 1,934 checks, the build 6,495, failed 0; seen in the viewer
+      (Summary, Picks). 372 companies pass at least one screen, 29 of them held with high conviction by one of the
+      25; both red marks ("Top 25 Funds", "Added in the Quarter") are gone. Artifact version 1798693410-349e. The
+      screens' short names on the page were changed the same day to plain descriptive ones at her word (c32b9db3).
+      Not done: the full test suite (single smoke tests only); two small test gaps of filings-1.0.3 stay open.
