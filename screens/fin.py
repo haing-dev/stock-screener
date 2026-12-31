@@ -203,14 +203,23 @@ def build(d, panel_companies, src):
     return out
 
 
+STATS = {"read": 0, "built": 0, "seconds": 0.0}      # this run: scan days read from the cache / built, time spent
+
+
 def load_or_build(d, panel_companies, src=None, log=print):
     """the financial rows of scan day d, from cache/screens/fin when built by this version, else built and kept"""
+    import time
+    t0 = time.time()
     path = os.path.join(DIR, "%s.json.gz" % d)
     hit = read_json(path)
     if hit and hit.get("v") == VERSION and hit.get("d") == d:
+        STATS["read"] += 1
+        STATS["seconds"] += time.time() - t0
         return hit
     src = src or _Src()
     got = build(d, panel_companies, src)
+    STATS["built"] += 1
+    STATS["seconds"] += time.time() - t0
     if src.univ(d) and src.bars(d):     # kept only when the Triage cache holds that day's universe and prices
         try:
             write_json(path, got)

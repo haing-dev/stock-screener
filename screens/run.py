@@ -247,6 +247,7 @@ def company_row(r, mod=kan, ctx=None):
 
 def picks(today=None):
     """{screen key: output} for every screen of SCREENS, written to cache/screens/out/<key>.json.gz"""
+    t_start = time.time()
     PN, P = _triage()
     scans = PN.months()
     if not scans:
@@ -296,6 +297,9 @@ def picks(today=None):
                 "field": sum(1 for r in rows if (r.get("f") or {}).get("sector"))}
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
+    if fin.STATS["read"] or fin.STATS["built"]:
+        log("Financial rows (%s): %d scan days read from the cache, %d built, %.0f s; picks and replay %.0f s" % (
+            fin.VERSION, fin.STATS["read"], fin.STATS["built"], fin.STATS["seconds"], time.time() - t_start))
     if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py); never stops the run
         try:
             write_json(os.path.join(OUT, "marks.json.gz"), MARKS)
