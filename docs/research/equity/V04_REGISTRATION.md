@@ -1885,3 +1885,19 @@ file you neeed".
       is not decided by the print. The pin of `eq_rec`'s input list in the seal entry of `eq_top` follows the
       new list. An investor admitted here still needs a purchase profile (`eq_reva`'s own list and seal entry)
       before the reading.
+    - 2026-12-31 (i), ITEM 2, THE JOBS RAN (per-investor figures are private: project doc
+      `claude/next_investors_record_check_2026-12-31.md`, her drive folder "Next investors"). BEFORE THE JOB the
+      list change was re-read (Sonnet, on a copy with three planted defects it was not told about: a wrong number
+      in an added entry, an earlier entry altered, a seventh entry outside the fixed list): all three found, no
+      other defect. Its own two planted faults showed a TEST GAP that stays open: no automatic check ties the
+      frozen list to the inventory or to the list before (the smoke test and the seal check pass on a wrong
+      number). On the PC: `eq_rec.py` with the list of 37 (read back, sha256 cf9e0cfe...c969). On WRDS, 16:03 to
+      16:27 UTC: `eq_reva_pull_v2` (every stored set present, 9 of 9 filer numbers with rows, ALL PULLS COMPLETE);
+      `eq_reva_v2` (profiles of Baker and Davis, both with a profile set); `eq_rec_v3` (the 31 earlier lines
+      identical to `eq_rec_v2`, six new lines); then, for the two the record admitted, `eq_reva_v3` (the list of
+      `eq_reva` 1.0.2 already held them; no change). RULE v4 ON THE SIX: Spier and Begg are admitted; none of the
+      four of (e) is (two fail both parts, one fails (a) only, one fails (b) only); no printed gap is at the 2.0
+      mark. PROFILES: Begg has a profile set; Spier's is below 20 purchases ("nothing can be verified"), so he
+      stays out like Li Lu and Vinall (item 2). READING ROUND 4 = Baker, Davis, Begg, in the registered order;
+      the list of item 2 ends there unless documents are added to the library ((f), and two more investors with
+      two long documents each, named in the private note). Tries under P1 unchanged (33).

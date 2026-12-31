@@ -206,7 +206,7 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2026-12-31 10:45 UTC: NINE screens run; night 1 done as far as the PC allowed)
+## Open now (state of 2026-12-31 16:35 UTC: NINE screens run; the PC work of A23 done; reading round 4 is next)
 1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail), all on
    main and LIVE since run 52947189691 (31 Dec 10:21 UTC): screens-1.4.0, fin-1.1.0, feed-1.0.3, holders-0.2.1
    (each holding's FIFTH FIGURE = the part of the book added in the quarter; knows the financial rows of `v_pil`),
@@ -254,23 +254,30 @@ it onto the stock-screener site.
    field's companies added for `v_pil`).
 3. WRDS MODULES: `eq_top.py` 1.0.0 is ON THE PC since 2026-12-31 04:07 UTC (`runner\lib`, read back, sha256
    6680bb98...3673); job `eq_top_v1` ran 04:12 UTC (`runner\results\eq_top_v1.txt`; private). Also: `eq_reva` 1.0.2 merged (144c4e04) and ON THE PC since 2026-12-30 16:33 UTC (`runner\lib\eq_reva.py`
-   read back, sha256 205911c4...8f58). A run of 1.0.2 takes fresh job names (`eq_reva_pull_v2`, `eq_reva_v2`).
+   read back, sha256 205911c4...8f58). `eq_rec.py` 1.1.0 with the frozen list of 37 is ON THE PC since 2026-12-31
+   16:08 UTC (read back, sha256 cf9e0cfe...c969; the pin in `eq_top`'s seal entry follows the list). Job names used on
+   31 Dec: `eq_reva_pull_v2`, `eq_reva_v2`, `eq_reva_v3`, `eq_rec_v3`; a new run takes fresh ones.
 4. READING ROUND 3: done (Bloomstran -> `v_blo`, Greenblatt -> `v_grb`, Einhorn no screen); the private tables are in
    the project doc and, since 2026-12-30 16:33 UTC, in `G:\My Drive\Screener project\Investor verified criteria`.
-5. A23 = TWELVE STRATEGIES (NINE run). NIGHT 1 ran on 31 Dec 08:00 to 10:45 UTC: (b) PILECKI'S SCREEN IS LIVE
-   (A22 run record (l): `v_pil` version 3, `screens/fin.py`, try 33 under P1, first list 2026-12-31). NOT DONE,
-   because the PC was offline the whole night (the bridge and her WRDS login are needed): (c) the LSEG request file
-   for `nyg` (A23 item 3: about 350 companies, four fields, dated 2026-12-31; proven formula forms in
-   `LSEG_equity_probe2_2026-11-20.md`; identifiers live on the PC only; C1 before it goes to her) into
-   `G:\My Drive\Screener project\LSEG\12_large_and_discounted` with a README; (d) a count of the library by investor
-   (A23 item 2 e), ONE record job under rule v4 (Spier, Begg, the new names) and the purchase profiles of Baker and
-   Davis (`eq_reva_pull_v2`). She was told on 31 Dec: these run in a night when the PC stays on with WRDS logged in.
-   NIGHT 2 = trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and
-   others only if the record job admits them), verdicts, screens through `verx.py`, private tables to the project
-   doc and her drive; it takes (c) and (d) first if the bridge is there (the purchase profiles are part of the
-   method, so without them only the reading can run). She was told night 2 about 1.2 to 1.8M tokens; a "stop"
-   cancels it. The PC side of `nyg` (reader job, marks sealed to the feed's key, the engine's hook) follows her
-   first refresh.
+5. A23 = TWELVE STRATEGIES (NINE run). THE PC WORK IS DONE (31 Dec 15:45 to 16:30 UTC, her "run it pls"; A23 run
+   record (g), (h), (i)). (c) THE LSEG REQUEST FILE for `nyg`: `LSEG_large_and_discounted_2026-12-31_v1.xlsx`, the
+   company list and a README in `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (builder
+   `docs/data_requests/build_lseg_nyg.py`; 587 companies = a superset from the scan of 2026-11-30, the local job
+   applies B1; 21 formulas; C1 passed). After her first refresh: the PC reader job (marks and places sealed to the
+   feed's key) and the engine's hook, then one try under P1. (d) RECORD JOB `eq_rec_v3` (six entries added to
+   `eq_rec`'s frozen list, code unchanged, re-read with three planted defects, all found): Spier and Begg pass
+   rule v4, the four counted from the library for item 2 (e) do not. PURCHASE PROFILES on file: Baker and Davis
+   (`eq_reva_v2`), Begg (`eq_reva_v3`); Spier has too few purchases for a profile, so no reading. Six library
+   investors were left out of the record job by the lead's reading (their 13F is not their own stock book):
+   her word can reverse it. PRIVATE: project doc `claude/next_investors_record_check_2026-12-31.md`, Drive
+   `Screener project\Next investors`, the four WRDS results in `/home/claude/rev_private/a23/` (on the PC:
+   `runner\results\eq_reva_v2.txt`, `eq_reva_v3.txt`, `eq_rec_v3.txt`; stage by name if the sandbox is wiped).
+   READING ROUND 4 = Baker, Davis, Begg (registered order). NIGHT 2 = trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01
+   08:00 UTC (fires into the session of 31 Dec): reads BAKER AND DAVIS ONLY (told 1.2 to 1.8M tokens; a "stop"
+   cancels it; its saved prompt still says "Spier, Begg ... if admitted": this item overrides that), verdicts,
+   screens through `verx.py`, private tables to the project doc and her drive. NIGHT 3 = Begg, 2027-01-02 08:00 UTC
+   (trig_013nm24WjyvSzuUPkpiHg4eT, set 31 Dec; told about 0.6 to 0.9M; a "stop" cancels it). TEST GAP, open: nothing automatic ties
+   `eq_rec`'s frozen list to the inventory or to the list before.
 6. FIRST LISTS: all NINE screens form their first paper list on 2026-12-31 (`v_pil` entered the ledger on 31 Dec,
    before any list was sealed). The lists are sealed by the first live run whose replay holds the scan of
    2026-12-31, possibly the run after the Triage run of 31 Dec 23:43 UTC, else in the first days of January: then
@@ -282,9 +289,11 @@ it onto the stock-screener site.
 8. Usage: night of 30 Dec about 2.9M tokens by the agents' counters (told 2.5 to 3M). Run of 31 Dec 04:00 UTC (top
    funds and additions): about 0.9 to 1.5M (told 1 to 1.4M). Night 1 of 31 Dec 08:00 UTC (Pilecki's screen: two Opus
    builders, three Sonnet readers): about 1.1 to 1.45M by the agents' counters (told 1.2 to 1.6M).
-9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
-   yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
-   `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
+   Afternoon of 31 Dec (LSEG file, record job, profiles): one Sonnet re-reader 0.11M, the rest the lead's own turn
+   (told 0.5 to 0.8M; no builder was needed because the change was to a list, not to code).
+9. LSEG, WAITING ON HER ACCESS (none since 20 Dec): the request file for `nyg` in
+   `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (see 5 c; she was told where it is on 31 Dec), and
+   the monitor's four workbooks in `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
 
 ## Dated to-dos (other areas)
 - After Sat 2027-01-02 (weekly run): read `origin/forecast-status:status.md` and `monitor-record` (29 situation rows,
@@ -303,8 +312,10 @@ it onto the stock-screener site.
 - Registrations: see "Rules that prevent damage". Plans and results: `docs/research/` (equity/, equity/newsys/,
   global_macro/, monitor/, b3/, weakness_check/). Data requests: `docs/data_requests/`.
 - Private project docs (Project "Screener coding", `claude/...`): time-machine names, verified criteria v2,
-  purchase study, new system plan and statuses, forward study result, top funds ranking (2026-12-31). Drive: `G:\My Drive\Screener project\`
-  (New system 2026-12, Time machine test, Investor purchases, Investor verified criteria, LSEG\...).
+  purchase study, new system plan and statuses, forward study result, top funds ranking (2026-12-31), next
+  investors record check (2026-12-31). Drive: `G:\My Drive\Screener project\`
+  (New system 2026-12, Time machine test, Investor purchases, Investor verified criteria, Top funds ranking, Next
+  investors, LSEG\...).
 - Sandbox work folders (not in the repo): `/home/claude/newsys` (keys, tm_private, checks_private),
   `/home/claude/said_work`, `/home/claude/rev_private`, `/home/claude/research_store` (clone of branch `research`).
 

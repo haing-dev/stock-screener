@@ -256,3 +256,23 @@ Kept word for word.
 9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
    yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
    `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
+
+## "Open now" items 5 and 9 as they stood on 2026-12-31 10:45 UTC (superseded 16:35 UTC the same day: the PC work was done)
+
+5. A23 = TWELVE STRATEGIES (NINE run). NIGHT 1 ran on 31 Dec 08:00 to 10:45 UTC: (b) PILECKI'S SCREEN IS LIVE
+   (A22 run record (l): `v_pil` version 3, `screens/fin.py`, try 33 under P1, first list 2026-12-31). NOT DONE,
+   because the PC was offline the whole night (the bridge and her WRDS login are needed): (c) the LSEG request file
+   for `nyg` (A23 item 3: about 350 companies, four fields, dated 2026-12-31; proven formula forms in
+   `LSEG_equity_probe2_2026-11-20.md`; identifiers live on the PC only; C1 before it goes to her) into
+   `G:\My Drive\Screener project\LSEG\12_large_and_discounted` with a README; (d) a count of the library by investor
+   (A23 item 2 e), ONE record job under rule v4 (Spier, Begg, the new names) and the purchase profiles of Baker and
+   Davis (`eq_reva_pull_v2`). She was told on 31 Dec: these run in a night when the PC stays on with WRDS logged in.
+   NIGHT 2 = trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01 08:00 UTC: reading round 4 (Baker, Davis; Spier, Begg and
+   others only if the record job admits them), verdicts, screens through `verx.py`, private tables to the project
+   doc and her drive; it takes (c) and (d) first if the bridge is there (the purchase profiles are part of the
+   method, so without them only the reading can run). She was told night 2 about 1.2 to 1.8M tokens; a "stop"
+   cancels it. The PC side of `nyg` (reader job, marks sealed to the feed's key, the engine's hook) follows her
+   first refresh.
+9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
+   yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
+   `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
