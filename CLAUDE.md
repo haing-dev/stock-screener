@@ -238,9 +238,8 @@ it onto the stock-screener site.
    private-equity firm, one index-fund house (a judgement call, named to her); two crossover biotech investors kept
    though doubtful; one of the 25 has an empty 13F since August 2026 and so no column. Only part of the classing
    rests on a firm's own words (marked in the note). PRIVATE NOTE with every figure and reason: project doc
-   `claude/top_funds_ranking_2026-12-31.md` (sandbox copy `/home/claude/rev_private/a23/`); its DRIVE COPY IS DUE
-   (`G:\My Drive\Screener project\Top funds ranking\`; the PC was offline all night; reminder
-   trig_014kcM8UchMY6PX4wtZ9KGYN waits for the PC from 15:00 UTC and does only this copy).
+   `claude/top_funds_ranking_2026-12-31.md` (sandbox copy `/home/claude/rev_private/a23/`); its Drive copy is in
+   `G:\My Drive\Screener project\Top funds ranking\` since 2026-12-31 15:05 UTC (read back, same sha256).
    HOW TO REFRESH: `git show origin/screens-feed:feed.bin > F` -> `python3 screens/feed_open.py F
    /home/claude/newsys/feed_keys/feed_private_key.pem OUT.json` -> `python3 screens/artifact/build.py OUT.json DIR --funds
    /home/claude/newsys/feed_private/funds_perf_top25.json` (PRIVATE: key, rank, r4 of the 25; every investor of the
