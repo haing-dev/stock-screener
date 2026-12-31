@@ -1,4 +1,4 @@
-# Screens feed, as built (feed-1.0.3, filings-1.0.2, holders-0.2.0, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9; A23 items 4 and 10 iv)
+# Screens feed, as built (feed-1.0.3, filings-1.0.3, holders-0.2.0, screens-1.3.0; V04_REGISTRATION A22 items 7, 8 and 9; A23 items 4 and 10 iv)
 
 Correction rounds 1 and 2 (briefs `build_briefs/CORRECTIONS_1_2026-12-29.md`, `CORRECTIONS_2_2026-12-30.md`; checks
 `CHECK_FEED_1.0.0_2026-12-29.md`, `CHECK_FEED_1.0.1_2026-12-30.md`) are built in; the sections "Correction round 1" and
@@ -276,3 +276,7 @@ weight, no shares before = new, the split rule, split = 0 not null, the wrong ea
 null against 0, times the weight, over shares now, -0.0, the counts three times, `prev` without a book, the reading
 range of a late book, the earlier CUSIPs not looked up, books not joined by company); tests/screens_feed_smoke.py
 110 checks, 50 of 50.
+
+## filings-1.0.3 (2026-12-31): HTML entities in the names of EDGAR's company search
+`search_candidates` unescapes HTML entities (`html.unescape`) in the names of both page forms, so "&amp;" is "&" and a
+filer such as one named "X & Co" resolves; the resolver's rule is unchanged (tests: 133 checks, 71 of 71 planted faults).

@@ -339,6 +339,29 @@ r2 = FL.resolve_filer(net, "Solo Two")
 ok(r2["status"] == "unresolved", "a search name that differs is never taken: %s" % r2)
 ok(FL.search_candidates(LIST) == [("101", "INVENTED CAPITAL MANAGEMENT, LLC"), ("102", "INVENTED CAPITAL MANAGEMENT II LLC")], "list page")
 ok(FL.search_candidates(ONE) == [("201", "SOLO ADVISERS LP")], "one-company page")
+# HTML entities in the names of the search pages (filings-1.0.3): "&amp;" and "&#39;" are unescaped, both page forms
+AMPL = ('<tr><td><a href="/x?CIK=0000000501&amp;t">0000000501</a></td><td scope="row">INVENTED SMITH &amp; CO., INC.</td></tr>'
+        '<tr><td><a href="/x?CIK=0000000502&amp;t">0000000502</a></td><td scope="row">INVENTED SMITH HOLDINGS</td></tr>').encode()
+AMP1 = ('<span class="companyName">INVENTED JONES &amp; CO., INC. <acronym title="Central Index Key">CIK</acronym>#: '
+        '<a href="/x">0000000601 (see all company filings)</a></span>').encode()
+APO1 = ('<span class="companyName">O&#39;INVENTED CAPITAL LLC <acronym title="Central Index Key">CIK</acronym>#: '
+        '<a href="/x">0000000701 (see all company filings)</a></span>').encode()
+ok(FL.search_candidates(AMPL) == [("501", "INVENTED SMITH & CO., INC."), ("502", "INVENTED SMITH HOLDINGS")], FL.search_candidates(AMPL))
+ok(FL.search_candidates(AMP1) == [("601", "INVENTED JONES & CO., INC.")], FL.search_candidates(AMP1))
+ok(FL.search_candidates(APO1) == [("701", "O'INVENTED CAPITAL LLC")], FL.search_candidates(APO1))
+net.pages.update({FL.SEARCH.format(q=quote("Invented Smith & Co")): AMPL, FL.SUBM.format(cik=501): subm("Invented Smith & Co., Inc.", F13),
+                  FL.SUBM.format(cik=502): subm("Invented Smith Holdings", F13),
+                  FL.SEARCH.format(q=quote("Invented Jones & Co")): AMP1, FL.SUBM.format(cik=601): subm("INVENTED JONES & CO., INC.", F13),
+                  FL.SEARCH.format(q=quote("O'Invented Capital")): APO1, FL.SUBM.format(cik=701): subm("O'Invented Capital LLC", F13),
+                  FL.SEARCH.format(q=quote("Invented Smith Amp Co")): AMPL})
+_a = FL.resolve_filer(net, "Invented Smith & Co")
+ok(_a["status"] == "resolved" and _a["cik"] == "501", "'&amp;' on a list page resolves: %s" % _a)
+_a = FL.resolve_filer(net, "Invented Jones & Co")
+ok(_a["status"] == "resolved" and _a["cik"] == "601", "'&amp;' on the one-company page resolves: %s" % _a)
+_a = FL.resolve_filer(net, "O'Invented Capital")
+ok(_a["status"] == "resolved" and _a["cik"] == "701", "'&#39;' resolves: %s" % _a)
+_a = FL.resolve_filer(net, "Invented Smith Amp Co")
+ok(_a["status"] == "unresolved" and _a["cik"] is None and "same name 0" in _a["why"], "a name with the word 'amp' is not that filer: %s" % _a)
 r1 = FL.resolve_filer(net, "Invented Capital Management")
 ok(r1["status"] == "resolved" and r1["cik"] == "101" and r1["sec_name"] == "Invented Capital Management LLC", r1)
 ok(FL.resolve_filer(net, "Solo Advisers")["cik"] == "201", "one company found")
@@ -665,6 +688,10 @@ MUTANTS = [
      '        if e.get("cik"):'),
     ('    return u(filed)',
      '    return 1.0'),
+    ('        out.append((str(int(m.group(1))), htmllib.unescape(m.group(2)).strip()))',          # no unescape, list page
+     '        out.append((str(int(m.group(1))), m.group(2).strip()))'),
+    ('        out.append((str(int(m.group(2))), htmllib.unescape(m.group(1)).strip()))',          # no unescape, one company
+     '        out.append((str(int(m.group(2))), m.group(1).strip()))'),
     ('    m = re.search(r\'<span class="companyName">([^<]+)<acronym[^>]*>CIK</acronym>#:\\s*<a[^>]*>(\\d{10})\', t)',
      '    m = None'),
     ('    if table is None:\n        return None\n    cov["rows"] = table',
@@ -687,7 +714,7 @@ def mutants():
         return False
     for i, (a, b) in enumerate(MUTANTS):
         if src0.count(a) != 1:
-            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
+            print("  mutant %d: pattern found %d times, not once: a TEST ERROR, not counted as caught" % (i, src0.count(a)))
             tried += 1
             continue
         tried += 1
