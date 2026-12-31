@@ -76,6 +76,16 @@ jobs:
           restore-keys: |
             tri-v1-
 
+      # the financial rows of v_pil (screens/fin.py), one file a scan day, fixed once built: a cache of its own
+      - name: Restore the financial rows' cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/screens/fin
+          key: screens-fin-v1-${{ github.run_id }}
+          restore-keys: |
+            screens-fin-v1-
+
       - name: Sealed record (branch 'screens-record', if it exists)
         run: git clone -q --depth 1 --branch screens-record "$REPO_URL" screens_record || mkdir -p screens_record
 
@@ -85,6 +95,14 @@ jobs:
           set -o pipefail
           echo "panel files: $(ls cache/tri/panel 2>/dev/null | wc -l), fact files: $(ls cache/bt/facts 2>/dev/null | wc -l)" | tee screens_run.log
           bash scripts/run_logged.sh python -m screens.run all 2>&1 | tee -a screens_run.log
+
+      - name: Save the financial rows' cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/screens/fin
+          key: screens-fin-v1-${{ github.run_id }}
 
       - name: Refuse anything unencrypted
         run: |
