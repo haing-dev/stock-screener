@@ -290,7 +290,10 @@ def picks(today=None):
             fl = {r["cik"] for r in base_rows(ex[mod.KEY], closes)}
             out["fin"] = {"version": fin.VERSION, "scan": panel["d"], "stages": fin.stage_counts(
                 fgot, fl, {r["cik"] for r in rows}, {r["cik"] for r in rows if (r.get("f") or {}).get("sector")}),
-                "panel": {g: n for g, n in fin.panel_counts(panel["companies"]).items() if n}}
+                "panel": {g: n for g, n in fin.panel_counts(panel["companies"]).items() if n},
+                "field_missing": {c: sum(1 for r in rows if (r.get("f") or {}).get("sector") and r["val"].get(c) is None)
+                                  for c in mod.MISS_KEYS},
+                "field": sum(1 for r in rows if (r.get("f") or {}).get("sector"))}
         write_json(os.path.join(OUT, "%s.json.gz" % mod.KEY), out)
         outs[mod.KEY] = out
     if MARKS:                           # the replay's pass marks per quarter-end scan (screens/filings.py); never stops the run
@@ -594,6 +597,8 @@ def status():
             L.append("financial rows (%s, scan %s), by group: %s" % (fn["version"], fn["scan"], "; ".join(
                 "%s: %s" % (g, ", ".join("%s %d" % (fin.STAGE_TEXT[k], v) for k, v in st.items()))
                 for g, st in fn["stages"].items())))
+            L.append("inside the field %d; missing figure (fails) inside the field: %s" % (fn.get("field", 0), ", ".join(
+                "%s %d" % kv for kv in (fn.get("field_missing") or {}).items())))
             L.append("financial companies already in the panel, by group: " + (
                 "; ".join("%s %d" % kv for kv in fn["panel"].items()) or "none"))
         L += ["not measurable among the eligible: " + ", ".join("%s %d" % kv for kv in miss.items()) + "; with every figure %d" % sum(

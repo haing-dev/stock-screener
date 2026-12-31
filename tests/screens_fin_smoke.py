@@ -465,6 +465,9 @@ run.load_facts = lambda c: None
 run.OUT = tempfile.mkdtemp()
 outs = run.picks("2026-12-01")
 st = outs["v_pil"]["fin"]["stages"]
+fm = outs["v_pil"]["fin"]
+if fm["field"] != 1 or set(fm["field_missing"]) != {"ep", "bp", "c04q", "p03"}:
+    sys.exit(4)
 sys.exit(0 if st["blank-check companies 6770"]["field"] == 0 and st["banks and lending 6000-6199"]["field"] == 1 else 3)
 ''' % dst
     r_ = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=dst)
