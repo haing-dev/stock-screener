@@ -166,3 +166,21 @@ quarter-end scan of the replay (about 9 scan days); warm run: only a new scan da
 `compute` with and without financial rows gives the eight other screens identical rows; value inputs equal `compute`'s;
 first-list date (fresh ledger, 2026-12-31 sealed before, sealed in the same run, kept later); planted faults. Rehearsal:
 universe / eligible / pass of the eight running screens equal to the live status of the same scan day.
+
+## Correction round 2 (builder, 2026-12-31)
+
+**A. Test gaps of `screens/fin.py`** (second re-read; the code was found right). `tests/screens_fin_smoke.py` now checks
+the guard constant as shipped (read before any check sets its own) and the failure count at which a day of 20, 100 and
+400 candidates fails (6, 6, 21); companies with facts but no currency leave `unread` at 0; one or two unexpected failures
+reach the log line of `load_or_build` and the status text ("could not be read: n"); invented companies at the lower edge
+of each range (6000, 6325, 6710 added; 5999, 6324, 6709 not) through `build()`; `extra()` takes the field from the screen
+object and refuses two screens at once. `field` is now required (keyword-only in `load_or_build`, and `build` refuses an
+empty field). Nine planted faults added (55 of 55 caught). No record of the rows changes, so `fin-1.1.0` stays.
+**B. The added companies in the descriptive blocks.** `fin.on_file(d)`: read only, the kept file of this version and of
+`v_pil`'s field for scan day d, or None. `holders-0.2.1`: the companies known = the newest panel's plus those rows (panel
+wins); the status says how many come from the rows, or that none are on file. `filings-1.0.4`: only the block of the
+screens of `fin.KEYS` sees those rows; every other block is built from the same panel object as before (test: equal with
+and without the rows, and equal to filings-1.0.3's output on the same inputs). The feed's code needs no change (it copies
+both blocks). Step order checked: in `screens.yml` and `screens_feed_dry.yml` the picks step writes the file before the
+13F, holders and feed steps of the same job; no step or cache path changed. Rehearsal 52944621498: holders block 773
+companies (706 before), 67 of them from the financial rows; ledger comparison: screens that differ 0.
