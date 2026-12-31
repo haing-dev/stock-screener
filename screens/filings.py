@@ -27,6 +27,7 @@ Rules (A22 item 7; choices numbered in docs/research/equity/screens_feed/FEED_AS
              portfolio that he holds in his latest filing filed on or before S's day, on S's dates; equal weight,
              before costs, open-to-open period returns of the triage (screens.run.replay's arithmetic)
 """
+import html as htmllib
 import json
 import os
 import re
@@ -37,7 +38,7 @@ from datetime import date
 from qs.backtest_support import read_json, write_json
 from qs.config import CACHE_DIR, ROOT
 
-VERSION = "filings-1.0.2"
+VERSION = "filings-1.0.3"
 DATA = os.path.join(ROOT, "screens", "data")
 FILERS_FILE = os.path.join(DATA, "filers.json")
 CACHE = os.path.join(CACHE_DIR, "screens", "filings")
@@ -82,10 +83,10 @@ def search_candidates(html):
     t = html.decode("utf-8", "replace") if isinstance(html, bytes) else (html or "")
     out = []
     for m in re.finditer(r'CIK=(\d{10})[^>]*>\s*\d{10}\s*</a>\s*</td>\s*<td[^>]*>([^<]+)', t):
-        out.append((str(int(m.group(1))), m.group(2).strip()))
+        out.append((str(int(m.group(1))), htmllib.unescape(m.group(2)).strip()))     # "&amp;" -> "&" (filings-1.0.3)
     m = re.search(r'<span class="companyName">([^<]+)<acronym[^>]*>CIK</acronym>#:\s*<a[^>]*>(\d{10})', t)
     if m:
-        out.append((str(int(m.group(2))), m.group(1).strip()))
+        out.append((str(int(m.group(2))), htmllib.unescape(m.group(1)).strip()))
     seen, res = set(), []
     for c, n in out:
         if c not in seen:
