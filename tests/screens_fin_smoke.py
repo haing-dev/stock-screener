@@ -80,6 +80,50 @@ for nm, fs in FACTS.items():
             ok(vi[k] == m.get(k), "value input %s of %s at %s: %r vs %r" % (k, nm, d, vi[k], m.get(k)))
         ok(vi["bs_debt"] == m["bs_debt"] or m.get("bs_debt_source", "").startswith("FY"), "debt of %s" % nm)
         n_eq += 1
+# the samples carry no cover-page count, public float or EPS: those calls on invented company data
+class _F:
+    def __init__(self, v, end=None, filed=None):
+        self.val, self.end, self.extra, self.filed = v, end, {"filed": filed}, filed
+
+
+class _CD:
+    def __init__(self, dei=None, pf=None, eps=None, ni=None, near=None):
+        self.currency, self.label_end = "USD", {2025: "2025-12-31"}
+        self._dei, self._pf, self._eps, self._ni, self._near = dei, pf, eps, ni, near
+
+    def dei_latest(self, k):
+        v = {"EntityCommonStockSharesOutstanding": self._dei, "EntityPublicFloat": self._pf}[k]
+        return None if v is None else {"val": v, "end": "2026-10-20" if k[6] == "C" else "2026-06-30", "unit": "USD" if k[6] == "P" else "shares"}
+
+    def latest_diluted_shares(self):
+        return _F(2.2e8, "2026-09-30", "2026-10-30")
+
+    def dei_shares_near(self, d):
+        return None if self._near is None else {"val": self._near, "end": "2026-07-25"}
+
+    def latest_fy(self):
+        return 2025
+
+    def get(self, c, y):
+        return {"eps_diluted": self._eps, "net_income": self._ni}[c]
+
+    def fact(self, c, y):
+        return _F(self._eps, "2025-12-31", "2026-02-20T00:00:00") if self._eps is not None else None
+
+    def latest_bs_date(self):
+        return None
+
+
+v1 = fin.value_inputs(_CD(dei=2.1e8, pf=5e9, eps=4.0, ni=8.4e8, near=2.15e8))
+ok(v1["dei_shares"] == 2.1e8 and v1["dei_shares_date"] == "2026-10-20" and v1["public_float"] == 5e9
+   and v1["public_float_date"] == "2026-06-30" and v1["dei_shares_near_float"] == 2.15e8, "cover page and float %s" % v1)
+ok(v1["eps_shares"] == 2.1e8 and v1["eps_shares_date"] == "2025-12-31" and v1["eps_shares_filed"] == "2026-02-20",
+   "shares from net income / diluted EPS")
+ok(v1["diluted_shares_latest"] == 2.2e8 and v1["diluted_shares_filed"] == "2026-10-30" and v1["bs_cash_and_sti"] is None,
+   "diluted shares; no balance sheet, no cash")
+for eps, ni in ((0.01, 8.4e8), (4.0, -1e8), (None, 8.4e8), (4.0, None)):
+    ok(fin.value_inputs(_CD(eps=eps, ni=ni))["eps_shares"] is None, "EPS shares guarded (%s, %s)" % (eps, ni))
+ok(fin.value_inputs(_CD(eps=0.011, ni=1.1e6))["eps_shares"] is not None, "EPS just above one cent")
 print("value inputs equal qs.metrics.compute on %d company-dates: OK" % n_eq)
 
 # ------------------------------------------------------------------------- 3. financial rows from the Triage cache
@@ -99,7 +143,7 @@ CO = {101: (6022, "ma", "BKA", 540.0, 200000, "CS", "10-K"),      # a bank: ever
 
 def bars(day):
     k = GRID.index(day)
-    return {t: [p * (0.9 + 0.02 * k), p * (0.9 + 0.025 * k) if day != D else p, v] for (_s, _f, t, p, v, _ty, _fm) in CO.values()}
+    return {t: [p * 0.9, p * (1.2, 0.95, 0.95, 0.975)[k] if day != D else p, v] for (_s, _f, t, p, v, _ty, _fm) in CO.values()}
 
 
 SRC = types.SimpleNamespace(
@@ -115,14 +159,15 @@ ok(set(got["cand"]) == {"101", "102", "105", "106", "107", "108"}, "candidates: 
 ok("103" not in got["cand"] and "104" not in got["cand"] and "109" not in got["cand"], "health plan, software, panel left out")
 ok(set(got["companies"]) == {"101", "102", "105", "106", "107"}, "US companies (is_us) %s" % sorted(got["companies"]))
 ok(got["cand"]["108"] == ["holding companies of the field 6710-6726", "universe"], "20-F fund stops at the universe")
+ok(got["companies"]["102"]["mc"] is None and got["cand"]["102"][1] == "us", "no share count: a US company without market value")
+ok(got["cand"]["101"][1] == "mc", "the bank has a market value")
 r1 = got["companies"]["101"]
 ok(r1["px"] == 540.0 and r1["sic"] == "6022" and r1["tk"] == "BKA" and r1["sym"] == "BKA", "record of the bank")
 _vi = fin.value_inputs(CompanyData(facts_as_of(FACTS["ma"], D)))
 _sh = _vi["dei_shares"] if _vi["dei_shares"] else _vi["diluted_shares_latest"]
 ok(r1["mc"] and _sh and abs(r1["mc"] / 540.0 - _sh) < 1, "market value = price x the share count value() picks")
 ok(abs(r1["adv"] - 200000 * 540 * (0.95 + 0.975 + 1.0) / 3) < 1, "average traded value: the two scans before and the day (%s)" % r1["adv"])
-hi = max(540.0 * (0.9 + 0.025 * k) for k in range(4) if (date.fromisoformat(D) - date.fromisoformat(GRID[k])).days < 366)
-ok(abs(r1["dd"] - (540.0 / max(hi, 540.0) - 1)) < 1e-6, "fall from the 12-month high (%s)" % r1["dd"])
+ok(abs(r1["dd"] - (1 / 1.2 - 1)) < 1e-6, "fall from the 12-month high, set by the scan 365 days back (%s)" % r1["dd"])
 # the floors are base_rows' own (MIN_PRICE, MIN_ADV), applied to the financial rows like to the panel
 fl = {r["cik"] for r in run.base_rows(got["companies"])}
 ok("106" not in fl and "107" not in fl, "both floors applied")
@@ -139,6 +184,8 @@ p_ = fin.load_or_build(D, PANEL, SRC, log=lambda *a: None)
 ok(os.path.exists(os.path.join(fin.DIR, D + ".json.gz")) and p_["companies"] == got["companies"], "kept")
 SRC2 = types.SimpleNamespace(**dict(vars(SRC), univ=lambda d: {}))
 ok(fin.load_or_build(D, PANEL, SRC2)["companies"] == got["companies"], "a kept file is read, not rebuilt")
+shutil.copy(os.path.join(fin.DIR, D + ".json.gz"), os.path.join(fin.DIR, "2026-11-13.json.gz"))
+ok(fin.load_or_build("2026-11-13", PANEL, SRC, log=lambda *a: None)["companies"] == {}, "a file of another day is not read")
 os.remove(os.path.join(fin.DIR, D + ".json.gz"))
 ok(fin.load_or_build("2026-10-30", PANEL, SRC, log=lambda *a: None)["companies"] == {}
    and not os.path.exists(os.path.join(fin.DIR, "2026-10-30.json.gz")), "nothing kept without that day's universe")
@@ -201,7 +248,8 @@ for m in mods:
         ok(dump(a, m.KEY) == dump(b, m.KEY), "%s unchanged by the financial rows" % m.KEY)
 pu = {r["cik"] for r in b["v_pil"][0]}
 ok({"3001", "3002"} <= pu and "3003" not in pu and len(pu) == len(panel) + 2, "v_pil holds the panel plus the rows past the floors")
-ok([r for r in b["v_pil"][0] if r["cik"] == str(CIKS["ma"])][0]["tk"] == "MA", "the panel's record wins over a duplicate")
+ok([r["tk"] for r in b["v_pil"][0] if r["cik"] == str(CIKS["ma"])] == ["MA"], "the panel's record wins over a duplicate")
+ok([r["mc"] for r in b["v_pil"][0]] == sorted((r["mc"] for r in b["v_pil"][0]), reverse=True), "largest first, as base_rows")
 ok({r["cik"] for r in a["v_pil"][0]} == set(panel), "without the rows v_pil holds the panel alone")
 ok(run.compute(copy.deepcopy(panel), None, "2026-11-30", 0.02, mods[:1], facts=facts, extra={"v_pil": extra_recs})["kan"][0]
    == a["kan"][0], "extra for a screen not run: nothing")
@@ -330,7 +378,7 @@ MUTANTS = [
     (FIN, 'm["eps_shares"] = (ni_fy / eps) if (eps and ni_fy and eps > 0.01 and ni_fy > 0) else None',
      'm["eps_shares"] = (ni_fy / eps) if (eps and ni_fy) else None', "EPS shares without its guards", False),
     (FIN, 'm["bs_cash_and_sti"] = _cash(lambda c, _y=None: bs(c)) if bs_date else None', 'm["bs_cash_and_sti"] = bs("cash")', "cash: not compute's", False),
-    (FIN, 'if x < d and (dd - date.fromisoformat(x)).days <= 400}', 'if x <= d and (dd - date.fromisoformat(x)).days <= 400}', "the scan day in its own high", False),
+    (FIN, 'if x < d and (dd - date.fromisoformat(x)).days <= 400}', 'if x < d and (dd - date.fromisoformat(x)).days <= 300}', "a year of scans cut short", False),
     (FIN, 'cand[str(c)][1] = "mc" if rec.get("mc") else "us"', 'cand[str(c)][1] = "mc"', "stage: market value always", False),
     (FIN, 'if c in field:\n                    reached.append("field")', 'reached.append("field")', "stage: field not checked", False),
     (FIN, 'if src.univ(d) and src.bars(d):', 'if True:', "kept without that day's universe", False),
