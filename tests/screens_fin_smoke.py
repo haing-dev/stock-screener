@@ -27,6 +27,7 @@ from screens import base, fin, kan, run, ver, verx     # noqa: E402
 from triage import panel as PN               # noqa: E402
 
 fin.DIR = tempfile.mkdtemp()
+SHIPPED_MAX_UNREAD = fin.MAX_UNREAD           # the guard constant as shipped, read before any check sets its own value
 N = [0]
 
 
@@ -232,7 +233,7 @@ for n_bad, fails in ((1, False), (2, True)):
         ok(not fails and gg["unread"] == n_bad, "unread counted (%d)" % n_bad)
     except fin.FinFailed:
         ok(fails, "%d unread must not fail the day" % n_bad)
-    fin.MAX_UNREAD = (5, 0.05)
+    fin.MAX_UNREAD = SHIPPED_MAX_UNREAD
 try:
     fin.build(D, PANEL, make_src(info=lambda c, d: dict(info(c, d), latest_annual={"form": "20-F"})), FIELD)
     ok(False, "candidates and no record must fail the day")
@@ -244,6 +245,84 @@ try:
 except fin.FinFailed:
     ok(not os.path.exists(os.path.join(fin.DIR, D + ".json.gz")), "a failed day is not kept")
 ok(fin.max_unread(100) == 5 and fin.max_unread(200) == 10, "max(5, 5% of the candidates)")
+# correction round 2 (A1): the module's own constant as shipped, and the failure count at which a day fails
+ok(SHIPPED_MAX_UNREAD == (5, 0.05) and fin.MAX_UNREAD == (5, 0.05), "the shipped guard: max(5, 5%%) %s" % (SHIPPED_MAX_UNREAD,))
+for n_c, first_fail in ((20, 6), (100, 6), (400, 21)):
+    ok(not first_fail - 1 > fin.max_unread(n_c) and first_fail > fin.max_unread(n_c),
+       "a day of %d candidates fails at %d unexpected failures, not at %d" % (n_c, first_fail, first_fail - 1))
+# (A2) companies with facts but no currency: an expected outcome, never counted as a failure
+_nocur = {"cik": 1, "entityName": "x", "facts": {"dei": {"EntityCommonStockSharesOutstanding": {"shares": [
+    {"val": 1e8, "end": "2026-06-30", "filed": "2026-07-30", "form": "10-Q", "fy": 2026, "fp": "Q2", "accn": "a"}]}}}}
+ok(CompanyData(facts_as_of(_nocur, D)).currency is None, "fixture: facts without any monetary unit")
+_st = fin._Store({101: info(101, D)}, lambda c: _nocur)
+ok(_st.get(101, D)[0] == {"stage": "no monetary XBRL data"} and _st.unread == 0, "no currency: a stage, not a failure")
+_nc = make_src(load_facts=lambda c: _nocur if c in (102, 106, 107) else (FACTS[CO[c][1]] if CO[c][1] else None))
+_gnc = fin.build(D, PANEL, _nc, FIELD)
+ok(_gnc["unread"] == 0 and "101" in _gnc["companies"] and "102" not in _gnc["companies"],
+   "three companies without a currency: unread stays 0 (%s)" % _gnc["unread"])
+# (A3) one or two unexpected failures under the limit: the count reaches the log line and the status text
+for n_bad in (1, 2):
+    _bad = set(sorted(c for c in CO if CO[c][1])[:n_bad])
+    _lg = []
+    shutil.rmtree(fin.DIR, ignore_errors=True)
+    os.makedirs(fin.DIR)
+    _gb = fin.load_or_build(D, PANEL, make_src(load_facts=lambda c, b=_bad: boom(c) if c in b else (FACTS[CO[c][1]] if CO[c][1] else None)),
+                            log=_lg.append, field=FIELD)
+    ok(_gb["unread"] == n_bad and any(x.endswith("could not be read %d" % n_bad) for x in _lg),
+       "the log line carries the day's count %d: %s" % (n_bad, _lg))
+shutil.rmtree(fin.DIR, ignore_errors=True)
+os.makedirs(fin.DIR)
+# (A4) the lower edge of each range of the field, through build(): 6000, 6325, 6710 added; 5999, 6324, 6709 not
+_EDGE = {121: (6000, "ma", "EDA", 540.0, 200000, "CS", "10-K"), 122: (6325, "ma", "EDB", 540.0, 200000, "CS", "10-K"),
+         123: (6710, "ma", "EDC", 540.0, 200000, "CS", "10-K"), 124: (5999, "ma", "EDD", 540.0, 200000, "CS", "10-K"),
+         125: (6324, "ma", "EDE", 540.0, 200000, "CS", "10-K"), 126: (6709, "ma", "EDF", 540.0, 200000, "CS", "10-K"),
+         127: (6323, "ma", "EDG", 540.0, 200000, "CS", "10-K"), 128: (6411, "ma", "EDH", 540.0, 200000, "CS", "10-K"),
+         129: (6726, "ma", "EDI", 540.0, 200000, "CS", "10-K"), 130: (6727, "ma", "EDJ", 540.0, 200000, "CS", "10-K")}
+_CO0 = dict(CO)
+CO.update(_EDGE)
+try:
+    _ge = fin.build(D, PANEL, make_src(), FIELD)
+finally:
+    CO.clear()
+    CO.update(_CO0)
+_in = {str(c) for c in _EDGE} & set(_ge["companies"])
+ok(_in == {"121", "122", "123", "127", "128", "129"}, "edges of the field through build(): %s" % sorted(_in))
+ok(not {"124", "125", "126", "130"} & set(_ge["cand"]), "5999, 6324, 6709, 6727 are not candidates")
+# (A5) extra() reads the field from the screen and takes one screen at a time; field is required
+_SRC0 = fin._SRC.get("src")
+fin._SRC["src"] = make_src()
+try:
+    _ex, _gx = fin.extra(D, PANEL, [PIL])
+    ok(_gx["field"] == fin.field_of(PIL.ranges) == [[6000, 6323], [6325, 6411], [6710, 6726]] and set(_ex) == {"v_pil"},
+       "extra(): the field of the screen object %s" % (_gx["field"],))
+    _odd = types.SimpleNamespace(KEY="v_pil", ranges=[[6000, 6099, "banks only"]])
+    _ex2, _gx2 = fin.extra(D, PANEL, [_odd])
+    ok(_gx2["field"] == [[6000, 6099]] and set(_ex2["v_pil"]) <= {"101", "107", "111"},
+       "extra(): another screen object, its own field %s" % (_gx2["field"],))
+    try:
+        fin.extra(D, PANEL, [PIL, _odd])
+        ok(False, "two screens of KEYS at once must fail")
+    except fin.FinFailed as e:
+        ok("one screen at a time" in str(e), "one screen at a time")
+finally:
+    if _SRC0 is None:
+        fin._SRC.pop("src", None)
+    else:
+        fin._SRC["src"] = _SRC0
+try:
+    fin.load_or_build(D, PANEL, make_src(), log=lambda *a: None)
+    ok(False, "load_or_build without a field must fail")
+except TypeError:
+    pass
+except ValueError:
+    ok(False, "load_or_build without a field must be refused by its signature (a required field), not reach build()")
+try:
+    fin.build(D, PANEL, make_src(), [])
+    ok(False, "build with an empty field must fail")
+except ValueError:
+    pass
+shutil.rmtree(fin.DIR, ignore_errors=True)
+os.makedirs(fin.DIR)
 # kept once built; another version, field or day is not read; nothing kept without that day's universe or prices
 p_ = fin.load_or_build(D, PANEL, SRC, log=lambda *a: None, field=FIELD)
 pth = os.path.join(fin.DIR, D + ".json.gz")
@@ -468,6 +547,17 @@ try:
     ok(outs["v_pil"]["fin"]["stages"]["banks and lending 6000-6199"]["floors"] == 1, "the status's floors: base_rows's own")
     ok(all(k not in {c["c"] for c in outs[k2]["companies"]} for k2 in EIGHT for k in ("4001", "4002")), "no row reaches the eight")
     restore()
+    # (A3) a day with two unexpected failures under the limit: the built day's count reaches the status text
+    FINGOT["unread"] = 2
+    try:
+        setup(["2026-11-30", "2026-12-15"])
+        outs = run.picks("2027-01-05")
+        _stt = run.status()
+        ok(outs["v_pil"]["fin"]["unread"] == 2 and "; could not be read: 2" in _stt,
+           "status: could not be read 2 (%s)" % outs["v_pil"]["fin"]["unread"])
+    finally:
+        FINGOT["unread"] = 0
+    restore()
     # picks: the financial rows fail -> the eight written, v_pil not
     setup(["2026-11-30", "2026-12-15"], fail_days=("*",))
     outs = run.picks("2027-01-05")
@@ -558,9 +648,9 @@ MUTANTS = [
     (FIN, 'cand[str(c)][1] = "mc" if rec.get("mc") else "us"', 'cand[str(c)][1] = "mc"', "stage: market value always", False),
     (FIN, 'if c in field:\n                    reached.append("field")', 'reached.append("field")', "stage: field not checked", False),
     (FIN, 'if src.univ(d) and src.bars(d):', 'if True:', "kept without that day's universe", False),
-    (FIN, 'if hit and hit.get("v") == VERSION and hit.get("d") == d and hit.get("field") == field_of(field):', 'if hit:', "cache read for any day", False),
+    (FIN, 'return bool(hit) and hit.get("v") == VERSION and hit.get("d") == d and hit.get("field") == field_of(field)', 'return bool(hit)', "cache read for any day", False),
     (FIN, 'hit.get("v") == VERSION and ', '', "D4 a file of another version reused", False),
-    (FIN, ' and hit.get("field") == field_of(field):', ':', "a file of another field reused", False),
+    (FIN, ' and hit.get("field") == field_of(field)\n', '\n', "a file of another field reused", False),
     (FIN, 'cd = CompanyData(facts_as_of(fs, d))', 'cd = CompanyData(fs)', "D1 facts filed after the scan day read", False),
     (RUN, 'ex, _fg = fin.extra(d, panel["companies"], need)', 'ex, _fg = fin.extra(scans[-1], panel["companies"], need)', "D2 replay asks another day", False),
     (RUN, '        mods = [m for m in mods if m.KEY not in fin.KEYS]\n', '        mods = []\n', "D3 a failure stops every screen", False),
@@ -597,6 +687,16 @@ MUTANTS = [
      '                live["first_formation"] = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()', "site: page date not set", False),
     (RUN, 'fl, {r["cik"] for r in rows}, {r["cik"] for r in rows if (r.get("f") or {}).get("sector")}),',
      'fl, {r["cik"] for r in rows}, {r["cik"] for r in rows}),', "status: field stage = universe", None),
+    # correction round 2 (the second re-read): faults that had passed unseen
+    (FIN, 'MAX_UNREAD = (5, 0.05)', 'MAX_UNREAD = (5, 0.5)', "A1 shipped guard 50%", False),
+    (FIN, '            if cd.currency is None:\n', '            if cd.currency is None:\n                self.unread += 1\n', "A2 no currency counted as a failure", False),
+    (RUN, '"unread": (fgot or {}).get("unread", 0)}', '"unread": 0}', "A3 status count typed in", False),
+    (FIN, 'len(got["cand"]), len(got["companies"]), n_mc, got.get("unread", 0)))', 'len(got["cand"]), len(got["companies"]), n_mc, 0))', "A3 log count typed in", False),
+    (FIN, 'return s is not None and any(a <= s <= b for a, b in field)', 'return s is not None and any(a < s <= b for a, b in field)', "A4 lower edge of the field out", False),
+    (FIN, 'got = load_or_build(d, panel_companies, _SRC["src"], field=scr[0].ranges)', 'got = load_or_build(d, panel_companies, _SRC["src"], field=[[6000, 6799]])', "A5 field typed in extra()", False),
+    (FIN, '    if len(scr) > 1:\n        raise FinFailed("one screen at a time")\n', '', "A5 one-screen check removed", False),
+    (FIN, 'def load_or_build(d, panel_companies, src=None, log=print, *, field):', 'def load_or_build(d, panel_companies, src=None, log=print, *, field=()):', "A6 field with an empty default", False),
+    (FIN, '    if not field:\n        raise ValueError', '    if False:\n        raise ValueError', "A6 empty field built", False),
 ]
 
 

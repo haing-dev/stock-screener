@@ -36,6 +36,7 @@ from qs.config import CACHE_DIR
 from qs.metrics import _cash, total_debt
 
 VERSION = "fin-1.1.0"                 # 1.1.0: only the field of the screen is added (lead's ruling of 2026-12-31); guard
+                                      # (correction round 2 changed no record: field required, read-only on_file(); same version)
 KEYS = ("v_pil",)                     # the screens that run on the panel plus these rows (A22 item 5: this screen only)
 DIR = os.path.join(CACHE_DIR, "screens", "fin")
 SECTOR = "Financials"                 # the broad sector of screens/ver.py the candidates come from
@@ -204,10 +205,12 @@ def in_field(sic, field):
 
 def build(d, panel_companies, src, field):
     """{'v', 'd', 'field', 'companies': {cik: panel record}, 'cand': {cik: [group, last stage reached]}, 'unread'} for
-    scan day d; field: the screen's ranges. Raises FinFailed (see the module text)."""
+    scan day d; field: the screen's ranges (required, never empty). Raises FinFailed (see the module text)."""
     from datetime import date
     from qs.backtest import contexts_at
     field = field_of(field)
+    if not field:
+        raise ValueError("no field: the financial rows are built only for a screen's own field")
     have = {str(c) for c in panel_companies or {}}
     univ = src.univ(d)
     infos, cand = {}, {}
@@ -246,14 +249,19 @@ def build(d, panel_companies, src, field):
 STATS = {"read": 0, "built": 0, "seconds": 0.0}      # this run: scan days read from the cache / built, time spent
 
 
-def load_or_build(d, panel_companies, src=None, log=print, field=()):
+def _fits(hit, d, field):
+    """a kept file is used only when built by this version, for this scan day and for this field"""
+    return bool(hit) and hit.get("v") == VERSION and hit.get("d") == d and hit.get("field") == field_of(field)
+
+
+def load_or_build(d, panel_companies, src=None, log=print, *, field):
     """the financial rows of scan day d, from cache/screens/fin when built by this version for this field, else built
-    and kept (a FinFailed from build goes up: nothing is kept)"""
+    and kept (a FinFailed from build goes up: nothing is kept). field: the screen's ranges, required."""
     import time
     t0 = time.time()
     path = os.path.join(DIR, "%s.json.gz" % d)
     hit = read_json(path)
-    if hit and hit.get("v") == VERSION and hit.get("d") == d and hit.get("field") == field_of(field):
+    if _fits(hit, d, field):
         STATS["read"] += 1
         STATS["seconds"] += time.time() - t0
         return hit
@@ -273,6 +281,20 @@ def load_or_build(d, panel_companies, src=None, log=print, field=()):
 
 
 _SRC = {}
+
+
+def on_file(d):
+    """READ ONLY, for the descriptive blocks (screens/holders.py, screens/filings.py): {cik: panel record} of the
+    financial rows kept for scan day d by this version for the field of the screen of KEYS, or None when no such file
+    is on disk (or d is empty). It never builds and never writes."""
+    if not d:
+        return None
+    from . import run as R
+    scr = [m for m in R.SCREENS if m.KEY in KEYS]
+    if len(scr) != 1:
+        return None
+    hit = read_json(os.path.join(DIR, "%s.json.gz" % d))
+    return dict(hit.get("companies") or {}) if _fits(hit, d, scr[0].ranges) else None
 
 
 def extra(d, panel_companies, mods):
