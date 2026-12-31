@@ -167,7 +167,10 @@ TEXT = {
         "blind": ["Whether a bank grows its book value per share by lending, not by buying other banks",
                   "Credit quality of the loan book", "Whether the stock can double in three years as its valuation recovers"],
         "blind_note": "He invests in financial companies only and knows them one by one.",
-        "changed": "Cheap on book value is now a rule: he names the figure in his letters."},
+        "changed": "Cheap on book value is now a rule: he names the figure in his letters.",
+        "changed3": "Health plans are left out of his field: the industry codes class them as health care, so they "
+                    "were never measured against financial companies. The four rules are those of the second "
+                    "version."},
     "v_blo": {
         "label": "Bloomstran", "short": "He",
         "one_line": "Companies that are cheap on profit, on book value and on sales, earn well on their equity, carry "
@@ -224,7 +227,8 @@ NO_HISTORY = ("No back-test was run for this screen, on purpose. The investors w
               "merely resembled an investor's purchases on such figures did not beat similar stocks (between 1.3 "
               "points behind and 2.5 ahead over 12 months, none clear of chance), while the purchases themselves "
               "did, by 6.5 points. The screen is judged only on the lists it forms from 31 December 2026 on.")
-DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026", "2026-12-30": "30 December 2026"}
+DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026", "2026-12-30": "30 December 2026",
+       "2026-12-31": "31 December 2026"}
 PICKS_NOTE = ("The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come "
               "from SEC industry codes, which class a few companies differently from the purchase study. This is a "
               "paper screen, not advice.")
@@ -261,7 +265,12 @@ def entry(spec):
                     "of 2010-2025; each rule keeps only the side of the sector middle, not his own number" % DAY[spec["frozen"]]],
          "no_history": NO_HISTORY, "no_history_title": "%s: no back-test, on purpose" % t["label"],
          "picks_note": PICKS_NOTE, "no_y10": True, "frozen": spec["frozen"], "first_formation": "2026-12-31"}
-    if spec.get("earlier"):                      # a second version: say so, and what changed
+    if spec.get("earlier") and len(spec["earlier"]) == 2:      # a third version (v_pil, 2026-12-31): both earlier ones
+        e["labels"].append("Third version of these rules. The first, of %s, was replaced after the rest of %s documents "
+                           "was read; the second, of %s, before it ran. %s" % (
+                               DAY[spec["earlier"][0]["frozen"]], "their" if two else "his",
+                               DAY[spec["earlier"][1]["frozen"]], t["changed3"].rstrip(".")))
+    elif spec.get("earlier"):                    # a second version: say so, and what changed
         e["labels"].append("Second version of these rules. The first, of %s, was replaced after the rest of %s "
                            "documents was read, before it formed a list. %s" % (
                                DAY[spec["earlier"][-1]["frozen"]], "their" if two else "his", t["changed"].rstrip(".")))

@@ -7,9 +7,9 @@
   "v_zla",
   "v_kan",
   "v_hoh",
+  "v_pil",
   "v_blo",
-  "v_grb",
-  "v_pil"
+  "v_grb"
  ],
  "about": {
   "status": "Paper screens. Unproven.",
@@ -868,18 +868,15 @@
    "blind_note": "He invests in financial companies only and knows them one by one.",
    "labels": [
     "Paper screen, no edge shown",
-    "Rules fixed on 23 December 2026 from his words and his purchases of 2010-2025; each rule keeps only the side of the sector middle, not his own number",
-    "Second version of these rules. The first, of 22 December 2026, was replaced after the rest of his documents was read, before it formed a list. Cheap on book value is now a rule: he names the figure in his letters"
+    "Rules fixed on 31 December 2026 from his words and his purchases of 2010-2025; each rule keeps only the side of the sector middle, not his own number",
+    "Third version of these rules. The first, of 22 December 2026, was replaced after the rest of his documents was read; the second, of 23 December 2026, before it ran. Health plans are left out of his field: the industry codes class them as health care, so they were never measured against financial companies. The four rules are those of the second version"
    ],
    "no_history": "No back-test was run for this screen, on purpose. The investors were chosen on 2011-2025 returns, so those years cannot prove a rule drawn from the same investors. In the purchase study, stocks that merely resembled an investor's purchases on such figures did not beat similar stocks (between 1.3 points behind and 2.5 ahead over 12 months, none clear of chance), while the purchases themselves did, by 6.5 points. The screen is judged only on the lists it forms from 31 December 2026 on.",
    "no_history_title": "Pilecki: no back-test, on purpose",
    "picks_note": "The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come from SEC industry codes, which class a few companies differently from the purchase study. This is a paper screen, not advice.",
    "no_y10": true,
-   "frozen": "2026-12-23",
-   "pending": {
-    "title": "Live picks are not switched on",
-    "text": "He invests in financial companies only, and the public data set holds few banks and insurers. The rules are on the Criteria page."
-   }
+   "frozen": "2026-12-31",
+   "first_formation": "2026-12-31"
   },
   "v_blo": {
    "label": "Bloomstran",
