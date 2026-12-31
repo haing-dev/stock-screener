@@ -271,7 +271,7 @@ F8 (not changed, the lead's ruling): a list is held only when EVERY member is in
 5. The list of investors is read as it is (any number, any keys, with or without a screen); a name that does not
    resolve stays an investor without a book. The page (`screens/artifact/engine.js`) already reads the fifth figure;
    nothing under `screens/artifact/` changed.
-Tests: tests/screens_holders_smoke.py 69 checks, 41 of 41 planted faults (19 new: the sign of a cut, new = whole
+Tests: tests/screens_holders_smoke.py 86 checks, 52 of 52 planted faults (after the re-read of 2026-12-31, 11 more: ratios near a split, the weight rounded first, a new position to fewer places, reverse splits, a cut floored, the kind from the rounded figure, a deep cut as minus the weight, a filer change between the two quarters; earlier 19 new: the sign of a cut, new = whole
 weight, no shares before = new, the split rule, split = 0 not null, the wrong earlier quarter twice, row by row,
 null against 0, times the weight, over shares now, -0.0, the counts three times, `prev` without a book, the reading
 range of a late book, the earlier CUSIPs not looked up, books not joined by company); tests/screens_feed_smoke.py

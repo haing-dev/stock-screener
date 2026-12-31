@@ -132,6 +132,19 @@ ok(H.added({"w": 0.5, "shares": 2.0}, {"shares": 0.0}, True) == (0.5, "new"), "n
 ok(H.added({"w": 0.5, "shares": 3.0}, {"shares": 1.0}, True) == (0.0, "split"), "3-for-1")
 ok(H.added({"w": 0.5, "shares": 2.0}, {"shares": 1.0}, False) == (None, "no_figure"), "no earlier book read")
 ok(str(H.added({"w": 1e-9, "shares": 1000.0}, {"shares": 1001.0}, True)[0]) == "0.0", "a tiny cut rounds to 0.0, never -0.0")
+# the re-read of 2026-12-31: ratios near a split, small weights, five places, reverse splits, deep cuts, the kind
+A_ = H.added
+for now_, was_, kind_ in ((195.0, 100.0, "added"), (205.0, 100.0, "added"), (45.0, 100.0, "cut"), (6.0, 100.0, "cut"), (40.0, 100.0, "cut")):
+    ok(A_({"w": 0.5, "shares": now_}, {"shares": was_}, True) == (round(0.5 * (now_ - was_) / now_, 5), kind_),
+       "ratio %s is no split: %s" % (now_ / was_, A_({"w": 0.5, "shares": now_}, {"shares": was_}, True)))
+ok(A_({"w": 0.3, "shares": 40.0}, {"shares": 100.0}, True)[0] == -0.45, "a cut to under half: weight x -60 / 40, not minus the weight")
+for now_, was_ in ((100.0, 300.0), (50.0, 100.0), (10.0, 100.0), (200.0, 100.0)):
+    ok(A_({"w": 0.5, "shares": now_}, {"shares": was_}, True) == (0.0, "split"), "a split or reverse split %s -> %s" % (was_, now_))
+ok(A_({"w": 0.0003, "shares": 150.0}, {"shares": 100.0}, True) == (0.0001, "added"), "a small weight is not rounded first")
+ok(A_({"w": 0.0014, "shares": 150.0}, {"shares": 100.0}, True) == (round(0.0014 * 50 / 150, 5), "added"), "0.0014 is not rounded first")
+ok(A_({"w": 0.123456, "shares": 5.0}, None, True) == (0.12346, "new"), "a new position to five places")
+ok(A_({"w": 0.2, "shares": 300.0}, {"shares": 1000.0}, True) == (round(0.2 * -700 / 300, 5), "cut"), "a cut to 300 of 1000: below minus the weight")
+ok(A_({"w": 1e-9, "shares": 1001.0}, {"shares": 1000.0}, True) == (0.0, "added"), "a tiny add rounds to 0.0 and still counts as added")
 
 # the whole run on a fake SEC (two filers of one name: the one that filed more recently; a budget stop is said)
 from urllib.parse import quote                       # noqa: E402
@@ -297,6 +310,28 @@ ok(h1[2][1] == 1.0 and h1[2][4] == round(2 / 6, 5), "one quarter behind, a share
 ok(blk2["coverage"]["cusips"] == 4 and blk2["coverage"]["added"]["investors_with_prev"] == 3, blk2["coverage"])
 t2b = "\n".join(H.status_lines(st2b))
 ok("One Corp" not in t2b and "0.2" not in t2b.replace("0.2.0", "") and "added in the quarter: investors with an earlier book 3" in t2b, t2b)
+# a filer change between the two quarters: the first filer of the list filed only the newest quarter, the second the
+# quarter before; the earlier book comes from the second
+pg3 = dict(pg2)
+pg3[F.SEARCH.format(q=quote("Shift New"))] = page([(41, "SHIFT NEW LLC")])
+pg3[F.SEARCH.format(q=quote("Shift Old"))] = page([(42, "SHIFT OLD LLC")])
+pg3[F.SUBM.format(cik=41)] = subm("Shift New LLC", [("0000000041-26-000001", "13F-HR", "2026-11-12", "2026-09-30")])
+pg3[F.SUBM.format(cik=42)] = subm("Shift Old LLC", [("0000000042-26-000001", "13F-HR", "2026-08-11", "2026-06-30")])
+for cik, accn, per_, rows in ((41, "0000000041-26-000001", "2026-09-30", [("Three Inc", CUS["THR"], 200, 200)]),
+                              (42, "0000000042-26-000001", "2026-06-30", [("Three Inc", CUS["THR"], 150, 150)])):
+    base = F.FOLDER.format(cik=cik, nodash=accn.replace("-", ""))
+    pg3[base + "index.json"] = json.dumps({"directory": {"item": [{"name": "primary_doc.xml"}, {"name": "t.xml"}]}}).encode()
+    pg3[base + "primary_doc.xml"] = cover(per_)
+    pg3[base + "t.xml"] = xml_table(rows)
+json.dump({"investors": [{"key": "s", "investor": "S", "filers": ["Shift New", "Shift Old"]}]}, open(os.path.join(W, "tf3.json"), "w"))
+H.FILERS_FILE = os.path.join(W, "tf3.json")
+F.CACHE = os.path.join(W, "cache_three")
+with redirect_stdout(io.StringIO()):
+    blk3s, _st3s = H.run(Net(pg3), post2, "2026-12-30", 60)
+i3 = blk3s["investors"][0]
+ok(i3["period"] == "2026-09-30" and i3["filed"] == "2026-11-12" and i3["prev"] == "2026-06-30" and i3["prev_filed"] == "2026-08-11",
+   "a filer change: the earlier quarter from the second filer: %s" % [(k, i3[k]) for k in ("period", "filed", "prev", "prev_filed")])
+ok(blk3s["companies"]["103"] == [[0, 1.0, 200.0, 200.0, 0.25]] and blk3s["coverage"]["added"]["added"] == 1, blk3s["companies"])
 H.FILERS_FILE = os.path.join(W, "tf.json")
 del pages[I.TICKERS_URL]
 F.CACHE = os.path.join(W, "cache2")
@@ -360,6 +395,23 @@ MUTANTS = [
     ('    lo = F.prev_period(F.prev_period(latest_quarter(today)))', '    lo = F.prev_period(latest_quarter(today))'),  # a late book's earlier quarter
     ('            for b in (merged[p], merged.get(F.prev_period(p))):', '            for b in (merged[p],):'),            # earlier classes looked up
     ('        ph = F.holdings(pb, cmap) if pb else None', '        ph = F.holdings(pb, {}) if pb else None'),          # not joined by company
+    # the independent re-read of 2026-12-31: faults that had passed unseen
+    ('    if F.is_split(h["shares"] / p["shares"]):', '    if F.is_split(round(h["shares"] / p["shares"], 1)):'),   # the ratio rounded
+    ('    return F._r(h["w"] * d / h["shares"], 5) + 0.0', '    return F._r(round(h["w"], 3) * d / h["shares"], 5) + 0.0'),   # weight rounded first
+    ('    return F._r(h["w"] * d / h["shares"], 5) + 0.0', '    return F._r(round(h["w"], 2) * d / h["shares"], 5) + 0.0'),
+    ('        return F._r(h["w"], 5), "new"', '        return F._r(h["w"], 4), "new"'),                                # new to four places
+    ('        return F._r(h["w"], 5), "new"', '        return F._r(h["w"], 3), "new"'),
+    ('    if F.is_split(h["shares"] / p["shares"]):', '    if d > 0 and F.is_split(h["shares"] / p["shares"]):'),   # reverse split not seen
+    ('    return F._r(h["w"] * d / h["shares"], 5) + 0.0',                                                       # a cut floored
+     '    return max(F._r(h["w"] * d / h["shares"], 5), -F._r(h["w"], 5)) + 0.0'),
+    ('    return F._r(h["w"] * d / h["shares"], 5) + 0.0, ("added" if d > 0 else "cut")',                         # kind from the figure
+     '    a_ = F._r(h["w"] * d / h["shares"], 5) + 0.0\n    return a_, ("added" if a_ > 0 else "cut")'),
+    ('    return F._r(h["w"] * d / h["shares"], 5) + 0.0',                                                       # under half = -weight
+     '    return (F._r(h["w"] * d / h["shares"], 5) if h["shares"] * 2 >= p["shares"] else -F._r(h["w"], 5)) + 0.0'),
+    ('                merged.setdefault(p, b)',                                                                   # a filer change lost
+     '                if not merged or p >= max(merged):\n                    merged.setdefault(p, b)'),
+    ('                merged.setdefault(p, b)',
+     '                if not merged or p > max(merged):\n                    merged.setdefault(p, b)'),
 ]
 
 
@@ -374,8 +426,8 @@ def mutants():
     caught = tried = 0
     for i, (a, b_) in enumerate(MUTANTS):
         if src0.count(a) != 1:
-            print("  mutant %d: pattern not found exactly once: a FAILURE of the planted-fault run" % i)
-            tried += 1
+            print("  mutant %d: pattern found %d times, not once: a TEST ERROR, not counted as caught" % (i, src0.count(a)))
+            tried += 1                                   # tried but never caught: the run exits non-zero
             continue
         tried += 1
         pm = os.path.join(md, "h%d.py" % (i + 1))
