@@ -1,5 +1,5 @@
 {
- "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7), the purchase study (V04_REGISTRATION A19) and the forward purchase study (V04_REGISTRATION A21) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude). imports_exempt (2026-12-24, A21): an exempt module may import another exempt module only when its entry pins that module's code hash and input hash here; the checker refuses anything else. added_purchase_profile (2026-12-29, A22 item 4): eq_reva imports eq_rev under imports_exempt, as eq_wf does.",
+ "note": "Seal-exempt jobs (plan v0.3 section 5.4; SEAL_LOG.md). Registered jobs: the scorecard, the holdings job (not built) the hedge fund leaderboard the universe check (plan v0.4 step 3a), the conviction holdings job, the reference book (plan v0.4 step 5) the construction profile (plan v0.5), the record check (roster rule v3) the recall test (RECALL_SPEC_v1), the history scorecard (plan v0.5 section 7), the purchase study (V04_REGISTRATION A19) and the forward purchase study (V04_REGISTRATION A21) (user request 2026-11-18, HF_LEADERBOARD_REGISTRATION.md). code_sha256 = SHA-256 of the module with its FROZEN INPUT block left out (tools/equity/seal_check.py code_hash). Each job name pattern lists the module functions its template steps may call, each with its exact argument list (a regular expression that the whole argument text must match, in order). code_history lists earlier registered hashes (record only; the checker uses code_sha256). A name pattern may list export_names: data sets an `export` step of that job may copy to the USER's own computer (never read by Claude). imports_exempt (2026-12-24, A21): an exempt module may import another exempt module only when its entry pins that module's code hash and input hash here; the checker refuses anything else. added_purchase_profile (2026-12-29, A22 item 4): eq_reva imports eq_rev under imports_exempt, as eq_wf does. top_funds (2026-12-31, A23 items 9 and 10): eq_top imports eq_rec 1.1.0 under imports_exempt (no SQL; reads eq_rec's saved pull).",
  "jobs": [
   {
    "registered_job": "scorecard",
@@ -493,6 +493,27 @@
      "version": "eq_reva-1.0.1",
      "runs": "none",
      "replaced_by": "02b1f1bdb895bf77b5df1bc0873775d1ad5f7742aa9f1fff50d6e3af25422055"
+    }
+   ]
+  },
+  {
+   "registered_job": "top_funds",
+   "module": "eq_top",
+   "code_sha256": "6680bb98fb272702a67213df608ab0183be0873f9722595acc478cee7b4c3673",
+   "imports_exempt": {
+    "eq_rec": {
+     "code_sha256": "6681e2b8ee643bddee9de29f21693142a431974380079d4aecb2cdebb5da2ed5",
+     "input_sha256": "760c95bbe0eb8ae36df830b576f4af217d3f03aefb6791b2260b464a386ba6c5"
+    }
+   },
+   "registration": "V04_REGISTRATION A23 items 9 and 10 (docs/research/equity/V04_REGISTRATION.md; item 9 (i), (ii), (iv), (v), item 10 (i)); brief docs/research/equity/purchases/BRIEF_EQ_TOP_2026-12-31.md; eq_top 1.0.0 (2026-12-31), no frozen input block",
+   "output": "eq_top.top: counts (filers in the pull, with the 16 quarters 2021-12..2025-09 unbroken, the universe with 13F value >= $500m at 2025-09); SPY on the same window; the first 50 of the universe by the four-year mw20 figure (place, manager number, filer name, 13F value and holdings at 2025-09, four-year mw20 and mw, calendar years 2022-25 of mw20); the place in the universe of each investor eq_rec lists, or why not; no holding, no stock; no SQL, nothing stored; the report names filers and is private",
+   "names": [
+    {
+     "pattern": "eq_top_v\\d+[a-z]?",
+     "functions": {
+      "top": "load, out"
+     }
     }
    ]
   }
