@@ -633,7 +633,8 @@ def mutants():
         caught = r_.returncode != 0
         if via_spec is None and not caught:
             caught = _status_check(dst) == 3
-        print("%s  %s" % ("caught" if caught else "MISSED", label))
+        why = ([x for x in (r_.stderr or "").strip().splitlines() if x.strip()] or ["(status check)"])[-1][:110]
+        print("%s  %-50s %s" % ("caught" if caught else "MISSED", label, why if caught else ""))
         bad += not caught
         shutil.rmtree(tmp, ignore_errors=True)
     print("planted faults: %d of %d caught" % (len(MUTANTS) - bad, len(MUTANTS)))
