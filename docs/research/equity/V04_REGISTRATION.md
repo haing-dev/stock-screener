@@ -1841,3 +1841,47 @@ file you neeed".
       25; both red marks ("Top 25 Funds", "Added in the Quarter") are gone. Artifact version 1798693410-349e. The
       screens' short names on the page were changed the same day to plain descriptive ones at her word (c32b9db3).
       Not done: the full test suite (single smoke tests only); two small test gaps of filings-1.0.3 stay open.
+    - 2026-12-31 (g), her words "run it pls, also where is the lseg file" (about 15:45 UTC, the PC on): ITEM 3, THE
+      REQUEST FILE. Builder `docs/data_requests/build_lseg_nyg.py` (uses the proven forms of
+      `build_lseg_equity_probe.py`; no company name in it). Companies: the 400 largest by each of sales, profit and
+      equity among the panel companies of the scan of 2026-11-30 (sizes from the sealed feed) = 587; the recipe's
+      250 largest of each = 390 at that scan. DEPARTURES, stated: (i) the panel of 2026-12-31 is not on file yet,
+      so the list is a superset from the November scan and B1 is applied when the local job runs; (ii) companies
+      the site's data does not hold (real-estate trusts and a few other kinds) are not in it; (iii) 523 companies
+      are asked by the ISIN of her LSEG company list (`LSEG\02_size\companies_v1.csv`, matched by name), 64 by
+      exchange code in two rows each (not found by name, or registered outside the US); an identity sheet (ticker,
+      name, exchange) lets a wrong match be seen and dropped; (iv) the form that carries one date was never tried
+      on her PC, so each block is there twice: that form and the monthly form that worked in November (three
+      month-ends, the last 2026-12-31). The workbook: 21 formulas in 7 blocks of 125 companies, about 14,000
+      values. C1: `tools/bbgq/seal_coverage.py` 1.3.0 on the workbook and the list: "may be given out" (after
+      company names ending in "Corp" were written out and the sheets renamed; its lists were not touched). Three
+      files in `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (workbook, company list, README),
+      read back with equal sha256. Not built: the local reader job and the engine's hook (after her first
+      refresh; she has had no LSEG access since 2026-12-20).
+    - 2026-12-31 (h), ITEM 2: THE PURCHASE PROFILES AND THE RECORD JOB (written BEFORE the record job is queued).
+      Purchase profiles of (a) Baker and (b) Davis: jobs `eq_reva_pull_v2` and `eq_reva_v2` (`eq_reva` 1.0.2 as on
+      the PC, lib files read back with the registered hashes; both pass `seal_check.py`); the pull was put on the
+      runner 15:55 UTC. THE COUNT OF ITEM 2 (e), DEPARTURE stated: counted from the library's own manifest
+      (`Processed Transcripts\_system\manifest.json`: 2,276 documents with speakers and word counts, last
+      addition 2026-11-19), not from the file names alone, plus the December folder of investor materials by file
+      name (344 files; every investor there already has a record check). Rule: the investor is the only speaker
+      beside the host and the document has 5,000 words or more. 41 people outside the folder of company executives' interviews have
+      three or more such documents. Of them: six are decided or measured already (on the roster, admitted, or in
+      the record job of November); one is out by the user's word; one is (c), and (d) has his three under two
+      spellings of his name; 23 have no 13F
+      book of their own to measure (three investors the inventory of November found no filer for, one venture
+      capitalist, one commodity trader, four managers of systematic futures funds, 14 authors, strategists,
+      executives and others); six are LEFT OUT BY THE LEAD'S READING, which her word can reverse: the 13F is
+      not the investor's own stock book (four with grade C in the frozen inventory: a credit firm, a multi-asset
+      firm, a multi-manager firm, a systematic macro firm; two not in the inventory and of the same kind: a macro
+      fund whose founder left it for public office in 2025, and a multi-asset firm). That leaves FOUR for (e), fixed here before any figure: Rochon
+      (five documents), Kolchinsky (five), Brenton (three), Paulson (three). THE RECORD JOB: `eq_rec` 1.1.0, code
+      unchanged; six entries are added to its frozen input list (group "added", each with its 13F manager
+      numbers: Spier and Begg, Rochon and Brenton from `inventory/frozen_investors.csv`; Kolchinsky and Paulson
+      from the leaderboard reports of November in `hf_leaderboard/`); job `eq_rec_v3` = `report(load, out)` over
+      the stored pull of November, so the 31 earlier lines must come out as in `eq_rec_v2`. The report's own
+      result column is rule v3; rule v4 (A22 item 1) is read from its printed figures: rank share 0.60 or more,
+      2021-25 at most 2.0 points a year behind, ahead in 2 of the 5 years or more; a printed gap of exactly -2.0
+      is not decided by the print. The pin of `eq_rec`'s input list in the seal entry of `eq_top` follows the
+      new list. An investor admitted here still needs a purchase profile (`eq_reva`'s own list and seal entry)
+      before the reading.

@@ -503,7 +503,7 @@
    "imports_exempt": {
     "eq_rec": {
      "code_sha256": "6681e2b8ee643bddee9de29f21693142a431974380079d4aecb2cdebb5da2ed5",
-     "input_sha256": "760c95bbe0eb8ae36df830b576f4af217d3f03aefb6791b2260b464a386ba6c5"
+     "input_sha256": "4c10d1da30e0eb72be1a784403a972f5ec8bc16d87d88ff65e8481bc933eee4b"
     }
    },
    "registration": "V04_REGISTRATION A23 items 9 and 10 (docs/research/equity/V04_REGISTRATION.md; item 9 (i), (ii), (iv), (v), item 10 (i)); brief docs/research/equity/purchases/BRIEF_EQ_TOP_2026-12-31.md; eq_top 1.0.0 (2026-12-31), no frozen input block",
