@@ -60,8 +60,8 @@ const fundNote = FM => `One column a fund that holds at least one company of thi
 
 /* ---------------------------------------------------------------- summary: the stocks of every screen, by who holds them with conviction */
 const SFIX = 6;                         // Company, Ticker, Sector, Screens, High-Conviction Funds, Funds Adding
-const stags = (r) => r.screens.map(x => `<span class="stag">${esc(sname(D, x.key))}</span>`).join("");
-const ftag = (key, text, on, n) => `<button class="ftag" data-act="sf" data-id="${esc(key)}" aria-pressed="${on}" title="${esc(num(n))} Stocks">${esc(text)}</button>`;
+const stags = (r) => r.screens.map(x => `<span class="stag" title="${esc(swho(D, x.key))}">${esc(sname(D, x.key))}</span>`).join("");
+const ftag = (key, text, on, n) => `<button class="ftag" data-act="sf" data-id="${esc(key)}" aria-pressed="${on}" title="${esc(`${key ? swho(D, key) + ". " : ""}${num(n)} Stocks`)}">${esc(text)}</button>`;
 function viewSummary(){
   const M = summaryModel(D, UI.sf), FM = M.FM, hasF = !!FM && FM.cols.length > 0, showF = hasF && !UI.fold["sm:funds"], nf = showF ? FM.cols.length : 0;
   const cols = [{h: "Company", cls: "co"}, {h: "Ticker"}, {h: "Sector"}, {h: "Screens"}, {h: "High-Conviction Funds", num: 1, u: "2% of a book or more"},
@@ -88,7 +88,7 @@ function viewSummary(){
 /* a stock's standing in every running screen */
 function screensRow(r, span){
   const say = x => x.state === "pass" ? res(true, `Pass, Rank ${x.rank}`) : x.state === "miss" ? res(false, x.miss <= 2 ? `Misses ${x.rules.map(tc).join(", ")}` : `Misses ${x.miss} Rules`) : x.state === "out" ? res(false, `Outside the Screen: ${tc(x.why)}`) : DASH;
-  const rows = liveKeys(D).map(k => screenResult(D, k, r.c)).map(x => `<tr>${td(`<a href="#${rt("picks", x.key)}">${esc(x.name)}</a>`, "lab l0")}${td(say(x))}</tr>`).join("");
+  const rows = liveKeys(D).map(k => screenResult(D, k, r.c)).map(x => `<tr>${td(`<a href="#${rt("picks", x.key)}" title="${esc(swho(D, x.key))}">${esc(x.name)}</a>`, "lab l0")}${td(say(x))}</tr>`).join("");
   return `<tr class="detail"><td colspan="${span}"><div class="in"><table class="ht inner"><thead><tr class="cols">${[{h: "Screen"}, {h: "Result"}].map(th).join("")}</tr></thead><tbody>${rows}</tbody></table></div></td></tr>`;
 }
 
@@ -172,7 +172,7 @@ function viewRecord(){
   const cols = [{h: "Screen"}, ...M.years.map(Y => ({h: String(Y.y), num: 1, u: Y.any && !Y.full && Y.through ? `to ${day(Y.through)}` : "",
     x: Y.any ? "" : flag(M.first ? `The replay starts on ${dt(M.first)}: the price history on file does not reach further back` : "No replay on file")}))];
   const cell = c => c.held ? `${DASH}${flag(HELD, 1)}` : c.v == null ? DASH : pc(c.v) + (c.short ? flag(`Covers ${c.q} ${c.q === 1 ? "quarter" : "quarters"} of the year only`, 1) : "");
-  const body = M.rows.map(r => `<tr>${td(`<a href="#${rt("picks", r.key)}">${esc(r.name)}</a>`, "lab l0")}${r.cells.map(c => tdn(cell(c), c.v == null ? "dim" : "")).join("")}</tr>`).join("") ||
+  const body = M.rows.map(r => `<tr>${td(`<a href="#${rt("picks", r.key)}" title="${esc(swho(D, r.key))}">${esc(r.name)}</a>`, "lab l0")}${r.cells.map(c => tdn(cell(c), c.v == null ? "dim" : "")).join("")}</tr>`).join("") ||
     `<tr>${td(DASH, "lab l0")}${blank(cols.length - 1)}</tr>`;
   const first = (D.screens[liveKeys(D)[0]].live || {}).first_formation;
   $("#app").innerHTML = table({name: "Annual Returns in Replay", u: "equal weight, before trading costs", cols, body, cls: "fit list"}) +

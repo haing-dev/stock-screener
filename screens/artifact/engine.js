@@ -42,10 +42,13 @@ function cellText(v){
 
 /* ---------------------------------------------------------------- screens */
 const liveKeys = D => D.order.filter(k => D.screens[k] && D.screens[k].live);
-/* The short name of a screen, used wherever the page names one (tags, lists, lines): one word, the investor's surname;
-   the first screen keeps the word of its own name. A screen without a short name keeps its label. */
-const SHORT = {kan: "Compounders", nyg: "Discounted", v_nyg: "Nygren", v_rob: "Robotti", v_zla: "Zlatev", v_kan: "Kantesaria", v_hoh: "Hohn", v_blo: "Bloomstran", v_grb: "Greenblatt", v_pil: "Pilecki"};
+/* The short name of a screen, used wherever the page names one (tags, lists, lines): what the screen looks for, in
+   one to three plain words, not the investor's name (the owner's word of 2026-12-31; the investor stays in the line
+   beside the screen list and in the name's tooltip). A screen without a short name keeps its label. */
+const SHORT = {kan: "Compounders", nyg: "Big Discounts", v_nyg: "Cash Cows", v_rob: "Small Value", v_zla: "Quality Tech", v_kan: "Quality Growth", v_hoh: "Moats", v_blo: "Deep Value",
+  v_grb: "Good and Cheap", v_pil: "Cheap Financials"};
 const sname = (D, k) => SHORT[k] || tc(String((D.screens[k] || {}).label || k));
+const swho = (D, k) => String((D.screens[k] || {}).from || "");                  // whose rules a screen follows, for a tooltip
 const passers = L => L.companies.filter(c => c.rank).sort((a, b) => a.rank - b.rank);
 const failsOf = (L, c) => L.rules.filter((id, i) => c.f[i] !== "1");
 const ruleOf = (s, id) => s.rules.find(r => r.id === id) || {title: id, plain: "", group: ""};
@@ -165,5 +168,5 @@ function yearsModel(D, n){
   return {years, rows, first, last, note, ranked: si >= 0 ? years[si].y : null};
 }
 
-if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, SHORT, sname, passers, failsOf, ruleOf,
+if (typeof module !== "undefined") module.exports = {DASH, tc, full, num, pc, wt, bn, usd, dt, dtm, tone, ord, cname, fixText, cellText, liveKeys, SHORT, sname, swho, passers, failsOf, ruleOf,
   MISS_MAX, missLabel, picksModel, hasHolders, HC, qlabel, fundName, fundsModel, heldText, byFunds, screenResult, summaryModel, replayModel, yearsModel};

@@ -30,7 +30,9 @@ eq("bn thousands", E.bn(4.0123e12), "4,012.3");
 eq("wt small", E.wt(0.0004), "0.04%");
 eq("wt usual", E.wt(0.15), "15.0%");
 eq("wt of a position too small to show", E.wt(0), "0.00%");
-eq("short names: one word a screen, the label where none is set", [E.sname({screens: {}}, "v_nyg"), E.sname({screens: {}}, "kan"), E.sname({screens: {zz: {label: "some new screen"}}}, "zz"), Object.values(E.SHORT).every(x => /^[A-Z][a-z]+$/.test(x)), new Set(Object.values(E.SHORT)).size === Object.keys(E.SHORT).length].join("|"), "Nygren|Compounders|Some New Screen|true|true");
+eq("short names: what a screen looks for in one to three plain words, never an investor's name; the label where none is set", [E.sname({screens: {}}, "v_nyg"), E.sname({screens: {}}, "kan"), E.sname({screens: {zz: {label: "some new screen"}}}, "zz"),
+  Object.values(E.SHORT).every(x => /^[A-Z][a-z]+( (and|[A-Z][a-z]+)){0,2}$/.test(x) && x.length <= 16), new Set(Object.values(E.SHORT)).size === Object.keys(E.SHORT).length,
+  Object.values(E.SHORT).some(x => /Nygren|Fitch|Robotti|Zlatev|Kantesaria|Hohn|Bloomstran|Greenblatt|Pilecki/.test(x))].join("|"), "Cash Cows|Compounders|Some New Screen|true|true|false");
 eq("quarter label", [E.qlabel("2026-09-30"), E.qlabel("2026-12-31"), E.qlabel("2027-03-31"), E.qlabel("2026-08-15"), E.qlabel(null)].join("|"), "Q3/26|Q4/26|Q1/27|Q3/26|");
 eq("a held cell with what was added", [E.heldText({w: {a: 0.2}, a: {a: 0.05}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: 0}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: -0.03}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {}}, "a", "Q3/26"), E.heldText({w: {}, a: {}}, "a", "Q3/26")].join("|"), "20.0% (+5.0% Q3/26)|20.0%|20.0%|20.0%|\u2013");
 eq("dt", E.dt("2026-09-30"), "30 Sep 2026");
@@ -253,7 +255,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
     eq("round 5: six fixed columns and the funds", colsOf(h).length, 6 + nf);
     eq("round 6: the fixed columns, the screens as tags and no count of them", colsOf(h).slice(0, 6).map(strip).join("|") + "|" + /Screens Passed/.test(h), "Company|Ticker|Sector|Screens|High-Conviction Funds|Funds Adding|false");
     const rowsHtml = [...h.matchAll(/<tr class="row" data-act="tog" data-id="sm:([^"]+)">(.*?)<\/tr>/gs)];
-    t("round 6: each stock carries a tag for every screen it passes, by its short name", rowsHtml.length > 0 && rowsHtml.every((m, i) => [...((m[2].match(/<td class="tags">(.*?)<\/td>/s) || ["", ""])[1]).matchAll(/<span class="stag">(.*?)<\/span>/g)].map(x => strip(x[1])).join("|") === SM.rows[i].screens.map(x => E.sname(D, x.key)).join("|")));
+    t("round 6: each stock carries a tag for every screen it passes, by its short name", rowsHtml.length > 0 && rowsHtml.every((m, i) => [...((m[2].match(/<td class="tags">(.*?)<\/td>/s) || ["", ""])[1]).matchAll(/<span class="stag"[^>]*>(.*?)<\/span>/g)].map(x => strip(x[1])).join("|") === SM.rows[i].screens.map(x => E.sname(D, x.key)).join("|")));
     const ftags = x => [...x.matchAll(/<button class="ftag" data-act="sf" data-id="([^"]*)" aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g)].map(m => strip(m[3]) + (m[2] === "true" ? "*" : ""));
     eq("round 6: the filter tags = All and one a running screen, All chosen at first", ftags(h).join("|"), ["All*", ...live.map(k => E.sname(D, k))].join("|"));
     t("round 6: the filter tags sit in the table's own top strip", /<tr class="strip"><th colspan="6"><div class="sr"><span class="ttl">Stocks in the Screens<\/span><span class="ctl ftags"><span>Screen<\/span><button class="ftag"/.test(h));
@@ -336,7 +338,7 @@ function openAll(){ for (let i = 0; i < 4; i++){ const ids = [...html().matchAll
     t("the first row is the best fund's largest position", /<tbody><tr class="total">.*?<\/tr><tr class="grp">.*?<\/tr><tr class="row" data-act="tog" data-id="co:aa:7001">/s.test(html()));
     t("a share of 2% or more is set in bold with what was added in the quarter; a smaller one is plain; a missing one is a dash", html().includes(`<td class="num big">15.0% (+5.0% Q3/26)</td>`) && html().includes(`<td class="num">1.0%</td>`) && /<td class="num dim">\u2013<\/td>/.test(html()));
     go("#summary"); t("summary: the best-held stock first, with its new position in brackets", /<tr class="total">.*?<\/tr><tr class="row" data-act="tog" data-id="sm:7001">/s.test(html()) && html().includes(`<td class="num big">25.0% (+25.0% Q3/26)</td>`));
-    t("summary: two screen tags, then high-conviction funds and funds adding counted", /<td class="tags"><span class="stag">[^<]+<\/span><span class="stag">[^<]+<\/span><\/td><td class="num big">1<\/td><td class="num">1<\/td>/.test(html()));
+    t("summary: two screen tags, then high-conviction funds and funds adding counted", /<td class="tags"><span class="stag"[^>]*>[^<]+<\/span><span class="stag"[^>]*>[^<]+<\/span><\/td><td class="num big">1<\/td><td class="num">1<\/td>/.test(html()));
     go("#picks-aa");
     run(`UI.q = "q030"; draw(false);`); t("a company found beyond the picks shows its holder", /Miss Three or More Rules: 1<\/td>/.test(html()) && html().includes(`<td class="num big">20.0%</td>`));
     go("#criteria-bb"); t("the criteria tab keeps its rules table", html().includes("All 3 Rules")); }
