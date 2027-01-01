@@ -19,7 +19,9 @@ import requests
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "probe_out"
 UA = {"User-Agent": "Mozilla/5.0 (research probe; plain HTTP client)"}
-SEC_UA = {"User-Agent": os.environ.get("SEC_USER_AGENT") or ""}
+_UA_RAW = os.environ.get("SEC_USER_AGENT") or ""
+SEC_UA = {"User-Agent": " ".join(_UA_RAW.split())}           # the secret can carry a line end: one line, single spaces
+PRIVATE = sorted({t for t in re.split(r"[^A-Za-z0-9@._-]+", _UA_RAW) if len(t) >= 3}, key=len, reverse=True)
 KEY = os.environ.get("MASSIVE_API_KEY") or ""
 L = []
 
@@ -27,6 +29,9 @@ L = []
 def say(*a):
     s = " ".join(str(x) for x in a)
     s = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", "[masked]", s)
+    s = re.sub(r"header value.*", "header value [withheld]", s)      # a client error can quote a header: never print it
+    for t in PRIVATE:                                                # nor any word of the private user agent
+        s = re.sub(re.escape(t), "[masked]", s, flags=re.I)
     if KEY:
         s = s.replace(KEY, "[key]")
     s = re.sub(r"apiKey=[^&\s]+", "apiKey=[key]", s)
@@ -40,7 +45,8 @@ def get(url, headers=UA, timeout=60, tries=2):
             r = requests.get(url, headers=headers, timeout=timeout)
             return r
         except Exception as e:                      # noqa: BLE001
-            err = "%s %s" % (type(e).__name__, str(e)[:100])
+            # for a request that carries the private header only the kind of error is kept, never its text
+            err = type(e).__name__ if headers is SEC_UA else "%s %s" % (type(e).__name__, str(e)[:100])
             time.sleep(2)
     return err
 
@@ -59,16 +65,21 @@ def show(label, r, sep=None, head=True):
         say("  %-44s FAILED %s" % (label, r))
         return None
     ct = (r.headers.get("content-type") or "").split(";")[0]
-    txt = r.text if ("text" in ct or "csv" in ct or "json" in ct or not ct) else ""
+    try:
+        txt = r.content.decode("utf-8") if r.content[:2] != b"PK" else ""
+    except UnicodeDecodeError:
+        txt = ""
     hdr, n = table_facts(txt, sep) if txt and r.status_code == 200 else ([], 0)
-    say("  %-44s status %s | %s | %d bytes | rows %d%s" % (
-        label, r.status_code, ct or "-", len(r.content), n, (" | columns: " + "; ".join(hdr)) if head and hdr else ""))
-    return txt
+    tiny = (" | the source's message: " + re.sub(r"[^A-Za-z ,.]", " ", txt)[:70].strip()) if txt and len(r.content) < 200 else ""
+    say("  %-44s status %s | %s | %d bytes | rows %d%s%s" % (
+        label, r.status_code, ct or "-", len(r.content), n,
+        (" | columns: " + "; ".join(h[:28] for h in hdr)[:420]) if head and hdr and not tiny else "", tiny))
+    return txt if n > 0 and not tiny else ""
 
 
 # ------------------------------------------------------------------ 1 OCC
 say("## 1 OCC batch downloads (free)")
-DATES = ["20261215", "20241216", "20210914", "20190531", "20160115", "20130115", "20100115", "20070116", "20040115"]
+DATES = ["20261215", "20261102", "20260915", "20260615", "20260115", "20250615", "20241216", "20210914", "20190531", "20100115"]
 Q = ("https://marketdata.theocc.com/volume-query?reportDate=%s&format=csv&volumeQueryType=O&symbolType=%s&symbol=IBM"
      "&reportType=D&accountType=%s&productKind=OSTK&porc=%s%s")
 say("volume query, one large stock, daily, every account type, calls and puts (the page's own example form):")
@@ -76,26 +87,25 @@ first = True
 for d in DATES:
     t = show("date %s, by underlying" % d, get(Q % (d, "U", "ALL", "BOTH", "")), head=first)
     first = first and not t
-say("variants on 2021-09-14:")
-show("customer only, calls only", get(Q % ("20210914", "U", "C", "C", "")))
-show("option symbol, with contract date", get(Q % ("20210914", "O", "C", "C", "&contractDt=20210917")))
-show("weekly report", get((Q % ("20210914", "U", "ALL", "BOTH", "")).replace("reportType=D", "reportType=W")))
-say("example links on OCC's other batch pages (tried as they stand):")
-for page in ("Contract-Volume-Download", "Volume-by-Account-Type-Download", "Volume-by-Account-Type-Search", "Trade-Volume-Download",
-             "Series-Search", "Volume-Statistics-Daily"):
-    r = get("https://www.theocc.com/Market-Data/Batch-Processing/%s-Batch-Processing" % page)
-    if isinstance(r, str):
-        say("  page %-36s FAILED %s" % (page, r))
-        continue
-    urls = sorted(set(u.replace("&amp;", "&").rstrip(".,)") for u in re.findall(r"https://marketdata\.theocc\.com/[^\s\"'<>*]+", r.text)))
-    say("  page %-36s status %s | example links found %d" % (page, r.status_code, len(urls)))
-    for u in urls[:3]:
-        say("    form: " + re.sub(r"symbol=[A-Z]+", "symbol=<one stock>", u)[:230])
-        show("as it stands", get(u))
-        old = re.sub(r"(reportDate|startDate|endDate|date)=\d{8}", lambda m: m.group(1) + "=20210914", u)
-        if old != u:
-            show("the same for 2021-09-14", get(old), head=False)
-            show("the same for 2010-01-15", get(old.replace("20210914", "20100115")), head=False)
+say("variants on 2026-12-15:")
+show("customer only, calls only", get(Q % ("20261215", "U", "C", "C", "")))
+show("option symbol, with contract date", get(Q % ("20261215", "O", "C", "C", "&contractDt=20261218")))
+show("weekly report", get((Q % ("20261215", "U", "ALL", "BOTH", "")).replace("reportType=D", "reportType=W")))
+show("monthly report", get((Q % ("20261130", "U", "ALL", "BOTH", "")).replace("reportType=D", "reportType=M")))
+say("the other batch downloads, by the forms on OCC's pages, over the same ladder of dates:")
+FORMS = (("contract volume (every series, one day)", "https://marketdata.theocc.com/cont-volume-download?reportDate=%s&format=txt"),
+         ("trade volume (one day)", "https://marketdata.theocc.com/trade-volume-download?reportDate=%s&format=txt"),
+         ("volume by account type (one day)", "https://marketdata.theocc.com/onn-volume-download?productKind=options&reportType=D"
+                                               "&reportDate=%s&reportFormat=volume&issues=all&reportView=raw"))
+for lab, form in FORMS:
+    first = True
+    for d in ("20261215", "20260615", "20250615", "20210914", "20160115", "20100115", "20050114"):
+        r = get(form % d, timeout=120)
+        t = show("%s, %s" % (lab[:30], d), r, head=first)
+        if first and t:
+            say("    a line has %d cells; first cells of the header: %s" % (
+                len(re.split(r"[,|\t]|\s{2,}", t.splitlines()[1] if len(t.splitlines()) > 1 else "")), t.splitlines()[0][:160]))
+        first = first and not t
 
 # ------------------------------------------------------------------ 2 FINRA
 say("")
@@ -161,7 +171,21 @@ else:
                    set(re.findall(r'href="(https?://(?:www\.)?(?:dropbox|drive\.google|osf)[^"]+)"', r.text, re.I)))
     say("  page status %s | data links found %d" % (r.status_code, len(links)))
     for u in links[:12]:
-        say("    link: " + u[:200])
+        u = u.replace("&amp;", "&")
+        say("    link: " + u.split("?")[0][:120])
+        if "ITI" in u:
+            r2 = get(u.replace("dl=0", "dl=1"), timeout=180)
+            if isinstance(r2, str) or r2.status_code != 200 or r2.content[:2] != b"PK":
+                say("      download: %s" % (r2 if isinstance(r2, str) else "status %s, %d bytes, not a zip" % (r2.status_code, len(r2.content))))
+            else:
+                z = zipfile.ZipFile(io.BytesIO(r2.content))
+                say("      download ok: %d bytes | files: %s" % (len(r2.content), "; ".join("%s (%d bytes)" % (i.filename, i.file_size) for i in z.infolist())[:400]))
+                for i in z.infolist():
+                    if i.filename.lower().endswith(".csv"):
+                        with z.open(i) as f:
+                            hdr = f.readline().decode("utf-8", "replace").strip()
+                            n = sum(1 for _ in f)
+                        say("      %s: %d rows | columns: %s" % (i.filename, n, hdr[:300]))
 
 # ------------------------------------------------------------------ 5 the price vendor's option endpoints, free plan
 say("")
@@ -171,9 +195,9 @@ if not KEY:
 else:
     for base in ("https://api.massive.com", "https://api.polygon.io"):
         ok = False
-        for as_of, a, b in (("2025-06-02", "2025-06-02", "2025-07-15"), ("2024-01-16", "2024-01-16", "2024-02-29"),
-                            ("2021-09-01", "2021-09-01", "2021-10-15")):
-            r = get("%s/v3/reference/options/contracts?underlying_ticker=IBM&as_of=%s&expired=true&limit=50&apiKey=%s" % (base, as_of, KEY))
+        for as_of, a, b in (("2026-11-02", "2026-11-02", "2026-12-15"), ("2025-06-02", "2025-06-02", "2025-07-15"),
+                            ("2025-02-03", "2025-02-03", "2025-03-14"), ("2021-09-01", "2021-09-01", "2021-10-15")):
+            r = get("%s/v3/reference/options/contracts?underlying_ticker=IBM&as_of=%s&contract_type=call&expiration_date.gte=%s&sort=expiration_date&order=asc&limit=60&apiKey=%s" % (base, as_of, as_of, KEY))
             if isinstance(r, str):
                 say("  %s contracts list as of %s FAILED %s" % (base.split("//")[1], as_of, r))
                 break
@@ -188,7 +212,9 @@ else:
                 "; ".join(sorted(res[0].keys())) if res else str(js.get("status") or js.get("error") or "-")[:120]))
             time.sleep(13)                          # five calls a minute on the free plan
             if res:
-                r2 = get("%s/v2/aggs/ticker/%s/range/1/day/%s/%s?apiKey=%s" % (base, res[0].get("ticker"), a, b, KEY))
+                r2 = get("%s/v2/aggs/ticker/%s/range/1/day/%s/%s?apiKey=%s" % (
+                    base, sorted([x for x in res if x.get("expiration_date") == res[-1].get("expiration_date")] or res,
+                                 key=lambda x: x.get("strike_price") or 0)[len([x for x in res if x.get("expiration_date") == res[-1].get("expiration_date")] or res) // 2].get("ticker"), a, b, KEY))
                 try:
                     j2 = r2.json()
                 except Exception:                   # noqa: BLE001
