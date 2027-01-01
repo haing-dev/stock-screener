@@ -42,3 +42,31 @@ client refuses). No e-mail address and no key was in it. The branch was replaced
 the earlier commit is no longer on any branch. The probe now joins the header's words, keeps only the KIND of an error
 for any request that carries the header, and masks every word of the header in everything it prints (tested with a
 made-up value before the second run).
+
+## The LSEG answer (she refreshed both probe files on 2027-01-01 04:28 UTC; read on the PC at 15:15 UTC)
+Reader: `tools/bbgq/jobs/ut_lseg_probe_v1.py` on the PC's local runner (metadata only: counts, headers, messages).
+File A, 31 formulas, all answered; file B, 14 formulas, 9 with values.
+
+| Asked | Answer |
+|---|---|
+| Deals screen, one month (September 2021), $100m or more | works, through `RDP.Data` and through the old `TR` alike: 575 deals, the day announced on every row |
+| The same without a value floor, one week | 1,355 deals in five days: a year without a floor would pass the screen's row limit |
+| Filter: target nation US | works (191 of the 575), both forms tried give the same rows |
+| Filter: public target | works (140 of the 575), all three forms tried give the same rows |
+| Filter: completed deals | works (459) |
+| Fields that returned values | deal number, day announced, target, target's organisation number (478 of 575), acquiror, value, rank day, status, nations, public status of both sides, share owned after the deal, form, target's industry, day last updated, value with net debt, day effective (459), day withdrawn (36), target's SEDOL (161), share sought (408), attitude (575), price offered per share (97) |
+| Fields that do NOT exist under the names tried | a rumour date (five names), target's ticker, CUSIP, RIC, ISIN as deal fields; RIC and ticker as instrument fields of a deal |
+| The targets' organisation numbers used as instruments | works: name for 346 of the first 400, ISIN 114, CUSIP 43, last day listed 45 |
+| Implied volatility fields asked on the stock itself | the fields exist (headers come back) but hold NO value on a stock, live or bought: they belong to LSEG's volatility instrument of a stock, which condition C1 does not pass yet |
+| Put/call ratio and option open interest on the stock | no value |
+| Short interest history through Datastream by a Workspace code in brackets | refused for every company (invalid code) |
+| Short interest through the Workspace field with a past date | returned a dated figure: a history can be asked that way |
+| Insider transactions of a company that was bought, by ISIN | works: one company 318 rows (2018 to 2022); ten companies in one formula 10,852 rows (2019 to 2025) |
+
+What follows: (1) the DEAL LIST is the part of LSEG this track needs first, and it can be pulled: four request files
+of 2010 to 2026 (US target, public target, $100m or more, every status; two screen blocks and one identifier block a
+year; builder `docs/data_requests/build_lseg_unusual_deals.py`, 51 formulas, C1 passed) are in her folder
+`LSEG\13_unusual_trades` since 2027-01-01 15:21 UTC. (2) There is no rumour date: "the market knew" can only be read
+from prices and volumes before the day announced. (3) Insiders and short interest can come from the free sources with
+full history (SEC data sets, Compustat on WRDS); LSEG is a second source. (4) Options on LSEG need the volatility
+instrument or the contract codes, so they wait for the extension of C1 (round 1).
