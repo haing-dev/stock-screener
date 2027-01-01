@@ -1,0 +1,50 @@
+name: Unusual trades source probe (by hand)
+# Reading aid for plan v1, step 0, of the "unusual trades" track (tools/unusual/probe_sources.py): asks the free
+# public sources (OCC batch downloads, FINRA short-sale volume files, SEC insider data sets / form index /
+# fails-to-deliver, the published informed-trading series, the price vendor's option endpoints) whether they answer,
+# with which columns and how far back. No signal, no test, no result; no company name and no data value is printed.
+# By hand only: no schedule, no push trigger. Output: branch 'ut-probe' (status.md, one force-pushed commit).
+#   gh workflow run ut_probe.yml --ref main
+#   git fetch origin ut-probe && git show origin/ut-probe:status.md
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ut-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Probe
+        shell: bash
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python tools/unusual/probe_sources.py probe_out > probe.log 2> probe.err || true
+          mkdir -p probe_out
+          { echo "run ${{ github.run_id }}, commit ${{ github.sha }}, $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat probe_out/status.md 2>/dev/null || echo "no status: the probe stopped ($(wc -l < probe.err) lines on its error stream, not published)"; } > probe_out/out.md
+          mv probe_out/out.md probe_out/status.md
+      - name: Status (branch 'ut-probe', facts about the sources only)
+        shell: bash
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          cd probe_out
+          git init -q -b ut-probe
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add status.md
+          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "probe ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" ut-probe
