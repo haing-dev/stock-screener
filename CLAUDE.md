@@ -193,6 +193,12 @@ it onto the stock-screener site.
 - Not started, awaiting her word: shorter-horizon tracks (results board, biotech catalyst ledger, chain board),
   foundation maps; a Whiteboard draft of the chain map exists (slug 4bfb1277-cdde-49de-a87c-7e8676f8f595; read it
   before any change; her edits are hers). ["STATUS 2026-12-26, SECOND", "THIRD", "STATUS 2026-12-27"]
+- UNUSUAL TRADES (her ask of 31 Dec: detect insider-like option buying before jumps, as in the Dikshit case, and
+  replay it in history): feasibility answered 31 Dec, NOTHING BUILT OR REGISTERED, awaiting her go. No options
+  data in hand (WRDS: no OptionMetrics, no TAQ; no LSEG access). Step 1 = a free probe (OCC volume by account type,
+  Cboe, Massive's free options plan; the GreenSky case); step 2 = the full replay 2016-2025, needs her yes and
+  about $80 of data (ThetaData Standard). Design, criteria and sources: private project doc
+  `claude/unusual_trades_feasibility_2026-12-31.md` (sandbox `/home/claude/newsys/unusual_trades/`).
 
 ### Time-machine test T009 (`tools/equity/timemachine/tm.py`, workflow `tm.yml` by hand)
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
@@ -313,7 +319,7 @@ it onto the stock-screener site.
   global_macro/, monitor/, b3/, weakness_check/). Data requests: `docs/data_requests/`.
 - Private project docs (Project "Screener coding", `claude/...`): time-machine names, verified criteria v2,
   purchase study, new system plan and statuses, forward study result, top funds ranking (2026-12-31), next
-  investors record check (2026-12-31). Drive: `G:\My Drive\Screener project\`
+  investors record check (2026-12-31), unusual trades feasibility (2026-12-31). Drive: `G:\My Drive\Screener project\`
   (New system 2026-12, Time machine test, Investor purchases, Investor verified criteria, Top funds ranking, Next
   investors, LSEG\...).
 - Sandbox work folders (not in the repo): `/home/claude/newsys` (keys, tm_private, checks_private),
