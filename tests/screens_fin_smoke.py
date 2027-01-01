@@ -393,7 +393,8 @@ FBY = {c: FACTS[nm] for nm, c in CIKS.items()}
 FBY.update({3001: FACTS["ma"], 3002: FACTS["v"], 3003: FACTS["ko"]})
 facts = lambda c: FBY.get(int(c))            # noqa: E731
 mods = [kan] + ver.load() + verx.load()
-ok([m.KEY for m in mods] == ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil", "v_blo", "v_grb"], "nine screens")
+ok([m.KEY for m in mods] == ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_pil", "v_blo", "v_grb",
+                                 "v_dav"], "ten screens")
 dump = lambda res, k: json.dumps([res[k][0], res[k][1]], sort_keys=True, default=repr)     # noqa: E731
 a = run.compute(copy.deepcopy(panel), None, "2026-11-30", 0.02, mods, facts=facts)
 b = run.compute(copy.deepcopy(panel), None, "2026-11-30", 0.02, mods, facts=facts, extra={"v_pil": copy.deepcopy(extra_recs)})
@@ -407,7 +408,7 @@ ok([r["mc"] for r in b["v_pil"][0]] == sorted((r["mc"] for r in b["v_pil"][0]), 
 ok({r["cik"] for r in a["v_pil"][0]} == set(panel), "without the rows v_pil holds the panel alone")
 ok(run.compute(copy.deepcopy(panel), None, "2026-11-30", 0.02, mods[:1], facts=facts, extra={"v_pil": extra_recs})["kan"][0]
    == a["kan"][0], "extra for a screen not run: nothing")
-print("the eight other screens: identical rows with and without the financial rows: OK")
+print("the nine other screens: identical rows with and without the financial rows: OK")
 
 # ------------------------------------------------------------------------- 6. first list (A22 item 6)
 F = run.first_list_from
@@ -516,7 +517,7 @@ def restore():
     run.MARKS.clear()
 
 
-EIGHT = ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_blo", "v_grb"]
+OTHERS = ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_blo", "v_grb", "v_dav"]      # every screen but v_pil
 try:
     # replay: each quarter asks for its own scan day; v_pil has a list wherever the others have one
     asked = []
@@ -545,7 +546,7 @@ try:
     ok(_f2["px"] == 44.0 and abs(_f2["mc"] - 3e10 * 44.0 / 40.0) < 1, "the mark close reaches the financial rows (compute)")
     ok("4001" not in pc_, "the floors are checked on the scan day's price, as for every row (base_rows)")
     ok(outs["v_pil"]["fin"]["stages"]["banks and lending 6000-6199"]["floors"] == 1, "the status's floors: base_rows's own")
-    ok(all(k not in {c["c"] for c in outs[k2]["companies"]} for k2 in EIGHT for k in ("4001", "4002")), "no row reaches the eight")
+    ok(all(k not in {c["c"] for c in outs[k2]["companies"]} for k2 in OTHERS for k in ("4001", "4002")), "no row reaches the nine others")
     restore()
     # (A3) a day with two unexpected failures under the limit: the built day's count reaches the status text
     FINGOT["unread"] = 2
@@ -558,11 +559,11 @@ try:
     finally:
         FINGOT["unread"] = 0
     restore()
-    # picks: the financial rows fail -> the eight written, v_pil not
+    # picks: the financial rows fail -> the nine others written, v_pil not
     setup(["2026-11-30", "2026-12-15"], fail_days=("*",))
     outs = run.picks("2027-01-05")
-    ok(sorted(outs) == sorted(EIGHT) and all(os.path.exists(os.path.join(run.OUT, "%s.json.gz" % k)) for k in EIGHT)
-       and not os.path.exists(os.path.join(run.OUT, "v_pil.json.gz")), "failure: the eight written, v_pil not")
+    ok(sorted(outs) == sorted(OTHERS) and all(os.path.exists(os.path.join(run.OUT, "%s.json.gz" % k)) for k in OTHERS)
+       and not os.path.exists(os.path.join(run.OUT, "v_pil.json.gz")), "failure: the nine others written, v_pil not")
     restore()
     del os.environ["SCREENS_NO_REPLAY"]
     # B3: a failed scan day seals nothing of v_pil; a later good run seals its formation then
@@ -603,13 +604,13 @@ if src:
     pth = os.path.join(tempfile.mkdtemp(), "run_main.py")
     open(pth, "w").write(src)
     MR = LC.load_main(pth)
-    keys8 = ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_blo", "v_grb"]
+    keys_o = ["kan", "v_nyg", "v_rob", "v_zla", "v_kan", "v_hoh", "v_blo", "v_grb", "v_dav"]
     FX = tempfile.mkdtemp()                           # a ledger fixture built by MAIN's record(): two runs before 12-31
-    MR.record({k: out_for(k, "2026-12-15", ["2026-09-30"], "2026-12-20") for k in keys8}, "pw", FX)
-    MR.record({k: out_for(k, "2026-12-15", ["2026-09-30"], "2026-12-21") for k in keys8}, "pw", FX)
+    MR.record({k: out_for(k, "2026-12-15", ["2026-09-30"], "2026-12-20") for k in keys_o}, "pw", FX)
+    MR.record({k: out_for(k, "2026-12-15", ["2026-09-30"], "2026-12-21") for k in keys_o}, "pw", FX)
     for step, (scan, lists, asof) in enumerate((("2026-12-31", ["2026-09-30", "2026-12-31"], "2027-01-05"),
                                                 ("2027-01-15", ["2026-12-31"], "2027-01-20"))):
-        outs = {k: out_for(k, scan, lists, asof) for k in keys8}
+        outs = {k: out_for(k, scan, lists, asof) for k in keys_o}
         outs["v_pil"] = out_for("v_pil", scan, lists, asof, sha="p3")
         A_, B_ = tempfile.mkdtemp(), tempfile.mkdtemp()
         shutil.copy(os.path.join(FX, "ledger.bin"), A_)
@@ -617,12 +618,12 @@ if src:
         sa = MR.record(copy.deepcopy(outs), "pw", A_)
         sb = run.record(copy.deepcopy(outs), "pw", B_)
         la, lb = open_led(A_), open_led(B_)
-        for k in keys8:
+        for k in keys_o:
             ok(json.dumps(la["screens"][k], sort_keys=True) == json.dumps(lb["screens"][k], sort_keys=True),
                "step %d: %s sealed the same by main's and this branch's record()" % (step, k))
             ok(sa[k] == sb[k], "step %d: summary of %s the same" % (step, k))
         shutil.copy(os.path.join(B_, "ledger.bin"), FX)
-    print("main's record() (%s) against this branch's on a ledger fixture built by main's code: the eight screens identical: OK"
+    print("main's record() (%s) against this branch's on a ledger fixture built by main's code: the nine screens identical: OK"
           % MAIN_REV)
 else:
     print("main's record(): git not available here, comparison skipped")
