@@ -214,8 +214,8 @@ it onto the stock-screener site.
   LSEG's single-stock option codes DO NOT PASS C1 (outside its allow-list): held back until the check is extended by
   a registered change (builder + independent re-read, pins; told about 0.4 to 0.6M tokens; a blanket rule for `.U`
   codes would let in options on commodity and currency funds: write the rule narrowly); never build such codes by
-  joining cell texts. NEXT = ROUND 1 (told about 1.2 to 1.6M tokens, a night when she is not working and no other
-  night run is set: nights 2 and 3 are 1 and 2 Jan 08:00 UTC): registration of the test, outcomes and family A on
+  joining cell texts. NEXT = ROUND 1 = trig_013JswBsAvPSiZZf6jfEYNHm, 2027-01-03 08:00 UTC (told about 1.2 to 1.6M tokens; a "stop"
+  cancels it; fires into the session of 31 Dec): registration of the test, outcomes and family A on
   WRDS, families B and F, the C1 extension. Workflow `ut_probe.yml` (by hand; branch `ut-probe`), WRDS job
   `ut_meta_v1` (used).
 
