@@ -27,7 +27,8 @@ run id, a file name, a rule number). New notes go here, short; when one is super
   metadata and results (statistics) come back. Never ask for the WRDS password (the user types it on her PC). Never
   read `Documents\Screenerdata\data` or exported position files (her eyes only).
 - No computer use on the user's PC (revoked 2026-11-21): only the bridge's file tools. She refreshes LSEG / Bloomberg
-  files herself; she has no LSEG access for now (2026-12-20); Bloomberg needs a campus visit.
+  files herself; she HAS LSEG access (her word of 31 Dec; the note of 2026-12-20 that she had none is superseded);
+  Bloomberg needs a campus visit.
 - Private keys that exist ONLY in this session's sandbox (never in the repo, an output or chat):
   `/home/claude/newsys/tm_keys/tm_private_key.pem` (time-machine reports), `/home/claude/newsys/feed_keys/
   feed_private_key.pem` (screens feed for the artifact). If the sandbox is wiped: make a new pair, commit the new
@@ -193,12 +194,16 @@ it onto the stock-screener site.
 - Not started, awaiting her word: shorter-horizon tracks (results board, biotech catalyst ledger, chain board),
   foundation maps; a Whiteboard draft of the chain map exists (slug 4bfb1277-cdde-49de-a87c-7e8676f8f595; read it
   before any change; her edits are hers). ["STATUS 2026-12-26, SECOND", "THIRD", "STATUS 2026-12-27"]
-- UNUSUAL TRADES (her ask of 31 Dec: detect insider-like option buying before jumps, as in the Dikshit case, and
-  replay it in history): feasibility answered 31 Dec, NOTHING BUILT OR REGISTERED, awaiting her go. No options
-  data in hand (WRDS: no OptionMetrics, no TAQ; no LSEG access). Step 1 = a free probe (OCC volume by account type,
-  Cboe, Massive's free options plan; the GreenSky case); step 2 = the full replay 2016-2025, needs her yes and
-  about $80 of data (ThetaData Standard). Design, criteria and sources: private project doc
-  `claude/unusual_trades_feasibility_2026-12-31.md` (sandbox `/home/claude/newsys/unusual_trades/`).
+- UNUSUAL TRADES (her asks of 31 Dec: detect that someone knew something and acted on it, the Dikshit option case
+  and any other footprint; replay it in history): feasibility answered and PLAN v1 given 31 Dec, NOTHING BUILT OR
+  REGISTERED, awaiting her go. Plan v1 = a first try WITHOUT paid option data: six families, twelve metrics (stock
+  tape, insiders' Form 4, short sellers, bonds in TRACE, options from OCC's free query and LSEG, 13D), the same
+  outcomes (jumps, takeovers, earnings days) and one scoreboard; registered as its own test before any result;
+  thresholds on 2010-2017, one test on 2018-2025. Step 0 = probes (an LSEG probe file first, while she has access;
+  a WRDS metadata job; OCC / FINRA / SEC from a runner), then three rounds of about one night each (told 0.3 to
+  0.5M, then about 1.2 to 1.6M, 1 to 1.4M, 0.6 to 1M tokens). ThetaData (about $80) only if the option family looks
+  best. Design, sources, steps: private project doc `claude/unusual_trades_feasibility_2026-12-31.md` (sandbox
+  `/home/claude/newsys/unusual_trades/`).
 
 ### Time-machine test T009 (`tools/equity/timemachine/tm.py`, workflow `tm.yml` by hand)
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
@@ -297,7 +302,7 @@ it onto the stock-screener site.
    builders, three Sonnet readers): about 1.1 to 1.45M by the agents' counters (told 1.2 to 1.6M).
    Afternoon of 31 Dec (LSEG file, record job, profiles): one Sonnet re-reader 0.11M, the rest the lead's own turn
    (told 0.5 to 0.8M; no builder was needed because the change was to a list, not to code).
-9. LSEG, WAITING ON HER ACCESS (none since 20 Dec): the request file for `nyg` in
+9. LSEG, WAITING ON HER REFRESH (she has access, her word of 31 Dec; reminded the same day): the request file for `nyg` in
    `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (see 5 c; she was told where it is on 31 Dec), and
    the monitor's four workbooks in `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
 
