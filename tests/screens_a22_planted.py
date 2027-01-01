@@ -1,5 +1,6 @@
 """Planted faults for the A22 screens (screens/verx.py: forms roe, lev, sp; screens v_blo, v_grb; v_dav of reading
-round 4, A23) and for the edges of the old engine: each fault is put into a fresh copy of the repository and tests/screens_smoke.py must fail on it.
+round 4, A23) and for the edges of the old engine: each fault is put into a fresh copy of the repository and
+tests/screens_smoke.py must fail on it.
 A fault in a pinned code file gets its pins re-hashed first (PIN_CODE; for screens/ver.py also the "uses" entries of
 desks/registry.json, in the copy only), so that only the behavioural checks can catch it. A fault in a table is written
 through make_spec.py / make_text.py --write, so that the data files match their tables. A fault whose pattern is not
