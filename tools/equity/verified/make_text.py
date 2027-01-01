@@ -213,6 +213,27 @@ TEXT = {
                       "published as a formula; most of his statements here are from his 2005 lectures. His firm's "
                       "filed book holds about 900 names; the purchases checked are its conviction positions, by the "
                       "purchase study's rule."},
+    # reading round 4 (A23 item 2, 2027-01-01)
+    "v_dav": {
+        "label": "Davis", "short": "He",
+        "one_line": "Companies that are cheap on profit, earn well on their equity, grow their sales, are out of "
+                    "favour and are holding their share count down, each against their sector.",
+        "why": {"ep": "He is comfortable paying about 14 to 15 times earnings and wants the return to come from the "
+                      "earnings yield, not from a higher valuation.",
+                "roe": "He wants decent, lasting returns on equity; a low price against book value is not enough when "
+                       "the business reinvests at a poor return.",
+                "gr3": "He says profitable growth is worth more.",
+                "c04q": "He describes the companies that kept doing well as ones whose share count did not rise.",
+                "p03": "He looks for large mispricings in sectors and companies that are out of favour."},
+        "blind": ["Whether the business has a lasting competitive advantage",
+                  "Returns on the new capital the business puts to work",
+                  "The culture of a financial company: how it reserves for losses and takes risk",
+                  "The balance sheet and the risks he weighs one by one",
+                  "Whether growth can last while the price stays low"],
+        "blind_note": "He buys durable growth at a low price and holds for many years. A liking for larger companies "
+                      "is read into his words, not stated, so it is not a rule. The filing checked is his firm's "
+                      "(Davis Selected Advisers), so the purchases are the firm's. His documents in the library are "
+                      "all from 2023 on, so every rule is class B."},
 }
 UNIVERSE = ("Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a "
             "known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, "
@@ -228,7 +249,7 @@ NO_HISTORY = ("No back-test was run for this screen, on purpose. The investors w
               "points behind and 2.5 ahead over 12 months, none clear of chance), while the purchases themselves "
               "did, by 6.5 points. The screen is judged only on the lists it forms from 31 December 2026 on.")
 DAY = {"2026-12-22": "22 December 2026", "2026-12-23": "23 December 2026", "2026-12-30": "30 December 2026",
-       "2026-12-31": "31 December 2026"}
+       "2026-12-31": "31 December 2026", "2027-01-01": "1 January 2027"}
 PICKS_NOTE = ("The number in brackets is the company's place inside its sector, from 0 (lowest) to 100. Sectors come "
               "from SEC industry codes, which class a few companies differently from the purchase study. This is a "
               "paper screen, not advice.")

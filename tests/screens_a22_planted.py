@@ -1,5 +1,6 @@
-"""Planted faults for the A22 screens (screens/verx.py: forms roe, lev, sp; screens v_blo, v_grb) and for the edges of
-the old engine: each fault is put into a fresh copy of the repository and tests/screens_smoke.py must fail on it.
+"""Planted faults for the A22 screens (screens/verx.py: forms roe, lev, sp; screens v_blo, v_grb; v_dav of reading
+round 4, A23) and for the edges of the old engine: each fault is put into a fresh copy of the repository and
+tests/screens_smoke.py must fail on it.
 A fault in a pinned code file gets its pins re-hashed first (PIN_CODE; for screens/ver.py also the "uses" entries of
 desks/registry.json, in the copy only), so that only the behavioural checks can catch it. A fault in a table is written
 through make_spec.py / make_text.py --write, so that the data files match their tables. A fault whose pattern is not
@@ -73,6 +74,23 @@ F = [
     (MT, '"Net debt against total assets is below the middle of its "', '"Net debt against total assets is above the middle of its "', "lev rule text side wrong"),
     (MT, '"roc": "He pays more for a business', '"roc": "He pays much more for a business', "v_grb why line changed"),
     (MT, '    spec["screens"] += json.load(open(SPEC_X, encoding="utf-8"))["screens"]', '    pass', "page texts of verx's screens dropped"),
+    # reading round 4 (A23 item 2): the screen v_dav
+    (MS, '("c04q", "-", "B"), ("p03", "-", "B")],\n     None, None),', '("c04q", "-", "B"), ("p03", "+", "B")],\n     None, None),',
+     "v_dav: wrong side of p03"),
+    (MS, '("roe", "+", "B"), ("gr3", "+", "B"), ("c04q", "-", "B")', '("roe", "-", "B"), ("gr3", "+", "B"), ("c04q", "-", "B")',
+     "v_dav: wrong side of roe"),
+    (MS, '("roe", "+", "B"), ("gr3", "+", "B"), ("c04q", "-", "B")', '("roe", "+", "B"), ("c04q", "-", "B")', "v_dav: gr3 dropped"),
+    (MS, '    ("v_dav", 1, V5, "Chris Davis", "Davis Advisors", LIVE,\n     [("ep", "+", "B"), ("roe", "+", "B"), ("gr3", "+", "B"), ("c04q", "-", "B"), ("p03", "-", "B")],\n     None, None),\n', '', "v_dav: served by ver, not verx",
+     ('    ("v_pil", 3, V4,', '    ("v_dav", 1, V5, "Chris Davis", "Davis Advisors", LIVE,\n     [("ep", "+", "B"), ("roe", "+", "B"), ("gr3", "+", "B"), ("c04q", "-", "B"), ("p03", "-", "B")],\n     None, None),\n' + '    ("v_pil", 3, V4,')),
+    (MS, '("v_dav", 1, V5,', '("v_dav", 1, V4,', "v_dav: wrong freeze date (not in the hash)"),
+    (MS, '"Chris Davis", "Davis Advisors", LIVE,', '"Chris Davis", "Davis Advisors", False,', "v_dav: not live"),
+    (MS, '("ep", "+", "B"), ("roe", "+", "B"), ("gr3"', '("ep", "+", "B"), ("roe", "+", "A"), ("gr3"', "v_dav: class of roe B->A (not in the hash)"),
+    (MT, '"gr3": "He says profitable growth is worth more."', '"gr3": "He says growth is worth more."', "v_dav why line changed"),
+    (R, 'SCREENS = [kan] + ver.load() + verx.load()', 'SCREENS = [kan] + ver.load() + verx.load()[:2]', "v_dav not run"),
+    # the two defects the independent check of 2027-01-01 found that no test caught (the checks are in the smoke test now)
+    ("screens/artifact/engine.js", 'v_dav: "Growth On Sale"', 'v_dva: "Growth On Sale"', "v_dav: short name under a misspelt key"),
+    ("screens/data/filers.json", '"screens": [\n        "v_dav"\n      ]', '"screens": []', "v_dav: on another investor's entry in filers.json",
+     ('"investor": "Glenn Greenberg",\n      "screens": []', '"investor": "Glenn Greenberg",\n      "screens": ["v_dav"]')),
 ]
 caught = missed = bad = 0
 for i, f in enumerate(F):

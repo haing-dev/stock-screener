@@ -32,7 +32,7 @@ eq("wt usual", E.wt(0.15), "15.0%");
 eq("wt of a position too small to show", E.wt(0), "0.00%");
 eq("short names: what a screen looks for in one to three plain words, never an investor's name; the label where none is set", [E.sname({screens: {}}, "v_nyg"), E.sname({screens: {}}, "kan"), E.sname({screens: {zz: {label: "some new screen"}}}, "zz"),
   Object.values(E.SHORT).every(x => /^[A-Z][a-z]+( (and|[A-Z][a-z]+)){0,2}$/.test(x) && x.length <= 16), new Set(Object.values(E.SHORT)).size === Object.keys(E.SHORT).length,
-  Object.values(E.SHORT).some(x => /Nygren|Fitch|Robotti|Zlatev|Kantesaria|Hohn|Bloomstran|Greenblatt|Pilecki/.test(x))].join("|"), "Cash Cows|Compounders|Some New Screen|true|true|false");
+  Object.values(E.SHORT).some(x => /Nygren|Fitch|Robotti|Zlatev|Kantesaria|Hohn|Bloomstran|Greenblatt|Pilecki|Davis/.test(x))].join("|"), "Cash Cows|Compounders|Some New Screen|true|true|false");
 eq("quarter label", [E.qlabel("2026-09-30"), E.qlabel("2026-12-31"), E.qlabel("2027-03-31"), E.qlabel("2026-08-15"), E.qlabel(null)].join("|"), "Q3/26|Q4/26|Q1/27|Q3/26|");
 eq("a held cell with what was added", [E.heldText({w: {a: 0.2}, a: {a: 0.05}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: 0}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {a: -0.03}}, "a", "Q3/26"), E.heldText({w: {a: 0.2}, a: {}}, "a", "Q3/26"), E.heldText({w: {}, a: {}}, "a", "Q3/26")].join("|"), "20.0% (+5.0% Q3/26)|20.0%|20.0%|20.0%|\u2013");
 eq("dt", E.dt("2026-09-30"), "30 Sep 2026");

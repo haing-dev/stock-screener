@@ -46,7 +46,7 @@ const liveKeys = D => D.order.filter(k => D.screens[k] && D.screens[k].live);
    one to three plain words, not the investor's name (the owner's word of 2026-12-31; the investor stays in the line
    beside the screen list and in the name's tooltip). A screen without a short name keeps its label. */
 const SHORT = {kan: "Compounders", nyg: "Big Discounts", v_nyg: "Cash Cows", v_rob: "Small Value", v_zla: "Quality Tech", v_kan: "Quality Growth", v_hoh: "Moats", v_blo: "Deep Value",
-  v_grb: "Good and Cheap", v_pil: "Cheap Financials"};
+  v_grb: "Good and Cheap", v_pil: "Cheap Financials", v_dav: "Growth On Sale"};
 const sname = (D, k) => SHORT[k] || tc(String((D.screens[k] || {}).label || k));
 const swho = (D, k) => String((D.screens[k] || {}).from || "");                  // whose rules a screen follows, for a tooltip
 const passers = L => L.companies.filter(c => c.rank).sort((a, b) => a.rank - b.rank);

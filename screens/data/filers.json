@@ -115,7 +115,9 @@
     },
     "davis": {
       "investor": "Chris Davis",
-      "screens": [],
+      "screens": [
+        "v_dav"
+      ],
       "filers": [
         {
           "name": "Davis Selected Advisers"
