@@ -276,3 +276,22 @@ Kept word for word.
 9. LSEG: she asked on 30 Dec to be pointed to the LSEG file needed (read as the one for `nyg`; it does not exist
    yet, see 5 c). Also waiting on her LSEG access since 20 Dec: the monitor's four workbooks in
    `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
+
+
+## Superseded on 2027-01-01 16:00 UTC (from CLAUDE.md "Open now" item 5: the preparation of reading round 4)
+
+   READING ROUND 4 = DAVIS, THEN BEGG (A23 run record (j) of 2027-01-01). BAKER IS NOT READ: the registration's
+   "four documents" was a miscount; the library holds ONE document in his own words (entry bar: three), so he moves
+   to item 2 (f) (her word, or two more long documents of his own, bring him in; told to her 1 Jan). NIGHT 2 (1 Jan
+   08:00 UTC) READ NOTHING: the PC was off and the documents are on it. Ready in `/home/claude/said_work/v4`:
+   the two briefs unchanged, `READER_PROMPT.md`, `check_quotes.py`, `second/` scripts, `prep_v4.py` (its list of
+   13 library files is fixed from the manifest: Davis ten = six own + four panels or clips, Begg three; five
+   reader parts DAV1-3, BEG1-2), `stage_list.txt` (11 files to stage by name, 2 already in the sandbox);
+   `/home/claude/rev_private/a23/parse_a23.py` (done: `did.json`) and `reconcile_a23.py` (the verdict rule).
+   STAGING = trig_01RfMYWpw1WJkQXdfMBFx4bB, 1 Jan 17:00 UTC (light; tries again 21:00 and 2 Jan 01:00 UTC if the PC
+   is off; also copies the corrected private note to her Drive). THE READING = the trigger of NIGHT 3,
+   trig_013nm24WjyvSzuUPkpiHg4eT, 2027-01-02 08:00 UTC: its saved prompt says Begg only; THIS ITEM OVERRIDES IT:
+   read DAVIS AND BEGG that night by the text of night 2's prompt (five blind Sonnet readers, two blind Opus second
+   readers, verdicts, screens through `verx.py`, code check with planted defects, rehearsal, merge, artifact,
+   records; told to her 1 Jan: about 1.4 to 2.1M tokens; a "stop" cancels it). If the documents are not staged by
+   then: try the bridge once, else report and read nothing. Twelve strategies now need a screen from both.

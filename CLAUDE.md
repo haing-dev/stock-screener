@@ -62,7 +62,7 @@ run id, a file name, a rule number). New notes go here, short; when one is super
 | What | Workflow, when | Branches it writes |
 |---|---|---|
 | Quality Triage (three event screens, `triage/` v1.0.0) | `triage.yml` weekdays 23:43 UTC, push to triage/ | `site` (Worker "stock-screener", PORTAL_PASSWORD), `triage-record`, `triage-status` |
-| Investor screens (`screens/`, nine screens) | `screens.yml` after every Triage run | `screens-site` (Worker "investor-screens", SCREENER_PASSWORD), `screens-record` (sealed ledger, never force-pushed), `screens-status`, `screens-feed` (sealed feed of the artifact) |
+| Investor screens (`screens/`, ten screens) | `screens.yml` after every Triage run | `screens-site` (Worker "investor-screens", SCREENER_PASSWORD), `screens-record` (sealed ledger, never force-pushed), `screens-status`, `screens-feed` (sealed feed of the artifact) |
 | Macro book live record (`tools/gm_live`, 12 lines) | `gm_live.yml` 4th, 10th, 13th 22:17 UTC; `gm_week.yml` Tue | `gm-price-store` (append-only), `gm-live-record`, `gm-live-status`; then `gm_site.yml` -> `gm-site` (Worker "macro-book") |
 | Monitor board, views ledger, forecasts (Part 4) | `monitor_week.yml` Sat 13:23 UTC | main (board), `monitor-data` (force), `monitor-record`, `monitor-status`, `forecast-data`, `forecast-status` |
 | Fund tracker (repo crash-triage) | `funds.yml` daily 14:17 UTC, `fundsite.yml` | Worker "fund-tracker" (OWNER_PASSWORD) |
@@ -152,11 +152,12 @@ it onto the stock-screener site.
   ["STATUS 2026-12-28", "STATUS 2026-12-29 UTC", "(7) STRATEGY RECORD", "(8) DATA ENTRY D5", "RISK2"]
 
 ### Equity 1: investor screens (site + the A22 build in progress)
-- NINE screens run (`screens/`, screens-1.4.0): `kan` (Kantesaria's frozen recipe), and the says-and-does
+- TEN screens run (`screens/`, screens-1.4.0): `kan` (Kantesaria's frozen recipe), and the says-and-does
   screens `v_kan` (10 rules), `v_nyg` (6), `v_rob` (6), `v_zla` (5 + field), `v_hoh` (3 + exclusions), and since
   2026-12-30 `v_blo` (Bloomstran, 6) and `v_grb` (Greenblatt, 7) through `screens/verx.py` (verx-live-1.0.0: forms
-  roe, lev, sp; specs in `screens/data/verified_x.json`). NEVER CHANGE `screens/ver.py`: the desk system pins its
-  sha256 and its eighteen forms (`desks/figures.check_engine`); a new form goes into `verx.py`. Tries under P1: 33.
+  roe, lev, sp; specs in `screens/data/verified_x.json`), and since 2027-01-01 `v_dav` (Davis, 5: ep +, roe +, gr3 +,
+  c04q -, p03 -; through `verx.py`, merge f045256f, live run 53160773770). NEVER CHANGE `screens/ver.py`: the desk system pins its
+  sha256 and its eighteen forms (`desks/figures.check_engine`); a new form goes into `verx.py`. Tries under P1: 34.
   Since 2026-12-31 `v_pil` (Pilecki, VERSION 3: the 4 rules of version 2, field without health plans SIC 6324) runs
   on the panel PLUS the financial companies of `screens/fin.py` (fin-1.1.0: banks, brokers and asset managers,
   insurers of its field, built for this screen only from the SEC facts and price bars already in the Triage cache;
@@ -169,8 +170,9 @@ it onto the stock-screener site.
   Private per-investor notes: project doc `claude/equity_verified_criteria_v2_2026-12-23.md`; work folders
   `/home/claude/said_work` (readers), `/home/claude/rev_private` (private WRDS reports, reconcile.py).
 - A23 (2026-12-30, her seven points): TWELVE STRATEGIES = the eight + `v_pil` + `nyg` on LSEG estimates + two more
-  investors (Davis, then Begg; Baker out for lack of documents, Spier for lack of purchases: run record (j)); the page
-  in three tabs.
+  investors. READING ROUND 4 IS DONE (run record (k), 2027-01-01): Davis -> `v_dav`; Begg no screen; Baker out for
+  lack of documents, Spier for lack of purchases. THE LIST IS AT ITS END: ten run + `nyg` waiting on LSEG = eleven;
+  a twelfth needs new documents in the library (told to her 1 Jan).
 - A22 (2026-12-29, her "ok run it"): TEN SCREENS + comparison with each investor's 13F filings + a private Claude
   artifact. Record rule v4 admitted Einhorn (no screen), Bloomstran, Greenblatt (reserves Greenberg, Davis, Stahl,
   Spier, Begg, Russo, Baker). NINE RUN since 2026-12-31 (A22 run record (l)); feed, comparison and artifact live; see
@@ -208,10 +210,19 @@ it onto the stock-screener site.
   WRDS jobs cannot download), insiders (SEC data sets 2006 on), short sellers (`comp.sec_shortint` 2006-07 on; FINRA
   daily files 2009-09 on), bonds (TRACE 2002-07 on), 13D (form index; the form's name changed end of 2024). OPTIONS:
   the free sources (OCC's query with the customer / firm / market-maker split; the price vendor's free plan) hold
-  only about the last two years. WAITING ON HER: the two LSEG probe workbooks in
-  `G:\My Drive\Screener project\LSEG\13_unusual_trades` (A deals, B stocks; tiny; C1 passed); when she says they
-  are saved: a metadata-only reader job on the PC's local runner (adapt `tools/bbgq/jobs/lseg_eq_probe_v2.py`: the
-  probes' ids, the folder, one job a file), then the real request files chopped small (deal list by year first).
+  only about the last two years. THE LSEG PROBE IS ANSWERED (she refreshed both files 1 Jan 04:28 UTC; reader
+  `tools/bbgq/jobs/ut_lseg_probe_v1.py` on the PC's local runner, result `local\results\ut_lseg_probe_v1.txt`; the
+  record's last section): the deals screen works with the filters US target, public target, completed, and gives
+  day announced, status, attitude, day effective / withdrawn, price offered, target's SEDOL and organisation number
+  (which works as an instrument: ISIN, CUSIP, last day listed); NO rumour date exists; implied-volatility fields
+  hold nothing on a stock (they need LSEG's volatility instrument); insiders by ISIN work for bought companies;
+  short interest comes back by the Workspace field with a past date. WAITING ON HER: the four DEAL-LIST files
+  `LSEG_unusual_deals_<years>_v1.xlsx` + `README_deals.md` in `G:\My Drive\Screener project\LSEG\13_unusual_trades`
+  (2010 to 2026, US public targets of $100m or more, every status; 51 formulas; builder
+  `docs/data_requests/build_lseg_unusual_deals.py`; C1 passed; read back 1 Jan 15:21 UTC). When she says they are
+  saved: a metadata-only reader (adapt `ut_lseg_probe_v1.py`: the file pattern), then in round 1 a PC job that
+  turns the deal list into the outcomes table (LSEG values stay on the PC; how the list meets CRSP on WRDS is a
+  design point of the registration).
   LSEG's single-stock option codes DO NOT PASS C1 (outside its allow-list): held back until the check is extended by
   a registered change (builder + independent re-read, pins; told about 0.4 to 0.6M tokens; a blanket rule for `.U`
   codes would let in options on commodity and currency funds: write the rule narrowly); never build such codes by
@@ -232,7 +243,7 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2027-01-01 08:15 UTC: NINE screens run; night 2 read nothing (PC off); reading round 4 = Davis, Begg)
+## Open now (state of 2027-01-01 16:00 UTC: TEN screens run; reading round 4 done; LSEG deal-list files wait on her)
 1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail), all on
    main and LIVE since run 52947189691 (31 Dec 10:21 UTC): screens-1.4.0, fin-1.1.0, feed-1.0.3, holders-0.2.1
    (each holding's FIFTH FIGURE = the part of the book added in the quarter; knows the financial rows of `v_pil`),
@@ -246,9 +257,10 @@ it onto the stock-screener site.
    third screen in the comparison test; the old-code comparison of the filings test is skipped in a shallow clone.
    The full test suite was not run on 31 Dec (single smoke tests only). The page does not show the filings block.
 2. THE ARTIFACT (private to her): "Investor screens", slug 68916118-fea4-4ec6-918d-695331e2f2c3
-   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798713025-7e30 (2026-12-31 10:30 UTC, from the
-   LIVE feed of 10:29 UTC: nine screens, 402 companies pass at least one, 29 held with high conviction by one of the
-   25 funds), built to HER DASHBOARD HOUSE RULES (private project doc, saved again 31 Dec; how each is applied:
+   (https://claude.ai/artifact/DuvcUTCYMybQ4s4Csyv1GN), version 1798818952-1836 (2027-01-01 15:55 UTC, from the
+   LIVE feed of 15:51 UTC: ten screens, 429 companies pass at least one; only app.js and payload.json changed;
+   check.js 8,005 checks failed 0; Summary tab seen in the viewer: at a 1,200-pixel window the strip's last button
+   sits off the right edge with ten tags, told to her), built to HER DASHBOARD HOUSE RULES (private project doc, saved again 31 Dec; how each is applied:
    `docs/research/equity/screens_feed/ARTIFACT_HOUSE_RULES_2026-12-30.md`, "Round 3" to "Round 7"). FOUR TABS:
    Summary (first; one row a company that passes at least one screen, ranked by the funds that hold it with HIGH
    CONVICTION = 2% of a book or more, then by the funds adding; screen tags on each stock, filter tags in the strip),
@@ -256,7 +268,8 @@ it onto the stock-screener site.
    read `20.0% (+5.0% Q3/26)`; no share on total or group rows), Criteria, Track Record (one table by calendar year;
    2024 is empty: prices start 2024-12-31). The screens carry DESCRIPTIVE SHORT NAMES (her correction of 31 Dec: say
    what the screen looks for, never the investor; `SHORT` in `screens/artifact/engine.js`: Compounders, Cash Cows,
-   Small Value, Quality Tech, Quality Growth, Moats, Cheap Financials (`v_pil`), Deep Value, Good and Cheap, and for
+   Small Value, Quality Tech, Quality Growth, Moats, Cheap Financials (`v_pil`), Deep Value, Good and Cheap, Growth On
+   Sale (`v_dav`; the smoke test now fails when a running screen has no entry), and for
    the one not running Big Discounts; a new screen needs an entry). TOP FUNDS = the 25 of
    `screens/data/top_filers.json` IN RANK ORDER (A23 items 9 and 10 i): job `eq_top_v1` (module
    `tools/equity/wrds/eq_top.py` 1.0.0, seal-exempt `top_funds`) ranked 2,525 filers by the four-year return of
@@ -298,27 +311,22 @@ it onto the stock-screener site.
    her word can reverse it. PRIVATE: project doc `claude/next_investors_record_check_2026-12-31.md`, Drive
    `Screener project\Next investors`, the four WRDS results in `/home/claude/rev_private/a23/` (on the PC:
    `runner\results\eq_reva_v2.txt`, `eq_reva_v3.txt`, `eq_rec_v3.txt`; stage by name if the sandbox is wiped).
-   READING ROUND 4 = DAVIS, THEN BEGG (A23 run record (j) of 2027-01-01). BAKER IS NOT READ: the registration's
-   "four documents" was a miscount; the library holds ONE document in his own words (entry bar: three), so he moves
-   to item 2 (f) (her word, or two more long documents of his own, bring him in; told to her 1 Jan). NIGHT 2 (1 Jan
-   08:00 UTC) READ NOTHING: the PC was off and the documents are on it. Ready in `/home/claude/said_work/v4`:
-   the two briefs unchanged, `READER_PROMPT.md`, `check_quotes.py`, `second/` scripts, `prep_v4.py` (its list of
-   13 library files is fixed from the manifest: Davis ten = six own + four panels or clips, Begg three; five
-   reader parts DAV1-3, BEG1-2), `stage_list.txt` (11 files to stage by name, 2 already in the sandbox);
-   `/home/claude/rev_private/a23/parse_a23.py` (done: `did.json`) and `reconcile_a23.py` (the verdict rule).
-   STAGING = trig_01RfMYWpw1WJkQXdfMBFx4bB, 1 Jan 17:00 UTC (light; tries again 21:00 and 2 Jan 01:00 UTC if the PC
-   is off; also copies the corrected private note to her Drive). THE READING = the trigger of NIGHT 3,
-   trig_013nm24WjyvSzuUPkpiHg4eT, 2027-01-02 08:00 UTC: its saved prompt says Begg only; THIS ITEM OVERRIDES IT:
-   read DAVIS AND BEGG that night by the text of night 2's prompt (five blind Sonnet readers, two blind Opus second
-   readers, verdicts, screens through `verx.py`, code check with planted defects, rehearsal, merge, artifact,
-   records; told to her 1 Jan: about 1.4 to 2.1M tokens; a "stop" cancels it). If the documents are not staged by
-   then: try the bridge once, else report and read nothing. Twelve strategies now need a screen from both. TEST GAP, open: nothing automatic ties
+   READING ROUND 4 IS DONE (2027-01-01, her "keep going now"; A23 run records (j), (k)): Baker not read (one
+   document of his own, entry bar three); Davis -> `v_dav` (five criteria); Begg no screen. Private tables: project
+   doc `claude/equity_verified_criteria_a23_2027-01-01.md` and Drive `Investor verified criteria` (read back); work
+   folders `/home/claude/said_work/v4`, `/home/claude/rev_private/a23` (`reconcile_a23.py`); check notes
+   `/home/claude/newsys/checks_private/v_dav_check_plants.md`. TWO SCHEDULED TASKS ARE NOW EMPTY and only need a
+   one-line answer when they fire (the work is done; she was told and can have them removed): the staging task
+   trig_01RfMYWpw1WJkQXdfMBFx4bB (1 Jan 17:00 UTC) and night 3 trig_013nm24WjyvSzuUPkpiHg4eT (2 Jan 08:00 UTC;
+   its saved prompt says Begg: DO NOT read again). Test gaps of `v_dav`: a wrong filer NAME on the right entry of
+   `filers.json`; each rule's text belonging to its rule (whole-text pin only); the two checks added on 1 Jan were
+   not re-read. TEST GAP, open: nothing automatic ties
    `eq_rec`'s frozen list to the inventory or to the list before.
-6. FIRST LISTS: all NINE screens form their first paper list on 2026-12-31 (`v_pil` entered the ledger on 31 Dec,
-   before any list was sealed). The lists are sealed by the first live run whose replay holds the scan of
+6. FIRST LISTS: all TEN screens form their first paper list on 2026-12-31 (`v_pil` entered the ledger on 31 Dec and
+   `v_dav` on 1 Jan, before any list was sealed). The lists are sealed by the first live run whose replay holds the scan of
    2026-12-31 (NOT the run of 1 Jan 04:02 UTC, 53085816919: scan still 2026-11-30, formations 0), in the first days
    of January: then
-   read `origin/screens-status:status.md` by its count lines (formations 1 for each of the nine) and refresh the
+   read `origin/screens-status:status.md` by its count lines (formations 1 for each of the ten) and refresh the
    artifact. A screen switched on after that run starts at 2027-03-31 (the ledger keeps the date:
    `first_list_from`). Rule 24.6 is in force: do not open `v_zla`'s record or replay lines.
 7. T009 (time-machine test): both parts done, no predictive power shown; the chain part's scoring code never had its
@@ -328,7 +336,11 @@ it onto the stock-screener site.
    builders, three Sonnet readers): about 1.1 to 1.45M by the agents' counters (told 1.2 to 1.6M).
    Afternoon of 31 Dec (LSEG file, record job, profiles): one Sonnet re-reader 0.11M, the rest the lead's own turn
    (told 0.5 to 0.8M; no builder was needed because the change was to a list, not to code).
-9. LSEG, WAITING ON HER REFRESH (she has access, her word of 31 Dec; reminded the same day): the request file for `nyg` in
+   1 Jan 15:10 to 16:00 UTC (reading round 4, `v_dav`, artifact; her "keep going now"): about 1.37M by the agents'
+   counters (five Sonnet readers 0.83M, two Opus second readers 0.24M, Opus builder 0.18M, Sonnet checker 0.12M)
+   plus the lead's turn (told 1.4 to 2.1M).
+9. LSEG, WAITING ON HER REFRESH (she has access, her word of 31 Dec; reminded 31 Dec and 1 Jan): the four deal-list
+   files of the unusual-trades track in `G:\My Drive\Screener project\LSEG\13_unusual_trades` (see Equity 2), the request file for `nyg` in
    `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (see 5 c; she was told where it is on 31 Dec), and
    the monitor's four workbooks in `G:\My Drive\Screener project\LSEG\11_monitor` (MON1-3 once, MONW weekly).
 
@@ -350,7 +362,8 @@ it onto the stock-screener site.
   global_macro/, monitor/, b3/, weakness_check/). Data requests: `docs/data_requests/`.
 - Private project docs (Project "Screener coding", `claude/...`): time-machine names, verified criteria v2,
   purchase study, new system plan and statuses, forward study result, top funds ranking (2026-12-31), next
-  investors record check (2026-12-31), unusual trades feasibility (2026-12-31). Drive: `G:\My Drive\Screener project\`
+  investors record check (2026-12-31), unusual trades feasibility (2026-12-31), verified criteria of reading round 4
+  (`equity_verified_criteria_a23_2027-01-01.md`). Drive: `G:\My Drive\Screener project\`
   (New system 2026-12, Time machine test, Investor purchases, Investor verified criteria, Top funds ranking, Next
   investors, LSEG\...).
 - Sandbox work folders (not in the repo): `/home/claude/newsys` (keys, tm_private, checks_private),

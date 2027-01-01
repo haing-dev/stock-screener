@@ -1923,3 +1923,36 @@ file you neeed".
       changed, table T2 of `eq_reva_v2` and `eq_reva_v3` parsed for the verdict script (Davis 60 and Begg 54
       purchases with measures, as entry (i) says). Tries under P1 unchanged (33). With Baker out, the two new
       investors of item 1 can only be Davis and Begg: twelve strategies need a screen from both.
+    - 2027-01-01 (k), READING ROUND 4 DONE: DAVIS -> `v_dav`; BEGG: NO SCREEN (her "keep going now" of 1 Jan, about
+      15:10 UTC: the PC was on, so the reading ran then and not in the night). Documents: the 13 library files of
+      entry (j), staged by name (204,152 words, five reader parts). Readers: five blind Sonnet readers, 233
+      statements (Davis 149, Begg 84), every quote found by the script; 47 mapped to a measure (37 and 10). Two
+      blind Opus second readers: keep 29, change 7 (5 of kind or status only, 2 with the mapping removed), drop 11;
+      mapped after them 34 (25 and 9). Verdict rule of VERIFIED_CRITERIA_SPEC_v1 section 6 on table T2 of
+      `eq_reva_v2` (Davis) and `eq_reva_v3` (Begg) by `reconcile.py`, unchanged. Davis: FIVE criteria verified of
+      kind explicit or direct with a public form (ep +, roe +, gr3 +, c04q -, p03 -; all class B) = a screen; one
+      more is verified only as an interpretation (kind proxy) and is not a rule. Begg: none of that kind = no
+      screen. Private tables: project doc `claude/equity_verified_criteria_a23_2027-01-01.md` and her drive folder
+      "Investor verified criteria" (read back, same hash). THE SCREEN: `v_dav` version 1, frozen 2027-01-01, served
+      by `screens/verx.py` with the forms as they stand (`screens/ver.py` byte-identical, registry-check 0
+      differences, no other screen's hash moved), sha256 fe4a6372...79ec. Built by an Opus builder on a branch
+      (table entry and texts through the tools, filer entry, short name, tests, nine planted faults for the new
+      entry); the lead corrected one sentence of the page text. CHECK on a private copy with three lead-planted
+      defects (the screen on another investor's filer entry; the texts of two rules swapped; the short name under
+      a misspelt key: all three had passed every test): a Sonnet checker found 3 of 3 and no defect of the real
+      change; of its own two planted faults the tests caught one and missed one (a wrong filer name on the right
+      entry). Two checks were added to the smoke test (a short name for every running screen; a screen on its own
+      investor's filer entry), each with its planted fault (54 of 54 caught); they were added by the lead and not
+      re-read. Still not covered: a wrong filer NAME on the right entry; that each rule's text belongs to its rule
+      (a pin of the whole text only). Rehearsal `screens_feed_dry.yml` 53159456151 on the branch (ten screens; no
+      other screen's ledger entry differs); merge f045256f; LIVE RUN 53160773770 (2027-01-01 15:51 UTC): ten
+      screens, `v_dav` 71 of 1,756 eligible companies pass; the comparison with the filings in the rehearsal
+      (descriptive): 7 quarters judged, 6 purchases counted, 4 inside the stock set. ONE TRY under P1 (34). FIRST
+      FORMATION 2026-12-31 (item 6, first clause: the ledger holds no sealed list yet). Rule 24.6: the feed holds
+      back no replay quarter of `v_dav`. No history decided anything: the criteria followed from the rule before
+      any replay existed. THE LIST OF ITEM 2 IS AT ITS END: ten screens run and `nyg` (item 3) waits on the LSEG
+      refresh, eleven in all; there is no twelfth without new documents in the library (Baker: entry (j); Spier:
+      no profile; (e): none admitted; (f) as written). The artifact was rebuilt from the live feed (version
+      1798818952-1836: ten screens, 429 companies pass at least one; `check.js` 8,005 checks, failed 0; the
+      Summary tab seen in the viewer). Usage by the agents' counters: about 1.37M tokens (five readers 0.83M, two
+      second readers 0.24M, builder 0.18M, checker 0.12M) plus the lead's turn (told 1.4 to 2.1M).
