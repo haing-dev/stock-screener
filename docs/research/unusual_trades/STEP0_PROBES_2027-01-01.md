@@ -45,7 +45,10 @@ made-up value before the second run).
 
 ## The LSEG answer (she refreshed both probe files on 2027-01-01 04:28 UTC; read on the PC at 15:15 UTC)
 Reader: `tools/bbgq/jobs/ut_lseg_probe_v1.py` on the PC's local runner (metadata only: counts, headers, messages).
-File A, 31 formulas, all answered; file B, 14 formulas, 9 with values.
+File A, 31 formulas: all answered, 18 with values; 13 names tried gave none (five rumour-date names, a second spelling
+of two dates that exist under another name, the target's ticker under two names, its CUSIP, RIC and ISIN as deal
+fields, and RIC / ticker as instrument fields of a deal). File B, 14 formulas: 4 with values, 5 with headers only, 5
+refused.
 
 | Asked | Answer |
 |---|---|
