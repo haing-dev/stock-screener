@@ -833,6 +833,20 @@ assert [g.KEY for g in verx.load()] == ["v_blo", "v_grb", "v_dav"] and verx.SKIP
 PIN_TEXT_DAV = "c4b4d42fa4420b781f1a2fccfbc91a2abdc8085eec13160210bacfe556adc6d4"
 assert hashlib.sha256(json.dumps(CRITJ["screens"]["v_dav"], sort_keys=True).encode()).hexdigest() == PIN_TEXT_DAV, \
     "the page texts of v_dav changed"
+# two checks added after the independent check of 2027-01-01 (its planted defects of these two kinds passed every test):
+# every screen that runs has its own short name on the artifact page, and a screen named in filers.json sits on the
+# entry of its own investor (the investor of its spec)
+import re as _re                                              # noqa: E402
+_eng = open(os.path.join(ROOT, "screens", "artifact", "engine.js"), encoding="utf-8").read()
+_short = set(_re.findall(r"([A-Za-z_]\w*)\s*:\s*\"", _re.search(r"const SHORT = \{(.*?)\};", _eng, _re.S).group(1)))
+_running = [m.KEY for m in run.SCREENS]
+assert not [k for k in _running if k not in _short], "running screens without a short name: %s" % [k for k in _running if k not in _short]
+assert not (_short - set(_running) - {"nyg"}), "short names of screens that do not exist: %s" % sorted(_short - set(_running) - {"nyg"})
+_who = {x_["key"]: x_["investor"] for x_ in SPEC["screens"] + SPECX["screens"]}
+_who["kan"] = _who["v_kan"]
+for _k, _e in json.load(open(os.path.join(ROOT, "screens", "data", "filers.json"), encoding="utf-8"))["investors"].items():
+    for _s in _e.get("screens") or []:
+        assert _who.get(_s) == _e["investor"], "filers.json: %s sits on the entry of %s, its spec names %s" % (_s, _e["investor"], _who.get(_s))
 assert [r["title"] for r in CRITJ["screens"]["v_blo"]["rules"]][2:5] == ["Cheap on sales", "Earns well on its equity",
                                                                           "Less debt against its assets"]
 PIN_TEXT = "6076be81503733b59b85d03b4dc0017ba3750080daa296bb7442524a1a1b28c7"

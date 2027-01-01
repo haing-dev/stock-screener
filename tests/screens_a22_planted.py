@@ -87,6 +87,10 @@ F = [
     (MS, '("ep", "+", "B"), ("roe", "+", "B"), ("gr3"', '("ep", "+", "B"), ("roe", "+", "A"), ("gr3"', "v_dav: class of roe B->A (not in the hash)"),
     (MT, '"gr3": "He says profitable growth is worth more."', '"gr3": "He says growth is worth more."', "v_dav why line changed"),
     (R, 'SCREENS = [kan] + ver.load() + verx.load()', 'SCREENS = [kan] + ver.load() + verx.load()[:2]', "v_dav not run"),
+    # the two defects the independent check of 2027-01-01 found that no test caught (the checks are in the smoke test now)
+    ("screens/artifact/engine.js", 'v_dav: "Growth On Sale"', 'v_dva: "Growth On Sale"', "v_dav: short name under a misspelt key"),
+    ("screens/data/filers.json", '"screens": [\n        "v_dav"\n      ]', '"screens": []', "v_dav: on another investor's entry in filers.json",
+     ('"investor": "Glenn Greenberg",\n      "screens": []', '"investor": "Glenn Greenberg",\n      "screens": ["v_dav"]')),
 ]
 caught = missed = bad = 0
 for i, f in enumerate(F):
