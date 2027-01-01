@@ -830,7 +830,7 @@ except ValueError:
 assert CRITJ["order"][-4:] == ["v_pil", "v_blo", "v_grb", "v_dav"]
 assert [m.KEY for m in run.SCREENS][-3:] == ["v_blo", "v_grb", "v_dav"]
 assert [g.KEY for g in verx.load()] == ["v_blo", "v_grb", "v_dav"] and verx.SKIPPED == []
-PIN_TEXT_DAV = "c79ee1a65039568fb7d7691721251838a030dbe0f21f462d44107ded99d59624"
+PIN_TEXT_DAV = "c4b4d42fa4420b781f1a2fccfbc91a2abdc8085eec13160210bacfe556adc6d4"
 assert hashlib.sha256(json.dumps(CRITJ["screens"]["v_dav"], sort_keys=True).encode()).hexdigest() == PIN_TEXT_DAV, \
     "the page texts of v_dav changed"
 assert [r["title"] for r in CRITJ["screens"]["v_blo"]["rules"]][2:5] == ["Cheap on sales", "Earns well on its equity",

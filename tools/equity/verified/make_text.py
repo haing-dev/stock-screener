@@ -233,7 +233,7 @@ TEXT = {
         "blind_note": "He buys durable growth at a low price and holds for many years. A liking for larger companies "
                       "is read into his words, not stated, so it is not a rule. The filing checked is his firm's "
                       "(Davis Selected Advisers), so the purchases are the firm's. His documents in the library are "
-                      "all from 2024 on, so every rule is class B."},
+                      "all from 2023 on, so every rule is class B."},
 }
 UNIVERSE = ("Every US company in this site's data with a share price of $5 or more, $2m or more traded a day and a "
             "known industry: about 1,750 companies (the rule allows up to the 3,000 largest; the data holds few banks, "
