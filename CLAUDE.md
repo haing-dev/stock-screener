@@ -19,6 +19,9 @@ run id, a file name, a rule number). New notes go here, short; when one is super
 - Other secrets the USER sets and nobody asks for: SCREENER_PASSWORD, MACRO_BOOK_PASSWORD, OWNER_PASSWORD (fund
   tracker), FRED_API_KEY, OPENFIGI_API_KEY, BARGO_API_KEY, CLOUDFLARE_API_TOKEN / ACCOUNT_ID. `gh secret` is blocked
   in the sandbox. The SEC user agent leaked once into a public branch (2026-12-07): never write it to any branch.
+  On 2027-01-01 its first eight characters stood for about two minutes on branch `ut-probe` (a client error quoted
+  the header; replaced, told to her). THE SECRET ENDS IN A LINE END: join its words before use, and never print or
+  write the TEXT of an error from a request that carries it (the kind of the error only).
 - BOTH REPOSITORIES ARE PUBLIC (`haing-dev/stock-screener`, `haing-dev/crash-triage`). Never commit: WRDS reports that
   name filers or companies; per-investor results, quotes or verdict tables; anything that names a company together
   with one of our signals, lists or returns; LSEG, Bloomberg or MSCI values or files. Those go to PRIVATE project
@@ -195,15 +198,26 @@ it onto the stock-screener site.
   foundation maps; a Whiteboard draft of the chain map exists (slug 4bfb1277-cdde-49de-a87c-7e8676f8f595; read it
   before any change; her edits are hers). ["STATUS 2026-12-26, SECOND", "THIRD", "STATUS 2026-12-27"]
 - UNUSUAL TRADES (her asks of 31 Dec: detect that someone knew something and acted on it, the Dikshit option case
-  and any other footprint; replay it in history): feasibility answered and PLAN v1 given 31 Dec, NOTHING BUILT OR
-  REGISTERED, awaiting her go. Plan v1 = a first try WITHOUT paid option data: six families, twelve metrics (stock
-  tape, insiders' Form 4, short sellers, bonds in TRACE, options from OCC's free query and LSEG, 13D), the same
-  outcomes (jumps, takeovers, earnings days) and one scoreboard; registered as its own test before any result;
-  thresholds on 2010-2017, one test on 2018-2025. Step 0 = probes (an LSEG probe file first, while she has access;
-  a WRDS metadata job; OCC / FINRA / SEC from a runner), then three rounds of about one night each (told 0.3 to
-  0.5M, then about 1.2 to 1.6M, 1 to 1.4M, 0.6 to 1M tokens). ThetaData (about $80) only if the option family looks
-  best. Design, sources, steps: private project doc `claude/unusual_trades_feasibility_2026-12-31.md` (sandbox
-  `/home/claude/newsys/unusual_trades/`).
+  and any other footprint; replay it in history; a first try WITHOUT paid option data). Plan v1 = six families,
+  twelve metrics, the same outcomes and one scoreboard; registered as its own test before any result; thresholds on
+  2010-2017, one test on 2018-2025 (private project doc `claude/unusual_trades_feasibility_2026-12-31.md`; sandbox
+  `/home/claude/newsys/unusual_trades/`). HER "ok run it" of 1 Jan: STEP 0 (probes) DONE except the LSEG answer;
+  record `docs/research/unusual_trades/STEP0_PROBES_2027-01-01.md`. Found: full history for the stock tape (CRSP
+  daily; the published informed-trading series 1993-2024, a 1.16 GB file that must reach WRDS through the PC since
+  WRDS jobs cannot download), insiders (SEC data sets 2006 on), short sellers (`comp.sec_shortint` 2006-07 on; FINRA
+  daily files 2009-09 on), bonds (TRACE 2002-07 on), 13D (form index; the form's name changed end of 2024). OPTIONS:
+  the free sources (OCC's query with the customer / firm / market-maker split; the price vendor's free plan) hold
+  only about the last two years. WAITING ON HER: the two LSEG probe workbooks in
+  `G:\My Drive\Screener project\LSEG\13_unusual_trades` (A deals, B stocks; tiny; C1 passed); when she says they
+  are saved: a metadata-only reader job on the PC's local runner (adapt `tools/bbgq/jobs/lseg_eq_probe_v2.py`: the
+  probes' ids, the folder, one job a file), then the real request files chopped small (deal list by year first).
+  LSEG's single-stock option codes DO NOT PASS C1 (outside its allow-list): held back until the check is extended by
+  a registered change (builder + independent re-read, pins; told about 0.4 to 0.6M tokens; a blanket rule for `.U`
+  codes would let in options on commodity and currency funds: write the rule narrowly); never build such codes by
+  joining cell texts. NEXT = ROUND 1 (told about 1.2 to 1.6M tokens, a night when she is not working and no other
+  night run is set: nights 2 and 3 are 1 and 2 Jan 08:00 UTC): registration of the test, outcomes and family A on
+  WRDS, families B and F, the C1 extension. Workflow `ut_probe.yml` (by hand; branch `ut-probe`), WRDS job
+  `ut_meta_v1` (used).
 
 ### Time-machine test T009 (`tools/equity/timemachine/tm.py`, workflow `tm.yml` by hand)
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->

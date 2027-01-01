@@ -1,0 +1,44 @@
+# Unusual trades, plan v1, step 0: what the sources give (2027-01-01)
+
+Reading aid. Nothing here is a signal, a test or a result; the test itself is not registered yet (round 1 starts
+with its registration). Plan and sources: private project doc `claude/unusual_trades_feasibility_2026-12-31.md`.
+
+## What was run
+| Probe | How | Where the answer is |
+|---|---|---|
+| Free public files | `tools/unusual/probe_sources.py` through `ut_probe.yml` (by hand), run 53089829017 | branch `ut-probe`, `status.md` |
+| WRDS tables | job `ut_meta_v1` (metadata only), 2027-01-01 04:35 UTC | `runner\results\ut_meta_v1.txt` on the PC |
+| LSEG | two probe workbooks built by `docs/data_requests/build_lseg_unusual_probe.py` (A deals, 31 formulas; B stocks, 14 formulas); C1 passed (`seal_coverage-1.3.0`: "may be given out") | `G:\My Drive\Screener project\LSEG\13_unusual_trades`, waiting for her refresh |
+
+## What each family of plan v1 can use
+| Family | Source | History found | Note |
+|---|---|---|---|
+| Outcomes (takeovers, jumps) | CRSP daily (`crsp.dsf_v2`), `crsp.stkdelists` (reason types) | 1925-12 to 2025-12; 29,833 delistings | SEC form index gives the filing days of merger forms (425: 1,263 in 2010Q3, 3,036 in 2021Q3); LSEG's deal list (announcement days) waits for the refresh |
+| A stock tape | CRSP daily; the published informed-trading series (five measures a stock-day, by CRSP permno) | series 1993 to 2024, 22.35M stock-days, one 1.16 GB zip | WRDS compute nodes cannot download (tested): the file must reach WRDS through the PC |
+| B insiders | SEC insider-transactions data sets (Forms 3/4/5, quarterly) | 2006Q1 on (171,549 share transactions in 2006Q1; 74,002 in 2021Q3) | the newest quarter was not yet under the same file name; Form 144 (notice of an intended sale) is in the index in numbers only since it went electronic (17,948 in 2026Q3 against 71 in 2021Q3) |
+| C short sellers | Compustat short interest `comp.sec_shortint` (twice a month) | 2006-07 to 2026-12, 5.47M rows | FINRA daily short-sale volume: the two big reporting facilities answer back to 2009-09; the one consolidated file answers for 2018-08, not for 2015-06 |
+| D bonds | `trace.trace_enhanced` | 2002-07 to 2026-05, 479M trades | |
+| E options, free | OCC volume query by stock: quantity by account type (customer, firm, market maker), call or put, exchange, day | ONLY ABOUT THE LAST TWO YEARS (a day in 2026-01 answers; 2024-12 and older are refused) | the price vendor's free plan: contract lists for any day, daily bars of a contract (volume, trade count; no open interest) for about two years (2025-02 answers, 2021 is refused) |
+| F 13D | SEC form index | every quarter | the form's name changed at the end of 2024 (the old name counts 908 in 2010Q3 and 0 in 2026Q3): both names are needed |
+
+## What follows for the plan
+1. Families A, B, C, D and F have the full history the plan asked for (thresholds on 2010 to 2017, one test on 2018 to
+   2025). Family A's published series ends 2024; short interest starts 2006-07; FINRA's daily files 2009-09.
+2. Family E (options) has NO free history before 2025. Without paid data the option family can be tested on about the
+   last two years only (OCC's customer / firm / market-maker split is the closest free thing to the case that started
+   this track). A history needs LSEG (per contract, expired contracts included) or a paid feed.
+3. LSEG's codes for single-stock options do not pass condition C1 as it stands (they are outside its allow-list, which
+   protects the macro book's set-aside markets). They are held back until the check is extended by its own registered
+   change (builder, independent re-read, pins). Nothing was built to slip past the check. The dates of the deal
+   screens sit in cells of sheet Params (a date is not an instrument) and the probe's source ids are `U-01`..`U-10`
+   because the check reads bare numbers and letter-digit ids as possible instrument codes.
+4. WRDS jobs cannot fetch public files (compute nodes have no route out): public inputs reach WRDS as constants in a
+   lib file (small ones) or through a copy step on the PC (the 1.16 GB series).
+
+## Incident (2027-01-01, about 04:34 to 04:36 UTC)
+The first run of the probe (53088784195) wrote a client error into `status.md` on the public branch `ut-probe`, and
+the error quoted the first eight characters of the private SEC header (the secret ends in a line end, which the HTTP
+client refuses). No e-mail address and no key was in it. The branch was replaced at 04:36 UTC (one clean commit);
+the earlier commit is no longer on any branch. The probe now joins the header's words, keeps only the KIND of an error
+for any request that carries the header, and masks every word of the header in everything it prints (tested with a
+made-up value before the second run).
