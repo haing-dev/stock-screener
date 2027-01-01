@@ -1,6 +1,6 @@
 {
  "note": "Frozen criteria of the says-and-does screens of screens/verx.py (A22: forms that screens/ver.py does not hold). Do not edit: see tools/equity/verified/make_spec.py.",
- "frozen": "2026-12-30",
+ "frozen": "2027-01-01",
  "screens": [
   {
    "key": "v_blo",
@@ -94,6 +94,45 @@
    },
    "sector": null,
    "sha": "741cad765e081900060767731b06af70ddb870663a01011846805d3c2dff6211"
+  },
+  {
+   "key": "v_dav",
+   "v": 1,
+   "frozen": "2027-01-01",
+   "investor": "Chris Davis",
+   "firm": "Davis Advisors",
+   "live": true,
+   "criteria": [
+    [
+     "ep",
+     "+"
+    ],
+    [
+     "roe",
+     "+"
+    ],
+    [
+     "gr3",
+     "+"
+    ],
+    [
+     "c04q",
+     "-"
+    ],
+    [
+     "p03",
+     "-"
+    ]
+   ],
+   "class": {
+    "ep": "B",
+    "roe": "B",
+    "gr3": "B",
+    "c04q": "B",
+    "p03": "B"
+   },
+   "sector": null,
+   "sha": "fe4a6372ad72fadaa602edbece30b3f5e5297799b9dc62666dabd397d8d679ec"
   }
  ]
 }

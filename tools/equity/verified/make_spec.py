@@ -12,6 +12,7 @@ per screen the measures an investor both states and shows in his purchases, the 
 the industry tables behind it are private. Version 2 (2026-12-23) follows from the same rule after the rest of the
 documents was read (A20 items 11-12); the hashes of version 1 stay on record in EARLIER. Reading round 3 (A22 items
 2-3, 2026-12-30) adds Bloomstran and Greenblatt by the same rule (Einhorn: one criterion of that kind, no screen).
+Reading round 4 (A23 item 2, run record (j), 2027-01-01) adds Davis by the same rule (Begg: no screen).
 """
 import json
 import os
@@ -27,7 +28,8 @@ FROZEN = "2026-12-23"      # the latest freeze; each screen carries its own date
 LIVE = True      # switched on 2026-12-22 after the rehearsal (screens_dry.yml, counts only) and the code check
 V1, V2, V3 = "2026-12-22", "2026-12-23", "2026-12-30"      # V3: reading round 3 (A22)
 V4 = "2026-12-31"      # v_pil version 3: health plans (SIC 6324) out of its field (A22 item 5)
-FROZEN_X = V3
+V5 = "2027-01-01"      # reading round 4 (A23)
+FROZEN_X = V5      # the latest freeze of verified_x.json
 # key, version, frozen, investor, firm, live, criteria [(measure, side, class)], sector rule or None, why not live
 SCREENS = [
     ("v_nyg", 2, V2, "Bill Nygren and Alex Fitch", "Oakmark", LIVE,
@@ -57,6 +59,10 @@ SCREENS_X = [
     ("v_grb", 1, V3, "Joel Greenblatt", "Gotham", LIVE,
      [("ey", "+", "A"), ("fcfy", "+", "B"), ("ep", "+", "B"), ("roe", "+", "A"), ("roc", "+", "A"), ("lev", "-", "A"),
       ("c04q", "-", "A")], None, None),
+    # reading round 4 (A23 item 2): the 13F filing behind the purchases is firm-wide (Davis Selected Advisers)
+    ("v_dav", 1, V5, "Chris Davis", "Davis Advisors", LIVE,
+     [("ep", "+", "B"), ("roe", "+", "B"), ("gr3", "+", "B"), ("c04q", "-", "B"), ("p03", "-", "B")],
+     None, None),
 ]
 # Version 1 of 2026-12-22, replaced on 2026-12-23 after the rest of the documents was read (A20 items 11-12). It was
 # on the site for one day and formed no list: the first formation is 2026-12-31.
