@@ -1901,3 +1901,25 @@ file you neeed".
       stays out like Li Lu and Vinall (item 2). READING ROUND 4 = Baker, Davis, Begg, in the registered order;
       the list of item 2 ends there unless documents are added to the library ((f), and two more investors with
       two long documents each, named in the private note). Tries under P1 unchanged (33).
+    - 2027-01-01 (j), NIGHT 2 DID NOT READ; A CORRECTION TO ITEM 2 (a) (written before any document of round 4 is
+      read). (1) THE PC WAS NOT REACHABLE at 08:00 UTC (two tries): the documents are in the library on the PC and
+      the sandbox holds only two of them, so no reader was started; no partial reading (item 2 and A22 item 3:
+      every library document, read whole). (2) BAKER: item 2 (a) says "four documents". That count was wrong. The
+      library's own manifest (2,276 documents, the source run record (h) used) holds ONE document in which he is
+      the only speaker beside the host (12,777 words) and one episode he shares with three other speakers; the
+      note of 2026-12-10 already said "two documents only". The count of 30 Dec most likely took the same two
+      recordings from both stores (the library and the older transcript store). By item 2's own condition (at
+      least three long documents in his own words; a document shared with other speakers is not counted) he is
+      NOT among (a) to (e): he belongs to (f), read only if documents are added to the library. He is not read;
+      his purchase profile of `eq_reva_v2` stays unused; no verdict, no try. Her word can reverse this, or two more
+      long documents of his own in the library bring him in by the rule. (3) READING ROUND 4 = DAVIS, THEN BEGG.
+      Davis: the six documents of item 2 (b) in his own words (four of 5,000 words or more) and four documents in
+      which other investors speak too (panels and clips; only his words count, as in round 3; by the verdict rule
+      a repeated clip cannot lift a criterion: one statement is enough for one, and a later date cannot make a
+      criterion early). Begg: his three. Thirteen library files, about 204,000 words, five reader parts. The list
+      of files is fixed from the manifest before any is read (`said_work/v4/prep_v4.py`). (4) PREPARED, nothing
+      read: the work folder of round 4 with the two briefs unchanged (sha256 8399c9ba... and f3d7c44f..., equal to
+      the repository's), the quote checker and the second readers' scripts of round 3 with the folder name
+      changed, table T2 of `eq_reva_v2` and `eq_reva_v3` parsed for the verdict script (Davis 60 and Begg 54
+      purchases with measures, as entry (i) says). Tries under P1 unchanged (33). With Baker out, the two new
+      investors of item 1 can only be Davis and Begg: twelve strategies need a screen from both.

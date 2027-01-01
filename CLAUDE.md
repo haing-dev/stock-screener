@@ -169,7 +169,8 @@ it onto the stock-screener site.
   Private per-investor notes: project doc `claude/equity_verified_criteria_v2_2026-12-23.md`; work folders
   `/home/claude/said_work` (readers), `/home/claude/rev_private` (private WRDS reports, reconcile.py).
 - A23 (2026-12-30, her seven points): TWELVE STRATEGIES = the eight + `v_pil` + `nyg` on LSEG estimates + two more
-  investors (order: Baker, Davis, then Spier / Begg / others after one WRDS record check); the page in three tabs.
+  investors (Davis, then Begg; Baker out for lack of documents, Spier for lack of purchases: run record (j)); the page
+  in three tabs.
 - A22 (2026-12-29, her "ok run it"): TEN SCREENS + comparison with each investor's 13F filings + a private Claude
   artifact. Record rule v4 admitted Einhorn (no screen), Bloomstran, Greenblatt (reserves Greenberg, Davis, Stahl,
   Spier, Begg, Russo, Baker). NINE RUN since 2026-12-31 (A22 run record (l)); feed, comparison and artifact live; see
@@ -231,7 +232,7 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2026-12-31 16:35 UTC: NINE screens run; the PC work of A23 done; reading round 4 is next)
+## Open now (state of 2027-01-01 08:15 UTC: NINE screens run; night 2 read nothing (PC off); reading round 4 = Davis, Begg)
 1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail), all on
    main and LIVE since run 52947189691 (31 Dec 10:21 UTC): screens-1.4.0, fin-1.1.0, feed-1.0.3, holders-0.2.1
    (each holding's FIFTH FIGURE = the part of the book added in the quarter; knows the financial rows of `v_pil`),
@@ -297,15 +298,26 @@ it onto the stock-screener site.
    her word can reverse it. PRIVATE: project doc `claude/next_investors_record_check_2026-12-31.md`, Drive
    `Screener project\Next investors`, the four WRDS results in `/home/claude/rev_private/a23/` (on the PC:
    `runner\results\eq_reva_v2.txt`, `eq_reva_v3.txt`, `eq_rec_v3.txt`; stage by name if the sandbox is wiped).
-   READING ROUND 4 = Baker, Davis, Begg (registered order). NIGHT 2 = trig_01Ck89FNeuMrzoL9pNBa7Cko, 2027-01-01
-   08:00 UTC (fires into the session of 31 Dec): reads BAKER AND DAVIS ONLY (told 1.2 to 1.8M tokens; a "stop"
-   cancels it; its saved prompt still says "Spier, Begg ... if admitted": this item overrides that), verdicts,
-   screens through `verx.py`, private tables to the project doc and her drive. NIGHT 3 = Begg, 2027-01-02 08:00 UTC
-   (trig_013nm24WjyvSzuUPkpiHg4eT, set 31 Dec; told about 0.6 to 0.9M; a "stop" cancels it). TEST GAP, open: nothing automatic ties
+   READING ROUND 4 = DAVIS, THEN BEGG (A23 run record (j) of 2027-01-01). BAKER IS NOT READ: the registration's
+   "four documents" was a miscount; the library holds ONE document in his own words (entry bar: three), so he moves
+   to item 2 (f) (her word, or two more long documents of his own, bring him in; told to her 1 Jan). NIGHT 2 (1 Jan
+   08:00 UTC) READ NOTHING: the PC was off and the documents are on it. Ready in `/home/claude/said_work/v4`:
+   the two briefs unchanged, `READER_PROMPT.md`, `check_quotes.py`, `second/` scripts, `prep_v4.py` (its list of
+   13 library files is fixed from the manifest: Davis ten = six own + four panels or clips, Begg three; five
+   reader parts DAV1-3, BEG1-2), `stage_list.txt` (11 files to stage by name, 2 already in the sandbox);
+   `/home/claude/rev_private/a23/parse_a23.py` (done: `did.json`) and `reconcile_a23.py` (the verdict rule).
+   STAGING = trig_01RfMYWpw1WJkQXdfMBFx4bB, 1 Jan 17:00 UTC (light; tries again 21:00 and 2 Jan 01:00 UTC if the PC
+   is off; also copies the corrected private note to her Drive). THE READING = the trigger of NIGHT 3,
+   trig_013nm24WjyvSzuUPkpiHg4eT, 2027-01-02 08:00 UTC: its saved prompt says Begg only; THIS ITEM OVERRIDES IT:
+   read DAVIS AND BEGG that night by the text of night 2's prompt (five blind Sonnet readers, two blind Opus second
+   readers, verdicts, screens through `verx.py`, code check with planted defects, rehearsal, merge, artifact,
+   records; told to her 1 Jan: about 1.4 to 2.1M tokens; a "stop" cancels it). If the documents are not staged by
+   then: try the bridge once, else report and read nothing. Twelve strategies now need a screen from both. TEST GAP, open: nothing automatic ties
    `eq_rec`'s frozen list to the inventory or to the list before.
 6. FIRST LISTS: all NINE screens form their first paper list on 2026-12-31 (`v_pil` entered the ledger on 31 Dec,
    before any list was sealed). The lists are sealed by the first live run whose replay holds the scan of
-   2026-12-31, possibly the run after the Triage run of 31 Dec 23:43 UTC, else in the first days of January: then
+   2026-12-31 (NOT the run of 1 Jan 04:02 UTC, 53085816919: scan still 2026-11-30, formations 0), in the first days
+   of January: then
    read `origin/screens-status:status.md` by its count lines (formations 1 for each of the nine) and refresh the
    artifact. A screen switched on after that run starts at 2027-03-31 (the ledger keeps the date:
    `first_list_from`). Rule 24.6 is in force: do not open `v_zla`'s record or replay lines.
