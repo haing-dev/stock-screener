@@ -97,7 +97,8 @@ it onto the stock-screener site.
   after 2026-12-31. An aggregate counts. Do NOT open the screens' replay or record lines of `v_zla`, T008's scoring,
   or any status that shows them. The screens feed holds those values back (A22 item 9).
 - Registered work is changed only by its own procedure: equity = `docs/research/equity/V04_REGISTRATION.md`
-  addenda (latest A23) + `TRIAL_LOG.md` (latest T010) + protocol P1-P8 of `CORRECTIONS_2026-12-08.md` (every try
+  addenda (latest A23) + `TRIAL_LOG.md` (latest T011 = the unusual-trades test, which has its own registration
+  `docs/research/unusual_trades/UT_REGISTRATION_v1.md` and its own count of looks) + protocol P1-P8 of `CORRECTIONS_2026-12-08.md` (every try
   counts: 30 before A22; history can only reject; no back-test of a new screen); desk system =
   `docs/research/equity/newsys/SYSTEM_REGISTRATION_v1.md` (v1.7) + `newsys/CHANGES.md` (running count 2; every
   change that touches purchases is a counted change with a referee's note first); macro book = `gm/CHANGES.md` +
@@ -226,10 +227,30 @@ it onto the stock-screener site.
   LSEG's single-stock option codes DO NOT PASS C1 (outside its allow-list): held back until the check is extended by
   a registered change (builder + independent re-read, pins; told about 0.4 to 0.6M tokens; a blanket rule for `.U`
   codes would let in options on commodity and currency funds: write the rule narrowly); never build such codes by
-  joining cell texts. NEXT = ROUND 1 = trig_013JswBsAvPSiZZf6jfEYNHm, 2027-01-03 08:00 UTC (told about 1.2 to 1.6M tokens; a "stop"
-  cancels it; fires into the session of 31 Dec): registration of the test, outcomes and family A on
-  WRDS, families B and F, the C1 extension. Workflow `ut_probe.yml` (by hand; branch `ut-probe`), WRDS job
-  `ut_meta_v1` (used).
+  joining cell texts.
+  REGISTERED 2027-01-01 (her "Do next step"): `docs/research/unusual_trades/UT_REGISTRATION_v1.md` = trial T011
+  (commit fd8c4b1e, BEFORE any flag, outcome or result; re-read twice by a Sonnet reader on copies with planted
+  faults, five of five found, about 40 real findings worked in; the last changes were not read a third time).
+  Ten labelled tests (A1-A3, B1-B3, C1-C2, D1-D2), E1-E2 described only, Schedule 13D days as calibration;
+  cut-offs = 99th percentile of 2010-2017; one test a metric on 2018-2025; Holm at 5% with TWELVE in the count;
+  labels only when all ten p-values exist. READ THE REGISTRATION BEFORE WRITING ANY CODE: public dates (4.1), the
+  order of the rules (4.3), controls (7), the announcement day of a bid (3). NO CODE EXISTS YET.
+  NEXT = ROUND 1's BUILD, then its runs: (1) a WRDS metadata job (fields of `comp.sec_shortint`, TRACE, the CRSP v2
+  delisting and industry fields, the CRSP-Compustat link) and from it ADDENDUM 1 (section 11: FINRA's files, the
+  bond-to-stock link, which TRACE trades are left out, field names, clean or dirty bond price), written BEFORE any
+  outcome table of round 1 is read; (2) a PC local job that downloads the SEC's quarterly form index (merger forms,
+  8-K, Schedule 13D under both names) and the insider data sets, builds the dated lists and the B flags, and writes
+  them as lib modules for WRDS (never committed: a company with a flag); the informed-trading file (1.16 GB) goes
+  the same way, after reading its authors' fitting years from their paper (A3's test years depend on it); (3) the
+  WRDS module for the universe, outcomes, cut-offs, family A, then B and the 13D calibration: counts first, pooled
+  statistics only, checked on a copy with planted defects before its one run; a seal entry if `seal_check.py` asks
+  for one; (4) the extension of C1 for LSEG's single-stock option codes. Every run needs her PC on with the WRDS
+  login alive. WHEN: the firing of 2 Jan 08:00 UTC (trig_013nm24WjyvSzuUPkpiHg4eT; its saved prompt says Begg, which
+  is done: THIS ENTRY OVERRIDES IT) builds (1) to (3) (Opus builds, Sonnet or Fable-high checks; told to her 1 Jan:
+  about 0.6 to 0.9M tokens that night); the firing of 3 Jan 08:00 UTC (trig_013JswBsAvPSiZZf6jfEYNHm) does (4) and
+  what is left; round 1 in all stays within the 1.2 to 1.6M told (the registration used 0.35M by the reader's
+  counter plus the lead's turn). A "stop" cancels either. Workflow `ut_probe.yml` (by hand; branch `ut-probe`),
+  WRDS job `ut_meta_v1` (used).
 
 ### Time-machine test T009 (`tools/equity/timemachine/tm.py`, workflow `tm.yml` by hand)
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
@@ -243,7 +264,7 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2027-01-01 16:00 UTC: TEN screens run; reading round 4 done; LSEG deal-list files wait on her)
+## Open now (state of 2027-01-01 18:25 UTC: TEN screens run; unusual-trades test REGISTERED (T011), its code is next; LSEG deal files wait on her)
 1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail), all on
    main and LIVE since run 52947189691 (31 Dec 10:21 UTC): screens-1.4.0, fin-1.1.0, feed-1.0.3, holders-0.2.1
    (each holding's FIFTH FIGURE = the part of the book added in the quarter; knows the financial rows of `v_pil`),
@@ -315,10 +336,8 @@ it onto the stock-screener site.
    document of his own, entry bar three); Davis -> `v_dav` (five criteria); Begg no screen. Private tables: project
    doc `claude/equity_verified_criteria_a23_2027-01-01.md` and Drive `Investor verified criteria` (read back); work
    folders `/home/claude/said_work/v4`, `/home/claude/rev_private/a23` (`reconcile_a23.py`); check notes
-   `/home/claude/newsys/checks_private/v_dav_check_plants.md`. TWO SCHEDULED TASKS ARE NOW EMPTY and only need a
-   one-line answer when they fire (the work is done; she was told and can have them removed): the staging task
-   trig_01RfMYWpw1WJkQXdfMBFx4bB (1 Jan 17:00 UTC) and night 3 trig_013nm24WjyvSzuUPkpiHg4eT (2 Jan 08:00 UTC;
-   its saved prompt says Begg: DO NOT read again). Test gaps of `v_dav`: a wrong filer NAME on the right entry of
+   `/home/claude/newsys/checks_private/v_dav_check_plants.md`. The staging task fired empty on 1 Jan 17:00 UTC. NIGHT 3's firing (trig_013nm24WjyvSzuUPkpiHg4eT, 2 Jan 08:00
+   UTC; its saved prompt says Begg: DO NOT read again) now builds round 1 of the unusual-trades test: see Equity 2. Test gaps of `v_dav`: a wrong filer NAME on the right entry of
    `filers.json`; each rule's text belonging to its rule (whole-text pin only); the two checks added on 1 Jan were
    not re-read. TEST GAP, open: nothing automatic ties
    `eq_rec`'s frozen list to the inventory or to the list before.
