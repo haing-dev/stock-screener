@@ -640,6 +640,16 @@ def _main(tmp):
            [float(x) for x in re.findall(r'"--min-interval", type=float, default=([0-9.]+)', src)]
     check("polite client: every default gap between requests is 0.11 s or more (the SEC allows 10 a second)",
           len(gaps) == 2 and min(gaps) >= 0.11 and inspect.signature(SP.Fetcher.__init__).parameters["min_interval"].default >= 0.11, gaps)
+    for txt, want in (("OfficerOther", {"O", "X"}), ("DirectorOther", {"D", "X"}), ("TenPercentOwnerOther", {"T", "X"}),
+                      ("Director,OfficerOther", {"D", "O", "X"}), ("DirectorOfficerTenPercentOwner", {"D", "O", "T"})):
+        roles, unknown, _ = SP.parse_rel(txt)
+        check("relationship words joined without a separator: %s" % txt, roles == want and not unknown, (roles, unknown))
+    roles, unknown, _ = SP.parse_rel("Officers")
+    check("relationship: a word that is not one of the four stays unknown", roles == set() and unknown == ["officers"],
+          (roles, unknown))
+    roles, unknown, _ = SP.parse_rel("Otherwise")
+    check("relationship: a word that only starts like one of the four stays unknown", roles == set() and len(unknown) == 1,
+          (roles, unknown))
     check("workflow: commit as Claude with [skip actions]", 'git -c user.name=Claude -c user.email=noreply@anthropic.com '
           'commit -q -m "[skip actions] ' in wf and "desk-bot" not in wf)
 

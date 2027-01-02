@@ -36,7 +36,7 @@ import zlib
 
 import numpy as np
 
-VERSION = "sec_pack-1.0.1"
+VERSION = "sec_pack-1.0.2"
 BASE = "https://www.sec.gov"
 INDEX_PATH = "/Archives/edgar/full-index/%d/QTR%d/%s"
 INSIDER_PATH = "/files/structureddata/data/insider-transactions-data-sets/%dq%d_form345.zip"
@@ -63,6 +63,8 @@ INS_SORT = ["issuer", "fday", "owner", "tday", "code", "amend"]      # contract 
 REL_WORDS = {"director": "D", "isdirector": "D", "officer": "O", "isofficer": "O",
              "tenpercentowner": "T", "istenpercentowner": "T", "10%owner": "T", "tenpercent": "T",
              "other": "X", "isother": "X"}
+JOINED_ONE = re.compile(r"director|officer|tenpercentowner|other")
+JOINED = re.compile(r"(?:director|officer|tenpercentowner|other){2,4}")
 MONTHS = {m: i + 1 for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                           "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
 TDAY_RANGE = (19900101, 20301231)              # a trade or filing day outside this is counted and left out
@@ -164,6 +166,8 @@ def parse_rel(s):
         r = REL_WORDS.get(w)
         if r:
             roles.add(r)
+        elif JOINED.fullmatch(w):                             # the four words written without a separator between
+            roles.update(REL_WORDS[x] for x in JOINED_ONE.findall(w))     # them (seen in the real files: lengths 12, 13, 20)
         else:
             unknown.append(w)
     return roles, unknown, "+".join(sorted(roles)) or "-"
