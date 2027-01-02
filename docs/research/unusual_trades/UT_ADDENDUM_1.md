@@ -60,7 +60,8 @@ NONDERIV_TRANS)
 - Files summed for a day: the Nasdaq facility (Carteret, prefix `FNSQ`), the Nasdaq facility in Chicago (`FNQC`,
   served from 2018-09-10), the NYSE facility (`FNYX`) and the alternative display facility (`FNRA`), each where it is
   served for the day. Not used: the over-the-counter file (`FORF`: not exchange-listed stocks) and the consolidated
-  file (starts 2018-08-01).
+  file (starts 2018-08-01). (The prefixes `FNSQ` and `FNYX` were seen by the probe of 2027-01-01 for days
+  from 2009-09 on; the other three prefixes are checked by a probe before round 2's code is written.)
 - Fields: `ShortVolume` (it includes short-exempt volume) and `TotalVolume`, summed over the files per symbol and day
   before the ratio is taken. From 2011-02-28 the files carry one more column (short-exempt volume), which is not
   used. Volumes are those of regular trading hours reported off-exchange; exchange trades are not in these files
@@ -69,8 +70,8 @@ NONDERIV_TRANS)
   is left out and counted. FINRA posts the file of day t by the evening of t: p = t+1 as registered.
 
 ## 6. TRACE (D1, D2; source: `trace.trace_enhanced` on WRDS, its 42 fields as listed by `ut_meta_v1`)
-- Table: `trace.trace_enhanced` only (corporate bonds shown to the public). The 144A tables are not used: those
-  trades were not public before mid-2014.
+- Table: `trace.trace_enhanced` only (corporate bonds shown to the public). The 144A tables are not used (a
+  market of its own, whose trades were not shown to the public in the earlier years).
 - Day of a trade = `trd_exctn_dt`; it is used only when it was reported on the same day (`trd_rpt_dt` equal to it)
   and is not marked as entered late (`asof_cd` empty) and was shown to the public (`dissem_fl`).
 - Left out: records that cancel, correct or reverse another (by `trc_st` and the record they point to through
@@ -78,7 +79,8 @@ NONDERIV_TRANS)
   (`spcl_trd_fl`); primary-market trades (`trdg_mkt_cd`); of a trade between two dealers, which both report, the
   buyer's report (`rpt_side_cd`), so that it counts once. The code values of these fields are read from a count
   table of a metadata job in round 2 by a reader who has seen no outcome of this test, and written into Part B.
-- Price = `rptd_pr` (per 100 of par, without accrued interest); par traded = `entrd_vol_qt`. "$1m par or more" (D2)
+- Price = `rptd_pr` (per 100 of par; that it is without accrued interest is confirmed from the source's manual
+  in round 2, as the code values are); par traded = `entrd_vol_qt`. "$1m par or more" (D2)
   = `entrd_vol_qt` of 1,000,000 or more: the public tape showed such a trade as at least "1MM+" for every kind of
   bond at the time.
 - A bond is tied to its issuer's stock by the first six characters of the bond's `cusip_id` = the first six of the
