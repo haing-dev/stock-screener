@@ -50,6 +50,7 @@ jobs:
           python tools/unusual/sec_pack.py sec_out --first "$FIRST_Q" --last "$LAST_Q" > sec.log 2> sec.err || rc=$?
           mkdir -p sec_out/lib
           echo "sec_pack exit code $rc"
+          echo "$rc" > sec_rc.txt
           {
             echo "run ${{ github.run_id }}, commit ${{ github.sha }}, $(date -u '+%Y-%m-%d %H:%M UTC'), exit code $rc"
             echo
@@ -68,3 +69,5 @@ jobs:
           if ls lib/ut_in_*.py > /dev/null 2>&1; then git add lib/ut_in_*.py; fi
           git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "[skip actions] sec records ${{ github.run_id }}"
           git push -q -f "$REPO_URL" ut-sec-data
+          read -r rc < ../sec_rc.txt
+          if [ "$rc" != "0" ]; then echo "sec_pack ended with code $rc (3 = files written with missing quarters): see status.md on the branch"; exit 1; fi

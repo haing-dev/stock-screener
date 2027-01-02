@@ -631,6 +631,15 @@ def _main(tmp):
           'exit 1;; esac' in wf)
     check("workflow: status from sec_out/status.md", "if [ -s sec_out/status.md ]; then cat sec_out/status.md" in wf
           and "mv sec_out/out.md sec_out/status.md" in wf and wf.count("cat ") == 1)
+    check("workflow: the job fails after publishing when the program did not end with 0",
+          'echo "$rc" > sec_rc.txt' in wf and 'read -r rc < ../sec_rc.txt' in wf
+          and wf.rstrip().endswith('exit 1; fi') and wf.find("git push -q -f") < wf.find("read -r rc < ../sec_rc.txt"))
+    import inspect
+    src = open(os.path.join(ROOT, "tools", "unusual", "sec_pack.py"), encoding="utf-8").read()
+    gaps = [float(x) for x in re.findall(r"min_interval=([0-9.]+)", src)] + \
+           [float(x) for x in re.findall(r'"--min-interval", type=float, default=([0-9.]+)', src)]
+    check("polite client: every default gap between requests is 0.11 s or more (the SEC allows 10 a second)",
+          len(gaps) == 2 and min(gaps) >= 0.11 and inspect.signature(SP.Fetcher.__init__).parameters["min_interval"].default >= 0.11, gaps)
     check("workflow: commit as Claude with [skip actions]", 'git -c user.name=Claude -c user.email=noreply@anthropic.com '
           'commit -q -m "[skip actions] ' in wf and "desk-bot" not in wf)
 
