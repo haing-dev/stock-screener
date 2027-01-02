@@ -109,7 +109,9 @@ def parse_day(s):
     s = (s or "").strip().strip('"')
     if not s:
         return None
-    s = re.split(r"[ T]", s, 1)[0] if re.match(r"^\S+[ T]\d{1,2}:\d{2}", s) else s
+    m = re.match(r"^(\S*\d)[ T]\d{1,2}:\d{2}", s)         # a time of day: only after a digit (not the T of OCT)
+    if m:
+        s = m.group(1)
     m = re.match(r"^(\d{1,2})-([A-Za-z]{3})-(\d{4}|\d{2})$", s)
     if m:
         mon = MONTHS.get(m.group(2).upper())
@@ -298,7 +300,7 @@ def _member(z, stem):
 def _rows(z, nm, cols, c):
     """yield lists of the wanted columns of a tab-separated member; malformed lines are counted"""
     with z.open(nm) as fb:
-        f = io.TextIOWrapper(fb, encoding="utf-8", errors="replace", newline="")
+        f = io.TextIOWrapper(fb, encoding="utf-8-sig", errors="replace", newline="")
         hdr = [h.strip().strip('"').upper() for h in f.readline().rstrip("\r\n").split("\t")]
         idx = [hdr.index(x) if x in hdr else -1 for x in cols]
         if min(idx) < 0:
@@ -339,7 +341,16 @@ def readme_extract(z):
 
 
 def read_insider_zip(data, c, info):
-    """-> dict of arrays (unaggregated per owner) or None when the quarter is incomplete; counts into c"""
+    """-> dict of arrays (unaggregated per owner) or None when the quarter is incomplete or unreadable; counts into c.
+    Any error while reading one quarter's zip makes that quarter missing (counted by the KIND of the error only)."""
+    try:
+        return _read_insider_zip(data, c, info)
+    except Exception as e:                                    # noqa: BLE001  (kind only, never its text)
+        c["quarter unreadable: " + type(e).__name__] += 1
+        return None
+
+
+def _read_insider_zip(data, c, info):
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
     except Exception as e:                                    # noqa: BLE001
@@ -422,6 +433,9 @@ def read_insider_zip(data, c, info):
             if st != "ok":
                 c["left out: shares %s" % ("missing" if st == "empty" else "unreadable")] += 1
                 continue
+            if shares == 0:
+                c["left out: shares zero"] += 1
+                continue
             price, st = parse_num(pr)
             if st == "bad":
                 c["left out: price unreadable"] += 1
@@ -493,6 +507,7 @@ import numpy
 VERSION = %(version)r
 MADE = %(made)r
 SPAN = %(span)r
+MISSING = %(missing)r
 ROWS = %(rows)d
 SHA256 = %(sha)r
 %(extra)s
@@ -516,11 +531,11 @@ def load():
 '''
 
 
-def file_text(what, span, arrays, made, extra=""):
+def file_text(what, span, arrays, made, extra="", missing=()):
     raw, sha, txt = pack(arrays)
     lines = "\n".join(txt[i:i + 100] for i in range(0, len(txt), 100))
     rows = len(next(iter(arrays.values())))
-    return FILE_TEMPLATE % {"what": what, "version": VERSION, "made": made, "span": span, "rows": rows,
+    return FILE_TEMPLATE % {"what": what, "missing": list(missing), "version": VERSION, "made": made, "span": span, "rows": rows,
                             "sha": sha, "extra": extra, "payload": lines}, sha, rows
 
 
@@ -554,11 +569,13 @@ def run(out_dir, first, last, fx, max_bytes=MAX_FILE_BYTES):
           "files": [], "info": {}, "missing_forms": [], "missing_ins": [], "agg": collections.Counter()}
     try:
         _run(st, lib, first, last, fx, made, max_bytes)
-        st["stage"] = "done"
+        nf, ni = len(st["missing_forms"]), len(st["missing_ins"])
+        st["stage"] = "done" if nf + ni == 0 else \
+            "done with %d missing quarters (form index %d, insider data sets %d)" % (nf + ni, nf, ni)
     except Exception as e:                                    # noqa: BLE001  (kind only, never its text)
         st["stage"] = "stopped at stage '%s' (%s)" % (st["stage"], type(e).__name__)
     write_status(out_dir, st, first, last, fx)
-    return st["stage"] == "done"
+    return st["stage"]
 
 
 def _run(st, lib, first, last, fx, made, max_bytes):
@@ -568,16 +585,22 @@ def _run(st, lib, first, last, fx, made, max_bytes):
         c = collections.Counter()
         text, src = get_index(fx, y, q, c)
         c["source: " + src] += 1
+        got = read_index(text, c) if text is not None else []
+        if text is not None and c["index lines"] == 0:        # a 200 answer that is not an index (e.g. a web page)
+            c["source: " + src] -= 1
+            src = src + " without index lines"
+            c["source: " + src] += 1
+            text = None
         if text is None:
             st["missing_forms"].append(qname((y, q)))
         else:
-            rows.extend(read_index(text, c))
+            rows.extend(got)
         st["qform"][qname((y, q))] = c
         say("form index %s: %s, kept %d" % (qname((y, q)), src, sum(c["kind %d" % k] for k in range(1, 5))))
     a = np.asarray(sorted(set(rows)), dtype=np.int64).reshape(-1, 4)
     forms = {k: a[:, i].astype(t) for i, (k, t) in enumerate(FORM_COLS)}
     txt, sha, n = file_text("form index lines of the kept form types", (qname(first), qname(last)), forms, made,
-                            extra="MFORMS = %r\nKINDS = %r\n" % (MFORMS, KIND_NAME))
+                            extra="MFORMS = %r\nKINDS = %r\n" % (MFORMS, KIND_NAME), missing=st["missing_forms"])
     if len(txt.encode()) >= max_bytes:
         raise OverflowError("forms file too large")
     _write(st, lib, "ut_in_forms.py", txt, sha, n)
@@ -620,22 +643,31 @@ def _run(st, lib, first, last, fx, made, max_bytes):
         cur.append(yr)
         size += est[yr]
     groups.append(cur)
+    what = "insider trades (Form 4 and 4/A, codes P and S), filing years %d to %d"
     final = []
     while groups:
         g = groups.pop(0)
         arr = _concat_sorted([years[yr] for yr in g])
-        span = (qname(max(ins_first, (g[0], 1))), qname(min(last, (g[-1], 4))))
-        txt, sha, n = file_text("insider trades (Form 4 and 4/A, codes P and S), filing years %d to %d" % (g[0], g[-1]),
-                                span, arr, made)
+        txt, sha, n = file_text(what % (g[0], g[-1]), (qname(ins_first), qname(last)), arr, made,
+                                missing=st["missing_ins"])           # the widest SPAN and MISSING: an upper bound
         if len(txt.encode()) >= max_bytes:
             if len(g) == 1:
                 raise OverflowError("one filing year alone is over the size limit")
             h = len(g) // 2
             groups[0:0] = [g[:h], g[h:]]
             continue
-        final.append((txt, sha, n))
-    for i, (txt, sha, n) in enumerate(final, 1):
+        final.append((g, arr))
+    # spans follow each other without a gap from the first quarter to the last, so every missing quarter is named
+    # in the MISSING list of the file whose span holds it
+    start = ins_first
+    for i, (g, arr) in enumerate(final, 1):
+        end = last if i == len(final) else min(last, (g[-1], 4))
+        miss = [m for m in st["missing_ins"] if qname(start) <= m <= qname(end)]
+        txt, sha, n = file_text(what % (g[0], g[-1]), (qname(start), qname(end)), arr, made, missing=miss)
+        if len(txt.encode()) >= max_bytes:
+            raise OverflowError("insider file over the size limit")
         _write(st, lib, "ut_in_insider_%d.py" % i, txt, sha, n)
+        start = (end[0] + 1, 1) if end[1] == 4 else (end[0], end[1] + 1)
 
 
 def _concat_sorted(parts):
@@ -679,7 +711,7 @@ def write_status(out_dir, st, first, last, fx):
     for qn, c in st["qins"].items():
         why = "; ".join("%s: %d" % (k[10:], v) for k, v in sorted(c.items()) if k.startswith("left out: "))
         other = "; ".join("%s: %d" % (k, v) for k, v in sorted(c.items())
-                          if k.startswith(("incomplete", "zip ", "malformed", "kept without")))
+                          if k.startswith(("incomplete", "zip ", "quarter unreadable", "malformed", "kept without")))
         L.append("| %s | %d | %d | %s |" % (qn, c["insider rows read"], c["insider rows kept"],
                                             "; ".join(x for x in (why, other) if x) or "-"))
     tot = collections.Counter()
@@ -771,7 +803,7 @@ def selftest():
                                             tr_row("a1", "10-FEB-2006", "P", 50, ""),
                                             tr_row("a1", "13-FEB-2006", "A", 5, 1)])}))
         out = os.path.join(tmp, "out")
-        ok = run(out, (2006, 1), (2006, 1), Fetcher(BASE, mirror=mir))
+        ok = run(out, (2006, 1), (2006, 1), Fetcher(BASE, mirror=mir)) == "done"
         sys.path.insert(0, os.path.join(out, "lib"))
         import ut_in_forms                                    # noqa: E402
         import ut_in_insider_1                                # noqa: E402
@@ -809,17 +841,24 @@ def main(argv=None):
               "info": {}, "missing_forms": [], "missing_ins": []}
         write_status(a.out, st, first, last, fx)
         say(st["stage"])
-        return 3
-    ok = run(a.out, first, last, fx, max_bytes=a.max_bytes)
-    say("state: done" if ok else "state: stopped (see status.md)")
-    return 0 if ok else 2
+        return 4
+    state = run(a.out, first, last, fx, max_bytes=a.max_bytes)
+    say("state: " + state)
+    if state == "done":
+        return 0                                              # nothing missing
+    return 3 if state.startswith("done with") else 2          # 3: files written with gaps; 2: stopped
 
 
-if __name__ == "__main__":
+def entry(argv=None):
+    """exit codes: 0 done, nothing missing; 3 files written with missing quarters; 2 stopped; 4 no SEC header"""
     try:
-        sys.exit(main())
+        return main(argv)
     except SystemExit:
         raise
     except BaseException as e:                                # noqa: BLE001  (kind only, never its text)
         print(mask("sec_pack stopped: %s" % type(e).__name__), flush=True)
-        sys.exit(2)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(entry())

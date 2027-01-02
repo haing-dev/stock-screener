@@ -64,7 +64,7 @@ jobs:
         run: |
           cd sec_out
           git init -q -b ut-sec-data
-          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com add status.md
+          git add status.md
           if ls lib/ut_in_*.py > /dev/null 2>&1; then git add lib/ut_in_*.py; fi
-          git -c user.name=desk-bot -c user.email=desk-bot@users.noreply.github.com commit -q -m "sec records ${{ github.run_id }}"
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "[skip actions] sec records ${{ github.run_id }}"
           git push -q -f "$REPO_URL" ut-sec-data
