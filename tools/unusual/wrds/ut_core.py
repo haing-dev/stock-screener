@@ -213,9 +213,10 @@ def wsum(a, lo, hi, s0, s1):
     ends = np.r_[starts[1:], N]
     for x, y in zip(starts.tolist(), ends.tolist()):
         np.cumsum(a[x:y], out=C[x:y])
-    i = np.arange(N, dtype=np.int64)
+    i = np.arange(N, dtype=np.int32 if N < 2 ** 31 - 1000 else np.int64)
     lo_i = np.maximum(i + lo, s0)
     hi_i = np.minimum(i + hi, s1)
+    del i
     empty = lo_i > hi_i
     hi_c = np.clip(hi_i, 0, N - 1)
     lo_c = np.clip(lo_i - 1, 0, N - 1)
@@ -239,6 +240,16 @@ def roll_median_prev(x, w, minv):
     med = 0.5 * (s[r, lo].astype(np.float64) + s[r, hi].astype(np.float64))
     med[k < max(minv, 1)] = np.nan
     return med.astype(np.float32)
+
+
+def rule_4_5_ratio(x, w, minv):
+    """4.5: A "ratio" = the value of the day over the stock's own median of the 60 trading days before it, of which
+    at least 40 must hold a value. (One stock's cells; a median of zero gives no ratio.)"""
+    m = roll_median_prev(x, w, minv)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rr = x / m
+    rr[~(m > 0)] = np.nan
+    return rr.astype(np.float32)
 
 
 def _rank_avg(x):
@@ -265,14 +276,14 @@ def _load_dsf(load, out):
         df = load(nm, usecols=cols)
         info.append((nm, len(df)))
         parts.append({
-            "permno": pd.to_numeric(df.permno, errors="coerce").fillna(-1).to_numpy(np.int64),
-            "d": pd.to_numeric(df.d, errors="coerce").fillna(0).to_numpy(np.int64),
+            "permno": pd.to_numeric(df.permno, errors="coerce").fillna(-1).to_numpy(np.int64).astype(np.int32),
+            "d": pd.to_numeric(df.d, errors="coerce").fillna(0).to_numpy(np.int64).astype(np.int32),
             "sic": pd.to_numeric(df.sic, errors="coerce").to_numpy(np.float32),
-            "prc": pd.to_numeric(df.prc, errors="coerce").abs().to_numpy(np.float64),
-            "ret": pd.to_numeric(df.ret, errors="coerce").to_numpy(np.float64),
-            "vol": pd.to_numeric(df.vol, errors="coerce").to_numpy(np.float64),
-            "shr": pd.to_numeric(df.shr, errors="coerce").to_numpy(np.float64),
-            "cfs": pd.to_numeric(df.cfs, errors="coerce").to_numpy(np.float64),
+            "prc": pd.to_numeric(df.prc, errors="coerce").abs().to_numpy(np.float32),
+            "ret": pd.to_numeric(df.ret, errors="coerce").to_numpy(np.float32),
+            "vol": pd.to_numeric(df.vol, errors="coerce").to_numpy(np.float32),
+            "shr": pd.to_numeric(df.shr, errors="coerce").to_numpy(np.float32),
+            "cfs": pd.to_numeric(df.cfs, errors="coerce").to_numpy(np.float32),
             "dl": pd.to_numeric(df.dl, errors="coerce").fillna(0).to_numpy(np.int8),
         })
         del df
@@ -352,7 +363,8 @@ def forward_paper_3(ret, s0, s1, delisted, dret, open_end):
     N = len(ret)
     lg = np.log(np.maximum(1.0 + np.nan_to_num(ret.astype(np.float64)), 1e-12))
     C = np.cumsum(lg)
-    i = np.arange(N, dtype=np.int64)
+    del lg
+    i = np.arange(N, dtype=np.int32 if N < 2 ** 31 - 1000 else np.int64)
     b = i + R("buy")
     s = i + R("sell")
     ok = b <= s1
@@ -409,9 +421,10 @@ def panel(load, out, sql=None, DATA=None):
     K = len(perms)
     rowstk = np.repeat(np.arange(K), last - first + 1)
     cell = st0[rowstk] + ci - c0[rowstk]
+    assert N < 2 ** 31 - 1000
     stk = np.repeat(np.arange(K, dtype=np.int32), nspan)
-    s0 = np.repeat(st0, nspan)
-    s1 = s0 + np.repeat(nspan, nspan) - 1
+    s0 = np.repeat(st0.astype(np.int32), nspan)
+    s1 = (s0 + np.repeat(nspan.astype(np.int32), nspan) - 1).astype(np.int32)
     cix = (np.arange(N, dtype=np.int64) - s0 + np.repeat(c0, nspan)).astype(np.int32)   # calendar index of the cell
     out("rows kept %d (duplicates dropped %d; delisting rows %d set apart); stocks %d; trading days %d (%s .. %s); "
         "cells %d" % (len(ci), int(dup.sum()), dl_rows, K, T, _ymd(cal[0]), _ymd(cal[-1]), N))
@@ -422,15 +435,15 @@ def panel(load, out, sql=None, DATA=None):
         return a
 
     have = dense(np.ones(len(cell), dtype=bool), bool, False)
-    prc = dense(D["prc"], np.float64)
+    prc = dense(D.pop("prc"))
     prc[~(prc > 0)] = np.nan
-    ret = dense(D["ret"], np.float64)
-    vol = dense(D["vol"], np.float64)
-    shr = dense(D["shr"], np.float64)
-    cfs = dense(D["cfs"], np.float64)
-    sic = dense(D["sic"], np.float32)
-    del D
-    mv = prc * shr * 1000.0
+    ret = dense(D.pop("ret"))
+    vol = dense(D.pop("vol"))
+    shr = dense(D.pop("shr"))
+    cfs = dense(D.pop("cfs"))
+    sic = dense(D.pop("sic"))
+    del D, cell, rowstk, ci
+    mv = (prc.astype(np.float64) * shr * 1000.0).astype(np.float32)
 
     # ---- market return (build note 3)
     mk = None
@@ -457,7 +470,7 @@ def panel(load, out, sql=None, DATA=None):
         with np.errstate(invalid="ignore", divide="ignore"):
             mk = np.where(den > 0, num / den, np.nan)
     out("market return: %s; days without one %d" % (src, int((~np.isfinite(mk)).sum())))
-    mkc = mk[cix]
+    mkc = mk[cix].astype(np.float32)
     mar = ret - mkc
 
     # ---- restated volume (rule 4.5 / section 2)
@@ -465,8 +478,10 @@ def panel(load, out, sql=None, DATA=None):
     with np.errstate(invalid="ignore", divide="ignore"):
         av = vol * np.power(cfs, sdir)
     av[~(np.isfinite(av) & (vol >= 0))] = np.nan
+    av = av.astype(np.float32)
     out("share factor direction %+d (from %d factor changes); days with volume %d" % (sdir, nfac, int(np.isfinite(av).sum())))
     dv = prc * vol                                      # dollar volume as it stood on the day
+    del vol, cfs
 
     # ---- per stock rolling medians
     ratio = np.full(N, np.nan, dtype=np.float32)
@@ -475,12 +490,9 @@ def panel(load, out, sql=None, DATA=None):
     W, MINV = R("ratio_days"), R("ratio_min")
     for k in range(K):
         a, b = st0[k], st0[k] + nspan[k]
-        m = roll_median_prev(av[a:b], W, MINV)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            rr = av[a:b] / m
-        rr[~(m > 0)] = np.nan
-        ratio[a:b] = rr
+        ratio[a:b] = rule_4_5_ratio(av[a:b], W, MINV)
         mdv[a:b] = roll_median_prev(dv[a:b], R("dvol_days"), 1)
+    del av, dv
     out("rolling medians: %.0f s" % (time.time() - t1))
 
     # ---- universe (section 2), judged on p-1
@@ -589,6 +601,8 @@ def panel(load, out, sql=None, DATA=None):
     mvp = np.full(N, np.nan, dtype=np.float64)
     mvp[1:] = mv[:-1]
     mvp[s0 == np.arange(N)] = np.nan
+    mvp = mvp.astype(np.float32)
+    del shr, mv, mdv
     sicp = np.full(N, np.nan, dtype=np.float32)
     sicp[1:] = sic[:-1]
     sicp[s0 == np.arange(N)] = np.nan
@@ -597,10 +611,12 @@ def panel(load, out, sql=None, DATA=None):
     sd60, r20 = _match_returns(mar, ret, mkc, s0, s1)
     lgm = np.log1p(np.nan_to_num(mkc))
     lgs = np.log(np.maximum(1.0 + np.nan_to_num(ret), 1e-12))
-    r5 = (np.exp(wsum(lgs, -(R("a2_days") - 1), 0, s0, s1)) - np.exp(wsum(lgm, -(R("a2_days") - 1), 0, s0, s1)))
+    r5 = (np.exp(wsum(lgs, -(R("a2_days") - 1), 0, s0, s1))
+          - np.exp(wsum(lgm, -(R("a2_days") - 1), 0, s0, s1))).astype(np.float32)
+    del lgs, lgm
     r5[~np.isfinite(mar)] = np.nan
     nr = wsum(np.isfinite(ratio).astype(np.float64), -4, 0, s0, s1)
-    rmean5 = wsum(ratio, -4, 0, s0, s1) / 5.0
+    rmean5 = (wsum(ratio, -4, 0, s0, s1) / 5.0).astype(np.float32)
     rmean5[nr < 5] = np.nan
     ein = {}
     for H in (1, 5, R("H")):
@@ -731,12 +747,16 @@ def _match_returns(mar, ret, mkc, s0, s1):
     S2 = wsum(x * x, -W, -1, s0, s1)
     with np.errstate(invalid="ignore", divide="ignore"):
         var = (S2 - S1 * S1 / n) / (n - 1)
-    sd = np.sqrt(np.maximum(var, 0.0))
+    del S1, S2
+    sd = np.sqrt(np.maximum(var, 0.0)).astype(np.float32)
+    del var
     sd[n < 2] = np.nan
+    del n
     W2 = R("r20_days")
     lgs = np.log(np.maximum(1.0 + np.nan_to_num(ret), 1e-12))
     lgm = np.log1p(np.nan_to_num(mkc))
-    r20 = np.exp(wsum(lgs, -W2, -1, s0, s1)) - np.exp(wsum(lgm, -W2, -1, s0, s1))
+    r20 = (np.exp(wsum(lgs, -W2, -1, s0, s1)) - np.exp(wsum(lgm, -W2, -1, s0, s1))).astype(np.float32)
+    del lgs, lgm
     nn = wsum(np.isfinite(ret).astype(np.float64), -W2, -1, s0, s1)
     r20[nn < 1] = np.nan
     return sd, r20
@@ -755,10 +775,10 @@ class Metric:
 
 
 def _s01(M):
-    st0 = M["st0"]
-    nspan = M["nspan"]
+    st0 = M["st0"].astype(np.int32)
+    nspan = M["nspan"].astype(np.int32)
     s0 = np.repeat(st0, nspan)
-    return s0, s0 + np.repeat(nspan, nspan) - 1
+    return s0, (s0 + np.repeat(nspan, nspan) - 1).astype(np.int32)
 
 
 def _no8k(M, lo, hi):
@@ -921,6 +941,9 @@ def controls_7(metric, M, fcells, flag_ind=None, bar_flags=True):
             dist = np.abs(q1[:-1] - q1[-1]) + np.abs(q2[:-1] - q2[-1])
             pick = np.lexsort((pp[m], dist))[:n]
             res[j, :len(pick)] = c[pick]
+    got = res >= 0
+    # hindsight guard (build note 4): a control is a stock-day of its flag's own day p, never a later one
+    assert (M["cix"][res[got]] == np.repeat(fd[:, None], n, axis=1)[got]).all()
     return res
 
 
@@ -932,7 +955,7 @@ def outcome_3(O, M, cells, kind, H):
     s0, s1 = M["_s0"], M["_s1"]
     key = ("_oc", H)
     if key not in M:
-        M[key] = {k: wsum(O[k], 1, H, s0, s1) for k in ("upj", "dnj", "tko")}
+        M[key] = {k: (wsum(O[k], 1, H, s0, s1) > 0).astype(np.int8) for k in ("upj", "dnj", "tko")}
     W = M[key]
     cells = np.asarray(cells, dtype=np.int64)
     day = M["cal"][M["cix"][cells]]
@@ -1085,6 +1108,7 @@ def run_flags(M, mid, cuts):
     met = METRICS[mid]
     cand, side = met.define(M, cuts)
     fl, sd, cnt = rule_4_3_order(met, M, cand, side)
+    assert M["univ"][fl].all() and (not met.under_4_4 or not rule_4_4_not_a_reaction(M)[fl].any())
     ind = np.zeros(len(M["univ"]), dtype=np.int8)
     ind[fl] = 1
     ctrl = controls_7(met, M, fl, flag_ind=ind)
