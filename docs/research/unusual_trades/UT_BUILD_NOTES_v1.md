@@ -85,3 +85,46 @@ of insider rows read, kept and left out by reason. No company name, no SEC numbe
   handled (the first two count as missing). A price of exactly 0 is a number (the row is kept and adds 0 dollars).
 - Details the registration left to the sources' layout are in `UT_ADDENDUM_1.md` (joint filings, amendments, the
   index listing a filing under every company named on it).
+
+## The WRDS core, part 1 (branch `agents/ut-core` at 6619ca59; UNCHECKED, not merged, never run on WRDS)
+`tools/unusual/wrds/ut_core.py` (1,236 lines; stages panel, cutoffs, flags_a, test_a), `tests/ut_core_smoke.py`
+(82 checks on a made-up market: planted effect found, no effect not found, hindsight test = every value after a day
+changed and everything dated up to that day unchanged, no stock number in any output), jobs `ut_pull_v1` and the
+four stage jobs. Time on about 19 million stock-days by the builder's scaling: each stage a few minutes, panel peak
+about 3.7 GB of memory. A new metric = one `Metric(...)` entry (define, control_ok, pool, under_4_4, state,
+cut_keys) plus two stages calling `run_flags` and `run_test`.
+
+READINGS THE BUILDER TOOK where the registration did not settle a detail (each to be judged by the first independent
+check, a Fable-high read on a copy WITHOUT git history with planted defects; a reading that changes is an addendum
+BEFORE the stage runs):
+1. Rule 4.3 (iv): only a kept flag blocks the next 20 trading days.
+2. Lift and d: the controls' share = the mean over flags of each flag's own control mean.
+3. A flag or a candidate control without a 60-day standard deviation or a 20-day return gets no controls.
+4. A2: all five daily ratios must exist; the five-day return compounds the available returns.
+5. Universe: the 60-day median dollar volume uses the days that hold a value, no minimum count; a trading day = a
+   day of the market calendar, so a halt is a missing day.
+6. A volume median of zero: no ratio, no flag.
+7. Earnings day: `rdq` on a day without trading -> only the next trading day; quarters tied to stocks by the link
+   valid on `rdq` (on `datadate` when `rdq` is missing).
+8. First form's day = the first trading day on or after its filing date; "within 18 months" = filing date in
+   [last day minus 18 calendar months, last day].
+9. Last trading day = the stock's last ordinary row; rows with `dlydelflg = 'Y'` are set apart and the delisting
+   return comes from `stkdelists.delret`.
+10. A stock that ends before the data end without a delisting record: its value stands still (counted).
+11. Paper position: missing without a close at p+1 or when it would pass the end of the data; missing daily returns
+    inside the window count as 0.
+12. Outcome windows near the end of the data or a delisting are truncated.
+13. H = 1 and 5 reuse the controls matched on the H = 20 earnings answer.
+14. Backward reading: controls at a-2 still pass rule 4.4 and the metric's other conditions; the event stock needs
+    no universe membership.
+15. A metric without a side: when the p-4..p return is missing the position is long.
+16. A missing SIC code falls in Fama-French group 12.
+17. Market-return fallback: the pulled set, weighted by the market value of the day before.
+18. Whether "first Schedule 13D" also means the first such filing on a company: left to part 2 (now fixed in
+    addendum 1, section 2).
+TO CONFIRM ON WRDS FIRST (the panel prints them; `ut_meta_v2` counts them): the values of `delactiontype` (the code
+assumes 'MER' = merger, 'LIQ' / 'DEL' = for cause: two `REGISTERED` entries), what a `dlydelflg = 'Y'` row is, the
+direction of `dlycumfacshr`, `crsp.dsi` to 2025-12-31, `comp.company.cik`, the units of `dlyvol` and `shrout`.
+NOTE for the check: reading 8 (the first form's day ON its filing date) differs from rule 4.1 (public the trading day
+AFTER the filing date) and must be settled against section 3 of the registration.
+
