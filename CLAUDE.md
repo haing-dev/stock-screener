@@ -234,23 +234,43 @@ it onto the stock-screener site.
   Ten labelled tests (A1-A3, B1-B3, C1-C2, D1-D2), E1-E2 described only, Schedule 13D days as calibration;
   cut-offs = 99th percentile of 2010-2017; one test a metric on 2018-2025; Holm at 5% with TWELVE in the count;
   labels only when all ten p-values exist. READ THE REGISTRATION BEFORE WRITING ANY CODE: public dates (4.1), the
-  order of the rules (4.3), controls (7), the announcement day of a bid (3). NO CODE EXISTS YET.
-  NEXT = ROUND 1's BUILD, then its runs: (1) a WRDS metadata job (fields of `comp.sec_shortint`, TRACE, the CRSP v2
-  delisting and industry fields, the CRSP-Compustat link) and from it ADDENDUM 1 (section 11: FINRA's files, the
-  bond-to-stock link, which TRACE trades are left out, field names, clean or dirty bond price), written BEFORE any
-  outcome table of round 1 is read; (2) a PC local job that downloads the SEC's quarterly form index (merger forms,
-  8-K, Schedule 13D under both names) and the insider data sets, builds the dated lists and the B flags, and writes
-  them as lib modules for WRDS (never committed: a company with a flag); the informed-trading file (1.16 GB) goes
-  the same way, after reading its authors' fitting years from their paper (A3's test years depend on it); (3) the
-  WRDS module for the universe, outcomes, cut-offs, family A, then B and the 13D calibration: counts first, pooled
-  statistics only, checked on a copy with planted defects before its one run; a seal entry if `seal_check.py` asks
-  for one; (4) the extension of C1 for LSEG's single-stock option codes. Every run needs her PC on with the WRDS
-  login alive. WHEN: the firing of 2 Jan 08:00 UTC (trig_013nm24WjyvSzuUPkpiHg4eT; its saved prompt says Begg, which
-  is done: THIS ENTRY OVERRIDES IT) builds (1) to (3) (Opus builds, Sonnet or Fable-high checks; told to her 1 Jan:
-  about 0.6 to 0.9M tokens that night); the firing of 3 Jan 08:00 UTC (trig_013JswBsAvPSiZZf6jfEYNHm) does (4) and
-  what is left; round 1 in all stays within the 1.2 to 1.6M told (the registration used 0.35M by the reader's
-  counter plus the lead's turn). A "stop" cancels either. Workflow `ut_probe.yml` (by hand; branch `ut-probe`),
-  WRDS job `ut_meta_v1` (used).
+  order of the rules (4.3), controls (7), the announcement day of a bid (3).
+  ADDENDUM 1, PART A (2027-01-02, before any flag or outcome): `docs/research/unusual_trades/UT_ADDENDUM_1.md` (SEC
+  index and insider files: joint filings = one trade, a 4/A only when it is the first record of a trade, the index
+  lists a filing under every company named on it; FINRA's facility files; TRACE; CRSP v2 fields; the SEC files come
+  from a GitHub runner, not the PC). PART B (values of CRSP's delisting codes, link fields, the index file) is
+  written from `ut_meta_v2` BEFORE the panel job is queued. Build notes, run record and the core's open readings:
+  `docs/research/unusual_trades/UT_BUILD_NOTES_v1.md`.
+  ROUND 1, STATE OF 2 JAN 09:05 UTC (the firing of 2 Jan 08:00 UTC; nothing has run on WRDS, no result exists):
+  (a) SEC RECORDS ARE PACKED: `tools/unusual/sec_pack.py` 1.0.2 + workflow `ut_sec.yml` (by hand) on main, checked
+  twice by Sonnet readers on copies with planted defects (second copy without history: 2 of 2 found); full run
+  53274424307: branch `ut-sec-data` holds `lib/ut_in_forms.py` (1,985,773 rows, 5.2 MB) and `lib/ut_in_insider_1.py`
+  (1,894,693 rows, 20.2 MB), no quarter missing. They are public SEC records as numbers (no flag, no name).
+  (b) THE WRDS CORE, PART 1 IS BUILT BUT UNCHECKED: branch `agents/ut-core` at 6619ca59 (`tools/unusual/wrds/
+  ut_core.py` 1,236 lines: stages panel, cutoffs, flags_a, test_a; `tests/ut_core_smoke.py` 82 checks; jobs
+  `ut_pull_v1`, `ut_panel_v1`, `ut_cutoffs_v1`, `ut_flags_a_v1`, `ut_test_a_v1`). NOT merged, never run. It took
+  18 readings where the registration was silent (listed in the build notes; reading 8, the first form's day ON its
+  filing date, conflicts with rule 4.1 and must be settled) and assumes values of `delactiontype`.
+  (c) `tools/wrdsq/jobs/ut_meta_v2.json` is written (seal check passes) but NOT on the PC: the bridge was off at
+  08:05 and 08:50 UTC on 2 Jan.
+  NEXT, IN THIS ORDER: (1) FIRST INDEPENDENT CHECK OF THE CORE = one Fable read at effort HIGH on a copy WITHOUT git
+  history (`git archive`, never a clone: the first packer check saw the plants in the last commit) with three
+  planted defects the test does not notice, plus its ruling on the 18 readings against the registration; then Opus
+  corrects, Sonnet re-reads, merge with `[skip actions]`. A reading that changes a registered rule's meaning is an
+  addendum BEFORE the stage runs. (2) WHEN THE PC IS ON: write `ut_meta_v2.json` to `runner\jobs` (fresh output
+  name), read its result, write Part B; copy `ut_core.py` and the two `ut_in_*.py` files (from `origin/ut-sec-data`)
+  to `runner\lib` (read back, compare sha256); queue `ut_pull_v1` (data only, may go before the check), then, only
+  after (1) and Part B, `ut_panel_v1` -> read counts -> `ut_cutoffs_v1` -> `ut_flags_a_v1` -> `ut_test_a_v1` (each
+  metric's test runs ONCE). (3) Part 2 of the core: families B and F from the insider and 13D records (addendum 1
+  sections 2 and 3), section 8's prints. (4) A3: the authors' fitting years are NOT found yet (their data page gives
+  none; the series now runs 1993 to 2024 in one zip): read them from the paper before any A3 run, then bring the
+  file to WRDS through the PC. (5) The extension of C1 for LSEG's single-stock option codes (narrow rule, registered
+  change, independent re-read). Every WRDS run needs her PC on with the WRDS login alive.
+  WHEN: the firing of 3 Jan 08:00 UTC (trig_013JswBsAvPSiZZf6jfEYNHm) does (1) and, if the PC is on, (2): told to
+  her 2 Jan: about 0.5 to 0.7M tokens. (3) to (5) on later nights, about 1.0 to 1.4M more: ROUND 1 WILL COME TO
+  ABOUT 2.3 TO 2.8M, NOT THE 1.2 TO 1.6M told on 1 Jan (told to her 2 Jan). A "stop" cancels. Workflows
+  `ut_probe.yml`, `ut_sec.yml` (by hand); WRDS job `ut_meta_v1` (used). Private plant notes:
+  `/home/claude/newsys/checks_private/ut_sec_check_plants.md`.
 
 ### Time-machine test T009 (`tools/equity/timemachine/tm.py`, workflow `tm.yml` by hand)
 - Chain part done 2026-12-29: old models replayed from a stand of 2025-09-30; the method "reports -> tight steps ->
@@ -264,7 +284,7 @@ it onto the stock-screener site.
 - Fund tracker: seven tabs, fixes of 9 and 24 Dec applied; still open: dividends, non-US holder notices, 13D / 13G /
   Form 4 feed, a registered WRDS test. Congress tracker runs daily. ["2026-12-24 FUND TRACKER"]
 
-## Open now (state of 2027-01-01 18:25 UTC: TEN screens run; unusual-trades test REGISTERED (T011), its code is next; LSEG deal files wait on her)
+## Open now (state of 2027-01-02 09:05 UTC: TEN screens run; unusual trades: SEC records packed, WRDS core built but UNCHECKED, nothing run; PC off; LSEG deal files wait on her)
 1. FEED + 13F COMPARISON + HOLDERS: live in `screens.yml` (branch `screens-feed`, sealed; steps soft-fail), all on
    main and LIVE since run 52947189691 (31 Dec 10:21 UTC): screens-1.4.0, fin-1.1.0, feed-1.0.3, holders-0.2.1
    (each holding's FIFTH FIGURE = the part of the book added in the quarter; knows the financial rows of `v_pil`),
@@ -336,8 +356,8 @@ it onto the stock-screener site.
    document of his own, entry bar three); Davis -> `v_dav` (five criteria); Begg no screen. Private tables: project
    doc `claude/equity_verified_criteria_a23_2027-01-01.md` and Drive `Investor verified criteria` (read back); work
    folders `/home/claude/said_work/v4`, `/home/claude/rev_private/a23` (`reconcile_a23.py`); check notes
-   `/home/claude/newsys/checks_private/v_dav_check_plants.md`. The staging task fired empty on 1 Jan 17:00 UTC. NIGHT 3's firing (trig_013nm24WjyvSzuUPkpiHg4eT, 2 Jan 08:00
-   UTC; its saved prompt says Begg: DO NOT read again) now builds round 1 of the unusual-trades test: see Equity 2. Test gaps of `v_dav`: a wrong filer NAME on the right entry of
+   `/home/claude/newsys/checks_private/v_dav_check_plants.md`. The staging task fired empty on 1 Jan 17:00 UTC. NIGHT 3's firing (2 Jan 08:00 UTC) built round 1 of the
+   unusual-trades test instead of reading Begg again: see Equity 2. Test gaps of `v_dav`: a wrong filer NAME on the right entry of
    `filers.json`; each rule's text belonging to its rule (whole-text pin only); the two checks added on 1 Jan were
    not re-read. TEST GAP, open: nothing automatic ties
    `eq_rec`'s frozen list to the inventory or to the list before.
@@ -358,6 +378,9 @@ it onto the stock-screener site.
    1 Jan 15:10 to 16:00 UTC (reading round 4, `v_dav`, artifact; her "keep going now"): about 1.37M by the agents'
    counters (five Sonnet readers 0.83M, two Opus second readers 0.24M, Opus builder 0.18M, Sonnet checker 0.12M)
    plus the lead's turn (told 1.4 to 2.1M).
+   2 Jan 08:00 to 09:05 UTC (unusual trades, round 1's build): about 0.76M by the agents' counters (Opus builder of
+   the packer with its corrections 0.22M, Opus builder of the core 0.26M, two Sonnet readers 0.15M and 0.13M) plus
+   the lead's turn (told 0.6 to 0.9M; the core's own check did not fit and moved to 3 Jan).
 9. LSEG, WAITING ON HER REFRESH (she has access, her word of 31 Dec; reminded 31 Dec and 1 Jan): the four deal-list
    files of the unusual-trades track in `G:\My Drive\Screener project\LSEG\13_unusual_trades` (see Equity 2), the request file for `nyg` in
    `G:\My Drive\Screener project\LSEG\12_large_and_discounted` (see 5 c; she was told where it is on 31 Dec), and
