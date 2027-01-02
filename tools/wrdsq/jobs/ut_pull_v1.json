@@ -1,0 +1,85 @@
+{
+ "name": "ut_pull_v1",
+ "steps": [
+  {
+   "do": "pull",
+   "name": "ut_dsf_2008",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20080601 and 20091231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2010",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20100101 and 20111231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2012",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20120101 and 20131231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2014",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20140101 and 20151231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2016",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20160101 and 20171231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2018",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20180101 and 20191231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2020",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20200101 and 20211231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2022",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20220101 and 20231231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_dsf_2024",
+   "date": "d",
+   "sql": "select permno, yyyymmdd as d, siccd as sic, abs(dlyprc)::float8 as prc, dlyret::float8 as ret, dlyvol::float8 as vol, shrout::float8 as shr, dlycumfacshr::float8 as cfs, case when dlydelflg = 'Y' then 1 else 0 end as dl from crsp.dsf_v2 where yyyymmdd between 20240101 and 20251231 and securitytype = 'EQTY' and securitysubtype = 'COM' and sharetype = 'NS' and primaryexch in ('N','A','Q') and usincflg = 'Y'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_del",
+   "date": "delistingdt",
+   "sql": "select permno, delistingdt, delactiontype, delstatustype, delreasontype, delret::float8 as delret, delretmisstype from crsp.stkdelists where delistingdt >= '2008-06-01'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_link",
+   "sql": "select l.gvkey, l.lpermno as permno, l.linktype, l.linkprim, l.linkdt, l.linkenddt, c.cik from crsp.ccmxpf_lnkhist l left join comp.company c on c.gvkey = l.gvkey where l.linktype in ('LC','LU') and l.linkprim in ('P','C') and l.lpermno is not null"
+  },
+  {
+   "do": "pull",
+   "name": "ut_rdq",
+   "date": "datadate",
+   "sql": "select gvkey, datadate, rdq from comp.fundq where indfmt = 'INDL' and datafmt = 'STD' and popsrc = 'D' and consol = 'C' and datadate between '2007-01-01' and '2025-12-31'"
+  },
+  {
+   "do": "pull",
+   "name": "ut_mkt",
+   "date": "date",
+   "sql": "select date, vwretd::float8 as vwretd from crsp.dsi where date between '2008-06-01' and '2025-12-31'"
+  },
+  {
+   "do": "datasets"
+  }
+ ]
+}

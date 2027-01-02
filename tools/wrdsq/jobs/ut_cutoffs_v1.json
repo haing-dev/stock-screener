@@ -1,0 +1,9 @@
+{
+ "name": "ut_cutoffs_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import ut_core\nut_core.cutoffs(load, out, sql=sql, DATA=DATA)"
+  }
+ ]
+}

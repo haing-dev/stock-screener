@@ -1,0 +1,9 @@
+{
+ "name": "ut_test_a_v1",
+ "steps": [
+  {
+   "do": "python",
+   "code": "import ut_core\nut_core.test_a(load, out, sql=sql, DATA=DATA)"
+  }
+ ]
+}
