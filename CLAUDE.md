@@ -246,6 +246,7 @@ it onto the stock-screener site.
   twice by Sonnet readers on copies with planted defects (second copy without history: 2 of 2 found); full run
   53274424307: branch `ut-sec-data` holds `lib/ut_in_forms.py` (1,985,773 rows, 5.2 MB) and `lib/ut_in_insider_1.py`
   (1,894,693 rows, 20.2 MB), no quarter missing. They are public SEC records as numbers (no flag, no name).
+  `tests/ut_sec_pack_smoke.py` (437 checks) is NOT yet registered in `tests/run_tests.py`.
   (b) THE WRDS CORE, PART 1 IS BUILT BUT UNCHECKED: branch `agents/ut-core` at 6619ca59 (`tools/unusual/wrds/
   ut_core.py` 1,236 lines: stages panel, cutoffs, flags_a, test_a; `tests/ut_core_smoke.py` 82 checks; jobs
   `ut_pull_v1`, `ut_panel_v1`, `ut_cutoffs_v1`, `ut_flags_a_v1`, `ut_test_a_v1`). NOT merged, never run. It took
