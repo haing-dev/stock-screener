@@ -16,7 +16,8 @@ branch. Flags, and anything that joins a company to a flag or to a return, exist
 `lib/ut_in_*.py` files from the branch to the PC's `runner\lib`; the runner carries them to WRDS.
 
 ## 2. Packed SEC records: the contract between `sec_pack.py` and `ut_core.py`
-Every `ut_in_*.py` file is plain Python with no import but `base64, io, zlib, numpy` and holds:
+Every `ut_in_*.py` file is plain Python with no import but `base64, hashlib, io, zlib, numpy` (corrected 2027-01-02:
+`hashlib` is needed for the SHA256 check) and holds:
 `VERSION` (text), `MADE` (UTC text), `SPAN` (first and last quarter), `ROWS` (int), `SHA256` (of the raw bytes before
 packing), the payload as a base64 text constant, and `load()` which returns a dict of numpy arrays of equal length
 (packed with `numpy.savez` into bytes, then `zlib` level 9, then base64; `load()` checks `SHA256`).
@@ -25,7 +26,7 @@ packing), the payload as a base64 text constant, and `load()` which returns a di
 - `cik` uint32: the SEC number the index line stands under; `day` int32 yyyymmdd: the filing date of the index;
 - `kind` uint8: 1 = merger form, 2 = Form 8-K or 8-K/A, 3 = first Schedule 13D (`SC 13D` or `SCHEDULE 13D`), 4 = an
   amendment of one (`SC 13D/A`, `SCHEDULE 13D/A`);
-- `form` uint8: for kind 1 the place of the form type in the list `MFORMS` = ["425", "SC TO-T", "SC TO-C", "SC 14D9",
+- `form` uint8: for kind 1 the 1-based place (1 to 10; 0 for the other kinds) of the form type in the list `MFORMS` = ["425", "SC TO-T", "SC TO-C", "SC 14D9",
   "SC14D9C", "PREM14A", "DEFM14A", "PREM14C", "DEFM14C", "SC 13E3"] (amendments of these, with `/A`, are NOT kept);
   0 for other kinds. The list is a constant of the file.
 Duplicate (cik, day, kind, form) lines are kept once. Rows are sorted by (cik, day, kind, form).
@@ -75,3 +76,12 @@ of insider rows read, kept and left out by reason. No company name, no SEC numbe
   and planted events, for which the right flags, controls, lifts and labels are known by construction; it also moves
   every future value of a stock and checks that no flag, control or cut-off dated before the change moves.
 - No result of real data is looked at while building. The builder never sees WRDS.
+
+## Corrections after the independent check of the packer (2027-01-02)
+- Each packed file also holds `MISSING` = the quarters of its kind that the SEC did not serve or that could not be
+  read; the program ends with code 3 when files were written with such gaps (0 without). A user of the files prints
+  `MISSING` in its report.
+- A quarter whose index holds no line, a zip with a damaged member, and a tab file with a byte-order mark are
+  handled (the first two count as missing). A price of exactly 0 is a number (the row is kept and adds 0 dollars).
+- Details the registration left to the sources' layout are in `UT_ADDENDUM_1.md` (joint filings, amendments, the
+  index listing a filing under every company named on it).

@@ -211,3 +211,6 @@ a chat: lists of flags travel from the PC to WRDS and are never committed.
 - A control may itself be flagged or have news after p: this leans against the flags.
 - Option footprints, the case that started this, cannot be tested before 2025 without LSEG's option codes or a paid
   feed: what this test can say about them is limited to a description.
+
+---
+ADDENDUM 1 (2027-01-02, before any flag, outcome or result): `UT_ADDENDUM_1.md` in this folder (section 11).
