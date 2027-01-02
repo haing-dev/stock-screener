@@ -316,22 +316,25 @@ def _rows(z, nm, cols, c):
 
 
 def readme_extract(z):
-    """a short extract of the zip's own readme around the relationship and date fields (SEC text, no data)"""
+    """what the zip's own readme says about the relationship words and the date forms, as yes / no and pattern names
+    only (no text of the readme is copied: it could hold an example name)"""
     for nm in z.namelist():
         low = nm.lower()
         if ("readme" in low or "metadata" in low) and not low.endswith(".tsv"):
             try:
-                txt = z.read(nm)[:2_000_000].decode("utf-8", "replace")
+                txt = z.read(nm)[:5_000_000].decode("utf-8", "replace")
             except Exception:                                 # noqa: BLE001
                 return "%s (unreadable)" % os.path.basename(nm)
             txt = re.sub(r"<[^>]+>", " ", txt)
-            bits = []
-            for key in ("RPTOWNER_RELATIONSHIP", "FILING_DATE", "TRANS_DATE"):
-                i = txt.find(key)
-                if i >= 0:
-                    seg = re.sub(r"\s+", " ", txt[i:i + 260])
-                    bits.append(re.sub(r"[^A-Za-z0-9 ,.;:()/%_-]", " ", seg))
-            return "%s: %s" % (os.path.basename(nm), " | ".join(bits) if bits else "no field described")
+            i = txt.find("RPTOWNER_RELATIONSHIP")
+            seg = txt[i:i + 1500] if i >= 0 else ""
+            words = ["%s %s" % (w, "yes" if re.search(w, seg, re.I) else "no")
+                     for w in ("Director", "Officer", "TenPercentOwner", "Other")]
+            pats = sorted(set(re.findall(r"\b(?:DD-MON-YYYY|DD-MON-YY|YYYY-MM-DD|MM/DD/YYYY|YYYYMMDD|DD/MM/YYYY)\b",
+                                         txt, re.I)))
+            return "%s: RPTOWNER_RELATIONSHIP described %s; near it: %s; date patterns named: %s" % (
+                re.sub(r"[^A-Za-z0-9._-]", "", os.path.basename(nm))[:60], "yes" if i >= 0 else "no",
+                ", ".join(words), ", ".join(p.upper() for p in pats) or "none")
     return None
 
 
