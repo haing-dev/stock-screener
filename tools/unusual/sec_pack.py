@@ -36,7 +36,7 @@ import zlib
 
 import numpy as np
 
-VERSION = "sec_pack-1.0.0"
+VERSION = "sec_pack-1.0.1"
 BASE = "https://www.sec.gov"
 INDEX_PATH = "/Archives/edgar/full-index/%d/QTR%d/%s"
 INSIDER_PATH = "/files/structureddata/data/insider-transactions-data-sets/%dq%d_form345.zip"
