@@ -1,0 +1,73 @@
+name: Unusual trades SEC records (by hand)
+# Packs the SEC's public records for the unusual-trades test T011 (tools/unusual/sec_pack.py; contract
+# docs/research/unusual_trades/UT_BUILD_NOTES_v1.md section 2): the quarterly form index (merger forms, 8-K,
+# Schedule 13D under both names) and the insider-transactions data sets (Form 4 / 4/A, codes P and S), as plain Python
+# files of numbers for WRDS. No flag, no outcome, no result. The program's own output goes to a file on the runner,
+# never to the log (the SEC header is private). By hand only: no schedule, no push trigger.
+# Output: branch 'ut-sec-data' (lib/ut_in_*.py and status.md, one force-pushed commit).
+#   gh workflow run ut_sec.yml --ref main [-f first=2005Q1 -f last=2025Q4]
+#   git fetch origin ut-sec-data && git show origin/ut-sec-data:status.md
+on:
+  workflow_dispatch:
+    inputs:
+      first:
+        description: "first quarter of the form index (the insider data sets start at 2006Q1)"
+        default: "2005Q1"
+        required: false
+      last:
+        description: "last quarter"
+        default: "2025Q4"
+        required: false
+
+concurrency:
+  group: ut-sec
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt numpy
+      - name: Pack (output to a file on the runner only)
+        shell: bash
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FIRST_Q: ${{ inputs.first || '2005Q1' }}
+          LAST_Q: ${{ inputs.last || '2025Q4' }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          case "$FIRST_Q$LAST_Q" in *[!0-9Q]*) echo "quarters must look like 2005Q1"; exit 1;; esac
+          rc=0
+          python tools/unusual/sec_pack.py sec_out --first "$FIRST_Q" --last "$LAST_Q" > sec.log 2> sec.err || rc=$?
+          mkdir -p sec_out/lib
+          echo "sec_pack exit code $rc"
+          echo "$rc" > sec_rc.txt
+          {
+            echo "run ${{ github.run_id }}, commit ${{ github.sha }}, $(date -u '+%Y-%m-%d %H:%M UTC'), exit code $rc"
+            echo
+            if [ -s sec_out/status.md ]; then cat sec_out/status.md
+            else echo "no status: the program stopped ($(wc -l < sec.err) lines on its error stream, not published)"; fi
+          } > sec_out/out.md
+          mv sec_out/out.md sec_out/status.md
+      - name: Records (branch 'ut-sec-data', numbers and counts only)
+        shell: bash
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          cd sec_out
+          git init -q -b ut-sec-data
+          git add status.md
+          if ls lib/ut_in_*.py > /dev/null 2>&1; then git add lib/ut_in_*.py; fi
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "[skip actions] sec records ${{ github.run_id }}"
+          git push -q -f "$REPO_URL" ut-sec-data
+          read -r rc < ../sec_rc.txt
+          if [ "$rc" != "0" ]; then echo "sec_pack ended with code $rc (3 = files written with missing quarters): see status.md on the branch"; exit 1; fi
