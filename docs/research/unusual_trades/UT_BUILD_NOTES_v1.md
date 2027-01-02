@@ -1,0 +1,77 @@
+# Unusual trades (T011): build notes v1 (2027-01-02)
+
+Technical notes for the code of round 1. They add nothing to the test: `UT_REGISTRATION_v1.md` decides every
+definition. Where a note and the registration differ, the registration wins and the note is wrong.
+
+## 1. Pieces and where each runs
+| Piece | File | Runs on | Output |
+|---|---|---|---|
+| SEC records, packed | `tools/unusual/sec_pack.py`, workflow `ut_sec.yml` (by hand) | a GitHub runner (it holds the SEC header as a secret) | branch `ut-sec-data`: `lib/ut_in_forms.py`, `lib/ut_in_insider_<n>.py`, `status.md` (counts only) |
+| Pulls | `tools/wrdsq/jobs/ut_pull_v1.json` | WRDS Cloud | stored sets `ut_dsf_<years>`, `ut_del`, `ut_link`, `ut_rdq` |
+| Core module | `tools/unusual/wrds/ut_core.py` (copied to the PC's `runner\lib`) | WRDS Cloud | printed counts and pooled statistics only |
+| Panel job, family A job | `tools/wrdsq/jobs/ut_panel_v1.json`, `ut_a_v1.json` | WRDS Cloud | reports |
+
+The packed SEC records are public records (the SEC's form index and insider data sets), not flags: they may sit on a
+branch. Flags, and anything that joins a company to a flag or to a return, exist only on WRDS. The lead copies the
+`lib/ut_in_*.py` files from the branch to the PC's `runner\lib`; the runner carries them to WRDS.
+
+## 2. Packed SEC records: the contract between `sec_pack.py` and `ut_core.py`
+Every `ut_in_*.py` file is plain Python with no import but `base64, io, zlib, numpy` and holds:
+`VERSION` (text), `MADE` (UTC text), `SPAN` (first and last quarter), `ROWS` (int), `SHA256` (of the raw bytes before
+packing), the payload as a base64 text constant, and `load()` which returns a dict of numpy arrays of equal length
+(packed with `numpy.savez` into bytes, then `zlib` level 9, then base64; `load()` checks `SHA256`).
+
+`ut_in_forms.py`, one row a form-index line of a kept form type, quarters 2005Q1 to 2025Q4:
+- `cik` uint32: the SEC number the index line stands under; `day` int32 yyyymmdd: the filing date of the index;
+- `kind` uint8: 1 = merger form, 2 = Form 8-K or 8-K/A, 3 = first Schedule 13D (`SC 13D` or `SCHEDULE 13D`), 4 = an
+  amendment of one (`SC 13D/A`, `SCHEDULE 13D/A`);
+- `form` uint8: for kind 1 the place of the form type in the list `MFORMS` = ["425", "SC TO-T", "SC TO-C", "SC 14D9",
+  "SC14D9C", "PREM14A", "DEFM14A", "PREM14C", "DEFM14C", "SC 13E3"] (amendments of these, with `/A`, are NOT kept);
+  0 for other kinds. The list is a constant of the file.
+Duplicate (cik, day, kind, form) lines are kept once. Rows are sorted by (cik, day, kind, form).
+
+`ut_in_insider_<n>.py` (n = 1..; each file under 40 MB; split by filing year), from the insider data sets 2006Q1 to
+2025Q4, non-derivative transactions of Form 4 and 4/A with transaction code P or S, summed per
+(issuer, owner, trade date, filing date, code, amendment):
+- `issuer` uint32 (ISSUERCIK), `owner` uint32 (RPTOWNERCIK), `tday` int32 (TRANS_DATE), `fday` int32 (FILING_DATE);
+- `code` uint8: 1 = P, 2 = S; `amend` uint8: 1 when DOCUMENT_TYPE is 4/A;
+- `usd` float32: sum of TRANS_SHARES x TRANS_PRICEPERSHARE over the rows (a row without a price adds 0);
+- `shares` float32: sum of TRANS_SHARES; `rows` uint16: number of rows summed;
+- `officer`, `director` uint8: 1 when RPTOWNER_RELATIONSHIP of that owner on that filing names the role.
+A filing with several reporting owners gives one row per owner. Rows with an unreadable date or number are counted in
+`status.md` and left out. Rows are sorted by (issuer, fday, owner, tday, code).
+
+`status.md` of the branch: per file its rows, bytes and sha256; per quarter the number of index lines kept by kind and
+of insider rows read, kept and left out by reason. No company name, no SEC number, no person.
+
+## 3. WRDS side
+- Jobs whose name starts `ut_` (never `eq_`): the seal check leaves them alone as long as they name no scorecard data
+  set and import no seal-exempt module. Run `python3 tools/equity/seal_check.py <job.json>` on each anyway.
+- A python step is exactly `import ut_core\nut_core.<stage>(load, out, sql=sql, DATA=DATA)`. Helpers of a step:
+  `sql(q)` (a DataFrame), `load(name)` / `save(name, df)` (stored sets, csv.gz), `out(...)`, `pd`, `np`, `DATA` (the
+  folder of stored sets), `LIB`. Output is cut at 60,000 characters. A job is stopped after three hours. The home
+  quota is 10 GB: the module keeps its working tables as `.npz` / `.pkl` files under `DATA/ut_work/` and prints their
+  sizes; it never prints a row, a company, a stock number or a single stock-day.
+- CRSP daily is `crsp.dsf_v2` (columns in `ut_meta_v1.txt`; ordinary common shares as `tools/equity/wrds/eq_rev.py`
+  line 70 does it, plus `usincflg = 'Y'`). Delistings `crsp.stkdelists`. The SEC number comes from `comp.company.cik`
+  through `crsp.ccmxpf_lnkhist` (link types and dates as the equity modules use them). Earnings days: `comp.fundq.rdq`.
+- Market return: CRSP's value-weighted index with dividends when the daily index file of the subscription covers every
+  trading day to 2025-12-31; else the value-weighted return of all ordinary common shares of `crsp.dsf_v2` (weights:
+  the market value of the day before). The report says which was used.
+- Stages (one job each, so that a failed stage can be repeated without reading results): `panel` (universe, returns,
+  ratios, events: counts only), `cutoffs` (design years only), `flags_a` with COUNTS FIRST (registration 7), `test_a`.
+  Every stage starts by checking that the stage before it finished (a marker file with the code's version and the
+  hashes of its inputs) and refuses otherwise.
+- Every stage prints `ut_core` version, the sha256 of the module file, the `VERSION` and `SHA256` of each packed SEC
+  file it loaded, and the row counts of every input.
+
+## 4. Rules for the code
+- One function per registered rule, named after it (for example `rule_4_1_public_date`, `rule_4_4_not_a_reaction`,
+  `controls_7`), each with the registration's sentence as its docstring. No tuning parameter outside a table
+  `REGISTERED` at the top of the module whose every entry quotes its section.
+- Hindsight guards as assertions where they can be checked by machine: a flag's inputs carry dates <= p; control
+  variables are built from days <= p-1; the outcome window starts at p+1.
+- A synthetic end-to-end test in `tests/ut_core_smoke.py` (no WRDS): a small made-up market with planted footprints
+  and planted events, for which the right flags, controls, lifts and labels are known by construction; it also moves
+  every future value of a stock and checks that no flag, control or cut-off dated before the change moves.
+- No result of real data is looked at while building. The builder never sees WRDS.
