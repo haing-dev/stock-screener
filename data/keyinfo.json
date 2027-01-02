@@ -1,0 +1,1 @@
+{"plain": false, "salt": "YzHptFE8bMskZBXmqiNmVA==", "iter": 250000, "kdf": "PBKDF2-SHA256", "cipher": "AES-256-GCM", "check": "SOzSusHZ/rQnHO6G8jHHSbVMukEakTJcYH5VdREX/owtY6KJxa3Eie6UjdiUa7qlICgVOYw405P2rNc="}
