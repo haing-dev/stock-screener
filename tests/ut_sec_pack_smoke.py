@@ -57,7 +57,9 @@ I1, I2, I3, I4, I5, I6 = 8100001, 8100002, 8100003, 8100004, 8100005, 8200006
 O1, O2, O3, O4, O5, O6 = 9200001, 9200002, 9200003, 9200004, 9200005, 9200006
 NUMBERS = [C1, C2, C3, C4, C5, I1, I2, I3, I4, I5, I6, O1, O2, O3, O4, O5, O6]
 
-IDX_2005Q4 = ([(C1, "Acmezorp Inc", f, "2005-10-03") for f in SP.MFORMS] + [
+# the ten merger forms of the registration (section 3), written out here, not taken from the module
+REG_MFORMS = ["425", "SC TO-T", "SC TO-C", "SC 14D9", "SC14D9C", "PREM14A", "DEFM14A", "PREM14C", "DEFM14C", "SC 13E3"]
+IDX_2005Q4 = ([(C1, "Acmezorp Inc", f, "2005-10-03") for f in REG_MFORMS] + [
     (C1, "Acmezorp Inc", "8-K", "2005-10-03"), (C1, "Acmezorp Inc", "8-K/A", "2005-10-03"),
     (C1, "Acmezorp Inc", "SC 13D", "2005-10-04"), (C1, "Acmezorp Inc", "SCHEDULE 13D", "2005-10-04"),
     (C1, "Acmezorp Inc", "SC 13D/A", "2005-10-05"), (C1, "Acmezorp Inc", "SCHEDULE 13D/A", "2005-10-06"),
@@ -103,15 +105,21 @@ Z_2006Q1 = {
                                    T("A5", "17-MAR-2006", "P", "300", "2"), T("A5", "17-MAR-2006", "P", "", "2"),
                                    T("A6", "10-FEB-2006", "P", "1", "1"), T("A7", "10-FEB-2006", "P", "1", "1"),
                                    T("A8", "10-FEB-2006", "P", "10", "10"), T("A9", "10-FEB-2006", "P", "1", "1"),
-                                   T("A1", "10-FEB-1985", "P", "1", "1"), T("A1", "13-FEB-2006", "s", "1,000", "1.00")]),
+                                   T("A1", "10-FEB-1985", "P", "1", "1"), T("A1", "13-FEB-2006", "s", "1,000", "1.00"),
+                                   T("A1", "10-FEB-2006", "P", "0", "5"), T("A5", "17-MAR-2006", "P", "10", "0"),
+                                   T("A5", "17-MAR-2006", "P", "5", "0.00")]) +
+                          ("\t".join(T("A1", "10-FEB-2006", "P", "7", "7") + ["one field too many"]) + "\n").encode(),
     "DERIV_TRANS.tsv": b"ACCESSION_NUMBER\tX\nA1\t1\n",
 }
 # O5 has an empty relationship; A5 also lists O5 -> it gets the kept row of A5 with officer 0, director 0
 Z_2006Q2 = {k: v for k, v in Z_2006Q1.items() if k != "REPORTINGOWNER.tsv"}
 Z_2007Q1 = {
-    "SUBMISSION.tsv": SP._tsv([SP.SUB_H, S("B1", "05-JAN-2007", "4", I6, "Plinkett Two")]),
-    "REPORTINGOWNER.tsv": SP._tsv([SP.OWN_H, O("B1", O6, "Director", "Ann Plinkett")]),
-    "NONDERIV_TRANS.tsv": SP._tsv([SP.TR_H, T("B1", "03-JAN-2007", "P", "100", "1")]),
+    "SUBMISSION.tsv": b"\xef\xbb\xbf" + SP._tsv([SP.SUB_H, S("B1", "05-JAN-2007", "4", I6, "Plinkett Two"),
+                                                  S("B2", "03-JAN-2007", "4", I6, "Plinkett Two")]),
+    "REPORTINGOWNER.tsv": SP._tsv([SP.OWN_H, O("B1", O6, "Director", "Ann Plinkett"),
+                                   O("B2", O6, "Director", "Ann Plinkett")]),
+    "NONDERIV_TRANS.tsv": SP._tsv([SP.TR_H, T("B1", "03-JAN-2007", "P", "100", "1"),
+                                   T("B2", "29-DEC-2006", "P", "10", "2")]),     # trade year 2006, filing year 2007
     "FORM345_readme.htm": b"<html>RPTOWNER_RELATIONSHIP <b>Director, Officer, TenPercentOwner, Other</b> "
                           b"FILING_DATE DD-MON-YYYY</html>",
 }
@@ -129,12 +137,41 @@ EXP_INS = [                                                     # in the contrac
     r6(I1, O2, 20060213, 20060215, 1, 0, 0.0, 40.0, 1, 1, 0),
     r6(I1, O2, 20060213, 20060215, 2, 0, 1600.0, 1030.0, 2, 1, 0),
     r6(I1, O1, 20060228, 20060301, 2, 1, 55.0, 10.0, 1, 1, 1),
-    r6(I4, O3, 20060317, 20060320, 1, 0, 600.0, 300.0, 1, 0, 0),
-    r6(I4, O4, 20060317, 20060320, 1, 0, 600.0, 300.0, 1, 0, 0),
-    r6(I4, O5, 20060317, 20060320, 1, 0, 600.0, 300.0, 1, 0, 0),
+    r6(I4, O3, 20060317, 20060320, 1, 0, 600.0, 315.0, 3, 0, 0),     # two rows at a price of 0 kept
+    r6(I4, O4, 20060317, 20060320, 1, 0, 600.0, 315.0, 3, 0, 0),
+    r6(I4, O5, 20060317, 20060320, 1, 0, 600.0, 315.0, 3, 0, 0),
+    r6(I6, O6, 20061229, 20070103, 1, 0, 20.0, 10.0, 1, 0, 1),
     r6(I6, O6, 20070103, 20070105, 1, 0, 100.0, 100.0, 1, 0, 1),
 ]
 INS_COLS = ["issuer", "owner", "tday", "fday", "code", "amend", "usd", "shares", "rows", "officer", "director"]
+
+
+def damaged_zip():
+    """a zip whose NONDERIV_TRANS member has one changed byte (its CRC no longer matches)"""
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_STORED) as z:
+        for nm, data in Z_2007Q1.items():
+            z.writestr(nm, data)
+    raw = b.getvalue()
+    assert raw.count(b"29-DEC-2006") == 1
+    return raw.replace(b"29-DEC-2006", b"28-DEC-2006")
+
+
+DRIVER = """import os, sys
+sys.path.insert(0, %r)
+import sec_pack as SP
+what = sys.argv[1]
+def boom(*a, **k):
+    raise RuntimeError("quoted: " + os.environ["SEC_USER_AGENT"])
+if what == "say":
+    SP.say("quoted: " + os.environ["SEC_USER_AGENT"])
+    sys.exit(0)
+if what == "run":
+    SP.get_index = boom
+if what == "main":
+    SP.main = boom
+sys.exit(SP.entry(sys.argv[2:]))
+"""
 
 
 def gz_index(lines):
@@ -282,7 +319,7 @@ def _main(tmp):
                                "--wait", "0.01", "--min-interval", "0"])
     finally:
         srv.close()
-    check("main run exit 0", rc == 0, (rc, se[-300:]))
+    check("main run with gaps: exit 3", rc == 3, (rc, se[-300:]))
     check("header sent as one joined line", srv.uas and all(u == FAKE_JOINED for u in srv.uas), set(srv.uas))
     check("retry: master.gz of 2006Q1 tried three times", srv.hits.get(IP % (2006, 1, "master.gz")) == 3)
     check("retry: master.gz of 2006Q2 tried twice", srv.hits.get(IP % (2006, 2, "master.gz")) == 2)
@@ -300,7 +337,7 @@ def _main(tmp):
     got = list(zip(*(f[k].tolist() for k, _ in SP.FORM_COLS)))
     check("forms: rows and order", got == EXP_FORMS, (got, EXP_FORMS))
     check("forms: ROWS", fm.ROWS == len(EXP_FORMS))
-    check("forms: MFORMS constant", fm.MFORMS == SP.MFORMS)
+    check("forms: MFORMS constant", fm.MFORMS == REG_MFORMS and SP.MFORMS == REG_MFORMS, fm.MFORMS)
     check("forms: SPAN", tuple(fm.SPAN) == ("2005Q4", "2007Q1"), fm.SPAN)
     check("forms: VERSION", fm.VERSION == SP.VERSION)
     check("forms: no amendment of a merger form", not any(t[2] == 1 and t[3] == 0 for t in got))
@@ -364,7 +401,11 @@ def _main(tmp):
 
     # status.md: counts as planted, no name, no SEC number, no person
     st = open(os.path.join(out, "status.md"), encoding="utf-8").read()
-    check("status: state done", "state: done" in st)
+    check("status: state done with gaps", "state: done with 4 missing quarters (form index 1, insider data sets 3)"
+          in st, st[:300])
+    check("stdout: state line", "state: done with 4 missing quarters" in so)
+    check("forms: MISSING", fm.MISSING == ["2006Q3"], fm.MISSING)
+    check("insider: MISSING", im.MISSING == ["2006Q2", "2006Q3", "2006Q4"], im.MISSING)
     idx_lines = sum(1 for c, _, _, _ in IDX_2005Q4)
     check("status: 2005Q4 index counts", "| 2005Q4 | master.gz | %d | 13 | 3 | 2 | 2 | 1 |" % idx_lines in st,
           [x for x in st.splitlines() if x.startswith("| 2005Q4")])
@@ -373,12 +414,13 @@ def _main(tmp):
     check("status: 2006Q3 missing", "| 2006Q3 | missing |" in st)
     check("status: missing quarters", "quarters without a form index: 2006Q3" in st and
           "quarters without a usable insider data set: 2006Q2, 2006Q3, 2006Q4" in st)
-    line = [x for x in st.splitlines() if x.startswith("| 2006Q1 | 18 |")]
-    check("status: 2006Q1 insider read 18 kept 8", len(line) == 1 and line[0].startswith("| 2006Q1 | 18 | 8 |"), line)
+    line = [x for x in st.splitlines() if x.startswith("| 2006Q1 | 21 |")]
+    check("status: 2006Q1 insider read 21 kept 10", len(line) == 1 and line[0].startswith("| 2006Q1 | 21 | 10 |"),
+          [x for x in st.splitlines() if x.startswith("| 2006Q1")])
     for reason in ("code not P or S: 1", "not Form 4 or 4/A: 1", "bad filing date: 1", "price unreadable: 1",
                    "bad trade date: 1", "shares missing: 1", "no submission row: 1", "no owner row: 1", "bad issuer: 1",
                    "trade date out of range: 1", "kept without a price (adds 0 dollars): 1",
-                   "malformed lines (SUBMISSION): 1"):
+                   "malformed lines (SUBMISSION): 1", "malformed lines (NONDERIV_TRANS): 1", "shares zero: 1"):
         check("status: reason %s" % reason, bool(line) and reason in line[0], line)
     check("status: incomplete zip", "incomplete: no REPORTINGOWNER file: 1" in st)
     check("status: failures by kind", "HTTPStatus 500: 4" in st and "HTTPStatus 404: 3" in st and
@@ -387,6 +429,10 @@ def _main(tmp):
     check("status: relationship forms", "relationship form: D: " in st and "relationship form: O+T: 1" in st and
           "relationship form: -: 2" in st)
     check("status: unreadable owner number", "owner rows: unreadable owner number: 1" in st)
+    check("status: only owner rows of Form 4 / 4/A admitted", "owner rows of form 4 read: 12" in st,
+          [x for x in st.splitlines() if "owner rows of" in x])
+    check("status: 2007Q1 read despite a byte-order mark", "| 2007Q1 | 2 | 2 |" in st,
+          [x for x in st.splitlines() if x.startswith("| 2007Q1")])
     check("status: date forms shown as shapes", "date forms seen: 99-AAA-9999:" in st)
     check("status: readme facts", "FORM345_readme.htm: RPTOWNER_RELATIONSHIP described yes; near it: Director yes, "
           "Officer yes, TenPercentOwner yes, Other yes; date patterns named: DD-MON-YYYY" in st,
@@ -412,12 +458,12 @@ def _main(tmp):
     rc, so, se = run_prog([one, "--first", "2006Q1", "--last", "2007Q1", "--mirror", mir])
     size1 = os.path.getsize(os.path.join(one, "lib", "ut_in_insider_1.py"))
     fsize = os.path.getsize(os.path.join(one, "lib", "ut_in_forms.py"))
-    check("mirror run exit 0", rc == 0, se[-200:])
+    check("mirror run with gaps: exit 3", rc == 3, se[-200:])
     check("forms file small enough for the split test", fsize < size1 - 1, (fsize, size1))
     two = os.path.join(tmp, "two")
     rc, so, se = run_prog([two, "--first", "2006Q1", "--last", "2007Q1", "--mirror", mir, "--max-bytes", str(size1 - 1)])
     files = sorted(os.listdir(os.path.join(two, "lib")))
-    check("split: exit 0", rc == 0, se[-200:])
+    check("split: exit 3 (gaps)", rc == 3, se[-200:])
     check("split: two insider files", files == ["ut_in_forms.py", "ut_in_insider_1.py", "ut_in_insider_2.py"], files)
     parts = []
     for i, fn in enumerate(files[1:], 1):
@@ -427,6 +473,11 @@ def _main(tmp):
         parts.append(m.load())
         yrs = set((m.load()["fday"] // 10000).tolist())
         check("split: %s holds one filing year" % fn, len(yrs) == 1, yrs)
+        check("split: %s SPAN and MISSING" % fn, (tuple(m.SPAN), m.MISSING) ==
+              ((("2006Q1", "2006Q4"), ["2006Q2", "2006Q3", "2006Q4"]), (("2007Q1", "2007Q1"), []))[i - 1],
+              (m.SPAN, m.MISSING))
+    check("split: a trade of 2006 filed in 2007 is in the 2007 file",
+          20061229 in parts[1]["tday"].tolist() and 20061229 not in parts[0]["tday"].tolist())
     whole = load_file(os.path.join(one, "lib", "ut_in_insider_1.py"), "whole_t").load()
     joined = {k: np.concatenate([p[k] for p in parts]) for k in whole}
     check("split: the parts together equal the whole", all(np.array_equal(joined[k], whole[k]) for k in whole))
@@ -440,7 +491,9 @@ def _main(tmp):
 
     # ------------------------------------------------------------------ every request fails; garbage zip
     routes = {IP % (2006, 1, "master.gz"): [(500, None)], IP % (2006, 1, "master.idx"): [(403, None)],
-              ZP % (2006, 1): [("ok", b"PK\x03\x04 this is not a zip")], ZP % (2006, 2): ["drop"]}
+              IP % (2006, 2, "master.gz"): [("ok", b"<html><body>Access page, not an index</body></html>")],
+              ZP % (2006, 1): [("ok", b"PK\x03\x04 this is not a zip")], ZP % (2006, 2): ["drop"],
+              ZP % (2006, 3): [("ok", damaged_zip())]}
     srv = Server(routes)
     bad = os.path.join(tmp, "bad")
     try:
@@ -449,7 +502,12 @@ def _main(tmp):
     finally:
         srv.close()
     st = open(os.path.join(bad, "status.md"), encoding="utf-8").read()
-    check("failing run: finishes with a status", rc == 0 and "state: done" in st, (rc, se[-200:]))
+    check("failing run: finishes with a status", rc == 3 and
+          "state: done with 6 missing quarters (form index 3, insider data sets 3)" in st, (rc, se[-200:], st[:200]))
+    check("failing run: an HTML answer is no index", "| 2006Q2 | master.gz without index lines | 0 |" in st,
+          [x for x in st.splitlines() if x.startswith("| 2006Q2")])
+    check("failing run: damaged zip member makes the quarter missing", "quarter unreadable: BadZipFile: 1" in st,
+          [x for x in st.splitlines() if x.startswith("| 2006Q3")])
     check("failing run: quarters listed", "quarters without a form index: 2006Q1, 2006Q2, 2006Q3" in st and
           "quarters without a usable insider data set: 2006Q1, 2006Q2, 2006Q3" in st)
     check("failing run: garbage zip counted", "zip unreadable: BadZipFile: 1" in st)
@@ -471,12 +529,75 @@ def _main(tmp):
     rc, so, se = run_prog([os.path.join(tmp, "noua"), "--first", "2006Q1", "--last", "2006Q1", "--base",
                            "http://127.0.0.1:9"], ua=False)
     st = open(os.path.join(tmp, "noua", "status.md"), encoding="utf-8").read()
-    check("no header: exit 3 and a status", rc == 3 and "no SEC user agent" in st and "requests sent: 0" in st)
+    check("no header: exit 4 and a status", rc == 4 and "no SEC user agent" in st and "requests sent: 0" in st)
 
     # masking of the program itself (a line that quotes the header)
     SP.PRIVATE[:] = sorted(FAKE_WORDS, key=len, reverse=True)
     m = SP.mask("InvalidHeader: header value %r; from %s" % (FAKE_UA, FAKE_JOINED))
     check("mask: nothing of the header left", not any(w.lower() in m.lower() for w in FAKE_WORDS), m)
+
+    # ------------------------------------------------------------------ a complete run: exit 0, nothing missing
+    full = os.path.join(tmp, "full_mirror")
+    shutil.copytree(mir, full)
+    p = os.path.join(full, (IP % (2007, 1, "master.gz")).strip("/"))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "wb").write(gz_index(IDX_2007Q1))
+    rc, so, se = run_prog([os.path.join(tmp, "full"), "--first", "2007Q1", "--last", "2007Q1", "--mirror", full])
+    st = open(os.path.join(tmp, "full", "status.md"), encoding="utf-8").read()
+    check("complete run: exit 0 and state done", rc == 0 and "| state: done\n" in st, (rc, st[:200]))
+    for fn in ("ut_in_forms.py", "ut_in_insider_1.py"):
+        m = load_file(os.path.join(tmp, "full", "lib", fn), "full_" + fn[:-3])
+        check("complete run: %s MISSING empty" % fn, m.MISSING == [] and tuple(m.SPAN) == ("2007Q1", "2007Q1"))
+
+    # ------------------------------------------------------------------ load(): ROWS and no pickle
+    p = os.path.join(tmp, "rows.py")
+    open(p, "w").write(src.replace("ROWS = %d\n" % len(EXP_INS), "ROWS = %d\n" % (len(EXP_INS) + 1), 1))
+    try:
+        load_file(p, "rows_t").load()
+        refused = False
+    except ValueError as e:
+        refused = "ROWS" in str(e)
+    check("load: a wrong ROWS constant is refused", refused and ("ROWS = %d\n" % len(EXP_INS)) in src)
+    check("load: allow_pickle=False in the template", "numpy.load(io.BytesIO(raw), allow_pickle=False)" in SP.FILE_TEMPLATE
+          and "allow_pickle=False" in src and "allow_pickle=True" not in src)
+
+    # ------------------------------------------------------------------ time of day after every month name
+    for i, mon in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1):
+        for tail in (" 00:00:00", "T00:00:00", " 13:45"):
+            check("parse_day 15-%s-2006%s" % (mon, tail), SP.parse_day("15-%s-2006%s" % (mon, tail)) == 20060015 + i * 100)
+    check("parse_day: a T without a time stays unread", SP.parse_day("15-OCT-2006T") is None)
+
+    # ------------------------------------------------------------------ mask: short words in dotted / hyphenated tokens
+    ua2 = "J.Lee-Ng Test Desk jl@example.org\n"
+    words2 = ["J.Lee-Ng", "Lee", "Test", "Desk", "jl@example.org", "example", "org"]
+    drv = os.path.join(tmp, "driver.py")
+    open(drv, "w").write(DRIVER % os.path.join(ROOT, "tools", "unusual"))
+    srv = Server({})
+    try:
+        for what, extra in (("say", []), ("run", []), ("main", []), ("net", [])):
+            out2 = os.path.join(tmp, "mask_" + what)
+            e = env(False)
+            e["SEC_USER_AGENT"] = ua2
+            args = [out2, "--first", "2006Q1", "--last", "2006Q1", "--base", "http://127.0.0.1:%d" % srv.port,
+                    "--wait", "0.01", "--min-interval", "0"]
+            r = subprocess.run([sys.executable, drv, what] + args, capture_output=True, text=True, env=e, timeout=120)
+            texts = [("stdout", r.stdout), ("stderr", r.stderr)]
+            if os.path.exists(os.path.join(out2, "status.md")):
+                texts.append(("status.md", open(os.path.join(out2, "status.md"), encoding="utf-8").read()))
+            for name, t in texts:
+                for w in words2:
+                    check("mask (%s): %r absent from %s" % (what, w, name), w.lower() not in t.lower(), t[-200:])
+            if what == "say":
+                check("mask (say): a line was printed", "quoted:" in r.stdout and "[masked]" in r.stdout, r.stdout)
+            if what == "run":
+                st = texts[-1][1] if texts[-1][0] == "status.md" else ""
+                check("unexpected error in _run: stage line names the kind only",
+                      r.returncode == 2 and "stopped at stage 'form index' (RuntimeError)" in st, (r.returncode, st[:200]))
+            if what == "main":
+                check("unexpected error in main: stop line names the kind only",
+                      r.returncode == 2 and r.stdout.strip() == "sec_pack stopped: RuntimeError", r.stdout)
+    finally:
+        srv.close()
 
     # ------------------------------------------------------------------ selftest and the workflow
     rc, so, se = run_prog(["--selftest"], ua=False)
@@ -498,6 +619,18 @@ def _main(tmp):
     check("workflow: the one secret", re.findall(r"secrets\.(\w+)", wf) == ["SEC_USER_AGENT"])
     check("workflow: branch ut-sec-data force-pushed", "git push -q -f \"$REPO_URL\" ut-sec-data" in wf)
     check("workflow: no schedule, no push trigger", "schedule:" not in wf and "\n  push:" not in wf)
+    runs = "\n".join(l for l in wf.splitlines() if not l.strip().startswith("#"))
+    uses = [m.start() for m in re.finditer(r"sec\.(?:err|log)", runs)]
+    base = runs.find("> sec.log 2> sec.err")
+    allowed = [base + 2, base + 13, runs.find("$(wc -l < sec.err)") + 10]
+    check("workflow: sec.log / sec.err only written, and sec.err only counted", sorted(uses) == sorted(allowed) and
+          -1 not in (runs.find("> sec.log 2> sec.err"), runs.find("$(wc -l < sec.err)")), (uses, allowed))
+    check("workflow: the quarter guard", 'case "$FIRST_Q$LAST_Q" in *[!0-9Q]*) echo "quarters must look like 2005Q1"; '
+          'exit 1;; esac' in wf)
+    check("workflow: status from sec_out/status.md", "if [ -s sec_out/status.md ]; then cat sec_out/status.md" in wf
+          and "mv sec_out/out.md sec_out/status.md" in wf and wf.count("cat ") == 1)
+    check("workflow: commit as Claude with [skip actions]", 'git -c user.name=Claude -c user.email=noreply@anthropic.com '
+          'commit -q -m "[skip actions] ' in wf and "desk-bot" not in wf)
 
 
 if __name__ == "__main__":

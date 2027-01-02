@@ -587,7 +587,7 @@ def _run(st, lib, first, last, fx, made, max_bytes):
         c["source: " + src] += 1
         got = read_index(text, c) if text is not None else []
         if text is not None and c["index lines"] == 0:        # a 200 answer that is not an index (e.g. a web page)
-            c["source: " + src] -= 1
+            del c["source: " + src]
             src = src + " without index lines"
             c["source: " + src] += 1
             text = None
