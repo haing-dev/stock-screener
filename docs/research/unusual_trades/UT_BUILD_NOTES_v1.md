@@ -128,3 +128,21 @@ direction of `dlycumfacshr`, `crsp.dsi` to 2025-12-31, `comp.company.cik`, the u
 NOTE for the check: reading 8 (the first form's day ON its filing date) differs from rule 4.1 (public the trading day
 AFTER the filing date) and must be settled against section 3 of the registration.
 
+## SEC records: run record (2027-01-02)
+- Checks of `tools/unusual/sec_pack.py`: first check by a Sonnet reader on a copy with four planted defects (all
+  four named, but the copy's last commit showed them, so that proves little; its own findings were real: a time of
+  day after "OCT" was not read, one damaged zip stopped the run, byte-order mark, a web page read as an empty index,
+  "done" with missing quarters); corrections by the builder (1.0.1, 21 planted faults all caught by the test);
+  re-read by a second Sonnet reader on a copy WITHOUT history with two planted defects (both found; no defect of
+  the corrections; two test gaps closed by the lead: request rate, a failing job when quarters are missing).
+- First real run 53274263851 (2006Q1 to 2006Q2) showed relationship words written without a separator
+  (three unknown word lengths): 1.0.2 reads them (lead's change, with tests, not re-read).
+- FULL RUN 53274424307 (2005Q1 to 2025Q4, 3.5 minutes, 164 requests, none failed, no quarter missing), branch
+  `ut-sec-data`: `lib/ut_in_forms.py` 1,985,773 rows, 5.2 MB, file sha256 10f2bbf7...8955 (merger forms 97,672;
+  8-K 1,652,010; first Schedule 13D 62,925; amendments 173,166; days 2005-01-03 to 2025-12-31);
+  `lib/ut_in_insider_1.py` 1,894,693 rows, 20.2 MB, file sha256 96ae630b...da8f (7.11M transaction rows read, 3.41M
+  kept: 3.67M were not code P or S; purchases 691,261 rows, sales 1,203,432; amendments 45,247; officer or director
+  1,336,809; filing days 2006-01-03 to 2025-12-31). Both load and pass their SHA256 check in the sandbox.
+- To use: `git fetch origin ut-sec-data`, write both files to the PC's `runner\lib` (fresh output names, read back,
+  compare sha256). The runner copies them to WRDS in every round that has a job (25 MB).
+

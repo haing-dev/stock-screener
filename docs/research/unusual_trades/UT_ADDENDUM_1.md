@@ -38,6 +38,8 @@ NONDERIV_TRANS)
   (open-market sale); company = `ISSUERCIK`; insider = `RPTOWNERCIK`; trade date = `TRANS_DATE`; filing date =
   `FILING_DATE`; dollars = `TRANS_SHARES` x `TRANS_PRICEPERSHARE` (a line without a price adds 0 dollars; a line
   without a share count, with a share count of zero, or with a negative number, is left out and counted).
+- A row whose trade date lies after its filing date (an entry error of the filer; 261 of 1.9 million packed rows
+  have a trade YEAR after the filing year) is left out and counted.
 - Officer or director = the owner's `RPTOWNER_RELATIONSHIP` names Officer or Director. An owner who is only a
   ten-percent owner or "other" is not an insider for B1 to B3.
 - One filing can list several reporting owners, and the files then show the same trade under each of them. Rows of
