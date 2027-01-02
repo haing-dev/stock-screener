@@ -165,6 +165,8 @@ def boom(*a, **k):
     raise RuntimeError("quoted: " + os.environ["SEC_USER_AGENT"])
 if what == "say":
     SP.say("quoted: " + os.environ["SEC_USER_AGENT"])
+    import re
+    SP.say("parts: " + " ".join(re.split(r"[^A-Za-z0-9]+", os.environ["SEC_USER_AGENT"])))   # word by word
     sys.exit(0)
 if what == "run":
     SP.get_index = boom
