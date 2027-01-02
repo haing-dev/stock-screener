@@ -28,7 +28,9 @@ import importlib
 import json
 import math
 import os
+import sys
 import time
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -201,14 +203,24 @@ def _ymd(a):
 
 # ------------------------------------------------------------------------------------ window helpers (stock-aware)
 def wsum(a, lo, hi, s0, s1):
-    """sum of a[i+lo .. i+hi] over cells of the same stock (s0 / s1 = first / last cell of the cell's stock)."""
+    """sum of a[i+lo .. i+hi] over cells of the same stock (s0 / s1 = first / last cell of the cell's stock). The
+    running sums restart at every stock, so that a value of one stock, or a later value of the same stock, cannot
+    change a window sum of another cell even by rounding (hindsight guard)."""
     a = np.nan_to_num(np.asarray(a, dtype=np.float64))
-    C = np.concatenate([[0.0], np.cumsum(a)])
-    i = np.arange(len(a), dtype=np.int64)
+    N = len(a)
+    C = np.empty(N, dtype=np.float64)
+    starts = np.flatnonzero(s0 == np.arange(N))
+    ends = np.r_[starts[1:], N]
+    for x, y in zip(starts.tolist(), ends.tolist()):
+        np.cumsum(a[x:y], out=C[x:y])
+    i = np.arange(N, dtype=np.int64)
     lo_i = np.maximum(i + lo, s0)
     hi_i = np.minimum(i + hi, s1)
-    r = C[np.maximum(hi_i + 1, 0)] - C[np.clip(lo_i, 0, len(a))]
-    r[lo_i > hi_i] = 0.0
+    empty = lo_i > hi_i
+    hi_c = np.clip(hi_i, 0, N - 1)
+    lo_c = np.clip(lo_i - 1, 0, N - 1)
+    r = C[hi_c] - np.where(lo_i > s0, C[lo_c], 0.0)
+    r[empty] = 0.0
     return r
 
 
@@ -269,7 +281,7 @@ def _load_dsf(load, out):
 
 
 def _packed(name):
-    m = importlib.import_module(name)
+    m = importlib.reload(sys.modules[name]) if name in sys.modules else importlib.import_module(name)
     d = m.load()
     return m, d
 
@@ -424,8 +436,8 @@ def panel(load, out, sql=None, DATA=None):
     mk = None
     src = "fallback: value-weighted return of all ordinary common shares in the stored sets"
     if mkt is not None and len(mkt):
-        md = _to_ymd(mkt.iloc[:, 0].astype(str)) if not np.issubdtype(mkt.iloc[:, 0].dtype, np.integer) \
-            else mkt.iloc[:, 0].to_numpy(np.int64)
+        c0_ = mkt.iloc[:, 0]
+        md = c0_.to_numpy(np.int64) if pd.api.types.is_integer_dtype(c0_) else _to_ymd(c0_.astype(str))
         mr = pd.to_numeric(mkt.iloc[:, 1], errors="coerce").to_numpy(np.float64)
         mm = dict(zip(md.tolist(), mr.tolist()))
         cand = np.array([mm.get(int(d), np.nan) for d in cal])
@@ -1087,6 +1099,7 @@ def flags_a(load, out, sql=None, DATA=None):
     _marker_check(DATA, "panel")
     _marker_check(DATA, "cutoffs")
     _header(out, "flags_a", [("markers panel, cutoffs", "ok")])
+    warnings.filterwarnings("ignore", message="Mean of empty slice")
     start = len(_OPENED)
     M = _load_main(DATA)
     cuts = json.load(open(os.path.join(DATA, WORK, "cutoffs.json")))
@@ -1159,6 +1172,7 @@ def _print_stats(out, mid, label, H, r):
 
 
 def run_test(O, M, mid, fl, sd, ctrl, out):
+    warnings.filterwarnings("ignore", message="Mean of empty slice")
     met = METRICS[mid]
     res = {}
     for label, rng in (("TEST", R("test")), ("DESIGN (not a test)", R("design"))):
